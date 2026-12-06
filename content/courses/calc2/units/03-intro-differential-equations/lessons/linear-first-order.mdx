@@ -1,10 +1,111 @@
 ---
 id: calc2.linear-first-order
 title: Linear first-order equations
-status: planned
+status: ready
 prerequisites:
   - calc2.separable-equations
   - calc2.ibp
   - calc1.exp-log-derivatives
-estMinutes: 25
+estMinutes: 45
+description: Solve y′ + p(t)y = q(t) with an integrating factor, and use it to find how an RC circuit responds to any input, including the sine-wave response behind every low-pass filter.
+summary:
+  - label: Standard form
+    tex: 'y^{\prime} + p(t)\,y = q(t)'
+  - label: Integrating factor
+    tex: '\mu(t) = e^{\int p(t)\,dt}'
+  - label: Solution
+    tex: '\left(\mu y\right)^{\prime} = \mu q \ \Rightarrow\ y = \frac{1}{\mu}\left(\int\mu q\,dt + C\right)'
+  - label: RC low-pass to a sine
+    tex: '\text{gain} = \frac{1}{\sqrt{1 + (\omega\tau)^2}},\quad \text{phase} = -\arctan(\omega\tau)'
 ---
+
+## Equations that aren't separable
+
+$y^{\prime} = t - y$ can't be separated: no algebra puts all the $y$'s on one side. But it is **linear**: $y$ and $y^{\prime}$ appear only to the first power, multiplied by functions of $t$. Every first-order linear equation can be written in **standard form**
+$$
+y^{\prime} + p(t)\,y = q(t).
+$$
+An RC circuit driven by a source $V_s(t)$ is exactly this: $v^{\prime} + \frac{1}{RC}v = \frac{V_s(t)}{RC}$.
+
+## The integrating factor
+
+The left side looks almost like a product-rule derivative. Multiply the whole equation by a function $\mu(t)$ chosen so that it becomes one:
+$$
+\mu y^{\prime} + \mu p\,y = (\mu y)^{\prime} = \mu y^{\prime} + \mu^{\prime}y \quad\text{requires}\quad \mu^{\prime} = p\,\mu.
+$$
+That is separable, with solution $\mu = e^{\int p\,dt}$.
+
+<Theorem name="Integrating-factor method">
+For $y^{\prime} + p(t)y = q(t)$, let $\mu = e^{\int p(t)\,dt}$ (any antiderivative; no $+C$ needed). Then $(\mu y)^{\prime} = \mu q$, so
+$$y = \frac{1}{\mu(t)}\left(\int\mu(t)q(t)\,dt + C\right).$$
+</Theorem>
+
+<KeyIdea>**Recipe:** (1) put it in standard form, coefficient $1$ on $y^{\prime}$; (2) compute $\mu = e^{\int p}$; (3) write $(\mu y)^{\prime} = \mu q$; (4) integrate (often by parts); (5) divide by $\mu$ and apply the initial condition. The $+C$ appears in step 4 and gets divided by $\mu$, which is where the decaying "transient" comes from.</KeyIdea>
+
+## Transient plus steady state
+
+For constant $p = \frac1\tau$, the solution always splits into two parts:
+$$
+y = \underbrace{Ce^{-t/\tau}}_{\text{transient}} + \underbrace{y_p(t)}_{\text{steady state}}.
+$$
+The transient depends on the initial condition and dies out; the steady state depends only on the input. This is the same split you'll use for every linear circuit.
+
+<SlopeField preset="rc" />
+
+**The low-pass filter.** Drive an RC circuit with $V_s = \sin\omega t$. The steady state is a sine at the **same frequency**, smaller and delayed:
+$$
+v_p = \frac{1}{\sqrt{1 + (\omega\tau)^2}}\sin\left(\omega t - \arctan(\omega\tau)\right).
+$$
+At $\omega = \frac1\tau$ the amplitude is $\frac{1}{\sqrt2}$ (that's $-3$ dB) and the phase lag is $45°$, the **cutoff frequency** $f_c = \frac{1}{2\pi RC}$ printed on every filter design. One integrating factor and two integrations by parts derive the whole frequency response.
+
+## Worked examples
+
+<WorkedExample title="The basic recipe">
+Solve $y^{\prime} + y = t$, $y(0) = 2$.
+
+<Solution>
+$p = 1$, so $\mu = e^t$. Then $(e^ty)^{\prime} = te^t$. By parts, $\int te^t\,dt = (t - 1)e^t + C$. So $y = t - 1 + Ce^{-t}$, and $y(0) = -1 + C = 2$ gives $C = 3$:
+$$y = t - 1 + 3e^{-t}.$$
+The transient $3e^{-t}$ dies; the steady state $t - 1$ is the straight-line solution from the direction-fields lesson.
+</Solution>
+</WorkedExample>
+
+<WorkedExample title="A non-constant coefficient">
+Solve $ty^{\prime} + y = t^2$ for $t > 0$, with $y(1) = 1$.
+
+<Solution>
+Standard form: $y^{\prime} + \frac1t y = t$. Then $\mu = e^{\ln t} = t$ and $(ty)^{\prime} = t^2$, so $ty = \frac{t^3}{3} + C$. From $y(1) = 1$, $C = \frac23$:
+$$y = \frac{t^2}{3} + \frac{2}{3t}.$$
+(Here the original left side $ty^{\prime} + y$ was already $(ty)^{\prime}$.)
+</Solution>
+</WorkedExample>
+
+<WorkedExample title="RC circuit driven by a sine">
+Solve $v^{\prime} + v = \sin t$ ($\tau = 1$), $v(0) = 0$.
+
+<Solution>
+$\mu = e^t$, so $(e^tv)^{\prime} = e^t\sin t$. Integrating by parts twice, $\int e^t\sin t\,dt = \frac{e^t(\sin t - \cos t)}{2} + C$. Then
+$$v = \frac{\sin t - \cos t}{2} + Ce^{-t},\quad C = \frac12.$$
+The steady state $\frac{\sin t - \cos t}{2} = \frac{1}{\sqrt2}\sin\left(t - \frac\pi4\right)$: amplitude $\frac{1}{\sqrt2}$, lag $45°$, exactly the cutoff-frequency behavior since $\omega\tau = 1$.
+</Solution>
+</WorkedExample>
+
+<Callout kind="ee" title="Why this lesson is circuit analysis">
+- **RC and RL filters**: the integrating-factor solution gives the step response, the ramp response and the sine response. The cutoff $f_c = \frac{1}{2\pi RC}$ comes straight out.
+- **Transient vs steady state** is how you'll analyze every linear circuit, later with phasors (which skip the transient and go straight to $y_p$).
+- **Thermal and mechanical systems** with time-varying inputs (a room heated by a schedule, a motor with a changing load) are linear first-order too.
+- **Physics**: a falling object with linear drag and a time-dependent force, or a charged particle in a changing field.
+</Callout>
+
+<Callout kind="warning">
+- Divide by the coefficient of $y^{\prime}$ first; $p$ comes from standard form.
+- $\mu = e^{\int p}$: don't forget the exponential, and don't add $+C$ inside it.
+- Multiply **both** sides by $\mu$, including $q$.
+- Put the $+C$ in before dividing by $\mu$; $\frac{\int\mu q}{\mu} + C$ is wrong.
+</Callout>
+
+## Further reading
+
+- OpenStax, *Calculus Volume 2*, [§4.5 First-order Linear Equations](https://openstax.org/books/calculus-volume-2/pages/4-5-first-order-linear-equations): includes an RL circuit application.
+- Paul Dawkins, [*Linear Differential Equations*](https://tutorial.math.lamar.edu/Classes/DE/Linear.aspx), Paul's Online Notes: a careful derivation of the integrating factor.
+- Electronics Tutorials, [*Passive Low Pass Filter*](https://www.electronics-tutorials.ws/filter/filter_2.html): the RC filter's $-3$ dB point, gain and phase plots that this lesson derives from the ODE.

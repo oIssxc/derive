@@ -1,9 +1,97 @@
 ---
 id: calc2.logistic-equation
 title: The logistic equation
-status: planned
+status: ready
 prerequisites:
   - calc2.separable-equations
   - calc2.partial-fractions
-estMinutes: 25
+estMinutes: 40
+description: Growth that starts exponential and levels off at a carrying capacity. The S-shaped logistic curve models populations, technology adoption, epidemics and the sigmoid in neural networks.
+summary:
+  - label: Logistic equation
+    tex: 'P^{\prime} = rP\left(1 - \frac{P}{K}\right)'
+  - label: Solution
+    tex: 'P(t) = \frac{K}{1 + Ae^{-rt}},\qquad A = \frac{K - P_0}{P_0}'
+  - label: Fastest growth
+    tex: 'P = \frac K2,\qquad P^{\prime}_{\max} = \frac{rK}{4}'
+  - label: Sigmoid
+    tex: '\sigma(x) = \frac{1}{1 + e^{-x}},\quad \sigma^{\prime} = \sigma(1 - \sigma)'
 ---
+
+## Growth with a ceiling
+
+Exponential growth can't last: food, space, customers or susceptible people run out. In 1838 Pierre-François Verhulst proposed that the per-capita growth rate falls linearly as the population $P$ approaches a **carrying capacity** $K$:
+$$
+\frac{P^{\prime}}{P} = r\left(1 - \frac PK\right)\qquad\Longleftrightarrow\qquad P^{\prime} = rP\left(1 - \frac PK\right).
+$$
+When $P$ is small, $1 - \frac PK \approx 1$ and growth is nearly exponential with rate $r$. As $P \to K$ the growth stops.
+
+<SlopeField preset="logistic" />
+
+Before solving, read the phase line: equilibria at $P = 0$ (unstable) and $P = K$ (stable). Any positive start ends up at $K$. Solutions starting above $K$ decrease to it.
+
+## Solving it
+
+Separate and use partial fractions, $\frac{K}{P(K - P)} = \frac1P + \frac{1}{K - P}$:
+$$
+\int\left(\frac1P + \frac{1}{K - P}\right)dP = \int r\,dt \ \Rightarrow\ \ln\left\lvert\frac{P}{K - P}\right\rvert = rt + C.
+$$
+Exponentiate, solve for $P$ and use $P(0) = P_0$:
+
+<Theorem name="Logistic solution">
+$$P(t) = \frac{K}{1 + Ae^{-rt}},\qquad A = \frac{K - P_0}{P_0}.$$
+</Theorem>
+
+## The inflection point
+
+Differentiate the equation: $P^{\prime\prime} = rP^{\prime}\left(1 - \frac{2P}{K}\right)$. So $P^{\prime\prime} = 0$ when $P = \frac K2$. Growth is fastest when the population is **half** the carrying capacity, at the rate $r\cdot\frac K2\cdot\frac12 = \frac{rK}{4}$. Before that, growth accelerates; after it, it slows. This gives the S shape.
+
+<KeyIdea>**The logistic curve is the sigmoid.** With $r = 1$ and $K = 1$, $\sigma(x) = \frac{1}{1 + e^{-x}}$, and its derivative is $\sigma^{\prime} = \sigma(1 - \sigma)$, the logistic equation itself. That's why neural networks used it: the derivative needed for training is free once you know $\sigma$. It's also the shape of logistic regression and of many S-curves in adoption data.</KeyIdea>
+
+**Maximum sustainable yield.** If you harvest a population at a constant rate $H$, $P^{\prime} = rP\left(1 - \frac PK\right) - H$. Equilibria exist only while $H \le \frac{rK}{4}$, the peak growth rate. Harvest more and the population collapses. Fisheries managers have used this number (with mixed success, since real populations are noisier than the model).
+
+## Worked examples
+
+<WorkedExample title="A new technology spreads">
+A device starts with $100$ users in a market of $1000$, with $r = 0.5$ per month. Find $P(t)$ and when half the market has it.
+
+<Solution>
+$A = \frac{1000 - 100}{100} = 9$, so $P = \frac{1000}{1 + 9e^{-0.5t}}$. Half the market: $1 + 9e^{-0.5t} = 2$, so $e^{-0.5t} = \frac19$ and $t = 2\ln 9 \approx 4.4$ months. That's also when adoption is fastest, at $\frac{rK}{4} = 125$ users per month.
+</Solution>
+</WorkedExample>
+
+<WorkedExample title="Finding r from data">
+A population has $K = 1000$, $P(0) = 100$ and $P(2) = 250$. Find $r$.
+
+<Solution>
+$250 = \frac{1000}{1 + 9e^{-2r}}$ gives $1 + 9e^{-2r} = 4$, so $e^{-2r} = \frac13$ and $r = \frac{\ln 3}{2} \approx 0.549$.
+</Solution>
+</WorkedExample>
+
+<WorkedExample title="Harvesting below the limit">
+Fish grow by $P^{\prime} = 0.4P\left(1 - \frac{P}{500}\right) - 30$. Find the equilibria.
+
+<Solution>
+Multiply $0.4P - 0.0008P^2 - 30 = 0$ by $-1250$: $P^2 - 500P + 37500 = 0$, so $P = 250 \pm 50\sqrt{10}$, about $91.9$ and $408.1$. The upper one is stable, the lower one is a collapse threshold. The harvest $30$ is below $\frac{rK}{4} = 50$, so equilibria exist; at $H = 50$ they merge, and above it there are none.
+</Solution>
+</WorkedExample>
+
+<Callout kind="ee" title="S-curves in engineering and science">
+- **Neural networks and logistic regression** use $\sigma(x) = \frac{1}{1 + e^{-x}}$ and its convenient derivative $\sigma(1 - \sigma)$.
+- **Technology adoption** (smartphones, EVs, solar panels) follows S-curves; utilities use them to forecast grid load from new adopters.
+- **Epidemics**: the simplest infection model, where everyone is either susceptible or infected, is logistic in the infected fraction.
+- **Physics**: the Fermi–Dirac distribution for electron energies in a semiconductor, $\frac{1}{1 + e^{(E - E_F)/kT}}$, is a logistic curve, which you'll see in device physics.
+</Callout>
+
+<Callout kind="warning">
+- $r$ is the growth rate when $P$ is small, not the growth rate at every moment.
+- In partial fractions, $\int\frac{dP}{K - P} = -\ln\lvert K - P\rvert$; the sign matters.
+- $A = \frac{K - P_0}{P_0}$, not $\frac{P_0}{K}$.
+- Logistic models are fits, not laws: check whether the data really levels off.
+</Callout>
+
+## Further reading
+
+- OpenStax, *Calculus Volume 2*, [§4.4 The Logistic Equation](https://openstax.org/books/calculus-volume-2/pages/4-4-the-logistic-equation): includes harvesting and a threshold population.
+- Paul Dawkins, [*Equilibrium Solutions*](https://tutorial.math.lamar.edu/classes/de/equilibriumsolutions.aspx), Paul's Online Notes: phase lines for logistic-type equations.
+- Duke University, [*Predator–Prey Models*](https://sites.math.duke.edu/education/webfeats/Word2HTML/Predator.html) project: starts from logistic growth and builds up to the next lesson's two-species model.

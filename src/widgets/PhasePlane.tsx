@@ -17,6 +17,7 @@ export default function PhasePlane() {
   const orbit = useMemo(() => rk4System(lotkaVolterra(a, b, c, d), x0, y0, T, steps), [a, b, c, d, x0, y0]);
   const prey = useMemo(() => orbit.map((q, i) => [(i * T) / steps, q[0]] as [number, number]), [orbit]);
   const pred = useMemo(() => orbit.map((q, i) => [(i * T) / steps, q[1]] as [number, number]), [orbit]);
+  const ymaxT = Math.min(40, Math.max(4, ...orbit.map((q) => Math.max(q[0], q[1]))) * 1.15);
   const ex = c / d;
   const ey = a / b;
 
@@ -70,7 +71,7 @@ export default function PhasePlane() {
           <Point x={ex} y={ey} color="#F0F0F0" />
           {start.element}
         </Mafs>
-        <Mafs height={280} viewBox={{ x: [0, T], y: [0, 14], padding: 0 }} preserveAspectRatio={false} pan={false}>
+        <Mafs height={280} viewBox={{ x: [0, T], y: [0, ymaxT], padding: 0 }} preserveAspectRatio={false} pan={false}>
           <Coordinates.Cartesian subdivisions={false} xAxis={{ lines: 5 }} yAxis={{ lines: 2 }} />
           <Polyline points={prey} color="var(--accent)" weight={2} />
           <Polyline points={pred} color="#FFB36B" weight={2} />

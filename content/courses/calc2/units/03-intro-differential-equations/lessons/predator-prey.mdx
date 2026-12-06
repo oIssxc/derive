@@ -1,9 +1,104 @@
 ---
 id: calc2.predator-prey
-title: Predator–prey systems
-status: planned
+title: "Predator–prey systems"
+status: ready
 prerequisites:
   - calc2.logistic-equation
   - calc2.direction-fields
-estMinutes: 25
+estMinutes: 40
+description: Two populations that feed on each other cycle forever. Your first system of differential equations, read through its phase plane, equilibria and a hidden conserved quantity.
+summary:
+  - label: Lotka–Volterra
+    tex: 'x^{\prime} = ax - bxy,\qquad y^{\prime} = -cy + dxy'
+  - label: Coexistence equilibrium
+    tex: '\left(x^*, y^*\right) = \left(\frac cd, \frac ab\right)'
+  - label: Conserved quantity
+    tex: 'V(x, y) = dx - c\ln x + by - a\ln y'
+  - label: Cycle averages
+    tex: '\bar x = \frac cd,\quad \bar y = \frac ab'
 ---
+
+## Two equations, coupled
+
+Let $x(t)$ be prey (hares, say) and $y(t)$ predators (lynx). Alone, prey grow exponentially and predators starve. Encounters happen at a rate proportional to $xy$; they hurt the prey and feed the predators. Lotka (1925) and Volterra (1926) wrote:
+$$
+x^{\prime} = ax - bxy,\qquad y^{\prime} = -cy + dxy,
+$$
+with positive constants $a$ (prey growth), $b$ (predation), $c$ (predator death) and $d$ (how well eaten prey turn into new predators). This is a **system**: each rate depends on both unknowns.
+
+## The phase plane
+
+Instead of graphing $x$ and $y$ against $t$, plot the point $(x(t), y(t))$ as it moves. The equations give its velocity $(x^{\prime}, y^{\prime})$ at every point, a direction field in the $xy$-plane.
+
+<PhasePlane />
+
+**Equilibria** are points where both rates vanish:
+$$
+x(a - by) = 0,\quad y(-c + dx) = 0 \ \Rightarrow\ (0, 0)\ \text{and}\ \left(\frac cd, \frac ab\right).
+$$
+Notice the surprise: the equilibrium prey level depends only on the **predator** parameters, and vice versa.
+
+## Why the orbits close
+
+Divide the equations: $\frac{dy}{dx} = \frac{y(-c + dx)}{x(a - by)}$. This is separable:
+$$
+\frac{a - by}{y}\,dy = \frac{-c + dx}{x}\,dx \ \Rightarrow\ a\ln y - by = -c\ln x + dx + C.
+$$
+
+<Theorem name="Conserved quantity">
+Along every solution of the Lotka–Volterra system,
+$$V(x, y) = dx - c\ln x + by - a\ln y$$
+is constant. Its level curves are closed loops around $\left(\frac cd, \frac ab\right)$, so every solution with $x, y > 0$ is periodic.
+</Theorem>
+
+Like energy in a frictionless pendulum, $V$ never changes, so the populations cycle forever without settling down or spiraling out. Near the equilibrium the period is about $\frac{2\pi}{\sqrt{ac}}$, and the predator peak lags the prey peak by about a quarter cycle.
+
+<KeyIdea>**Volterra's principle.** Integrate $\frac{x^{\prime}}{x} = a - by$ over one period $T$: the left side gives $\ln x(T) - \ln x(0) = 0$, so $\frac1T\int_0^T y\,dt = \frac ab$. The **average** populations over a cycle equal the equilibrium values. Now add fishing that removes both species at rate $f$: $a \to a - f$ and $c \to c + f$. The averages become $\frac{c + f}{d}$ prey (more) and $\frac{a - f}{b}$ predators (fewer). This explained D'Ancona's puzzling data: when fishing in the Adriatic dropped during World War I, the fraction of sharks in the catch rose. It is also why broad-spectrum pesticides can make a pest problem worse.</KeyIdea>
+
+## Worked examples
+
+<WorkedExample title="Finding the equilibrium">
+For $x^{\prime} = x - 0.5xy$ and $y^{\prime} = -0.75y + 0.25xy$, find the coexistence equilibrium.
+
+<Solution>
+From $y^{\prime} = 0$ with $y \ne 0$: $x = \frac{0.75}{0.25} = 3$. From $x^{\prime} = 0$ with $x \ne 0$: $y = \frac{1}{0.5} = 2$. So $(3, 2)$. These are the widget's default values; drag the start onto $(3, 2)$ and the orbit shrinks to a point.
+</Solution>
+</WorkedExample>
+
+<WorkedExample title="Checking the conserved quantity">
+Show $\frac{d}{dt}V(x(t), y(t)) = 0$ for $V = dx - c\ln x + by - a\ln y$.
+
+<Solution>
+By the chain rule, $\frac{dV}{dt} = \left(d - \frac cx\right)x^{\prime} + \left(b - \frac ay\right)y^{\prime}$. Substitute $x^{\prime} = x(a - by)$ and $y^{\prime} = y(dx - c)$:
+$$(dx - c)(a - by) + (by - a)(dx - c) = 0.$$
+The two products are negatives of each other.
+</Solution>
+</WorkedExample>
+
+<WorkedExample title="Competition instead of predation">
+Two companies compete for the same customers: $x^{\prime} = x(3 - x - 2y)$, $y^{\prime} = y(2 - x - y)$. Find the equilibrium where both survive.
+
+<Solution>
+Set the brackets to zero: $x + 2y = 3$ and $x + y = 2$. Subtract: $y = 1$, then $x = 1$. So $(1, 1)$. Whether this equilibrium is stable (both companies survive) or unstable (one drives the other out) takes the linear-algebra tools from Differential Equations, but finding it is just algebra.
+</Solution>
+</WorkedExample>
+
+<Callout kind="ee" title="Systems of ODEs everywhere">
+- **Circuits with two energy-storing elements** are systems. An LC circuit, $q^{\prime} = i$ and $i^{\prime} = -\frac{q}{LC}$, has closed orbits in the $(q, i)$ plane for the same reason as Lotka–Volterra: a conserved energy $\frac{q^2}{2C} + \frac{Li^2}{2}$.
+- **SPICE** writes every circuit as a large system $\mathbf{x}^{\prime} = \mathbf{f}(\mathbf{x}, t)$ and steps it in time.
+- **Oscillators**: the Van der Pol equation, first studied for vacuum-tube circuits, has a single attracting cycle, unlike Lotka–Volterra's family of cycles.
+- **Physics**: planetary orbits, coupled pendulums and chemical oscillators are planar systems analyzed in the phase plane.
+</Callout>
+
+<Callout kind="warning">
+- Equilibria need **both** rates zero at once.
+- The prey equilibrium $\frac cd$ uses the predator equation, not the prey one.
+- Lotka–Volterra cycles depend on the starting point; there is no single "the" cycle.
+- The model has no carrying capacity for prey; adding one makes the orbits spiral into the equilibrium.
+</Callout>
+
+## Further reading
+
+- Duke University, [*Predator–Prey Models*](https://sites.math.duke.edu/education/webfeats/Word2HTML/Predator.html): builds the model step by step and fits it to the Hudson's Bay lynx–hare pelt records.
+- J. M. Mahaffy, [*Lotka–Volterra Models*](https://jmahaffy.sdsu.edu/courses/f09/math636/lectures/lotka/qualde2.html), San Diego State lecture notes: equilibria, the conserved quantity and the phase portrait.
+- Paul Dawkins, [*Solutions to Systems*](https://tutorial.math.lamar.edu/classes/de/SolutionsToSystems.aspx), Paul's Online Notes: phase planes for systems, the gateway to the Differential Equations course.

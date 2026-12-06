@@ -1,8 +1,92 @@
 ---
 id: calc2.mixing-problems
 title: Mixing problems
-status: planned
+status: ready
 prerequisites:
   - calc2.separable-equations
-estMinutes: 25
+estMinutes: 35
+description: Track the amount of a substance in a well-stirred tank, room or lake with "rate in minus rate out", and find how long it takes to flush out or build up.
+summary:
+  - label: Bookkeeping
+    tex: 'Q^{\prime} = (\text{conc. in})(\text{flow in}) - \frac{Q}{V}(\text{flow out})'
+  - label: Equal flows F, volume V
+    tex: 'Q(t) = Q_\infty + (Q_0 - Q_\infty)e^{-Ft/V}'
+  - label: Flushing (residence) time
+    tex: '\tau = \frac{V}{F}'
 ---
+
+## Rate in minus rate out
+
+A tank holds $V$ liters of liquid containing $Q(t)$ kg of salt. Brine flows in and the well-stirred mixture flows out. Salt is neither created nor destroyed, so
+$$
+\frac{dQ}{dt} = \underbrace{c_{\text{in}}\,F_{\text{in}}}_{\text{rate in}} - \underbrace{\frac{Q}{V}\,F_{\text{out}}}_{\text{rate out}},
+$$
+where $c_{\text{in}}$ is the incoming concentration (kg/L) and the outgoing concentration is the tank's own, $\frac{Q}{V}$. Check units: every term is kg/min.
+
+<KeyIdea>"Well stirred" is the modeling assumption that makes this work: the outflow has the same concentration as the whole tank. Then the equation is the same as a capacitor charging, with **flushing time** $\tau = \frac{V}{F}$ playing the role of $RC$. After about $5\tau$ the tank has forgotten its initial contents.</KeyIdea>
+
+## Equal flow rates
+
+If $F_{\text{in}} = F_{\text{out}} = F$, the volume is constant and
+$$
+Q^{\prime} = c_{\text{in}}F - \frac{F}{V}Q = -\frac{F}{V}\left(Q - c_{\text{in}}V\right).
+$$
+This is Newton's cooling with "ambient" $Q_\infty = c_{\text{in}}V$: the tank ends up at the incoming concentration. The solution is
+$$
+Q(t) = Q_\infty + \left(Q_0 - Q_\infty\right)e^{-t/\tau},\qquad \tau = \frac VF.
+$$
+
+<SlopeField preset="cooling" />
+
+## Unequal flows
+
+If more flows in than out, the volume grows: $V(t) = V_0 + (F_{\text{in}} - F_{\text{out}})t$, and the outflow term becomes $\frac{Q}{V(t)}F_{\text{out}}$. With pure water flowing in, the equation is still separable. With salty water flowing in, it becomes a **linear** equation, which you'll solve with an integrating factor in a later lesson.
+
+## Worked examples
+
+<WorkedExample title="Filling a tank with brine">
+A 100 L tank of pure water receives brine with $0.5$ kg/L at 2 L/min; the mixture drains at 2 L/min. Find $Q(t)$ and the salt after 30 minutes.
+
+<Solution>
+$Q^{\prime} = 0.5(2) - \frac{Q}{100}(2) = 1 - \frac{Q}{50}$. The long-run amount is $Q_\infty = 0.5\cdot 100 = 50$ kg, and $\tau = \frac{100}{2} = 50$ min. With $Q_0 = 0$:
+$$Q = 50\left(1 - e^{-t/50}\right),\qquad Q(30) = 50\left(1 - e^{-0.6}\right) \approx 22.6\ \text{kg}.$$
+</Solution>
+</WorkedExample>
+
+<WorkedExample title="Flushing a lake">
+Lake Erie holds about $480\ \text{km}^3$ and its outflow is about $175\ \text{km}^3$ per year. If a pollutant stops entering, how long until its concentration falls to $10\%$?
+
+<Solution>
+With clean inflow, $c^{\prime} = -\frac{F}{V}c$, so $c = c_0e^{-t/\tau}$ with $\tau = \frac{480}{175} \approx 2.7$ years. Solve $e^{-t/\tau} = 0.1$: $t = \tau\ln 10 \approx 6.3$ years. Lake Superior's flushing time is about 190 years, so the same cleanup there would take over four centuries. (This model ignores settling and uneven mixing, which matter in real lakes.)
+</Solution>
+</WorkedExample>
+
+<WorkedExample title="A tank that keeps filling">
+A 100 L tank holds 20 kg of salt. Pure water enters at 3 L/min and the mixture leaves at 2 L/min. Find $Q(t)$.
+
+<Solution>
+$V(t) = 100 + t$, so $Q^{\prime} = -\frac{2Q}{100 + t}$. Separate: $\frac{dQ}{Q} = -\frac{2\,dt}{100 + t}$, so $\ln\lvert Q\rvert = -2\ln(100 + t) + C$ and $Q = \frac{K}{(100 + t)^2}$. With $Q(0) = 20$, $K = 200{,}000$:
+$$Q = 20\left(\frac{100}{100 + t}\right)^2.$$
+After 100 minutes, $Q = 5$ kg: the salt decays like a power of $t$, not exponentially, because the tank keeps getting bigger.
+</Solution>
+</WorkedExample>
+
+<Callout kind="ee" title="Mixing models in engineering">
+- **Cleanrooms and labs**: air changes per hour set the flushing time for particles, solder fumes or CO₂. Building codes are written in exactly these terms.
+- **Liquid cooling loops**: swapping coolant or adding inhibitor is a mixing problem; the loop volume over the pump flow rate is the time constant.
+- **Battery electrolytes and chemical baths** (PCB etching, plating) are kept at concentration by continuous feed and bleed.
+- **Physics and biology**: drug infusion into the bloodstream, and isotope tracers, follow the same equation.
+</Callout>
+
+<Callout kind="warning">
+- The outgoing concentration is $\frac{Q}{V}$, the **tank's**, not the incoming one.
+- If the flows differ, $V$ depends on $t$; don't use the initial volume forever.
+- Keep units consistent: L vs m³, minutes vs hours.
+- $Q$ is an amount (kg); concentration is $\frac QV$. Read which one the question asks for.
+</Callout>
+
+## Further reading
+
+- OpenStax, *Calculus Volume 2*, [§4.3 Separable Equations](https://openstax.org/books/calculus-volume-2/pages/4-3-separable-equations): its "solution concentrations" subsection sets up the tank model.
+- Paul Dawkins, [*Modeling with First Order Differential Equations*](https://tutorial.math.lamar.edu/Classes/DE/Modeling.aspx), Paul's Online Notes: includes an unequal-flow tank that overflows.
+- U.S. EPA, [*Physical Features of the Great Lakes*](https://www.epa.gov/greatlakes/physical-features-great-lakes): volumes and retention times (Superior 191 years, Erie 2.6 years) used in the lake example.

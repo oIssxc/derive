@@ -92,8 +92,11 @@ export default function SlopeField({ preset: p0 = "linear" as Preset, showEuler 
         const t = P.x[0] + i * dx;
         const y = P.y[0] + j * dy;
         const m = P.f(t, y);
-        // Same on-screen length for every segment: measure length in grid cells, since the axes use different units.
-        const c = 0.38 / Math.hypot(1 / dx, m / dy);
+        // Same on-screen length for every segment. The plot is about 2.25 times wider than tall,
+        // so convert both directions to (approximate) pixels before normalizing.
+        const px = 720 / (P.x[1] - P.x[0]);
+        const py = 320 / (P.y[1] - P.y[0]);
+        const c = 9 / Math.hypot(px, (Number.isFinite(m) ? m : 0) * py);
         const ex = c;
         const ey = Number.isFinite(m) ? c * m : 0;
         out.push([
