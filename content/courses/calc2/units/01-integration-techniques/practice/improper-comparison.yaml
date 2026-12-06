@@ -224,6 +224,67 @@ problems:
       upper: oo
       conclusion: converges
 
+  - id: calc2.improper-comparison.p11
+    difficulty: 2
+    statement: 'White noise through a filter with response $\frac{1}{1 + f^4}$ has output noise power $\displaystyle\int_1^\infty\frac{df}{1 + f^4}$ above $1$ Hz (normalized). Use a direct comparison to show it is finite.'
+    hints:
+      - >-
+        $\frac{1}{1 + f^4} \le \frac{1}{f^4}$ for $f \ge 1$.
+      - >-
+        $\int_1^\infty\frac{df}{f^4}$ is a $p$-integral with $p = 4$.
+    steps:
+      - math: '0 \le \frac{1}{1 + f^4} \le \frac{1}{f^4}'
+        why: Dropping the $1$ makes the denominator smaller.
+      - math: '\int_1^\infty\frac{df}{f^4} = \frac13 \Rightarrow\text{converges}'
+        why: A steep filter rolloff keeps the total noise finite.
+    answer: 'Converges (at most $\tfrac13$)'
+    commonMistakes:
+      - >-
+        Comparing with $\frac1f$, which diverges and proves nothing about a smaller function.
+    verify:
+      type: comparison
+      var: f
+      f: '1/(1 + f**4)'
+      g: '1/f**4'
+      lower: 1
+      upper: oo
+      test: direct
+      conclusion: converges
+
+  - id: calc2.improper-comparison.p12
+    difficulty: 2
+    statement: 'Flicker ("$1/f$") noise in a transistor has spectrum about $\frac{1}{f + \sqrt f}$. Use limit comparison to decide whether $\displaystyle\int_1^\infty\frac{df}{f + \sqrt f}$ converges.'
+    hints:
+      - >-
+        For large $f$, $f + \sqrt f$ behaves like $f$.
+      - >-
+        Compare with $\frac1f$: $\lim\frac{f}{f + \sqrt f} = 1$.
+    steps:
+      - math: '\lim_{f\to\infty}\frac{1/(f + \sqrt f)}{1/f} = 1'
+        why: A finite positive limit, so both integrals behave alike.
+        check:
+          type: limit
+          var: f
+          expr: 'f/(f + sqrt(f))'
+          to: oo
+          value: '1'
+      - math: '\int_1^\infty\frac{df}{f}\ \text{diverges}\Rightarrow\text{diverges}'
+        why: Total flicker noise is infinite in theory, so noise specs always state a frequency band.
+    answer: 'Diverges'
+    commonMistakes:
+      - >-
+        Using direct comparison with $\frac1f$ in the wrong direction ($\frac{1}{f + \sqrt f} < \frac1f$ proves nothing).
+    verify:
+      type: comparison
+      var: f
+      f: '1/(f + sqrt(f))'
+      g: '1/f'
+      lower: 1
+      upper: oo
+      test: limit
+      conclusion: diverges
+      L: '1'
+
   - id: calc2.improper-comparison.p08
     difficulty: 3
     statement: 'Decide whether $\displaystyle\int_1^\infty\frac{\ln x}{x^2}\,dx$ converges, using a comparison (not by evaluating it).'
@@ -348,3 +409,44 @@ problems:
           lower: 1
           upper: oo
           conclusion: converges
+
+  - id: calc2.improper-comparison.p13
+    difficulty: 3
+    statement: 'Planck''s law makes the total radiated power proportional to $\displaystyle\int_0^\infty\frac{x^3}{e^x - 1}dx$. Show the tail $\displaystyle\int_1^\infty\frac{x^3}{e^x - 1}dx$ converges by limit comparison with $x^3e^{-x}$.'
+    hints:
+      - >-
+        $\frac{x^3/(e^x - 1)}{x^3e^{-x}} = \frac{e^x}{e^x - 1} \to 1$.
+      - >-
+        $\int_1^\infty x^3e^{-x}dx$ converges (parts, or exponentials beat powers).
+    steps:
+      - math: '\lim_{x\to\infty}\frac{e^x}{e^x - 1} = 1'
+        why: A finite positive limit.
+        check:
+          type: limit
+          var: x
+          expr: 'exp(x)/(exp(x) - 1)'
+          to: oo
+          value: '1'
+      - math: '\int_1^\infty x^3e^{-x}dx = \tfrac{16}{e} \Rightarrow\text{converges}'
+        why: The full integral equals $\frac{\pi^4}{15}$; this is where the $T^4$ in the Stefan–Boltzmann law comes from.
+        check:
+          type: improper
+          var: x
+          integrand: 'x**3*exp(-x)'
+          lower: 1
+          upper: oo
+          value: '16*exp(-1)'
+    answer: 'Converges'
+    commonMistakes:
+      - >-
+        Comparing with $x^3$, whose integral diverges.
+    verify:
+      type: comparison
+      var: x
+      f: 'x**3/(exp(x) - 1)'
+      g: 'x**3*exp(-x)'
+      lower: 1
+      upper: oo
+      test: limit
+      conclusion: converges
+      L: '1'
