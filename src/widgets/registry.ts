@@ -32,4 +32,5 @@ export const WIDGETS = {
   AreaBetweenCurves: lazyWidget('AreaBetweenCurves', () => import('./AreaBetweenCurves')),
   SolidOfRevolution: lazyWidget('SolidOfRevolution', () => import('./SolidOfRevolution')),
   CrossSectionSolid: lazyWidget('CrossSectionSolid', () => import('./CrossSectionSolid')),
+  WorkAsArea: lazyWidget('WorkAsArea', () => import('./WorkAsArea')),
 };

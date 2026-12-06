@@ -892,6 +892,7 @@ _LATEX_REPL = [
     (r"\\operatorname\{sech\}", r"\\sech"), (r"\\operatorname\{csch\}", r"\\csch"),
     (r"\\operatorname\{arcsec\}", r"\\arcsec"), (r"\\mathrm\{d\}", "d"), (r"\\displaystyle", ""), (r"\\big", ""), (r"\\Big", ""),
     # TeX shorthand: \sqrt3 -> \sqrt{3}, \frac12 -> \frac{1}{2}, \frac1{16} -> \frac{1}{16}
+    (r"(\d)\{,\}(\d)", r"\1\2"),  # thousands separator 490{,}000
     (r"\\sqrt(\d)", r"\\sqrt{\1}"),
     (r"\\frac(\d)(\d)", r"\\frac{\1}{\2}"),
     (r"\\frac(\d)\{", r"\\frac{\1}{"),

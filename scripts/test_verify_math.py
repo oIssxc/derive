@@ -128,8 +128,35 @@ def run_one(block: dict) -> str | None:
         return str(e)
 
 
+def latex_cases() -> list[tuple[str, str, dict, bool]]:
+    """Displayed-answer LaTeX vs the verify target: (name, answer, verify block, should_match)."""
+    d = lambda v: {"type": "definite", "var": "x", "integrand": "1", "lower": 0, "upper": 1, "value": v}  # noqa: E731
+    return [
+        ("latex: thousands separator", "$490{,}000\\pi \\approx 1.54\\times10^6$ J", d("490000*pi"), True),
+        ("latex: thousands separator mismatch", "$490{,}000$", d("49000"), False),
+        ("latex: \\sqrt3 shorthand", "$\\dfrac{\\sqrt3}{2}$", d("sqrt(3)/2"), True),
+        ("latex: \\frac12 shorthand", "$\\frac12 - \\ln 2$", d("1/2 - log(2)"), True),
+        ("latex: wrong value is caught", "$\\dfrac{2\\pi}{15}$", d("pi/15"), False),
+    ]
+
+
+def run_latex(answer: str, block: dict) -> str | None:
+    res = vm.ProblemResult(id="t", file="t")
+    vm.latex_cross_check({"answer": answer, "verify": block}, res)
+    if res.latex != "ok" and res.ok:
+        return f"not cross-checked ({res.latex})"
+    return None if res.ok else res.messages[0]
+
+
 def main() -> int:
     failures = 0
+    for name, answer, block, ok in latex_cases():
+        err = run_latex(answer, block)
+        if (err is None) != ok:
+            failures += 1
+            print(f"  ✗ {name}: expected {'match' if ok else 'mismatch'}, got {'match' if err is None else err}")
+        else:
+            print(f"  ✓ {name}")
     for name, block in GOOD:
         err = run_one(block)
         if err:
@@ -151,7 +178,7 @@ def main() -> int:
             print(f"  ✗ {name}: expected {'pass' if ok else 'fail'}, got {'pass' if err is None else 'fail: ' + err}")
         else:
             print(f"  ✓ {name}")
-    total = len(GOOD) + len(BAD) + len(step_cases())
+    total = len(GOOD) + len(BAD) + len(step_cases()) + len(latex_cases())
     print(f"\ntest:verifier: {total - failures}/{total} passed")
     return 1 if failures else 0
 
