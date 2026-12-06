@@ -561,7 +561,7 @@ def V_series_sum(b: dict) -> Callable[[sp.Expr, dict], None]:
     start = P(b["start"])
     if b.get("diverges"):
         conv = sp.Sum(term, (n, start, sp.oo)).is_convergent()
-        if conv is not False:
+        if conv not in (False, sp.false):
             raise VerifyError(f"stated divergent but SymPy says convergent={conv}")
         return lambda e, s: None
     require(b, "value")

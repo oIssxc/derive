@@ -1,9 +1,97 @@
 ---
 id: calc2.integral-test
 title: The integral test, p-series and remainder estimates
-status: planned
+status: ready
 prerequisites:
   - calc2.divergence-test
   - calc2.improper-integrals
-estMinutes: 25
+estMinutes: 30
+description: Compare a series with an improper integral to decide convergence, settle every p-series at once, and bound the error made when a convergent series is cut off after N terms.
+summary:
+  - label: Integral test
+    tex: 'f \text{ positive, continuous, decreasing}, a_n = f(n): \ \sum a_n \text{ and } \int_1^{\infty} f(x)\,dx \text{ both converge or both diverge}'
+  - label: p-series
+    tex: '\sum_{n=1}^{\infty}\frac{1}{n^p} \text{ converges} \iff p > 1'
+  - label: Remainder bounds
+    tex: '\int_{N+1}^{\infty} f(x)\,dx \le R_N \le \int_{N}^{\infty} f(x)\,dx'
 ---
+
+## Rectangles under a curve
+
+If $a_n = f(n)$ for a positive, decreasing function $f$, the terms are areas of unit-width rectangles. Drawn one way, the rectangles sit *under* the curve; shifted by one, they sit *over* it:
+$$\int_1^{N+1} f(x)\,dx \le \sum_{n=1}^{N} a_n \le a_1 + \int_1^{N} f(x)\,dx.$$
+So the partial sums are bounded exactly when the integral is finite.
+
+<Theorem name="Integral test">
+Let $f$ be positive, continuous and decreasing on $[1, \infty)$ (or eventually decreasing), with $a_n = f(n)$. Then $\sum a_n$ converges if and only if $\int_1^{\infty} f(x)\,dx$ converges.
+</Theorem>
+
+The integral's *value* is **not** the series' sum; the test only compares behaviors.
+
+<ImproperExplorer kind="type1" p={2} />
+
+## p-series
+
+Applying the test to $f(x) = x^{-p}$ uses the improper integral you already know: $\int_1^\infty x^{-p}\,dx$ converges exactly when $p > 1$.
+
+<Theorem name="p-series">
+$\displaystyle\sum_{n=1}^{\infty}\frac{1}{n^p}$ converges if $p > 1$ and diverges if $p \le 1$.
+</Theorem>
+
+The harmonic series is the borderline case $p = 1$. Even $\sum\frac1{n^{1.001}}$ converges, while $\sum\frac{1}{n\ln n}$, whose terms are *smaller* than $\frac1n$, still diverges (its integral is $\ln\ln x$). The p-series are the yardsticks that the comparison tests in the next lesson measure against.
+
+## How good is a partial sum?
+
+If you stop after $N$ terms, the error is the **remainder** $R_N = S - S_N = a_{N+1} + a_{N+2} + \cdots$. The same rectangle picture traps it between two integrals:
+$$\int_{N+1}^{\infty} f(x)\,dx \le R_N \le \int_{N}^{\infty} f(x)\,dx.$$
+
+<Callout kind="tip" title="A free accuracy boost">
+Adding the midpoint of the remainder bounds to $S_N$ is far more accurate than $S_N$ alone. For $\sum\frac1{n^2}$, $S_{10} \approx 1.5498$ is off by $0.095$, but $S_{10} + \frac12\left(\frac1{11} + \frac1{10}\right) \approx 1.6452$ is off by only $0.0003$. This trick is a small case of the Euler–Maclaurin formula used in numerical libraries.
+</Callout>
+
+## Worked examples
+
+<WorkedExample title="A log in the denominator">
+Does $\displaystyle\sum_{n=2}^{\infty}\frac{1}{n\ln n}$ converge?
+
+<Solution>
+$f(x) = \frac{1}{x\ln x}$ is positive, continuous and decreasing for $x \ge 2$. With $u = \ln x$:
+$$\int_2^{\infty}\frac{dx}{x\ln x} = \lim_{b\to\infty}\left[\ln(\ln x)\right]_2^b = \infty.$$
+The series diverges, astonishingly slowly: the partial sums grow like $\ln\ln N$, so passing $10$ takes roughly $10^{4300}$ terms.
+</Solution>
+</WorkedExample>
+
+<WorkedExample title="Basel's sum, estimated">
+Estimate $\sum\frac{1}{n^2}$ using $10$ terms and the remainder bounds, and compare with Euler's exact value $\frac{\pi^2}{6}$.
+
+<Solution>
+$S_{10} \approx 1.549768$. The bounds give $\frac{1}{11} \le R_{10} \le \frac{1}{10}$, so
+$$1.640677 \le S \le 1.649768.$$
+The midpoint $1.645222$ is within $0.0003$ of $\frac{\pi^2}{6} \approx 1.644934$.
+</Solution>
+</WorkedExample>
+
+<WorkedExample title="How many terms?">
+How many terms of $\sum\frac{1}{n^3}$ guarantee an error below $0.0005$?
+
+<Solution>
+$R_N \le \int_N^\infty x^{-3}\,dx = \frac{1}{2N^2}$. We need $\frac{1}{2N^2} < 0.0005$, i.e. $N^2 > 1000$, so $N = 32$ terms suffice.
+</Solution>
+</WorkedExample>
+
+<Callout kind="ee" title="Where p-series show up in EE">
+- **Square-wave harmonics.** A square wave's harmonic amplitudes fall like $\frac1n$ (odd $n$), so harmonic *powers* fall like $\frac{1}{n^2}$. The total, $\sum_{\text{odd }n}\frac1{n^2} = \frac{\pi^2}{8}$, shows that the fundamental alone carries $\frac{8}{\pi^2} \approx 81\%$ of the power.
+- **Convergence of Fourier series.** Coefficients decaying like $\frac1{n^2}$ (a triangle wave) give a smooth, fast-converging series; $\frac1n$ (a square wave) gives slow convergence and Gibbs ringing at jumps.
+- **Error budgets.** Remainder bounds tell a firmware engineer how many terms a lookup or series evaluation needs.
+</Callout>
+
+<Callout kind="warning">
+- Check the hypotheses: $f$ must be positive and (eventually) decreasing. $\frac{\sin^2 n}{n^2}$ is not decreasing; use comparison instead.
+- The integral's value is not the sum. $\int_1^\infty x^{-2}\,dx = 1$ but $\sum\frac1{n^2} = \frac{\pi^2}{6}$.
+</Callout>
+
+## Further reading
+
+- OpenStax, *Calculus Volume 2*, [§5.3 The Divergence and Integral Tests](https://openstax.org/books/calculus-volume-2/pages/5-3-the-divergence-and-integral-tests): the test, p-series and remainder estimates.
+- Paul Dawkins, [*Integral Test*](https://tutorial.math.lamar.edu/Classes/CalcII/IntegralTest.aspx), Paul's Online Notes.
+- Herb Gross, *Calculus Revisited* (MIT OCW RES.18-006), Part VII Infinite Series, [*Many versus infinite*](https://ocw.mit.edu/courses/res-18-006-calculus-revisited-single-variable-calculus-fall-2010/resources/lecture-1-many-versus-infinite/): a classic lecture on why infinite sums need limits.

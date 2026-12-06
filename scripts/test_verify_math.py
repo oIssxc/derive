@@ -116,6 +116,9 @@ case("limit",
 case("series-sum",
      {"type": "series-sum", "term": "1/2**n", "index": "n", "start": 0, "value": 2},
      {"type": "series-sum", "term": "1/2**n", "index": "n", "start": 1, "value": 2})
+case("series-sum diverges",
+     {"type": "series-sum", "term": "log(n/(n + 1))", "index": "n", "start": 1, "diverges": True},
+     {"type": "series-sum", "term": "1/n**2", "index": "n", "start": 1, "diverges": True})
 case("series-converges",
      {"type": "series-converges", "term": "1/n**2", "index": "n", "start": 1, "converges": True},
      {"type": "series-converges", "term": "1/n", "index": "n", "start": 1, "converges": True})

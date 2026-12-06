@@ -1,9 +1,109 @@
 ---
 id: calc2.sequences
 title: "Sequences: limits, monotone and bounded"
-status: planned
+status: ready
 prerequisites:
   - calc1.limits-at-infinity
   - calc1.lhopital
-estMinutes: 25
+estMinutes: 30
+description: Decide whether a sequence converges using function limits, L'Hôpital's rule, the squeeze theorem and the growth-rate hierarchy, and use the monotone convergence theorem on recursively defined sequences such as filters and iterations.
+summary:
+  - label: Function bridge
+    tex: '\lim_{x\to\infty} f(x) = L \text{ and } a_n = f(n) \;\Rightarrow\; \lim_{n\to\infty} a_n = L'
+  - label: Geometric sequence
+    tex: 'r^n \to 0 \text{ if } \lvert r\rvert < 1,\quad r^n \to 1 \text{ if } r = 1,\quad \text{diverges otherwise}'
+  - label: Growth hierarchy
+    tex: '\ln n \ll n^p \ll b^n \ll n! \ll n^n \quad (p > 0,\ b > 1)'
+  - label: Monotone convergence
+    tex: '\text{bounded and monotonic} \Rightarrow \text{convergent}'
+  - label: Fixed point of a recursion
+    tex: 'a_{n+1} = g(a_n),\ a_n \to L,\ g \text{ continuous} \Rightarrow L = g(L)'
 ---
+
+## What a sequence is
+
+A **sequence** is an ordered list $a_1, a_2, a_3, \ldots$, really a function whose inputs are the positive integers. Sequences show up wherever something happens in discrete steps: samples of a signal $x[n]$, the balance after $n$ months, the $n$-th iteration of Newton's method, the charge on a capacitor after $n$ switching cycles.
+
+<Definition term="Convergent sequence">
+$\displaystyle\lim_{n\to\infty} a_n = L$ means: for every $\varepsilon > 0$ there is an $N$ such that $\lvert a_n - L\rvert < \varepsilon$ whenever $n > N$. If no such $L$ exists, the sequence **diverges**.
+</Definition>
+
+## Tools for finding limits
+
+<Theorem name="Function bridge">
+If $\lim_{x\to\infty} f(x) = L$ and $a_n = f(n)$, then $\lim_{n\to\infty} a_n = L$.
+</Theorem>
+
+This lets you use everything from Calc 1, including L'Hôpital's rule (on $f(x)$, never on $a_n$ directly, since you cannot differentiate a function of an integer). Two more tools:
+
+- **Squeeze theorem.** If $b_n \le a_n \le c_n$ and $b_n, c_n \to L$, then $a_n \to L$. In particular, if $\lvert a_n\rvert \to 0$ then $a_n \to 0$, which handles signs like $(-1)^n$.
+- **Continuous functions pass through limits.** If $a_n \to L$ and $g$ is continuous at $L$, then $g(a_n) \to g(L)$.
+
+<Callout kind="tip" title="The growth hierarchy (memorize it)">
+For large $n$, with $p > 0$ and $b > 1$:
+$$\ln n \ll n^p \ll b^n \ll n! \ll n^n.$$
+A ratio of two of these goes to $0$ if the slower one is on top. So $\frac{n^{100}}{1.01^n} \to 0$ and $\frac{10^n}{n!} \to 0$, even though both start out huge. This hierarchy will decide most series questions later in the unit.
+</Callout>
+
+## Monotone and bounded
+
+A sequence is **increasing** if $a_{n+1} \ge a_n$ for all $n$, **decreasing** if $a_{n+1} \le a_n$, and **monotonic** if it is one or the other. It is **bounded** if $\lvert a_n\rvert \le M$ for some $M$.
+
+<Theorem name="Monotone convergence theorem">
+Every bounded, monotonic sequence converges.
+</Theorem>
+
+The theorem only says *that* the limit exists. To find it for a recursion $a_{n+1} = g(a_n)$, take limits on both sides: $L = g(L)$. (Do this only after you know the limit exists; otherwise you can "prove" nonsense.)
+
+<PartialSums series="geometric" />
+
+The grapher above plots the sequence of **partial sums** of a series, which you will meet in the next lesson; for now, set the series to geometric and watch $r^n$ (the small dots) die out when $\lvert r\rvert < 1$ and blow up when $\lvert r\rvert > 1$.
+
+## Worked examples
+
+<WorkedExample title="A compound-interest limit">
+Find $\displaystyle\lim_{n\to\infty}\left(1 + \frac{2}{n}\right)^n$.
+
+<Solution>
+This is a $1^\infty$ form. Take logs: $\ln a_n = n\ln\left(1 + \frac2n\right) = \dfrac{\ln(1 + 2/n)}{1/n}$. Treat $n$ as a real variable $x$ and apply L'Hôpital:
+$$\lim_{x\to\infty}\frac{\ln(1 + 2/x)}{1/x} = \lim_{x\to\infty}\frac{\frac{-2/x^2}{1 + 2/x}}{-1/x^2} = \lim_{x\to\infty}\frac{2}{1 + 2/x} = 2.$$
+So $a_n \to e^2$. This is continuous compounding: $100\%$ annual interest compounded $n$ times on a doubled rate gives $e^2$.
+</Solution>
+</WorkedExample>
+
+<WorkedExample title="A recursive filter">
+A first-order digital low-pass filter driven by a constant input computes $v_{n+1} = 0.8\,v_n + 2$ with $v_0 = 0$. Show the output converges and find its limit.
+
+<Solution>
+**Bounded:** if $v_n < 10$ then $v_{n+1} < 0.8(10) + 2 = 10$, so by induction $v_n < 10$ for all $n$.
+
+**Increasing:** $v_{n+1} - v_n = 2 - 0.2v_n > 0$ when $v_n < 10$.
+
+So the sequence converges. Its limit satisfies $L = 0.8L + 2$, so $L = 10$. In fact $v_n = 10\left(1 - 0.8^n\right)$: the discrete-time cousin of an RC charging curve $V(1 - e^{-t/\tau})$.
+</Solution>
+</WorkedExample>
+
+<WorkedExample title="Squeezing out a sign">
+Find $\displaystyle\lim_{n\to\infty}\frac{(-1)^n}{n}$ and decide whether $(-1)^n$ converges.
+
+<Solution>
+$-\frac1n \le \frac{(-1)^n}{n} \le \frac1n$, and both bounds go to $0$, so the limit is $0$. By contrast $(-1)^n$ alternates $-1, 1, -1, \ldots$ and never settles: it diverges, even though it is bounded. (Bounded is not enough; it must also be monotonic.)
+</Solution>
+</WorkedExample>
+
+<Callout kind="ee" title="Sequences in signal processing">
+- **Discrete-time signals** are sequences. A system is stable when its impulse response $h[n] \to 0$; for $h[n] = a^n$ that means $\lvert a\rvert < 1$, exactly the geometric sequence rule.
+- **Recursive filters** like $y[n] = a\,y[n-1] + b\,x[n]$ settle to a steady state found by the fixed-point trick.
+- **Iterative solvers** (Newton's method in SPICE, for example) produce a sequence of guesses; "convergence" in a simulator log is literally this lesson.
+</Callout>
+
+<Callout kind="warning">
+- Applying L'Hôpital directly to $a_n$: switch to $f(x)$ first.
+- Solving $L = g(L)$ without checking the limit exists. $a_{n+1} = 2a_n$, $a_1 = 1$ "gives" $L = 2L$, $L = 0$, but $a_n = 2^{n-1} \to \infty$.
+- Confusing a sequence converging with a *series* converging; that is the next lesson.
+</Callout>
+
+## Further reading
+
+- OpenStax, *Calculus Volume 2*, [§5.1 Sequences](https://openstax.org/books/calculus-volume-2/pages/5-1-sequences): limits, the squeeze theorem and the monotone convergence theorem.
+- Paul Dawkins, [*Sequences*](https://tutorial.math.lamar.edu/Classes/CalcII/Sequences.aspx) and [*More on Sequences*](https://tutorial.math.lamar.edu/Classes/CalcII/MoreSequences.aspx), Paul's Online Notes.
