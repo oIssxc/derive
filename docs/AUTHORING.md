@@ -1,0 +1,356 @@
+# Authoring guide
+
+Everything a learner sees comes from files in `content/courses/`. The app discovers them automatically at build time (`import.meta.glob`), so **adding a course, unit, lesson or problem set never requires touching application code**.
+
+After any content change run:
+
+```bash
+npm run syllabus          # regenerate docs/SYLLABUS.md (validate fails if it is stale)
+npm run validate:content  # structure, schemas, KaTeX, MDX compile, graph, coverage rules
+npm run verify:math       # SymPy checks every problem and every walkthrough step
+```
+
+- [Folder layout](#folder-layout)
+- [Add a course](#add-a-course)
+- [Add a unit](#add-a-unit)
+- [Write a lesson](#write-a-lesson)
+- [Write a practice set](#write-a-practice-set)
+- [Unit review sets](#unit-review-sets)
+- [Verify blocks reference](#verify-blocks-reference)
+- [Lesson widgets](#lesson-widgets)
+- [Rules the validator enforces](#rules-the-validator-enforces)
+- [Gotchas](#gotchas)
+
+---
+
+## Folder layout
+
+```
+content/courses/
+  calc2/
+    course.yaml
+    units/
+      01-integration-techniques/
+        unit.yaml
+        review.yaml                 # optional: mixed exam-style review for the unit
+        lessons/
+          ibp.mdx                   # one lesson per topic; the file name is the topic slug
+        practice/
+          ibp.yaml                  # practice set for the topic of the same name
+```
+
+Ids are derived from folders and file names, and the validator checks they match:
+
+| Thing | Id | Example |
+| --- | --- | --- |
+| Course | folder name | `calc2` |
+| Unit | `<course>.<folder without the NN- prefix>` | `calc2.integration-techniques` |
+| Topic | `<course>.<lesson file name>` | `calc2.ibp` |
+| Problem | `<topic id>.pNN` | `calc2.ibp.p07` |
+| Review problem | `<unit id>.review.rNN` | `calc2.integration-techniques.review.r03` |
+
+Topic ids are **global**, so prerequisites can point into any course: `calc2.partial-fractions` lists `precalc.polynomial-division`.
+
+## Add a course
+
+`content/courses/linalg/course.yaml`:
+
+```yaml
+id: linalg
+title: Linear Algebra
+shortTitle: Lin Alg              # optional; used in tight spaces
+description: Vector spaces, linear maps, eigen-decomposition and the SVD.
+color: "#9CF7A8"                 # the course accent (rings, highlights)
+order: 6                         # position in course lists
+status: planned                  # planned = stub with no units; active = has units
+units: []                        # folder names, in order, once active
+```
+
+A `planned` course must have `units: []`. To start writing it, set `status: active` and list unit folders:
+
+```yaml
+status: active
+units:
+  - 01-vectors
+  - 02-matrices
+```
+
+To scaffold many planned topics at once, add them to `scripts/skeleton-data.ts` and run `npm run skeleton` (it only creates missing files; `--force-meta` also rewrites course and unit YAML).
+
+## Add a unit
+
+`content/courses/calc2/units/02-applications-of-integration/unit.yaml`:
+
+```yaml
+id: calc2.applications-of-integration
+title: Applications of integration
+description: Areas, volumes, work, arc length and more.
+flags: [important-ee]            # optional: important-ee | often-included
+topics:                          # lesson file names (slugs), in teaching order
+  - area-between-curves
+  - volumes-slicing
+  - disk-washer
+```
+
+Every slug in `topics` needs `lessons/<slug>.mdx`, and every lesson must be listed here.
+
+## Write a lesson
+
+A lesson is MDX: Markdown + `$...$` / `$$...$$` math (KaTeX) + a few components. The frontmatter is the topic's metadata.
+
+### A planned topic (skeleton)
+
+```mdx
+---
+id: calc2.arc-length
+title: Arc length
+status: planned
+prerequisites:
+  - calc2.trig-substitution
+  - calc1.chain-rule
+estMinutes: 25
+---
+```
+
+Planned topics only need `id`, `title` and `prerequisites`. They show as "Coming soon" and never block anything on their own (their own prerequisites still count).
+
+### A ready topic
+
+```mdx
+---
+id: calc2.ibp
+title: Integration by parts
+status: ready
+prerequisites:
+  - calc2.u-sub-review
+  - calc1.product-rule
+estMinutes: 45
+description: Undo the product rule to integrate products of different kinds of functions.
+flags: [important-ee]
+summary:                                   # the summary card + formula sheet entries
+  - label: Integration by parts
+    tex: '\int u\,dv = uv - \int v\,du'
+  - label: Choosing u (LIATE)
+    tex: '\text{Log} \to \text{Inverse trig} \to \text{Algebraic} \to \text{Trig} \to \text{Exponential}'
+---
+
+## The idea
+
+Intuition first, in plain English, then the precise statement.
+
+<IbpPicture />
+
+<KeyIdea>One sentence the learner should remember a month from now.</KeyIdea>
+
+<Definition term="Proper rational function">
+A rational function whose numerator has lower degree than its denominator.
+</Definition>
+
+<Theorem name="Integration by parts">
+If $u$ and $v$ are differentiable, then $\int u\,dv = uv - \int v\,du$.
+</Theorem>
+
+## Worked examples
+
+<WorkedExample title="A polynomial times an exponential">
+Evaluate $\displaystyle\int x e^x\,dx$.
+
+<Solution>
+Let $u = x$ and $dv = e^x\,dx$ ...
+
+$$
+\int x e^x\,dx = x e^x - e^x + C.
+$$
+</Solution>
+</WorkedExample>
+
+<WorkedExample title="Second example">
+...
+</WorkedExample>
+
+<Callout kind="ee" title="Why EE cares">
+Laplace transforms of $t\,e^{-at}$ come straight from this.
+</Callout>
+
+<Callout kind="warning">
+- Common mistake one.
+- Common mistake two.
+</Callout>
+```
+
+Available blocks (no import needed):
+
+| Component | Props | Use |
+| --- | --- | --- |
+| `<WorkedExample title>` | `title` | A worked example. Needs a `<Solution>` inside. **At least 2 per ready lesson.** |
+| `<Solution>` | none | Collapsed on screen (click to reveal), expanded when printed. |
+| `<Callout kind title?>` | `kind`: `intuition`, `tip`, `warning`, `ee`, `note` | Side notes. Use `ee` for engineering connections. |
+| `<Definition term>` | `term` | A formal definition. |
+| `<Theorem name>` | `name` | A theorem or rule. |
+| `<KeyIdea>` | none | The one-sentence takeaway. |
+| Widgets | see below | Interactive visuals. |
+
+## Write a practice set
+
+`practice/<slug>.yaml`, one per ready topic. **At least 10 problems: about 3 easy, 4 medium, 3 hard, ordered easy → hard.** Pitch them at Stewart / OpenStax / Boyce–DiPrima exercise level.
+
+```yaml
+topic: calc2.ibp
+problems:
+  - id: calc2.ibp.p01
+    difficulty: 1                      # 1 easy, 2 medium, 3 hard
+    statement: 'Evaluate $\displaystyle\int x e^{x}\,dx$.'
+    hints:                             # tiered: nudge → specific → nearly there (at least 2)
+      - >-
+        A product of a polynomial and an exponential: integration by parts.
+      - >-
+        Let $u = x$ and $dv = e^x\,dx$.
+    steps:                             # the walkthrough: one step per click (at least 2)
+      - math: 'u = x,\ dv = e^x\,dx \;\Rightarrow\; du = dx,\ v = e^x'
+        why: Differentiating $x$ makes it simpler; $e^x$ is easy to integrate.
+      - math: '\int x e^x\,dx = x e^x - \int e^x\,dx'
+        why: Apply $\int u\,dv = uv - \int v\,du$.
+        expr: 'x*exp(x) - Integral(exp(x), x)'   # machine-checked intermediate state
+      - math: '= (x - 1)e^x + C'
+        why: Integrate the remaining exponential and factor.
+        expr: '(x - 1)*exp(x)'
+    answer: '$(x - 1)e^{x} + C$'      # shown as the final answer; also LaTeX cross-checked
+    commonMistakes:                    # at least 1
+      - >-
+        Choosing $u = e^x$, which makes the new integral harder.
+    verify:                            # REQUIRED: how verify:math checks this problem
+      type: antiderivative
+      var: x
+      integrand: 'x*exp(x)'
+      answer: '(x - 1)*exp(x)'
+```
+
+Rich text (`statement`, `hints`, `why`, `answer`, `commonMistakes`) supports `$inline$`, `$$display$$`, `**bold**`, a blank line for a new paragraph, and `\$` for a literal dollar sign. `math` is raw TeX shown in display mode.
+
+### Walkthrough step checks
+
+Any step may carry `expr`: the state of the problem after that step, written in SymPy syntax. `verify:math` checks it against the problem's `verify` block:
+
+- **antiderivative**: `d/dx(expr)` must equal the integrand. Unevaluated integrals are allowed (`x*exp(x) - Integral(exp(x), x)`), and so are integrals in a substituted variable if you say what it is:
+  ```yaml
+  expr: 'Integral(exp(u)/2, u)'
+  sub: { u: 'x**2' }               # also works for trig substitution: { theta: 'asin(x/3)' }
+  ```
+- **definite / improper / value / numeric**: `expr` must evaluate to the stated value. `Limit(...)` is allowed: `expr: 'Limit(1 - 1/t, t, oo)'`.
+- **multi**: use `part: <index>` on a step to check it against one part.
+
+A step may also carry a standalone `check:` block of **any** verify type, for facts that are not "the state of the answer" (a partial fraction decomposition inside an integral problem, an antiderivative inside an improper integral, ...):
+
+```yaml
+      - math: 'x = 1:\ A = 2,\qquad x = -2:\ B = 3'
+        why: Cover-up method.
+        check:
+          type: partial-fractions
+          var: x
+          expr: '(5*x + 1)/((x - 1)*(x + 2))'
+          answer: '2/(x - 1) + 3/(x + 2)'
+```
+
+## Unit review sets
+
+`units/<NN-slug>/review.yaml`: a mixed, exam-style set across the unit. Problems use the same format plus a `topic` (which drives mastery and FSRS for that problem). The course's cumulative final review is assembled automatically from all unit reviews plus the hardest practice problems.
+
+```yaml
+unit: calc2.integration-techniques
+title: Integration techniques · mixed exam review
+problems:
+  - id: calc2.integration-techniques.review.r01
+    topic: calc2.ibp
+    difficulty: 1
+    statement: 'Evaluate $\displaystyle\int x^2\ln x\,dx$.'
+    hints: [...]
+    steps: [...]
+    answer: '...'
+    commonMistakes: [...]
+    verify: {...}
+```
+
+## Verify blocks reference
+
+Expressions use SymPy syntax: `x**2`, `exp(x)`, `log(x)` (natural log), `sqrt(x)`, `asin`, `atan`, `pi`, `E`, `oo`, `Abs(x)`, `Rational(2, 3)`.
+
+| `type` | Required fields | Optional | What is checked |
+| --- | --- | --- | --- |
+| `antiderivative` | `var`, `integrand`, `answer` | `domain: [lo, hi]` | `d/dx(answer) = integrand` at random points (default domain `[0.15, 0.95]`; widen it when the answer is valid elsewhere) |
+| `definite` | `var`, `integrand`, `lower`, `upper`, `value` | `tol` | High-precision quadrature (with a symbolic fallback) equals `value` |
+| `improper` | `var`, `integrand`, `lower`, `upper`, and `value` **or** `diverges: true` | `tol` | Infinite limits allowed (`oo`, `-oo`); divergence is checked symbolically |
+| `comparison` | `var`, `f`, `g`, `lower`, `upper`, `test` (`direct`/`limit`), `conclusion` (`converges`/`diverges`) | `at`, `L` | Direct: `0 ≤ f ≤ g` (or `f ≥ g ≥ 0`) sampled across the interval, and `∫g` behaves as claimed. Limit: `lim f/g = L` is finite and positive |
+| `equal` | `lhs`, `rhs` | `vars`, `domain`, `modConstant: true` | Equal (or equal up to a constant) at random points |
+| `value` | `expr`, `value` | `tol` | Numeric equality |
+| `derivative` | `var`, `f`, `answer` | `domain` | `d/dx f = answer` |
+| `limit` | `var`, `expr`, `to`, `value` | `dir: '+'/'-'`, `tol` | SymPy limit |
+| `series-sum` | `term`, `index`, `start`, `value` | `tol` | Sum of the series |
+| `series-converges` | `term`, `index`, `start`, `converges` | | SymPy convergence test |
+| `interval` | `term`, `index`, `var`, `center`, `radius` | `left`, `right`, `start` | Radius by the ratio test, plus endpoint behaviour |
+| `taylor` | `var`, `f`, `x0`, `order`, `polynomial` | `domain` | Exact Taylor polynomial |
+| `ode` | `var`, `func`, `ode`, `solution` | `ics: {"y(0)": 1, "y'(0)": 0}`, `domain` | Residual is 0 after substitution; initial conditions hold. Write `ode: "y'' + 4*y = 0"` |
+| `laplace` | `t`, `s`, `f`, `F` | `domain` (s values) | Transform matches (symbolic, numeric fallback) |
+| `inverse-laplace` | `t`, `s`, `F`, `f` | `domain`, `tdomain` | Forward transform of `f` matches `F` |
+| `eigen` | `matrix`, `eigenvalues` | `eigenvectors: [{value, vector}]` | Eigenvalues with multiplicity; each vector satisfies `Av = λv` |
+| `partial-fractions` | `var`, `expr`, `answer` | `domain` | Equal, and every term is a proper fraction |
+| `numeric` | `method` (`left`/`right`/`midpoint`/`trapezoid`/`simpson`), `var`, `f`, `a`, `b`, `n`, `value` | `tol` (default `5e-5`) | Recomputes the rule |
+| `error-bound` | `method`, `var`, `f`, `a`, `b`, `K`, and either `n` + `bound` or `tol` + `n_required` | `boundTol` | `K` really bounds `|f''|` or `|f⁽⁴⁾|`; the bound or the smallest `n` is right |
+| `multi` | `parts: [ ...blocks ]` | | Every part passes |
+| `manual` | `reason` (15+ characters) | | Not machine-checkable (proofs, sketches, explanations). Listed in the report for human review |
+
+The displayed `answer` is also parsed from LaTeX and compared with the verified answer when possible, so a typo in what the learner *sees* is caught too. Answers the parser can't read (prose, multiple parts) are reported as "not cross-checked", which is not a failure.
+
+`npm run test:verifier` runs the verifier's own test suite: every type must accept correct work and reject a subtly wrong version.
+
+## Lesson widgets
+
+Widgets are React components registered in `src/widgets/registry.ts` and usable by name in any lesson:
+
+```mdx
+<RiemannExplorer fn="gauss" rule="trapezoid" n={4} />
+<ImproperExplorer kind="type1" p={2} />
+<TrigSubTriangle />
+<IbpPicture />
+<PartialFractionsPlot />
+```
+
+To add one:
+
+1. Create `src/widgets/MyWidget.tsx` with a **default export**. Wrap it in `WidgetFrame` (title, controls, caption) for consistent styling; `Slider` and `Segmented` are in `WidgetFrame.tsx`. Use Mafs for 2D and `@react-three/fiber` + drei for 3D.
+2. Register it in `src/widgets/registry.ts`:
+   ```ts
+   MyWidget: lazyWidget('MyWidget', () => import('./MyWidget')),
+   ```
+3. Use `<MyWidget />` in a lesson. The validator rejects unknown component names.
+
+Widgets are lazy-loaded (heavy libraries only download on lessons that use them) and wrapped in an error boundary: if one crashes, the lesson text still renders and the widget shows a small error card.
+
+## Rules the validator enforces
+
+`npm run validate:content` fails on:
+
+- Schema errors in any YAML or frontmatter, with the file and field.
+- Ids that don't match their folder or file name; duplicate ids anywhere.
+- Broken prerequisite references and prerequisite cycles (across courses too).
+- Units listing missing lessons, lessons missing from their unit, practice files without a lesson.
+- **Ready topics** without a lesson body, a summary card, at least 2 `<WorkedExample>`s, or at least 10 problems with at least 2 at each difficulty, or with problems out of easy → hard order.
+- Any KaTeX error in any math, unbalanced `$`, and MDX that does not compile exactly as the app compiles it.
+- Unknown components in lessons.
+- Placeholder text (`TODO`, `TBD`, `FIXME`, `lorem`, `XXX`) in shipped content.
+- A stale `docs/SYLLABUS.md`.
+
+`npm run verify:math` fails on any problem or step that does not check out, and prints the manual-check list.
+
+## Gotchas
+
+- **YAML colons.** A plain (unquoted) value containing `: ` breaks YAML: `why: At x = 1: A = 2` is a parse error. Use a block scalar:
+  ```yaml
+  why: >-
+    At $x = 1$: $A = 2$.
+  ```
+  `python3 scripts/lib/fix_plain_scalars.py <file>` converts these automatically.
+- **Backslashes.** In YAML, use single quotes for TeX (`'\frac{1}{2}'`). Inside single quotes, write `''` for an apostrophe: `'Simpson''s Rule'`.
+- **Absolute values in Markdown tables.** A `|` inside `$...$` in a table cell splits the cell. Use `\lvert x \rvert` or `\left\lvert ... \right\rvert` in tables.
+- **Curly braces in MDX prose** start a JavaScript expression. Keep `{`/`}` inside math.
+- **Domains.** If an antiderivative involves `log(x)` or `sqrt(...)`, choose a `domain` where it is real. The default `[0.15, 0.95]` is chosen to be safe for most integrands.
+- **YAML numbers.** `1e-9` (no decimal point) is read as a string; the verifier accepts it, but `1.0e-9` is cleaner.

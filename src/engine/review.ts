@@ -39,7 +39,9 @@ export function interleave(catalog: Catalog, snapshot: ProgressSnapshot, cards: 
   });
   // Round-robin, alternating courses inside each round when possible.
   const out: ReviewItem[] = [];
+  let stalled = false;
   while (out.length < limit && topicIds.some((t) => groups.get(t)!.length)) {
+    const before = out.length;
     const round = topicIds.filter((t) => groups.get(t)!.length);
     const byCourse = new Map<string, string[]>();
     for (const t of round) {
@@ -55,8 +57,9 @@ export function interleave(catalog: Catalog, snapshot: ProgressSnapshot, cards: 
         if (!t) continue;
         const card = groups.get(t)!.shift()!;
         const prev = out[out.length - 1];
-        if (prev && prev.topicId === t && round.length > 1) {
-          // avoid back-to-back topics across round boundaries
+        // Avoid back-to-back topics across round boundaries, unless the last round
+        // made no progress at all (then accept the repeat; guarantees termination).
+        if (prev && prev.topicId === t && round.length > 1 && !stalled) {
           groups.get(t)!.unshift(card);
           continue;
         }
@@ -65,6 +68,7 @@ export function interleave(catalog: Catalog, snapshot: ProgressSnapshot, cards: 
         if (out.length >= limit) return out;
       }
     }
+    stalled = out.length === before;
   }
   return out;
 }

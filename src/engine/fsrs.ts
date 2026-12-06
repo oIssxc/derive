@@ -5,7 +5,12 @@ import { createEmptyCard, fsrs, generatorParameters, Rating, type Card, type Gra
 import type { Difficulty } from '@/content/schema';
 import type { CardRecord, SelfRating } from './types';
 
-const scheduler = fsrs(generatorParameters({ enable_fuzz: false, request_retention: 0.9 }));
+/**
+ * No minute-level learning steps: Derive is a once-a-day Daily Review, not a
+ * flashcard drill. A miss comes back tomorrow, a first "Got it" in ~2 days,
+ * and intervals grow from there (90% target retention).
+ */
+const scheduler = fsrs(generatorParameters({ enable_fuzz: false, request_retention: 0.9, learning_steps: [], relearning_steps: [] }));
 
 /**
  * Self-rating → FSRS grade.

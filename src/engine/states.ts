@@ -43,7 +43,8 @@ function difficultiesOf(t: Topic): Set<Difficulty> {
  *   locked → available → in progress → mastered → review due
  *
  * A topic unlocks when each prerequisite is mastered or skipped. Planned
- * prerequisites never block (they have nothing to master yet). "Skip ahead"
+ * prerequisites are transparent: they never block on their own (they have
+ * nothing to master yet), but their own prerequisites still count. "Skip ahead"
  * marks a topic as known, which also satisfies it as a prerequisite.
  * Mastery is sticky: once reached it is recorded and only "review due" can
  * follow, driven by FSRS.
@@ -63,11 +64,22 @@ export function computeTopicStates(catalog: Catalog, snapshot: ProgressSnapshot,
     isMastered.set(t.id, Boolean(rec?.skippedAt) || Boolean(rec?.masteredAt) || (t.status === 'ready' && d.mastered));
   }
 
-  const satisfied = (id: string) => {
+  // A planned prerequisite has nothing to master, so it is "transparent": it is
+  // satisfied exactly when its own prerequisites are. Planned roots never block,
+  // but a planned topic cannot be used to jump past unmastered ready topics.
+  const memo = new Map<string, boolean>();
+  const satisfied = (id: string, seen: Set<string> = new Set()): boolean => {
+    const cached = memo.get(id);
+    if (cached !== undefined) return cached;
     const t = catalog.topicsById.get(id);
-    if (!t) return true;
-    if (t.status === 'planned') return true;
-    return isMastered.get(id) ?? false;
+    let ok: boolean;
+    if (!t || seen.has(id)) ok = true;
+    else if (t.status === 'planned') {
+      seen.add(id);
+      ok = t.prerequisites.every((p) => satisfied(p, seen));
+    } else ok = isMastered.get(id) ?? false;
+    memo.set(id, ok);
+    return ok;
   };
 
   for (const t of catalog.topics) {

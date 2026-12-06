@@ -1,0 +1,160 @@
+#!/usr/bin/env python3
+"""
+Self-test for scripts/verify_math.py: every verify type must ACCEPT a correct
+block and REJECT a subtly wrong one. Run with `npm run test:verifier`.
+
+The verifier is the safety net for all math content, so it gets its own tests:
+a checker that silently accepts everything would be worse than none.
+"""
+from __future__ import annotations
+
+import os
+import sys
+
+sys.path.insert(0, os.path.dirname(__file__))
+import verify_math as vm  # noqa: E402
+
+GOOD: list[tuple[str, dict]] = []
+BAD: list[tuple[str, dict]] = []
+
+
+def case(name: str, good: dict, bad: dict) -> None:
+    GOOD.append((name, good))
+    BAD.append((name, bad))
+
+
+case("antiderivative",
+     {"type": "antiderivative", "var": "x", "integrand": "x*exp(x)", "answer": "(x - 1)*exp(x)"},
+     {"type": "antiderivative", "var": "x", "integrand": "x*exp(x)", "answer": "(x + 1)*exp(x)"})
+case("antiderivative with abs/log",
+     {"type": "antiderivative", "var": "x", "integrand": "1/x", "answer": "log(Abs(x))", "domain": [-3, 3]},
+     {"type": "antiderivative", "var": "x", "integrand": "1/x", "answer": "log(Abs(2*x))/2", "domain": [-3, 3]})
+case("definite",
+     {"type": "definite", "var": "x", "integrand": "sin(x)", "lower": 0, "upper": "pi", "value": 2},
+     {"type": "definite", "var": "x", "integrand": "sin(x)", "lower": 0, "upper": "pi", "value": "2.001"})
+case("improper converges",
+     {"type": "improper", "var": "x", "integrand": "1/(x*log(x)**2)", "lower": "E", "upper": "oo", "value": 1},
+     {"type": "improper", "var": "x", "integrand": "1/(x*log(x)**2)", "lower": "E", "upper": "oo", "value": "0.98"})
+case("improper diverges",
+     {"type": "improper", "var": "x", "integrand": "1/x", "lower": 1, "upper": "oo", "diverges": True},
+     {"type": "improper", "var": "x", "integrand": "1/x**2", "lower": 1, "upper": "oo", "diverges": True})
+case("equal modConstant",
+     {"type": "equal", "lhs": "tan(x)**2/2", "rhs": "sec(x)**2/2", "modConstant": True, "domain": [-1, 1]},
+     {"type": "equal", "lhs": "tan(x)**2/2", "rhs": "sec(x)**2", "modConstant": True, "domain": [-1, 1]})
+case("value",
+     {"type": "value", "expr": "atan(2) - pi/4", "value": "0.3217505544"},
+     {"type": "value", "expr": "atan(2) - pi/4", "value": "0.33"})
+case("derivative",
+     {"type": "derivative", "var": "x", "f": "x**2*sin(x)", "answer": "2*x*sin(x) + x**2*cos(x)"},
+     {"type": "derivative", "var": "x", "f": "x**2*sin(x)", "answer": "2*x*cos(x)"})
+case("limit",
+     {"type": "limit", "var": "x", "expr": "sin(x)/x", "to": 0, "value": 1},
+     {"type": "limit", "var": "x", "expr": "sin(x)/x", "to": 0, "value": 0})
+case("series-sum",
+     {"type": "series-sum", "term": "1/2**n", "index": "n", "start": 0, "value": 2},
+     {"type": "series-sum", "term": "1/2**n", "index": "n", "start": 1, "value": 2})
+case("series-converges",
+     {"type": "series-converges", "term": "1/n**2", "index": "n", "start": 1, "converges": True},
+     {"type": "series-converges", "term": "1/n", "index": "n", "start": 1, "converges": True})
+case("ode with initial conditions",
+     {"type": "ode", "var": "x", "func": "y", "ode": "y'' + 4*y = 0", "solution": "3*cos(2*x) + sin(2*x)", "ics": {"y(0)": 3, "y'(0)": 2}},
+     {"type": "ode", "var": "x", "func": "y", "ode": "y'' + 4*y = 0", "solution": "3*cos(2*x) + sin(2*x)", "ics": {"y(0)": 3, "y'(0)": 1}})
+case("ode residual",
+     {"type": "ode", "var": "t", "func": "y", "ode": "y' + 2*y = 4", "solution": "2 + 5*exp(-2*t)"},
+     {"type": "ode", "var": "t", "func": "y", "ode": "y' + 2*y = 4", "solution": "2 + 5*exp(2*t)"})
+case("laplace",
+     {"type": "laplace", "t": "t", "s": "s", "f": "exp(-t)*sin(2*t)", "F": "2/((s + 1)**2 + 4)"},
+     {"type": "laplace", "t": "t", "s": "s", "f": "exp(-t)*sin(2*t)", "F": "2/((s - 1)**2 + 4)"})
+case("inverse-laplace",
+     {"type": "inverse-laplace", "t": "t", "s": "s", "F": "(s + 3)/((s + 1)*(s + 2))", "f": "2*exp(-t) - exp(-2*t)"},
+     {"type": "inverse-laplace", "t": "t", "s": "s", "F": "(s + 3)/((s + 1)*(s + 2))", "f": "2*exp(-t) + exp(-2*t)"})
+case("eigen",
+     {"type": "eigen", "matrix": [[2, 1], [1, 2]], "eigenvalues": [1, 3], "eigenvectors": [{"value": 3, "vector": [1, 1]}]},
+     {"type": "eigen", "matrix": [[2, 1], [1, 2]], "eigenvalues": [1, 3], "eigenvectors": [{"value": 3, "vector": [1, -1]}]})
+case("partial-fractions",
+     {"type": "partial-fractions", "var": "x", "expr": "(x + 7)/(x**2 - x - 6)", "answer": "2/(x - 3) - 1/(x + 2)"},
+     {"type": "partial-fractions", "var": "x", "expr": "(x + 7)/(x**2 - x - 6)", "answer": "2/(x - 3) + 1/(x + 2)"})
+case("partial-fractions must be proper",
+     {"type": "partial-fractions", "var": "x", "expr": "(x**3 + x)/(x - 1)", "answer": "x**2 + x + 2 + 2/(x - 1)"},
+     {"type": "partial-fractions", "var": "x", "expr": "(x**3 + x)/(x - 1)", "answer": "(x**3 + x)/(x - 1)"})
+case("taylor",
+     {"type": "taylor", "var": "x", "f": "exp(x)", "x0": 0, "order": 3, "polynomial": "1 + x + x**2/2 + x**3/6"},
+     {"type": "taylor", "var": "x", "f": "exp(x)", "x0": 0, "order": 3, "polynomial": "1 + x + x**2/2 + x**3/3"})
+case("interval of convergence",
+     {"type": "interval", "term": "x**n/n", "index": "n", "var": "x", "center": 0, "radius": 1, "left": True, "right": False},
+     {"type": "interval", "term": "x**n/n", "index": "n", "var": "x", "center": 0, "radius": 1, "left": False, "right": False})
+case("numeric simpson",
+     {"type": "numeric", "method": "simpson", "var": "x", "f": "exp(-x**2)", "a": 0, "b": 1, "n": 4, "value": "0.746855", "tol": "5e-7"},
+     {"type": "numeric", "method": "simpson", "var": "x", "f": "exp(-x**2)", "a": 0, "b": 1, "n": 4, "value": "0.746824", "tol": "5e-7"})
+case("error-bound n_required",
+     {"type": "error-bound", "method": "simpson", "var": "x", "f": "1/x", "a": 1, "b": 2, "K": 24, "tol": 0.0001, "n_required": 8},
+     {"type": "error-bound", "method": "simpson", "var": "x", "f": "1/x", "a": 1, "b": 2, "K": 24, "tol": 0.0001, "n_required": 7})
+case("error-bound rejects an invalid K",
+     {"type": "error-bound", "method": "trapezoid", "var": "x", "f": "1/x", "a": 1, "b": 2, "K": 2, "n": 4, "bound": "1/96"},
+     {"type": "error-bound", "method": "trapezoid", "var": "x", "f": "1/x", "a": 1, "b": 2, "K": 1, "n": 4, "bound": "1/192"})
+case("comparison direct",
+     {"type": "comparison", "test": "direct", "var": "x", "f": "1/(x**3 + 5)", "g": "1/x**3", "lower": 1, "upper": "oo", "conclusion": "converges"},
+     {"type": "comparison", "test": "direct", "var": "x", "f": "1/x", "g": "1/x**2", "lower": 1, "upper": "oo", "conclusion": "converges"})
+case("comparison limit",
+     {"type": "comparison", "test": "limit", "var": "x", "f": "1/sin(x)", "g": "1/x", "lower": 0, "upper": 1, "at": 0, "L": 1, "conclusion": "diverges"},
+     {"type": "comparison", "test": "limit", "var": "x", "f": "log(x)/x**2", "g": "1/x**2", "lower": 1, "upper": "oo", "conclusion": "converges"})
+case("multi",
+     {"type": "multi", "parts": [{"type": "value", "expr": "1 + 1", "value": 2}, {"type": "value", "expr": "2*3", "value": 6}]},
+     {"type": "multi", "parts": [{"type": "value", "expr": "1 + 1", "value": 2}, {"type": "value", "expr": "2*3", "value": 5}]})
+
+
+def step_cases() -> list[tuple[str, dict, bool]]:
+    """Walkthrough step chains: a correct intermediate expression passes; a wrong one fails."""
+    base = {"type": "antiderivative", "var": "x", "integrand": "x*exp(x**2)", "answer": "exp(x**2)/2"}
+    return [
+        ("step with unevaluated Integral in u", {**base, "_step": "Integral(exp(u)/2, u)", "_sub": {"u": "x**2"}}, True),
+        ("step with wrong constant", {**base, "_step": "Integral(exp(u), u)", "_sub": {"u": "x**2"}}, False),
+        ("parts step", {"type": "antiderivative", "var": "x", "integrand": "x*cos(x)", "answer": "x*sin(x) + cos(x)", "_step": "x*sin(x) - Integral(sin(x), x)"}, True),
+        ("parts step sign slip", {"type": "antiderivative", "var": "x", "integrand": "x*cos(x)", "answer": "x*sin(x) + cos(x)", "_step": "x*sin(x) + Integral(sin(x), x)"}, False),
+    ]
+
+
+def run_one(block: dict) -> str | None:
+    try:
+        b = {k: v for k, v in block.items() if not k.startswith("_")}
+        checkers = vm.run_block(b)
+        if "_step" in block:
+            expr = vm.P(block["_step"])
+            sub = vm.parse_sub(block.get("_sub"))
+            for c in checkers:
+                c(expr, sub)
+        return None
+    except vm.VerifyError as e:
+        return str(e)
+
+
+def main() -> int:
+    failures = 0
+    for name, block in GOOD:
+        err = run_one(block)
+        if err:
+            failures += 1
+            print(f"  ✗ {name}: correct block was REJECTED: {err}")
+        else:
+            print(f"  ✓ {name}: accepts correct work")
+    for name, block in BAD:
+        err = run_one(block)
+        if err is None:
+            failures += 1
+            print(f"  ✗ {name}: wrong block was ACCEPTED")
+        else:
+            print(f"  ✓ {name}: rejects wrong work ({err[:70]})")
+    for name, block, ok in step_cases():
+        err = run_one(block)
+        if (err is None) != ok:
+            failures += 1
+            print(f"  ✗ {name}: expected {'pass' if ok else 'fail'}, got {'pass' if err is None else 'fail: ' + err}")
+        else:
+            print(f"  ✓ {name}")
+    total = len(GOOD) + len(BAD) + len(step_cases())
+    print(f"\ntest:verifier: {total - failures}/{total} passed")
+    return 1 if failures else 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())
