@@ -1,8 +1,93 @@
 ---
 id: calc2.common-series
 title: Table of common Maclaurin series
-status: planned
+status: ready
 prerequisites:
   - calc2.taylor-maclaurin
-estMinutes: 25
+estMinutes: 30
+description: Memorize the handful of Maclaurin series everything else is built from, then generate new series by substitution, multiplication and division, and use series to evaluate limits, integrals and sums that are otherwise out of reach.
+summary:
+  - label: Exponential (R = ∞)
+    tex: 'e^x = \sum_{n=0}^{\infty}\frac{x^n}{n!} = 1 + x + \frac{x^2}{2!} + \frac{x^3}{3!} + \cdots'
+  - label: Sine and cosine (R = ∞)
+    tex: '\sin x = \sum\frac{(-1)^nx^{2n+1}}{(2n + 1)!},\quad \cos x = \sum\frac{(-1)^nx^{2n}}{(2n)!}'
+  - label: Geometric (R = 1)
+    tex: '\frac{1}{1 - x} = \sum_{n=0}^{\infty}x^n'
+  - label: Log and arctan (R = 1)
+    tex: '\ln(1 + x) = \sum_{n=1}^{\infty}\frac{(-1)^{n+1}x^n}{n},\quad \arctan x = \sum_{n=0}^{\infty}\frac{(-1)^nx^{2n+1}}{2n + 1}'
+  - label: Binomial (R = 1)
+    tex: '(1 + x)^k = \sum_{n=0}^{\infty}\binom{k}{n}x^n'
 ---
+
+## The core table
+
+| Function | Series | Converges on |
+|---|---|---|
+| $e^x$ | $1 + x + \dfrac{x^2}{2!} + \dfrac{x^3}{3!} + \cdots$ | all $x$ |
+| $\sin x$ | $x - \dfrac{x^3}{3!} + \dfrac{x^5}{5!} - \cdots$ | all $x$ |
+| $\cos x$ | $1 - \dfrac{x^2}{2!} + \dfrac{x^4}{4!} - \cdots$ | all $x$ |
+| $\dfrac{1}{1 - x}$ | $1 + x + x^2 + x^3 + \cdots$ | $(-1, 1)$ |
+| $\ln(1 + x)$ | $x - \dfrac{x^2}{2} + \dfrac{x^3}{3} - \cdots$ | $(-1, 1]$ |
+| $\arctan x$ | $x - \dfrac{x^3}{3} + \dfrac{x^5}{5} - \cdots$ | $[-1, 1]$ |
+| $(1 + x)^k$ | $1 + kx + \dfrac{k(k - 1)}{2!}x^2 + \cdots$ | $(-1, 1)$ at least |
+
+Patterns to remember: $\sin$ is odd (odd powers), $\cos$ is even (even powers), and $\sin$, $\cos$ have factorials while $\ln$, $\arctan$ do not. The derivative of each row's series is the series of the derivative: $\frac{d}{dx}\sin x$ term by term gives the $\cos$ row.
+
+<TaylorExplorer fn="exp" n={4} />
+
+## Building new series
+
+You almost never need the derivative table. Instead:
+- **Substitute**: $e^{-x^2} = 1 - x^2 + \frac{x^4}{2!} - \frac{x^6}{3!} + \cdots$.
+- **Multiply** by a power or another series: $x\cos x = x - \frac{x^3}{2!} + \frac{x^5}{4!} - \cdots$; collect terms when multiplying two series.
+- **Divide** with long division: $\tan x = \frac{\sin x}{\cos x} = x + \frac{x^3}{3} + \frac{2x^5}{15} + \cdots$.
+- **Differentiate or integrate** term by term.
+
+## What series can do that formulas can't
+
+<Callout kind="tip" title="Limits by series beat L'Hôpital">
+For $\lim_{x\to 0}\frac{\sin x - x}{x^3}$, L'Hôpital needs three rounds. With series, $\sin x - x = -\frac{x^3}{6} + \frac{x^5}{120} - \cdots$, so the ratio is $-\frac16 + \frac{x^2}{120} - \cdots \to -\frac16$ in one line. Expand every piece to the first term that doesn't cancel.
+</Callout>
+
+**Non-elementary integrals.** $\int e^{-x^2}\,dx$ and $\int\frac{\sin x}{x}\,dx$ have no formula in terms of elementary functions, but their series integrate term by term:
+$$\int_0^1\frac{\sin t}{t}\,dt = \int_0^1\left(1 - \frac{t^2}{6} + \frac{t^4}{120} - \cdots\right)dt = 1 - \frac{1}{18} + \frac{1}{600} - \cdots \approx 0.9461.$$
+
+**Recognizing sums.** $\sum\frac{(\ln 3)^n}{n!}$ is the $e^x$ series at $x = \ln 3$, so it equals $3$.
+
+## Worked examples
+
+<WorkedExample title="A limit">
+Find $\displaystyle\lim_{x\to 0}\frac{e^x - 1 - x}{x^2}$.
+
+<Solution>
+$e^x - 1 - x = \frac{x^2}{2} + \frac{x^3}{6} + \cdots$, so the ratio is $\frac12 + \frac x6 + \cdots \to \frac12$.
+</Solution>
+</WorkedExample>
+
+<WorkedExample title="The sinc function">
+Find the Maclaurin series of $\operatorname{sinc}x = \frac{\sin x}{x}$ (with value $1$ at $0$).
+
+<Solution>
+Divide the $\sin$ series by $x$: $\frac{\sin x}{x} = 1 - \frac{x^2}{3!} + \frac{x^4}{5!} - \cdots$. The series shows the singularity at $0$ is removable and that $\operatorname{sinc}$ is even, flat-topped near $0$, with curvature $-\frac13$ there.
+</Solution>
+</WorkedExample>
+
+<WorkedExample title="Multiplying series">
+Find the Maclaurin series of $e^x\sin x$ through $x^3$.
+
+<Solution>
+$\left(1 + x + \frac{x^2}{2} + \cdots\right)\left(x - \frac{x^3}{6} + \cdots\right) = x + x^2 + \left(\frac12 - \frac16\right)x^3 + \cdots = x + x^2 + \frac{x^3}{3} + \cdots$
+Collect powers like multiplying polynomials, and stop at the degree you need.
+</Solution>
+</WorkedExample>
+
+<Callout kind="ee" title="Series behind EE special functions">
+- **sinc** is the frequency response of a rectangular pulse and the ideal interpolation kernel in sampling theory; its series is used to evaluate it near $0$ without dividing by zero.
+- **The sine integral** $\operatorname{Si}(x) = \int_0^x\frac{\sin t}{t}\,dt$ describes the Gibbs overshoot of about $9\%$ at a jump in a truncated Fourier series.
+- **The error function** $\operatorname{erf}(x) = \frac{2}{\sqrt\pi}\int_0^x e^{-t^2}\,dt$ gives bit-error rates in digital communications; its series comes from substituting into $e^x$ and integrating.
+</Callout>
+
+## Further reading
+
+- OpenStax, *Calculus Volume 2*, [§6.4 Working with Taylor Series](https://openstax.org/books/calculus-volume-2/pages/6-4-working-with-taylor-series): the table, nonelementary integrals and limits.
+- Paul Dawkins, [*Taylor Series*](https://tutorial.math.lamar.edu/Classes/CalcII/TaylorSeries.aspx), Paul's Online Notes, which ends with a table of common series.

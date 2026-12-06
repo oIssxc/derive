@@ -1,8 +1,88 @@
 ---
 id: calc2.taylor-remainder
 title: Taylor's inequality and the remainder
-status: planned
+status: ready
 prerequisites:
   - calc2.taylor-maclaurin
-estMinutes: 25
+estMinutes: 30
+description: Bound the error of a Taylor polynomial with Taylor's inequality (the Lagrange remainder), decide how many terms a computation needs, and prove that a function equals its Taylor series.
+summary:
+  - label: Remainder
+    tex: 'R_n(x) = f(x) - T_n(x)'
+  - label: Taylor's inequality
+    tex: '\lvert f^{(n+1)}\rvert \le M \text{ between } a \text{ and } x \Rightarrow \lvert R_n(x)\rvert \le \frac{M\lvert x - a\rvert^{n+1}}{(n + 1)!}'
+  - label: Lagrange form
+    tex: 'R_n(x) = \frac{f^{(n+1)}(c)}{(n + 1)!}(x - a)^{n+1}\ \text{for some } c \text{ between } a \text{ and } x'
+  - label: Series equals f
+    tex: 'R_n(x) \to 0 \iff f(x) = \sum\frac{f^{(n)}(a)}{n!}(x - a)^n'
 ---
+
+## How wrong is the polynomial?
+
+$T_n$ matches $f$ and its first $n$ derivatives at $a$. The first derivative it does *not* match is $f^{(n+1)}$, and that controls the error.
+
+<Theorem name="Taylor's theorem with the Lagrange remainder">
+If $f$ has $n + 1$ derivatives on an interval containing $a$ and $x$, then
+$$f(x) = T_n(x) + \frac{f^{(n+1)}(c)}{(n + 1)!}(x - a)^{n+1}$$
+for some $c$ between $a$ and $x$.
+</Theorem>
+
+We almost never know $c$, so we bound the worst case:
+
+<Theorem name="Taylor's inequality">
+If $\lvert f^{(n+1)}(t)\rvert \le M$ for all $t$ between $a$ and $x$, then
+$$\lvert R_n(x)\rvert \le \frac{M}{(n + 1)!}\lvert x - a\rvert^{n+1}.$$
+</Theorem>
+
+For $n = 0$ this is the Mean Value Theorem. It looks like "the next term of the series, with the unknown derivative replaced by its maximum".
+
+<TaylorExplorer fn="cos" n={4} />
+
+<Callout kind="tip" title="Free upgrades and choosing M">
+- **Skip zero terms.** For $\sin x$, $T_1 = T_2 = x$ because the $x^2$ coefficient is $0$. So bound $R_2$, not $R_1$: $\lvert\sin x - x\rvert \le \frac{\lvert x\rvert^3}{6}$ is much sharper than $\frac{x^2}{2}$.
+- **$M$ does not have to be the maximum**, just an upper bound you can prove: for $e^x$ on $[0, 1]$, $M = e < 3$ is fine.
+- **When the series alternates** (like $\sin$, $\cos$, $\ln(1 + x)$ for $x > 0$), the alternating series bound often gives the same answer with less work.
+</Callout>
+
+## Proving the series converges to f
+
+A Taylor series can converge to something other than $f$, in principle. To show $f(x)$ really equals its series, show $R_n(x) \to 0$. For $e^x$: every derivative is $e^t \le e^{\lvert x\rvert}$, so
+$$\lvert R_n(x)\rvert \le e^{\lvert x\rvert}\frac{\lvert x\rvert^{n+1}}{(n + 1)!} \to 0,$$
+because factorials beat powers. The same argument works for $\sin$ and $\cos$ with $M = 1$.
+
+## Worked examples
+
+<WorkedExample title="How many terms for e?">
+How many terms of $e = \sum\frac{1}{n!}$ guarantee six correct decimals (error below $10^{-6}$)?
+
+<Solution>
+On $[0, 1]$, $\lvert f^{(n+1)}\rvert = e^t \le e < 3$. Need $\frac{3}{(n + 1)!} < 10^{-6}$, i.e. $(n + 1)! > 3\times 10^6$. $9! = 362{,}880$ is too small and $10! = 3{,}628{,}800$ is enough, so $n + 1 = 10$: use $T_9$, the terms through $\frac{1}{9!}$.
+</Solution>
+</WorkedExample>
+
+<WorkedExample title="The small-angle approximation">
+A pendulum model uses $\sin\theta \approx \theta$. For which amplitudes is the relative error below $1\%$?
+
+<Solution>
+With $T_2 = \theta$, Taylor's inequality ($M = 1$) gives $\lvert\sin\theta - \theta\rvert \le \frac{\theta^3}{6}$. Relative to $\theta$, that is $\frac{\theta^2}{6} < 0.01$, so $\theta < \sqrt{0.06} \approx 0.245$ rad $\approx 14^\circ$. Physics labs keep pendulum swings under about $15^\circ$ for exactly this reason.
+</Solution>
+</WorkedExample>
+
+<WorkedExample title="A square root">
+Bound the error of $\sqrt{1 + x} \approx 1 + \frac x2$ for $0 \le x \le 0.1$.
+
+<Solution>
+$f^{\prime\prime}(t) = -\frac14(1 + t)^{-3/2}$, so $\lvert f^{\prime\prime}\rvert \le \frac14$ on $[0, 0.1]$ (largest at $t = 0$). Then $\lvert R_1\rvert \le \frac{1/4}{2!}(0.1)^2 = 0.00125$. Check: $\sqrt{1.1} = 1.04881$ versus $1.05$, an error of $0.00119$, just inside the bound.
+</Solution>
+</WorkedExample>
+
+<Callout kind="ee" title="Error budgets for real computations">
+- **Firmware math.** A microcontroller computing $\sin$ with $T_5$ on $\lvert x\rvert \le \frac{\pi}{4}$ has error at most $\frac{(\pi/4)^7}{7!} \approx 3.7\times 10^{-5}$, about 15 bits of accuracy. Taylor's inequality is how you prove a routine meets its spec.
+- **Linearization limits.** Small-signal circuit models drop the quadratic term; the remainder bound tells you how large the signal can get before distortion exceeds a target.
+- **Physics approximations** ($\sin\theta \approx \theta$, $\sqrt{1 + x} \approx 1 + \frac x2$, $\frac{1}{1 - x} \approx 1 + x$) all come with a remainder bound saying when they are safe.
+</Callout>
+
+## Further reading
+
+- OpenStax, *Calculus Volume 2*, [§6.3 Taylor and Maclaurin Series](https://openstax.org/books/calculus-volume-2/pages/6-3-taylor-and-maclaurin-series): Taylor's theorem with remainder and convergence proofs.
+- Paul Dawkins, [*Taylor Series*](https://tutorial.math.lamar.edu/Classes/CalcII/TaylorSeries.aspx), Paul's Online Notes: the remainder and proving $e^x$ equals its series.

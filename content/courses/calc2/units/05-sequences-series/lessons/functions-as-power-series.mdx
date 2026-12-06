@@ -1,8 +1,84 @@
 ---
 id: calc2.functions-as-power-series
 title: Functions as power series
-status: planned
+status: ready
 prerequisites:
   - calc2.radius-interval
-estMinutes: 25
+estMinutes: 30
+description: Build power series for new functions from the geometric series by substitution, multiplication, and term-by-term differentiation and integration, and read impulse responses and expected values straight off the coefficients.
+summary:
+  - label: The master series
+    tex: '\frac{1}{1 - u} = \sum_{n=0}^{\infty}u^n,\quad \lvert u\rvert < 1'
+  - label: Term-by-term calculus (same R)
+    tex: '\frac{d}{dx}\sum c_nx^n = \sum nc_nx^{n-1},\quad \int\sum c_nx^n\,dx = C + \sum\frac{c_nx^{n+1}}{n + 1}'
+  - label: Two results
+    tex: '\ln(1 + x) = \sum_{n=1}^{\infty}\frac{(-1)^{n+1}x^n}{n},\quad \arctan x = \sum_{n=0}^{\infty}\frac{(-1)^nx^{2n+1}}{2n + 1}'
 ---
+
+## One series to rule them all
+
+The geometric series $\frac{1}{1 - u} = 1 + u + u^2 + \cdots$ for $\lvert u\rvert < 1$ is a factory for other series. Replace $u$ by anything and you get a new expansion, valid wherever $\lvert u\rvert < 1$:
+
+- $u = -x$: $\dfrac{1}{1 + x} = 1 - x + x^2 - x^3 + \cdots$, for $\lvert x\rvert < 1$.
+- $u = -x^2$: $\dfrac{1}{1 + x^2} = 1 - x^2 + x^4 - \cdots$, for $\lvert x\rvert < 1$.
+- $u = \frac x2$, after factoring: $\dfrac{1}{2 - x} = \dfrac12\cdot\dfrac{1}{1 - x/2} = \displaystyle\sum\frac{x^n}{2^{n+1}}$, for $\lvert x\rvert < 2$.
+- Multiply through by a power of $x$: $\dfrac{x^3}{1 - x} = x^3 + x^4 + \cdots$.
+
+<Callout kind="tip" title="Get a 1 in the denominator first">
+To expand $\frac{1}{a - bx}$, factor out $a$: $\frac1a\cdot\frac{1}{1 - (b/a)x}$. The radius is then $\left\lvert\frac ab\right\rvert$, the distance from the center to the point where the denominator vanishes. That is a general fact: the radius of a function's power series reaches out to the nearest point where the function blows up (even a complex one; $\frac{1}{1 + x^2}$ has $R = 1$ because of $x = \pm i$).
+</Callout>
+
+## Calculus term by term
+
+<Theorem name="Differentiation and integration of power series">
+If $f(x) = \sum c_n(x - a)^n$ has radius $R > 0$, then on $\lvert x - a\rvert < R$, $f$ is differentiable and
+$$f^{\prime}(x) = \sum_{n=1}^{\infty}nc_n(x - a)^{n-1},\qquad \int f(x)\,dx = C + \sum_{n=0}^{\infty}\frac{c_n(x - a)^{n+1}}{n + 1},$$
+both with the same radius $R$ (endpoint behavior may change).
+</Theorem>
+
+So you can treat a power series like a long polynomial. Two famous results:
+$$\ln(1 + x) = \int_0^x\frac{dt}{1 + t} = x - \frac{x^2}{2} + \frac{x^3}{3} - \cdots,\qquad \arctan x = \int_0^x\frac{dt}{1 + t^2} = x - \frac{x^3}{3} + \frac{x^5}{5} - \cdots$$
+Fix the constant by plugging in the center: $\ln 1 = 0$ and $\arctan 0 = 0$.
+
+<TaylorExplorer fn="atan" n={7} />
+
+## Worked examples
+
+<WorkedExample title="Differentiate the geometric series">
+Find a power series for $\dfrac{1}{(1 - x)^2}$ and use it to sum $\displaystyle\sum_{n=1}^{\infty}\frac{n}{2^n}$.
+
+<Solution>
+Differentiate $\frac{1}{1 - x} = \sum x^n$: $\dfrac{1}{(1 - x)^2} = \displaystyle\sum_{n=1}^{\infty}nx^{n-1}$. Multiply by $x$: $\dfrac{x}{(1 - x)^2} = \displaystyle\sum_{n=1}^{\infty}nx^n$. At $x = \frac12$:
+$$\sum\frac{n}{2^n} = \frac{1/2}{(1/2)^2} = 2.$$
+This is the expected number of attempts to get the first success when each try succeeds with probability $\frac12$ (for example, packet retransmissions).
+</Solution>
+</WorkedExample>
+
+<WorkedExample title="Impulse response from a transfer function">
+A digital filter has transfer function $H = \dfrac{1}{1 - 0.5x}$, where $x$ stands for a one-sample delay. Find its impulse response $h[n]$.
+
+<Solution>
+$H = \sum(0.5x)^n = \sum 0.5^nx^n$. The coefficient of $x^n$ is the output $n$ samples after a unit impulse: $h[n] = 0.5^n$, so $h[0] = 1$, $h[1] = 0.5$, $h[2] = 0.25$, and so on. Expanding a transfer function as a power series *is* finding the impulse response; this is the $z$-transform in disguise.
+</Solution>
+</WorkedExample>
+
+<WorkedExample title="A fast logarithm">
+Integrating and combining the series for $\ln(1 + x)$ and $\ln(1 - x)$ gives
+$$\ln\frac{1 + x}{1 - x} = 2\left(x + \frac{x^3}{3} + \frac{x^5}{5} + \cdots\right).$$
+Use it to compute $\ln 2$.
+
+<Solution>
+$\frac{1 + x}{1 - x} = 2$ when $x = \frac13$. Three terms give
+$$2\left(\frac13 + \frac{1}{81} + \frac{1}{1215}\right) \approx 0.693004,$$
+already within $0.00015$ of $\ln 2 = 0.693147$. The alternating harmonic series needs thousands of terms for that. Choosing a series with a small argument is the trick behind fast math libraries.
+</Solution>
+</WorkedExample>
+
+<Callout kind="ee" title="Power series as signal descriptions">
+In DSP, a power series in the delay variable is a signal: the coefficient of $x^n$ is the sample at time $n$. Multiplying two series is **convolution** of the two signals, and $\frac{1}{1 - ax}$ is the impulse response of the simplest recursive filter, $y[n] = a\,y[n-1] + x[n]$. Everything in this lesson reappears there with $x$ renamed $z^{-1}$.
+</Callout>
+
+## Further reading
+
+- OpenStax, *Calculus Volume 2*, [§6.2 Properties of Power Series](https://openstax.org/books/calculus-volume-2/pages/6-2-properties-of-power-series): combining, multiplying, differentiating and integrating series.
+- Paul Dawkins, [*Power Series and Functions*](https://tutorial.math.lamar.edu/Classes/CalcII/PowerSeriesandFunctions.aspx), Paul's Online Notes.

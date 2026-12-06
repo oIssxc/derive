@@ -1,9 +1,95 @@
 ---
 id: calc2.radius-interval
 title: Radius and interval of convergence
-status: planned
+status: ready
 prerequisites:
   - calc2.power-series
   - calc2.series-strategy
-estMinutes: 25
+estMinutes: 30
+description: Find the full interval of convergence of a power series by computing the radius with the ratio test and then testing each endpoint separately with the series tests from earlier in the unit.
+summary:
+  - label: Procedure
+    tex: '\text{1. ratio test} \Rightarrow \lvert x - a\rvert < R;\quad \text{2. test } x = a - R \text{ and } x = a + R \text{ separately}'
+  - label: Endpoint behavior
+    tex: '\text{each endpoint may converge absolutely, conditionally, or diverge}'
+  - label: Examples
+    tex: '\sum\tfrac{x^n}{n}: [-1, 1),\quad \sum\tfrac{x^n}{n^2}: [-1, 1],\quad \sum x^n: (-1, 1)'
 ---
+
+## The ratio test cannot see the edge
+
+At the endpoints $x = a \pm R$, the ratio test gives $L = 1$: no information. So finding the interval of convergence is a two-part job.
+
+1. Use the ratio (or root) test to get $\lvert x - a\rvert < R$.
+2. Substitute each endpoint into the series and test the resulting **number series** with whatever test fits: p-series, alternating series test, nth-term test, comparison.
+
+All four combinations happen: $(-1, 1)$, $[-1, 1)$, $(-1, 1]$ and $[-1, 1]$.
+
+<TaylorExplorer fn="ln1p" n={8} />
+
+Slide $x$ toward $\pm 1$ in the explorer with a high degree: at $x = 1$ the series for $\ln(1 + x)$ still converges (to $\ln 2$, slowly), but at $x = -1$ it diverges, matching the interval $(-1, 1]$.
+
+<Callout kind="tip" title="What usually happens at the endpoints">
+After substituting, the factor $\frac{(x - a)^n}{R^n}$ becomes $1^n$ or $(-1)^n$, leaving the "polynomial part" of $c_n$:
+- If $c_nR^n$ looks like $\frac{1}{n^p}$ with $p > 1$: **both** endpoints converge (absolutely).
+- If it looks like $\frac1{n^p}$ with $0 < p \le 1$: the endpoint giving $(-1)^n$ **converges** (alternating), the one giving $1^n$ **diverges**.
+- If it does not go to $0$ (like $1$ or $n$): **both diverge**.
+</Callout>
+
+## Worked examples
+
+<WorkedExample title="One endpoint in, one out">
+Find the interval of convergence of $\displaystyle\sum_{n=1}^{\infty}\frac{(x - 3)^n}{n\,2^n}$.
+
+<Solution>
+Ratio: $\frac{n}{n + 1}\cdot\frac{\lvert x - 3\rvert}{2} \to \frac{\lvert x - 3\rvert}{2} < 1$, so $1 < x < 5$.
+
+At $x = 5$: $\sum\frac{2^n}{n\,2^n} = \sum\frac1n$, diverges.
+
+At $x = 1$: $\sum\frac{(-2)^n}{n\,2^n} = \sum\frac{(-1)^n}{n}$, converges by the alternating series test.
+
+Interval: $[1, 5)$.
+</Solution>
+</WorkedExample>
+
+<WorkedExample title="The arctangent series">
+Find the interval of convergence of $\displaystyle\sum_{n=0}^{\infty}\frac{(-1)^n x^{2n+1}}{2n + 1}$ (it equals $\arctan x$).
+
+<Solution>
+Ratio: $\frac{2n + 1}{2n + 3}x^2 \to x^2 < 1$, so $-1 < x < 1$.
+
+At $x = 1$: $\sum\frac{(-1)^n}{2n + 1} = 1 - \frac13 + \frac15 - \cdots$, converges (to $\frac{\pi}{4}$, Leibniz's series).
+
+At $x = -1$: $\sum\frac{(-1)^n(-1)^{2n+1}}{2n + 1} = -\sum\frac{(-1)^n}{2n + 1}$, also converges.
+
+Interval: $[-1, 1]$.
+</Solution>
+</WorkedExample>
+
+<WorkedExample title="A shifted, scaled center">
+Find the interval of convergence of $\displaystyle\sum_{n=1}^{\infty}\frac{(2x - 1)^n}{n\,3^n}$.
+
+<Solution>
+Ratio: $\frac{\lvert 2x - 1\rvert}{3} < 1$, i.e. $\left\lvert x - \frac12\right\rvert < \frac32$. Center $\frac12$, radius $\frac32$: the open interval is $(-1, 2)$.
+
+At $x = 2$: $2x - 1 = 3$, giving $\sum\frac1n$: diverges. At $x = -1$: $2x - 1 = -3$, giving $\sum\frac{(-1)^n}{n}$: converges.
+
+Interval: $[-1, 2)$. (Factor out the $2$ before reading off the radius: $\lvert 2x - 1\rvert < 3$ means $\lvert x - \frac12\rvert < \frac32$, not radius $3$.)
+</Solution>
+</WorkedExample>
+
+<Callout kind="ee" title="Edges of convergence in practice">
+- A firmware routine that evaluates $\ln(1 + x)$ from its series works on $(-1, 1]$ but crawls near $x = 1$, so real libraries first reduce the argument (for example, using $\ln(2^k m) = k\ln 2 + \ln m$) to keep $x$ small.
+- For a $z$-transform, whether the ROC boundary circle is included decides questions like whether a marginally stable system has a frequency response on the unit circle.
+</Callout>
+
+<Callout kind="warning">
+- Never decide the endpoints with the ratio test; it always gives $1$ there.
+- Substitute the endpoint into the **whole** term, including the $(-1)^n$ that may come from $(x - a)^n$.
+- For $(bx - c)^n$, the radius is in terms of $x$, so divide by $b$.
+</Callout>
+
+## Further reading
+
+- OpenStax, *Calculus Volume 2*, [§6.1 Power Series and Functions](https://openstax.org/books/calculus-volume-2/pages/6-1-power-series-and-functions): interval of convergence examples with endpoint tests.
+- Paul Dawkins, [*Power Series*](https://tutorial.math.lamar.edu/Classes/CalcII/PowerSeries.aspx), Paul's Online Notes: endpoint analysis worked in detail.

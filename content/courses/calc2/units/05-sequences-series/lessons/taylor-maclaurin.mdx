@@ -1,9 +1,89 @@
 ---
 id: calc2.taylor-maclaurin
 title: Taylor and Maclaurin series
-status: planned
+status: ready
 prerequisites:
   - calc2.functions-as-power-series
   - calc1.higher-derivatives
-estMinutes: 25
+estMinutes: 35
+description: Build the power series of a function from its derivatives at one point, compute Taylor polynomials centered anywhere, and use them as the higher-order versions of the linear approximation.
+summary:
+  - label: Taylor series at a
+    tex: 'f(x) = \sum_{n=0}^{\infty}\frac{f^{(n)}(a)}{n!}(x - a)^n'
+  - label: Maclaurin series
+    tex: 'a = 0:\ f(x) = f(0) + f^{\prime}(0)x + \frac{f^{\prime\prime}(0)}{2!}x^2 + \cdots'
+  - label: Taylor polynomial
+    tex: 'T_n(x) = \sum_{k=0}^{n}\frac{f^{(k)}(a)}{k!}(x - a)^k'
+  - label: Coefficient ⇄ derivative
+    tex: 'c_n = \frac{f^{(n)}(a)}{n!} \iff f^{(n)}(a) = n!\,c_n'
 ---
+
+## Matching derivatives
+
+Suppose $f$ has a power series $f(x) = c_0 + c_1(x - a) + c_2(x - a)^2 + \cdots$. Plug in $x = a$: $c_0 = f(a)$. Differentiate and plug in again: $c_1 = f^{\prime}(a)$. Again: $2c_2 = f^{\prime\prime}(a)$. In general $n!\,c_n = f^{(n)}(a)$:
+
+<Theorem name="Taylor series">
+If $f$ has a power series representation at $a$, it must be
+$$f(x) = \sum_{n=0}^{\infty}\frac{f^{(n)}(a)}{n!}(x - a)^n = f(a) + f^{\prime}(a)(x - a) + \frac{f^{\prime\prime}(a)}{2!}(x - a)^2 + \cdots.$$
+When $a = 0$ it is called a **Maclaurin series**.
+</Theorem>
+
+Two consequences: a function has **at most one** power series at a given center (so any method that produces one, like the geometric tricks of the last lesson, produces *the* Taylor series), and the coefficients encode all the derivatives at $a$.
+
+## Taylor polynomials: better and better tangent lines
+
+The degree-$n$ **Taylor polynomial** $T_n(x)$ is the series cut off after $(x - a)^n$. It is the polynomial of degree $n$ that matches $f$ and its first $n$ derivatives at $a$:
+- $T_1(x) = f(a) + f^{\prime}(a)(x - a)$ is the tangent line (the linear approximation from Calc 1).
+- $T_2$ adds curvature, $T_3$ adds the change of curvature, and so on.
+
+<TaylorExplorer fn="sin" n={3} />
+
+Raise the degree and watch the polynomial hug $\sin x$ over a wider and wider range.
+
+<Callout kind="tip" title="Organize the work in a table">
+Make three columns: $n$, $f^{(n)}(x)$, $f^{(n)}(a)$. Look for a pattern after four or five rows (derivatives of $\sin$ and $\cos$ cycle with period $4$; derivatives of $e^{kx}$ just multiply by $k$; derivatives of $\ln x$ follow $\frac{(-1)^{n-1}(n - 1)!}{x^n}$). Then divide by $n!$ only at the end.
+</Callout>
+
+## Worked examples
+
+<WorkedExample title="The exponential">
+Find the Maclaurin series of $e^x$.
+
+<Solution>
+Every derivative is $e^x$, and $e^0 = 1$, so $c_n = \frac{1}{n!}$:
+$$e^x = 1 + x + \frac{x^2}{2!} + \frac{x^3}{3!} + \cdots = \sum_{n=0}^{\infty}\frac{x^n}{n!},\qquad R = \infty.$$
+At $x = 1$: $e = 1 + 1 + \frac12 + \frac16 + \frac1{24} + \cdots \approx 2.71828$.
+</Solution>
+</WorkedExample>
+
+<WorkedExample title="Sine">
+Find the Maclaurin series of $\sin x$.
+
+<Solution>
+Derivatives cycle: $\sin, \cos, -\sin, -\cos$; at $0$: $0, 1, 0, -1, 0, 1, \ldots$ Only odd powers survive, with alternating signs:
+$$\sin x = x - \frac{x^3}{3!} + \frac{x^5}{5!} - \cdots = \sum_{n=0}^{\infty}\frac{(-1)^nx^{2n+1}}{(2n + 1)!}.$$
+The small-angle approximation $\sin x \approx x$ is $T_1$; $T_3 = x - \frac{x^3}{6}$ is good to about $0.0003$ out to $x = 0.5$ (almost $30^\circ$).
+</Solution>
+</WorkedExample>
+
+<WorkedExample title="Centered away from zero">
+Find $T_2$ for $f(x) = \sqrt x$ at $a = 4$ and use it to estimate $\sqrt{4.1}$.
+
+<Solution>
+$f(4) = 2$, $f^{\prime}(x) = \frac{1}{2\sqrt x}$ so $f^{\prime}(4) = \frac14$, $f^{\prime\prime}(x) = -\frac{1}{4x^{3/2}}$ so $f^{\prime\prime}(4) = -\frac{1}{32}$:
+$$T_2(x) = 2 + \frac{x - 4}{4} - \frac{(x - 4)^2}{64}.$$
+$T_2(4.1) = 2 + 0.025 - 0.000156 = 2.024844$; the true value is $2.024846$. Center the series where you know the function well and where $x - a$ is small.
+</Solution>
+</WorkedExample>
+
+<Callout kind="ee" title="Taylor expansions everywhere in engineering">
+- **Small-signal models.** A diode's current $I = I_Se^{v/V_T}$ is expanded about the bias point: the linear term is the small-signal conductance, and the quadratic term predicts second-harmonic distortion.
+- **Physics limits.** Relativistic kinetic energy $mc^2\left(\frac{1}{\sqrt{1 - v^2/c^2}} - 1\right)$ expands to $\frac12mv^2 + \frac38\frac{mv^4}{c^2} + \cdots$: Newton is the first Taylor term.
+- **Pendulums and springs.** $\sin\theta \approx \theta$ (dropping the $\frac{\theta^3}{6}$ term) is what makes the pendulum a simple harmonic oscillator.
+</Callout>
+
+## Further reading
+
+- OpenStax, *Calculus Volume 2*, [§6.3 Taylor and Maclaurin Series](https://openstax.org/books/calculus-volume-2/pages/6-3-taylor-and-maclaurin-series).
+- Paul Dawkins, [*Taylor Series*](https://tutorial.math.lamar.edu/Classes/CalcII/TaylorSeries.aspx), Paul's Online Notes: the derivative-table method.
+- 3Blue1Brown, [*Taylor series*](https://www.3blue1brown.com/lessons/taylor-series): a visual explanation of matching derivatives.
