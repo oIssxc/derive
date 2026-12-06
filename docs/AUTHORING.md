@@ -292,7 +292,8 @@ Expressions use SymPy syntax: `x**2`, `exp(x)`, `log(x)` (natural log), `sqrt(x)
 | `series-converges` | `term`, `index`, `start`, `converges` | | SymPy convergence test |
 | `interval` | `term`, `index`, `var`, `center`, `radius` | `left`, `right`, `start` | Radius by the ratio test, plus endpoint behaviour |
 | `taylor` | `var`, `f`, `x0`, `order`, `polynomial` | `domain` | Exact Taylor polynomial |
-| `ode` | `var`, `func`, `ode`, `solution` | `ics: {"y(0)": 1, "y'(0)": 0}`, `domain` | Residual is 0 after substitution; initial conditions hold. Write `ode: "y'' + 4*y = 0"` |
+| `ode` | `var`, `func`, `ode`, `solution` | `ics: {"y(0)": 1, "y'(0)": 0}`, `domain` | Residual is 0 after substitution; initial conditions hold. Write `ode: "y'' + 4*y = 0"`; any function name works (`func: T`, `ode: "T' = -k*(T - 20)"`) |
+| `euler` | `var`, `rhs` (in `var` and `func`), `x0`, `y0`, `h`, `n`, `value` | `func` (default `y`), `tol` | Runs `n` exact Euler steps of size `h` for `y' = rhs` and compares the last value |
 | `laplace` | `t`, `s`, `f`, `F` | `domain` (s values) | Transform matches (symbolic, numeric fallback) |
 | `inverse-laplace` | `t`, `s`, `F`, `f` | `domain`, `tdomain` | Forward transform of `f` matches `F` |
 | `eigen` | `matrix`, `eigenvalues` | `eigenvectors: [{value, vector}]` | Eigenvalues with multiplicity; each vector satisfies `Av = λv` |

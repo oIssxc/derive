@@ -51,4 +51,6 @@ export const WIDGETS = {
   CentroidExplorer: lazyWidget('CentroidExplorer', () => import('./CentroidExplorer')),
   RmsExplorer: lazyWidget('RmsExplorer', () => import('./RmsExplorer')),
   PdfExplorer: lazyWidget('PdfExplorer', () => import('./PdfExplorer')),
+  SlopeField: lazyWidget('SlopeField', () => import('./SlopeField')),
+  PhasePlane: lazyWidget('PhasePlane', () => import('./PhasePlane')),
 };

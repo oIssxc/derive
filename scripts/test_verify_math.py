@@ -125,6 +125,12 @@ case("ode with initial conditions",
 case("ode residual",
      {"type": "ode", "var": "t", "func": "y", "ode": "y' + 2*y = 4", "solution": "2 + 5*exp(-2*t)"},
      {"type": "ode", "var": "t", "func": "y", "ode": "y' + 2*y = 4", "solution": "2 + 5*exp(2*t)"})
+case("ode with a named function",
+     {"type": "ode", "var": "t", "func": "T", "ode": "T' = -k*(T - 20)", "solution": "20 + 70*exp(-k*t)", "ics": {"T(0)": 90}, "domain": [0.1, 2]},
+     {"type": "ode", "var": "t", "func": "T", "ode": "T' = -k*(T - 20)", "solution": "20 + 70*exp(k*t)", "ics": {"T(0)": 90}, "domain": [0.1, 2]})
+case("euler",
+     {"type": "euler", "var": "t", "rhs": "y", "x0": 0, "y0": 1, "h": "1/2", "n": 2, "value": "9/4"},
+     {"type": "euler", "var": "t", "rhs": "y", "x0": 0, "y0": 1, "h": "1/2", "n": 2, "value": "E"})
 case("laplace",
      {"type": "laplace", "t": "t", "s": "s", "f": "exp(-t)*sin(2*t)", "F": "2/((s + 1)**2 + 4)"},
      {"type": "laplace", "t": "t", "s": "s", "f": "exp(-t)*sin(2*t)", "F": "2/((s - 1)**2 + 4)"})

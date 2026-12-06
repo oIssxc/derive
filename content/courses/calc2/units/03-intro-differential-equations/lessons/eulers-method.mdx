@@ -1,9 +1,109 @@
 ---
 id: calc2.eulers-method
-title: Euler's method
-status: planned
+title: "Euler's method"
+status: ready
 prerequisites:
   - calc2.direction-fields
   - calc1.linear-approximation
-estMinutes: 25
+estMinutes: 35
+description: Approximate the solution of an initial-value problem by walking along tangent lines in small steps, and understand how the error depends on the step size.
+summary:
+  - label: Euler step
+    tex: 't_{n+1} = t_n + h,\qquad y_{n+1} = y_n + h\,f(t_n, y_n)'
+  - label: Global error
+    tex: '\lvert y(T) - y_N\rvert \approx C\,h\quad\text{(halve } h\text{, halve the error)}'
+  - label: Richardson trick
+    tex: 'y(T) \approx 2\,y_{h/2} - y_h'
+  - label: Stability for y′ = −y/τ
+    tex: 'h < 2\tau'
 ---
+
+## Walking along tangent lines
+
+Most differential equations have no formula solution. Computers solve them by taking small steps. The simplest method, due to Euler in 1768, uses the linear approximation from Calculus 1: near $t_n$,
+$$
+y(t_n + h) \approx y(t_n) + h\,y^{\prime}(t_n) = y(t_n) + h\,f\big(t_n, y(t_n)\big).
+$$
+Start at the initial condition, follow the tangent line for a step of length $h$, recompute the slope where you land, and repeat.
+
+<Definition term="Euler's method">
+For $y^{\prime} = f(t, y)$, $y(t_0) = y_0$, and step size $h$:
+$$t_{n+1} = t_n + h,\qquad y_{n+1} = y_n + h\,f(t_n, y_n).$$
+</Definition>
+
+Keep the work in a table with columns $n$, $t_n$, $y_n$, $f(t_n, y_n)$ and $y_{n+1}$. It prevents nearly every arithmetic slip.
+
+<SlopeField preset="growth" showEuler />
+
+Turn on Euler steps in the widget and change $h$. For $y^{\prime} = 0.5y$, every step uses the slope from the **start** of the step, which is too small because the true curve keeps getting steeper. So Euler's method underestimates here, and the gap grows with $h$.
+
+## How big is the error?
+
+Each step makes a **local** error of about $\frac12 y^{\prime\prime} h^2$ (the Taylor remainder from Calculus 1). Reaching a fixed time $T$ takes $\frac{T - t_0}{h}$ steps, so the **global** error at $T$ is about (number of steps) $\times\, h^2$, which is proportional to $h$.
+
+<Theorem name="Euler's method is first order">
+For a smooth $f$, the error at a fixed time is roughly $C\,h$ for some constant $C$. Halving $h$ roughly halves the error and doubles the work.
+</Theorem>
+
+That's slow: 10 times the accuracy costs 10 times the steps. Better methods (improved Euler, Runge–Kutta) use slopes at several points per step and get errors like $h^2$ or $h^4$. The widget's solid curve is drawn with fourth-order Runge–Kutta.
+
+<KeyIdea>**Richardson extrapolation**, a trick most courses skip. If the error is about $Ch$, then $y_h \approx y + Ch$ and $y_{h/2} \approx y + \frac{Ch}{2}$. Eliminate $C$: $y \approx 2y_{h/2} - y_h$. Two cheap Euler runs combine into a much better answer.</KeyIdea>
+
+## When Euler's method blows up
+
+Apply Euler to a decaying RC voltage $v^{\prime} = -\frac{v}{\tau}$:
+$$v_{n+1} = v_n - \frac{h}{\tau}v_n = \left(1 - \frac{h}{\tau}\right)v_n.$$
+The true solution decays, but the numbers shrink only if $\left\lvert 1 - \frac h\tau\right\rvert < 1$, that is $h < 2\tau$. Take larger steps and the "solution" oscillates with growing amplitude. A circuit with one fast time constant (say $1\ \mu$s) and one slow one forces tiny steps for the whole simulation. Such equations are called **stiff**, and it is why SPICE uses implicit methods like backward Euler and the trapezoidal rule, which stay stable for any $h$.
+
+## Worked examples
+
+<WorkedExample title="Two steps of growth">
+Use Euler's method with $h = 0.5$ to estimate $y(1)$ for $y^{\prime} = y$, $y(0) = 1$.
+
+<Solution>
+| $n$ | $t_n$ | $y_n$ | $f = y_n$ | $y_{n+1} = y_n + 0.5f$ |
+| --- | --- | --- | --- | --- |
+| 0 | 0 | 1 | 1 | 1.5 |
+| 1 | 0.5 | 1.5 | 1.5 | 2.25 |
+
+So $y(1) \approx 2.25$. The exact value is $e \approx 2.718$, an error of $0.47$. With $h = \frac1n$ in general, Euler gives $\left(1 + \frac1n\right)^n$, the famous limit that defines $e$.
+</Solution>
+</WorkedExample>
+
+<WorkedExample title="An equation that depends on t">
+Estimate $y(1)$ for $y^{\prime} = t - y$, $y(0) = 2$, with $h = 0.5$.
+
+<Solution>
+Step 1: $f(0, 2) = -2$, so $y_1 = 2 + 0.5(-2) = 1$ at $t = 0.5$.
+Step 2: $f(0.5, 1) = -0.5$, so $y_2 = 1 + 0.5(-0.5) = 0.75$ at $t = 1$.
+The exact solution is $y = t - 1 + 3e^{-t}$, so $y(1) = 3e^{-1} \approx 1.104$. The big error comes from the first step, where the slope changes quickly.
+</Solution>
+</WorkedExample>
+
+<WorkedExample title="Too large a step on an RC circuit">
+For $v^{\prime} = -1000v$ ($\tau = 1$ ms) with $v(0) = 1$, take three Euler steps with $h = 3$ ms.
+
+<Solution>
+The update factor is $1 - \frac{h}{\tau} = 1 - 3 = -2$. So $v_1 = -2$, $v_2 = 4$, $v_3 = -8$. The real voltage is practically $0$ after 9 ms, but Euler's answer oscillates and grows. Any $h < 2$ ms is stable; for accuracy you'd want $h$ well under $\tau$.
+</Solution>
+</WorkedExample>
+
+<Callout kind="ee" title="Numerical solvers in engineering">
+- **SPICE** (LTspice, ngspice) steps every circuit through time with methods like these, adjusting $h$ automatically to keep the local error small.
+- **Microcontrollers** run discrete-time versions of DEs every sample period: a digital low-pass filter $y_{n+1} = y_n + \frac{h}{\tau}(x_n - y_n)$ is literally Euler's method on an RC circuit.
+- **Physics engines and games** update positions and velocities with Euler-type steps; the symplectic Euler variant keeps orbits from spiraling out.
+- The stability limit $h < 2\tau$ is a real design rule for sample rates in control loops.
+</Callout>
+
+<Callout kind="warning">
+- Use the slope at the **start** of each step, $f(t_n, y_n)$, not at the end.
+- Update $t$ as well as $y$; many errors come from evaluating $f$ at the old $t$.
+- Smaller $h$ is more accurate but takes more steps; count steps as $\frac{T - t_0}{h}$.
+- Don't round intermediate values heavily; errors compound.
+</Callout>
+
+## Further reading
+
+- OpenStax, *Calculus Volume 2*, [§4.2 Direction Fields and Numerical Methods](https://openstax.org/books/calculus-volume-2/pages/4-2-direction-fields-and-numerical-methods).
+- Paul Dawkins, [*Euler's Method*](https://tutorial.math.lamar.edu/classes/de/EulersMethod.aspx), Paul's Online Notes: includes a table showing the error halving as $h$ halves.
+- L. N. Trefethen, Á. Birkisson and T. A. Driscoll, [*Exploring ODEs*](https://people.maths.ox.ac.uk/trefethen/ExplODE/) (SIAM, 2018), free online: a computation-first DE book from Oxford; its chapters and appendix on numerical methods explain why stiff equations need special solvers.

@@ -95,6 +95,7 @@ export const verifyTypes = [
   'series-sum',
   'series-converges',
   'ode',
+  'euler',
   'laplace',
   'inverse-laplace',
   'eigen',

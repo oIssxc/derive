@@ -612,7 +612,11 @@ def V_ode(b: dict) -> Callable[[sp.Expr, dict], None]:
     yf = sp.Function(b["func"])
     yname = b["func"]
     # ode: "y'' + 4*y = 0" written with y, yp (y'), ypp (y'') or Derivative(y(x), x)
-    raw = str(b["ode"]).replace("y''", "ypp").replace("y'", "yp") if yname == "y" else str(b["ode"])
+    # y'' -> ypp and y' -> yp for any function name (T'' -> Tpp, Q' -> Qp)
+    pre = r"(?<![A-Za-z_])" + re.escape(yname)
+    raw = re.sub(pre + "'''", yname + "ppp", str(b["ode"]))
+    raw = re.sub(pre + "''", yname + "pp", raw)
+    raw = re.sub(pre + "'", yname + "p", raw)
     if "=" in raw and "==" not in raw and not raw.strip().startswith("Eq("):
         lhs_s, rhs_s = raw.split("=", 1)
         ode = P(lhs_s) - P(rhs_s)
@@ -632,6 +636,25 @@ def V_ode(b: dict) -> Callable[[sp.Expr, dict], None]:
     sfree = sorted(sol.free_symbols, key=str)
     sdom = parse_domain(b.get("domain"), sfree)
     return lambda e, s: equivalent(e.subs(s) if s else e, sol, sfree, sdom, what="step vs solution: ")
+
+
+def V_euler(b: dict) -> Callable[[sp.Expr, dict], None]:
+    """Euler's method for y' = rhs(x, y): n steps of size h from (x0, y0) must land on `value`."""
+    require(b, "var", "rhs", "x0", "y0", "h", "n", "value")
+    x = sym(b["var"])
+    y = sym(b.get("func", "y"))
+    rhs = P(b["rhs"])
+    xk, yk = P(b["x0"]), P(b["y0"])
+    h = sp.nsimplify(P(b["h"]), rational=True)
+    n = int(b["n"])
+    if n < 1 or n > 1000:
+        raise VerifyError("euler: n must be between 1 and 1000")
+    for _ in range(n):
+        yk = sp.expand(yk + h * rhs.subs({x: xk, y: yk}))
+        xk = xk + h
+    tol = b.get("tol")
+    check_value(yk, P(b["value"]), tol, f"Euler y after {n} steps: ")
+    return lambda e, s: check_value(e.subs(s) if s else e, yk, tol, "step vs Euler value: ")
 
 
 def _laplace(f: sp.Expr, t: sp.Symbol, s: sp.Symbol) -> sp.Expr:
@@ -1109,6 +1132,7 @@ TYPES: dict[str, Callable[[dict], Callable[[sp.Expr, dict], None]]] = {
     "series-sum": V_series_sum,
     "series-converges": V_series_converges,
     "ode": V_ode,
+    "euler": V_euler,
     "laplace": V_laplace,
     "inverse-laplace": V_inverse_laplace,
     "eigen": V_eigen,

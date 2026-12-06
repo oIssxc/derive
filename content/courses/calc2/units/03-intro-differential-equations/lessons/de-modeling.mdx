@@ -1,8 +1,106 @@
 ---
 id: calc2.de-modeling
 title: Modeling with differential equations
-status: planned
+status: ready
 prerequisites:
   - calc1.antiderivatives
-estMinutes: 25
+estMinutes: 35
+description: What a differential equation is, how to check a solution, and how to turn a physical situation into an equation using "rate of change = rate in − rate out".
+summary:
+  - label: Differential equation
+    tex: 'F\left(t, y, y^{\prime}, y^{\prime\prime}, \ldots\right) = 0'
+  - label: Order
+    tex: '\text{the highest derivative that appears}'
+  - label: Initial-value problem
+    tex: 'y^{\prime} = f(t, y),\quad y(t_0) = y_0'
+  - label: Modeling principle
+    tex: '\frac{dQ}{dt} = \text{rate in} - \text{rate out}'
 ---
+
+## Equations whose unknown is a function
+
+An algebra equation like $x^2 = 4$ asks for a **number**. A **differential equation** (DE) asks for a **function**, and it describes that function by how it changes:
+$$
+y^{\prime} = 0.5\,y \qquad\text{"the growth rate is half the current size."}
+$$
+Many laws of nature and engineering are statements about rates, not values. Newton's second law $F = m\frac{dv}{dt}$, the capacitor law $i = C\frac{dv}{dt}$ and the inductor law $v = L\frac{di}{dt}$ are all differential equations waiting to happen.
+
+<Definition term="Solution, order, general and particular solutions">
+A **solution** of a DE on an interval is a function that makes the equation true for every $t$ in that interval. The **order** of a DE is the highest derivative in it. The **general solution** is the family of all solutions, usually with arbitrary constants (one per order). A **particular solution** picks the constants, typically from **initial conditions** like $y(0) = 2$.
+</Definition>
+
+A first-order DE together with one initial condition, $y^{\prime} = f(t, y)$, $y(t_0) = y_0$, is an **initial-value problem** (IVP).
+
+## Checking a solution is just differentiation
+
+You don't need to know how to solve a DE to check a proposed solution. Plug it in.
+
+<KeyIdea>To verify a solution: compute the derivatives it needs, substitute into **both sides**, and simplify until they match for all $t$. Then check the initial conditions separately. This is the most reliable skill in the whole subject, and the verifier on this site does exactly this.</KeyIdea>
+
+## Building a model
+
+Most first models come from one bookkeeping rule. If $Q(t)$ is an amount of something (charge, salt, heat, people, money),
+$$
+\frac{dQ}{dt} = \text{rate in} - \text{rate out}.
+$$
+Then each "rate" is translated from words: "proportional to" means a constant times, "per unit time" means a rate, and so on.
+
+| Situation | Model | Where the terms come from |
+| --- | --- | --- |
+| Population | $P^{\prime} = rP$ | births minus deaths, each proportional to $P$ |
+| Falling with drag | $mv^{\prime} = mg - kv$ | Newton's law: gravity minus air resistance |
+| RC circuit | $RC\,v^{\prime} + v = V_s$ | KVL: $V_s = iR + v$ with $i = Cv^{\prime}$ |
+| Cooling coffee | $T^{\prime} = -k(T - T_{\text{room}})$ | heat loss proportional to the temperature gap |
+| LC circuit | $LC\,v^{\prime\prime} + v = 0$ | energy sloshing between $L$ and $C$ |
+
+<SlopeField preset="cooling" />
+
+Before solving anything, look for **equilibrium** (constant) solutions: set $y^{\prime} = 0$. A falling object's terminal velocity, a capacitor's final voltage and a coffee cup's final temperature are all equilibria you can find without any calculus beyond setting a derivative to zero.
+
+## Worked examples
+
+<WorkedExample title="Checking a solution and fitting an initial condition">
+Show that $y = Ce^{-2t} + 3$ solves $y^{\prime} = -2y + 6$ for every constant $C$, then find the solution with $y(0) = 10$.
+
+<Solution>
+$y^{\prime} = -2Ce^{-2t}$. The right side is $-2\left(Ce^{-2t} + 3\right) + 6 = -2Ce^{-2t}$. The sides match for all $t$, so it is a solution for every $C$. With $y(0) = C + 3 = 10$, $C = 7$: $y = 7e^{-2t} + 3$. As $t \to \infty$, $y \to 3$, the equilibrium you get from $0 = -2y + 6$.
+</Solution>
+</WorkedExample>
+
+<WorkedExample title="Modeling an RC circuit">
+A $5$ V source charges a capacitor $C$ through a resistor $R$. Write a DE for the capacitor voltage $v(t)$ and find its equilibrium.
+
+<Solution>
+Kirchhoff's voltage law around the loop: $V_s = v_R + v = Ri + v$. The capacitor law gives $i = C\frac{dv}{dt}$. So
+$$RC\,v^{\prime} + v = 5.$$
+At equilibrium $v^{\prime} = 0$, so $v = 5$ V: the capacitor charges up to the source voltage. The product $\tau = RC$ has units of seconds and sets how fast that happens; with $R = 1\ \text{k}\Omega$ and $C = 1\ \text{mF}$, $\tau = 1$ s.
+</Solution>
+</WorkedExample>
+
+<WorkedExample title="Exponential solutions of a second-order equation">
+For which constants $r$ does $y = e^{rt}$ solve $y^{\prime\prime} - y^{\prime} - 6y = 0$?
+
+<Solution>
+Substitute $y^{\prime} = re^{rt}$ and $y^{\prime\prime} = r^2e^{rt}$: $\left(r^2 - r - 6\right)e^{rt} = 0$. Since $e^{rt} \ne 0$, we need $r^2 - r - 6 = (r - 3)(r + 2) = 0$, so $r = 3$ or $r = -2$. Guessing an exponential turns a differential equation into an algebra equation; this trick runs all of Differential Equations and circuit analysis.
+</Solution>
+</WorkedExample>
+
+<Callout kind="ee" title="Every circuit with a capacitor or inductor is a differential equation">
+- **RC and RL circuits** give first-order DEs; their time constants $\tau = RC$ and $\tau = \frac{L}{R}$ are why your laptop charger soft-starts and why switch contacts spark.
+- **RLC circuits** give second-order DEs, the same equation as a mass on a spring. Radio tuners, filters and oscillators live here.
+- **Physics**: Newton's second law with forces that depend on position or velocity is always a DE. Analytical Physics will set them up for you constantly.
+- **Simulation**: SPICE, the circuit simulator EEs use daily, is at heart a numerical DE solver (see Euler's method later in this unit).
+</Callout>
+
+<Callout kind="warning">
+- A solution is a **function**, not a number. "Solve" means find $y(t)$.
+- Substitute into the whole equation; checking one side tells you nothing.
+- Initial conditions pick constants **after** you have the general solution.
+- Units must match on both sides; it is a fast way to catch a modeling error.
+</Callout>
+
+## Further reading
+
+- OpenStax, *Calculus Volume 2*, [§4.1 Basics of Differential Equations](https://openstax.org/books/calculus-volume-2/pages/4-1-basics-of-differential-equations).
+- Paul Dawkins, [*Modeling with First Order Differential Equations*](https://tutorial.math.lamar.edu/Classes/DE/Modeling.aspx), Paul's Online Notes: mixing, population and falling-object models built step by step from "rate in − rate out".
+- SIMIODE, [*Systemic Initiative for Modeling Investigations and Opportunities with Differential Equations*](https://qubeshub.org/community/groups/simiode): free classroom modeling scenarios with real data (draining tanks, cooling, drug dosing). W. Ding and coauthors, [*Experience and Lessons Learned from Using SIMIODE Modeling Scenarios*](https://tour.mtsu.edu/faculty/wding/PRIMUS2019.pdf) (PRIMUS, 2019), describe what happened when a DE course started each topic from such a scenario and had students build the model themselves.

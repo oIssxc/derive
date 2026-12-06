@@ -1,8 +1,94 @@
 ---
 id: calc2.newtons-cooling
-title: Newton's law of cooling
-status: planned
+title: "Newton's law of cooling"
+status: ready
 prerequisites:
   - calc2.exponential-growth-decay
-estMinutes: 25
+estMinutes: 30
+description: An object's temperature approaches its surroundings exponentially. The same equation gives the thermal time constant of a transistor on a heat sink.
+summary:
+  - label: The law
+    tex: 'T^{\prime} = -k\left(T - T_a\right)'
+  - label: Solution
+    tex: 'T(t) = T_a + \left(T_0 - T_a\right)e^{-kt}'
+  - label: Thermal RC
+    tex: 'C_{th}T^{\prime} = P - \frac{T - T_a}{R_{th}},\quad \tau = R_{th}C_{th}'
 ---
+
+## The gap decays
+
+Newton proposed that an object loses heat at a rate proportional to how much hotter it is than its surroundings at temperature $T_a$ (the ambient temperature):
+$$
+\frac{dT}{dt} = -k\left(T - T_a\right),\qquad k > 0.
+$$
+The trick is to look at the **gap** $u = T - T_a$. Since $T_a$ is constant, $u^{\prime} = T^{\prime} = -ku$: the gap decays exponentially.
+
+<Theorem name="Newton's law of cooling">
+$$T(t) = T_a + \left(T_0 - T_a\right)e^{-kt}.$$
+It works for heating too: if $T_0 < T_a$ the gap is negative and shrinks toward $0$.
+</Theorem>
+
+<SlopeField preset="cooling" />
+
+The ambient temperature $T_a$ is a stable equilibrium. Every solution approaches it with time constant $\tau = \frac1k$. Two measurements find $k$, exactly as for any exponential.
+
+<KeyIdea>Newton's law is a **model**, not a law of nature. It works well for small temperature gaps and forced convection (a fan). For big gaps, radiation (proportional to $T^4 - T_a^4$, in kelvins) and natural convection (closer to $(T - T_a)^{5/4}$) take over, and real cooling is faster at first than the exponential predicts. Knowing when a model applies is half of engineering.</KeyIdea>
+
+## The thermal–electrical analogy
+
+Heat flow behaves like current: temperature difference is voltage, **thermal resistance** $R_{th}$ (°C/W) is resistance, and **thermal capacitance** $C_{th}$ (J/°C) is capacitance. A component dissipating power $P$ on a heat sink obeys
+$$
+C_{th}\frac{dT}{dt} = P - \frac{T - T_a}{R_{th}},
+$$
+which is an RC circuit driven by a current source. Its steady state is $T = T_a + PR_{th}$ (the formula on every datasheet) and its time constant is $\tau = R_{th}C_{th}$. Datasheet "transient thermal impedance" curves are built from chains of these RC stages.
+
+## Worked examples
+
+<WorkedExample title="Finding k from two readings">
+Coffee at $90$°C sits in a $20$°C room. After 5 minutes it is $70$°C. When will it be $50$°C?
+
+<Solution>
+$T = 20 + 70e^{-kt}$. From $70 = 20 + 70e^{-5k}$: $e^{-5k} = \frac57$, so $k = \frac{\ln(7/5)}{5} \approx 0.0673$ per minute. Then $50 = 20 + 70e^{-kt}$ gives $e^{-kt} = \frac37$ and $t = \frac{\ln(7/3)}{k} \approx 12.6$ minutes.
+</Solution>
+</WorkedExample>
+
+<WorkedExample title="Junction temperature of a MOSFET">
+A MOSFET dissipates $5$ W on a heat sink with $R_{th} = 10$ °C/W and $C_{th} = 2$ J/°C, in $25$°C air. Find $T(t)$ if it starts at $25$°C.
+
+<Solution>
+Steady state: $T_\infty = 25 + 5\cdot 10 = 75$°C. Time constant: $\tau = 10\cdot 2 = 20$ s. Rewrite the equation as $T^{\prime} = -\frac{1}{20}(T - 75)$, Newton's law with "ambient" $75$. So
+$$T(t) = 75 - 50e^{-t/20}.$$
+After one time constant it reaches $75 - 50e^{-1} \approx 56.6$°C, and it is within $1$°C of $75$ after about $20\ln 50 \approx 78$ s. A short pulse of power heats it far less than the steady-state number suggests, which is why datasheets allow higher pulsed currents.
+</Solution>
+</WorkedExample>
+
+<WorkedExample title="When to add the cream">
+Coffee at $90$°C cools in a $20$°C room with $k = 0.1$ per minute. Adding cold cream drops the temperature by $10$°C instantly. You'll drink in 10 minutes. Add the cream now or just before drinking?
+
+<Solution>
+Now: start at $80$: $T(10) = 20 + 60e^{-1} \approx 42.1$°C.
+Later: $20 + 70e^{-1} \approx 45.8$, minus $10$ gives $35.8$°C.
+Adding it later gives cooler coffee, by $10\left(1 - e^{-1}\right) \approx 6.3$°C. Hot coffee loses heat faster, so keeping it hotter during the wait (no cream yet) makes it lose more. Add the cream first if you want it warmer.
+</Solution>
+</WorkedExample>
+
+<Callout kind="ee" title="Thermal design is an RC problem">
+- **Heat sinks, MOSFETs and voltage regulators**: $T_j = T_a + P\,R_{\theta JA}$ in steady state; the time constant decides how long an overload can last.
+- **Battery packs** heat under load and cool in the same exponential way; battery management systems model this to limit charging current.
+- **Thermistors and temperature sensors** have their own time constant, so a probe reading lags the true temperature by about $\tau$.
+- **Physics**: the same mathematics describes a capacitor charging, a spring with heavy damping, and a drug clearing from the bloodstream.
+</Callout>
+
+<Callout kind="warning">
+- Apply the exponential to the **gap** $T - T_a$, not to $T$.
+- $k$ is positive in $T^{\prime} = -k(T - T_a)$; the minus sign makes it cool.
+- Use consistent time units when you find $k$ and when you use it.
+- Newton's law needs a constant ambient temperature; a changing $T_a(t)$ makes the equation linear first-order (next lessons).
+</Callout>
+
+## Further reading
+
+- Paul Dawkins, [*Modeling with First Order Differential Equations*](https://tutorial.math.lamar.edu/Classes/DE/Modeling.aspx), Paul's Online Notes.
+- Analog Devices, [*Use Thermal Analysis to Predict an IC's Transient Behavior and Avoid Overheating*](https://www.analog.com/en/resources/technical-articles/use-thermal-analysis-to-predict-an-ics-transient-behavior-and-avoid-overheating.html): thermal RC networks and transient heating of real chips.
+- ROHM Semiconductor, [*What is a Thermal Model?*](https://fscdn.rohm.com/en/products/databook/applinote/discrete/diodes/what_is_a_thermal_model_di_an-e.pdf) application note: the Foster and Cauer RC ladders behind datasheet thermal-impedance curves.
+- Wikipedia, [*Newton's law of cooling*](https://en.wikipedia.org/wiki/Newton%27s_law_of_cooling): the history, and when convection and radiation make the simple model inaccurate.
