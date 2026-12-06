@@ -40,7 +40,7 @@ export function Callout({ kind = 'note', title, children }: { kind?: keyof typeo
   const c = CALLOUT[kind];
   const Icon = c.icon;
   return (
-    <aside className="avoid-break my-5 rounded-xl border p-4" style={{ borderColor: `color-mix(in oklab, ${c.color} 35%, transparent)`, background: `color-mix(in oklab, ${c.color} 6%, transparent)` }}>
+    <aside data-callout={kind} className="avoid-break my-5 rounded-xl border p-4" style={{ borderColor: `color-mix(in oklab, ${c.color} 35%, transparent)`, background: `color-mix(in oklab, ${c.color} 6%, transparent)` }}>
       <p className="mb-1.5 flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-wider" style={{ color: c.color }}>
         <Icon className="size-3.5" /> {title ?? c.label}
       </p>

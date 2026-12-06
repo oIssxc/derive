@@ -7,7 +7,9 @@ test('print worksheet has problems, an answer key and full solutions', async ({ 
   await page.goto('/print/topic/calc2.partial-fractions');
   const sheet = page.getByTestId('worksheet');
   await expect(sheet).toBeVisible();
-  await expect(page.getByTestId('worksheet-problem')).toHaveCount(10);
+  const yaml = readFileSync('content/courses/calc2/units/01-integration-techniques/practice/partial-fractions.yaml', 'utf8');
+  const problemCount = yaml.match(/^ {2}- id: /gm)!.length;
+  await expect(page.getByTestId('worksheet-problem')).toHaveCount(problemCount);
   await expect(page.getByTestId('answer-key')).toBeVisible();
   await expect(page.getByTestId('full-solutions')).toBeVisible();
   await expect(sheet.locator('.katex-error')).toHaveCount(0);
