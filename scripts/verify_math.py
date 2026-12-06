@@ -175,9 +175,9 @@ def num(expr: sp.Expr, subs: dict | None = None) -> complex | None:
         return None
 
 
-def close(a: complex, b: complex, tol: float | None = None) -> bool:
+def close(a: complex, b: complex, tol: float | str | None = None) -> bool:
     if tol is not None:
-        return abs(a - b) <= tol
+        return abs(a - b) <= float(tol)  # YAML 1.1 reads `1e-9` as a string
     return abs(a - b) <= REL_TOL * max(1.0, abs(a), abs(b))
 
 

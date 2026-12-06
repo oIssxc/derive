@@ -53,4 +53,7 @@ export const WIDGETS = {
   PdfExplorer: lazyWidget('PdfExplorer', () => import('./PdfExplorer')),
   SlopeField: lazyWidget('SlopeField', () => import('./SlopeField')),
   PhasePlane: lazyWidget('PhasePlane', () => import('./PhasePlane')),
+  ParametricTracer: lazyWidget('ParametricTracer', () => import('./ParametricTracer')),
+  PolarGrapher: lazyWidget('PolarGrapher', () => import('./PolarGrapher')),
+  ConicExplorer: lazyWidget('ConicExplorer', () => import('./ConicExplorer')),
 };
