@@ -46,8 +46,12 @@ export default function WorkAsArea({
 }) {
   const [mode, setMode] = useState<Mode>(mode0);
   const [k, setK] = useState(50);
-  const [a, setA] = useState(mode0 === 'bucket' ? 0 : mode0 === 'coulomb' ? 0.05 : 0.1);
-  const [b, setB] = useState(mode0 === 'bucket' ? 10 : mode0 === 'coulomb' ? 0.1 : 0.3);
+  const [a, setA] = useState(
+    mode0 === "bucket" ? 0 : mode0 === "coulomb" ? 0.05 : 0.1,
+  );
+  const [b, setB] = useState(
+    mode0 === "bucket" ? 10 : mode0 === "coulomb" ? 0.1 : 0.3,
+  );
   const M = MODES[mode];
 
   const f = useMemo(() => {

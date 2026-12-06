@@ -317,7 +317,8 @@ export default function SolidOfRevolution({
   const maxR = Math.max(...pts.map((p) => Math.abs(p[0])));
   const hs = pts.map((p) => p[1]);
   const size = Math.max(2 * maxR, Math.max(...hs) - Math.min(...hs));
-  const cam = 1.1 * Math.hypot(2 * maxR, Math.max(...hs) - Math.min(...hs)) + 0.4;
+  const cam =
+    1.1 * Math.hypot(2 * maxR, Math.max(...hs) - Math.min(...hs)) + 0.4;
   const floor =
     P.axis === "x"
       ? -maxR - 0.25

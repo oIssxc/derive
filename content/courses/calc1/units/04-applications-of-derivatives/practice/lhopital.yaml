@@ -190,6 +190,80 @@ problems:
       to: 0
       value: '0'
 
+  - id: calc1.lhopital.p11
+    difficulty: 2
+    statement: 'In an RL circuit, $i(t) = \dfrac{V}{R}\left(1 - e^{-Rt/L}\right)$. With $V = 12$ V, $L = 2$ H and $t = 1$ s, find $\displaystyle\lim_{R\to0^+}\frac{12}{R}\left(1 - e^{-R/2}\right)$ and interpret it.'
+    hints:
+      - >-
+        The form is $\frac00$.
+      - >-
+        Differentiate the numerator $12(1 - e^{-R/2})$ with respect to $R$.
+    steps:
+      - math: '\lim_{R\to0^+}\frac{12(1 - e^{-R/2})}{R} = \lim_{R\to0^+}\frac{6e^{-R/2}}{1}'
+        why: L'Hôpital's rule on $\frac00$.
+      - math: '= 6\ \text{A}'
+        why: >-
+          Substitute $R = 0$. With no resistance, current ramps linearly: $i = \frac{V}{L}t = 6$ A at $t = 1$.
+        check:
+          type: limit
+          var: R
+          expr: '12*(1 - exp(-R/2))/R'
+          to: 0
+          dir: '+'
+          value: '6'
+    answer: '$6$ A, matching a pure inductor $i = \frac{V}{L}t$'
+    commonMistakes:
+      - >-
+        Answering $\infty$ from the $\frac{12}{R}$ factor alone.
+      - >-
+        Differentiating with respect to $t$ instead of $R$.
+    verify:
+      type: limit
+      var: R
+      expr: '12*(1 - exp(-R/2))/R'
+      to: 0
+      dir: '+'
+      value: '6'
+
+  - id: calc1.lhopital.p12
+    difficulty: 2
+    statement: 'Show that $\displaystyle\lim_{n\to\infty}\left(1 + \frac{0.08}{n}\right)^n = e^{0.08}$, the growth factor of continuous compounding at $8\%$.'
+    hints:
+      - >-
+        Take logs: $n\ln\left(1 + \frac{0.08}{n}\right)$, an $\infty\cdot0$ form.
+      - >-
+        Rewrite as $\frac{\ln(1 + 0.08u)}{u}$ with $u = \frac1n\to0^+$.
+    steps:
+      - math: '\lim_{u\to0^+}\frac{\ln(1 + 0.08u)}{u} = \lim_{u\to0^+}\frac{0.08}{1 + 0.08u} = 0.08'
+        why: L'Hôpital on $\frac00$.
+        check:
+          type: limit
+          var: u
+          expr: 'log(1 + 2*u/25)/u'
+          to: 0
+          dir: '+'
+          value: '2/25'
+      - math: '\lim_{n\to\infty}\left(1 + \tfrac{0.08}{n}\right)^n = e^{0.08} \approx 1.0833'
+        why: Exponentiate the limit of the logarithm.
+        check:
+          type: limit
+          var: n
+          expr: '(1 + Rational(2, 25)/n)**n'
+          to: oo
+          value: 'exp(Rational(2, 25))'
+    answer: '$e^{0.08} \approx 1.0833$'
+    commonMistakes:
+      - >-
+        Saying $1^\infty = 1$.
+      - >-
+        Forgetting to exponentiate at the end.
+    verify:
+      type: limit
+      var: n
+      expr: '(1 + Rational(2, 25)/n)**n'
+      to: oo
+      value: 'exp(Rational(2, 25))'
+
   - id: calc1.lhopital.p08
     difficulty: 3
     statement: 'Evaluate $\displaystyle\lim_{x\to\infty}\left(1 + \frac{3}{x}\right)^{x}$.'
@@ -271,3 +345,48 @@ problems:
       expr: '(1 - exp(-s*T))/s'
       to: 0
       value: 'T'
+
+  - id: calc1.lhopital.p13
+    difficulty: 3
+    statement: 'Planck''s radiation law contains the factor $\dfrac{x}{e^x - 1}$, where $x = \dfrac{hf}{kT}$. Find $\displaystyle\lim_{x\to0}\frac{x}{e^x - 1}$ (the low-frequency, classical limit) and $\displaystyle\lim_{x\to\infty}\frac{x}{e^x - 1}$.'
+    hints:
+      - >-
+        At $0$ the form is $\frac00$.
+      - >-
+        At $\infty$ the form is $\frac\infty\infty$.
+    steps:
+      - math: '\lim_{x\to0}\frac{x}{e^x - 1} = \lim_{x\to0}\frac{1}{e^x} = 1'
+        why: L'Hôpital at $0$. This recovers the classical Rayleigh-Jeans law.
+        check:
+          type: limit
+          var: x
+          expr: 'x/(exp(x) - 1)'
+          to: 0
+          value: '1'
+      - math: '\lim_{x\to\infty}\frac{x}{e^x - 1} = \lim_{x\to\infty}\frac{1}{e^x} = 0'
+        why: L'Hôpital at $\infty$. High frequencies are suppressed, which resolved the "ultraviolet catastrophe".
+        check:
+          type: limit
+          var: x
+          expr: 'x/(exp(x) - 1)'
+          to: oo
+          value: '0'
+    answer: '$1$ as $x\to0$; $0$ as $x\to\infty$'
+    commonMistakes:
+      - >-
+        Answering $0$ at $x\to0$ by looking only at the numerator.
+      - >-
+        Applying the rule to a form that is not indeterminate.
+    verify:
+      type: multi
+      parts:
+        - type: limit
+          var: x
+          expr: 'x/(exp(x) - 1)'
+          to: 0
+          value: '1'
+        - type: limit
+          var: x
+          expr: 'x/(exp(x) - 1)'
+          to: oo
+          value: '0'
