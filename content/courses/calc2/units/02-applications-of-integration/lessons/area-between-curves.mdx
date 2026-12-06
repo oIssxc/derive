@@ -1,8 +1,130 @@
 ---
 id: calc2.area-between-curves
 title: Area between curves (dx and dy)
-status: planned
+status: ready
 prerequisites:
   - calc1.ftc-part-2
-estMinutes: 25
+estMinutes: 35
+description: Find the area of a region trapped between two curves by integrating the length of a thin strip, sliced vertically or horizontally.
+summary:
+  - label: Vertical strips (dx)
+    tex: 'A = \int_a^b \big[f_{\text{top}}(x) - f_{\text{bottom}}(x)\big]\,dx'
+  - label: Horizontal strips (dy)
+    tex: 'A = \int_c^d \big[x_{\text{right}}(y) - x_{\text{left}}(y)\big]\,dy'
+  - label: Curves that cross
+    tex: 'A = \int_a^b \lvert f(x) - g(x)\rvert\,dx \quad\text{(split at each crossing)}'
+  - label: Recipe
+    tex: '\text{sketch} \to \text{intersections} \to \text{choose } dx \text{ or } dy \to \text{top} - \text{bottom}'
 ---
+
+## From "area under" to "area between"
+
+In Calc 1, $\int_a^b f(x)\,dx$ measured the signed area between a curve and the $x$-axis. Most real regions are not bounded by an axis. They are trapped between two curves: the cross-section of a beam, the gap between a signal and its approximation, the region between a supply curve and a price line.
+
+The fix is a single idea you will reuse for the rest of this unit: **slice the region into thin strips, find the size of one strip, and add them up with an integral.**
+
+A vertical strip at position $x$ with width $dx$ runs from the lower curve to the upper curve. Its height is $f_{\text{top}}(x) - f_{\text{bottom}}(x)$, so its area is approximately $\big[f_{\text{top}}(x) - f_{\text{bottom}}(x)\big]\,dx$. Adding infinitely many of them is exactly what $\int$ does.
+
+<AreaBetweenCurves preset="parabola" />
+
+Drag the strip across the region. Its height is always top minus bottom, and that height is the integrand.
+
+## The two formulas
+
+<Definition term="Area between curves (vertical strips)">
+If $f$ and $g$ are continuous and $f(x) \ge g(x)$ on $[a, b]$, the area of the region between them is
+$$
+A = \int_a^b \big[f(x) - g(x)\big]\,dx.
+$$
+</Definition>
+
+<Definition term="Area between curves (horizontal strips)">
+If a region is bounded on the left by $x = g(y)$ and on the right by $x = f(y)$ for $c \le y \le d$, with $f(y) \ge g(y)$, then
+$$
+A = \int_c^d \big[f(y) - g(y)\big]\,dy.
+$$
+</Definition>
+
+Note that neither formula needs the curves to be above the axis. If both dip below it, the difference $f - g$ is still the strip's height, and still positive.
+
+<Theorem name="Curves that cross">
+For any continuous $f$ and $g$ on $[a, b]$,
+$$
+A = \int_a^b \lvert f(x) - g(x)\rvert\,dx.
+$$
+In practice: find every crossing in $(a, b)$, split there, and on each piece integrate (top minus bottom).
+</Theorem>
+
+<KeyIdea>An area integral is "length of one strip, times its thickness, summed." Pick the strip direction that makes the length a single formula.</KeyIdea>
+
+## The recipe
+
+1. **Sketch** both curves. Even a rough sketch tells you which is on top.
+2. **Find the intersections** by setting the curves equal. They are often the limits of integration.
+3. **Choose $dx$ or $dy$.** Use vertical strips if the top and bottom boundaries are each one formula. If the left and right boundaries are simpler (or the region is described by $x = \dots$), use horizontal strips.
+4. **Integrate top minus bottom** (or right minus left). If the order changes, split.
+
+<Callout kind="tip" title="Test points beat guessing">
+To find out which curve is on top between two intersections, plug in one test point. On $[0, 1]$, $x = \tfrac12$ gives $x = 0.5$ and $x^2 = 0.25$, so $y = x$ is on top.
+</Callout>
+
+## Worked examples
+
+<WorkedExample title="Two parabolas">
+Find the area between $y = x^2$ and $y = 2x - x^2$.
+
+<Solution>
+**Intersections.** $x^2 = 2x - x^2 \iff 2x^2 - 2x = 0 \iff x = 0$ or $x = 1$.
+
+**Top curve.** At $x = \tfrac12$: $2x - x^2 = \tfrac34$ and $x^2 = \tfrac14$, so $2x - x^2$ is on top.
+
+$$
+A = \int_0^1\big[(2x - x^2) - x^2\big]\,dx = \int_0^1 (2x - 2x^2)\,dx = \left[x^2 - \frac{2x^3}{3}\right]_0^1 = 1 - \frac23 = \frac13.
+$$
+</Solution>
+</WorkedExample>
+
+<WorkedExample title="Curves that cross: sin and cos">
+Find the area between $y = \sin x$ and $y = \cos x$ for $0 \le x \le \frac{\pi}{2}$.
+
+<Solution>
+They cross at $x = \frac{\pi}{4}$. Before that, $\cos x$ is on top; after it, $\sin x$ is.
+
+$$
+A = \int_0^{\pi/4}(\cos x - \sin x)\,dx + \int_{\pi/4}^{\pi/2}(\sin x - \cos x)\,dx.
+$$
+
+The first piece is $\big[\sin x + \cos x\big]_0^{\pi/4} = \sqrt2 - 1$. By symmetry the second piece is the same. So $A = 2\sqrt2 - 2 \approx 0.828$.
+
+If you had integrated $\cos x - \sin x$ straight across $[0, \frac{\pi}{2}]$ you would get $0$: the two pieces cancel. That is a signed answer, not an area.
+</Solution>
+</WorkedExample>
+
+<AreaBetweenCurves preset="trig" />
+
+<WorkedExample title="Sideways region: integrate in y">
+Find the area of the region bounded by $x = y^2$ and $x = y + 2$.
+
+<Solution>
+These are functions of $y$, so use horizontal strips. They meet where $y^2 = y + 2$, i.e. $(y - 2)(y + 1) = 0$, so $y = -1$ and $y = 2$. At $y = 0$, $y + 2 = 2$ is to the right of $y^2 = 0$.
+
+$$
+A = \int_{-1}^{2}\big[(y + 2) - y^2\big]\,dy = \left[\frac{y^2}{2} + 2y - \frac{y^3}{3}\right]_{-1}^{2} = \frac{10}{3} - \left(-\frac76\right) = \frac92.
+$$
+
+With vertical strips you would need two integrals, because the lower boundary switches from $y = -\sqrt{x}$ to $y = x - 2$ at $x = 1$. Horizontal strips need only one.
+</Solution>
+</WorkedExample>
+
+<AreaBetweenCurves preset="sideways" />
+
+<Callout kind="ee" title="Error between a signal and its approximation">
+When you approximate a signal $s(t)$ by a simpler one $\hat{s}(t)$ (a truncated Fourier series, a piecewise-linear fit, a sampled-and-held version), one natural measure of how bad the fit is over a window is the area between them, $\int_{t_0}^{t_1}\lvert s(t) - \hat{s}(t)\rvert\,dt$. The absolute value matters for the same reason it matters here: errors above and below must not cancel. (Engineers more often use the squared error $\int (s - \hat{s})^2\,dt$, which sidesteps the absolute value and is tied to signal energy; you will meet it in Fourier analysis.)
+</Callout>
+
+<Callout kind="warning">
+- Never integrate bottom minus top. If you get a negative area, you have the order backwards.
+- Find **all** crossings inside the interval. One missed crossing silently cancels part of the area.
+- With $dy$ strips, limits are $y$-values and the integrand must be written in terms of $y$.
+- Intersections from squaring an equation can be extraneous. Check each one in the original equations.
+</Callout>

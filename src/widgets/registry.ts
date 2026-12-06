@@ -29,4 +29,7 @@ export const WIDGETS = {
   TrigSubTriangle: lazyWidget('TrigSubTriangle', () => import('./TrigSubTriangle')),
   IbpPicture: lazyWidget('IbpPicture', () => import('./IbpPicture')),
   PartialFractionsPlot: lazyWidget('PartialFractionsPlot', () => import('./PartialFractionsPlot')),
+  AreaBetweenCurves: lazyWidget('AreaBetweenCurves', () => import('./AreaBetweenCurves')),
+  SolidOfRevolution: lazyWidget('SolidOfRevolution', () => import('./SolidOfRevolution')),
+  CrossSectionSolid: lazyWidget('CrossSectionSolid', () => import('./CrossSectionSolid')),
 };
