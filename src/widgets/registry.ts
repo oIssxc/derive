@@ -1,0 +1,32 @@
+/**
+ * Lesson widgets available in every MDX lesson by name (no import needed).
+ * Each widget is lazy-loaded, so heavy libraries (Mafs, three.js) only load
+ * on lessons that use them. To add one, see docs/AUTHORING.md → "Lesson widgets".
+ */
+import { lazy, Suspense, type ComponentType } from 'react';
+import { createElement } from 'react';
+import { WidgetErrorBoundary } from './WidgetErrorBoundary';
+
+function lazyWidget<P extends object>(name: string, load: () => Promise<{ default: ComponentType<P> }>): ComponentType<P> {
+  const L = lazy(load);
+  const Wrapped = (props: P) =>
+    createElement(
+      WidgetErrorBoundary,
+      { name },
+      createElement(
+        Suspense,
+        { fallback: createElement('div', { className: 'my-7 h-72 animate-pulse rounded-2xl border border-line bg-panel' }) },
+        createElement(L as unknown as ComponentType<P>, props),
+      ),
+    );
+  Wrapped.displayName = name;
+  return Wrapped;
+}
+
+export const WIDGETS = {
+  RiemannExplorer: lazyWidget('RiemannExplorer', () => import('./RiemannExplorer')),
+  ImproperExplorer: lazyWidget('ImproperExplorer', () => import('./ImproperExplorer')),
+  TrigSubTriangle: lazyWidget('TrigSubTriangle', () => import('./TrigSubTriangle')),
+  IbpPicture: lazyWidget('IbpPicture', () => import('./IbpPicture')),
+  PartialFractionsPlot: lazyWidget('PartialFractionsPlot', () => import('./PartialFractionsPlot')),
+};

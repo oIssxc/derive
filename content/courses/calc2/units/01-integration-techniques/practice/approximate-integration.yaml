@@ -1,0 +1,380 @@
+topic: calc2.approximate-integration
+problems:
+  - id: calc2.approximate-integration.p01
+    difficulty: 1
+    statement: 'Use the Midpoint Rule with $n = 4$ to approximate $\displaystyle\int_0^2 x^2\,dx$. Compare with the exact value.'
+    hints:
+      - >-
+        $\Delta x = \frac{2-0}{4} = \frac12$. The subintervals are $[0, \tfrac12], [\tfrac12, 1], [1, \tfrac32], [\tfrac32, 2]$.
+      - >-
+        Midpoints: $\tfrac14, \tfrac34, \tfrac54, \tfrac74$. $M_4 = \Delta x\left[f(\tfrac14) + f(\tfrac34) + f(\tfrac54) + f(\tfrac74)\right]$.
+    steps:
+      - math: '\Delta x = \frac{b-a}{n} = \frac{2}{4} = \frac12,\qquad \bar x_i = \tfrac14,\ \tfrac34,\ \tfrac54,\ \tfrac74'
+        why: The Midpoint Rule samples $f$ at the center of each subinterval.
+      - math: 'M_4 = \frac12\left(\frac1{16} + \frac9{16} + \frac{25}{16} + \frac{49}{16}\right) = \frac12\cdot\frac{84}{16} = \frac{21}{8} = 2.625'
+        why: Square each midpoint, add, multiply by $\Delta x$.
+        expr: '21/8'
+      - math: '\int_0^2x^2\,dx = \frac83 \approx 2.6667,\qquad E_M = \frac83 - \frac{21}8 = \frac1{24} \approx 0.0417'
+        why: $x^2$ is concave up, so the midpoint rectangles sit slightly below the curve on average and $M_4$ underestimates.
+    answer: '$M_4 = \dfrac{21}{8} = 2.625$ (exact value $\tfrac83 \approx 2.667$)'
+    commonMistakes:
+      - >-
+        Using the left endpoints $0, \tfrac12, 1, \tfrac32$ instead of the midpoints.
+      - >-
+        Forgetting to multiply by $\Delta x$.
+    verify:
+      type: numeric
+      method: midpoint
+      var: x
+      f: 'x**2'
+      a: 0
+      b: 2
+      n: 4
+      value: '21/8'
+      tol: 1e-12
+
+  - id: calc2.approximate-integration.p02
+    difficulty: 1
+    statement: 'Use the Trapezoidal Rule with $n = 4$ to approximate $\displaystyle\int_1^2\frac{dx}{x}$. Round to six decimal places and compare with $\ln 2$.'
+    hints:
+      - >-
+        $\Delta x = \frac14$, nodes $x = 1, 1.25, 1.5, 1.75, 2$.
+      - >-
+        $T_4 = \frac{\Delta x}{2}\left[f(x_0) + 2f(x_1) + 2f(x_2) + 2f(x_3) + f(x_4)\right]$.
+    steps:
+      - math: '\Delta x = \tfrac14,\quad f = 1,\ 0.8,\ 0.666667,\ 0.571429,\ 0.5'
+        why: Evaluate $\frac1x$ at the five nodes. The endpoints are counted once, interior nodes twice.
+      - math: 'T_4 = \frac18\Big[1 + 2(0.8 + 0.666667 + 0.571429) + 0.5\Big] = \frac18(5.576190) \approx 0.697024'
+        why: Apply the trapezoid weights $1, 2, 2, 2, 1$.
+        expr: '(1 + 2*(Rational(4, 5) + Rational(2, 3) + Rational(4, 7)) + Rational(1, 2))/8'
+      - math: '\ln 2 \approx 0.693147,\qquad E_T = \ln 2 - T_4 \approx -0.003877'
+        why: $\frac1x$ is concave up, so trapezoids lie above the curve and $T_4$ overestimates.
+    answer: '$T_4 \approx 0.697024$ (overestimates $\ln 2 \approx 0.693147$ by about $0.0039$)'
+    commonMistakes:
+      - >-
+        Forgetting the factor $\frac12$ in $\frac{\Delta x}{2}$.
+      - >-
+        Doubling the endpoint values too.
+    verify:
+      type: numeric
+      method: trapezoid
+      var: x
+      f: '1/x'
+      a: 1
+      b: 2
+      n: 4
+      value: '0.697024'
+      tol: 5e-7
+
+  - id: calc2.approximate-integration.p03
+    difficulty: 1
+    statement: 'Use Simpson''s Rule with $n = 4$ to approximate $\displaystyle\int_0^1 e^{-x^2}\,dx$ to six decimal places.'
+    hints:
+      - >-
+        $\Delta x = \frac14$; nodes $0, 0.25, 0.5, 0.75, 1$. Simpson needs an even $n$, and 4 is even.
+      - >-
+        $S_4 = \frac{\Delta x}{3}\left[f_0 + 4f_1 + 2f_2 + 4f_3 + f_4\right]$.
+    steps:
+      - math: 'f = 1,\ 0.939413,\ 0.778801,\ 0.569783,\ 0.367879'
+        why: Evaluate $e^{-x^2}$ at the nodes. This integrand has no elementary antiderivative, which is exactly when numerical rules are needed.
+      - math: 'S_4 = \frac{1}{12}\Big[1 + 4(0.939413) + 2(0.778801) + 4(0.569783) + 0.367879\Big] = \frac{8.962265}{12} \approx 0.746855'
+        why: Simpson weights are $1, 4, 2, 4, 1$.
+        expr: '(1 + 4*exp(-Rational(1, 16)) + 2*exp(-Rational(1, 4)) + 4*exp(-Rational(9, 16)) + exp(-1))/12'
+    answer: '$S_4 \approx 0.746855$ (true value $\approx 0.746824$)'
+    commonMistakes:
+      - >-
+        Using weights $1, 2, 2, 2, 1$ (that is the trapezoid pattern).
+      - >-
+        Dividing by 2 instead of 3.
+    verify:
+      type: numeric
+      method: simpson
+      var: x
+      f: 'exp(-x**2)'
+      a: 0
+      b: 1
+      n: 4
+      value: '0.746855'
+      tol: 5e-7
+
+  - id: calc2.approximate-integration.p04
+    difficulty: 2
+    statement: 'Approximate $\displaystyle\int_0^2\sqrt{1+x^3}\,dx$ with Simpson''s Rule, $n = 4$, to five decimal places.'
+    hints:
+      - >-
+        $\Delta x = \frac12$; nodes $0, 0.5, 1, 1.5, 2$.
+      - >-
+        $f$ values: $1$, $\sqrt{1.125}$, $\sqrt2$, $\sqrt{4.375}$, $3$.
+    steps:
+      - math: 'f = 1,\ 1.060660,\ 1.414214,\ 2.091650,\ 3'
+        why: Evaluate $\sqrt{1+x^3}$ at the nodes.
+      - math: 'S_4 = \frac{1}{6}\Big[1 + 4(1.060660) + 2(1.414214) + 4(2.091650) + 3\Big] = \frac{19.437668}{6} \approx 3.23961'
+        why: $\frac{\Delta x}{3} = \frac16$ and weights $1, 4, 2, 4, 1$.
+        expr: '(1 + 4*sqrt(Rational(9, 8)) + 2*sqrt(2) + 4*sqrt(Rational(35, 8)) + 3)/6'
+    answer: '$S_4 \approx 3.23961$'
+    commonMistakes:
+      - >-
+        Computing $1 + (1.5)^3 = 4.375$ incorrectly as $1 + 4.5$.
+      - >-
+        Using $\frac{\Delta x}{3} = \frac16$ correctly but forgetting the interior weights.
+    verify:
+      type: numeric
+      method: simpson
+      var: x
+      f: 'sqrt(1 + x**3)'
+      a: 0
+      b: 2
+      n: 4
+      value: '3.23961'
+      tol: 5e-6
+
+  - id: calc2.approximate-integration.p05
+    difficulty: 2
+    statement: 'Find an upper bound for the error in using $T_4$ to approximate $\displaystyle\int_1^2\frac{dx}{x}$.'
+    hints:
+      - >-
+        $|E_T| \le \frac{K(b-a)^3}{12n^2}$, where $|f''(x)| \le K$ on $[1, 2]$.
+      - >-
+        $f''(x) = \frac{2}{x^3}$, which is largest at $x = 1$, so $K = 2$.
+    steps:
+      - math: 'f(x) = \frac1x,\quad f''(x) = \frac{2}{x^3}\ \le\ 2 = K\ \text{ on } [1, 2]'
+        why: $\frac{2}{x^3}$ is decreasing, so its maximum is at the left endpoint.
+      - math: '|E_T| \le \frac{K(b-a)^3}{12n^2} = \frac{2\cdot1^3}{12\cdot16} = \frac{1}{96} \approx 0.0104'
+        why: Plug $K = 2$, $b - a = 1$, $n = 4$ into the trapezoid error bound.
+        expr: '2/(12*16)'
+      - math: '\text{Actual error } \approx 0.0039 \le 0.0104\ \checkmark'
+        why: The bound is a worst case. The actual error (from the trapezoid problem) is smaller, as it must be.
+    answer: '$|E_T| \le \dfrac{1}{96} \approx 0.0104$'
+    commonMistakes:
+      - >-
+        Using $f''(2) = \tfrac14$ as $K$; $K$ must bound $|f''|$ on the whole interval, so use the maximum.
+      - >-
+        Using the Simpson formula ($180n^4$) or the midpoint formula ($24n^2$).
+    verify:
+      type: error-bound
+      method: trapezoid
+      var: x
+      f: '1/x'
+      a: 1
+      b: 2
+      K: 2
+      n: 4
+      bound: '1/96'
+
+  - id: calc2.approximate-integration.p06
+    difficulty: 2
+    statement: 'How large must $n$ be so that the Midpoint Rule approximates $\displaystyle\int_0^1 e^{x^2}\,dx$ with error at most $0.0001$?'
+    hints:
+      - >-
+        $|E_M| \le \frac{K(b-a)^3}{24n^2}$. Find $K$ by bounding $f''(x)$ on $[0, 1]$.
+      - >-
+        $f''(x) = (2 + 4x^2)e^{x^2}$ is increasing, so $K = f''(1) = 6e \approx 16.31$. Solve $\frac{6e}{24n^2} \le 0.0001$.
+    steps:
+      - math: 'f''(x) = \frac{d}{dx}\left(2xe^{x^2}\right) = (2 + 4x^2)e^{x^2} \le 6e = K\ \text{ on } [0,1]'
+        why: Both factors increase on $[0, 1]$, so the maximum is at $x = 1$.
+      - math: '\frac{6e\cdot1^3}{24n^2} \le 0.0001 \iff n^2 \ge \frac{6e}{0.0024} \approx 6795.7 \iff n \ge 82.4'
+        why: Set the error bound at most the tolerance and solve for $n$.
+        expr: 'sqrt(6*E/Rational(24, 10000))'
+      - math: 'n = 83'
+        why: $n$ must be a whole number, so round **up**.
+    answer: '$n = 83$'
+    commonMistakes:
+      - >-
+        Rounding $82.4$ down to $82$, which does not guarantee the tolerance.
+      - >-
+        Using $K = f''(0) = 2$, the minimum rather than the maximum.
+    verify:
+      type: error-bound
+      method: midpoint
+      var: x
+      f: 'exp(x**2)'
+      a: 0
+      b: 1
+      K: '6*E'
+      tol: 0.0001
+      n_required: 83
+
+  - id: calc2.approximate-integration.p07
+    difficulty: 2
+    statement: 'How large must $n$ be so that Simpson''s Rule approximates $\displaystyle\int_1^2\frac{dx}{x}$ with error at most $0.0001$?'
+    hints:
+      - >-
+        $|E_S| \le \frac{K(b-a)^5}{180n^4}$, where $|f^{(4)}(x)| \le K$.
+      - >-
+        $f^{(4)}(x) = \frac{24}{x^5} \le 24$. Solve $\frac{24}{180n^4} \le 0.0001$, and remember Simpson needs an **even** $n$.
+    steps:
+      - math: 'f^{(4)}(x) = \frac{24}{x^5} \le 24 = K\ \text{ on } [1, 2]'
+        why: Derivatives of $x^{-1}$ are $-x^{-2},\ 2x^{-3},\ -6x^{-4},\ 24x^{-5}$; the largest value is at $x = 1$.
+      - math: '\frac{24}{180n^4} \le 0.0001 \iff n^4 \ge 1333.3 \iff n \ge 6.04'
+        why: Solve the inequality for $n$.
+        expr: '(24/(180*Rational(1, 10000)))**Rational(1, 4)'
+      - math: 'n = 8'
+        why: Round up to a whole number, then up again to the next **even** number, because Simpson pairs up subintervals.
+    answer: '$n = 8$'
+    commonMistakes:
+      - >-
+        Answering $n = 7$: Simpson''s Rule requires an even $n$.
+      - >-
+        Using the second derivative instead of the fourth.
+    verify:
+      type: error-bound
+      method: simpson
+      var: x
+      f: '1/x'
+      a: 1
+      b: 2
+      K: 24
+      tol: 0.0001
+      n_required: 8
+
+  - id: calc2.approximate-integration.p08
+    difficulty: 3
+    statement: 'A car''s speedometer is read every second: $v$ (m/s) $= 0,\ 4.2,\ 7.9,\ 11.0,\ 13.4,\ 15.1,\ 16.0$ at $t = 0, 1, \dots, 6$. Use Simpson''s Rule to estimate the distance traveled in the first 6 seconds.'
+    hints:
+      - >-
+        Distance is $\int_0^6 v(t)\,dt$. You only have data, so a numerical rule is the only option. $n = 6$ subintervals with $\Delta t = 1$; 6 is even.
+      - >-
+        Weights $1, 4, 2, 4, 2, 4, 1$; multiply the weighted sum by $\frac{\Delta t}{3} = \frac13$.
+    steps:
+      - math: 'd = \int_0^6 v(t)\,dt,\qquad \Delta t = 1,\ n = 6'
+        why: Integrating velocity gives displacement; the car never reverses, so that is the distance.
+      - math: 'S_6 = \frac13\Big[0 + 4(4.2) + 2(7.9) + 4(11.0) + 2(13.4) + 4(15.1) + 16.0\Big]'
+        why: Odd-indexed readings get weight 4, interior even-indexed readings get weight 2.
+      - math: '= \frac13\big(16.0 + 121.2 + 42.6\big) = \frac{179.8}{3} \approx 59.9\text{ m}'
+        why: Endpoints $0 + 16.0$, the 4-weighted sum $4(30.3) = 121.2$, the 2-weighted sum $2(21.3) = 42.6$.
+        expr: '(0 + 4*Rational(42, 10) + 2*Rational(79, 10) + 4*11 + 2*Rational(134, 10) + 4*Rational(151, 10) + 16)/3'
+    answer: '$S_6 = \dfrac{179.8}{3} \approx 59.9$ m'
+    commonMistakes:
+      - >-
+        Weighting the readings in the wrong pattern (e.g. putting weight 4 on $t = 2$).
+      - >-
+        Applying Simpson with $n = 7$ because there are 7 readings; $n$ counts subintervals, not points.
+    verify:
+      type: value
+      expr: '(0 + 4*4.2 + 2*7.9 + 4*11.0 + 2*13.4 + 4*15.1 + 16.0)/3'
+      value: '179.8/3'
+      tol: 1e-9
+
+  - id: calc2.approximate-integration.p09
+    difficulty: 3
+    statement: 'Compute $T_6$ and $M_6$ for $\displaystyle\int_0^\pi\sin x\,dx$ (exact value $2$). Find each error $E = \text{exact} - \text{approx}$ and compare them.'
+    hints:
+      - >-
+        $\Delta x = \frac{\pi}{6}$. Trapezoid nodes are $0, \frac{\pi}{6}, \dots, \pi$; midpoints are $\frac{\pi}{12}, \frac{3\pi}{12}, \dots, \frac{11\pi}{12}$.
+      - >-
+        $T_6 \approx 1.954097$ and $M_6 \approx 2.023030$. Compare the sizes and signs of the errors.
+    steps:
+      - math: 'T_6 = \frac{\pi}{12}\Big[0 + 2\left(\tfrac12 + \tfrac{\sqrt3}2 + 1 + \tfrac{\sqrt3}2 + \tfrac12\right) + 0\Big] = \frac{\pi}{6}\left(2 + \sqrt3\right) \approx 1.954097'
+        why: $\sin$ at the interior nodes is $\frac12, \frac{\sqrt3}{2}, 1, \frac{\sqrt3}2, \frac12$; both endpoints are 0.
+        check:
+          type: numeric
+          method: trapezoid
+          var: x
+          f: 'sin(x)'
+          a: 0
+          b: pi
+          n: 6
+          value: 'pi*(2 + sqrt(3))/6'
+          tol: 1e-12
+      - math: 'M_6 = \frac{\pi}{6}\sum_{k=0}^{5}\sin\frac{(2k+1)\pi}{12} \approx 2.023030'
+        why: Evaluate $\sin$ at the six midpoints and multiply by $\Delta x$.
+        check:
+          type: numeric
+          method: midpoint
+          var: x
+          f: 'sin(x)'
+          a: 0
+          b: pi
+          n: 6
+          value: '2.023030'
+          tol: 5e-7
+      - math: 'E_T \approx 2 - 1.954097 = 0.045903,\qquad E_M \approx 2 - 2.023030 = -0.023030,\qquad \frac{E_T}{E_M} \approx -1.99'
+        why: For smooth functions the midpoint error is about half the trapezoid error and of opposite sign. That is why the bounds have $12n^2$ versus $24n^2$, and it is the idea behind Simpson, $S_{2n} = \tfrac13 T_n + \tfrac23 M_n$.
+    answer: '$T_6 \approx 1.954097$ (error $\approx 0.0459$), $M_6 \approx 2.023030$ (error $\approx -0.0230$): the midpoint error is about half as large and opposite in sign.'
+    commonMistakes:
+      - >-
+        Concluding the trapezoid rule is "better" because it is closer from below; compare absolute errors.
+      - >-
+        Using degrees instead of radians on a calculator.
+    verify:
+      type: multi
+      parts:
+        - type: numeric
+          method: trapezoid
+          var: x
+          f: 'sin(x)'
+          a: 0
+          b: pi
+          n: 6
+          value: '1.954097'
+          tol: 5e-7
+        - type: numeric
+          method: midpoint
+          var: x
+          f: 'sin(x)'
+          a: 0
+          b: pi
+          n: 6
+          value: '2.023030'
+          tol: 5e-7
+        - type: value
+          expr: '(2 - pi*(2 + sqrt(3))/6)/(2 - 2.0230302)'
+          value: '-1.99'
+          tol: 0.01
+
+  - id: calc2.approximate-integration.p10
+    difficulty: 3
+    statement: 'Apply Simpson''s Rule with $n = 2$ to $\displaystyle\int_{-1}^{3}\left(x^3 - 2x\right)dx$ and compare with the exact value. Use the error bound to explain the result.'
+    hints:
+      - >-
+        $\Delta x = 2$, nodes $-1, 1, 3$. $S_2 = \frac{\Delta x}{3}\left[f(-1) + 4f(1) + f(3)\right]$.
+      - >-
+        What is the fourth derivative of a cubic?
+    steps:
+      - math: 'f(-1) = 1,\ f(1) = -1,\ f(3) = 21:\quad S_2 = \frac23\big(1 - 4 + 21\big) = 12'
+        why: One Simpson parabola across the whole interval.
+        check:
+          type: numeric
+          method: simpson
+          var: x
+          f: 'x**3 - 2*x'
+          a: -1
+          b: 3
+          n: 2
+          value: 12
+          tol: 1e-12
+      - math: '\int_{-1}^{3}(x^3 - 2x)\,dx = \left[\frac{x^4}4 - x^2\right]_{-1}^{3} = \left(\frac{81}{4} - 9\right) - \left(\frac14 - 1\right) = 12'
+        why: The exact value, by the Fundamental Theorem.
+        check:
+          type: definite
+          var: x
+          integrand: 'x**3 - 2*x'
+          lower: -1
+          upper: 3
+          value: 12
+      - math: 'f^{(4)}(x) = 0 \;\Rightarrow\; K = 0 \;\Rightarrow\; |E_S| \le \frac{0\cdot 4^5}{180\cdot 2^4} = 0'
+        why: Simpson's error bound depends on the fourth derivative, which is identically zero for any cubic. So Simpson is exact for cubics, even though it fits parabolas.
+    answer: '$S_2 = 12$, exactly equal to the integral, because $f^{(4)} \equiv 0$ makes the Simpson error bound $0$.'
+    commonMistakes:
+      - >-
+        Assuming Simpson is only exact for quadratics because it fits parabolas.
+      - >-
+        Using $\Delta x = 4$ (that is $b - a$, but $n = 2$ makes $\Delta x = 2$).
+    verify:
+      type: multi
+      parts:
+        - type: numeric
+          method: simpson
+          var: x
+          f: 'x**3 - 2*x'
+          a: -1
+          b: 3
+          n: 2
+          value: 12
+          tol: 1e-12
+        - type: definite
+          var: x
+          integrand: 'x**3 - 2*x'
+          lower: -1
+          upper: 3
+          value: 12

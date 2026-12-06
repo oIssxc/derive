@@ -1,0 +1,195 @@
+---
+id: calc2.partial-fractions
+title: Partial fractions
+status: ready
+prerequisites:
+  - calc2.u-sub-review
+  - precalc.polynomial-division
+  - precalc.systems-of-equations
+estMinutes: 50
+description: Split a rational function into simple pieces that each integrate to a log, an arctangent, or a power.
+summary:
+  - label: Proper first
+    tex: '\deg P \ge \deg Q \;\Rightarrow\; \text{long divide: } \tfrac{P}{Q} = S(x) + \tfrac{R}{Q}'
+  - label: Distinct linear
+    tex: '\frac{P}{(x-a)(x-b)} = \frac{A}{x-a} + \frac{B}{x-b}'
+  - label: Repeated linear
+    tex: '\frac{P}{(x-a)^2} = \frac{A}{x-a} + \frac{B}{(x-a)^2}'
+  - label: Irreducible quadratic
+    tex: '\frac{P}{(x-a)(x^2+b^2)} = \frac{A}{x-a} + \frac{Bx+C}{x^2+b^2}'
+  - label: The building blocks
+    tex: '\int\frac{dx}{x-a} = \ln|x-a|,\quad \int\frac{x\,dx}{x^2+b^2} = \tfrac12\ln(x^2+b^2),\quad \int\frac{dx}{x^2+b^2} = \tfrac1b\arctan\tfrac{x}{b}'
+---
+
+## The idea: undo "adding fractions"
+
+In algebra you learned to combine fractions over a common denominator:
+
+$$
+\frac{2}{x-1} + \frac{3}{x+2} = \frac{2(x+2) + 3(x-1)}{(x-1)(x+2)} = \frac{5x+1}{(x-1)(x+2)}.
+$$
+
+The combined form is hard to integrate. The separate pieces are trivial: each one is a logarithm. **Partial fractions is the reverse of adding fractions**: given the combined rational function, recover the simple pieces, then integrate them one at a time.
+
+<PartialFractionsPlot />
+
+Notice in the plot that the whole function and the sum of its pieces are the same curve. Each piece "owns" one vertical asymptote of the original. That is the geometric meaning of the decomposition: each factor of the denominator contributes its own blow-up, and the decomposition separates them.
+
+<KeyIdea>Every rational function is a polynomial plus a sum of simple fractions, one family per factor of the denominator. Each simple fraction integrates to a log, an arctangent, or a power of a linear term.</KeyIdea>
+
+## Step 0: make it proper
+
+A rational function $\frac{P(x)}{Q(x)}$ is **proper** if $\deg P < \deg Q$. Partial fractions only works on proper functions. If $\deg P \ge \deg Q$, long divide first:
+
+$$
+\frac{P(x)}{Q(x)} = S(x) + \frac{R(x)}{Q(x)}, \qquad \deg R < \deg Q.
+$$
+
+The polynomial $S(x)$ integrates term by term, and only $\frac{R}{Q}$ needs decomposing.
+
+## Step 1: factor and write the template
+
+Factor $Q(x)$ completely over the reals into linear factors and irreducible quadratics (a quadratic $ax^2+bx+c$ is irreducible when $b^2 - 4ac < 0$). Then each factor contributes terms to the template:
+
+| Factor in $Q(x)$ | Terms it contributes |
+| --- | --- |
+| $(x-a)$ | $\dfrac{A}{x-a}$ |
+| $(x-a)^k$ | $\dfrac{A_1}{x-a} + \dfrac{A_2}{(x-a)^2} + \cdots + \dfrac{A_k}{(x-a)^k}$ |
+| $(x^2+bx+c)$, irreducible | $\dfrac{Bx + C}{x^2+bx+c}$ |
+| $(x^2+bx+c)^k$, irreducible | $\dfrac{B_1x + C_1}{x^2+bx+c} + \cdots + \dfrac{B_kx + C_k}{(x^2+bx+c)^k}$ |
+
+The rule of thumb: **the numerator is one degree lower than the factor it sits over.** Linear factors get constants; quadratic factors get linear numerators. The total number of unknowns always equals $\deg Q$.
+
+<Definition term="Partial fraction decomposition">
+For a proper rational function $\frac{R(x)}{Q(x)}$ with $Q$ factored into real linear and irreducible quadratic factors, the unique way of writing $\frac{R}{Q}$ as a sum of terms of the forms $\frac{A}{(x-a)^j}$ and $\frac{Bx+C}{(x^2+bx+c)^j}$, with one term for each power up to the multiplicity of each factor.
+</Definition>
+
+## Step 2: solve for the constants
+
+Multiply both sides by $Q(x)$ to clear denominators. The resulting polynomial identity holds for **every** $x$, which gives two ways to find the constants:
+
+1. **Plug in convenient values** (the "cover-up" method). Choosing $x$ to be a root of one factor kills every term that contains that factor. This finds the constant over the highest power of each linear factor instantly.
+2. **Match coefficients.** Expand, then set the coefficients of $x^n, x^{n-1}, \dots, x^0$ equal on both sides. This always works and is needed for quadratic factors and lower powers of repeated factors.
+
+Most efficient in practice: plug in the roots first, then match one or two coefficients (often the leading one and the constant term) to finish.
+
+<Theorem name="Existence and uniqueness">
+Every proper rational function with real coefficients has exactly one partial fraction decomposition of the form above. So if your constants make the identity true, they are *the* answer, and a quick recombination check confirms it.
+</Theorem>
+
+## Worked examples
+
+<WorkedExample title="Distinct linear factors">
+Evaluate $\displaystyle\int\frac{x^2+2x-1}{2x^3+3x^2-2x}\,dx$.
+
+<Solution>
+The fraction is proper (degree 2 over degree 3). Factor the denominator:
+
+$$
+2x^3 + 3x^2 - 2x = x(2x^2+3x-2) = x(2x-1)(x+2).
+$$
+
+Template and cleared identity:
+
+$$
+\frac{x^2+2x-1}{x(2x-1)(x+2)} = \frac{A}{x} + \frac{B}{2x-1} + \frac{C}{x+2}
+\quad\Longrightarrow\quad
+x^2+2x-1 = A(2x-1)(x+2) + Bx(x+2) + Cx(2x-1).
+$$
+
+Plug in the three roots:
+
+- $x = 0$: $-1 = -2A$, so $A = \tfrac12$.
+- $x = \tfrac12$: $\tfrac14 = \tfrac54 B$, so $B = \tfrac15$.
+- $x = -2$: $-1 = 10C$, so $C = -\tfrac1{10}$.
+
+Integrate (the middle term needs the inside factor $\tfrac12$ from $u = 2x-1$):
+
+$$
+\int\frac{x^2+2x-1}{2x^3+3x^2-2x}\,dx = \frac12\ln|x| + \frac1{10}\ln|2x-1| - \frac1{10}\ln|x+2| + C.
+$$
+</Solution>
+</WorkedExample>
+
+<WorkedExample title="A repeated linear factor">
+Evaluate $\displaystyle\int\frac{4x}{(x-1)^2(x+1)}\,dx$.
+
+<Solution>
+The factor $(x-1)$ appears twice, so it contributes two terms:
+
+$$
+\frac{4x}{(x-1)^2(x+1)} = \frac{A}{x-1} + \frac{B}{(x-1)^2} + \frac{C}{x+1}
+\quad\Longrightarrow\quad
+4x = A(x-1)(x+1) + B(x+1) + C(x-1)^2.
+$$
+
+- $x = 1$: $4 = 2B$, so $B = 2$.
+- $x = -1$: $-4 = 4C$, so $C = -1$.
+- Match the $x^2$ coefficients: $0 = A + C$, so $A = 1$.
+
+The repeated term integrates as a power, not a log:
+
+$$
+\int\left(\frac{1}{x-1} + \frac{2}{(x-1)^2} - \frac{1}{x+1}\right)dx = \ln|x-1| - \frac{2}{x-1} - \ln|x+1| + C = \ln\left|\frac{x-1}{x+1}\right| - \frac{2}{x-1} + C.
+$$
+</Solution>
+</WorkedExample>
+
+<WorkedExample title="An irreducible quadratic factor">
+Evaluate $\displaystyle\int\frac{x^2-x+6}{x^3+3x}\,dx$.
+
+<Solution>
+Factor: $x^3 + 3x = x(x^2+3)$, and $x^2+3$ is irreducible. The quadratic gets a linear numerator:
+
+$$
+\frac{x^2-x+6}{x(x^2+3)} = \frac{A}{x} + \frac{Bx + C}{x^2+3}
+\quad\Longrightarrow\quad
+x^2-x+6 = A(x^2+3) + (Bx+C)x.
+$$
+
+- $x = 0$: $6 = 3A$, so $A = 2$.
+- $x^2$ coefficients: $1 = A + B$, so $B = -1$.
+- $x$ coefficients: $-1 = C$.
+
+Split the quadratic piece into a "log part" and an "arctan part":
+
+$$
+\int\left(\frac{2}{x} - \frac{x}{x^2+3} - \frac{1}{x^2+3}\right)dx
+= 2\ln|x| - \frac12\ln(x^2+3) - \frac{1}{\sqrt3}\arctan\frac{x}{\sqrt3} + C.
+$$
+</Solution>
+</WorkedExample>
+
+<WorkedExample title="Improper: divide first">
+Evaluate $\displaystyle\int\frac{x^3+x}{x-1}\,dx$.
+
+<Solution>
+Degree 3 over degree 1, so long divide:
+
+$$
+\frac{x^3+x}{x-1} = x^2 + x + 2 + \frac{2}{x-1}.
+$$
+
+(Check: $(x-1)(x^2+x+2) + 2 = x^3 + x - 2 + 2$.) The remainder is already a simple fraction, so
+
+$$
+\int\frac{x^3+x}{x-1}\,dx = \frac{x^3}{3} + \frac{x^2}{2} + 2x + 2\ln|x-1| + C.
+$$
+</Solution>
+</WorkedExample>
+
+<Callout kind="ee" title="Why EE cares: inverse Laplace transforms">
+In circuits and Diff Eq you will solve for a transfer function like $\displaystyle Y(s) = \frac{s+3}{(s+1)(s+2)}$ and need $y(t)$. Partial fractions turns it into $\frac{2}{s+1} - \frac{1}{s+2}$, which you read off a table as $y(t) = 2e^{-t} - e^{-2t}$. Each pole of the denominator becomes one natural mode of the circuit. This lesson is the algebra engine behind the whole Laplace method.
+</Callout>
+
+<Callout kind="tip" title="Check before you integrate">
+Plug in one easy value of $x$ that is not a root (say $x = 2$) into both the original fraction and your decomposition. If they disagree, a constant is wrong. That takes ten seconds and saves the whole problem.
+</Callout>
+
+<Callout kind="warning">
+- Decomposing an improper fraction without dividing first gives garbage.
+- Writing $\frac{A}{x^2+3}$ instead of $\frac{Ax+B}{x^2+3}$ for a quadratic factor leaves too few unknowns to solve.
+- For $(x-a)^2$ you need **both** $\frac{A}{x-a}$ and $\frac{B}{(x-a)^2}$.
+- $\int\frac{dx}{(x-1)^2} = -\frac{1}{x-1}$, not $\ln|x-1|^2$.
+- $\int\frac{dx}{2x-1} = \frac12\ln|2x-1|$: do not forget the inside factor.
+</Callout>

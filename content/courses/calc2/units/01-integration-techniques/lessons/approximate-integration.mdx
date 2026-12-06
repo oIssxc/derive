@@ -1,0 +1,127 @@
+---
+id: calc2.approximate-integration
+title: "Approximate integration: midpoint, trapezoid and Simpson"
+status: ready
+prerequisites:
+  - calc1.riemann-sums
+  - calc1.higher-derivatives
+estMinutes: 45
+description: Estimate integrals that have no elementary antiderivative, or that come from data, and bound the error.
+summary:
+  - label: Midpoint
+    tex: 'M_n = \Delta x\left[f(\bar x_1) + \cdots + f(\bar x_n)\right]'
+  - label: Trapezoid
+    tex: 'T_n = \tfrac{\Delta x}{2}\left[f(x_0) + 2f(x_1) + \cdots + 2f(x_{n-1}) + f(x_n)\right]'
+  - label: Simpson (n even)
+    tex: 'S_n = \tfrac{\Delta x}{3}\left[f(x_0) + 4f(x_1) + 2f(x_2) + \cdots + 4f(x_{n-1}) + f(x_n)\right]'
+  - label: Error bounds
+    tex: '|E_M| \le \tfrac{K(b-a)^3}{24n^2},\ \ |E_T| \le \tfrac{K(b-a)^3}{12n^2}\ (|f''''| \le K),\ \ |E_S| \le \tfrac{K(b-a)^5}{180n^4}\ (|f^{(4)}| \le K)'
+---
+
+## When the Fundamental Theorem can't help
+
+The Fundamental Theorem of Calculus needs an antiderivative. Two common situations don't give you one:
+
+1. **No elementary antiderivative exists.** $\int_0^1 e^{-x^2}\,dx$ (the bell curve, behind every probability calculation), $\int\frac{\sin x}{x}\,dx$ (signal processing), and $\int\sqrt{1+x^3}\,dx$ all have perfectly good values, but no formula for the antiderivative.
+2. **There is no formula at all, only data.** A speedometer log, an oscilloscope trace, sampled sensor readings.
+
+In both cases we go back to the definition of the integral as a limit of sums, and stop at a finite $n$. The question becomes: **which sum is most accurate for a given amount of work, and how wrong can it be?**
+
+Throughout, $\Delta x = \frac{b-a}{n}$ and $x_i = a + i\,\Delta x$.
+
+## Three rules
+
+**Midpoint Rule.** Rectangles whose heights are taken at the center of each subinterval, $\bar x_i = \frac{x_{i-1} + x_i}{2}$:
+
+$$
+M_n = \Delta x\big[f(\bar x_1) + f(\bar x_2) + \cdots + f(\bar x_n)\big].
+$$
+
+**Trapezoidal Rule.** Replace each strip by the trapezoid joining the two endpoint heights. Interior nodes are shared by two trapezoids, so they count twice:
+
+$$
+T_n = \frac{\Delta x}{2}\big[f(x_0) + 2f(x_1) + 2f(x_2) + \cdots + 2f(x_{n-1}) + f(x_n)\big].
+$$
+
+**Simpson's Rule.** Fit a parabola through each **pair** of strips (three points at a time), so $n$ must be even. The area under each parabola gives the weights $1, 4, 1$; adjacent parabolas share endpoints, so the pattern is $1, 4, 2, 4, 2, \dots, 4, 1$:
+
+$$
+S_n = \frac{\Delta x}{3}\big[f(x_0) + 4f(x_1) + 2f(x_2) + 4f(x_3) + \cdots + 4f(x_{n-1}) + f(x_n)\big].
+$$
+
+Explore all three. Watch how much faster Simpson's error shrinks as you increase $n$, and how the midpoint and trapezoid errors have opposite signs.
+
+<RiemannExplorer fn="gauss" rule="trapezoid" n={4} />
+
+<KeyIdea>Trapezoid is linear interpolation, Simpson is quadratic interpolation. Better local approximations of f give errors that shrink with higher powers of n.</KeyIdea>
+
+## How big is the error?
+
+<Theorem name="Error bounds">
+Suppose $|f''(x)| \le K$ on $[a, b]$. Then
+$$
+|E_T| \le \frac{K(b-a)^3}{12n^2} \qquad\text{and}\qquad |E_M| \le \frac{K(b-a)^3}{24n^2}.
+$$
+If $|f^{(4)}(x)| \le K$ on $[a, b]$, then
+$$
+|E_S| \le \frac{K(b-a)^5}{180n^4}.
+$$
+</Theorem>
+
+Read these for what they say about **scaling**:
+
+- Doubling $n$ cuts the trapezoid and midpoint errors by about $4$, and Simpson's error by about $16$.
+- Trapezoid and midpoint errors depend on $f''$, the **concavity**. If $f$ is concave up, $T_n$ overestimates and $M_n$ underestimates. For a line, both are exact.
+- Simpson's error depends on $f^{(4)}$, so it is exact for every polynomial of degree 3 or less.
+- The midpoint bound is half the trapezoid bound, and in practice $E_T \approx -2E_M$. Combining them to cancel the leading error gives exactly Simpson: $S_{2n} = \tfrac13 T_n + \tfrac23 M_n$.
+
+To use a bound: find $K$ as the **maximum** of $|f''|$ (or $|f^{(4)}|$) on the interval, usually at an endpoint for monotone derivatives. To find the $n$ that guarantees a tolerance, set the bound at most the tolerance, solve for $n$, and **round up** (to an even number for Simpson).
+
+## Worked examples
+
+<WorkedExample title="All three rules on the same integral">
+Approximate $\displaystyle\int_1^2\frac{dx}{x} = \ln 2 \approx 0.693147$ with $n = 4$.
+
+<Solution>
+$\Delta x = 0.25$, nodes $1, 1.25, 1.5, 1.75, 2$ with $f$ values $1, 0.8, 0.666667, 0.571429, 0.5$. Midpoints $1.125, 1.375, 1.625, 1.875$.
+
+$$
+T_4 = \tfrac{0.25}{2}\big[1 + 2(0.8 + 0.666667 + 0.571429) + 0.5\big] \approx 0.697024
+$$
+
+$$
+M_4 = 0.25\left[\tfrac{1}{1.125} + \tfrac{1}{1.375} + \tfrac{1}{1.625} + \tfrac{1}{1.875}\right] \approx 0.691220
+$$
+
+$$
+S_4 = \tfrac{0.25}{3}\big[1 + 4(0.8) + 2(0.666667) + 4(0.571429) + 0.5\big] \approx 0.693254
+$$
+
+Errors: $E_T \approx -0.0039$, $E_M \approx 0.0019$, $E_S \approx -0.0001$. Simpson, with the same five function evaluations as the trapezoid rule, is about 36 times more accurate.
+</Solution>
+</WorkedExample>
+
+<WorkedExample title="Choosing n for a guaranteed accuracy">
+How large must $n$ be for $T_n$ to approximate $\displaystyle\int_0^1 e^{-x^2}\,dx$ within $10^{-5}$?
+
+<Solution>
+$f''(x) = (4x^2 - 2)e^{-x^2}$. On $[0, 1]$ its absolute value is largest at $x = 0$, where $|f''(0)| = 2$ (at $x = 1$ it is only $2e^{-1} \approx 0.74$). So $K = 2$:
+
+$$
+\frac{2\cdot 1^3}{12n^2} \le 10^{-5} \iff n^2 \ge \frac{10^5}{6} \approx 16{,}667 \iff n \ge 129.1.
+$$
+
+So $n = 130$ guarantees the accuracy. For Simpson, $|f^{(4)}| \le 12$ on $[0, 1]$ gives $\frac{12}{180n^4} \le 10^{-5}$, so $n \ge 9.04$ and $n = 10$ is enough. Thirteen times fewer evaluations.
+</Solution>
+</WorkedExample>
+
+<Callout kind="ee" title="This is what your oscilloscope does">
+A digital scope or a DAQ card gives you samples, not a formula. Computing the energy $\int v^2/R\,dt$, the RMS value, or the charge $\int i\,dt$ from samples is numerical integration. MATLAB's `trapz` is the trapezoidal rule, and SciPy's `simpson` is Simpson's rule. The sample rate plays the role of $\frac{1}{\Delta x}$, and the error bounds tell you how fast you need to sample.
+</Callout>
+
+<Callout kind="warning">
+- $n$ counts **subintervals**, not points. Seven data points means $n = 6$.
+- Simpson needs an even $n$. When solving for $n$, round up to the next even integer.
+- $K$ is the **maximum** of $|f''|$ or $|f^{(4)}|$ on the interval, not its value at a convenient point.
+- The error bounds are worst cases. The actual error is usually smaller.
+</Callout>

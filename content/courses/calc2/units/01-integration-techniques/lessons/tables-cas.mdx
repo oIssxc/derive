@@ -1,0 +1,122 @@
+---
+id: calc2.tables-cas
+title: Integration using tables and computer algebra
+status: ready
+prerequisites:
+  - calc2.integration-strategy
+estMinutes: 30
+description: Match an integral to a table entry with the right substitution, run reduction formulas, and judge CAS output that looks different from yours.
+summary:
+  - label: Match the form exactly
+    tex: '\text{substitute until the integrand is the table entry, including } du'
+  - label: Reduction formula
+    tex: '\int\sin^n u\,du = -\tfrac1n\sin^{n-1}u\cos u + \tfrac{n-1}{n}\int\sin^{n-2}u\,du'
+  - label: Different-looking answers
+    tex: 'F - G = \text{constant} \iff F'' = G'''
+  - label: CAS caveats
+    tex: '\text{CAS answers drop } |\cdot| \text{ and } +C,\ \text{and may use } \sinh^{-1},\ \text{complex logs, or special functions}'
+---
+
+## Why tables still matter
+
+Every engineer has a table of integrals (the back cover of Stewart, the CRC handbook, or an exam formula sheet), and computer algebra systems (Wolfram Alpha, SymPy, MATLAB, a TI-89) do the rest. So why learn techniques at all?
+
+Because **using a table is itself a skill.** The entry almost never matches your integral as written. You need to:
+
+1. Recognize which entry applies.
+2. Make a substitution so the integrand matches **exactly**, including $du$.
+3. Read the constants correctly.
+4. Judge whether an answer from a table or CAS is right when it looks nothing like yours.
+
+<KeyIdea>A table entry is a theorem with variables. Your job is the substitution that makes your integral an instance of it.</KeyIdea>
+
+## A short table
+
+These are the entries the practice set uses. The numbering follows this lesson, not any particular textbook.
+
+| # | Formula |
+| --- | --- |
+| T1 | $\displaystyle\int\frac{du}{u(a+bu)} = \frac1a\ln\left\lvert \frac{u}{a+bu}\right\rvert + C$ |
+| T2 | $\displaystyle\int\frac{u\,du}{a+bu} = \frac1{b^2}\Big(a+bu - a\ln\lvert a+bu\rvert \Big) + C$ |
+| T3 | $\displaystyle\int\sqrt{a^2+u^2}\,du = \frac{u}{2}\sqrt{a^2+u^2} + \frac{a^2}{2}\ln\left(u+\sqrt{a^2+u^2}\right) + C$ |
+| T4 | $\displaystyle\int\frac{du}{u\sqrt{a^2+u^2}} = -\frac1a\ln\left\lvert \frac{a+\sqrt{a^2+u^2}}{u}\right\rvert + C$ |
+| T5 | $\displaystyle\int\frac{u^2\,du}{\sqrt{a^2-u^2}} = -\frac{u}{2}\sqrt{a^2-u^2} + \frac{a^2}{2}\arcsin\frac{u}{a} + C$ |
+| T6 | $\displaystyle\int\frac{\sqrt{a^2-u^2}}{u}\,du = \sqrt{a^2-u^2} - a\ln\left\lvert \frac{a+\sqrt{a^2-u^2}}{u}\right\rvert + C$ |
+| T7 | $\displaystyle\int\sin^n u\,du = -\frac1n\sin^{n-1}u\cos u + \frac{n-1}{n}\int\sin^{n-2}u\,du$ |
+| T8 | $\displaystyle\int u^ne^{au}\,du = \frac1a u^ne^{au} - \frac{n}{a}\int u^{n-1}e^{au}\,du$ |
+| T9 | $\displaystyle\int e^{au}\sin bu\,du = \frac{e^{au}}{a^2+b^2}\left(a\sin bu - b\cos bu\right) + C$ |
+| T10 | $\displaystyle\int\sec^3u\,du = \frac12\sec u\tan u + \frac12\ln\left\lvert \sec u + \tan u\right\rvert + C$ |
+| T11 | $\displaystyle\int\frac{du}{a^2-u^2} = \frac1{2a}\ln\left\lvert \frac{u+a}{u-a}\right\rvert + C$ |
+
+Every one of these comes from a technique you already know: T1, T2 and T11 are partial fractions; T3 to T6 are trig substitution; T7, T8 and T10 are integration by parts; T9 is cyclic parts.
+
+## Reduction formulas
+
+T7 and T8 are **reduction formulas**: they express an integral in terms of the same integral with a smaller power. Apply them repeatedly until the power reaches $0$ or $1$. Each one is a single integration by parts done once in general, so you never have to redo it.
+
+## Worked examples
+
+<WorkedExample title="Substitute to match the table">
+Evaluate $\displaystyle\int\frac{x^2}{\sqrt{4-9x^2}}\,dx$ with T5.
+
+<Solution>
+T5 needs $\sqrt{a^2 - u^2}$, so we need $u^2 = 9x^2$: let $u = 3x$. Then $du = 3\,dx$ and $x^2 = \frac{u^2}{9}$, so
+
+$$
+\int\frac{x^2\,dx}{\sqrt{4-9x^2}} = \int\frac{u^2/9}{\sqrt{4-u^2}}\cdot\frac{du}{3} = \frac1{27}\int\frac{u^2\,du}{\sqrt{4-u^2}}.
+$$
+
+Apply T5 with $a = 2$, then back-substitute:
+
+$$
+= \frac1{27}\left(-\frac{u}{2}\sqrt{4-u^2} + 2\arcsin\frac{u}{2}\right) + C = -\frac{x}{18}\sqrt{4-9x^2} + \frac{2}{27}\arcsin\frac{3x}{2} + C.
+$$
+</Solution>
+</WorkedExample>
+
+<WorkedExample title="A reduction formula, twice">
+Evaluate $\displaystyle\int x^2e^{3x}\,dx$ with T8.
+
+<Solution>
+With $n = 2$ and $a = 3$:
+
+$$
+\int x^2e^{3x}\,dx = \frac13x^2e^{3x} - \frac23\int xe^{3x}\,dx.
+$$
+
+Again with $n = 1$: $\displaystyle\int xe^{3x}\,dx = \frac13xe^{3x} - \frac19e^{3x}$. Combining,
+
+$$
+\int x^2e^{3x}\,dx = e^{3x}\left(\frac{x^2}{3} - \frac{2x}{9} + \frac2{27}\right) + C.
+$$
+</Solution>
+</WorkedExample>
+
+<WorkedExample title="When the CAS disagrees with you">
+You compute $\displaystyle\int\tan x\sec^2x\,dx = \frac12\tan^2x + C$ with $u = \tan x$. A CAS returns $\frac{1}{2\cos^2x}$. Who is right?
+
+<Solution>
+Both. Since $\sec^2x = 1 + \tan^2x$,
+
+$$
+\frac{1}{2\cos^2x} = \frac12\sec^2x = \frac12\tan^2x + \frac12.
+$$
+
+The two answers differ by the constant $\frac12$, so they have the same derivative and are both valid antiderivatives. (The CAS used $u = \sec x$ instead.) **Two antiderivatives are both correct exactly when their difference is constant.** The fastest test is to differentiate both, or to subtract them and simplify.
+</Solution>
+</WorkedExample>
+
+<Callout kind="ee" title="Using a CAS well">
+In practice you will use SymPy, MATLAB's Symbolic Toolbox, or Wolfram Alpha. Know their habits:
+
+- They omit $+C$ and often drop absolute values, answering $\ln(x)$ where you need $\ln|x|$ for negative $x$.
+- They prefer forms like $\sinh^{-1}x$ (which equals $\ln\left(x + \sqrt{x^2+1}\right)$) or $\tanh^{-1}$.
+- For integrals with no elementary antiderivative they return special functions such as $\operatorname{erf}(x)$ or $\operatorname{Si}(x)$. That is a correct answer, not an error, and it tells you to use numerical methods if you need numbers.
+- Always sanity-check: differentiate the result, or compare a definite integral against a numerical estimate.
+</Callout>
+
+<Callout kind="warning">
+- Every substitution changes $du$ too. If $u = 3x$, then $dx = \frac13\,du$.
+- Read constants off the formula, not off your intuition: in T1 the leading factor is $\frac1a$, where $a$ is the constant term.
+- When applying a reduction formula repeatedly, carry the coefficient from each earlier application.
+</Callout>

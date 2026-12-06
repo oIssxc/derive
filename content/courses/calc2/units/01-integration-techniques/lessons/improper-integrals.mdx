@@ -1,0 +1,132 @@
+---
+id: calc2.improper-integrals
+title: "Improper integrals: type 1 and type 2"
+status: ready
+prerequisites:
+  - calc2.ibp
+  - calc2.partial-fractions
+  - calc1.lhopital
+estMinutes: 45
+description: Give a meaning to area over an infinite interval or under an infinitely tall curve, by taking a limit of ordinary integrals.
+summary:
+  - label: Type 1 (infinite interval)
+    tex: '\int_a^\infty f(x)\,dx = \lim_{t\to\infty}\int_a^t f(x)\,dx'
+  - label: Type 2 (infinite integrand at a)
+    tex: '\int_a^b f(x)\,dx = \lim_{t\to a^+}\int_t^b f(x)\,dx'
+  - label: p-integrals
+    tex: '\int_1^\infty\frac{dx}{x^p}\ \text{converges} \iff p > 1;\qquad \int_0^1\frac{dx}{x^p}\ \text{converges} \iff p < 1'
+  - label: Split rule
+    tex: '\int_{-\infty}^{\infty} = \int_{-\infty}^{c} + \int_{c}^{\infty}\ \text{(both must converge)}'
+---
+
+## Can an infinite region have finite area?
+
+The definite integral $\int_a^b f(x)\,dx$ was built for a **finite** interval and a **bounded** function. Engineering keeps breaking both assumptions:
+
+- A capacitor discharging forever: total charge $\int_0^\infty I_0e^{-t/RC}\,dt$.
+- The Laplace transform, $\int_0^\infty f(t)e^{-st}\,dt$, the main tool of Diff Eq and circuit analysis.
+- The electric potential of a point charge, $\int_r^\infty\frac{kq}{x^2}\,dx$.
+- Probability densities, which must integrate to 1 over the whole real line.
+
+The surprising answer is that an infinitely long or infinitely tall region **can** have finite area. The trick is not to plug in infinity, but to integrate up to a finite cutoff and watch what happens as the cutoff moves.
+
+<ImproperExplorer kind="type1" p={2} />
+
+Drag $t$ out toward infinity. For $p = 2$ the shaded area creeps up to $1$ and never passes it. Now set $p = 1$: the area grows forever, just very slowly (like $\ln t$). The boundary between those behaviors is exactly $p = 1$.
+
+## Type 1: infinite intervals
+
+<Definition term="Improper integral of type 1">
+If $\int_a^t f(x)\,dx$ exists for every $t \ge a$, then
+$$
+\int_a^\infty f(x)\,dx = \lim_{t\to\infty}\int_a^t f(x)\,dx,
+$$
+provided the limit exists as a finite number. Then the integral **converges**; otherwise it **diverges**. Similarly $\int_{-\infty}^b f(x)\,dx = \lim_{t\to-\infty}\int_t^b f(x)\,dx$. For $\int_{-\infty}^\infty$, split at any point $c$; it converges only if **both** halves converge.
+</Definition>
+
+## Type 2: infinite discontinuities
+
+<Definition term="Improper integral of type 2">
+If $f$ is continuous on $(a, b]$ but unbounded near $a$, then
+$$
+\int_a^b f(x)\,dx = \lim_{t\to a^+}\int_t^b f(x)\,dx.
+$$
+Similarly at $b$ with $t\to b^-$. If the discontinuity is at an interior point $c$, split: $\int_a^b = \int_a^c + \int_c^b$, and both must converge.
+</Definition>
+
+<Callout kind="warning" title="Look before you integrate">
+Type 2 integrals hide. $\int_0^2\frac{dx}{(x-1)^2}$ looks like an ordinary definite integral, and the Fundamental Theorem happily gives $-2$, a negative number for a positive integrand. The integrand blows up at $x = 1$, inside the interval, and the integral actually diverges. **Always check the integrand for vertical asymptotes on $[a, b]$ first.**
+</Callout>
+
+## The p-integrals: your reference family
+
+<Theorem name="p-integrals">
+$$
+\int_1^\infty\frac{dx}{x^p} = \begin{cases}\dfrac{1}{p-1} & p > 1\\[4pt] \text{diverges} & p \le 1\end{cases}
+\qquad\qquad
+\int_0^1\frac{dx}{x^p} = \begin{cases}\dfrac{1}{1-p} & p < 1\\[4pt] \text{diverges} & p \ge 1\end{cases}
+$$
+</Theorem>
+
+For $p \ne 1$, $\int_1^t x^{-p}\,dx = \frac{t^{1-p} - 1}{1-p}$, which has a finite limit exactly when $1 - p < 0$. For $p = 1$ you get $\ln t\to\infty$. The type 2 version flips the inequality: near $0$, **smaller** powers are tamer. $\int_0^1 dx/x$ diverges in both directions; it is the knife edge.
+
+<KeyIdea>Far away, the integrand must decay faster than 1/x to have finite area. Near a blow-up, it must grow slower than 1/x.</KeyIdea>
+
+## Worked examples
+
+<WorkedExample title="Type 1 with integration by parts and L'Hôpital">
+Evaluate $\displaystyle\int_0^\infty xe^{-x}\,dx$.
+
+<Solution>
+By parts, $\int xe^{-x}\,dx = -(x+1)e^{-x}$. So
+
+$$
+\int_0^\infty xe^{-x}\,dx = \lim_{t\to\infty}\Big[-(x+1)e^{-x}\Big]_0^t = \lim_{t\to\infty}\left(1 - \frac{t+1}{e^t}\right).
+$$
+
+The fraction is $\frac{\infty}{\infty}$; L'Hôpital gives $\lim\frac{1}{e^t} = 0$. The integral **converges to 1**. (In probability, this says the mean of an exponential distribution with rate 1 is 1.)
+</Solution>
+</WorkedExample>
+
+<WorkedExample title="Type 2 at an endpoint">
+Evaluate $\displaystyle\int_0^1\ln x\,dx$.
+
+<Solution>
+$\ln x\to-\infty$ as $x\to0^+$. The antiderivative is $x\ln x - x$:
+
+$$
+\int_0^1\ln x\,dx = \lim_{t\to0^+}\Big[x\ln x - x\Big]_t^1 = \lim_{t\to0^+}\left(-1 - t\ln t + t\right).
+$$
+
+$\lim_{t\to0^+} t\ln t = \lim\frac{\ln t}{1/t} = \lim\frac{1/t}{-1/t^2} = \lim(-t) = 0$. So the integral **converges to $-1$**: the infinitely deep region between the curve and the axis has area 1.
+</Solution>
+</WorkedExample>
+
+<WorkedExample title="Combine logs before taking the limit">
+Evaluate $\displaystyle\int_2^\infty\frac{dx}{x^2-1}$.
+
+<Solution>
+Partial fractions give $\frac12\ln\left|\frac{x-1}{x+1}\right|$. If you leave it as $\frac12\ln(t-1) - \frac12\ln(t+1)$ you get $\infty - \infty$, which tells you nothing. Combined:
+
+$$
+\lim_{t\to\infty}\frac12\ln\frac{t-1}{t+1} - \frac12\ln\frac13 = \frac12\ln 1 + \frac12\ln3 = \frac{\ln 3}{2}.
+$$
+
+It converges, as it should: for large $x$ the integrand behaves like $\frac{1}{x^2}$, a convergent $p$-integral.
+</Solution>
+</WorkedExample>
+
+<Callout kind="ee" title="The Laplace transform is an improper integral">
+In Diff Eq and circuits you will write $\mathcal{L}\{f(t)\} = \int_0^\infty f(t)e^{-st}\,dt$. For $f(t) = 1$:
+$$
+\int_0^\infty e^{-st}\,dt = \lim_{T\to\infty}\frac{1 - e^{-sT}}{s} = \frac1s \quad (s > 0).
+$$
+The condition $s > 0$ is exactly the convergence condition of this improper integral. Every "region of convergence" in a Laplace or Fourier table is a statement about when an improper integral converges.
+</Callout>
+
+<Callout kind="warning">
+- Never "plug in $\infty$". Write the limit explicitly, at least until the pattern is automatic.
+- $\int_{-\infty}^\infty x\,dx$ diverges, even though $\lim_{t\to\infty}\int_{-t}^{t}x\,dx = 0$. Split at a point and let each end go independently.
+- If any piece of a split integral diverges, the whole integral diverges. Divergent pieces never cancel.
+- A limit like $\infty\cdot0$ or $\infty - \infty$ needs algebra or L'Hôpital before it means anything.
+</Callout>

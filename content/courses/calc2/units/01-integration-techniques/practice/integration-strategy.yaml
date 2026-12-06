@@ -1,0 +1,308 @@
+topic: calc2.integration-strategy
+problems:
+  - id: calc2.integration-strategy.p01
+    difficulty: 1
+    statement: 'Evaluate $\displaystyle\int \frac{x^2+1}{x}\,dx$. Before you start, name the technique.'
+    hints:
+      - >-
+        Step 1 of the strategy: simplify first. Can the fraction be split?
+      - >-
+        $\frac{x^2+1}{x} = x + \frac1x$. No technique needed beyond the power rule and $\int\frac{dx}{x} = \ln|x|$.
+    steps:
+      - math: '\frac{x^2+1}{x} = x + \frac{1}{x}'
+        why: A single-term denominator can be divided into each term of the numerator. Algebra before calculus.
+        expr: 'Integral(x + 1/x, x)'
+      - math: '\int\left(x + \frac1x\right)dx = \frac{x^2}{2} + \ln|x| + C'
+        why: Power rule and the log rule.
+        expr: 'x**2/2 + log(Abs(x))'
+    answer: '$\dfrac{x^2}{2} + \ln|x| + C$'
+    commonMistakes:
+      - >-
+        Reaching for a substitution like $u = x^2 + 1$; the $du = 2x\,dx$ does not match a $\frac1x$.
+      - >-
+        Writing $\ln x$ without the absolute value; the integrand is defined for negative $x$ too.
+    verify:
+      type: antiderivative
+      var: x
+      integrand: '(x**2 + 1)/x'
+      answer: 'x**2/2 + log(Abs(x))'
+
+  - id: calc2.integration-strategy.p02
+    difficulty: 1
+    statement: 'Evaluate $\displaystyle\int x\,e^{x^2}\,dx$. Before you start, name the technique.'
+    hints:
+      - >-
+        Look for a function and its derivative. The derivative of $x^2$ is $2x$.
+      - >-
+        Substitution: $u = x^2$, $du = 2x\,dx$.
+    steps:
+      - math: 'u = x^2,\quad du = 2x\,dx \;\Rightarrow\; \int x\,e^{x^2}\,dx = \frac12\int e^u\,du'
+        why: The factor $x$ is (up to a constant) the derivative of the inside function $x^2$. That is the signature of substitution.
+        expr: 'Integral(exp(u)/2, u)'
+        sub: { u: 'x**2' }
+      - math: '= \frac12 e^{x^2} + C'
+        why: Integrate and back-substitute.
+        expr: 'exp(x**2)/2'
+    answer: '$\dfrac12 e^{x^2} + C$'
+    commonMistakes:
+      - >-
+        Trying integration by parts; it works but takes far longer and usually goes in circles.
+      - >-
+        Dropping the $\tfrac12$.
+    verify:
+      type: antiderivative
+      var: x
+      integrand: 'x*exp(x**2)'
+      answer: 'exp(x**2)/2'
+
+  - id: calc2.integration-strategy.p03
+    difficulty: 1
+    statement: 'Evaluate $\displaystyle\int x\cos x\,dx$. Before you start, name the technique.'
+    hints:
+      - >-
+        A product of two unrelated function types (a polynomial and a trig function) with no inside-derivative pattern points to integration by parts.
+      - >-
+        LIATE: $u = x$, $dv = \cos x\,dx$.
+    steps:
+      - math: 'u = x,\ dv = \cos x\,dx \;\Rightarrow\; du = dx,\ v = \sin x'
+        why: Differentiating $x$ makes it simpler, and $\cos x$ is easy to integrate.
+      - math: '\int x\cos x\,dx = x\sin x - \int\sin x\,dx'
+        why: $\int u\,dv = uv - \int v\,du$.
+        expr: 'x*sin(x) - Integral(sin(x), x)'
+      - math: '= x\sin x + \cos x + C'
+        why: $-\int\sin x\,dx = \cos x$.
+        expr: 'x*sin(x) + cos(x)'
+    answer: '$x\sin x + \cos x + C$'
+    commonMistakes:
+      - >-
+        Sign error on the last integral: $-\int\sin x\,dx = +\cos x$.
+      - >-
+        Choosing $u = \cos x$, which makes the new integral $\int\frac{x^2}{2}\sin x\,dx$, harder than the original.
+    verify:
+      type: antiderivative
+      var: x
+      integrand: 'x*cos(x)'
+      answer: 'x*sin(x) + cos(x)'
+      domain: [-3, 3]
+
+  - id: calc2.integration-strategy.p04
+    difficulty: 2
+    statement: 'Evaluate $\displaystyle\int \frac{dx}{x^2-5x+6}$. Before you start, name the technique.'
+    hints:
+      - >-
+        Rational function. Does the denominator factor? Check $b^2 - 4ac = 25 - 24 > 0$.
+      - >-
+        $x^2 - 5x + 6 = (x-2)(x-3)$, so partial fractions: $\frac{A}{x-2} + \frac{B}{x-3}$.
+    steps:
+      - math: '\frac{1}{(x-2)(x-3)} = \frac{A}{x-2} + \frac{B}{x-3},\quad 1 = A(x-3) + B(x-2)'
+        why: The discriminant is positive, so the quadratic factors and partial fractions applies.
+      - math: 'x = 2:\ A = -1,\qquad x = 3:\ B = 1'
+        why: Cover-up method.
+        check:
+          type: partial-fractions
+          var: x
+          expr: '1/(x**2 - 5*x + 6)'
+          answer: '-1/(x - 2) + 1/(x - 3)'
+      - math: '\int\left(\frac{1}{x-3} - \frac{1}{x-2}\right)dx = \ln|x-3| - \ln|x-2| + C = \ln\left|\frac{x-3}{x-2}\right| + C'
+        why: Two logs, combined with a log rule.
+        expr: 'log(Abs(x - 3)) - log(Abs(x - 2))'
+    answer: '$\ln\left|\dfrac{x-3}{x-2}\right| + C$'
+    commonMistakes:
+      - >-
+        Completing the square and getting an arctangent; that only applies when the quadratic is irreducible.
+      - >-
+        Swapping the signs of $A$ and $B$.
+    verify:
+      type: antiderivative
+      var: x
+      integrand: '1/(x**2 - 5*x + 6)'
+      answer: 'log(Abs((x - 3)/(x - 2)))'
+
+  - id: calc2.integration-strategy.p05
+    difficulty: 2
+    statement: 'Evaluate $\displaystyle\int \sin^5 x\cos^2 x\,dx$. Before you start, name the technique.'
+    hints:
+      - >-
+        A product of powers of sine and cosine is a trig integral. Which power is odd?
+      - >-
+        The power of sine is odd: save one $\sin x$, convert $\sin^4 x = (1 - \cos^2 x)^2$, and let $u = \cos x$.
+    steps:
+      - math: '\sin^5 x\cos^2 x = (1-\cos^2 x)^2\cos^2 x\,\sin x'
+        why: Peel off one $\sin x$ for $du$; the even power left over converts to cosines.
+      - math: 'u = \cos x,\ du = -\sin x\,dx:\quad -\int(1-u^2)^2u^2\,du = -\int\left(u^2 - 2u^4 + u^6\right)du'
+        why: Now it is a polynomial in $u$.
+        expr: 'Integral(-(u**2 - 2*u**4 + u**6), u)'
+        sub: { u: 'cos(x)' }
+      - math: '= -\frac{\cos^3 x}{3} + \frac{2\cos^5 x}{5} - \frac{\cos^7 x}{7} + C'
+        why: Integrate term by term and back-substitute.
+        expr: '-cos(x)**3/3 + 2*cos(x)**5/5 - cos(x)**7/7'
+    answer: '$-\dfrac{\cos^3 x}{3} + \dfrac{2\cos^5 x}{5} - \dfrac{\cos^7 x}{7} + C$'
+    commonMistakes:
+      - >-
+        Forgetting the minus sign from $du = -\sin x\,dx$.
+      - >-
+        Expanding $(1-u^2)^2$ as $1 - u^4$.
+    verify:
+      type: antiderivative
+      var: x
+      integrand: 'sin(x)**5*cos(x)**2'
+      answer: '-cos(x)**3/3 + 2*cos(x)**5/5 - cos(x)**7/7'
+      domain: [-3, 3]
+
+  - id: calc2.integration-strategy.p06
+    difficulty: 2
+    statement: 'Evaluate $\displaystyle\int \frac{x}{x^4+1}\,dx$. Before you start, name the technique.'
+    hints:
+      - >-
+        It looks like partial fractions, but $x^4 + 1$ is painful to factor. Notice $x^4 = (x^2)^2$ and the numerator is a multiple of the derivative of $x^2$.
+      - >-
+        $u = x^2$, $du = 2x\,dx$ gives $\frac12\int\frac{du}{u^2+1}$.
+    steps:
+      - math: 'u = x^2,\ du = 2x\,dx:\quad \int\frac{x\,dx}{(x^2)^2+1} = \frac12\int\frac{du}{u^2+1}'
+        why: Step 2 of the strategy, look for an obvious substitution, beats step 3 (classify) here.
+        expr: 'Integral(1/(2*(u**2 + 1)), u)'
+        sub: { u: 'x**2' }
+      - math: '= \frac12\arctan u + C = \frac12\arctan\left(x^2\right) + C'
+        why: Arctangent form.
+        expr: 'atan(x**2)/2'
+    answer: '$\dfrac12\arctan\left(x^2\right) + C$'
+    commonMistakes:
+      - >-
+        Writing $\frac12\ln(x^4 + 1)$; that would need $x^3$ in the numerator.
+      - >-
+        Factoring $x^4 + 1$ into quadratics and doing a long partial fractions problem.
+    verify:
+      type: antiderivative
+      var: x
+      integrand: 'x/(x**4 + 1)'
+      answer: 'atan(x**2)/2'
+      domain: [-2, 2]
+
+  - id: calc2.integration-strategy.p07
+    difficulty: 2
+    statement: 'Evaluate $\displaystyle\int e^{\sqrt{x}}\,dx$. Before you start, name the technique.'
+    hints:
+      - >-
+        Nothing works directly. Try substituting for the awkward inside piece: $u = \sqrt{x}$, so $x = u^2$ and $dx = 2u\,du$.
+      - >-
+        You get $2\int u\,e^u\,du$, which is integration by parts.
+    steps:
+      - math: 'u = \sqrt{x},\ x = u^2,\ dx = 2u\,du:\quad \int e^{\sqrt x}\,dx = \int 2u\,e^u\,du'
+        why: Solve for $x$ and differentiate to get $dx$. This "substitute, then see what you get" move is step 4 of the strategy.
+        expr: 'Integral(2*u*exp(u), u)'
+        sub: { u: 'sqrt(x)' }
+      - math: '2\int u\,e^u\,du = 2\left(u e^u - e^u\right) + C'
+        why: Parts with $u$-part $u$ and $dv = e^u\,du$.
+        expr: '2*(u*exp(u) - exp(u))'
+        sub: { u: 'sqrt(x)' }
+      - math: '= 2\left(\sqrt{x} - 1\right)e^{\sqrt{x}} + C'
+        why: Back-substitute.
+        expr: '2*(sqrt(x) - 1)*exp(sqrt(x))'
+    answer: '$2\left(\sqrt{x} - 1\right)e^{\sqrt{x}} + C$'
+    commonMistakes:
+      - >-
+        Using $u = \sqrt x$ but keeping $dx$, giving $\int e^u\,dx$.
+      - >-
+        Guessing $e^{\sqrt x}\cdot 2\sqrt x$; differentiate it to see it fails.
+    verify:
+      type: antiderivative
+      var: x
+      integrand: 'exp(sqrt(x))'
+      answer: '2*(sqrt(x) - 1)*exp(sqrt(x))'
+      domain: [0.2, 4]
+
+  - id: calc2.integration-strategy.p08
+    difficulty: 3
+    statement: 'Evaluate $\displaystyle\int \ln\left(x^2+1\right)dx$. Before you start, name the technique.'
+    hints:
+      - >-
+        A lone logarithm: integration by parts with $u = \ln(x^2+1)$ and $dv = dx$.
+      - >-
+        The new integral is $\int\frac{2x^2}{x^2+1}\,dx$. It is an improper rational function; divide first.
+    steps:
+      - math: 'u = \ln(x^2+1),\ dv = dx \;\Rightarrow\; du = \frac{2x}{x^2+1}\,dx,\ v = x'
+        why: Logs are easy to differentiate and hard to integrate, so they go in $u$.
+      - math: '\int\ln(x^2+1)\,dx = x\ln(x^2+1) - \int\frac{2x^2}{x^2+1}\,dx'
+        why: Integration by parts.
+        expr: 'x*log(x**2 + 1) - Integral(2*x**2/(x**2 + 1), x)'
+      - math: '\frac{2x^2}{x^2+1} = 2 - \frac{2}{x^2+1}\;\Rightarrow\;\int\frac{2x^2}{x^2+1}\,dx = 2x - 2\arctan x'
+        why: Add and subtract $2$ in the numerator (a one-line long division).
+      - math: '\int\ln(x^2+1)\,dx = x\ln(x^2+1) - 2x + 2\arctan x + C'
+        why: Combine, distributing the minus sign.
+        expr: 'x*log(x**2 + 1) - 2*x + 2*atan(x)'
+    answer: '$x\ln\left(x^2+1\right) - 2x + 2\arctan x + C$'
+    commonMistakes:
+      - >-
+        Treating $\frac{2x^2}{x^2+1}$ as a $\frac{w'}{w}$ log; the numerator is not a multiple of $2x$.
+      - >-
+        Losing the sign: $-(2x - 2\arctan x) = -2x + 2\arctan x$.
+    verify:
+      type: antiderivative
+      var: x
+      integrand: 'log(x**2 + 1)'
+      answer: 'x*log(x**2 + 1) - 2*x + 2*atan(x)'
+      domain: [-3, 3]
+
+  - id: calc2.integration-strategy.p09
+    difficulty: 3
+    statement: 'Evaluate $\displaystyle\int \frac{dx}{1+e^x}$. Before you start, name the technique.'
+    hints:
+      - >-
+        $u = 1 + e^x$ does not work directly: $du = e^x\,dx$ is not in the numerator. Try rewriting the integrand first.
+      - >-
+        Multiply top and bottom by $e^{-x}$: $\frac{e^{-x}}{e^{-x} + 1}$. Now the numerator is (minus) the derivative of the denominator.
+    steps:
+      - math: '\frac{1}{1+e^x} = \frac{e^{-x}}{e^{-x}+1}'
+        why: Multiply by $\frac{e^{-x}}{e^{-x}}$. This manipulation creates a derivative in the numerator.
+        expr: 'Integral(exp(-x)/(exp(-x) + 1), x)'
+      - math: 'w = e^{-x} + 1,\ dw = -e^{-x}\,dx:\quad \int\frac{e^{-x}}{e^{-x}+1}\,dx = -\int\frac{dw}{w} = -\ln\left(e^{-x}+1\right) + C'
+        why: The $\frac{w'}{w}$ pattern; $w > 0$ so no absolute value.
+        expr: '-log(exp(-x) + 1)'
+      - math: '-\ln\left(e^{-x}+1\right) = -\ln\frac{1+e^x}{e^x} = x - \ln\left(1+e^x\right)'
+        why: An equivalent, cleaner form using log rules.
+        expr: 'x - log(1 + exp(x))'
+    answer: '$x - \ln\left(1+e^x\right) + C$'
+    commonMistakes:
+      - >-
+        Writing $\ln(1 + e^x)$; its derivative is $\frac{e^x}{1+e^x}$, not $\frac{1}{1+e^x}$.
+      - >-
+        Splitting $\frac{1}{1+e^x}$ as $1 + e^{-x}$; fractions do not split over a sum in the denominator.
+    verify:
+      type: antiderivative
+      var: x
+      integrand: '1/(1 + exp(x))'
+      answer: 'x - log(1 + exp(x))'
+      domain: [-3, 3]
+
+  - id: calc2.integration-strategy.p10
+    difficulty: 3
+    statement: 'Evaluate $\displaystyle\int \frac{\sqrt{x}}{1+x}\,dx$. Before you start, name the technique.'
+    hints:
+      - >-
+        A rationalizing substitution removes the root: $u = \sqrt{x}$, $x = u^2$, $dx = 2u\,du$.
+      - >-
+        You get $2\int\frac{u^2}{1+u^2}\,du$. Write $\frac{u^2}{1+u^2} = 1 - \frac{1}{1+u^2}$.
+    steps:
+      - math: 'u = \sqrt x,\ dx = 2u\,du:\quad \int\frac{\sqrt x}{1+x}\,dx = \int\frac{u}{1+u^2}\cdot 2u\,du = 2\int\frac{u^2}{1+u^2}\,du'
+        why: After the substitution the integrand is a rational function of $u$.
+        expr: 'Integral(2*u**2/(1 + u**2), u)'
+        sub: { u: 'sqrt(x)' }
+      - math: '2\int\left(1 - \frac{1}{1+u^2}\right)du = 2u - 2\arctan u + C'
+        why: Degree of top equals degree of bottom, so divide first.
+        expr: '2*u - 2*atan(u)'
+        sub: { u: 'sqrt(x)' }
+      - math: '= 2\sqrt{x} - 2\arctan\sqrt{x} + C'
+        why: Back-substitute.
+        expr: '2*sqrt(x) - 2*atan(sqrt(x))'
+    answer: '$2\sqrt{x} - 2\arctan\sqrt{x} + C$'
+    commonMistakes:
+      - >-
+        Forgetting that $dx = 2u\,du$ contributes another factor of $u$.
+      - >-
+        Using $w = 1 + x$; it leaves $\frac{\sqrt{w-1}}{w}$, which is no easier.
+    verify:
+      type: antiderivative
+      var: x
+      integrand: 'sqrt(x)/(1 + x)'
+      answer: '2*sqrt(x) - 2*atan(sqrt(x))'
+      domain: [0.2, 4]

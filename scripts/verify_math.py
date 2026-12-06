@@ -1,0 +1,1113 @@
+#!/usr/bin/env python3
+"""
+verify_math.py: machine-check every practice problem in content/ with SymPy.
+
+    npm run verify:math                 # check everything
+    npm run verify:math -- --only ibp   # problems whose id contains "ibp"
+    npm run verify:math -- -v           # print every problem as it is checked
+
+What is checked
+---------------
+1. Every problem's `verify` block (see TYPES below). Integrals are checked by
+   differentiating the stated antiderivative; definite and improper integrals
+   numerically; ODE solutions by substitution; and so on.
+2. Every walkthrough step that carries an `expr` (the state of the problem
+   after that step) must be equivalent to the problem's target: for an
+   antiderivative problem, d/dx(expr) must equal the integrand, even while the
+   expression still contains unevaluated integrals such as
+   `x*exp(x) - Integral(exp(x), x)` or integrals in a substituted variable
+   (declare it with `sub: {u: "x**2 + 1"}`). For value problems, expr must
+   evaluate to the stated value. Steps may also carry a standalone `check`
+   block of any verify type.
+3. Best-effort LaTeX cross-check: the displayed final answer (LaTeX) is parsed
+   and compared with the verified answer, so a typo in what you *see* is caught
+   even when the SymPy string is right. Answers the LaTeX parser cannot read are
+   counted as "not cross-checked"; they are not failures.
+
+Problems marked `verify: {type: manual, reason: ...}` are listed in the report
+with their justification. Any failure makes the script exit with status 1.
+"""
+from __future__ import annotations
+
+import argparse
+import glob
+import math
+import multiprocessing as mp
+import os
+import random
+import re
+import signal
+import sys
+import traceback
+from dataclasses import dataclass, field
+from typing import Any, Callable
+
+try:
+    import yaml
+    import sympy as sp
+    import mpmath
+    from sympy.parsing.sympy_parser import (
+        convert_xor,
+        parse_expr,
+        standard_transformations,
+    )
+except ImportError as exc:  # pragma: no cover
+    print(f"verify:math needs Python packages from requirements-dev.txt ({exc}).")
+    print("Install them with:  python3 -m pip install -r requirements-dev.txt")
+    sys.exit(2)
+
+ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
+CONTENT = os.path.join(ROOT, "content", "courses")
+TIMEOUT_S = int(os.environ.get("VERIFY_TIMEOUT", "90"))
+mpmath.mp.dps = 30
+
+# --------------------------------------------------------------------------- parsing
+
+TRANSFORMS = standard_transformations + (convert_xor,)
+
+_FUNCS: dict[str, Any] = {
+    "ln": sp.log,
+    "log": sp.log,
+    "exp": sp.exp,
+    "sqrt": sp.sqrt,
+    "cbrt": sp.cbrt,
+    "Abs": sp.Abs,
+    "abs": sp.Abs,
+    "sin": sp.sin, "cos": sp.cos, "tan": sp.tan, "sec": sp.sec, "csc": sp.csc, "cot": sp.cot,
+    "asin": sp.asin, "acos": sp.acos, "atan": sp.atan, "asec": sp.asec, "acsc": sp.acsc, "acot": sp.acot,
+    "arcsin": sp.asin, "arccos": sp.acos, "arctan": sp.atan, "arcsec": sp.asec,
+    "sinh": sp.sinh, "cosh": sp.cosh, "tanh": sp.tanh, "sech": sp.sech, "csch": sp.csch, "coth": sp.coth,
+    "asinh": sp.asinh, "acosh": sp.acosh, "atanh": sp.atanh,
+    "Heaviside": sp.Heaviside, "DiracDelta": sp.DiracDelta,
+    "Integral": sp.Integral, "Derivative": sp.Derivative, "Limit": sp.Limit, "Sum": sp.Sum,
+    "Eq": sp.Eq, "Matrix": sp.Matrix, "Rational": sp.Rational, "factorial": sp.factorial,
+    "binomial": sp.binomial, "floor": sp.floor, "ceiling": sp.ceiling, "Max": sp.Max, "Min": sp.Min,
+    "pi": sp.pi, "E": sp.E, "I": sp.I, "oo": sp.oo,
+}
+
+_symbol_cache: dict[str, sp.Symbol] = {}
+
+
+def sym(name: str) -> sp.Symbol:
+    if name not in _symbol_cache:
+        _symbol_cache[name] = sp.Symbol(name, real=True)
+    return _symbol_cache[name]
+
+
+class _Locals(dict):
+    """parse_expr local dict: known functions/constants, every other name is a real Symbol."""
+
+    def __missing__(self, key: str):  # pragma: no cover - parse_expr checks `in` first
+        return sym(key)
+
+
+def P(s: Any) -> sp.Expr:
+    """Parse a SymPy expression string (or number) from YAML."""
+    if isinstance(s, (int, float)):
+        return sp.nsimplify(s) if isinstance(s, float) else sp.Integer(s)
+    if not isinstance(s, str):
+        raise ValueError(f"expected an expression string, got {type(s).__name__}: {s!r}")
+    text = s.strip()
+    if text in ("oo", "inf", "infinity"):
+        return sp.oo
+    if text in ("-oo", "-inf"):
+        return -sp.oo
+    names = set(re.findall(r"[A-Za-z_][A-Za-z_0-9]*", text))
+    local = dict(_FUNCS)
+    for n in names:
+        if n not in local:
+            local[n] = sym(n)
+    if "e" in names and "e" not in _FUNCS:
+        local["e"] = sp.E  # `e` always means Euler's number
+    return parse_expr(text, local_dict=local, transformations=TRANSFORMS, evaluate=True)
+
+
+# --------------------------------------------------------------------------- results
+
+
+class VerifyError(Exception):
+    pass
+
+
+@dataclass
+class ProblemResult:
+    id: str
+    file: str
+    ok: bool = True
+    manual: str | None = None
+    messages: list[str] = field(default_factory=list)
+    steps_checked: int = 0
+    latex: str = "skipped"  # "ok" | "skipped" | "unparsed"
+    vtype: str = ""
+
+    def fail(self, msg: str) -> None:
+        self.ok = False
+        self.messages.append(msg)
+
+
+# --------------------------------------------------------------------------- numerics
+
+REL_TOL = 1e-8
+
+
+def is_real_finite(v: Any) -> bool:
+    try:
+        c = complex(v)
+    except (TypeError, ValueError):
+        return False
+    return math.isfinite(c.real) and math.isfinite(c.imag) and abs(c.imag) <= 1e-9 * max(1.0, abs(c.real))
+
+
+def num(expr: sp.Expr, subs: dict | None = None) -> complex | None:
+    try:
+        e = expr.subs(subs) if subs else expr
+        v = sp.N(e, 30)
+        if v.has(sp.Integral, sp.Limit, sp.Sum, sp.Derivative):
+            v = sp.N(v.doit(), 30)
+        c = complex(v)
+        return c
+    except (TypeError, ValueError, ZeroDivisionError, OverflowError, AttributeError):
+        return None
+    except Exception:
+        return None
+
+
+def close(a: complex, b: complex, tol: float | None = None) -> bool:
+    if tol is not None:
+        return abs(a - b) <= tol
+    return abs(a - b) <= REL_TOL * max(1.0, abs(a), abs(b))
+
+
+def sample_points(vars_: list[sp.Symbol], domain: dict[sp.Symbol, tuple[float, float]], n: int = 9, seed: int = 7):
+    rng = random.Random(seed)
+    pts = []
+    for _ in range(n):
+        pts.append({v: sp.Float(rng.uniform(*domain[v]), 30) for v in vars_})
+    return pts
+
+
+def parse_domain(spec: Any, vars_: list[sp.Symbol]) -> dict[sp.Symbol, tuple[float, float]]:
+    """domain: [lo, hi] (applies to every variable) or {x: [lo, hi], t: [..]}."""
+    default = (0.15, 0.95)
+    out = {v: default for v in vars_}
+    if spec is None:
+        return out
+    if isinstance(spec, (list, tuple)):
+        lo, hi = float(P(spec[0])), float(P(spec[1]))
+        return {v: (lo, hi) for v in vars_}
+    if isinstance(spec, dict):
+        for k, rng in spec.items():
+            out[sym(str(k))] = (float(P(rng[0])), float(P(rng[1])))
+        return out
+    raise VerifyError(f"bad domain {spec!r}")
+
+
+def equivalent(a: sp.Expr, b: sp.Expr, vars_: list[sp.Symbol], domain: dict, mod_constant: bool = False, what: str = "") -> None:
+    """Raise VerifyError unless a ≡ b (optionally up to an additive constant)."""
+    diff = sp.expand(a - b) if not a.has(sp.Integral) else a - b
+    try:
+        s = sp.simplify(diff)
+        if s == 0:
+            return
+        if mod_constant and not (s.free_symbols & set(vars_)):
+            return
+    except Exception:
+        pass
+    pts = sample_points(vars_, domain) if vars_ else [{}]
+    values = []
+    for p in pts:
+        va, vb = num(a, p), num(b, p)
+        if va is None or vb is None or not is_real_finite(va) or not is_real_finite(vb):
+            continue
+        values.append((va.real, vb.real, p))
+    if len(values) < (3 if vars_ else 1):
+        raise VerifyError(
+            f"{what}could not evaluate at enough real points in the domain {domain_str(domain)}; "
+            "set `domain: [lo, hi]` to an interval where the expression is real"
+        )
+    if mod_constant:
+        offsets = [va - vb for va, vb, _ in values]
+        ref = offsets[0]
+        for (va, vb, p), off in zip(values, offsets):
+            if not close(off, ref):
+                raise VerifyError(f"{what}differ by a non-constant amount: at {fmt_pt(p)} {va:.12g} vs {vb:.12g}")
+        return
+    for va, vb, p in values:
+        if not close(va, vb):
+            raise VerifyError(f"{what}not equal: at {fmt_pt(p)} got {va:.12g} vs {vb:.12g}")
+
+
+def fmt_pt(p: dict) -> str:
+    return ", ".join(f"{k}={float(v):.4g}" for k, v in p.items())
+
+
+def domain_str(d: dict) -> str:
+    return ", ".join(f"{k}∈[{lo:g},{hi:g}]" for k, (lo, hi) in d.items())
+
+
+def value_of(expr: sp.Expr) -> complex | None:
+    """Numeric value of a closed expression that may contain Integral/Limit/Sum."""
+    if expr in (sp.oo, -sp.oo, sp.zoo):
+        return None
+    v = num(expr)
+    if v is not None:
+        return v
+    try:
+        return complex(sp.N(expr.doit(), 30))
+    except Exception:
+        return None
+
+
+def is_infinite(e: sp.Expr) -> bool:
+    return e in (sp.oo, -sp.oo, sp.zoo) or (getattr(e, "is_infinite", False) is True)
+
+
+def check_value(expr: sp.Expr, target: sp.Expr, tol: float | str | None, what: str) -> None:
+    if tol is not None:
+        tol = float(tol)  # YAML 1.1 reads `1e-9` (no dot) as a string
+    if is_infinite(target):
+        got = expr
+        if not is_infinite(got):
+            try:
+                got = expr.doit()
+            except Exception:
+                pass
+        if got != target:
+            raise VerifyError(f"{what}expected {target}, got {got}")
+        return
+    a, b = value_of(expr), value_of(target)
+    if a is None:
+        raise VerifyError(f"{what}could not evaluate {expr}")
+    if b is None:
+        raise VerifyError(f"{what}could not evaluate target {target}")
+    if not close(a, b, tol):
+        raise VerifyError(f"{what}value {a.real:.12g} does not match {b.real:.12g}" + (f" (tol {tol})" if tol else ""))
+
+
+# --------------------------------------------------------------------------- integrals in step expressions
+
+_F_COUNTER = [0]
+
+
+def _antiderivative_function(h: sp.Expr, t: sp.Symbol):
+    """An undefined function F with F'(arg) = h(arg). Lets d/dx see through unevaluated integrals."""
+    _F_COUNTER[0] += 1
+    name = f"F{_F_COUNTER[0]}"
+
+    def fdiff(self, argindex=1):
+        return h.subs(t, self.args[0])
+
+    return type(name, (sp.Function,), {"fdiff": fdiff})
+
+
+def d_dx(expr: sp.Expr, x: sp.Symbol, sub: dict[sp.Symbol, sp.Expr]) -> sp.Expr:
+    """d/dx of expr, where indefinite Integrals become antiderivative functions and other variables follow `sub`."""
+    reps = {}
+    for integ in expr.atoms(sp.Integral):
+        lims = integ.limits
+        if len(lims) != 1 or len(lims[0]) != 1:
+            continue  # definite or multiple integral: handled by sympy itself
+        t = lims[0][0]
+        F = _antiderivative_function(integ.function, t)
+        reps[integ] = F(t)
+    e = expr.xreplace(reps)
+    if sub:
+        e = e.subs(sub)
+    return sp.diff(e, x)
+
+
+def parse_sub(spec: Any) -> dict[sp.Symbol, sp.Expr]:
+    if not spec:
+        return {}
+    if not isinstance(spec, dict):
+        raise VerifyError("`sub` must be a mapping like {u: \"x**2 + 1\"}")
+    return {sym(str(k)): P(v) for k, v in spec.items()}
+
+
+# --------------------------------------------------------------------------- verify types
+
+
+def require(block: dict, *keys: str) -> None:
+    missing = [k for k in keys if k not in block]
+    if missing:
+        raise VerifyError(f"verify type '{block.get('type')}' needs field(s): {', '.join(missing)}")
+
+
+def V_antiderivative(b: dict) -> Callable[[sp.Expr, dict], None]:
+    require(b, "var", "integrand", "answer")
+    x = sym(b["var"])
+    f = P(b["integrand"])
+    F = P(b["answer"])
+    sub = parse_sub(b.get("sub"))
+    dom = parse_domain(b.get("domain"), [x])
+    equivalent(d_dx(F, x, sub), f, [x], dom, what="d/dx(answer) vs integrand: ")
+
+    def step(expr: sp.Expr, ssub: dict) -> None:
+        equivalent(d_dx(expr, x, {**sub, **ssub}), f, [x], dom, what="d/dx(step) vs integrand: ")
+
+    return step
+
+
+def _definite_numeric(f: sp.Expr, x: sp.Symbol, lo: sp.Expr, hi: sp.Expr) -> complex:
+    fl = sp.lambdify(x, f, modules="mpmath")
+    a = mpmath.mpf(-mpmath.inf) if lo == -sp.oo else mpmath.mpf(sp.N(lo, 30))
+    c = mpmath.mpf(mpmath.inf) if hi == sp.oo else mpmath.mpf(sp.N(hi, 30))
+    # Break infinite ranges into geometrically growing pieces: slowly decaying tails such as
+    # 1/(x ln^2 x) are badly underestimated by a single tanh-sinh pass over [a, inf].
+    pts = [a, c]
+    if mpmath.isinf(c) and not mpmath.isinf(a):
+        pts = [a] + [a + mpmath.mpf(10) ** k for k in range(0, 13)] + [c]
+    elif mpmath.isinf(a) and not mpmath.isinf(c):
+        pts = [a] + [c - mpmath.mpf(10) ** k for k in range(12, -1, -1)] + [c]
+    val = mpmath.quad(lambda s: fl(s), pts, maxdegree=10)
+    return complex(val)
+
+
+def _definite_symbolic(f: sp.Expr, x: sp.Symbol, lo: sp.Expr, hi: sp.Expr) -> complex | None:
+    """Exact value via SymPy when it can find one (used to confirm a numeric near-miss)."""
+    try:
+        res = sp.integrate(f, (x, lo, hi))
+    except Exception:
+        return None
+    if res.has(sp.Integral) or is_infinite(res) or res is sp.nan:
+        return None
+    return value_of(res)
+
+
+def V_definite(b: dict, improper: bool = False) -> Callable[[sp.Expr, dict], None]:
+    require(b, "var", "integrand", "lower", "upper")
+    x = sym(b["var"])
+    f = P(b["integrand"])
+    lo, hi = P(b["lower"]), P(b["upper"])
+    tol = b.get("tol")
+    diverges = bool(b.get("diverges", False))
+    if diverges:
+        if not improper:
+            raise VerifyError("`diverges: true` is only allowed on type: improper")
+        res = sp.integrate(f, (x, lo, hi))
+        if not (is_infinite(res) or res is sp.nan):
+            raise VerifyError(f"stated divergent, but SymPy evaluates the integral to {res}")
+        target = res
+
+        def step_div(expr: sp.Expr, ssub: dict) -> None:
+            e = expr.subs(ssub) if ssub else expr
+            if not e.has(sp.Integral, sp.Limit):
+                return  # narrative expressions (e.g. a limit that blows up) are checked as values
+            got = e.doit()
+            if not (is_infinite(got) or got is sp.nan):
+                raise VerifyError(f"step should still diverge, got {got}")
+
+        _ = target
+        return step_div
+    require(b, "value")
+    value = P(b["value"])
+    numeric = _definite_numeric(f, x, lo, hi)
+    vv = value_of(value)
+    if vv is None:
+        raise VerifyError(f"could not evaluate stated value {value}")
+    if not close(numeric, vv, tol):
+        exact = _definite_symbolic(f, x, lo, hi)
+        if exact is not None and close(exact, vv, tol):
+            numeric = exact
+    if not close(numeric, vv, tol):
+        raise VerifyError(f"integral ≈ {numeric.real:.12g} but stated value is {vv.real:.12g}")
+
+    def step(expr: sp.Expr, ssub: dict) -> None:
+        e = expr.subs(ssub) if ssub else expr
+        if e.free_symbols - {x}:
+            # Expression still has a free variable (e.g. a limit variable t): skip numeric check
+            raise VerifyError(f"step expr has free symbols {e.free_symbols}; use a closed expression or a `check`")
+        check_value(e, value, tol, "step: ")
+
+    return step
+
+
+def V_equal(b: dict) -> Callable[[sp.Expr, dict], None]:
+    require(b, "lhs", "rhs")
+    lhs, rhs = P(b["lhs"]), P(b["rhs"])
+    vars_ = [sym(v) for v in b.get("vars", [])] or sorted((lhs.free_symbols | rhs.free_symbols), key=str)
+    dom = parse_domain(b.get("domain"), vars_)
+    equivalent(lhs, rhs, vars_, dom, mod_constant=bool(b.get("modConstant")), what="lhs vs rhs: ")
+
+    def step(expr: sp.Expr, ssub: dict) -> None:
+        e = expr.subs(ssub) if ssub else expr
+        equivalent(e, rhs, vars_, dom, mod_constant=bool(b.get("modConstant")), what="step vs rhs: ")
+
+    return step
+
+
+def V_value(b: dict) -> Callable[[sp.Expr, dict], None]:
+    require(b, "expr", "value")
+    expr, value = P(b["expr"]), P(b["value"])
+    tol = b.get("tol")
+    check_value(expr, value, tol, "")
+
+    def step(e: sp.Expr, ssub: dict) -> None:
+        check_value(e.subs(ssub) if ssub else e, value, tol, "step: ")
+
+    return step
+
+
+def V_derivative(b: dict) -> Callable[[sp.Expr, dict], None]:
+    require(b, "var", "f", "answer")
+    x = sym(b["var"])
+    f, ans = P(b["f"]), P(b["answer"])
+    order = int(b.get("order", 1))
+    vars_ = sorted(f.free_symbols | ans.free_symbols, key=str) or [x]
+    dom = parse_domain(b.get("domain"), vars_)
+    equivalent(sp.diff(f, x, order), ans, vars_, dom, what="derivative: ")
+
+    def step(e: sp.Expr, ssub: dict) -> None:
+        equivalent(e.subs(ssub) if ssub else e, ans, vars_, dom, what="step: ")
+
+    return step
+
+
+def V_limit(b: dict) -> Callable[[sp.Expr, dict], None]:
+    require(b, "var", "expr", "to", "value")
+    x = sym(b["var"])
+    expr, to, value = P(b["expr"]), P(b["to"]), P(b["value"])
+    d = b.get("dir", "+-")
+    got = sp.limit(expr, x, to, dir=d) if d in ("+", "-") else sp.limit(expr, x, to)
+    if is_infinite(value) or is_infinite(got):
+        if got != value:
+            raise VerifyError(f"limit is {got}, stated {value}")
+    else:
+        check_value(got, value, b.get("tol"), "limit: ")
+
+    def step(e: sp.Expr, ssub: dict) -> None:
+        check_value(e.subs(ssub) if ssub else e, value, b.get("tol"), "step: ")
+
+    return step
+
+
+def V_series_sum(b: dict) -> Callable[[sp.Expr, dict], None]:
+    require(b, "term", "index", "start")
+    n = sym(b["index"])
+    term = P(b["term"])
+    start = P(b["start"])
+    if b.get("diverges"):
+        conv = sp.Sum(term, (n, start, sp.oo)).is_convergent()
+        if conv is not False:
+            raise VerifyError(f"stated divergent but SymPy says convergent={conv}")
+        return lambda e, s: None
+    require(b, "value")
+    value = P(b["value"])
+    s = sp.summation(term, (n, start, sp.oo))
+    if s.has(sp.Sum):
+        sv = complex(mpmath.nsum(sp.lambdify(n, term, "mpmath"), [int(start), mpmath.inf]))
+    else:
+        sv = value_of(s)
+    check_value(sp.Float(sv.real, 30) if isinstance(sv, complex) else s, value, b.get("tol"), "series sum: ")
+    return lambda e, ss: check_value(e, value, b.get("tol"), "step: ")
+
+
+def V_series_converges(b: dict) -> Callable[[sp.Expr, dict], None]:
+    require(b, "term", "index", "start", "converges")
+    n = sym(b["index"])
+    n_pos = sp.Symbol(b["index"], integer=True, positive=True)
+    term = P(b["term"]).subs(n, n_pos)
+    start = P(b["start"])
+    conv = sp.Sum(term, (n_pos, start, sp.oo)).is_convergent()
+    if conv is None:
+        raise VerifyError("SymPy could not decide convergence; mark this problem manual with a reason")
+    if bool(conv) != bool(b["converges"]):
+        raise VerifyError(f"stated converges={b['converges']} but SymPy says {conv}")
+    if "absolutely" in b:
+        aconv = sp.Sum(sp.Abs(term), (n_pos, start, sp.oo)).is_convergent()
+        if aconv is None:
+            raise VerifyError("SymPy could not decide absolute convergence")
+        if bool(aconv) != bool(b["absolutely"]):
+            raise VerifyError(f"stated absolutely={b['absolutely']} but SymPy says {aconv}")
+    return lambda e, s: None
+
+
+def _parse_ics(spec: Any) -> list[tuple[int, sp.Expr, sp.Expr]]:
+    """{"y(0)": 1, "y'(0)": -2}  ->  [(order, x0, value)]"""
+    out = []
+    for k, v in (spec or {}).items():
+        m = re.fullmatch(r"\s*[A-Za-z]+('*)\(\s*([^)]+)\s*\)\s*", str(k))
+        if not m:
+            raise VerifyError(f"bad initial condition key {k!r}; write like y(0) or y'(0)")
+        out.append((len(m.group(1)), P(m.group(2)), P(v)))
+    return out
+
+
+def V_ode(b: dict) -> Callable[[sp.Expr, dict], None]:
+    require(b, "var", "func", "ode", "solution")
+    x = sym(b["var"])
+    yf = sp.Function(b["func"])
+    yname = b["func"]
+    # ode: "y'' + 4*y = 0" written with y, yp (y'), ypp (y'') or Derivative(y(x), x)
+    raw = str(b["ode"]).replace("y''", "ypp").replace("y'", "yp") if yname == "y" else str(b["ode"])
+    if "=" in raw and "==" not in raw and not raw.strip().startswith("Eq("):
+        lhs_s, rhs_s = raw.split("=", 1)
+        ode = P(lhs_s) - P(rhs_s)
+    else:
+        ode = P(raw)
+    sol = P(b["solution"])
+    ysym = sym(yname)
+    derivs = {sym(yname + "p"): sp.diff(sol, x), sym(yname + "pp"): sp.diff(sol, x, 2), sym(yname + "ppp"): sp.diff(sol, x, 3)}
+    resid = ode.subs(derivs).subs(ysym, sol)
+    resid = resid.subs(yf(x), sol).doit()
+    free = sorted(resid.free_symbols, key=str)
+    dom = parse_domain(b.get("domain"), free) if free else {}
+    equivalent(resid, sp.Integer(0), free, dom, what="ODE residual: ")
+    for order, x0, val in _parse_ics(b.get("ics")):
+        got = sp.diff(sol, x, order).subs(x, x0)
+        check_value(sp.simplify(got), val, None, f"initial condition y{'′' * order}({x0}): ")
+    sfree = sorted(sol.free_symbols, key=str)
+    sdom = parse_domain(b.get("domain"), sfree)
+    return lambda e, s: equivalent(e.subs(s) if s else e, sol, sfree, sdom, what="step vs solution: ")
+
+
+def _laplace(f: sp.Expr, t: sp.Symbol, s: sp.Symbol) -> sp.Expr:
+    return sp.laplace_transform(f, t, s, noconds=True)
+
+
+def V_laplace(b: dict) -> Callable[[sp.Expr, dict], None]:
+    require(b, "t", "s", "f", "F")
+    t, s = sym(b["t"]), sym(b["s"])
+    f, F = P(b["f"]), P(b["F"])
+    dom = parse_domain(b.get("domain", [3, 9]), [s])
+    try:
+        got = _laplace(f, t, s)
+        equivalent(got, F, [s], dom, what="Laplace transform: ")
+    except VerifyError:
+        raise
+    except Exception:
+        # fall back to numeric integration at sample s values
+        for sv in (3.5, 5.0, 7.25):
+            val = _definite_numeric((f * sp.exp(-s * t)).subs(s, sv), t, sp.Integer(0), sp.oo)
+            if not close(val, complex(sp.N(F.subs(s, sv)))):
+                raise VerifyError(f"L{{f}}({sv}) ≈ {val.real:.10g} but F({sv}) = {complex(sp.N(F.subs(s, sv))).real:.10g}")
+    return lambda e, ss: equivalent(e.subs(ss) if ss else e, F, [s], dom, what="step vs F(s): ")
+
+
+def V_inverse_laplace(b: dict) -> Callable[[sp.Expr, dict], None]:
+    require(b, "t", "s", "F", "f")
+    t, s = sym(b["t"]), sym(b["s"])
+    f, F = P(b["f"]), P(b["F"])
+    V_laplace({"t": b["t"], "s": b["s"], "f": b["f"], "F": b["F"], "domain": b.get("domain", [3, 9])})
+    tdom = parse_domain(b.get("tdomain", [0.1, 4]), [t])
+    sdom = parse_domain(b.get("domain", [3, 9]), [s])
+
+    def step(e: sp.Expr, ss: dict) -> None:
+        e = e.subs(ss) if ss else e
+        if s in e.free_symbols:
+            equivalent(e, F, [s], sdom, what="step vs F(s): ")
+        else:
+            equivalent(e, f, [t], tdom, what="step vs f(t): ")
+
+    return step
+
+
+def V_eigen(b: dict) -> Callable[[sp.Expr, dict], None]:
+    require(b, "matrix", "eigenvalues")
+    A = sp.Matrix([[P(c) for c in row] for row in b["matrix"]])
+    stated = sorted([sp.nsimplify(P(v)) for v in b["eigenvalues"]], key=lambda z: (sp.re(z), sp.im(z)))
+    actual = []
+    for val, mult in A.eigenvals().items():
+        actual += [sp.nsimplify(val)] * mult
+    actual = sorted(actual, key=lambda z: (sp.re(z), sp.im(z)))
+    if len(stated) != len(actual) or any(sp.simplify(a - c) != 0 for a, c in zip(stated, actual)):
+        raise VerifyError(f"eigenvalues are {actual}, stated {stated}")
+    for vec in b.get("eigenvectors", []) or []:
+        lam, v = P(vec["value"]), sp.Matrix([P(c) for c in vec["vector"]])
+        if (A * v - lam * v).applyfunc(sp.simplify) != sp.zeros(A.rows, 1):
+            raise VerifyError(f"{list(v)} is not an eigenvector for {lam}")
+    return lambda e, s: None
+
+
+def V_partial_fractions(b: dict) -> Callable[[sp.Expr, dict], None]:
+    require(b, "var", "expr", "answer")
+    x = sym(b["var"])
+    e, ans = P(b["expr"]), P(b["answer"])
+    dom = parse_domain(b.get("domain", [-3.7, 4.3]), [x])
+    equivalent(e, ans, [x], dom, what="decomposition: ")
+    # Each term must be a proper fraction (or a polynomial part).
+    for term in sp.Add.make_args(sp.expand(ans, deep=False)):
+        num_, den = sp.fraction(sp.together(term))
+        if den.has(x) and sp.degree(num_, x) >= sp.degree(den, x):
+            raise VerifyError(f"term {term} is not a proper fraction")
+    return lambda st, ss: equivalent(st.subs(ss) if ss else st, e, [x], dom, what="step vs expression: ")
+
+
+def V_taylor(b: dict) -> Callable[[sp.Expr, dict], None]:
+    require(b, "var", "f", "x0", "order", "polynomial")
+    x = sym(b["var"])
+    f, x0, order, poly = P(b["f"]), P(b["x0"]), int(b["order"]), P(b["polynomial"])
+    series = sp.series(f, x, x0, order + 1).removeO()
+    if sp.simplify(sp.expand(series - poly)) != 0:
+        raise VerifyError(f"degree-{order} Taylor polynomial is {sp.expand(series)}, stated {poly}")
+    dom = parse_domain(b.get("domain"), [x])
+    return lambda e, s: equivalent(e.subs(s) if s else e, poly, [x], dom, what="step vs polynomial: ")
+
+
+def V_interval(b: dict) -> Callable[[sp.Expr, dict], None]:
+    """Power series sum term(n, x): checks radius and the behaviour at each endpoint."""
+    require(b, "term", "index", "var", "center", "radius")
+    n = sp.Symbol(b["index"], integer=True, positive=True)
+    x = sym(b["var"])
+    term = P(b["term"]).subs(sym(b["index"]), n)
+    c, R = P(b["center"]), P(b["radius"])
+    ratio = sp.limit(sp.Abs(sp.simplify(term.subs(n, n + 1) / term)), n, sp.oo)
+    # ratio = L(x); radius from L(x) = 1
+    if ratio == 0:
+        actual = sp.oo
+    else:
+        xs = sp.solve(sp.Eq(ratio.subs(x, c + sym("rr")), 1), sym("rr"))
+        pos = [r for r in xs if r.is_positive]
+        actual = pos[0] if pos else None
+    ok = (actual == sp.oo and R == sp.oo) or (
+        actual is not None and actual != sp.oo and R != sp.oo and sp.simplify(actual - R) == 0
+    )
+    if not ok:
+        raise VerifyError(f"radius of convergence is {actual}, stated {R}")
+    start = P(b.get("start", 0))
+    for key, xe in (("left", c - R), ("right", c + R)):
+        if key in b and R != sp.oo:
+            conv = sp.Sum(term.subs(x, xe), (n, start, sp.oo)).is_convergent()
+            if conv is None:
+                raise VerifyError(f"SymPy could not decide convergence at x = {xe}")
+            if bool(conv) != bool(b[key]):
+                raise VerifyError(f"at x = {xe} the series {'converges' if conv else 'diverges'}, stated {key}={b[key]}")
+    return lambda e, s: None
+
+
+def _rule(method: str, f: sp.Expr, x: sp.Symbol, a: sp.Expr, bnd: sp.Expr, n: int) -> sp.Expr:
+    h = (bnd - a) / n
+    xs = [a + i * h for i in range(n + 1)]
+    fx = [f.subs(x, xi) for xi in xs]
+    if method == "left":
+        return h * sum(fx[:-1])
+    if method == "right":
+        return h * sum(fx[1:])
+    if method == "midpoint":
+        return h * sum(f.subs(x, a + (i + sp.Rational(1, 2)) * h) for i in range(n))
+    if method == "trapezoid":
+        return h / 2 * (fx[0] + 2 * sum(fx[1:-1]) + fx[-1])
+    if method == "simpson":
+        if n % 2:
+            raise VerifyError("Simpson's rule needs an even n")
+        return h / 3 * (fx[0] + fx[-1] + 4 * sum(fx[1:-1:2]) + 2 * sum(fx[2:-1:2]))
+    raise VerifyError(f"unknown method {method!r}")
+
+
+def V_numeric(b: dict) -> Callable[[sp.Expr, dict], None]:
+    require(b, "method", "var", "f", "a", "b", "n", "value")
+    x = sym(b["var"])
+    f, a, bb, n = P(b["f"]), P(b["a"]), P(b["b"]), int(b["n"])
+    approx = _rule(b["method"], f, x, a, bb, n)
+    tol = float(b.get("tol", 5e-5))
+    check_value(approx, P(b["value"]), tol, f"{b['method']} M/T/S value: ")
+    return lambda e, s: check_value(e.subs(s) if s else e, P(b["value"]), tol, "step: ")
+
+
+_ERR = {
+    "midpoint": (2, lambda K, a, b, n: K * (b - a) ** 3 / (24 * n**2)),
+    "trapezoid": (2, lambda K, a, b, n: K * (b - a) ** 3 / (12 * n**2)),
+    "simpson": (4, lambda K, a, b, n: K * (b - a) ** 5 / (180 * n**4)),
+}
+
+
+def V_error_bound(b: dict) -> Callable[[sp.Expr, dict], None]:
+    """Fields: method, var, f, a, b, K (your bound on |f^(k)|), and either n + bound, or tol + n_required."""
+    require(b, "method", "var", "f", "a", "b", "K")
+    x = sym(b["var"])
+    f, a, bb, K = P(b["f"]), P(b["a"]), P(b["b"]), P(b["K"])
+    k, formula = _ERR[b["method"]]
+    dk = sp.lambdify(x, sp.diff(f, x, k), "mpmath")
+    af, bf = float(a), float(bb)
+    sampled = max(abs(complex(dk(mpmath.mpf(af + (bf - af) * i / 4000)))) for i in range(4001))
+    if float(K) + 1e-12 < sampled:
+        raise VerifyError(f"K = {K} is not a valid bound: max |f^({k})| on [{a}, {bb}] ≈ {sampled:.8g}")
+    if "n_required" in b:
+        require(b, "tol")
+        tol = float(P(b["tol"]))
+        step = 2 if b["method"] == "simpson" else 1
+        nreq = step
+        while float(formula(K, a, bb, nreq)) > tol:
+            nreq += step
+        if nreq != int(b["n_required"]):
+            raise VerifyError(f"smallest n with error bound ≤ {tol} is {nreq}, stated {b['n_required']}")
+    if "bound" in b:
+        require(b, "n")
+        val = formula(K, a, bb, int(b["n"]))
+        check_value(val, P(b["bound"]), float(b.get("boundTol", 1e-9)), "error bound: ")
+    return lambda e, s: None
+
+
+def _comparison_points(lo: sp.Expr, hi: sp.Expr) -> list[sp.Expr]:
+    """Sample points strictly inside (lo, hi): log-spaced for infinite ends, clustered toward finite ends."""
+    pts: list[sp.Expr] = []
+    if hi == sp.oo:
+        a = lo
+        pts = [a + sp.Float(10, 30) ** (sp.Rational(k, 4)) for k in range(-12, 25)]
+    elif lo == -sp.oo:
+        c = hi
+        pts = [c - sp.Float(10, 30) ** (sp.Rational(k, 4)) for k in range(-12, 25)]
+    else:
+        a, c = sp.N(lo, 30), sp.N(hi, 30)
+        w = c - a
+        pts = [a + w * sp.Float(10, 30) ** (-sp.Rational(k, 4)) for k in range(1, 24)]
+        pts += [c - w * sp.Float(10, 30) ** (-sp.Rational(k, 4)) for k in range(1, 24)]
+        pts += [a + w * sp.Rational(i, 20) for i in range(1, 20)]
+    return pts
+
+
+def _improper_converges(g: sp.Expr, x: sp.Symbol, lo: sp.Expr, hi: sp.Expr) -> bool:
+    res = sp.integrate(g, (x, lo, hi))
+    if res.has(sp.Integral):
+        raise VerifyError(f"SymPy could not evaluate the comparison integral of {g}; pick a simpler g")
+    return not (is_infinite(res) or res is sp.nan)
+
+
+def V_comparison(b: dict) -> Callable[[sp.Expr, dict], None]:
+    """Comparison tests for improper integrals.
+
+    Fields: var, f, g, lower, upper, test (direct | limit), conclusion (converges | diverges).
+    direct: checks 0 <= f <= g (conclusion converges, int g must converge) or f >= g >= 0
+            (conclusion diverges, int g must diverge) at many points inside the interval.
+    limit:  L = lim f/g at `at` (default: the infinite end) must be finite and positive; the
+            conclusion must match int g. Optional `L` is checked too.
+    """
+    require(b, "var", "f", "g", "lower", "upper", "test", "conclusion")
+    x = sym(b["var"])
+    f, g = P(b["f"]), P(b["g"])
+    lo, hi = P(b["lower"]), P(b["upper"])
+    concl = str(b["conclusion"]).strip().lower()
+    if concl not in ("converges", "diverges"):
+        raise VerifyError("conclusion must be 'converges' or 'diverges'")
+    g_conv = _improper_converges(g, x, lo, hi)
+    if (concl == "converges") != g_conv:
+        raise VerifyError(
+            f"the comparison integral of g = {g} {'converges' if g_conv else 'diverges'}, "
+            f"which cannot justify '{concl}'"
+        )
+    test = b["test"]
+    if test == "direct":
+        fl = sp.lambdify(x, f, "mpmath")
+        gl = sp.lambdify(x, g, "mpmath")
+        for pt in _comparison_points(lo, hi):
+            fv, gv = complex(fl(mpmath.mpf(pt))), complex(gl(mpmath.mpf(pt)))
+            if abs(fv.imag) > 1e-12 or abs(gv.imag) > 1e-12:
+                raise VerifyError(f"f or g is not real at x = {float(pt):.6g}")
+            fr, gr = fv.real, gv.real
+            slack = 1e-12 * max(1.0, abs(fr), abs(gr))
+            if concl == "converges" and not (-slack <= fr <= gr + slack):
+                raise VerifyError(f"0 <= f <= g fails at x = {float(pt):.6g}: f = {fr:.6g}, g = {gr:.6g}")
+            if concl == "diverges" and not (fr + slack >= gr >= -slack):
+                raise VerifyError(f"f >= g >= 0 fails at x = {float(pt):.6g}: f = {fr:.6g}, g = {gr:.6g}")
+    elif test == "limit":
+        if "at" in b:
+            at = P(b["at"])
+        elif hi == sp.oo:
+            at = sp.oo
+        elif lo == -sp.oo:
+            at = -sp.oo
+        else:
+            raise VerifyError("limit comparison on a finite interval needs `at` (the singular endpoint)")
+        if at in (sp.oo, -sp.oo):
+            L = sp.limit(f / g, x, at)
+        else:
+            L = sp.limit(f / g, x, at, "+" if sp.simplify(at - lo) == 0 else "-")
+        if is_infinite(L) or L is sp.nan or not (L.is_positive):
+            raise VerifyError(f"lim f/g = {L}; limit comparison needs a finite positive limit")
+        if "L" in b and sp.simplify(L - P(b["L"])) != 0:
+            raise VerifyError(f"lim f/g = {L}, stated L = {b['L']}")
+    else:
+        raise VerifyError("test must be 'direct' or 'limit'")
+    return lambda e, s: None
+
+
+def V_manual(b: dict) -> Callable[[sp.Expr, dict], None]:
+    def step(e: sp.Expr, s: dict) -> None:
+        raise VerifyError("a manual problem cannot chain-check step `expr`; use a step `check` block instead")
+
+    return step
+
+
+TYPES: dict[str, Callable[[dict], Callable[[sp.Expr, dict], None]]] = {
+    "antiderivative": V_antiderivative,
+    "definite": lambda b: V_definite(b, improper=False),
+    "improper": lambda b: V_definite(b, improper=True),
+    "comparison": V_comparison,
+    "equal": V_equal,
+    "value": V_value,
+    "derivative": V_derivative,
+    "limit": V_limit,
+    "series-sum": V_series_sum,
+    "series-converges": V_series_converges,
+    "ode": V_ode,
+    "laplace": V_laplace,
+    "inverse-laplace": V_inverse_laplace,
+    "eigen": V_eigen,
+    "partial-fractions": V_partial_fractions,
+    "taylor": V_taylor,
+    "interval": V_interval,
+    "numeric": V_numeric,
+    "error-bound": V_error_bound,
+    "manual": V_manual,
+}
+
+
+def run_block(b: dict) -> list[Callable[[sp.Expr, dict], None]]:
+    """Run a verify block. Returns one step-checker per part (one for non-multi blocks)."""
+    if not isinstance(b, dict) or "type" not in b:
+        raise VerifyError("verify block must be a mapping with a `type`")
+    t = b["type"]
+    if t == "multi":
+        parts = b.get("parts") or []
+        out = []
+        for i, p in enumerate(parts):
+            try:
+                out += run_block(p)
+            except VerifyError as e:
+                raise VerifyError(f"part {i + 1}: {e}") from None
+        return out
+    if t == "yaml-error":
+        raise VerifyError(f"YAML parse error: {b.get('reason')}")
+    if t not in TYPES:
+        raise VerifyError(f"unknown verify type {t!r}")
+    return [TYPES[t](b)]
+
+
+def manual_reasons(b: dict) -> list[str]:
+    if b.get("type") == "manual":
+        return [str(b.get("reason", "")).strip()]
+    if b.get("type") == "multi":
+        out = []
+        for p in b.get("parts") or []:
+            out += manual_reasons(p)
+        return out
+    return []
+
+
+# --------------------------------------------------------------------------- LaTeX cross-check
+
+_LATEX_REPL = [
+    (r"\\left", ""), (r"\\right", ""), (r"\\,", " "), (r"\\;", " "), (r"\\!", ""), (r"\\quad", " "),
+    (r"\\dfrac", r"\\frac"), (r"\\tfrac", r"\\frac"), (r"\\cdot", "*"),
+    (r"\\operatorname\{sech\}", r"\\sech"), (r"\\operatorname\{csch\}", r"\\csch"),
+    (r"\\operatorname\{arcsec\}", r"\\arcsec"), (r"\\mathrm\{d\}", "d"), (r"\\displaystyle", ""), (r"\\big", ""), (r"\\Big", ""),
+    # TeX shorthand: \sqrt3 -> \sqrt{3}, \frac12 -> \frac{1}{2}, \frac1{16} -> \frac{1}{16}
+    (r"\\sqrt(\d)", r"\\sqrt{\1}"),
+    (r"\\frac(\d)(\d)", r"\\frac{\1}{\2}"),
+    (r"\\frac(\d)\{", r"\\frac{\1}{"),
+    (r"\\frac\{([^{}]*)\}(\d)", r"\\frac{\1}{\2}"),
+]
+
+
+def latex_candidates(answer_rich: str) -> list[str] | None:
+    """The TeX of a one-formula answer, or None when the answer is prose / multi-part."""
+    segs = re.findall(r"(?<!\\)\$\$?(.+?)(?<!\\)\$\$?", answer_rich, flags=re.S)
+    if len(segs) != 1:
+        return None
+    tex = segs[0].strip()
+    for pat, rep in _LATEX_REPL:
+        tex = re.sub(pat, rep, tex)
+    tex = re.split(r"\\approx", tex)[0].strip()
+    tex = re.sub(r"\+\s*C\s*$", "", tex).strip()
+    if "=" in tex:
+        tex = tex.split("=")[-1].strip()
+    if re.search(r"\\(approx|text|begin|pm|mp|infty|ne|le|ge|lt|gt)\b|[<>]", tex):
+        return None
+    return [tex]
+
+
+def parse_latex_any(tex: str) -> list[sp.Expr]:
+    from sympy.parsing.latex import parse_latex  # lazy: needs antlr4 / lark
+
+    outs = []
+    for backend in ("antlr", "lark"):
+        try:
+            e = parse_latex(tex, backend=backend)
+            if isinstance(e, sp.Basic):
+                e = e.subs({sp.Symbol("e"): sp.E, sp.Symbol("pi"): sp.pi, sp.Symbol("π"): sp.pi})
+                e = e.xreplace({s: sym(s.name) for s in e.free_symbols if isinstance(s, sp.Symbol)})
+                outs.append(e)
+        except Exception:
+            continue
+    return outs
+
+
+def latex_cross_check(problem: dict, res: ProblemResult) -> None:
+    b = problem.get("verify") or {}
+    t = b.get("type")
+    if t not in ("antiderivative", "definite", "improper", "value", "derivative", "limit", "partial-fractions", "series-sum"):
+        return
+    if b.get("diverges"):
+        return
+    cands = latex_candidates(str(problem.get("answer", "")))
+    if not cands:
+        return
+    allowed = {sym(str(b.get("var", "x")))}
+    exprs = [
+        e for e in parse_latex_any(cands[0])
+        if not e.atoms(sp.core.function.AppliedUndef) and e.free_symbols <= allowed
+    ]
+    if not exprs:
+        res.latex = "unparsed"
+        return
+    errors = []
+    for e in exprs:
+        try:
+            if t == "antiderivative":
+                x = sym(b["var"])
+                equivalent(sp.diff(e, x), P(b["integrand"]), [x], parse_domain(b.get("domain"), [x]), what="")
+            elif t in ("derivative", "partial-fractions"):
+                x = sym(b["var"])
+                equivalent(e, P(b["answer"]), [x], parse_domain(b.get("domain"), [x]), what="")
+            else:
+                check_value(e, P(b["value"]), b.get("tol"), "")
+            res.latex = "ok"
+            return
+        except Exception as exc:  # noqa: BLE001
+            errors.append(str(exc))
+    res.fail(f"displayed answer LaTeX `{cands[0]}` does not match the verified answer ({errors[0][:160]})")
+
+
+# --------------------------------------------------------------------------- per-problem driver
+
+
+class _Timeout(Exception):
+    pass
+
+
+def _alarm(signum, frame):  # pragma: no cover
+    raise _Timeout()
+
+
+def check_problem(args: tuple[str, dict]) -> ProblemResult:
+    file, problem = args
+    res = ProblemResult(id=str(problem.get("id")), file=file)
+    signal.signal(signal.SIGALRM, _alarm)
+    signal.alarm(TIMEOUT_S)
+    try:
+        block = problem.get("verify")
+        res.vtype = str((block or {}).get("type"))
+        reasons = manual_reasons(block or {})
+        if reasons:
+            res.manual = " | ".join(reasons)
+        try:
+            checkers = run_block(block)
+        except VerifyError as e:
+            res.fail(f"verify: {e}")
+            checkers = []
+        if checkers:
+            for i, step in enumerate(problem.get("steps") or []):
+                where = f"step {i + 1}"
+                if "expr" in step:
+                    part = int(step.get("part", 0))
+                    if part >= len(checkers):
+                        res.fail(f"{where}: part {part} does not exist")
+                        continue
+                    try:
+                        checkers[part](P(step["expr"]), parse_sub(step.get("sub")))
+                        res.steps_checked += 1
+                    except VerifyError as e:
+                        res.fail(f"{where}: {e}")
+                    except Exception as e:  # noqa: BLE001
+                        res.fail(f"{where}: could not check expr ({type(e).__name__}: {e})")
+        for i, step in enumerate(problem.get("steps") or []):
+            if "check" in step:
+                try:
+                    run_block(step["check"])
+                    res.steps_checked += 1
+                except VerifyError as e:
+                    res.fail(f"step {i + 1} check: {e}")
+                except Exception as e:  # noqa: BLE001
+                    res.fail(f"step {i + 1} check: {type(e).__name__}: {e}")
+        if res.ok:
+            latex_cross_check(problem, res)
+    except _Timeout:
+        res.fail(f"timed out after {TIMEOUT_S}s (simplify the expressions or set a narrower domain)")
+    except Exception as e:  # noqa: BLE001
+        res.fail(f"internal error: {type(e).__name__}: {e}\n{traceback.format_exc(limit=3)}")
+    finally:
+        signal.alarm(0)
+    return res
+
+
+# --------------------------------------------------------------------------- main
+
+
+def collect(only: str | None) -> list[tuple[str, dict]]:
+    files = sorted(glob.glob(os.path.join(CONTENT, "*", "units", "*", "practice", "*.yaml")))
+    files += sorted(glob.glob(os.path.join(CONTENT, "*", "units", "*", "review.yaml")))
+    jobs = []
+    for f in files:
+        rel = os.path.relpath(f, ROOT)
+        try:
+            with open(f, encoding="utf8") as fh:
+                data = yaml.safe_load(fh) or {}
+        except yaml.YAMLError as exc:
+            bad = {"id": f"<YAML error in {rel}>", "verify": {"type": "yaml-error", "reason": str(exc)}}
+            jobs.append((rel, bad))
+            continue
+        for p in data.get("problems") or []:
+            if only and only not in str(p.get("id")):
+                continue
+            jobs.append((rel, p))
+    return jobs
+
+
+def main() -> int:
+    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    ap.add_argument("--only", help="only problems whose id contains this text")
+    ap.add_argument("-v", "--verbose", action="store_true")
+    ap.add_argument("-j", "--jobs", type=int, default=max(1, (os.cpu_count() or 2)))
+    args = ap.parse_args()
+
+    jobs = collect(args.only)
+    if not jobs:
+        print("verify:math: no practice problems found" + (f" matching {args.only!r}" if args.only else ""))
+        return 0
+    if args.jobs > 1 and len(jobs) > 4:
+        with mp.get_context("fork").Pool(args.jobs) as pool:
+            results = pool.map(check_problem, jobs, chunksize=1)
+    else:
+        results = [check_problem(j) for j in jobs]
+
+    failures = [r for r in results if not r.ok]
+    manual = [r for r in results if r.manual]
+    steps = sum(r.steps_checked for r in results)
+    latex_ok = sum(1 for r in results if r.latex == "ok")
+    latex_unparsed = [r for r in results if r.latex == "unparsed"]
+
+    if args.verbose:
+        for r in results:
+            mark = "ok  " if r.ok else "FAIL"
+            print(f"{mark} {r.id:<48} {r.vtype:<16} steps✓{r.steps_checked:<3} latex:{r.latex}")
+
+    print("\n== Manual-check list (cannot be machine-verified) ==")
+    if manual:
+        for r in manual:
+            print(f"  - {r.id}  ({r.file})\n      reason: {r.manual}")
+    else:
+        print("  (none)")
+
+    if latex_unparsed and args.verbose:
+        print("\n== Answers whose LaTeX could not be parsed for the cross-check ==")
+        for r in latex_unparsed:
+            print(f"  - {r.id}")
+
+    if failures:
+        print("\n== FAILURES ==")
+        for r in failures:
+            print(f"  ✗ {r.id}  ({r.file})")
+            for m in r.messages:
+                print(f"      {m}")
+
+    auto = len(results) - len(manual)
+    print(
+        f"\nverify:math: {len(results)} problems · {auto} machine-verified · {len(manual)} manual · "
+        f"{steps} walkthrough steps checked · {latex_ok} displayed answers cross-checked from LaTeX "
+        f"({len(latex_unparsed)} not parseable) · {len(failures)} failure(s)"
+    )
+    return 1 if failures else 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())
