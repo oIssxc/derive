@@ -1,9 +1,94 @@
 ---
 id: calc2.parametric-arc-length
 title: Arc length of parametric curves
-status: planned
+status: ready
 prerequisites:
   - calc2.parametric-tangents
   - calc2.arc-length
 estMinutes: 25
+description: Measure the length of a curve traced by x(t) and y(t) by integrating speed, and tell arc length apart from distance traveled when a curve is retraced.
+summary:
+  - label: Arc length
+    tex: 'L = \int_{\alpha}^{\beta}\sqrt{\left(\frac{dx}{dt}\right)^2 + \left(\frac{dy}{dt}\right)^2}\,dt'
+  - label: Arc length element
+    tex: 'ds = \sqrt{(x^{\prime})^2 + (y^{\prime})^2}\,dt = \text{speed}\cdot dt'
+  - label: Condition
+    tex: '\text{the curve must be traced exactly once on } [\alpha, \beta]'
 ---
+
+## Length is speed times time
+
+If a particle's position is $(x(t), y(t))$, its speed is $\sqrt{(x^{\prime})^2 + (y^{\prime})^2}$. Over a tiny time $dt$ it moves a tiny distance
+$$ds = \sqrt{(x^{\prime})^2 + (y^{\prime})^2}\,dt,$$
+which is just the Pythagorean theorem applied to the little displacement $(dx, dy)$. Adding up all the $ds$ gives the length.
+
+<Theorem name="Arc length of a parametric curve">
+If $x^{\prime}$ and $y^{\prime}$ are continuous on $[\alpha, \beta]$ and the curve is traversed exactly once as $t$ goes from $\alpha$ to $\beta$, its length is
+$$L = \int_{\alpha}^{\beta}\sqrt{\left(\frac{dx}{dt}\right)^2 + \left(\frac{dy}{dt}\right)^2}\,dt.$$
+</Theorem>
+
+The Calc 2 formula $L = \int\sqrt{1 + (y^{\prime})^2}\,dx$ is the special case $x = t$, $y = f(t)$. The parametric version is actually *more* useful, because many curves (circles, cycloids, spirals) are awkward or impossible to write as $y = f(x)$.
+
+<ParametricTracer curve="cycloid" />
+
+<KeyIdea>Arc length is the integral of speed. If the particle backs up and retraces part of the curve, the integral counts that part twice: it gives **distance traveled**, which can be larger than the length of the curve.</KeyIdea>
+
+## Worked examples
+
+<WorkedExample title="A circle (sanity check)">
+Find the length of $x = r\cos t$, $y = r\sin t$, $0 \le t \le 2\pi$.
+
+<Solution>
+$(x^{\prime})^2 + (y^{\prime})^2 = r^2\sin^2 t + r^2\cos^2 t = r^2$, so the speed is the constant $r$.
+$$L = \int_0^{2\pi} r\,dt = 2\pi r.$$
+If you ran $t$ from $0$ to $4\pi$ you would get $4\pi r$: the distance traveled going around twice, not the length of the circle.
+</Solution>
+</WorkedExample>
+
+<WorkedExample title="One arch of a cycloid">
+Find the length of one arch of $x = r(t - \sin t)$, $y = r(1 - \cos t)$, $0 \le t \le 2\pi$.
+
+<Solution>
+$(x^{\prime})^2 + (y^{\prime})^2 = r^2\left[(1 - \cos t)^2 + \sin^2 t\right] = 2r^2(1 - \cos t) = 4r^2\sin^2\tfrac{t}{2}$.
+
+The half-angle identity is the trick: it turns the square root into $2r\left\lvert\sin\tfrac{t}{2}\right\rvert$, and $\sin\tfrac t2 \ge 0$ on $[0, 2\pi]$.
+$$L = \int_0^{2\pi} 2r\sin\tfrac{t}{2}\,dt = \left[-4r\cos\tfrac{t}{2}\right]_0^{2\pi} = 8r.$$
+A point on a bicycle tire travels $8r$ per revolution while the bike moves only $2\pi r \approx 6.28r$. (Christopher Wren found this in 1658.)
+</Solution>
+</WorkedExample>
+
+<WorkedExample title="A projectile's path">
+A ball is launched with $x = 30t$, $y = 40t - 5t^2$ (meters, $g \approx 10$ m/s²). How far does it travel along its path before landing?
+
+<Solution>
+It lands when $y = 0$: $t = 8$ s. The speed is $\sqrt{30^2 + (40 - 10t)^2}$. Substitute $u = 40 - 10t$, $du = -10\,dt$, and use symmetry:
+$$L = \frac{1}{5}\int_0^{40}\sqrt{900 + u^2}\,du = \frac15\left[\frac u2\sqrt{900 + u^2} + 450\ln\left(u + \sqrt{900 + u^2}\right)\right]_0^{40} = 200 + 90\ln 3 \approx 298.9\ \text{m}.$$
+The horizontal range is only $240$ m. The integral $\int\sqrt{a^2 + u^2}\,du$ is a standard trig-substitution result.
+</Solution>
+</WorkedExample>
+
+<Callout kind="ee" title="Where curve length matters">
+- **Spiral antennas.** A spiral antenna radiates mostly from the ring whose circumference is about one wavelength, so its outer size sets the lowest frequency. The arms themselves are long curves such as $r = ae^{b\theta}$, and their arc length sets how much copper (and loss) the antenna has.
+- **PCB traces and cable runs.** The length of a curved trace sets its delay (about $6$ to $7$ ps per mm on FR-4) and its resistance; serpentine "length matching" traces are designed with exactly this integral.
+- **CNC and robot paths.** Motion controllers parametrize the tool path and integrate speed to plan feed rates and travel time.
+</Callout>
+
+<Callout kind="tip" title="Tricks that make the root simplify">
+- Look for a perfect square: $1 + 2\cos t + \cos^2 t$ style expressions, or the half-angle identity $1 - \cos t = 2\sin^2\frac t2$.
+- Factor out common terms before taking the root: $\sqrt{4t^2 + 4t^4} = 2t\sqrt{1 + t^2}$ for $t \ge 0$.
+- Use symmetry: compute one quarter of an astroid or one half of a symmetric arch and multiply, which also avoids absolute-value mistakes.
+- Most curves (the ellipse included) have **no** elementary arc length. Then the answer is a numerical integral, which is perfectly acceptable in engineering.
+</Callout>
+
+<Callout kind="warning">
+- $\sqrt{a^2} = \lvert a\rvert$. If the simplified speed changes sign, split the interval.
+- Check that the curve is traced only once; otherwise you get distance traveled, not length.
+- Integrate in $t$ with $t$-limits, never $x$-limits.
+</Callout>
+
+## Further reading
+
+- OpenStax, *Calculus Volume 2*, [§7.2 Calculus of Parametric Curves](https://openstax.org/books/calculus-volume-2/pages/7-2-calculus-of-parametric-curves): derivation of the arc length formula and the cycloid example.
+- Paul Dawkins, [*Arc Length with Parametric Equations*](https://tutorial.math.lamar.edu/Classes/CalcII/ParaArcLength.aspx), Paul's Online Notes: why the curve must be traced once, with the $\cos^2 t$, $\sin^2 t$ example that traces a segment back and forth.
+- MIT OCW 18.01SC, [*Parametric Equations and Polar Coordinates*](https://www.ocw.mit.edu/courses/18-01sc-single-variable-calculus-fall-2010/pages/unit-4-techniques-of-integration/part-c-parametric-equations-and-polar-coordinates/session-80-parametric-curves): lecture clips and problem sets with solutions.
+- antenna-theory.com, [*Spiral Antennas*](https://antenna-theory.com/m/antennas/travelling/spiral.php): why the outer circumference sets the lowest frequency.
