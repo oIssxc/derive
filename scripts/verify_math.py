@@ -80,6 +80,8 @@ _FUNCS: dict[str, Any] = {
     "asinh": sp.asinh, "acosh": sp.acosh, "atanh": sp.atanh,
     "Heaviside": sp.Heaviside, "DiracDelta": sp.DiracDelta,
     "Integral": sp.Integral, "Derivative": sp.Derivative, "Limit": sp.Limit, "Sum": sp.Sum,
+    "Piecewise": sp.Piecewise, "True": sp.true, "False": sp.false, "Min": sp.Min, "Max": sp.Max,
+    "floor": sp.floor, "ceiling": sp.ceiling, "sign": sp.sign,
     "Eq": sp.Eq, "Matrix": sp.Matrix, "Rational": sp.Rational, "factorial": sp.factorial,
     "binomial": sp.binomial, "floor": sp.floor, "ceiling": sp.ceiling, "Max": sp.Max, "Min": sp.Min,
     "pi": sp.pi, "E": sp.E, "I": sp.I, "oo": sp.oo,
@@ -463,12 +465,65 @@ def V_derivative(b: dict) -> Callable[[sp.Expr, dict], None]:
     return step
 
 
+def _branch_near(expr: sp.Expr, x: sp.Symbol, to: sp.Expr, d: str) -> sp.Expr:
+    """Replace each Piecewise by the branch that is active just to the left/right of `to`.
+    SymPy's limit() mishandles Piecewise at a breakpoint, so pick the branch first."""
+    if not expr.has(sp.Piecewise) or is_infinite(to):
+        return expr
+    eps = sp.Rational(1, 10**9)
+    probe = to - eps if d == "-" else to + eps
+
+    def pick(pw: sp.Piecewise) -> sp.Expr:
+        for e, cond in pw.args:
+            if bool(cond.subs(x, probe)):
+                return e
+        raise VerifyError(f"no Piecewise branch is active near {to}{d}")
+
+    return expr.replace(lambda n: isinstance(n, sp.Piecewise), pick)
+
+
+def one_sided_limit(expr: sp.Expr, x: sp.Symbol, to: sp.Expr, d: str) -> sp.Expr:
+    return sp.limit(_branch_near(expr, x, to, d), x, to, dir=d)
+
+
 def V_limit(b: dict) -> Callable[[sp.Expr, dict], None]:
+    if b.get("dne"):
+        # Two-sided limit that does not exist: one-sided limits differ, or oscillation.
+        require(b, "var", "expr", "to")
+        x = sym(b["var"])
+        expr, to = P(b["expr"]), P(b["to"])
+        left = one_sided_limit(expr, x, to, "-")
+        right = one_sided_limit(expr, x, to, "+")
+        osc = any(isinstance(v, sp.AccumBounds) or v is sp.nan for v in (left, right))
+        if not osc and left == right:
+            raise VerifyError(f"stated DNE, but both one-sided limits equal {left}")
+        for side, want in (("left", b.get("left")), ("right", b.get("right"))):
+            if want is not None:
+                got = left if side == "left" else right
+                wv = P(want)
+                if is_infinite(wv) or is_infinite(got):
+                    if got != wv:
+                        raise VerifyError(f"{side} limit is {got}, stated {wv}")
+                else:
+                    check_value(got, wv, b.get("tol"), f"{side} limit: ")
+
+        def step_dne(e: sp.Expr, ssub: dict) -> None:
+            raise VerifyError("step expr on a DNE limit: use a `check` block instead")
+
+        return step_dne
     require(b, "var", "expr", "to", "value")
     x = sym(b["var"])
     expr, to, value = P(b["expr"]), P(b["to"]), P(b["value"])
     d = b.get("dir", "+-")
-    got = sp.limit(expr, x, to, dir=d) if d in ("+", "-") else sp.limit(expr, x, to)
+    if d in ("+", "-"):
+        got = one_sided_limit(expr, x, to, d)
+    elif expr.has(sp.Piecewise) and not is_infinite(to):
+        lft, rgt = one_sided_limit(expr, x, to, "-"), one_sided_limit(expr, x, to, "+")
+        if lft != rgt and not (value_of(lft) is not None and value_of(rgt) is not None and close(value_of(lft), value_of(rgt), None)):
+            raise VerifyError(f"one-sided limits differ ({lft} vs {rgt}); the two-sided limit does not exist")
+        got = lft
+    else:
+        got = sp.limit(expr, x, to)
     if is_infinite(value) or is_infinite(got):
         if got != value:
             raise VerifyError(f"limit is {got}, stated {value}")
@@ -828,11 +883,55 @@ def V_manual(b: dict) -> Callable[[sp.Expr, dict], None]:
     return step
 
 
+def V_epsilon_delta(b: dict) -> Callable[[sp.Expr, dict], None]:
+    """ε-δ certificate: for 0 < |x - a| < δ(ε) we need |f(x) - L| < ε.
+
+    fields: var, f, a, L, delta (an expression in `eps`, or a number when `eps` is given).
+    `eps` (optional): one specific ε; otherwise δ(ε) is tested for ε = 1, 0.1, 0.01, 0.001.
+    L must really be the limit, so a wrong L can't sneak through with a tiny δ.
+    """
+    require(b, "var", "f", "a", "L", "delta")
+    x = sym(b["var"])
+    e_sym = sym("eps")
+    f, a, L, delta = P(b["f"]), P(b["a"]), P(b["L"]), P(b["delta"])
+    lim = sp.limit(f, x, a)
+    lv, Lv = value_of(lim), value_of(L)
+    if lv is None or Lv is None or not close(lv, Lv, 1e-12):
+        raise VerifyError(f"the limit is {lim}, not {L}")
+    eps_list = [P(b["eps"])] if "eps" in b else [sp.Integer(1), sp.Rational(1, 10), sp.Rational(1, 100), sp.Rational(1, 1000)]
+    g = sp.lambdify(x, f - L, "mpmath")
+    av = float(value_of(a).real)
+    for eps in eps_list:
+        d = value_of(delta.subs(e_sym, eps))
+        if d is None or d.real <= 0:
+            raise VerifyError(f"δ({eps}) = {d} is not a positive number")
+        dv = float(d.real)
+        worst = 0.0
+        for k in range(1, 2001):
+            t = dv * k / 2001
+            for xv in (av - t, av + t):
+                try:
+                    worst = max(worst, abs(complex(g(xv))))
+                except (ZeroDivisionError, ValueError):
+                    raise VerifyError(f"f is undefined at x = {xv} inside the δ-interval")
+        if worst >= float(eps) * (1 + 1e-12):
+            raise VerifyError(f"ε = {eps}: with δ = {dv:.6g}, |f(x) - L| reaches {worst:.6g} ≥ ε")
+
+    def step(e: sp.Expr, ssub: dict) -> None:
+        got = e.subs(ssub) if ssub else e
+        e0 = eps_list[0]
+        check_value(got.subs(e_sym, e0), delta.subs(e_sym, e0), None, "step δ: ")
+
+    return step
+
+
+
 TYPES: dict[str, Callable[[dict], Callable[[sp.Expr, dict], None]]] = {
     "antiderivative": V_antiderivative,
     "definite": lambda b: V_definite(b, improper=False),
     "improper": lambda b: V_definite(b, improper=True),
     "comparison": V_comparison,
+    "epsilon-delta": V_epsilon_delta,
     "equal": V_equal,
     "value": V_value,
     "derivative": V_derivative,
@@ -938,7 +1037,7 @@ def latex_cross_check(problem: dict, res: ProblemResult) -> None:
     t = b.get("type")
     if t not in ("antiderivative", "definite", "improper", "value", "derivative", "limit", "partial-fractions", "series-sum"):
         return
-    if b.get("diverges"):
+    if b.get("diverges") or b.get("dne"):
         return
     cands = latex_candidates(str(problem.get("answer", "")))
     if not cands:

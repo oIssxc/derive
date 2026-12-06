@@ -23,6 +23,33 @@ def case(name: str, good: dict, bad: dict) -> None:
     BAD.append((name, bad))
 
 
+case("limit does not exist (jump)",
+     {"type": "limit", "var": "x", "expr": "Abs(x)/x", "to": 0, "dne": True, "left": -1, "right": 1},
+     {"type": "limit", "var": "x", "expr": "Abs(x)", "to": 0, "dne": True})
+case("limit does not exist (oscillation)",
+     {"type": "limit", "var": "x", "expr": "sin(1/x)", "to": 0, "dne": True},
+     {"type": "limit", "var": "x", "expr": "x*sin(1/x)", "to": 0, "dne": True})
+case("limit does not exist (wrong one-sided value)",
+     {"type": "limit", "var": "x", "expr": "1/x", "to": 0, "dne": True, "left": "-oo", "right": "oo"},
+     {"type": "limit", "var": "x", "expr": "1/x", "to": 0, "dne": True, "left": "oo", "right": "oo"})
+case("piecewise one-sided limit",
+     {"type": "limit", "var": "x", "expr": "Piecewise((x**2, x < 1), (3 - x, True))", "to": 1, "dir": "-", "value": 1},
+     {"type": "limit", "var": "x", "expr": "Piecewise((x**2, x < 1), (3 - x, True))", "to": 1, "dir": "-", "value": 2})
+case("piecewise two-sided limit",
+     {"type": "limit", "var": "x", "expr": "Piecewise((x**2, x < 2), (2*x, True))", "to": 2, "value": 4},
+     {"type": "limit", "var": "x", "expr": "Piecewise((x**2, x < 1), (3 - x, True))", "to": 1, "value": 2})
+case("piecewise DNE",
+     {"type": "limit", "var": "x", "expr": "Piecewise((x**2, x < 1), (3 - x, True))", "to": 1, "dne": True, "left": 1, "right": 2},
+     {"type": "limit", "var": "x", "expr": "Piecewise((x**2, x < 2), (2*x, True))", "to": 2, "dne": True})
+case("epsilon-delta linear",
+     {"type": "epsilon-delta", "var": "x", "f": "3*x - 1", "a": 2, "L": 5, "delta": "eps/3"},
+     {"type": "epsilon-delta", "var": "x", "f": "3*x - 1", "a": 2, "L": 5, "delta": "eps/2"})
+case("epsilon-delta quadratic",
+     {"type": "epsilon-delta", "var": "x", "f": "x**2", "a": 3, "L": 9, "delta": "Min(1, eps/7)"},
+     {"type": "epsilon-delta", "var": "x", "f": "x**2", "a": 3, "L": 9, "delta": "Min(1, eps/5)"})
+case("epsilon-delta wrong limit",
+     {"type": "epsilon-delta", "var": "x", "f": "2*x + 1", "a": 3, "L": 7, "eps": "1/10", "delta": "1/20"},
+     {"type": "epsilon-delta", "var": "x", "f": "2*x + 1", "a": 3, "L": 7.001, "eps": "1/10", "delta": "1/100000"})
 case("antiderivative",
      {"type": "antiderivative", "var": "x", "integrand": "x*exp(x)", "answer": "(x - 1)*exp(x)"},
      {"type": "antiderivative", "var": "x", "integrand": "x*exp(x)", "answer": "(x + 1)*exp(x)"})

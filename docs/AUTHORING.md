@@ -283,7 +283,8 @@ Expressions use SymPy syntax: `x**2`, `exp(x)`, `log(x)` (natural log), `sqrt(x)
 | `equal` | `lhs`, `rhs` | `vars`, `domain`, `modConstant: true` | Equal (or equal up to a constant) at random points |
 | `value` | `expr`, `value` | `tol` | Numeric equality |
 | `derivative` | `var`, `f`, `answer` | `domain` | `d/dx f = answer` |
-| `limit` | `var`, `expr`, `to`, `value` | `dir: '+'/'-'`, `tol` | SymPy limit |
+| `limit` | `var`, `expr`, `to`, and `value` **or** `dne: true` | `dir: '+'/'-'`, `tol`; with `dne`: `left`, `right` | SymPy limit. `dne: true` passes only if the one-sided limits differ or the function oscillates (SymPy `AccumBounds`); `left`/`right` pin the one-sided values |
+| `epsilon-delta` | `var`, `f`, `a`, `L`, `delta` | `eps` | Checks a δ that works: `L` must be the limit, and for every ε tested (`eps` if given, else 1, 0.1, 0.01, 0.001) the sampled values of `|f − L|` on `0 < |x − a| < δ(ε)` stay below ε. Write δ in terms of `eps`, e.g. `Min(1, eps/7)` |
 | `series-sum` | `term`, `index`, `start`, `value` | `tol` | Sum of the series |
 | `series-converges` | `term`, `index`, `start`, `converges` | | SymPy convergence test |
 | `interval` | `term`, `index`, `var`, `center`, `radius` | `left`, `right`, `start` | Radius by the ratio test, plus endpoint behaviour |

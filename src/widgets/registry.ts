@@ -33,4 +33,6 @@ export const WIDGETS = {
   SolidOfRevolution: lazyWidget('SolidOfRevolution', () => import('./SolidOfRevolution')),
   CrossSectionSolid: lazyWidget('CrossSectionSolid', () => import('./CrossSectionSolid')),
   WorkAsArea: lazyWidget('WorkAsArea', () => import('./WorkAsArea')),
+  LimitExplorer: lazyWidget('LimitExplorer', () => import('./LimitExplorer')),
+  AsymptoteExplorer: lazyWidget('AsymptoteExplorer', () => import('./AsymptoteExplorer')),
 };
