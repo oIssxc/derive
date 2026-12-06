@@ -104,6 +104,8 @@ export const verifyTypes = [
   'interval',
   'numeric',
   'error-bound',
+  'solve',
+  'inequality',
   'multi',
   'manual',
 ] as const;

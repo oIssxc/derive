@@ -300,6 +300,8 @@ Expressions use SymPy syntax: `x**2`, `exp(x)`, `log(x)` (natural log), `sqrt(x)
 | `partial-fractions` | `var`, `expr`, `answer` | `domain` | Equal, and every term is a proper fraction |
 | `numeric` | `method` (`left`/`right`/`midpoint`/`trapezoid`/`simpson`), `var`, `f`, `a`, `b`, `n`, `value` | `tol` (default `5e-5`) | Recomputes the rule |
 | `error-bound` | `method`, `var`, `f`, `a`, `b`, `K`, and either `n` + `bound` or `tol` + `n_required` | `boundTol` | `K` really bounds `|f''|` or `|f⁽⁴⁾|`; the bound or the smallest `n` is right |
+| `solve` | `var`, `equation` (`'lhs = rhs'`, or `lhs` + `rhs`), `solutions` (list, `[]` for none) | `extraneous`, `domain: complex` | The solution set over the reals (or complex numbers) is exactly `solutions`; each `extraneous` value fails the equation. A step `expr` must be one of the solutions |
+| `inequality` | `var`, `lhs`, `rel` (`<`, `<=`, `>`, `>=`), `rhs`, `answer` (a SymPy set: `Interval.open(a, b)`, `Interval.Ropen`, `Union(...)`, `EmptySet`) | | The real solution set equals `answer`, endpoints included or excluded correctly. Steps use `check:` |
 | `multi` | `parts: [ ...blocks ]` | | Every part passes |
 | `manual` | `reason` (15+ characters) | | Not machine-checkable (proofs, sketches, explanations). Listed in the report for human review |
 

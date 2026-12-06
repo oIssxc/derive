@@ -86,6 +86,7 @@ _FUNCS: dict[str, Any] = {
     "Eq": sp.Eq, "Matrix": sp.Matrix, "Rational": sp.Rational, "factorial": sp.factorial,
     "binomial": sp.binomial, "floor": sp.floor, "ceiling": sp.ceiling, "Max": sp.Max, "Min": sp.Min,
     "pi": sp.pi, "E": sp.E, "I": sp.I, "oo": sp.oo,
+    "Interval": sp.Interval, "Union": sp.Union, "FiniteSet": sp.FiniteSet, "EmptySet": sp.S.EmptySet,
 }
 
 _symbol_cache: dict[str, sp.Symbol] = {}
@@ -1117,6 +1118,86 @@ def V_implicit(b: dict) -> Callable[[sp.Expr, dict], None]:
 
 
 
+def _equation(b: dict) -> sp.Expr:
+    """`equation: 'lhs = rhs'` or separate lhs/rhs fields -> lhs - rhs."""
+    if "equation" in b:
+        left, sep, right = str(b["equation"]).partition("=")
+        if not sep:
+            raise VerifyError("equation must contain '='")
+        return P(left) - P(right)
+    require(b, "lhs", "rhs")
+    return P(b["lhs"]) - P(b["rhs"])
+
+
+def V_solve(b: dict) -> Callable[[sp.Expr, dict], None]:
+    """Solve an equation over the reals (or `domain: complex`).
+
+    fields: var, equation ('lhs = rhs') or lhs + rhs, solutions (list; [] = no solution);
+    optional extraneous (candidates that must NOT satisfy the equation, e.g. from squaring).
+    A numeric step must be one of the solutions.
+    """
+    require(b, "var", "solutions")
+    x = sym(b["var"])
+    g = _equation(b)
+    complex_dom = str(b.get("domain", "real")) == "complex"
+    if complex_dom:
+        z = sp.Symbol(b["var"])
+        g = g.subs(x, z)
+        x_s, dom = z, sp.S.Complexes
+    else:
+        x_s, dom = x, sp.S.Reals
+    want = sp.FiniteSet(*[P(v) for v in b["solutions"]])
+    got = sp.solveset(sp.together(g), x_s, dom)
+    if not isinstance(got, sp.FiniteSet) and got != sp.S.EmptySet:
+        raise VerifyError(f"solution set is {got}, not a finite set; state the domain or use another type")
+    if len(got) != len(want) or any(min(abs(complex(sp.N(a - c))) for c in want) > 1e-9 for a in got):
+        raise VerifyError(f"solutions are {sorted(got, key=str)}, stated {sorted(want, key=str)}")
+    for v in b.get("extraneous", []) or []:
+        val = P(v)
+        try:
+            r = g.subs(x_s, val)
+            r = complex(sp.N(r))
+            if abs(r) < 1e-9:
+                raise VerifyError(f"{v} is listed as extraneous but satisfies the equation")
+        except (TypeError, ValueError, ZeroDivisionError):
+            pass  # undefined there: genuinely extraneous
+
+    def step(e: sp.Expr, ssub: dict) -> None:
+        e = e.subs(ssub) if ssub else e
+        if e.free_symbols:
+            raise VerifyError("a solve step `expr` must be a number (one of the solutions); use `check:` for algebra")
+        if not want or min(abs(complex(sp.N(e - c))) for c in want) > 1e-9:
+            raise VerifyError(f"step value {e} is not a solution")
+
+    return step
+
+
+_RELS = {"<": sp.Lt, "<=": sp.Le, ">": sp.Gt, ">=": sp.Ge}
+
+
+def V_inequality(b: dict) -> Callable[[sp.Expr, dict], None]:
+    """Solve a one-variable inequality over the reals.
+
+    fields: var, lhs, rel (< <= > >=), rhs, answer (a SymPy set, e.g.
+    'Union(Interval.open(-oo, 1), Interval(3, oo))' or 'EmptySet').
+    """
+    require(b, "var", "lhs", "rel", "rhs", "answer")
+    x = sym(b["var"])
+    rel = str(b["rel"]).strip()
+    if rel not in _RELS:
+        raise VerifyError("rel must be one of < <= > >=")
+    ineq = _RELS[rel](P(b["lhs"]), P(b["rhs"]))
+    got = sp.solveset(ineq, x, sp.S.Reals)
+    want = P(b["answer"])
+    if got != want and (sp.Complement(got, want) != sp.S.EmptySet or sp.Complement(want, got) != sp.S.EmptySet):
+        raise VerifyError(f"solution set is {got}, stated {want}")
+
+    def step(e: sp.Expr, ssub: dict) -> None:
+        raise VerifyError("inequality problems check steps with `check:` blocks, not `expr:`")
+
+    return step
+
+
 TYPES: dict[str, Callable[[dict], Callable[[sp.Expr, dict], None]]] = {
     "antiderivative": V_antiderivative,
     "definite": lambda b: V_definite(b, improper=False),
@@ -1142,6 +1223,8 @@ TYPES: dict[str, Callable[[dict], Callable[[sp.Expr, dict], None]]] = {
     "interval": V_interval,
     "numeric": V_numeric,
     "error-bound": V_error_bound,
+    "solve": V_solve,
+    "inequality": V_inequality,
     "manual": V_manual,
 }
 

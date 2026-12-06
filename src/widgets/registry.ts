@@ -57,5 +57,6 @@ export const WIDGETS = {
   PolarGrapher: lazyWidget('PolarGrapher', () => import('./PolarGrapher')),
   ConicExplorer: lazyWidget('ConicExplorer', () => import('./ConicExplorer')),
   PartialSums: lazyWidget('PartialSums', () => import('./PartialSums')),
+  QuadraticExplorer: lazyWidget('QuadraticExplorer', () => import('./QuadraticExplorer')),
   TaylorExplorer: lazyWidget('TaylorExplorer', () => import('./TaylorExplorer')),
 };

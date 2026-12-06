@@ -119,6 +119,18 @@ case("series-sum",
 case("series-sum diverges",
      {"type": "series-sum", "term": "log(n/(n + 1))", "index": "n", "start": 1, "diverges": True},
      {"type": "series-sum", "term": "1/n**2", "index": "n", "start": 1, "diverges": True})
+case("solve with an extraneous root",
+     {"type": "solve", "var": "x", "equation": "sqrt(x + 7) = x + 1", "solutions": ["2"], "extraneous": ["-3"]},
+     {"type": "solve", "var": "x", "equation": "sqrt(x + 7) = x + 1", "solutions": ["2", "-3"]})
+case("solve over the complex numbers",
+     {"type": "solve", "var": "x", "equation": "x**2 + 2*x + 5 = 0", "solutions": ["-1 + 2*I", "-1 - 2*I"], "domain": "complex"},
+     {"type": "solve", "var": "x", "equation": "x**2 + 2*x + 5 = 0", "solutions": [], "domain": "complex"})
+case("solve with no solution",
+     {"type": "solve", "var": "x", "equation": "x/(x - 1) = 1/(x - 1)", "solutions": []},
+     {"type": "solve", "var": "x", "equation": "x/(x - 1) = 1/(x - 1)", "solutions": ["1"]})
+case("inequality",
+     {"type": "inequality", "var": "x", "lhs": "(x + 2)/(x - 1)", "rel": "<=", "rhs": "0", "answer": "Interval.Ropen(-2, 1)"},
+     {"type": "inequality", "var": "x", "lhs": "(x + 2)/(x - 1)", "rel": "<=", "rhs": "0", "answer": "Interval(-2, 1)"})
 case("series-converges",
      {"type": "series-converges", "term": "1/n**2", "index": "n", "start": 1, "converges": True},
      {"type": "series-converges", "term": "1/n", "index": "n", "start": 1, "converges": True})
