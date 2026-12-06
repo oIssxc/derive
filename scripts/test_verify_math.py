@@ -74,6 +74,9 @@ case("limit with a parameter in the value",
 case("limit equal to a function of another variable",
      {"type": "limit", "var": "h", "expr": "((x + h)**2 - x**2)/h", "to": 0, "value": "2*x"},
      {"type": "limit", "var": "h", "expr": "((x + h)**2 - x**2)/h", "to": 0, "value": "x"})
+case("limit of a Riemann sum",
+     {"type": "limit", "var": "n", "expr": "Sum((i/n)**2/n, (i, 1, n))", "to": "oo", "value": "1/3"},
+     {"type": "limit", "var": "n", "expr": "Sum((i/n)**2/n, (i, 1, n))", "to": "oo", "value": "1/2"})
 case("implicit circle (answer uses the curve)",
      {"type": "implicit", "lhs": "x**2 + y**2", "rhs": "25", "answer": "-x/y", "xs": [-4, -1, 2, 3.5], "at": [3, 4], "slope": "-3/4"},
      {"type": "implicit", "lhs": "x**2 + y**2", "rhs": "25", "answer": "x/y", "xs": [-4, -1, 2, 3.5]})

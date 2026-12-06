@@ -46,4 +46,5 @@ export const WIDGETS = {
   CurveAnatomy: lazyWidget('CurveAnatomy', () => import('./CurveAnatomy')),
   NewtonsMethod: lazyWidget('NewtonsMethod', () => import('./NewtonsMethod')),
   OpenBox: lazyWidget('OpenBox', () => import('./OpenBox')),
+  Accumulation: lazyWidget('Accumulation', () => import('./Accumulation')),
 };

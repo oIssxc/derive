@@ -527,6 +527,10 @@ def V_limit(b: dict) -> Callable[[sp.Expr, dict], None]:
     require(b, "var", "expr", "to", "value")
     x = sym(b["var"])
     expr, to, value = P(b["expr"]), P(b["to"]), P(b["value"])
+    if expr.has(sp.Sum):
+        # Riemann sums: evaluate the finite sum in closed form first (needs an integer index).
+        n_int = sp.Symbol(b["var"], integer=True, positive=True)
+        expr = sp.simplify(expr.subs(x, n_int).doit()).subs(n_int, x)
     d = b.get("dir", "+-")
     if d in ("+", "-"):
         got = one_sided_limit(expr, x, to, d)

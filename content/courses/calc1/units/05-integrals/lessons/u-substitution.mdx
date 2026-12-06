@@ -1,9 +1,92 @@
 ---
 id: calc1.u-substitution
 title: u-substitution
-status: planned
+status: ready
 prerequisites:
   - calc1.net-change
   - calc1.chain-rule
-estMinutes: 25
+estMinutes: 35
+description: Undo the chain rule by choosing an inner function u, rewrite the integral entirely in u, and change limits for definite integrals.
+summary:
+  - label: Substitution rule
+    tex: '\int f(g(x))\,g^{\prime}(x)\,dx = \int f(u)\,du,\quad u = g(x)'
+  - label: Differential
+    tex: 'du = g^{\prime}(x)\,dx'
+  - label: Definite version
+    tex: '\int_a^b f(g(x))g^{\prime}(x)\,dx = \int_{g(a)}^{g(b)} f(u)\,du'
+  - label: Linear inside
+    tex: '\int f(ax + b)\,dx = \tfrac1a F(ax + b) + C'
 ---
+
+## The chain rule, run backward
+
+The chain rule says $\frac{d}{dx}F(g(x)) = F^{\prime}(g(x))\,g^{\prime}(x)$. Read it as an integral:
+
+<Theorem name="Substitution rule">
+If $u = g(x)$ is differentiable and $f$ is continuous on the range of $g$, then
+$$\int f(g(x))\,g^{\prime}(x)\,dx = \int f(u)\,du.$$
+</Theorem>
+
+So look for an integrand that is a **composite** times (a constant multiple of) **the derivative of its inside**. The method is bookkeeping that makes this pattern visible.
+
+<ChainRule preset="sinsq" />
+
+The chain rule widget shows $x \to u \to y$ with a stretch factor at each link. Substitution undoes exactly that: $du = g^{\prime}(x)\,dx$ is the stretch factor turning a small $dx$ into a small $du$.
+
+## The recipe
+
+1. **Choose $u$**: usually the inside of a composite (inside a power, root, exponent, trig function or denominator).
+2. **Compute $du = g^{\prime}(x)\,dx$** and solve for whatever $x$-stuff you need.
+3. **Rewrite everything in $u$.** No $x$ may remain. If one does, try a different $u$ (or solve $u = g(x)$ for $x$).
+4. **Integrate** in $u$.
+5. **Return to $x$** (indefinite) or use **$u$-limits** (definite).
+
+<KeyIdea>Constant factors are free to fix: if $du = 2x\,dx$ and you only have $x\,dx$, then $x\,dx = \tfrac12du$. Missing *variables* are not free: if you need $x^2\,dx$ and only have $dx$, the substitution doesn't fit.</KeyIdea>
+
+## Definite integrals: change the limits
+
+When $x$ runs from $a$ to $b$, $u$ runs from $g(a)$ to $g(b)$. Convert the limits along with the integrand, then never go back to $x$. This avoids the most common slip: plugging $x$-limits into a $u$-antiderivative.
+
+## Worked examples
+
+<WorkedExample title="Classic pattern">
+Find $\displaystyle\int x^2\sqrt{x^3 + 1}\,dx$.
+
+<Solution>
+$u = x^3 + 1$, $du = 3x^2\,dx$, so $x^2\,dx = \frac13du$. The integral becomes $\frac13\int u^{1/2}\,du = \frac13\cdot\frac23u^{3/2} + C = \frac29(x^3 + 1)^{3/2} + C$. Check by differentiating: $\frac29\cdot\frac32(x^3 + 1)^{1/2}\cdot3x^2 = x^2\sqrt{x^3 + 1}$. ✓
+</Solution>
+</WorkedExample>
+
+<WorkedExample title="Definite, with new limits">
+Evaluate $\displaystyle\int_0^{\sqrt\pi} x\sin(x^2)\,dx$.
+
+<Solution>
+$u = x^2$, $du = 2x\,dx$. Limits: $x = 0 \to u = 0$; $x = \sqrt\pi \to u = \pi$. So the integral is $\frac12\int_0^{\pi}\sin u\,du = \frac12\left[-\cos u\right]_0^{\pi} = \frac12(1 + 1) = 1$.
+</Solution>
+</WorkedExample>
+
+<WorkedExample title="Back-substitution">
+Find $\displaystyle\int x\sqrt{x - 1}\,dx$.
+
+<Solution>
+$u = x - 1$ gives $du = dx$, but an $x$ is left over. Solve: $x = u + 1$. Then $\int (u + 1)u^{1/2}\,du = \int (u^{3/2} + u^{1/2})\,du = \frac25u^{5/2} + \frac23u^{3/2} + C = \frac25(x - 1)^{5/2} + \frac23(x - 1)^{3/2} + C$.
+</Solution>
+</WorkedExample>
+
+<Callout kind="ee" title="RC circuits: why the time constant shows up">
+When a charged capacitor discharges through a resistor, the current is $i(t) = I_0e^{-t/\tau}$ with $\tau = RC$. The charge that flows by time $T$ is
+$$Q = \int_0^T I_0e^{-t/\tau}\,dt \overset{u = -t/\tau}{=} -I_0\tau\int_0^{-T/\tau}e^{u}\,du = I_0\tau\left(1 - e^{-T/\tau}\right).$$
+The substitution is where $\tau$ comes out in front. After one time constant, $1 - e^{-1} \approx 63\%$ of the total charge $I_0\tau$ has flowed; after $5\tau$, over $99\%$. That's the "five time constants" rule of thumb in every circuits lab.
+</Callout>
+
+<Callout kind="warning">
+- Every $x$ must be gone (including the $dx$) before you integrate.
+- For definite integrals, change the limits or switch back to $x$, but not half of each.
+- Don't drop the constant from $du$: $du = 3x^2\,dx$ means $x^2\,dx = \frac13du$.
+</Callout>
+
+## Further reading
+
+- Paul Dawkins, [*Substitution Rule for Definite Integrals*](https://tutorial.math.lamar.edu/Classes/CalcI/SubstitutionRuleDefinite.aspx), Paul's Online Notes: compares changing the limits with substituting back, and shows how mixing the two goes wrong.
+- V. L. Li, N. H. Julaihi & T. H. Eng (2017), [*Misconceptions and Errors in Learning Integral Calculus*](https://files.eric.ed.gov/fulltext/EJ1207815.pdf), Asian Journal of University Education: students got u-substitution items wrong about $25\%$ of the time with a hint and $37\%$ without one. The main problem was **recognizing** that substitution applies. Practice spotting "composite × derivative of the inside" before computing.
+- OpenStax, *Calculus Volume 1*, [§5.5 Substitution](https://openstax.org/books/calculus-volume-1/pages/5-5-substitution).

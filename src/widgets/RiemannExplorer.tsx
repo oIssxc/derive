@@ -9,9 +9,12 @@ const FUNCTIONS = {
   sin: { tex: '\\sin x', f: Math.sin, a: 0, b: Math.PI, y: [-0.3, 1.3] as [number, number] },
   recip: { tex: '\\tfrac{1}{x}', f: (x: number) => 1 / x, a: 1, b: 3, y: [-0.2, 1.2] as [number, number] },
   cubic: { tex: 'x^3 - 3x + 3', f: (x: number) => x ** 3 - 3 * x + 3, a: -1, b: 2, y: [-0.5, 6] as [number, number] },
+  square: { tex: 'x^2', f: (x: number) => x * x, a: 0, b: 1, y: [-0.15, 1.15] as [number, number] },
+  signed: { tex: 'x^2 - 1', f: (x: number) => x * x - 1, a: 0, b: 2, y: [-1.3, 3.3] as [number, number] },
   sqrt: { tex: '\\sqrt{1+x^3}', f: (x: number) => Math.sqrt(1 + x ** 3), a: 0, b: 2, y: [-0.3, 3.4] as [number, number] },
 };
 type FnKey = keyof typeof FUNCTIONS;
+const FN_LABELS: Record<FnKey, string> = { gauss: 'e^(−x²)', sin: 'sin x', recip: '1/x', cubic: 'x³−3x+3', square: 'x²', signed: 'x² − 1', sqrt: '√(1+x³)' };
 
 const RULES: { value: Rule; label: string }[] = [
   { value: 'left', label: 'Left' },
@@ -76,7 +79,7 @@ export default function RiemannExplorer({ fn: fn0 = 'gauss', rule: rule0 = 'midp
       title="Approximate integration"
       controls={
         <>
-          <Segmented label="Function" value={fn} onChange={setFn} options={(Object.keys(FUNCTIONS) as FnKey[]).map((k) => ({ value: k, label: k === 'gauss' ? 'e^(−x²)' : k === 'sin' ? 'sin x' : k === 'recip' ? '1/x' : k === 'cubic' ? 'x³−3x+3' : '√(1+x³)' }))} />
+          <Segmented label="Function" value={fn} onChange={setFn} options={(Object.keys(FUNCTIONS) as FnKey[]).map((k) => ({ value: k, label: FN_LABELS[k] }))} />
           <Segmented label="Rule" value={rule} onChange={setRule} options={RULES} />
           <Slider label={<span>Subintervals n</span>} value={n} min={1} max={40} onChange={setN} format={(v) => (rule === 'simpson' && v % 2 ? `${v + 1} (even)` : String(v))} />
         </>
@@ -96,7 +99,7 @@ export default function RiemannExplorer({ fn: fn0 = 'gauss', rule: rule0 = 'midp
       <Mafs height={300} viewBox={{ x: [F.a - 0.3, F.b + 0.3], y: F.y }} preserveAspectRatio={false} pan={false}>
         <Coordinates.Cartesian subdivisions={false} />
         {shapes.map((pts, i) => (
-          <Polygon key={i} points={pts} color="var(--accent)" fillOpacity={0.18} weight={1.2} />
+          <Polygon key={i} points={pts} color={pts.reduce((acc, q) => acc + q[1], 0) < 0 ? '#F79BD3' : 'var(--accent)'} fillOpacity={0.18} weight={1.2} />
         ))}
         <Plot.OfX y={F.f} color="#F0F0F0" weight={2.5} />
       </Mafs>

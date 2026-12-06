@@ -247,3 +247,23 @@ export function newtonSteps(
   }
   return out;
 }
+
+/** Running integral of f from a, sampled at n + 1 evenly spaced points on [a, b] (trapezoid rule). */
+export function cumulativeIntegral(
+  f: (t: number) => number,
+  a: number,
+  b: number,
+  n = 400,
+): number[] {
+  const h = (b - a) / n;
+  const out = [0];
+  let acc = 0;
+  let prev = f(a);
+  for (let i = 1; i <= n; i++) {
+    const cur = f(a + i * h);
+    acc += ((prev + cur) / 2) * h;
+    out.push(acc);
+    prev = cur;
+  }
+  return out;
+}

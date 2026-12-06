@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { approximate, arcLength, betweenArea, bisect, mvtPoints, newtonSteps, signChanges, signIntervals, reference, shellVolume, washerVolume } from '@/widgets/numeric';
+import { approximate, arcLength, betweenArea, bisect, cumulativeIntegral, mvtPoints, newtonSteps, signChanges, signIntervals, reference, shellVolume, washerVolume } from '@/widgets/numeric';
 
 describe('numeric rules', () => {
   it('Simpson is exact for cubics', () => {
@@ -108,5 +108,19 @@ describe("newtonSteps", () => {
   it("shows the cube-root failure: iterates double and alternate", () => {
     const s = newtonSteps(Math.cbrt, (x) => 1 / (3 * Math.cbrt(x) ** 2), 1, 4);
     expect(s.map((t) => Math.round(t.next))).toEqual([-2, 4, -8, 16]);
+  });
+});
+
+describe("cumulativeIntegral", () => {
+  it("accumulates sin from 0 to pi to 2", () => {
+    const g = cumulativeIntegral(Math.sin, 0, Math.PI, 800);
+    expect(g).toHaveLength(801);
+    expect(g[0]).toBe(0);
+    expect(g[800]).toBeCloseTo(2, 5);
+    expect(g[400]).toBeCloseTo(1, 5);
+  });
+  it("is exact for linear integrands", () => {
+    const g = cumulativeIntegral((t) => 2 * t + 1, 0, 3, 6);
+    expect(g[6]).toBeCloseTo(12, 12);
   });
 });
