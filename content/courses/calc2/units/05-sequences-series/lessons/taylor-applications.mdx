@@ -1,9 +1,83 @@
 ---
 id: calc2.taylor-applications
 title: Applications of Taylor polynomials
-status: planned
+status: ready
 prerequisites:
   - calc2.taylor-remainder
   - calc2.common-series
-estMinutes: 25
+estMinutes: 30
+description: Use Taylor series to evaluate limits, integrate functions with no elementary antiderivative, sum series in closed form, and analyze pendulums and amplifier distortion.
+summary:
+  - label: Limits
+    tex: '\lim_{x\to 0}\frac{\sin x - x}{x^3} = \lim_{x\to 0}\frac{-\frac{x^3}{6} + \cdots}{x^3} = -\frac16'
+  - label: Nonelementary integrals
+    tex: '\int_0^1 e^{-x^2}dx = \sum_{n=0}^{\infty}\frac{(-1)^n}{n!(2n + 1)} \approx 0.7468'
+  - label: Closed-form sums
+    tex: '\sum_{n=1}^{\infty}nx^n = \frac{x}{(1 - x)^2},\quad \lvert x\rvert < 1'
+  - label: Pendulum period
+    tex: 'T \approx 2\pi\sqrt{\frac Lg}\left(1 + \frac{\theta_0^2}{16}\right)'
 ---
+
+## Series as a computing tool
+
+Once a function is a power series, you can treat it like a polynomial of unlimited degree. That makes four jobs easy that are hard any other way:
+
+1. **Limits** of the form $\frac00$: expand the numerator and denominator, cancel the leading power, and read off the answer. No repeated L'Hôpital.
+2. **Integrals** with no elementary antiderivative, such as $e^{-x^2}$, $\frac{\sin x}{x}$ or $\sin(x^2)$: integrate the series term by term.
+3. **Closed forms** for sums like $\sum nx^n$: recognize them as derivatives or integrals of a known series.
+4. **Corrections** to simple physics models: keep one more term than the textbook formula and see how big it is.
+
+<TaylorExplorer fn="exp" n={3} />
+
+<KeyIdea>
+A series tells you more than a number. The first nonzero term of $f(x) - g(x)$ says *how fast* two functions separate near $0$, which is exactly what a $\frac00$ limit is asking.
+</KeyIdea>
+
+<Callout kind="tip" title="Habits that keep series computations clean">
+- **Expand far enough to reach a nonzero term.** For $\frac{\sin x - x}{x^3}$ you need $\sin x$ through $x^3$; stopping at $x$ leaves $\frac{0}{x^3}$ and tells you nothing.
+- **Use the alternating series bound for integrals.** Integrating $e^{-x^2}$ or $\frac{\sin x}{x}$ term by term on $[0, b]$ gives an alternating series, so the error is below the first omitted term.
+- **Differentiate a geometric series** to get $\sum nx^{n-1} = \frac{1}{(1 - x)^2}$. Multiply by $x$ to shift the power.
+- **Name the answer.** $\frac{2}{\sqrt\pi}\int_0^x e^{-t^2}dt$ is $\operatorname{erf}(x)$ and $\int_0^x\frac{\sin t}{t}dt$ is $\operatorname{Si}(x)$. Calculators and SPICE evaluate them with series like these.
+</Callout>
+
+## Worked examples
+
+<WorkedExample title="A limit without L'Hôpital">
+Find $\displaystyle\lim_{x\to 0}\frac{1 - \cos x - \frac{x^2}{2}}{x^4}$.
+
+<Solution>
+$\cos x = 1 - \frac{x^2}{2} + \frac{x^4}{24} - \cdots$, so the numerator is $-\frac{x^4}{24} + \frac{x^6}{720} - \cdots$. Dividing by $x^4$ and letting $x \to 0$ leaves $-\frac{1}{24}$. L'Hôpital would need four rounds of derivatives to get the same answer.
+</Solution>
+</WorkedExample>
+
+<WorkedExample title="The Gaussian integral on [0, 1]">
+Estimate $\int_0^1 e^{-x^2}dx$ to within $0.001$.
+
+<Solution>
+$e^{-x^2} = 1 - x^2 + \frac{x^4}{2!} - \frac{x^6}{3!} + \frac{x^8}{4!} - \cdots$. Integrating term by term on $[0, 1]$:
+$$\int_0^1 e^{-x^2}dx = 1 - \frac13 + \frac{1}{10} - \frac{1}{42} + \frac{1}{216} - \frac{1}{1320} + \cdots$$
+This alternates with decreasing terms, so stop when the next term is below $0.001$: $\frac{1}{1320} \approx 0.00076$. The first five terms give $0.74749$, and the true value is $0.74682$. This integral is the heart of the normal distribution, so every probability table was built from sums like this one.
+</Solution>
+</WorkedExample>
+
+<WorkedExample title="A pendulum at large amplitude">
+The period of a pendulum released from angle $\theta_0$ is
+$$T = 2\pi\sqrt{\frac Lg}\left(1 + \frac{1}{16}\theta_0^2 + \frac{11}{3072}\theta_0^4 + \cdots\right).$$
+How much longer than the small-angle period is it for $\theta_0 = 30^\circ$?
+
+<Solution>
+$\theta_0 = \frac\pi6 \approx 0.5236$, so $\frac{\theta_0^2}{16} \approx 0.0171$ and $\frac{11\theta_0^4}{3072} \approx 0.0003$. The period is about $1.7\%$ longer. The exact factor (from an elliptic integral) is $1.01741$, and two correction terms give $1.01740$. A pendulum clock whose swing grows from $5^\circ$ to $10^\circ$ loses about two minutes a day, which is why precision clocks kept the swing small and constant.
+</Solution>
+</WorkedExample>
+
+<Callout kind="ee" title="Distortion is a Taylor series">
+- **Harmonic distortion.** A diode or bipolar transistor has current $i = I_S e^{v/V_T}$. Write the input as a bias plus a small signal $x = \frac{v_{\text{sig}}}{V_T} = a\cos\omega t$. Then $e^x = 1 + x + \frac{x^2}{2} + \cdots$, and $\frac{x^2}{2} = \frac{a^2}{4}(1 + \cos 2\omega t)$ creates a second harmonic. Its size relative to the fundamental is $\frac a4$: a $2.6$ mV signal ($a = 0.1$) gives $2.5\%$ second-harmonic distortion. This is why small-signal models need small signals.
+- **Integrals with no formula.** The sinc pulse $\frac{\sin x}{x}$ has no elementary antiderivative, yet its running integral $\operatorname{Si}(x)$ sets the overshoot of a band-limited step (the Gibbs phenomenon). Signal-processing libraries compute it from its series near $0$.
+- **Noise and bit errors.** Bit-error rates in digital links are tails of the Gaussian, written with $\operatorname{erf}$ and $\operatorname{erfc}$. Near the center they come straight from the series of $e^{-x^2}$.
+</Callout>
+
+## Further reading
+
+- OpenStax, *Calculus Volume 2*, [§6.4 Working with Taylor Series](https://openstax.org/books/calculus-volume-2/pages/6-4-working-with-taylor-series): nonelementary integrals, limits and the pendulum period, with exercises.
+- HyperPhysics, [*Large Amplitude Pendulum*](https://hyperphysics.gsu.edu/hbase/pendl.html): the series for the period and an interactive calculator of the correction.
+- A. Niknejad, [*Power Series Analysis of Distortion*](https://rfic.eecs.berkeley.edu/courses/ee242/pdf/ee242_lect10b_powerseries.pdf), UC Berkeley EE 242: how harmonic distortion follows from the Taylor coefficients of a nonlinear device.

@@ -1,9 +1,101 @@
 ---
 id: calc2.binomial-series
 title: The binomial series
-status: planned
+status: ready
 prerequisites:
   - calc2.taylor-maclaurin
   - precalc.binomial-theorem
 estMinutes: 25
+description: Extend the binomial theorem to any exponent, expand (1 + x)^k as a power series, and use it for roots, relativity, op-amp gain error and far-field approximations.
+summary:
+  - label: Generalized coefficient
+    tex: '\binom{k}{n} = \frac{k(k - 1)(k - 2)\cdots(k - n + 1)}{n!},\quad \binom{k}{0} = 1'
+  - label: Binomial series
+    tex: '(1 + x)^k = \sum_{n=0}^{\infty}\binom{k}{n}x^n = 1 + kx + \frac{k(k - 1)}{2!}x^2 + \cdots,\quad \lvert x\rvert < 1'
+  - label: Workhorse approximation
+    tex: '(1 + x)^k \approx 1 + kx \text{ for } \lvert x\rvert \ll 1'
+  - label: Factor first
+    tex: '(a + b)^k = a^k\left(1 + \frac ba\right)^k'
 ---
+
+## The binomial theorem, with any exponent
+
+For a whole number $k$, $(1 + x)^k$ is a polynomial and the binomial theorem gives its coefficients. Newton noticed that the same pattern of coefficients still makes sense when $k$ is a fraction or a negative number. The only difference is that the list never stops.
+
+<Definition term="Generalized binomial coefficient">
+For any real $k$ and whole number $n \ge 1$,
+$$\binom{k}{n} = \frac{k(k - 1)(k - 2)\cdots(k - n + 1)}{n!},$$
+which is $n$ factors on top, counting down from $k$, over $n!$. Also $\binom{k}{0} = 1$.
+</Definition>
+
+When $k$ is a whole number, one of the top factors eventually is $0$, so the series ends: that is the ordinary binomial theorem. Otherwise no factor is ever zero and the series is infinite.
+
+<Theorem name="The binomial series">
+For any real $k$ and $\lvert x\rvert < 1$,
+$$(1 + x)^k = \sum_{n=0}^{\infty}\binom{k}{n}x^n = 1 + kx + \frac{k(k - 1)}{2!}x^2 + \frac{k(k - 1)(k - 2)}{3!}x^3 + \cdots$$
+</Theorem>
+
+The coefficients are exactly the Maclaurin coefficients: $f^{(n)}(0) = k(k - 1)\cdots(k - n + 1)$ for $f(x) = (1 + x)^k$. The ratio test gives radius $1$, since
+$$\left\lvert\frac{a_{n+1}}{a_n}\right\rvert = \frac{\lvert k - n\rvert}{n + 1}\lvert x\rvert \to \lvert x\rvert.$$
+What happens at $x = \pm 1$ depends on $k$, so check endpoints separately if you need them.
+
+<TaylorExplorer fn="sqrt1p" n={3} />
+
+Slide the degree up and watch the polynomial hug $\sqrt{1 + x}$ inside $(-1, 1)$ but peel away outside it, exactly where the radius says it must.
+
+<KeyIdea>
+The first two terms, $(1 + x)^k \approx 1 + kx$, are the most used approximation in physics and engineering. Square roots, inverse squares and reciprocals all reduce to it once you factor the expression into the form $1 + (\text{something small})$.
+</KeyIdea>
+
+<Callout kind="tip" title="Habits that prevent mistakes">
+- **Factor out the big part first.** $\sqrt{4 + x} = 2\left(1 + \frac x4\right)^{1/2}$, valid for $\lvert x\rvert < 4$. The series needs a $1$ in front.
+- **Count the top factors.** $\binom{k}{n}$ has exactly $n$ factors on top. For $\binom{1/2}{3}$ they are $\frac12\cdot\left(-\frac12\right)\cdot\left(-\frac32\right)$.
+- **Watch the sign of x.** For $(1 - x)^k$, replace $x$ by $-x$: the signs then come from both $\binom{k}{n}$ and $(-1)^n$.
+- **Substitute and integrate.** $(1 - x^2)^{-1/2}$ integrates to $\arcsin x$, so its series gives the arcsine series term by term.
+</Callout>
+
+## Worked examples
+
+<WorkedExample title="A square root by hand">
+Expand $\sqrt{1 + x}$ through $x^3$ and estimate $\sqrt{1.1}$.
+
+<Solution>
+With $k = \frac12$: $\binom{1/2}{1} = \frac12$, $\binom{1/2}{2} = \frac{\frac12\left(-\frac12\right)}{2} = -\frac18$, $\binom{1/2}{3} = \frac{\frac12\left(-\frac12\right)\left(-\frac32\right)}{6} = \frac{1}{16}$. So
+$$\sqrt{1 + x} = 1 + \frac x2 - \frac{x^2}{8} + \frac{x^3}{16} - \cdots$$
+At $x = 0.1$: $1 + 0.05 - 0.00125 + 0.0000625 = 1.0488125$. The true value is $1.0488088$, so three terms already give five correct decimals. After the first term the series alternates, so the error is below the next term, $\frac{5}{128}(0.1)^4 \approx 3.9\times 10^{-6}$.
+</Solution>
+</WorkedExample>
+
+<WorkedExample title="The arcsine series">
+Find the Maclaurin series of $\arcsin x$.
+
+<Solution>
+Use $k = -\frac12$ with $-x^2$ in place of $x$:
+$$\frac{1}{\sqrt{1 - x^2}} = 1 + \frac12x^2 + \frac38x^4 + \frac{5}{16}x^6 + \cdots$$
+Integrate from $0$ to $x$ (the constant is $\arcsin 0 = 0$):
+$$\arcsin x = x + \frac{x^3}{6} + \frac{3x^5}{40} + \frac{5x^7}{112} + \cdots,\quad \lvert x\rvert < 1.$$
+</Solution>
+</WorkedExample>
+
+<WorkedExample title="Einstein meets Newton">
+Relativistic kinetic energy is $K = mc^2\left(\frac{1}{\sqrt{1 - \beta^2}} - 1\right)$ with $\beta = \frac vc$. Show that it reduces to $\frac12mv^2$ at everyday speeds, and find the first correction.
+
+<Solution>
+With $k = -\frac12$ and $x = -\beta^2$:
+$$\left(1 - \beta^2\right)^{-1/2} = 1 + \frac12\beta^2 + \frac38\beta^4 + \cdots$$
+so
+$$K = mc^2\left(\frac12\beta^2 + \frac38\beta^4 + \cdots\right) = \frac12mv^2 + \frac{3}{8}\frac{mv^4}{c^2} + \cdots$$
+The first term is Newton's formula. The correction is a fraction $\frac34\beta^2$ of it: for a jet at $v = 300$ m/s that is about $10^{-12}$, and even at $v = 0.1c$ it is only $0.75\%$.
+</Solution>
+</WorkedExample>
+
+<Callout kind="ee" title="Where 1 + kx shows up in circuits and fields">
+- **Op-amp gain error.** A non-inverting amplifier with open-loop gain $A$ and feedback fraction $\beta$ has closed-loop gain $G = \frac{A}{1 + A\beta} = \frac1\beta\left(1 + \frac{1}{A\beta}\right)^{-1} \approx \frac1\beta\left(1 - \frac{1}{A\beta}\right)$. The quantity $A\beta$ is the loop gain, and $\frac{1}{A\beta}$ is the fractional gain error. With $A = 10^5$ and an ideal gain of $100$, the gain is about $0.1\%$ low.
+- **Far fields.** A dipole of charges $\pm q$ separated by $d$ has on-axis field $kq\left[(z - \tfrac d2)^{-2} - (z + \tfrac d2)^{-2}\right]$. Factoring out $z^{-2}$ and using $1 + kx$ on each bracket gives $\frac{2kqd}{z^3}$: dipole fields fall off as $\frac{1}{r^3}$, which is why a twisted pair or a balanced line radiates so little.
+- **Sensor linearization.** Many sensors have a response like $(1 + x)^{-1}$ or $\sqrt{1 + x}$. Over a small range, $1 + kx$ is the straight line the datasheet quotes, and the $x^2$ term is the nonlinearity spec.
+</Callout>
+
+## Further reading
+
+- OpenStax, *Calculus Volume 2*, [§6.4 Working with Taylor Series](https://openstax.org/books/calculus-volume-2/pages/6-4-working-with-taylor-series): the binomial series, its radius, and approximations of roots.
+- Paul Dawkins, [*Binomial Series*](https://tutorial.math.lamar.edu/Classes/CalcII/BinomialSeries.aspx), Paul's Online Notes: computing generalized coefficients and expanding expressions that need factoring first.

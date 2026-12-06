@@ -1,9 +1,97 @@
 ---
 id: calc2.eulers-formula
 title: Euler's formula and complex exponentials
-status: planned
+status: ready
 prerequisites:
   - calc2.common-series
   - precalc.complex-polar-form
-estMinutes: 25
+estMinutes: 30
+description: Derive Euler's formula from the exponential series, write complex numbers as r e^{iθ}, and use complex exponentials to multiply rotations, prove trig identities, integrate e^x cos x, and analyze AC circuits with phasors.
+summary:
+  - label: Euler's formula
+    tex: 'e^{i\theta} = \cos\theta + i\sin\theta'
+  - label: Polar form
+    tex: 'a + bi = re^{i\theta},\quad r = \sqrt{a^2 + b^2},\ \tan\theta = \frac ba'
+  - label: Multiply
+    tex: 'r_1e^{i\theta_1}\cdot r_2e^{i\theta_2} = r_1r_2e^{i(\theta_1 + \theta_2)}'
+  - label: Cosine and sine
+    tex: '\cos\theta = \frac{e^{i\theta} + e^{-i\theta}}{2},\quad \sin\theta = \frac{e^{i\theta} - e^{-i\theta}}{2i}'
+  - label: Phasor
+    tex: 'A\cos(\omega t + \phi) = \operatorname{Re}\left(Ae^{i\phi}e^{i\omega t}\right)'
 ---
+
+## Put an imaginary number into the exponential series
+
+The series $e^x = \sum\frac{x^n}{n!}$ converges for every $x$, and nothing in it needs $x$ to be real. Put in $x = i\theta$ and use the cycle of powers of $i$: $i^2 = -1$, $i^3 = -i$, $i^4 = 1$, then it repeats.
+$$e^{i\theta} = 1 + i\theta - \frac{\theta^2}{2!} - i\frac{\theta^3}{3!} + \frac{\theta^4}{4!} + i\frac{\theta^5}{5!} - \cdots$$
+Group the real terms and the imaginary terms:
+$$e^{i\theta} = \underbrace{\left(1 - \frac{\theta^2}{2!} + \frac{\theta^4}{4!} - \cdots\right)}_{\cos\theta} + i\underbrace{\left(\theta - \frac{\theta^3}{3!} + \frac{\theta^5}{5!} - \cdots\right)}_{\sin\theta}$$
+
+<Theorem name="Euler's formula">
+For every real $\theta$,
+$$e^{i\theta} = \cos\theta + i\sin\theta.$$
+With $\theta = \pi$ it gives $e^{i\pi} + 1 = 0$, which links $e$, $i$, $\pi$, $1$ and $0$ in one line.
+</Theorem>
+
+<TaylorExplorer fn="cos" n={6} />
+
+The cosine series above is exactly the real part of $e^{i\theta}$: only the even powers survive, with alternating signs because $i^{2k} = (-1)^k$.
+
+## Polar form: rotation made into multiplication
+
+A complex number $a + bi$ at distance $r$ from the origin and angle $\theta$ is $r(\cos\theta + i\sin\theta) = re^{i\theta}$. The exponent rule $e^{A}e^{B} = e^{A + B}$ now says:
+
+<KeyIdea>
+**Multiplying complex numbers multiplies their lengths and adds their angles.** Multiplying by $e^{i\phi}$ is a rotation by $\phi$. Powers become easy: $(re^{i\theta})^n = r^ne^{in\theta}$, which is De Moivre's theorem.
+</KeyIdea>
+
+Turning Euler's formula around gives cosine and sine as exponentials:
+$$\cos\theta = \frac{e^{i\theta} + e^{-i\theta}}{2},\qquad \sin\theta = \frac{e^{i\theta} - e^{-i\theta}}{2i}.$$
+Trig identities then become algebra with exponents, with nothing to memorize.
+
+<Callout kind="tip" title="Habits for complex exponentials">
+- **Check the quadrant.** $\tan\theta = \frac ba$ has two solutions; $-1 - i$ has angle $-\frac{3\pi}{4}$, not $\frac\pi4$.
+- **Reduce powers of i mod 4.** $i^{23} = i^{20}\cdot i^3 = -i$.
+- **Integrate the complex version.** $\int e^x\cos x\,dx$ is the real part of $\int e^{(1 + i)x}dx$, which needs no integration by parts.
+- **Engineers write j.** In circuits $i$ is current, so $j^2 = -1$. Everything here carries over unchanged.
+</Callout>
+
+## Worked examples
+
+<WorkedExample title="A power the easy way">
+Compute $(1 + i)^{10}$.
+
+<Solution>
+$1 + i = \sqrt2e^{i\pi/4}$, so $(1 + i)^{10} = (\sqrt2)^{10}e^{i\,10\pi/4} = 32e^{i\,5\pi/2} = 32e^{i\pi/2} = 32i$. Expanding with the binomial theorem would take eleven terms.
+</Solution>
+</WorkedExample>
+
+<WorkedExample title="A triple-angle identity">
+Express $\cos 3\theta$ in terms of $\cos\theta$.
+
+<Solution>
+By De Moivre, $\cos 3\theta + i\sin 3\theta = (\cos\theta + i\sin\theta)^3$. Write $c = \cos\theta$, $s = \sin\theta$ and expand: the real part is $c^3 - 3cs^2$. Using $s^2 = 1 - c^2$:
+$$\cos 3\theta = c^3 - 3c(1 - c^2) = 4\cos^3\theta - 3\cos\theta.$$
+</Solution>
+</WorkedExample>
+
+<WorkedExample title="An integral without integration by parts">
+Find $\int e^x\cos x\,dx$.
+
+<Solution>
+$e^x\cos x = \operatorname{Re}\,e^{(1 + i)x}$, and $\int e^{(1 + i)x}dx = \frac{e^{(1 + i)x}}{1 + i} = \frac{1 - i}{2}e^x(\cos x + i\sin x)$. The real part is $\frac{e^x}{2}(\cos x + \sin x)$, so
+$$\int e^x\cos x\,dx = \frac{e^x(\cos x + \sin x)}{2} + C.$$
+</Solution>
+</WorkedExample>
+
+<Callout kind="ee" title="Phasors: why AC circuit analysis is algebra">
+- **The idea.** A sinusoid $A\cos(\omega t + \phi)$ is the real part of $Ae^{i\phi}e^{i\omega t}$. Every voltage and current in a linear circuit at frequency $\omega$ carries the same factor $e^{i\omega t}$, so drop it and keep the complex number $Ae^{i\phi}$, the **phasor**.
+- **Derivatives become multiplication.** $\frac{d}{dt}e^{i\omega t} = i\omega e^{i\omega t}$. That turns $v = L\frac{di}{dt}$ into $V = i\omega L\,I$ and $i = C\frac{dv}{dt}$ into $V = \frac{1}{i\omega C}I$. These are the **impedances** $Z_L = j\omega L$ and $Z_C = \frac{1}{j\omega C}$, and Ohm's law $V = ZI$ then works for every element.
+- **Adding sinusoids** of the same frequency is adding complex numbers: $3\cos\omega t + 4\sin\omega t = 5\cos(\omega t - 53.1^\circ)$.
+- **Filters.** An RC low-pass has $H = \frac{1}{1 + j\omega RC}$. At $\omega = \frac{1}{RC}$, $\lvert H\rvert = \frac{1}{\sqrt2}$ (the $-3$ dB point) and the phase is $-45^\circ$. The planned Complex Numbers and Phasors course builds this out fully.
+</Callout>
+
+## Further reading
+
+- MIT OpenCourseWare 18.03SC, [*Complex Arithmetic and Exponentials*](https://www.ocw.mit.edu/courses/18-03sc-differential-equations-fall-2011/pages/unit-i-first-order-differential-equations/complex-arithmetic-and-exponentials): notes, a justification of Euler's formula and practice problems.
+- UC Berkeley EECS 16B, [*Note 5: Introduction to Phasors*](https://inst.eecs.berkeley.edu/~ee16b/sp23/notes/sp23/note05.pdf): how complex exponentials turn circuit differential equations into algebra.
