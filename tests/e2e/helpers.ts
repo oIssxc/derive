@@ -22,3 +22,14 @@ export async function rateAndNext(page: Page, key: '1' | '2' | '3' | '4'): Promi
   await page.getByRole('button', { name: /Next problem|Finish set/ }).click();
   return mastered;
 }
+
+/**
+ * Mark a topic as already known with its "Skip ahead" button. Calc 2 topics build on
+ * Calc 1, so tests that start in Calc 2 first skip the Calc 1 prerequisite, as a
+ * student who has already passed Calc 1 would.
+ */
+export async function skipAhead(page: Page, topicId: string): Promise<void> {
+  await page.goto(`/topic/${topicId}`);
+  await page.getByRole('button', { name: /Skip ahead/ }).click();
+  await expect(page.getByTestId('locked-notice')).toHaveCount(0);
+}

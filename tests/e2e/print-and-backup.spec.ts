@@ -1,6 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { expect, test } from '@playwright/test';
-import { T0, rateAndNext, watchErrors } from './helpers';
+import { rateAndNext, skipAhead, T0, watchErrors } from './helpers';
 
 test('print worksheet has problems, an answer key and full solutions', async ({ page }) => {
   const errors = watchErrors(page);
@@ -32,6 +32,7 @@ test('print worksheet has problems, an answer key and full solutions', async ({ 
 
 test('backup export and import round-trips progress', async ({ page, browser }) => {
   await page.clock.install({ time: T0 });
+  await skipAhead(page, 'calc1.u-substitution');
   await page.goto('/practice/calc2.u-sub-review');
   await expect(page.getByTestId('walkthrough')).toBeVisible();
   for (let i = 0; i < 3; i++) await rateAndNext(page, '1');

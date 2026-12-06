@@ -1,11 +1,12 @@
 import { expect, test } from '@playwright/test';
-import { DAY, T0, rateAndNext, watchErrors } from './helpers';
+import { DAY, T0, rateAndNext, skipAhead, watchErrors } from './helpers';
 
 const TOPIC = 'calc2.u-sub-review';
 
 test('lesson → practice with walkthrough → rate → mastered → shows up in review later', async ({ page }) => {
   const errors = watchErrors(page);
   await page.clock.install({ time: T0 });
+  await skipAhead(page, 'calc1.u-substitution');
 
   // 1. Lesson
   await page.goto(`/topic/${TOPIC}`);
