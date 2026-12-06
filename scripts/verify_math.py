@@ -926,12 +926,60 @@ def V_epsilon_delta(b: dict) -> Callable[[sp.Expr, dict], None]:
 
 
 
+def V_root(b: dict) -> Callable[[sp.Expr, dict], None]:
+    """IVT / root location: f continuous on [a, b] with a sign change, and (optionally)
+    the root in [a, b] matches `value` within `tol` (default 5e-5).
+
+    fields: var, f, a, b; optional value, tol, target (solve f(x) = target instead of 0).
+    """
+    require(b, "var", "f", "a", "b")
+    x = sym(b["var"])
+    target = P(b.get("target", 0))
+    f = P(b["f"]) - target
+    lo, hi = P(b["a"]), P(b["b"])
+    lv, hv = float(value_of(lo).real), float(value_of(hi).real)
+    if not lv < hv:
+        raise VerifyError(f"need a < b, got [{lo}, {hi}]")
+    g = sp.lambdify(x, f, "mpmath")
+    # continuity on the closed interval (sampled): no blow-ups or undefined points
+    prev = None
+    for k in range(0, 2001):
+        xv = lv + (hv - lv) * k / 2000
+        try:
+            yv = complex(g(xv))
+        except (ZeroDivisionError, ValueError):
+            raise VerifyError(f"f is undefined at x = {xv:.6g}, so the IVT does not apply on [{lo}, {hi}]")
+        if abs(yv.imag) > 1e-9 or not (abs(yv.real) < 1e12):
+            raise VerifyError(f"f is not real and finite at x = {xv:.6g}")
+        if prev is not None and abs(yv.real - prev) > 1e3 * (1 + abs(prev)):
+            raise VerifyError(f"f appears to jump near x = {xv:.6g}; the IVT needs continuity")
+        prev = yv.real
+    fa, fb = float(complex(g(lv)).real), float(complex(g(hv)).real)
+    if not fa * fb < 0:
+        raise VerifyError(f"no sign change: f(a) = {fa:.6g}, f(b) = {fb:.6g}")
+    root = None
+    if "value" in b:
+        root = sp.nsolve(f, x, (lv, hv), solver="bisect")
+        tol = float(b.get("tol", 5e-5))
+        if abs(float(root) - float(value_of(P(b["value"])).real)) > tol:
+            raise VerifyError(f"the root in [{lo}, {hi}] is {float(root):.10g}, stated {b['value']}")
+
+    def step(e: sp.Expr, ssub: dict) -> None:
+        if root is None:
+            raise VerifyError("step expr needs a `value` on the root block")
+        check_value(e.subs(ssub) if ssub else e, sp.Float(root), float(b.get("tol", 5e-5)), "step: ")
+
+    return step
+
+
+
 TYPES: dict[str, Callable[[dict], Callable[[sp.Expr, dict], None]]] = {
     "antiderivative": V_antiderivative,
     "definite": lambda b: V_definite(b, improper=False),
     "improper": lambda b: V_definite(b, improper=True),
     "comparison": V_comparison,
     "epsilon-delta": V_epsilon_delta,
+    "root": V_root,
     "equal": V_equal,
     "value": V_value,
     "derivative": V_derivative,

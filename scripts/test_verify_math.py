@@ -50,6 +50,15 @@ case("epsilon-delta quadratic",
 case("epsilon-delta wrong limit",
      {"type": "epsilon-delta", "var": "x", "f": "2*x + 1", "a": 3, "L": 7, "eps": "1/10", "delta": "1/20"},
      {"type": "epsilon-delta", "var": "x", "f": "2*x + 1", "a": 3, "L": 7.001, "eps": "1/10", "delta": "1/100000"})
+case("root: IVT sign change",
+     {"type": "root", "var": "x", "f": "x**3 + x - 1", "a": 0, "b": 1},
+     {"type": "root", "var": "x", "f": "x**2 + 1", "a": -1, "b": 1})
+case("root: IVT needs continuity",
+     {"type": "root", "var": "x", "f": "x - 1/2", "a": 0, "b": 1},
+     {"type": "root", "var": "x", "f": "1/(x - 1/2)", "a": 0, "b": 1})
+case("root: located value",
+     {"type": "root", "var": "x", "f": "cos(x) - x", "a": 0, "b": 1, "value": "0.739085", "tol": 1e-6},
+     {"type": "root", "var": "x", "f": "cos(x) - x", "a": 0, "b": 1, "value": "0.74", "tol": 1e-6})
 case("antiderivative",
      {"type": "antiderivative", "var": "x", "integrand": "x*exp(x)", "answer": "(x - 1)*exp(x)"},
      {"type": "antiderivative", "var": "x", "integrand": "x*exp(x)", "answer": "(x + 1)*exp(x)"})

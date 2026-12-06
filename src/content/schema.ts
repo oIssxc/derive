@@ -85,6 +85,7 @@ export const verifyTypes = [
   'improper',
   'comparison',
   'epsilon-delta',
+  'root',
   'equal',
   'value',
   'derivative',

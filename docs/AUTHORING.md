@@ -285,6 +285,7 @@ Expressions use SymPy syntax: `x**2`, `exp(x)`, `log(x)` (natural log), `sqrt(x)
 | `derivative` | `var`, `f`, `answer` | `domain` | `d/dx f = answer` |
 | `limit` | `var`, `expr`, `to`, and `value` **or** `dne: true` | `dir: '+'/'-'`, `tol`; with `dne`: `left`, `right` | SymPy limit. `dne: true` passes only if the one-sided limits differ or the function oscillates (SymPy `AccumBounds`); `left`/`right` pin the one-sided values |
 | `epsilon-delta` | `var`, `f`, `a`, `L`, `delta` | `eps` | Checks a δ that works: `L` must be the limit, and for every ε tested (`eps` if given, else 1, 0.1, 0.01, 0.001) the sampled values of `|f − L|` on `0 < |x − a| < δ(ε)` stay below ε. Write δ in terms of `eps`, e.g. `Min(1, eps/7)` |
+| `root` | `var`, `f`, `a`, `b` | `target`, `value`, `tol` | IVT check: `f − target` is real, finite and has no jumps on `[a, b]` (sampled) and changes sign. With `value`, the root in `[a, b]` (bisection) must match within `tol` (default 5e-5) |
 | `series-sum` | `term`, `index`, `start`, `value` | `tol` | Sum of the series |
 | `series-converges` | `term`, `index`, `start`, `converges` | | SymPy convergence test |
 | `interval` | `term`, `index`, `var`, `center`, `radius` | `left`, `right`, `start` | Radius by the ratio test, plus endpoint behaviour |

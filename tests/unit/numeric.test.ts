@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { approximate, arcLength, betweenArea, reference, shellVolume, washerVolume } from '@/widgets/numeric';
+import { approximate, arcLength, betweenArea, bisect, reference, shellVolume, washerVolume } from '@/widgets/numeric';
 
 describe('numeric rules', () => {
   it('Simpson is exact for cubics', () => {
@@ -39,5 +39,19 @@ describe('application helpers', () => {
   });
   it('arc length of the unit upper semicircle is π (interior interval)', () => {
     expect(arcLength((x) => Math.sqrt(1 - x * x), -0.6, 0.6)).toBeCloseTo(2 * Math.asin(0.6), 5);
+  });
+});
+
+describe('bisection', () => {
+  it('traps sqrt(2) in a halving interval', () => {
+    const h = bisect((x) => x * x - 2, 1, 2, 3);
+    const last = h[h.length - 1]!;
+    expect(last.lo).toBe(1.375);
+    expect(last.hi).toBe(1.5);
+    expect(last.mid).toBe(1.4375);
+  });
+  it('converges to the root of x^3 + x - 1', () => {
+    const h = bisect((x) => x ** 3 + x - 1, 0, 1, 30);
+    expect(h[h.length - 1]!.mid).toBeCloseTo(0.6823278, 6);
   });
 });

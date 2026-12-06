@@ -35,4 +35,5 @@ export const WIDGETS = {
   WorkAsArea: lazyWidget('WorkAsArea', () => import('./WorkAsArea')),
   LimitExplorer: lazyWidget('LimitExplorer', () => import('./LimitExplorer')),
   AsymptoteExplorer: lazyWidget('AsymptoteExplorer', () => import('./AsymptoteExplorer')),
+  IvtBisection: lazyWidget('IvtBisection', () => import('./IvtBisection')),
 };

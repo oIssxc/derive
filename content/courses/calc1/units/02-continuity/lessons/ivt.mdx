@@ -1,8 +1,86 @@
 ---
 id: calc1.ivt
 title: The Intermediate Value Theorem
-status: planned
+status: ready
 prerequisites:
   - calc1.continuity
-estMinutes: 25
+estMinutes: 30
+description: A continuous function hits every value between two of its values; use this to prove equations have solutions and to find them by bisection.
+summary:
+  - label: IVT
+    tex: 'f \text{ continuous on } [a, b],\ N \text{ between } f(a), f(b) \Rightarrow \exists\,c \in (a, b): f(c) = N'
+  - label: Root version
+    tex: 'f(a)\,f(b) < 0 \Rightarrow f \text{ has a zero in } (a, b)'
+  - label: Bisection error
+    tex: '\text{after } n \text{ halvings, } \lvert c - \text{midpoint}\rvert \le \frac{b - a}{2^{n+1}}'
 ---
+
+## No skipping values
+
+If you drive from an elevation of $100$ m to $500$ m, at some moment you were at exactly $300$ m. You can't teleport past it. Continuous functions behave the same way.
+
+<Theorem name="Intermediate Value Theorem">
+Suppose $f$ is continuous on the closed interval $[a, b]$ and $N$ is any number between $f(a)$ and $f(b)$. Then there is at least one $c$ in $(a, b)$ with $f(c) = N$.
+</Theorem>
+
+The most-used special case is $N = 0$: if $f(a)$ and $f(b)$ have **opposite signs**, then $f$ has a zero between $a$ and $b$.
+
+<IvtBisection preset="cubic" />
+
+## What the IVT does and doesn't say
+
+- It proves a solution **exists**. It does not say where, or how many.
+- It needs **continuity on the whole closed interval**. $\frac1x$ is negative at $-1$ and positive at $1$ but is never $0$; the theorem doesn't apply because of the break at $0$.
+- The converse is false: $f$ can have a zero without a sign change ($x^2$ at $0$).
+
+<KeyIdea>Continuous plus a sign change means a root. Then keep halving the interval to trap it as tightly as you like.</KeyIdea>
+
+## Bisection: the IVT as an algorithm
+
+1. Start with $[a, b]$ where $f(a)$ and $f(b)$ have opposite signs.
+2. Compute $f$ at the midpoint $m$.
+3. Keep whichever half, $[a, m]$ or $[m, b]$, still has a sign change.
+4. Repeat. Each step halves the interval, so after $n$ steps the root is within $\frac{b - a}{2^{n+1}}$ of the midpoint.
+
+Bisection is slow (one binary digit per step) but it **always** works for a continuous function with a sign change. Newton's method, later, is much faster but can fail.
+
+## Worked examples
+
+<WorkedExample title="Proving a solution exists">
+Show $\cos x = x$ has a solution in $\left[0, \frac{\pi}{2}\right]$.
+
+<Solution>
+Let $f(x) = \cos x - x$, continuous as a difference of continuous functions. $f(0) = 1 > 0$ and $f\left(\frac{\pi}{2}\right) = -\frac{\pi}{2} < 0$. By the IVT, $f(c) = 0$, i.e. $\cos c = c$, for some $c$ in $\left(0, \frac{\pi}{2}\right)$. (It is $c \approx 0.739$.)
+</Solution>
+</WorkedExample>
+
+<WorkedExample title="Bisection by hand">
+Trap $\sqrt2$ using $f(x) = x^2 - 2$ on $[1, 2]$, three steps.
+
+<Solution>
+- $m = 1.5$: $f = 0.25 > 0$, keep $[1, 1.5]$.
+- $m = 1.25$: $f = -0.4375 < 0$, keep $[1.25, 1.5]$.
+- $m = 1.375$: $f = -0.109 < 0$, keep $[1.375, 1.5]$.
+
+The midpoint $1.4375$ is within $0.0625$ of $\sqrt2 \approx 1.4142$.
+</Solution>
+</WorkedExample>
+
+<WorkedExample title="Every odd-degree polynomial has a real root">
+Show that $x^3 - 4x^2 + x - 7$ has a real root, and find an interval of length $1$ containing one.
+
+<Solution>
+A cubic goes to $-\infty$ on the left and $+\infty$ on the right, so it must cross $0$ somewhere. To locate it: $f(4) = -3$ and $f(5) = 23$, so a root lies in $[4, 5]$.
+</Solution>
+</WorkedExample>
+
+<Callout kind="ee" title="Zero crossings and bisection in hardware">
+A comparator watching a continuous signal is an IVT detector: if the sampled voltage is below threshold at one sample and above it at the next, the signal crossed the threshold somewhere in between. A successive-approximation ADC converts a voltage by literally running bisection: each clock cycle it compares against the midpoint of the remaining range and keeps one half, producing one bit per step. A 12-bit SAR ADC is twelve bisection steps.
+</Callout>
+
+<Callout kind="warning">
+- Check continuity on the **closed** interval before using the IVT.
+- The IVT gives at least one solution, not exactly one.
+- A sign change is sufficient, not necessary, for a root.
+- In bisection, decide which half to keep from the **signs**, not from which endpoint value is smaller.
+</Callout>

@@ -57,3 +57,24 @@ export function arcLength(f: (x: number) => number, a: number, b: number): numbe
   const d = (x: number) => (f(x + 1e-6) - f(x - 1e-6)) / 2e-6;
   return approximate((x) => Math.sqrt(1 + d(x) ** 2), a, b, 4000, 'simpson');
 }
+
+export interface BisectionStep {
+  lo: number;
+  hi: number;
+  mid: number;
+}
+
+/** Bisection on g over [a, b] (assumes a sign change). Returns the interval before each step and after the last. */
+export function bisect(g: (x: number) => number, a: number, b: number, steps: number): BisectionStep[] {
+  const out: BisectionStep[] = [];
+  let lo = a;
+  let hi = b;
+  for (let i = 0; i < steps; i++) {
+    const mid = (lo + hi) / 2;
+    out.push({ lo, hi, mid });
+    if (Math.sign(g(mid)) === Math.sign(g(lo))) lo = mid;
+    else hi = mid;
+  }
+  out.push({ lo, hi, mid: (lo + hi) / 2 });
+  return out;
+}
