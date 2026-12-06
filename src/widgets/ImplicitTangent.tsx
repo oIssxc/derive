@@ -59,8 +59,14 @@ const PRESETS: Preset[] = [
   },
 ];
 
-export default function ImplicitTangent({ preset: preset0 = "circle" }: { preset?: string }) {
-  const [key, setKey] = useState(PRESETS.some((p) => p.key === preset0) ? preset0 : "circle");
+export default function ImplicitTangent({
+  preset: preset0 = "circle",
+}: {
+  preset?: string;
+}) {
+  const [key, setKey] = useState(
+    PRESETS.some((p) => p.key === preset0) ? preset0 : "circle",
+  );
   const P = PRESETS.find((p) => p.key === key)!;
   const [t, setT] = useState(0.06);
   const s = P.s[0] + t * (P.s[1] - P.s[0]);
@@ -76,14 +82,29 @@ export default function ImplicitTangent({ preset: preset0 = "circle" }: { preset
       title="Implicit differentiation: tangent to a curve"
       controls={
         <>
-          <Segmented label="Curve" value={key} onChange={setKey} options={PRESETS.map((p) => ({ value: p.key, label: p.label }))} />
-          <Slider label="Point" value={t} min={0} max={1} step={0.001} onChange={setT} format={() => `(${x0.toFixed(2)}, ${y0.toFixed(2)})`} />
+          <Segmented
+            label="Curve"
+            value={key}
+            onChange={setKey}
+            options={PRESETS.map((p) => ({ value: p.key, label: p.label }))}
+          />
+          <Slider
+            label="Point"
+            value={t}
+            min={0}
+            max={1}
+            step={0.001}
+            onChange={setT}
+            format={() => `(${x0.toFixed(2)}, ${y0.toFixed(2)})`}
+          />
         </>
       }
       caption={
         <div className="space-y-1 text-sm">
           <p>
-            <Tex tex={`${P.eq}\\quad\\Longrightarrow\\quad \\frac{dy}{dx} = ${P.dydx}`} />
+            <Tex
+              tex={`${P.eq}\\quad\\Longrightarrow\\quad \\frac{dy}{dx} = ${P.dydx}`}
+            />
           </p>
           <p>
             At <Tex tex={`(${x0.toFixed(2)},\\ ${y0.toFixed(2)})`} />:{" "}
@@ -95,19 +116,38 @@ export default function ImplicitTangent({ preset: preset0 = "circle" }: { preset
               <Tex tex={`\\frac{dy}{dx} = ${m.toFixed(3)}`} />
             )}
           </p>
-          <p className="opacity-70">No single function y = f(x) traces the whole curve, but near most points it is locally a graph, and that local function has this slope.</p>
+          <p className="opacity-70">
+            No single function y = f(x) traces the whole curve, but near most
+            points it is locally a graph, and that local function has this
+            slope.
+          </p>
         </div>
       }
     >
       <Mafs height={300} viewBox={{ ...P.view, padding: 0 }} pan={false}>
         <Coordinates.Cartesian subdivisions={false} />
         <Plot.Parametric xy={P.r} domain={P.s} color="#F0F0F0" weight={2.4} />
-        {P.extra && <Plot.Parametric xy={P.r} domain={P.extra} color="#F0F0F0" weight={2.4} />}
+        {P.extra && (
+          <Plot.Parametric
+            xy={P.r}
+            domain={P.extra}
+            color="#F0F0F0"
+            weight={2.4}
+          />
+        )}
         {!singular &&
           (vertical ? (
-            <Line.ThroughPoints point1={[x0, y0]} point2={[x0, y0 + 1]} color="#5FF4D0" />
+            <Line.ThroughPoints
+              point1={[x0, y0]}
+              point2={[x0, y0 + 1]}
+              color="#5FF4D0"
+            />
           ) : (
-            <Line.ThroughPoints point1={[x0, y0]} point2={[x0 + 1, y0 + m]} color="#5FF4D0" />
+            <Line.ThroughPoints
+              point1={[x0, y0]}
+              point2={[x0 + 1, y0 + m]}
+              color="#5FF4D0"
+            />
           ))}
         <Point x={x0} y={y0} color="#5FF4D0" />
       </Mafs>

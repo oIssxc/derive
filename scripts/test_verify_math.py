@@ -68,6 +68,12 @@ case("tangent line",
 case("normal line",
      {"type": "tangent", "var": "x", "f": "x**2", "at": 1, "normal": True, "line": "-x/2 + 3/2"},
      {"type": "tangent", "var": "x", "f": "x**2", "at": 1, "normal": True, "line": "2*x - 1"})
+case("limit with a parameter in the value",
+     {"type": "limit", "var": "s", "expr": "(1 - exp(-s*T))/s", "to": 0, "value": "T"},
+     {"type": "limit", "var": "s", "expr": "(1 - exp(-s*T))/s", "to": 0, "value": "2*T"})
+case("limit equal to a function of another variable",
+     {"type": "limit", "var": "h", "expr": "((x + h)**2 - x**2)/h", "to": 0, "value": "2*x"},
+     {"type": "limit", "var": "h", "expr": "((x + h)**2 - x**2)/h", "to": 0, "value": "x"})
 case("implicit circle (answer uses the curve)",
      {"type": "implicit", "lhs": "x**2 + y**2", "rhs": "25", "answer": "-x/y", "xs": [-4, -1, 2, 3.5], "at": [3, 4], "slope": "-3/4"},
      {"type": "implicit", "lhs": "x**2 + y**2", "rhs": "25", "answer": "x/y", "xs": [-4, -1, 2, 3.5]})
@@ -192,6 +198,12 @@ def latex_cases() -> list[tuple[str, str, dict, bool]]:
         ("latex: \\frac12 shorthand", "$\\frac12 - \\ln 2$", d("1/2 - log(2)"), True),
         ("latex: \\sqrt x without braces", "$f'(x) = 3 - \\dfrac{2}{\\sqrt x}$",
          {"type": "derivative", "var": "x", "f": "3*x - 4*sqrt(x)", "answer": "3 - 2/sqrt(x)"}, True),
+        ("latex: derivative at a point shows the point", "$c = e - 1$",
+         {"type": "derivative", "var": "x", "f": "log(x)", "at": "E - 1", "answer": "1/(E - 1)"}, True),
+        ("latex: derivative at a point shows the value", "$f'(2) = 12$",
+         {"type": "derivative", "var": "x", "f": "x**3", "at": 2, "answer": "12"}, True),
+        ("latex: derivative at a point, wrong point", "$c = 3$",
+         {"type": "derivative", "var": "x", "f": "x**2", "at": 2, "answer": "4"}, False),
         ("latex: wrong value is caught", "$\\dfrac{2\\pi}{15}$", d("pi/15"), False),
     ]
 

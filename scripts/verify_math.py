@@ -277,6 +277,14 @@ def check_value(expr: sp.Expr, target: sp.Expr, tol: float | str | None, what: s
         if got != target:
             raise VerifyError(f"{what}expected {target}, got {got}")
         return
+    params = sorted((sp.sympify(expr).free_symbols | sp.sympify(target).free_symbols), key=str)
+    if params:
+        # A value in terms of parameters (a limit equal to T, or 6x - 1): compare at several
+        # positive parameter values, where physical constants and lengths live.
+        for vals in ((0.7, 1.3, 2.1, 0.45), (1.9, 0.6, 1.1, 2.7), (3.3, 2.2, 0.8, 1.6)):
+            sub = {p: sp.Float(vals[i % len(vals)]) for i, p in enumerate(params)}
+            check_value(sp.sympify(expr).subs(sub), sp.sympify(target).subs(sub), tol, what)
+        return
     a, b = value_of(expr), value_of(target)
     if a is None:
         raise VerifyError(f"{what}could not evaluate {expr}")
@@ -1214,6 +1222,13 @@ def latex_cross_check(problem: dict, res: ProblemResult) -> None:
             if t == "antiderivative":
                 x = sym(b["var"])
                 equivalent(sp.diff(e, x), P(b["integrand"]), [x], parse_domain(b.get("domain"), [x]), what="")
+            elif t == "derivative" and "at" in b:
+                # The displayed answer is either the value f^(n)(a) or the point a itself
+                # ("the critical number is c = 2", "c = e - 1 satisfies the MVT").
+                try:
+                    check_value(e, P(b["answer"]), b.get("tol"), "")
+                except VerifyError:
+                    check_value(e, P(str(b["at"])), b.get("tol"), "")
             elif t in ("derivative", "partial-fractions"):
                 x = sym(b["var"])
                 equivalent(e, P(b["answer"]), [x], parse_domain(b.get("domain"), [x]), what="")

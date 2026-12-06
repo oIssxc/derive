@@ -40,4 +40,10 @@ export const WIDGETS = {
   DerivativePlotter: lazyWidget('DerivativePlotter', () => import('./DerivativePlotter')),
   ChainRule: lazyWidget('ChainRule', () => import('./ChainRule')),
   ImplicitTangent: lazyWidget('ImplicitTangent', () => import('./ImplicitTangent')),
+  SlidingLadder: lazyWidget('SlidingLadder', () => import('./SlidingLadder')),
+  LinearApprox: lazyWidget('LinearApprox', () => import('./LinearApprox')),
+  MeanValue: lazyWidget('MeanValue', () => import('./MeanValue')),
+  CurveAnatomy: lazyWidget('CurveAnatomy', () => import('./CurveAnatomy')),
+  NewtonsMethod: lazyWidget('NewtonsMethod', () => import('./NewtonsMethod')),
+  OpenBox: lazyWidget('OpenBox', () => import('./OpenBox')),
 };

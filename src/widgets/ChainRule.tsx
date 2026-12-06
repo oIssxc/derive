@@ -74,25 +74,67 @@ const PRESETS: Preset[] = [
 const W = 520;
 const PAD = 30;
 
-function Axis({ y, lo, hi, name }: { y: number; lo: number; hi: number; name: string }) {
+function Axis({
+  y,
+  lo,
+  hi,
+  name,
+}: {
+  y: number;
+  lo: number;
+  hi: number;
+  name: string;
+}) {
   return (
     <g>
-      <line x1={PAD} x2={W - PAD} y1={y} y2={y} stroke="currentColor" strokeOpacity={0.35} />
-      <text x={8} y={y + 4} fontSize={13} fill="currentColor" fontStyle="italic">
+      <line
+        x1={PAD}
+        x2={W - PAD}
+        y1={y}
+        y2={y}
+        stroke="currentColor"
+        strokeOpacity={0.35}
+      />
+      <text
+        x={8}
+        y={y + 4}
+        fontSize={13}
+        fill="currentColor"
+        fontStyle="italic"
+      >
         {name}
       </text>
-      <text x={PAD} y={y + 18} fontSize={10} fill="currentColor" fillOpacity={0.6}>
+      <text
+        x={PAD}
+        y={y + 18}
+        fontSize={10}
+        fill="currentColor"
+        fillOpacity={0.6}
+      >
         {lo.toFixed(1)}
       </text>
-      <text x={W - PAD} y={y + 18} fontSize={10} fill="currentColor" fillOpacity={0.6} textAnchor="end">
+      <text
+        x={W - PAD}
+        y={y + 18}
+        fontSize={10}
+        fill="currentColor"
+        fillOpacity={0.6}
+        textAnchor="end"
+      >
         {hi.toFixed(1)}
       </text>
     </g>
   );
 }
 
-export default function ChainRule({ preset: preset0 = "sinsq" }: { preset?: string }) {
-  const [key, setKey] = useState(PRESETS.some((p) => p.key === preset0) ? preset0 : "sinsq");
+export default function ChainRule({
+  preset: preset0 = "sinsq",
+}: {
+  preset?: string;
+}) {
+  const [key, setKey] = useState(
+    PRESETS.some((p) => p.key === preset0) ? preset0 : "sinsq",
+  );
   const P = PRESETS.find((p) => p.key === key)!;
   const [t, setT] = useState(0.7);
   const [dx, setDx] = useState(0.15);
@@ -103,7 +145,10 @@ export default function ChainRule({ preset: preset0 = "sinsq" }: { preset?: stri
   const fp = P.df(u0);
 
   // Ranges for the three lines, from sampling the presets over their x-range.
-  const xs = Array.from({ length: 201 }, (_, i) => P.x[0] + (i / 200) * (P.x[1] - P.x[0]));
+  const xs = Array.from(
+    { length: 201 },
+    (_, i) => P.x[0] + (i / 200) * (P.x[1] - P.x[0]),
+  );
   const us = xs.map(P.g);
   const ys = us.map(P.f);
   const range = (a: number[]): [number, number] => {
@@ -112,18 +157,28 @@ export default function ChainRule({ preset: preset0 = "sinsq" }: { preset?: stri
     const pad = 0.08 * (hi - lo || 1);
     return [lo - pad, hi + pad];
   };
-  const sx = (v: number, r: readonly [number, number]) => PAD + ((v - r[0]) / (r[1] - r[0])) * (W - 2 * PAD);
+  const sx = (v: number, r: readonly [number, number]) =>
+    PAD + ((v - r[0]) / (r[1] - r[0])) * (W - 2 * PAD);
 
   const x1 = x0 + dx;
   const u1 = P.g(x1);
   const y1 = P.f(u1);
-  type Row = { y: number; r: readonly [number, number]; a: number; b: number; name: string; color: string };
+  type Row = {
+    y: number;
+    r: readonly [number, number];
+    a: number;
+    b: number;
+    name: string;
+    color: string;
+  };
   const rows: Row[] = [
     { y: 40, r: P.x, a: x0, b: x1, name: "x", color: "#5FF4D0" },
     { y: 120, r: range(us), a: u0, b: u1, name: "u", color: "#FFD38C" },
     { y: 200, r: range(ys), a: y0, b: y1, name: "y", color: "#F79BD3" },
   ];
-  const links = rows.slice(0, 2).map((top, i) => ({ top, bot: rows[i + 1] ?? top }));
+  const links = rows
+    .slice(0, 2)
+    .map((top, i) => ({ top, bot: rows[i + 1] ?? top }));
 
   return (
     <WidgetFrame
@@ -136,8 +191,24 @@ export default function ChainRule({ preset: preset0 = "sinsq" }: { preset?: stri
             onChange={setKey}
             options={PRESETS.map((p) => ({ value: p.key, label: p.label }))}
           />
-          <Slider label="x" value={t} min={0} max={1} step={0.002} onChange={setT} format={() => x0.toFixed(2)} />
-          <Slider label="Δx" value={dx} min={0.01} max={0.4} step={0.01} onChange={setDx} format={(v) => v.toFixed(2)} />
+          <Slider
+            label="x"
+            value={t}
+            min={0}
+            max={1}
+            step={0.002}
+            onChange={setT}
+            format={() => x0.toFixed(2)}
+          />
+          <Slider
+            label="Δx"
+            value={dx}
+            min={0.01}
+            max={0.4}
+            step={0.01}
+            onChange={setDx}
+            format={(v) => v.toFixed(2)}
+          />
         </>
       }
       caption={
@@ -148,7 +219,9 @@ export default function ChainRule({ preset: preset0 = "sinsq" }: { preset?: stri
           <p>
             <Tex
               tex={`\\frac{\\Delta u}{\\Delta x} = ${((u1 - u0) / dx).toFixed(3)}\\approx g'(x) = ${gp.toFixed(3)},\\qquad \\frac{\\Delta y}{\\Delta u} = ${
-                Math.abs(u1 - u0) > 1e-9 ? ((y1 - y0) / (u1 - u0)).toFixed(3) : "\\text{—}"
+                Math.abs(u1 - u0) > 1e-9
+                  ? ((y1 - y0) / (u1 - u0)).toFixed(3)
+                  : "\\text{—}"
               }\\approx f'(u) = ${fp.toFixed(3)}`}
             />
           </p>
@@ -157,13 +230,26 @@ export default function ChainRule({ preset: preset0 = "sinsq" }: { preset?: stri
               tex={`\\frac{dy}{dx} = f'(g(x))\\,g'(x) = ${fp.toFixed(3)}\\times${gp.toFixed(3)} = ${(fp * gp).toFixed(3)}\\quad\\left(\\tfrac{\\Delta y}{\\Delta x} = ${((y1 - y0) / dx).toFixed(3)}\\right)`}
             />
           </p>
-          <p className="opacity-70">Shrink Δx and the ratios approach the derivatives.</p>
+          <p className="opacity-70">
+            Shrink Δx and the ratios approach the derivatives.
+          </p>
         </div>
       }
     >
-      <svg viewBox={`0 0 ${W} 230`} className="w-full" role="img" aria-label="Three number lines x, u and y">
+      <svg
+        viewBox={`0 0 ${W} 230`}
+        className="w-full"
+        role="img"
+        aria-label="Three number lines x, u and y"
+      >
         {rows.map((row) => (
-          <Axis key={row.name} y={row.y} lo={row.r[0]} hi={row.r[1]} name={row.name} />
+          <Axis
+            key={row.name}
+            y={row.y}
+            lo={row.r[0]}
+            hi={row.r[1]}
+            name={row.name}
+          />
         ))}
         {links.map(({ top, bot }) =>
           (["a", "b"] as const).map((k) => (
@@ -181,7 +267,15 @@ export default function ChainRule({ preset: preset0 = "sinsq" }: { preset?: stri
         )}
         {rows.map((row) => (
           <g key={row.name}>
-            <line x1={sx(row.a, row.r)} x2={sx(row.b, row.r)} y1={row.y} y2={row.y} stroke={row.color} strokeWidth={6} strokeLinecap="round" />
+            <line
+              x1={sx(row.a, row.r)}
+              x2={sx(row.b, row.r)}
+              y1={row.y}
+              y2={row.y}
+              stroke={row.color}
+              strokeWidth={6}
+              strokeLinecap="round"
+            />
             <circle cx={sx(row.a, row.r)} cy={row.y} r={4} fill={row.color} />
           </g>
         ))}

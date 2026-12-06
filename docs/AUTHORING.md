@@ -354,6 +354,7 @@ Widgets are lazy-loaded (heavy libraries only download on lessons that use them)
   ```
   `python3 scripts/lib/fix_plain_scalars.py <file>` converts these automatically.
 - **Backslashes.** In YAML, use single quotes for TeX (`'\frac{1}{2}'`). Inside single quotes, write `''` for an apostrophe: `'Simpson''s Rule'`.
+- **Apostrophes outside single quotes.** Block scalars (`>-`) and plain scalars (`why: ...`) do no escaping, so write one apostrophe there (`f'(x)`, `Simpson's`), and a second derivative as `f^{\prime\prime}`. `npm run lint:yaml` (part of `npm run check`) rejects a doubled apostrophe in those contexts, and `python3 scripts/lib/fix_block_apostrophes.py FILE` repairs it.
 - **Absolute values in Markdown tables.** A `|` inside `$...$` in a table cell splits the cell. Use `\lvert x \rvert` or `\left\lvert ... \right\rvert` in tables.
 - **Curly braces in MDX prose** start a JavaScript expression. Keep `{`/`}` inside math.
 - **Domains.** If an antiderivative involves `log(x)` or `sqrt(...)`, choose a `domain` where it is real. The default `[0.15, 0.95]` is chosen to be safe for most integrands.
