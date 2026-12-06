@@ -596,6 +596,200 @@ maxwell | Closing: vector calculus and Maxwell's equations | stokes-theorem, div
     status: 'planned',
     units: [],
   },
+  {
+    id: 'physics1',
+    title: 'Analytical Physics I (calculus-based mechanics)',
+    shortTitle: 'Physics 1',
+    description: 'Calculus-based mechanics at the level of OpenStax University Physics Vol. 1: kinematics, Newton\'s laws, energy, momentum, rotation, gravitation, oscillations, fluids and waves.',
+    color: '#FF8F7A',
+    order: 10,
+    status: 'active',
+    units: [
+      {
+        folder: '01-kinematics',
+        title: 'Kinematics',
+        description: 'Units and vectors, then motion in one, two and three dimensions, with derivatives and integrals doing the work.',
+        topics: `
+units-measurement | Units, dimensional analysis and significant figures | precalc.exponents-radicals
+vectors | Vectors, components and the dot product | precalc.plane-vectors, precalc.right-triangle-trig
+motion-1d-calculus | Position, velocity and acceleration | units-measurement, calc1.tangent-rates
+constant-acceleration | Constant acceleration and free fall | motion-1d-calculus
+motion-from-acceleration | Velocity and position from acceleration | motion-1d-calculus, calc1.antiderivatives
+motion-2d-3d | Motion in two and three dimensions | vectors, motion-1d-calculus
+projectile-motion | Projectile motion | motion-2d-3d, constant-acceleration
+circular-relative-motion | Uniform circular motion and relative motion | motion-2d-3d`,
+      },
+      {
+        folder: '02-newtons-laws',
+        title: "Newton's laws",
+        description: 'Forces, free-body diagrams, friction, connected objects, circular dynamics and velocity-dependent drag.',
+        topics: `
+newtons-laws | Newton's laws of motion | vectors, motion-2d-3d
+free-body-diagrams | Free-body diagrams, equilibrium and tension | newtons-laws
+friction | Friction | free-body-diagrams
+inclines-connected | Inclines, pulleys and connected objects | friction
+circular-dynamics | Dynamics of circular motion | circular-relative-motion, friction
+drag-variable-forces | Drag, terminal velocity and velocity-dependent forces | newtons-laws, calc2.separable-equations`,
+      },
+      {
+        folder: '03-work-energy',
+        title: 'Work and energy',
+        description: 'Work by variable forces, the work-energy theorem, power, potential energy and energy conservation.',
+        topics: `
+work | Work done by constant and variable forces | vectors, newtons-laws, calc1.definite-integral
+kinetic-energy | Kinetic energy and the work-energy theorem | work
+power | Power | kinetic-energy
+potential-energy | Conservative forces and potential energy | kinetic-energy, calc1.ftc-part-2
+energy-conservation | Conservation of energy | potential-energy
+energy-diagrams | Potential energy diagrams and equilibrium | potential-energy, calc1.second-derivative-test`,
+      },
+      {
+        folder: '04-momentum',
+        title: 'Momentum and collisions',
+        description: 'Impulse, momentum conservation, collisions in one and two dimensions, center of mass and rockets.',
+        topics: `
+impulse-momentum | Momentum and impulse | newtons-laws, calc1.definite-integral
+momentum-conservation | Conservation of momentum and collisions in one dimension | impulse-momentum, energy-conservation
+collisions-2d | Collisions in two dimensions | momentum-conservation
+center-of-mass | Center of mass | momentum-conservation, calc2.center-of-mass
+rocket-variable-mass | Rocket propulsion and variable mass | momentum-conservation, calc1.exp-log-derivatives`,
+      },
+      {
+        folder: '05-rotation',
+        title: 'Rotation',
+        description: 'Rotational kinematics, moment of inertia by integration, torque, rolling, angular momentum and static equilibrium.',
+        topics: `
+rotational-kinematics | Rotational kinematics | circular-relative-motion
+moment-of-inertia | Rotational kinetic energy and moment of inertia | rotational-kinematics, kinetic-energy, calc2.center-of-mass
+torque | Torque, the cross product and Newton's second law for rotation | moment-of-inertia
+rotational-work-power | Work, energy and power in rotation | torque, energy-conservation
+rolling-motion | Rolling motion | rotational-work-power
+angular-momentum | Angular momentum and its conservation | torque, momentum-conservation
+static-equilibrium | Static equilibrium and elasticity | torque, free-body-diagrams`,
+      },
+      {
+        folder: '06-gravitation-oscillations',
+        title: 'Gravitation and oscillations',
+        description: 'Universal gravitation, orbits and escape speed, simple harmonic motion, pendulums, damping and resonance.',
+        topics: `
+universal-gravitation | Newton's law of universal gravitation | newtons-laws
+gravitational-energy | Gravitational potential energy and escape speed | universal-gravitation, potential-energy, calc2.improper-integrals
+orbits-kepler | Orbits and Kepler's laws | gravitational-energy, circular-dynamics, angular-momentum
+simple-harmonic-motion | Simple harmonic motion | energy-conservation, calc1.trig-derivatives
+shm-energy-pendulums | Energy in simple harmonic motion and pendulums | simple-harmonic-motion, moment-of-inertia
+damped-driven-oscillations | Damped and driven oscillations and resonance | simple-harmonic-motion, calc2.de-modeling`,
+      },
+      {
+        folder: '07-fluids-waves',
+        title: 'Fluids and waves',
+        description: 'Pressure and buoyancy, Bernoulli, traveling and standing waves, sound and the Doppler effect.',
+        topics: `
+fluid-statics | Pressure, Pascal's principle and buoyancy | newtons-laws, calc2.hydrostatic-force
+fluid-dynamics | Continuity and Bernoulli's equation | fluid-statics, energy-conservation
+traveling-waves | Traveling waves and the wave equation | simple-harmonic-motion, calc1.chain-rule
+wave-energy-superposition | Wave energy, interference and standing waves | traveling-waves
+sound-doppler | Sound, decibels and the Doppler effect | wave-energy-superposition, precalc.log-properties`,
+      },
+    ],
+  },
+  {
+    id: 'physics2',
+    title: 'Analytical Physics II (calculus-based electricity, magnetism and optics)',
+    shortTitle: 'Physics 2',
+    description: 'Calculus-based electricity and magnetism, circuits, electromagnetic waves and optics at the level of OpenStax University Physics Vols. 2 and 3.',
+    color: '#8AE0FF',
+    order: 11,
+    status: 'active',
+    units: [
+      {
+        folder: '01-electric-fields',
+        title: 'Electric charge and fields',
+        description: "Coulomb's law, fields of point charges and continuous distributions, dipoles, flux and Gauss's law.",
+        flags: ['important-ee'],
+        topics: `
+electric-charge | Electric charge and Coulomb's law | physics1.vectors, physics1.newtons-laws
+electric-field | The electric field | electric-charge
+continuous-charge | Fields of continuous charge distributions | electric-field, calc2.trig-substitution
+field-lines-dipoles | Field lines, dipoles and charges moving in fields | electric-field, physics1.projectile-motion
+electric-flux | Electric flux | electric-field
+gauss-law | Gauss's law | electric-flux`,
+      },
+      {
+        folder: '02-potential-capacitance',
+        title: 'Electric potential and capacitance',
+        description: 'Potential energy and potential, field from potential, capacitors, stored energy and dielectrics.',
+        flags: ['important-ee'],
+        topics: `
+electric-potential-energy | Electric potential energy | electric-charge, physics1.potential-energy
+electric-potential | Electric potential | electric-potential-energy, continuous-charge
+field-from-potential | The field from the potential and equipotentials | electric-potential, calc1.chain-rule
+capacitance | Capacitors and capacitance | gauss-law, electric-potential
+capacitor-combinations-energy | Capacitor combinations and stored energy | capacitance
+dielectrics | Dielectrics | capacitor-combinations-energy`,
+      },
+      {
+        folder: '03-current-circuits',
+        title: 'Current and DC circuits',
+        description: "Current, resistance, power, EMF, resistor networks, Kirchhoff's rules and RC circuits.",
+        flags: ['important-ee'],
+        topics: `
+current-resistance | Current, resistivity and Ohm's law | electric-potential
+power-emf | Electrical power, EMF and internal resistance | current-resistance
+resistor-networks | Series and parallel resistor networks | power-emf
+kirchhoff | Kirchhoff's rules | resistor-networks, precalc.cramers-rule
+rc-circuits | RC circuits | kirchhoff, capacitor-combinations-energy, calc2.linear-first-order`,
+      },
+      {
+        folder: '04-magnetism',
+        title: 'Magnetic fields and forces',
+        description: "Magnetic force on charges and currents, particle orbits, motors, the Biot-Savart law and Ampère's law.",
+        flags: ['important-ee'],
+        topics: `
+magnetic-force | Magnetic force on moving charges | electric-field, physics1.torque, physics1.circular-dynamics
+charged-particle-motion | Motion of charged particles in magnetic fields | magnetic-force
+force-on-current | Forces and torques on currents and motors | magnetic-force
+biot-savart | The Biot-Savart law | force-on-current, continuous-charge
+amperes-law | Ampère's law, solenoids and toroids | biot-savart`,
+      },
+      {
+        folder: '05-induction',
+        title: 'Electromagnetic induction and inductance',
+        description: "Faraday's and Lenz's laws, motional EMF, induced fields, inductance, RL, LC and RLC circuits.",
+        flags: ['important-ee'],
+        topics: `
+faraday-lenz | Faraday's law and Lenz's law | amperes-law, electric-flux
+motional-emf | Motional EMF and generators | faraday-lenz
+induced-fields-eddy | Induced electric fields and eddy currents | faraday-lenz
+inductance | Mutual inductance and self-inductance | faraday-lenz
+rl-circuits | RL circuits and magnetic energy | inductance, rc-circuits
+lc-rlc-circuits | LC oscillations and RLC circuits | rl-circuits, physics1.damped-driven-oscillations`,
+      },
+      {
+        folder: '06-ac-em-waves',
+        title: 'AC circuits and electromagnetic waves',
+        description: "Reactance and phasors, resonance and AC power, transformers, Maxwell's equations and EM waves.",
+        flags: ['important-ee'],
+        topics: `
+ac-circuits | AC sources, reactance and phasors | lc-rlc-circuits, precalc.complex-polar-form
+rlc-resonance-power | Series RLC circuits, resonance and AC power | ac-circuits
+transformers | Transformers and power transmission | ac-circuits, inductance
+maxwell-em-waves | Maxwell's equations and electromagnetic waves | induced-fields-eddy, physics1.traveling-waves
+em-energy-momentum | Energy, intensity and radiation pressure of EM waves | maxwell-em-waves`,
+      },
+      {
+        folder: '07-optics',
+        title: 'Optics',
+        description: 'Reflection and refraction, polarization, mirrors and lenses, optical instruments, interference and diffraction.',
+        topics: `
+reflection-refraction | Reflection, refraction and total internal reflection | maxwell-em-waves
+polarization | Polarization | maxwell-em-waves
+mirrors-lenses | Mirrors and thin lenses | reflection-refraction
+optical-instruments | Optical instruments | mirrors-lenses
+interference | Interference: double slits and thin films | reflection-refraction, physics1.wave-energy-superposition
+diffraction | Diffraction: single slits, gratings and resolution | interference`,
+      },
+    ],
+  },
 ];
 
 export interface ParsedTopic {

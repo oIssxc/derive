@@ -288,6 +288,58 @@ def latex_cases() -> list[tuple[str, str, dict, bool]]:
     ]
 
 
+# --------------------------------------------------------------------------- physics: quantity (units-aware)
+Q = {"type": "quantity", "given": {"v": "25 m/s", "mu": 0.7, "g": "9.8 m/s^2"}}
+case("quantity: stopping distance",
+     {**Q, "expr": "v**2/(2*mu*g)", "answer": "45.6 m"},
+     {**Q, "expr": "v**2/(2*mu*g)", "answer": "48.0 m"})
+case("quantity: wrong units caught even when the number matches",
+     {**Q, "expr": "v**2/(2*mu*g)", "answer": "45.6 m"},
+     {**Q, "expr": "v/(mu*g)*v/2", "answer": "45.6 m/s"})
+case("quantity: dimensionally inconsistent formula",
+     {**Q, "expr": "v/(mu*g)", "answer": "3.64 s"},
+     {**Q, "expr": "v/(mu*g) + v", "answer": "3.64 s"})
+case("quantity: prefixes and derived units (capacitor energy)",
+     {"type": "quantity", "given": {"C": "47 uF", "V": "12 V"}, "expr": "C*V**2/2", "answer": "3.38 mJ"},
+     {"type": "quantity", "given": {"C": "47 uF", "V": "12 V"}, "expr": "C*V**2/2", "answer": "3.38 J"})
+case("quantity: angles in degrees, constants by name",
+     {"type": "quantity", "given": {"v0": "20 m/s", "th": "30 deg", "g": "9.8 m/s^2"},
+      "expr": "v0**2*sin(2*th)/g", "answer": "35.3 m"},
+     {"type": "quantity", "given": {"v0": "20 m/s", "th": "30 deg", "g": "9.8 m/s^2"},
+      "expr": "v0**2*sin(2*th*180/pi)/g", "answer": "35.3 m"})
+case("quantity: Coulomb constant and unit products",
+     {"type": "quantity", "given": {"q1": "2 uC", "q2": "-3 uC", "r": "5 cm"}, "expr": "ke*q1*q2/r**2", "answer": "-21.6 N"},
+     {"type": "quantity", "given": {"q1": "2 uC", "q2": "-3 uC", "r": "5 cm"}, "expr": "ke*q1*q2/r", "answer": "-21.6 N"})
+case("quantity: undefined symbol is an error",
+     {"type": "quantity", "given": {"k": "200 N/m", "x": "0.1 m"}, "expr": "k*x**2/2", "answer": "1 N*m"},
+     {"type": "quantity", "given": {"k": "200 N/m"}, "expr": "k*x**2/2", "answer": "1 J"})
+
+
+def quantity_step_cases() -> list[tuple[str, dict, bool]]:
+    base = {"type": "quantity", "given": {"m": "2 kg", "h": "5 m", "g": "9.8 m/s^2"}, "expr": "sqrt(2*g*h)", "answer": "9.90 m/s"}
+    return [
+        ("quantity: step expr matches", {"verify": base, "steps": [{"math": "v", "expr": "sqrt(2*g*h)"}]}, True),
+        ("quantity: step expr wrong", {"verify": base, "steps": [{"math": "v", "expr": "sqrt(g*h)"}]}, False),
+        ("quantity: step check inherits given",
+         {"verify": base, "steps": [{"math": "U", "check": {"type": "quantity", "expr": "m*g*h", "answer": "98 J"}}]}, True),
+        ("quantity: step check inherits given, wrong",
+         {"verify": base, "steps": [{"math": "U", "check": {"type": "quantity", "expr": "m*g*h", "answer": "49 J"}}]}, False),
+    ]
+
+
+def quantity_latex_cases() -> list[tuple[str, str, dict, bool]]:
+    b = {"type": "quantity", "given": {"q1": "2 uC", "q2": "3 uC", "r": "5 cm"}, "expr": "ke*q1*q2/r**2", "answer": "21.6 N"}
+    e = {"type": "quantity", "given": {"C": "47 uF", "V": "12 V"}, "expr": "C*V**2/2", "answer": "3.38 mJ"}
+    return [
+        ("quantity display: number then unit text", "$21.6$ N", b, True),
+        ("quantity display: \\text unit inside math", "$F = 21.6\\ \\text{N}$", b, True),
+        ("quantity display: scientific notation, other unit", "$3.38\\times 10^{-3}\\,\\text{J}$", e, True),
+        ("quantity display: micro prefix", "$3380\\ \\mu\\text{J}$", e, True),
+        ("quantity display: wrong number caught", "$2.16$ N", b, False),
+        ("quantity display: wrong unit caught", "$3.38$ J", e, False),
+    ]
+
+
 def run_latex(answer: str, block: dict) -> str | None:
     res = vm.ProblemResult(id="t", file="t")
     vm.latex_cross_check({"answer": answer, "verify": block}, res)
@@ -319,6 +371,20 @@ def main() -> int:
             print(f"  ✗ {name}: wrong block was ACCEPTED")
         else:
             print(f"  ✓ {name}: rejects wrong work ({err[:70]})")
+    for name, problem, ok in quantity_step_cases():
+        res = vm.check_problem(("t", {"id": "t", **problem}))
+        if res.ok != ok:
+            failures += 1
+            print(f"  ✗ {name}: expected {'pass' if ok else 'fail'}, got {res.messages}")
+        else:
+            print(f"  ✓ {name}")
+    for name, answer, block, ok in quantity_latex_cases():
+        err = run_latex(answer, block)
+        if (err is None) != ok:
+            failures += 1
+            print(f"  ✗ {name}: expected {'match' if ok else 'mismatch'}, got {'match' if err is None else err}")
+        else:
+            print(f"  ✓ {name}")
     for name, block, ok in step_cases():
         err = run_one(block)
         if (err is None) != ok:
@@ -326,7 +392,7 @@ def main() -> int:
             print(f"  ✗ {name}: expected {'pass' if ok else 'fail'}, got {'pass' if err is None else 'fail: ' + err}")
         else:
             print(f"  ✓ {name}")
-    total = len(GOOD) + len(BAD) + len(step_cases()) + len(latex_cases())
+    total = len(GOOD) + len(BAD) + len(step_cases()) + len(latex_cases()) + len(quantity_step_cases()) + len(quantity_latex_cases())
     print(f"\ntest:verifier: {total - failures}/{total} passed")
     return 1 if failures else 0
 

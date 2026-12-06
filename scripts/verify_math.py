@@ -149,6 +149,76 @@ class ProblemResult:
         self.messages.append(msg)
 
 
+# --------------------------------------------------------------------------- physics (units): see physics_units.py
+
+
+def V_quantity(b: dict) -> Callable[[sp.Expr, dict], None]:
+    """Physics with units: see scripts/physics_units.py."""
+    import physics_units as pu
+
+    require(b, "expr", "answer")
+    given_spec = b.get("given") or {}
+    if not isinstance(given_spec, dict):
+        raise VerifyError("`given` must be a mapping like {m: '2 kg'}")
+    try:
+        given = {sym(str(k)): pu.parse_quantity(v, P) for k, v in given_spec.items()}
+        want = pu.parse_quantity(b["answer"], P)
+        tol, abs_tol = b.get("tol"), b.get("absTol")
+
+        def evaluate(e: sp.Expr) -> sp.Expr:
+            return pu.substitute(e, given, sym)
+
+        pu.compare(evaluate(P(b["expr"])), want, tol, abs_tol)
+    except pu.UnitError as e:
+        raise VerifyError(str(e)) from None
+
+    def step(e: sp.Expr, ssub: dict) -> None:
+        try:
+            pu.compare(evaluate(e.subs(ssub) if ssub else e), want, tol, abs_tol, "step: ")
+        except pu.UnitError as err:
+            raise VerifyError(str(err)) from None
+
+    return step
+
+
+def inherited_given(b: dict) -> dict:
+    """The `given` of a quantity block (merged over multi parts), for step checks to inherit."""
+    if not isinstance(b, dict):
+        return {}
+    if b.get("type") == "multi":
+        out: dict = {}
+        for p in b.get("parts") or []:
+            out.update(inherited_given(p))
+        return out
+    return dict(b.get("given") or {}) if b.get("type") == "quantity" else {}
+
+
+def with_given(check: dict, given: dict) -> dict:
+    if not isinstance(check, dict) or not given:
+        return check
+    if check.get("type") == "quantity":
+        return {**check, "given": {**given, **(check.get("given") or {})}}
+    if check.get("type") == "multi":
+        return {**check, "parts": [with_given(p, given) for p in check.get("parts") or []]}
+    return check
+
+
+def quantity_cross_check(problem: dict, res: "ProblemResult") -> None:
+    """Displayed physics answer ('$44.6$ m', '$2.5\\times10^{4}\\ \\text{N}$') vs the verified one."""
+    import physics_units as pu
+
+    b = problem.get("verify") or {}
+    shown = pu.displayed_quantity(str(problem.get("answer", "")), P)
+    if shown is None:
+        res.latex = "unparsed"
+        return
+    try:
+        pu.compare(shown, pu.parse_quantity(b["answer"], P), b.get("tol"), b.get("absTol"))
+        res.latex = "ok"
+    except pu.UnitError as e:
+        res.fail(f"displayed answer does not match the verified answer: {e}")
+
+
 # --------------------------------------------------------------------------- numerics
 
 REL_TOL = 1e-8
@@ -1623,6 +1693,7 @@ def V_convolution(b: dict) -> Callable[[sp.Expr, dict], None]:
 
 
 TYPES: dict[str, Callable[[dict], Callable[[sp.Expr, dict], None]]] = {
+    "quantity": V_quantity,
     "antiderivative": V_antiderivative,
     "definite": lambda b: V_definite(b, improper=False),
     "improper": lambda b: V_definite(b, improper=True),
@@ -1749,6 +1820,9 @@ def parse_latex_any(tex: str) -> list[sp.Expr]:
 def latex_cross_check(problem: dict, res: ProblemResult) -> None:
     b = problem.get("verify") or {}
     t = b.get("type")
+    if t == "quantity":
+        quantity_cross_check(problem, res)
+        return
     if t not in ("antiderivative", "definite", "improper", "value", "derivative", "limit", "partial-fractions", "series-sum"):
         return
     if b.get("diverges") or b.get("dne"):
@@ -1834,7 +1908,7 @@ def check_problem(args: tuple[str, dict]) -> ProblemResult:
         for i, step in enumerate(problem.get("steps") or []):
             if "check" in step:
                 try:
-                    run_block(step["check"])
+                    run_block(with_given(step["check"], inherited_given(block or {})))
                     res.steps_checked += 1
                 except VerifyError as e:
                     res.fail(f"step {i + 1} check: {e}")

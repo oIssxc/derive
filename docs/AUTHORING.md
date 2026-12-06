@@ -302,6 +302,7 @@ Expressions use SymPy syntax: `x**2`, `exp(x)`, `log(x)` (natural log), `sqrt(x)
 | `error-bound` | `method`, `var`, `f`, `a`, `b`, `K`, and either `n` + `bound` or `tol` + `n_required` | `boundTol` | `K` really bounds `|f''|` or `|f⁽⁴⁾|`; the bound or the smallest `n` is right |
 | `solve` | `var`, `equation` (`'lhs = rhs'`, or `lhs` + `rhs`), `solutions` (list, `[]` for none) | `extraneous`, `domain: complex` | The solution set over the reals (or complex numbers) is exactly `solutions`; each `extraneous` value fails the equation. A step `expr` must be one of the solutions |
 | `inequality` | `var`, `lhs`, `rel` (`<`, `<=`, `>`, `>=`), `rhs`, `answer` (a SymPy set: `Interval.open(a, b)`, `Interval.Ropen`, `Union(...)`, `EmptySet`) | | The real solution set equals `answer`, endpoints included or excluded correctly. Steps use `check:` |
+| `quantity` | `expr`, `answer` (with unit), `given` (with units) | `tol` (relative, default `0.006`), `absTol` | Physics with units: the givens are converted to SI, `expr` is evaluated, its **dimension** must match the answer's unit and its value must match within `tol`. See [Physics problems](#physics-problems-units) |
 | `multi` | `parts: [ ...blocks ]` | | Every part passes |
 | `ode-implicit` | `var`, `F`, and `rhs` (y′ = rhs) **or** `M`, `N` (M dx + N dy = 0) | `func` (y), `domain`, `at: [x0, y0]` + `C` | F(x, y) = C is an implicit solution: F_x·N − F_y·M ≡ 0; with `at`/`C`, the constant matches |
 | `ode-system` | `var`, `funcs: [x, y]`, `odes: ["x' = x + y", ...]`, `solution: {x: ..., y: ...}` | `ics: {"x(0)": 1}`, `domain` | Every equation's residual is 0; initial conditions hold |
@@ -319,6 +320,32 @@ Expressions use SymPy syntax: `x**2`, `exp(x)`, `log(x)` (natural log), `sqrt(x)
 The displayed `answer` is also parsed from LaTeX and compared with the verified answer when possible, so a typo in what the learner *sees* is caught too. Answers the parser can't read (prose, multiple parts) are reported as "not cross-checked", which is not a failure.
 
 `npm run test:verifier` runs the verifier's own test suite: every type must accept correct work and reject a subtly wrong version.
+
+## Physics problems (units)
+
+Numeric physics problems use `type: quantity` (implemented in `scripts/physics_units.py`):
+
+```yaml
+    verify:
+      type: quantity
+      given: {m: '1200 kg', v: '25 m/s', mu: 0.7, g: '9.8 m/s^2'}
+      expr: 'v**2/(2*mu*g)'
+      answer: '45.6 m'
+```
+
+- **Units** are SI symbols with prefixes `G M k c m u n p f`, combined with `*`, `/`, `^`: `'kg*m/s^2'`, `'uC'`, `'kOhm'`, `'W/m^2'`, `'km/h'`. Also `min`, `h`, `L`, `eV`, `atm`, `rpm`, `rev`, `ft`, `mi`, `lb`, `mph`, `kWh`, `percent`. Angles: `deg`, `rad`, `rev` (trig functions receive radians).
+- **Dimensions are checked.** A formula that yields m/s for an answer in m fails even if the number happens to match, and so does a sum of unlike units (`v + a`) or a unit inside `sin`/`exp`.
+- **Constants** by name (unless redefined in `given`): `eps0`, `mu0`, `ke`, `Gc`, `qe`, `me`, `mp`, `c0`, `kB`, `NA`, `Rgas`, `hP`. Put `g` in `given` (`'9.8 m/s^2'` or `'9.81 m/s^2'`, whichever the problem says).
+- **Tolerance** defaults to 0.6 % relative (three significant figures). Answers rounded harder, or computed from rounded intermediate values, can set `tol`.
+- **Steps**: a step `expr` is compared with the final answer; an intermediate value goes in a step `check:` of type `quantity`, which **inherits the problem's `given`** (merged across `multi` parts), so it only needs `expr` and `answer`:
+  ```yaml
+      - math: 'a = \frac{F}{m} = 2.5\ \text{m/s}^2'
+        why: Newton's second law.
+        check: {type: quantity, expr: 'F/m', answer: '2.5 m/s^2'}
+  ```
+- **Displayed answer.** `answer: '$45.6$ m'` or `'$v = 45.6\ \text{m/s}$'` or `'$2.5\times10^{4}$ N'` is read back (number, power of ten and unit) and compared with the verified answer, so a typo in what the learner sees is caught.
+- Multi-part problems use `multi` with one `quantity` part per answer. Symbolic derivations use the math types (`equal`, `derivative`, `antiderivative`, `ode`, ...).
+- Avoid the names `E`, `I`, `S` (constants or functions in SymPy) and `lambda` as given symbols: write `Ef`, `I0`, `lam`.
 
 ## Lesson widgets
 
