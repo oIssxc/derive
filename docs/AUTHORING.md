@@ -303,6 +303,17 @@ Expressions use SymPy syntax: `x**2`, `exp(x)`, `log(x)` (natural log), `sqrt(x)
 | `solve` | `var`, `equation` (`'lhs = rhs'`, or `lhs` + `rhs`), `solutions` (list, `[]` for none) | `extraneous`, `domain: complex` | The solution set over the reals (or complex numbers) is exactly `solutions`; each `extraneous` value fails the equation. A step `expr` must be one of the solutions |
 | `inequality` | `var`, `lhs`, `rel` (`<`, `<=`, `>`, `>=`), `rhs`, `answer` (a SymPy set: `Interval.open(a, b)`, `Interval.Ropen`, `Union(...)`, `EmptySet`) | | The real solution set equals `answer`, endpoints included or excluded correctly. Steps use `check:` |
 | `multi` | `parts: [ ...blocks ]` | | Every part passes |
+| `ode-implicit` | `var`, `F`, and `rhs` (y′ = rhs) **or** `M`, `N` (M dx + N dy = 0) | `func` (y), `domain`, `at: [x0, y0]` + `C` | F(x, y) = C is an implicit solution: F_x·N − F_y·M ≡ 0; with `at`/`C`, the constant matches |
+| `ode-system` | `var`, `funcs: [x, y]`, `odes: ["x' = x + y", ...]`, `solution: {x: ..., y: ...}` | `ics: {"x(0)": 1}`, `domain` | Every equation's residual is 0; initial conditions hold |
+| `pde` | `vars: [x, t]`, `func`, `pde: "u_t = 2*u_xx"`, `solution` | `conditions: ["u(0, t) = 0", "u_x(L, t) = 0", "u(x, 0) = sin(x)"]`, `domain` | Residual is 0 (u_x, u_xx, u_t, u_tt, u_xy … are partials); each boundary/initial condition holds |
+| `fourier` | `var`, `f`, `L`, and some of `a0`, `an`, `bn` (in `n`) | `kind: full/sine/cosine`, `start`, `tol` | Boyce–DiPrima convention f ~ a0/2 + Σ aₙcos(nπx/L) + bₙsin(nπx/L); coefficients for n = 1…8 recomputed by quadrature (jumps handled) |
+| `ode-series` | `var`, `func`, `ode`, `x0`, `order`, `polynomial`, and `ics` **or** `free: [a0, a1]` | | The polynomial is the degree-`order` Taylor polynomial of the series solution about x0 |
+| `matrix-exp` | `var`, `matrix`, `answer` (rows) | `fundamental: true` | Φ′ = AΦ and Φ(0) = I (or det Φ(0) ≠ 0 for a fundamental matrix) |
+| `classify` | `matrix` (2×2), `kind` | | saddle, stable/unstable node, spiral, star, degenerate node, or center, from trace/determinant |
+| `equilibria` | `vars`, `rhs` (list), `points` | | Exactly the real equilibria |
+| `stability` | `var`, `f`, `equilibria: [{value, kind}]` | `all: false` | y′ = f(y): each equilibrium is stable/unstable/semistable by the sign of f on each side; the list is complete |
+| `lyapunov` | `vars`, `rhs`, `V`, `claim` (`stable` / `asymptotically stable`) | `vdot`, `r` | V(0) = 0, V > 0 and V̇ < 0 (or ≤ 0) sampled near the origin; `vdot` matches ∇V·f |
+| `convolution` | `var`, `f`, `g`, `answer` | `lower` (0), `at`, `tol` | ∫ f(τ)g(t − τ) dτ from `lower` to t, checked numerically |
 | `manual` | `reason` (15+ characters) | | Not machine-checkable (proofs, sketches, explanations). Listed in the report for human review |
 
 The displayed `answer` is also parsed from LaTeX and compared with the verified answer when possible, so a typo in what the learner *sees* is caught too. Answers the parser can't read (prose, multiple parts) are reported as "not cross-checked", which is not a failure.

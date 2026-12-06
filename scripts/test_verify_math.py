@@ -187,6 +187,62 @@ case("multi",
      {"type": "multi", "parts": [{"type": "value", "expr": "1 + 1", "value": 2}, {"type": "value", "expr": "2*3", "value": 5}]})
 
 
+# ---- Differential Equations types
+case("ode-implicit exact equation",
+     {"type": "ode-implicit", "var": "x", "M": "2*x*y + 3", "N": "x**2 - 1", "F": "x**2*y + 3*x - y", "domain": [0.3, 2]},
+     {"type": "ode-implicit", "var": "x", "M": "2*x*y + 3", "N": "x**2 - 1", "F": "x**2*y + 3*x + y", "domain": [0.3, 2]})
+case("ode-implicit with y' = rhs and constant",
+     {"type": "ode-implicit", "var": "x", "rhs": "-x/y", "F": "x**2 + y**2", "at": [3, 4], "C": 25},
+     {"type": "ode-implicit", "var": "x", "rhs": "-x/y", "F": "x**2 + y**2", "at": [3, 4], "C": 24})
+case("ode-system eigen solution",
+     {"type": "ode-system", "var": "t", "funcs": ["x", "y"], "odes": ["x' = x + y", "y' = 4*x + y"],
+      "solution": {"x": "exp(3*t) + exp(-t)", "y": "2*exp(3*t) - 2*exp(-t)"}, "ics": {"x(0)": 2, "y(0)": 0}},
+     {"type": "ode-system", "var": "t", "funcs": ["x", "y"], "odes": ["x' = x + y", "y' = 4*x + y"],
+      "solution": {"x": "exp(3*t) + exp(-t)", "y": "2*exp(3*t) + 2*exp(-t)"}})
+case("pde heat equation with conditions",
+     {"type": "pde", "vars": ["x", "t"], "func": "u", "pde": "u_t = 2*u_xx", "solution": "5*exp(-2*pi**2*t)*sin(pi*x)",
+      "conditions": ["u(0, t) = 0", "u(1, t) = 0", "u(x, 0) = 5*sin(pi*x)"]},
+     {"type": "pde", "vars": ["x", "t"], "func": "u", "pde": "u_t = 2*u_xx", "solution": "5*exp(-pi**2*t)*sin(pi*x)"})
+case("pde Neumann condition",
+     {"type": "pde", "vars": ["x", "t"], "func": "u", "pde": "u_t = u_xx", "solution": "exp(-t)*cos(x)", "conditions": ["u_x(0, t) = 0", "u_x(pi, t) = 0"]},
+     {"type": "pde", "vars": ["x", "t"], "func": "u", "pde": "u_t = u_xx", "solution": "exp(-t)*sin(x)", "conditions": ["u_x(0, t) = 0"]})
+case("fourier square wave",
+     {"type": "fourier", "var": "x", "f": "Piecewise((-1, x < 0), (1, True))", "L": "pi", "a0": 0, "an": 0, "bn": "2*(1 - (-1)**n)/(n*pi)"},
+     {"type": "fourier", "var": "x", "f": "Piecewise((-1, x < 0), (1, True))", "L": "pi", "bn": "4/(n*pi)"})
+case("fourier sine series",
+     {"type": "fourier", "kind": "sine", "var": "x", "f": "x", "L": 2, "bn": "4*(-1)**(n + 1)/(n*pi)"},
+     {"type": "fourier", "kind": "sine", "var": "x", "f": "x", "L": 2, "bn": "2*(-1)**(n + 1)/(n*pi)"})
+case("ode-series Airy",
+     {"type": "ode-series", "var": "x", "func": "y", "ode": "y'' - x*y = 0", "x0": 0, "order": 6, "free": ["a0", "a1"],
+      "polynomial": "a0*(1 + x**3/6 + x**6/180) + a1*(x + x**4/12)"},
+     {"type": "ode-series", "var": "x", "func": "y", "ode": "y'' - x*y = 0", "x0": 0, "order": 6, "free": ["a0", "a1"],
+      "polynomial": "a0*(1 + x**3/6 + x**6/120) + a1*(x + x**4/12)"})
+case("matrix-exp",
+     {"type": "matrix-exp", "var": "t", "matrix": [[0, 1], [-1, 0]], "answer": [["cos(t)", "sin(t)"], ["-sin(t)", "cos(t)"]]},
+     {"type": "matrix-exp", "var": "t", "matrix": [[0, 1], [-1, 0]], "answer": [["cos(t)", "-sin(t)"], ["sin(t)", "cos(t)"]]})
+case("classify spiral",
+     {"type": "classify", "matrix": [[-1, 2], [-2, -1]], "kind": "stable spiral"},
+     {"type": "classify", "matrix": [[-1, 2], [-2, -1]], "kind": "center"})
+case("classify saddle vs node",
+     {"type": "classify", "matrix": [[1, 1], [4, 1]], "kind": "saddle"},
+     {"type": "classify", "matrix": [[1, 1], [4, 1]], "kind": "unstable node"})
+case("equilibria competing species",
+     {"type": "equilibria", "vars": ["x", "y"], "rhs": ["x*(1 - x - y)", "y*(Rational(3,4) - y - x/2)"], "points": [[0, 0], [1, 0], [0, "3/4"], ["1/2", "1/2"]]},
+     {"type": "equilibria", "vars": ["x", "y"], "rhs": ["x*(1 - x - y)", "y*(Rational(3,4) - y - x/2)"], "points": [[0, 0], [1, 0], [0, "3/4"]]})
+case("stability logistic",
+     {"type": "stability", "var": "y", "f": "y*(1 - y)", "equilibria": [{"value": 0, "kind": "unstable"}, {"value": 1, "kind": "stable"}]},
+     {"type": "stability", "var": "y", "f": "y*(1 - y)", "equilibria": [{"value": 0, "kind": "stable"}, {"value": 1, "kind": "stable"}]})
+case("stability semistable",
+     {"type": "stability", "var": "y", "f": "(y - 2)**2", "equilibria": [{"value": 2, "kind": "semistable"}]},
+     {"type": "stability", "var": "y", "f": "(y - 2)**2", "equilibria": [{"value": 2, "kind": "unstable"}]})
+case("lyapunov",
+     {"type": "lyapunov", "vars": ["x", "y"], "rhs": ["-x + y", "-x - y**3"], "V": "x**2 + y**2", "claim": "asymptotically stable", "vdot": "-2*x**2 - 2*y**4"},
+     {"type": "lyapunov", "vars": ["x", "y"], "rhs": ["x + y", "-x - y**3"], "V": "x**2 + y**2", "claim": "asymptotically stable"})
+case("convolution",
+     {"type": "convolution", "var": "t", "f": "1", "g": "sin(t)", "answer": "1 - cos(t)"},
+     {"type": "convolution", "var": "t", "f": "1", "g": "sin(t)", "answer": "1 + cos(t)"})
+
+
 def step_cases() -> list[tuple[str, dict, bool]]:
     """Walkthrough step chains: a correct intermediate expression passes; a wrong one fails."""
     base = {"type": "antiderivative", "var": "x", "integrand": "x*exp(x**2)", "answer": "exp(x**2)/2"}

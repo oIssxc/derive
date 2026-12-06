@@ -360,6 +360,29 @@ def V_antiderivative(b: dict) -> Callable[[sp.Expr, dict], None]:
     return step
 
 
+def _breakpoints(f: sp.Expr, x: sp.Symbol, a: Any, c: Any) -> list[float]:
+    """Interior points where a Piecewise / Heaviside / Abs / sign / floor integrand may jump or kink."""
+    cands: set[float] = set()
+    args: list[sp.Expr] = []
+    for pw in f.atoms(sp.Piecewise):
+        for _, cond in pw.args:
+            for rel in cond.atoms(sp.core.relational.Relational):
+                args.append(rel.lhs - rel.rhs)
+    for fn in (sp.Heaviside, sp.Abs, sp.sign, sp.floor, sp.ceiling, sp.DiracDelta):
+        for at in f.atoms(fn):
+            args.append(at.args[0])
+    for g in args:
+        try:
+            for r in sp.solve(g, x):
+                v = complex(sp.N(r))
+                if abs(v.imag) < 1e-12:
+                    cands.add(float(v.real))
+        except Exception:
+            continue
+    lo, hi = float(a), float(c)
+    return sorted(q for q in cands if lo < q < hi)
+
+
 def _definite_numeric(f: sp.Expr, x: sp.Symbol, lo: sp.Expr, hi: sp.Expr) -> complex:
     fl = sp.lambdify(x, f, modules="mpmath")
     a = mpmath.mpf(-mpmath.inf) if lo == -sp.oo else mpmath.mpf(sp.N(lo, 30))
@@ -367,6 +390,8 @@ def _definite_numeric(f: sp.Expr, x: sp.Symbol, lo: sp.Expr, hi: sp.Expr) -> com
     # Break infinite ranges into geometrically growing pieces: slowly decaying tails such as
     # 1/(x ln^2 x) are badly underestimated by a single tanh-sinh pass over [a, inf].
     pts = [a, c]
+    if not mpmath.isinf(a) and not mpmath.isinf(c):
+        pts = [a] + [mpmath.mpf(q) for q in _breakpoints(f, x, a, c)] + [c]
     if mpmath.isinf(c) and not mpmath.isinf(a):
         pts = [a] + [a + mpmath.mpf(10) ** k for k in range(0, 13)] + [c]
     elif mpmath.isinf(a) and not mpmath.isinf(c):
@@ -1196,6 +1221,405 @@ def V_inequality(b: dict) -> Callable[[sp.Expr, dict], None]:
         raise VerifyError("inequality problems check steps with `check:` blocks, not `expr:`")
 
     return step
+# --------------------------------------------------------------------------- Differential Equations types
+
+
+def _ode_rhs_subs(raw: str, names: list[str]) -> str:
+    """y''' -> yppp, y'' -> ypp, y' -> yp for each function name."""
+    for nm in names:
+        pre = r"(?<![A-Za-z_])" + re.escape(nm)
+        raw = re.sub(pre + "'''", nm + "ppp", raw)
+        raw = re.sub(pre + "''", nm + "pp", raw)
+        raw = re.sub(pre + "'", nm + "p", raw)
+    return raw
+
+
+def _eq_to_expr(raw: str) -> sp.Expr:
+    if "=" in raw and "==" not in raw:
+        lhs_s, rhs_s = raw.split("=", 1)
+        return P(lhs_s) - P(rhs_s)
+    return P(raw)
+
+
+def V_ode_implicit(b: dict) -> Callable[[sp.Expr, dict], None]:
+    """Implicit solution F(x, y) = C of y' = rhs, or of M dx + N dy = 0.
+
+    Checks that F is constant along every solution: F_x + F_y * y' = 0 identically,
+    i.e. F_x * N - F_y * M = 0 at sampled (x, y). Optional `at: [x0, y0]` + `C` checks the constant.
+    """
+    require(b, "var", "F")
+    x = sym(b["var"])
+    y = sym(b.get("func", "y"))
+    F = P(b["F"])
+    if "rhs" in b:
+        M, N = P(b["rhs"]), sp.Integer(-1)  # y' = rhs  <=>  rhs dx - dy = 0
+    else:
+        require(b, "M", "N")
+        M, N = P(b["M"]), P(b["N"])
+    Fx, Fy = sp.diff(F, x), sp.diff(F, y)
+    if sp.simplify(Fx) == 0 and sp.simplify(Fy) == 0:
+        raise VerifyError("F is constant; it defines no curves")
+    resid = Fx * N - Fy * M
+    dom = parse_domain(b.get("domain"), [x, y])
+    equivalent(resid, sp.Integer(0), [x, y], dom, what="F_x·N − F_y·M: ")
+    if "at" in b:
+        x0, y0 = (P(v) for v in b["at"])
+        if "C" in b:
+            check_value(F.subs({x: x0, y: y0}), P(b["C"]), None, "F at the initial point: ")
+    return lambda e, s: equivalent(e.subs(s) if s else e, F, [x, y], dom, mod_constant=True, what="step vs F: ")
+
+
+def _parse_ic_key(k: str) -> tuple[str, int, sp.Expr]:
+    m = re.fullmatch(r"\s*([A-Za-z_][A-Za-z_0-9]*?)('*)\(\s*([^)]+)\s*\)\s*", str(k))
+    if not m:
+        raise VerifyError(f"bad initial condition key {k!r}; write like x(0) or y'(0)")
+    return m.group(1), len(m.group(2)), P(m.group(3))
+
+
+def V_ode_system(b: dict) -> Callable[[sp.Expr, dict], None]:
+    """System x' = f(t, x, y), y' = g(...). `odes` are strings "x' = 3*x - y"; `solution` maps names to expressions."""
+    require(b, "var", "funcs", "odes", "solution")
+    t = sym(b["var"])
+    names = [str(n) for n in b["funcs"]]
+    sol = {n: P(b["solution"][n]) for n in names}
+    subs = {}
+    for n in names:
+        subs[sym(n + "ppp")] = sp.diff(sol[n], t, 3)
+        subs[sym(n + "pp")] = sp.diff(sol[n], t, 2)
+        subs[sym(n + "p")] = sp.diff(sol[n], t)
+    for n in names:
+        subs[sym(n)] = sol[n]
+    free = sorted(set().union(*[e.free_symbols for e in sol.values()]), key=str)
+    dom = parse_domain(b.get("domain"), free)
+    for i, raw in enumerate(b["odes"]):
+        ex = _eq_to_expr(_ode_rhs_subs(str(raw), names))
+        resid = ex.xreplace(subs)
+        equivalent(resid, sp.Integer(0), free, dom, what=f"equation {i + 1} residual: ")
+    for k, v in (b.get("ics") or {}).items():
+        nm, order, t0 = _parse_ic_key(k)
+        if nm not in sol:
+            raise VerifyError(f"initial condition for unknown function {nm}")
+        check_value(sp.simplify(sp.diff(sol[nm], t, order).subs(t, t0)), P(v), None, f"initial condition {k}: ")
+    first = sol[names[0]]
+    return lambda e, s: equivalent(e.subs(s) if s else e, first, free, dom, what="step vs first component: ")
+
+
+_PDE_TOKEN = re.compile(r"(?<![A-Za-z_0-9])([A-Za-z])_([a-z]+)(?![A-Za-z_0-9(])")
+
+
+def _pde_expr(raw: str, u: str, sol: sp.Expr) -> sp.Expr:
+    """Replace u_xx, u_t, ... by derivatives of the candidate solution, and u by the solution."""
+    def deriv_name(m: re.Match) -> str:
+        return f"__{m.group(1)}_d_{m.group(2)}"
+
+    text = _PDE_TOKEN.sub(lambda m: deriv_name(m) if m.group(1) == u else m.group(0), raw)
+    ex = _eq_to_expr(text)
+    rep = {}
+    for s in list(ex.free_symbols):
+        m = re.fullmatch(r"__([A-Za-z])_d_([a-z]+)", s.name)
+        if m:
+            d = sol
+            for ch in m.group(2):
+                d = sp.diff(d, sym(ch))
+            rep[s] = d
+    rep[sym(u)] = sol
+    return ex.xreplace(rep)
+
+
+def V_pde(b: dict) -> Callable[[sp.Expr, dict], None]:
+    """PDE u_t = k*u_xx etc. Conditions are strings like "u(0, t) = 0", "u_x(L, t) = 0", "u(x, 0) = sin(x)"."""
+    require(b, "vars", "func", "pde", "solution")
+    vars_ = [sym(v) for v in b["vars"]]
+    u = str(b["func"])
+    sol = P(b["solution"])
+    free = sorted(sol.free_symbols | set(vars_), key=str)
+    dom = parse_domain(b.get("domain"), free)
+    resid = _pde_expr(str(b["pde"]), u, sol)
+    equivalent(resid, sp.Integer(0), free, dom, what="PDE residual: ")
+    for cond in b.get("conditions") or []:
+        m = re.fullmatch(r"\s*" + re.escape(u) + r"(?:_([a-z]+))?\(([^=]+)\)\s*=\s*(.+)", str(cond))
+        if not m:
+            raise VerifyError(f"bad condition {cond!r}; write like u(0, t) = 0 or u_x(L, t) = 0")
+        d = sol
+        for ch in m.group(1) or "":
+            d = sp.diff(d, sym(ch))
+        args = [a.strip() for a in m.group(2).split(",")]
+        if len(args) != len(vars_):
+            raise VerifyError(f"condition {cond!r} needs {len(vars_)} arguments")
+        rep = {}
+        for v, a in zip(vars_, args):
+            if a != v.name:
+                rep[v] = P(a)
+        got = d.subs(rep)
+        rhs = P(m.group(3))
+        rest = sorted((got.free_symbols | rhs.free_symbols), key=str)
+        equivalent(got, rhs, rest, parse_domain(b.get("domain"), rest), what=f"condition {cond}: ")
+    return lambda e, s: equivalent(e.subs(s) if s else e, sol, free, dom, what="step vs solution: ")
+
+
+def V_fourier(b: dict) -> Callable[[sp.Expr, dict], None]:
+    """Fourier coefficients (Boyce–DiPrima convention).
+
+    kind full:   f on [c, c + 2L] (default c = -L), f ~ a0/2 + Σ an cos(nπx/L) + bn sin(nπx/L)
+    kind sine:   f on [0, L], bn = (2/L)∫ f sin(nπx/L)
+    kind cosine: f on [0, L], a0 = (2/L)∫ f, an = (2/L)∫ f cos(nπx/L)
+    a0 / an / bn are expressions in n (an and bn) checked for n = 1..8. Omitted fields are not checked,
+    except that a sine series has no a's and a cosine series no b's.
+    """
+    require(b, "var", "f", "L")
+    x = sym(b["var"])
+    n = sym("n")
+    f = P(b["f"])
+    L = P(b["L"])
+    kind = b.get("kind", "full")
+    if kind == "full":
+        lo = P(b["start"]) if "start" in b else -L
+        hi = lo + 2 * L
+        scale = 1 / L
+    elif kind in ("sine", "cosine"):
+        lo, hi, scale = sp.Integer(0), L, 2 / L
+    else:
+        raise VerifyError("fourier kind must be full, sine or cosine")
+    tol = b.get("tol", 1e-7)
+
+    def coef(weight: sp.Expr) -> complex:
+        return complex(scale.evalf(30)) * _definite_numeric(f * weight, x, lo, hi)
+
+    checks = []
+    if "a0" in b and kind != "sine":
+        checks.append(("a0", P(b["a0"]), sp.Integer(1), None))
+    for nv in range(1, 9):
+        if "an" in b and kind != "sine":
+            checks.append((f"a{nv}", P(b["an"]).subs(n, nv), sp.cos(nv * sp.pi * x / L), nv))
+        if "bn" in b and kind != "cosine":
+            checks.append((f"b{nv}", P(b["bn"]).subs(n, nv), sp.sin(nv * sp.pi * x / L), nv))
+    if not checks:
+        raise VerifyError("fourier: give at least one of a0, an, bn")
+    for name, stated, w, _ in checks:
+        got = coef(w)
+        sv = complex(sp.N(stated, 30))
+        if abs(got - sv) > float(tol) * max(1.0, abs(got)):
+            raise VerifyError(f"{name}: computed {got.real:.10g}, stated {sv.real:.10g}")
+    return lambda e, s: None
+
+
+def V_ode_series(b: dict) -> Callable[[sp.Expr, dict], None]:
+    """Power-series solution about x0: the stated polynomial must equal the Taylor polynomial of
+    degree `order` of the solution. With `ics` it is fully determined; otherwise give
+    `free: [a0, a1]` naming y(x0), y'(x0) (as many as the ODE's order)."""
+    require(b, "var", "func", "ode", "x0", "order", "polynomial")
+    x = sym(b["var"])
+    yname = str(b["func"])
+    x0 = P(b["x0"])
+    N = int(b["order"])
+    raw = _ode_rhs_subs(str(b["ode"]), [yname])
+    ode = _eq_to_expr(raw)
+    k = 3 if sym(yname + "ppp") in ode.free_symbols else 2 if sym(yname + "pp") in ode.free_symbols else 1
+    cs = sp.symbols(f"__c0:{N + k + 1}")
+    h = x - x0
+    ypoly = sum(c * h**j for j, c in enumerate(cs))
+    resid = ode.xreplace({sym(yname + "ppp"): sp.diff(ypoly, x, 3), sym(yname + "pp"): sp.diff(ypoly, x, 2),
+                          sym(yname + "p"): sp.diff(ypoly, x), sym(yname): ypoly})
+    hs = sp.Symbol("__h")
+    rser = sp.expand(sp.series(resid.subs(x, hs + x0), hs, 0, N - k + 1).removeO())
+    eqs = [rser.coeff(hs, j) for j in range(0, N - k + 1)]
+    known = {}
+    if b.get("ics"):
+        for order, at, val in _parse_ics(b["ics"]):
+            if sp.simplify(at - x0) != 0:
+                raise VerifyError("ode-series: initial conditions must be at x0")
+            known[cs[order]] = val / sp.factorial(order)
+    else:
+        free = b.get("free") or []
+        if len(free) != k:
+            raise VerifyError(f"ode-series: give ics or `free` with {k} names for y(x0), y'(x0), ...")
+        for j, nm in enumerate(free):
+            known[cs[j]] = P(nm) / sp.factorial(j)
+    eqs = [sp.expand(e.subs(known)) for e in eqs]
+    unknowns = [c for c in cs[: N + 1] if c not in known]
+    sol = sp.solve(eqs, unknowns, dict=True) if unknowns else [{}]
+    if not sol:
+        raise VerifyError("ode-series: could not solve for the coefficients")
+    poly = sp.expand(sum((known.get(c, sol[0].get(c, c))) * h**j for j, c in enumerate(cs[: N + 1])))
+    if any(c in poly.free_symbols for c in cs):
+        raise VerifyError("ode-series: coefficients are not determined up to that order")
+    stated = sp.expand(P(b["polynomial"]))
+    if sp.simplify(poly - stated) != 0:
+        raise VerifyError(f"Taylor polynomial is {poly}, stated {stated}")
+    return lambda e, s: None if sp.simplify(sp.expand(e) - poly) == 0 else (_ for _ in ()).throw(
+        VerifyError(f"step polynomial differs from {poly}"))
+
+
+def _matrix(spec: Any) -> sp.Matrix:
+    return sp.Matrix([[P(c) for c in row] for row in spec])
+
+
+def V_matrix_exp(b: dict) -> Callable[[sp.Expr, dict], None]:
+    """e^{At} (or a fundamental matrix with `fundamental: true`): Φ' = AΦ and Φ(0) = I (det Φ ≠ 0)."""
+    require(b, "var", "matrix", "answer")
+    t = sym(b["var"])
+    A = _matrix(b["matrix"])
+    Phi = _matrix(b["answer"])
+    if Phi.shape != A.shape:
+        raise VerifyError("answer has the wrong shape")
+    free = sorted(Phi.free_symbols | {t}, key=str)
+    dom = parse_domain(b.get("domain", [-1, 1.5]), free)
+    D = Phi.diff(t) - A * Phi
+    for i in range(D.rows):
+        for j in range(D.cols):
+            equivalent(D[i, j], sp.Integer(0), free, dom, what=f"(Φ' − AΦ)[{i + 1},{j + 1}]: ")
+    if b.get("fundamental"):
+        if sp.simplify(Phi.det().subs(t, 0)) == 0:
+            raise VerifyError("columns are dependent (det Φ(0) = 0)")
+    else:
+        Z = Phi.subs(t, 0) - sp.eye(A.rows)
+        if Z.applyfunc(sp.simplify) != sp.zeros(A.rows, A.cols):
+            raise VerifyError(f"Φ(0) = {Phi.subs(t, 0)} is not the identity")
+    return lambda e, s: None
+
+
+_KINDS = ("saddle", "stable node", "unstable node", "stable spiral", "unstable spiral", "center",
+          "stable degenerate node", "unstable degenerate node", "stable star", "unstable star")
+
+
+def classify_2x2(A: sp.Matrix) -> str:
+    tr, det = sp.nsimplify(A.trace()), sp.nsimplify(A.det())
+    disc = sp.simplify(tr**2 - 4 * det)
+    if det < 0:
+        return "saddle"
+    if det == 0:
+        return "degenerate (zero eigenvalue)"
+    if tr == 0:
+        return "center"
+    side = "stable" if tr < 0 else "unstable"
+    if disc < 0:
+        return f"{side} spiral"
+    if disc > 0:
+        return f"{side} node"
+    if A.is_diagonal():
+        return f"{side} star"
+    return f"{side} degenerate node"
+
+
+def V_classify(b: dict) -> Callable[[sp.Expr, dict], None]:
+    """Type and stability of the origin for x' = Ax (2x2): saddle, stable/unstable node, spiral, center, star, degenerate node."""
+    require(b, "matrix", "kind")
+    A = _matrix(b["matrix"])
+    if A.shape != (2, 2):
+        raise VerifyError("classify needs a 2x2 matrix")
+    kind = str(b["kind"]).strip().lower()
+    if kind not in _KINDS:
+        raise VerifyError(f"kind must be one of {', '.join(_KINDS)}")
+    got = classify_2x2(A)
+    if got != kind:
+        raise VerifyError(f"the origin is a {got}, stated {kind}")
+    return lambda e, s: None
+
+
+def V_equilibria(b: dict) -> Callable[[sp.Expr, dict], None]:
+    """All equilibria of an autonomous system: `vars`, `rhs` (list), `points` (list of lists). Real solutions must match exactly."""
+    require(b, "vars", "rhs", "points")
+    vs = [sym(v) for v in b["vars"]]
+    rhs = [P(r) for r in b["rhs"]]
+    stated = {tuple(sp.nsimplify(P(c)) for c in (p if isinstance(p, list) else [p])) for p in b["points"]}
+    for p in stated:
+        for r in rhs:
+            if sp.simplify(r.subs(dict(zip(vs, p)))) != 0:
+                raise VerifyError(f"{list(p)} is not an equilibrium")
+    sols = sp.solve(rhs, vs, dict=True)
+    actual = set()
+    for s in sols:
+        pt = tuple(sp.nsimplify(s.get(v, v)) for v in vs)
+        if any(c.free_symbols for c in pt):
+            raise VerifyError("a whole curve of equilibria; list points only for isolated equilibria")
+        if all(c.is_real for c in pt):
+            actual.add(pt)
+    if {tuple(sp.simplify(c) for c in p) for p in actual} != {tuple(sp.simplify(c) for c in p) for p in stated}:
+        raise VerifyError(f"equilibria are {sorted(actual, key=str)}, stated {sorted(stated, key=str)}")
+    return lambda e, s: None
+
+
+def V_stability(b: dict) -> Callable[[sp.Expr, dict], None]:
+    """Autonomous y' = f(y): every listed equilibrium with kind stable / unstable / semistable (sign of f on each side)."""
+    require(b, "var", "f", "equilibria")
+    y = sym(b["var"])
+    f = P(b["f"])
+    params = {s: sp.Float(1.3) for s in f.free_symbols - {y}}
+    for item in b["equilibria"]:
+        c = P(item["value"])
+        kind = str(item["kind"]).lower()
+        if sp.simplify(f.subs(y, c)) != 0:
+            raise VerifyError(f"f({c}) ≠ 0, so y = {c} is not an equilibrium")
+        cv = complex(sp.N(c.subs(params))).real
+        signs = []
+        for d in (-1e-4, 1e-4):
+            v = complex(sp.N(f.subs(params).subs(y, cv + d), 30)).real
+            signs.append(1 if v > 0 else -1 if v < 0 else 0)
+        left, right = signs
+        got = "stable" if (left > 0 and right < 0) else "unstable" if (left < 0 and right > 0) else "semistable"
+        if got != kind:
+            raise VerifyError(f"y = {c} is {got} (f changes sign {left:+d} → {right:+d}), stated {kind}")
+    if b.get("all", True):
+        try:
+            roots = {sp.nsimplify(r) for r in sp.solve(f, y) if r.is_real is not False}
+            stated = {sp.nsimplify(P(i["value"])) for i in b["equilibria"]}
+            if roots and {sp.simplify(r) for r in roots} != {sp.simplify(r) for r in stated}:
+                raise VerifyError(f"equilibria are {sorted(roots, key=str)}, stated {sorted(stated, key=str)}")
+        except NotImplementedError:
+            pass
+    return lambda e, s: None
+
+
+def V_lyapunov(b: dict) -> Callable[[sp.Expr, dict], None]:
+    """Lyapunov function V for x' = f near the origin: V(0) = 0, V > 0 elsewhere and V̇ = ∇V·f
+    is < 0 (`claim: asymptotically stable`) or ≤ 0 (`claim: stable`), sampled on a box of half-width `r`.
+    Optional `vdot` is compared with the computed V̇."""
+    require(b, "vars", "rhs", "V", "claim")
+    vs = [sym(v) for v in b["vars"]]
+    rhs = [P(r) for r in b["rhs"]]
+    V = P(b["V"])
+    Vdot = sp.expand(sum(sp.diff(V, v) * r for v, r in zip(vs, rhs)))
+    if "vdot" in b:
+        equivalent(Vdot, P(b["vdot"]), vs, parse_domain([-1, 1], vs), what="V̇: ")
+    if sp.simplify(V.subs({v: 0 for v in vs})) != 0:
+        raise VerifyError("V(0) ≠ 0")
+    r = float(b.get("r", 0.5))
+    rng = random.Random(11)
+    claim = str(b["claim"])
+    for _ in range(300):
+        pt = {v: rng.uniform(-r, r) for v in vs}
+        if max(abs(c) for c in pt.values()) < 1e-3:
+            continue
+        Vv = float(V.subs(pt))
+        if Vv <= 0:
+            raise VerifyError(f"V is not positive at {pt}")
+        Dv = float(Vdot.subs(pt))
+        if claim == "asymptotically stable" and Dv >= 0:
+            raise VerifyError(f"V̇ = {Dv:.4g} ≥ 0 at {pt}")
+        if claim == "stable" and Dv > 1e-12:
+            raise VerifyError(f"V̇ = {Dv:.4g} > 0 at {pt}")
+    if claim not in ("stable", "asymptotically stable"):
+        raise VerifyError("claim must be stable or asymptotically stable")
+    return lambda e, s: equivalent(e.subs(s) if s else e, Vdot, vs, parse_domain([-1, 1], vs), what="step vs V̇: ")
+
+
+def V_convolution(b: dict) -> Callable[[sp.Expr, dict], None]:
+    """(f * g)(t) = ∫_{lower}^{t} f(τ) g(t − τ) dτ (lower 0 by default, causal); checked numerically at sample t."""
+    require(b, "var", "f", "g", "answer")
+    t = sym(b["var"])
+    tau = sp.Symbol("__tau", real=True)
+    f, g, ans = P(b["f"]), P(b["g"]), P(b["answer"])
+    lower = P(b.get("lower", 0))
+    upper = P(b.get("upper", "t")) if "upper" in b else t
+    integrand = f.subs(t, tau) * g.subs(t, t - tau)
+    for tv in b.get("at", [0.4, 1.1, 2.3, 3.7]):
+        tv = P(tv)
+        val = _definite_numeric(integrand.subs(t, tv), tau, lower.subs(t, tv), upper.subs(t, tv))
+        expect = complex(sp.N(ans.subs(t, tv), 30))
+        if not close(val, expect, b.get("tol")):
+            raise VerifyError(f"(f*g)({tv}) ≈ {val.real:.10g} but the answer gives {expect.real:.10g}")
+    dom = parse_domain(b.get("domain", [0.2, 4]), [t])
+    return lambda e, s: equivalent(e.subs(s) if s else e, ans, [t], dom, what="step vs answer: ")
 
 
 TYPES: dict[str, Callable[[dict], Callable[[sp.Expr, dict], None]]] = {
@@ -1226,6 +1650,17 @@ TYPES: dict[str, Callable[[dict], Callable[[sp.Expr, dict], None]]] = {
     "solve": V_solve,
     "inequality": V_inequality,
     "manual": V_manual,
+    "ode-implicit": V_ode_implicit,
+    "ode-system": V_ode_system,
+    "pde": V_pde,
+    "fourier": V_fourier,
+    "ode-series": V_ode_series,
+    "matrix-exp": V_matrix_exp,
+    "classify": V_classify,
+    "equilibria": V_equilibria,
+    "stability": V_stability,
+    "lyapunov": V_lyapunov,
+    "convolution": V_convolution,
 }
 
 
