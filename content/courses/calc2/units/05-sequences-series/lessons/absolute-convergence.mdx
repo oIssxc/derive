@@ -1,9 +1,94 @@
 ---
 id: calc2.absolute-convergence
 title: Absolute vs conditional convergence
-status: planned
+status: ready
 prerequisites:
   - calc2.alternating-series
   - calc2.comparison-tests
 estMinutes: 25
+description: Classify a series with mixed signs as absolutely convergent, conditionally convergent or divergent, use absolute convergence to handle signs that do not simply alternate, and see why rearranging a conditionally convergent series can change its sum.
+summary:
+  - label: Absolute convergence
+    tex: '\sum\lvert a_n\rvert \text{ converges} \Rightarrow \sum a_n \text{ converges}'
+  - label: Conditional convergence
+    tex: '\sum a_n \text{ converges but } \sum\lvert a_n\rvert \text{ diverges}'
+  - label: BIBO stability
+    tex: '\text{an LTI system is BIBO stable} \iff \sum_n \lvert h[n]\rvert < \infty'
 ---
+
+## Two strengths of convergence
+
+Every test so far for positive series (integral, comparison) can be applied to $\sum\lvert a_n\rvert$, whatever the signs of $a_n$. That is useful because of one theorem:
+
+<Theorem name="Absolute convergence implies convergence">
+If $\sum\lvert a_n\rvert$ converges, then $\sum a_n$ converges.
+</Theorem>
+
+(Proof idea: $0 \le a_n + \lvert a_n\rvert \le 2\lvert a_n\rvert$, so $\sum(a_n + \lvert a_n\rvert)$ converges by comparison; subtract $\sum\lvert a_n\rvert$.)
+
+<Definition term="Absolutely and conditionally convergent">
+$\sum a_n$ is **absolutely convergent** if $\sum\lvert a_n\rvert$ converges. It is **conditionally convergent** if $\sum a_n$ converges but $\sum\lvert a_n\rvert$ diverges.
+</Definition>
+
+<Callout kind="tip" title="A three-step classification routine">
+1. Test $\sum\lvert a_n\rvert$ with a positive-series test. If it converges: **absolutely convergent**, done.
+2. If it diverges, test $\sum a_n$ itself (usually with the alternating series test).
+3. If that converges: **conditionally convergent**. If not: **divergent**.
+</Callout>
+
+## Why the distinction matters: rearrangements
+
+Finite sums can be added in any order. Infinite sums cannot, unless they converge absolutely.
+
+<Theorem name="Riemann rearrangement theorem">
+If $\sum a_n$ converges absolutely, every rearrangement converges to the same sum. If it converges conditionally, it can be rearranged to converge to **any** real number you like, or to diverge.
+</Theorem>
+
+The positive terms of a conditionally convergent series add to $+\infty$ and the negative terms to $-\infty$; a conditionally convergent series is a delicate cancellation between two infinities, and reordering shifts the balance.
+
+## Worked examples
+
+<WorkedExample title="Signs that do not alternate">
+Does $\displaystyle\sum_{n=1}^{\infty}\frac{\sin n}{2^n}$ converge?
+
+<Solution>
+The signs of $\sin n$ follow no simple pattern, so the alternating series test does not apply. But $\left\lvert\dfrac{\sin n}{2^n}\right\rvert \le \left(\dfrac12\right)^n$, a convergent geometric series. So the series converges **absolutely**, hence converges.
+</Solution>
+</WorkedExample>
+
+<WorkedExample title="A conditional case">
+Classify $\displaystyle\sum_{n=1}^{\infty}\frac{(-1)^n n}{n^2 + 1}$.
+
+<Solution>
+**Absolute values:** $\frac{n}{n^2 + 1}$ limit-compares to $\frac1n$ (ratio $\to 1$), so $\sum\lvert a_n\rvert$ diverges.
+
+**The series itself:** $b_n = \frac{n}{n^2 + 1} \to 0$ and decreases for $n \ge 1$ (derivative $\frac{1 - x^2}{(x^2 + 1)^2} \le 0$), so the alternating series test gives convergence.
+
+Conclusion: **conditionally convergent**.
+</Solution>
+</WorkedExample>
+
+<WorkedExample title="Rearranging changes the sum">
+Rearrange $1 - \frac12 + \frac13 - \frac14 + \cdots = \ln 2$ as one positive term followed by two negative terms:
+$$1 - \tfrac12 - \tfrac14 + \tfrac13 - \tfrac16 - \tfrac18 + \tfrac15 - \tfrac1{10} - \tfrac1{12} + \cdots$$
+
+<Solution>
+Group each odd term with the even term right after it: $\left(1 - \frac12\right) - \frac14 + \left(\frac13 - \frac16\right) - \frac18 + \cdots = \frac12 - \frac14 + \frac16 - \frac18 + \cdots$. That is $\frac12\left(1 - \frac12 + \frac13 - \cdots\right) = \frac12\ln 2$. Same terms, half the sum.
+</Solution>
+</WorkedExample>
+
+<Callout kind="ee" title="BIBO stability is absolute convergence">
+A discrete-time linear system with impulse response $h[n]$ is **bounded-input, bounded-output (BIBO) stable** exactly when $\sum_n\lvert h[n]\rvert < \infty$. Convergence of $\sum h[n]$ alone is not enough: $h[n] = \frac{(-1)^n}{n + 1}$ has a convergent sum, but feeding it the bounded input $x[n] = (-1)^n$ (aligned with the signs) produces an output that grows like the harmonic series. In continuous time the condition is $\int\lvert h(t)\rvert\,dt < \infty$, the same idea.
+</Callout>
+
+<Callout kind="warning">
+- "Converges" and "converges absolutely" are different claims; say which one you proved.
+- Showing $\sum\lvert a_n\rvert$ diverges does **not** show $\sum a_n$ diverges.
+- Never regroup or reorder a conditionally convergent series and expect the same sum.
+</Callout>
+
+## Further reading
+
+- OpenStax, *Calculus Volume 2*, [§5.5 Alternating Series](https://openstax.org/books/calculus-volume-2/pages/5-5-alternating-series): absolute and conditional convergence and the rearrangement example.
+- Paul Dawkins, [*Absolute Convergence*](https://tutorial.math.lamar.edu/Classes/CalcII/AbsoluteConvergence.aspx), Paul's Online Notes: including a rearrangement worked in detail.
+- Oppenheim and Willsky, *Signals and Systems*, Chapter 2: stability of LTI systems via absolute summability of the impulse response ([MIT OCW 6.003](https://ocw.mit.edu/courses/6-003-signals-and-systems-fall-2011/)).

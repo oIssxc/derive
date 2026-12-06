@@ -1,9 +1,80 @@
 ---
 id: calc2.alternating-series
 title: The alternating series test and error bound
-status: planned
+status: ready
 prerequisites:
   - calc2.divergence-test
   - calc2.sequences
-estMinutes: 25
+estMinutes: 30
+description: Prove convergence of series whose signs alternate using the alternating series test, and bound the error of a partial sum by the first omitted term, which is the most useful error estimate in the unit.
+summary:
+  - label: Alternating series test
+    tex: 'b_n > 0,\ b_{n+1} \le b_n,\ b_n \to 0 \;\Rightarrow\; \sum(-1)^{n}b_n \text{ converges}'
+  - label: Error bound
+    tex: '\lvert S - S_N\rvert \le b_{N+1}\ \text{(the first omitted term)}'
+  - label: Sign of the error
+    tex: 'S \text{ lies between any two consecutive partial sums}'
 ---
+
+## Overshoot, undershoot, settle
+
+An **alternating series** has terms that switch sign: $b_1 - b_2 + b_3 - b_4 + \cdots$ with $b_n > 0$. If the $b_n$ shrink, each partial sum overshoots the previous one by less than the time before, so the partial sums zigzag inward like a damped oscillation.
+
+<PartialSums series="altharmonic" />
+
+<Theorem name="Alternating series test (Leibniz)">
+If $b_n > 0$, the $b_n$ are decreasing (at least eventually), and $b_n \to 0$, then $\displaystyle\sum_{n=1}^{\infty}(-1)^{n+1}b_n$ converges.
+</Theorem>
+
+The even partial sums increase, the odd ones decrease, and the gap between them is $b_{n} \to 0$, so they squeeze down onto a single limit.
+
+## The best error bound in the unit
+
+Because the sum $S$ is always trapped between consecutive partial sums $S_N$ and $S_{N+1}$, and those differ by $b_{N+1}$:
+
+<Theorem name="Alternating series estimation">
+Under the hypotheses of the test, $\lvert S - S_N\rvert \le b_{N+1}$. The error is at most the first term you left out, and it has the sign of that term.
+</Theorem>
+
+<Callout kind="tip" title="Average two partial sums">
+Since $S$ is between $S_N$ and $S_{N+1}$, their average $\frac12(S_N + S_{N+1})$ is often far better than either. For $\sum\frac{(-1)^{n+1}}{n} = \ln 2$, $S_{100}$ is off by about $0.005$, but the average of $S_{100}$ and $S_{101}$ is off by about $0.00002$. This idea, repeated, is the Euler transform used to accelerate slowly converging series.
+</Callout>
+
+<KeyIdea>All three conditions matter. The terms $\frac{n}{n+1}$ do not go to $0$, so $\sum(-1)^n\frac{n}{n+1}$ diverges (nth-term test). And alternating signs alone do not guarantee convergence if $b_n$ fails to decrease eventually.</KeyIdea>
+
+## Worked examples
+
+<WorkedExample title="The alternating harmonic series">
+Show $\displaystyle\sum_{n=1}^{\infty}\frac{(-1)^{n+1}}{n}$ converges, and bound the error in $S_{10}$.
+
+<Solution>
+$b_n = \frac1n$ is positive, decreasing and tends to $0$, so the series converges (to $\ln 2 \approx 0.6931$, as we will prove with power series). $S_{10} \approx 0.6456$ and the error is at most $b_{11} = \frac{1}{11} \approx 0.091$. In fact $\ln 2 - S_{10} \approx 0.0475$: positive, like the first omitted term $+\frac1{11}$.
+</Solution>
+</WorkedExample>
+
+<WorkedExample title="How many terms for three decimals?">
+How many terms of $\displaystyle\sum_{n=0}^{\infty}\frac{(-1)^n}{n!} = \frac1e$ are needed for an error below $0.001$?
+
+<Solution>
+If we stop at $n = N$, the error is at most $\frac{1}{(N+1)!}$. We need $(N+1)! > 1000$: $6! = 720$ is not enough, $7! = 5040$ is. So $N + 1 = 7$, $N = 6$: the terms $n = 0$ through $6$ (seven terms) give $0.36806$, within $0.0002$ of $\frac1e = 0.36788$.
+</Solution>
+</WorkedExample>
+
+<WorkedExample title="A computation without a log key">
+A microcontroller has no logarithm routine. Estimate $\ln 1.5 = \sum_{n=1}^{\infty}\frac{(-1)^{n+1}(0.5)^n}{n}$ with four terms and bound the error.
+
+<Solution>
+$S_4 = 0.5 - 0.125 + 0.041667 - 0.015625 = 0.401042$. The error is at most $b_5 = \frac{0.5^5}{5} = 0.00625$, and since the omitted term is positive, the true value is larger: $0.401042 < \ln 1.5 < 0.407292$. (Indeed $\ln 1.5 \approx 0.405465$.)
+</Solution>
+</WorkedExample>
+
+<Callout kind="ee" title="Alternating sums in practice">
+- **Embedded math.** Series for $\sin$, $\cos$, $\ln(1 + x)$ and $\arctan$ alternate for the inputs firmware actually uses, so the "first omitted term" rule tells you exactly how many terms a fixed-point routine needs.
+- **Damped responses.** The partial sums of an alternating series look like an underdamped step response settling to its final value, and the bound plays the role of the overshoot envelope.
+- **Physics.** The electrostatic energy of an ion in a crystal (the Madelung constant) is an alternating sum over shells of neighbors, and it converges so delicately that the *order* of summation matters, a preview of conditional convergence.
+</Callout>
+
+## Further reading
+
+- OpenStax, *Calculus Volume 2*, [§5.5 Alternating Series](https://openstax.org/books/calculus-volume-2/pages/5-5-alternating-series): the test, the remainder estimate and rearrangements.
+- Paul Dawkins, [*Alternating Series Test*](https://tutorial.math.lamar.edu/Classes/CalcII/AlternatingSeries.aspx) and [*Estimating the Value of a Series*](https://tutorial.math.lamar.edu/Classes/CalcII/SeriesEstimating.aspx), Paul's Online Notes.

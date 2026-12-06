@@ -566,8 +566,9 @@ def V_series_sum(b: dict) -> Callable[[sp.Expr, dict], None]:
         return lambda e, s: None
     require(b, "value")
     value = P(b["value"])
-    s = sp.summation(term, (n, start, sp.oo))
-    if s.has(sp.Sum):
+    n_int = sp.Symbol(b["index"], integer=True)
+    s = sp.summation(term.subs(n, n_int), (n_int, start, sp.oo))
+    if s.has(sp.Sum) or s.has(sp.nan) or s is sp.nan:
         sv = complex(mpmath.nsum(sp.lambdify(n, term, "mpmath"), [int(start), mpmath.inf]))
     else:
         sv = value_of(s)
