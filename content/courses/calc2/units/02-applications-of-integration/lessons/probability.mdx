@@ -1,9 +1,107 @@
 ---
 id: calc2.probability
 title: "Probability: PDFs, mean and median"
-status: planned
+status: ready
 prerequisites:
   - calc2.improper-integrals
   - calc2.ibp
-estMinutes: 25
+estMinutes: 40
+description: Describe random quantities like component lifetimes and noise with density functions, and find probabilities, means and medians as integrals.
+summary:
+  - label: Probability density
+    tex: 'f \ge 0,\quad \int_{-\infty}^{\infty} f(x)\,dx = 1,\quad P(a \le X \le b) = \int_a^b f(x)\,dx'
+  - label: Mean and median
+    tex: '\mu = \int_{-\infty}^{\infty} x f(x)\,dx,\qquad \int_{-\infty}^{m} f(x)\,dx = \tfrac12'
+  - label: Exponential (rate λ)
+    tex: 'f(t) = \lambda e^{-\lambda t},\quad P(T > t) = e^{-\lambda t},\quad \mu = \tfrac1\lambda,\quad m = \tfrac{\ln 2}{\lambda}'
+  - label: Variance
+    tex: '\sigma^2 = \int (x - \mu)^2 f(x)\,dx'
 ---
+
+## From histograms to densities
+
+Measure the lifetime of 10,000 LED drivers and draw a histogram with very narrow bars, scaled so the total area is 1. As the bars get thinner, the tops trace out a smooth curve $f(x)$. The area of the histogram over an interval is the fraction of drivers that failed in that interval. That curve is a **probability density function**.
+
+<Definition term="Probability density function (PDF)">
+A random variable $X$ has density $f$ if $f(x) \ge 0$ for all $x$, $\int_{-\infty}^{\infty} f(x)\,dx = 1$, and
+$$P(a \le X \le b) = \int_a^b f(x)\,dx.$$
+</Definition>
+
+Two consequences surprise people:
+
+- $P(X = a) = \int_a^a f = 0$. For a continuous quantity, any single exact value has probability zero, so $\le$ and $<$ give the same answers.
+- $f(x)$ itself is **not** a probability. It can be bigger than 1 (a uniform density on $[0, 0.5]$ is $2$). Only areas are probabilities.
+
+## Mean and median
+
+<Definition term="Mean and median">
+The **mean** (expected value) is $\mu = \int_{-\infty}^{\infty} x f(x)\,dx$. The **median** is the number $m$ with $\int_{-\infty}^{m} f(x)\,dx = \frac12$.
+</Definition>
+
+The mean is the balance point of the region under $f$: it is exactly the $\bar x$ of a plate with that shape, from the center-of-mass lesson (the area is 1, so there's no division). The median splits the area in half. With a long right tail, a few large values pull the mean right of the median, which is why incomes and lifetimes are often reported by median.
+
+<PdfExplorer dist="exponential" />
+
+## The exponential distribution and reliability
+
+Many electronic components fail at random with a constant **failure rate** $\lambda$ (failures per hour) during their useful life: no wear-out, no break-in. Their lifetime $T$ then has the density
+$$f(t) = \lambda e^{-\lambda t},\qquad t \ge 0.$$
+
+- **Reliability** (survival) is $R(t) = P(T > t) = \int_t^\infty \lambda e^{-\lambda s}\,ds = e^{-\lambda t}$.
+- **Mean time to failure** is $\int_0^\infty t\lambda e^{-\lambda t}\,dt = \frac1\lambda$, by parts. This is the MTBF on datasheets.
+- **Median** solves $1 - e^{-\lambda m} = \frac12$, so $m = \frac{\ln 2}{\lambda} \approx 0.69\cdot\text{MTBF}$. This is the same math as a half-life.
+
+<KeyIdea>**Memorylessness.** For an exponential lifetime, $P(T > s + t \mid T > s) = \frac{e^{-\lambda(s + t)}}{e^{-\lambda s}} = e^{-\lambda t}$: a part that has survived 1000 hours is as good as new. This is why an MTBF of 1,000,000 hours does not mean parts last 114 years. It means that in a large fleet, about one failure happens per million device-hours, and only $e^{-1} \approx 37\%$ of units survive to the MTBF.</KeyIdea>
+
+## Two more densities you'll meet in EE
+
+- **Uniform** on $[a, b]$: $f = \frac{1}{b - a}$. An ideal ADC's rounding error is uniform on $\left[-\frac\Delta2, \frac\Delta2\right]$, where $\Delta$ is one step.
+- **Normal (Gaussian)**: $f(x) = \frac{1}{\sigma\sqrt{2\pi}}e^{-(x - \mu)^2/(2\sigma^2)}$. Thermal noise and manufacturing tolerances are approximately normal. $e^{-x^2}$ has no elementary antiderivative, so normal probabilities come from tables, software or numerical integration. About $68\%$ of the area is within $\sigma$ of the mean, $95\%$ within $2\sigma$ and $99.7\%$ within $3\sigma$.
+
+## Worked examples
+
+<WorkedExample title="Checking a density, then its mean">
+Show $f(x) = 6x(1 - x)$ on $[0, 1]$ (zero elsewhere) is a PDF, and find its mean and $P\left(X < \frac14\right)$.
+
+<Solution>
+$f \ge 0$ on $[0, 1]$, and $\int_0^1 (6x - 6x^2)\,dx = 3 - 2 = 1$. It's symmetric about $\frac12$, so $\mu = \frac12$ (check: $\int_0^1 6x^2(1 - x)\,dx = 2 - \frac32 = \frac12$). Finally $P\left(X < \frac14\right) = \left[3x^2 - 2x^3\right]_0^{1/4} = \frac{3}{16} - \frac{1}{32} = \frac{5}{32} \approx 0.156$.
+</Solution>
+</WorkedExample>
+
+<WorkedExample title="LED driver lifetime">
+An LED driver has MTBF 50,000 hours (exponential). Find the probability it fails within its first 10,000 hours, and its median life.
+
+<Solution>
+$\lambda = \frac{1}{50000}$. Then $P(T \le 10000) = 1 - e^{-10000/50000} = 1 - e^{-0.2} \approx 0.181$, so about $18\%$ fail in the first 10,000 hours. The median is $m = 50000\ln 2 \approx 34{,}700$ hours: half the drivers are dead well before the MTBF.
+</Solution>
+</WorkedExample>
+
+<WorkedExample title="ADC quantization noise">
+An ADC's rounding error $X$ is uniform on $\left[-\frac\Delta2, \frac\Delta2\right]$. Find its RMS value $\sqrt{\int x^2 f(x)\,dx}$.
+
+<Solution>
+$f = \frac1\Delta$, so
+$$\int_{-\Delta/2}^{\Delta/2}\frac{x^2}{\Delta}\,dx = \frac{1}{\Delta}\cdot\frac{2}{3}\left(\frac\Delta2\right)^3 = \frac{\Delta^2}{12}.$$
+The RMS error is $\frac{\Delta}{\sqrt{12}} \approx 0.29\Delta$. This one integral is where the famous rule "each ADC bit adds about 6 dB of signal-to-noise ratio" comes from.
+</Solution>
+</WorkedExample>
+
+<Callout kind="ee" title="Probability in electrical engineering">
+- **Reliability engineering**: MTBF, warranty periods and redundancy are all exponential-distribution integrals.
+- **Noise**: thermal (Johnson) noise is Gaussian; bit error rates in digital links are tail areas of a normal density.
+- **ADCs and DSP**: quantization error is uniform, with RMS $\frac{\Delta}{\sqrt{12}}$.
+- **Tolerances**: a batch of 1% resistors is roughly normal around the nominal value; yield is the area within spec.
+</Callout>
+
+<Callout kind="warning">
+- A density value is not a probability; only an area is.
+- Check $\int f = 1$ before using a density, and solve for any normalizing constant first.
+- Don't confuse mean and median for skewed densities like the exponential.
+- Improper integrals appear naturally here; take the limit properly ($te^{-\lambda t} \to 0$).
+</Callout>
+
+## Further reading
+
+- Paul Dawkins, [*Probability*](https://tutorial.math.lamar.edu/Classes/CalcII/Probability.aspx), Paul's Online Notes: PDFs, means and the exponential density with worked problems.
+- NIST/SEMATECH *e-Handbook of Statistical Methods*, [§8.1.6.1 Exponential](https://itl.nist.gov/div898/handbook/apr/section1/apr161.htm): how reliability engineers use the exponential model and its constant failure rate.
+- Wikipedia, [*Quantization (signal processing)*](https://en.wikipedia.org/wiki/Quantization_(signal_processing)): derives the $\frac{\Delta^2}{12}$ noise power from the uniform density and the roughly $6.02$ dB-per-bit SNR rule that follows from it.

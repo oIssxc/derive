@@ -1,9 +1,134 @@
 ---
 id: calc2.applications-physics-econ
 title: Applications to physics, engineering and economics
-status: planned
+status: ready
 prerequisites:
   - calc2.area-between-curves
   - calc2.work
-estMinutes: 25
+estMinutes: 40
+description: One idea (slice, approximate, add) gives charge from current, energy from power, RMS voltage, current in a wire, consumer surplus and the present value of money.
+summary:
+  - label: Accumulate a rate
+    tex: 'Q = \int_a^b \text{rate}(t)\,dt \quad (q = \int i\,dt,\ E = \int P\,dt)'
+  - label: RMS value
+    tex: 'V_{\text{rms}} = \sqrt{\frac1T\int_0^T v(t)^2\,dt},\qquad V_{\text{rms}} = \frac{V_p}{\sqrt2}\ \text{(sine)}'
+  - label: Radial density
+    tex: 'I = \int_0^R J(r)\,2\pi r\,dr'
+  - label: Consumer surplus
+    tex: 'CS = \int_0^{q^*}\left(D(q) - p^*\right)dq'
+  - label: Present value
+    tex: 'PV = \int_0^T f(t)\,e^{-rt}\,dt'
 ---
+
+## One pattern, many fields
+
+Every application of the integral follows the same three moves:
+
+1. **Slice** the thing into small pieces (time intervals, rings, units sold).
+2. **Approximate** each piece with something you can compute (rate times duration, density times area, price gap times quantity).
+3. **Add** the pieces and let them shrink, which turns the sum into an integral.
+
+If you can say what one small piece contributes, you can write the integral. The rest of this lesson is that pattern in different settings.
+
+## Accumulating a rate
+
+When a quantity changes at a known rate, the integral of the rate is the total change (the Net Change Theorem):
+
+- Current is the rate charge flows, $i = \frac{dq}{dt}$, so charge is $q = \int i\,dt$.
+- Power is the rate energy flows, so energy is $E = \int P\,dt$. A kilowatt-hour is literally an integral.
+- Flow rate integrates to volume; velocity integrates to displacement.
+
+## Averages, and the RMS value
+
+The average value of $f$ on $[a, b]$ is $\frac{1}{b - a}\int_a^b f$. For AC voltage that average is useless: a sine wave averages to $0$, yet it heats your toaster. Heat in a resistor is $\frac{v^2}{R}$, which is never negative. So we average $v^2$ and take the square root.
+
+<Definition term="Root-mean-square (RMS) value">
+For a periodic signal $v(t)$ with period $T$,
+$$V_{\text{rms}} = \sqrt{\frac1T\int_0^T v(t)^2\,dt}.$$
+It is the DC voltage that would deliver the same average power to a resistor: $P_{\text{avg}} = \frac{V_{\text{rms}}^2}{R}$.
+</Definition>
+
+<RmsExplorer wave="sine" />
+
+<KeyIdea>"120 V" from a US wall outlet is an RMS value. The peak is $120\sqrt2 \approx 170$ V. Meters that measure the average and multiply by $1.11$ are only right for sine waves; a "true RMS" meter does the integral, which matters for square waves, PWM and rectified signals.</KeyIdea>
+
+## Densities over rings
+
+When something is spread out with a density that depends only on the distance $r$ from a center (current in a round wire, population around a city, flow in a pipe), slice into thin **rings**. A ring of radius $r$ and width $dr$ has area about $2\pi r\,dr$, so
+
+$$
+\text{total} = \int_0^R (\text{density at } r)\cdot 2\pi r\,dr.
+$$
+
+At high frequencies, AC current crowds toward a wire's surface (the **skin effect**), so its current density $J(r)$ grows with $r$, and the total current is this ring integral.
+
+## Economics: surplus and present value
+
+**Consumer surplus.** A demand curve $p = D(q)$ says what buyers would pay for the $q$th unit. If everyone pays the market price $p^*$, the buyer of each unit saves $D(q) - p^*$. Adding those savings:
+$$CS = \int_0^{q^*}\left(D(q) - p^*\right)dq,$$
+the area between the demand curve and the price line. **Producer surplus** is the area between the price line and the supply curve, $PS = \int_0^{q^*}\left(p^* - S(q)\right)dq$.
+
+**Present value.** Money later is worth less than money now. With continuous interest at rate $r$, a dollar at time $t$ is worth $e^{-rt}$ dollars today. An income stream paying $f(t)$ dollars per year is worth
+$$PV = \int_0^T f(t)\,e^{-rt}\,dt$$
+today. Engineers use the same formula to compare an efficient (pricier) motor or solar install against the energy savings it produces over its life.
+
+## Worked examples
+
+<WorkedExample title="RMS of a sine wave">
+Find the RMS value of $v(t) = V_p\sin(\omega t)$ over one period $T = \frac{2\pi}{\omega}$.
+
+<Solution>
+Use $\sin^2 x = \frac{1 - \cos 2x}{2}$:
+$$\frac1T\int_0^T V_p^2\sin^2(\omega t)\,dt = \frac{V_p^2}{T}\int_0^T\frac{1 - \cos(2\omega t)}{2}\,dt = \frac{V_p^2}{T}\cdot\frac T2 = \frac{V_p^2}{2}.$$
+The cosine term integrates to $0$ over whole periods. So $V_{\text{rms}} = \frac{V_p}{\sqrt2} \approx 0.707V_p$. The mean of $\sin^2$ over a period is always $\frac12$, a fact worth memorizing.
+</Solution>
+</WorkedExample>
+
+<WorkedExample title="Current in a wire with skin effect">
+In a wire of radius $R$, suppose the current density is $J(r) = J_0\left(\frac rR\right)^2$, small at the center and largest at the surface. Find the total current and compare it with a uniform density $J_0$.
+
+<Solution>
+$$I = \int_0^R J_0\frac{r^2}{R^2}\,2\pi r\,dr = \frac{2\pi J_0}{R^2}\cdot\frac{R^4}{4} = \frac{\pi J_0 R^2}{2}.$$
+A uniform $J_0$ would carry $\pi R^2 J_0$, so this wire carries half as much for the same peak density. The center of the wire is doing little work, which is why high-frequency conductors use hollow tubes or many thin strands (Litz wire).
+</Solution>
+</WorkedExample>
+
+<WorkedExample title="Consumer surplus">
+Demand for a USB-C charger is $p = 50 - 0.5q$ (dollars, $q$ in thousands). The market price is 30 dollars. Find the consumer surplus.
+
+<Solution>
+At $p^* = 30$, $50 - 0.5q = 30$ gives $q^* = 40$. Then
+$$CS = \int_0^{40}(50 - 0.5q - 30)\,dq = \left[20q - 0.25q^2\right]_0^{40} = 800 - 400 = 400,$$
+which is 400,000 dollars because $q$ is in thousands. Geometrically it is a triangle: $\frac12(40)(20) = 400$.
+</Solution>
+</WorkedExample>
+
+<WorkedExample title="Present value of energy savings">
+A heat-pump upgrade saves 1500 dollars per year for 12 years. With continuous discounting at $5\%$, what are the savings worth today?
+
+<Solution>
+$$PV = \int_0^{12}1500e^{-0.05t}\,dt = \frac{1500}{0.05}\left(1 - e^{-0.6}\right) = 30000(0.4512) \approx 13{,}535\ \text{dollars}.$$
+If the upgrade costs more than that, it doesn't pay for itself at a $5\%$ discount rate, even though the undiscounted total is 18,000 dollars.
+</Solution>
+</WorkedExample>
+
+<Callout kind="ee" title="Where EEs use these integrals">
+- **RMS ratings** are on every outlet, fuse, wire gauge and power supply. Resistive loss is $I_{\text{rms}}^2R$, so a PWM motor drive with a low duty cycle and high peaks heats wires more than its average current suggests.
+- **Battery capacity** in amp-hours is $\int i\,dt$; **energy** in watt-hours is $\int v\,i\,dt$. A coulomb counter in a phone's battery chip does this integral in hardware.
+- **Skin effect and Litz wire**: the ring integral $\int J\,2\pi r\,dr$ is how AC resistance of a conductor is computed.
+- **Project economics**: present value decides whether solar panels, efficient motors or a new transformer are worth buying.
+</Callout>
+
+<Callout kind="warning">
+- RMS: square first, then average, then take the root. Averaging first and then squaring gives the wrong (often zero) answer.
+- Ring area is $2\pi r\,dr$, not $\pi r^2\,dr$.
+- In surplus problems, find the equilibrium $q^*$ first; it is the upper limit.
+- Use $e^{-rt}$ with $r$ as a decimal ($5\% \to 0.05$).
+</Callout>
+
+## Further reading
+
+- OpenStax, *Calculus Volume 2*, [§2.5 Physical Applications](https://openstax.org/books/calculus-volume-2/pages/2-5-physical-applications): the radial density example (mass from a density on a disk) uses the same ring slicing.
+- BCIT Math Commons, [*Integral calculus in electronics*](https://math.commons.bcit.ca/examples/elex/integral_calc/index.html): worked RMS, average and charge examples written for electronics technologists.
+- J. Ellingson, [*AC Current Flow in a Good Conductor*](https://eng.libretexts.org/Bookshelves/Electrical_Engineering/Electro-Optics/Book:_Electromagnetics_II_(Ellingson)/04:_Current_Flow_in_Imperfect_Conductors/4.01:_AC_Current_Flow_in_a_Good_Conductor), *Electromagnetics II* (open textbook): where the skin-effect current density comes from.
+- Simon Fraser University, [*Applications to Business and Economics*](https://www.sfu.ca/math-coursenotes/Math%20158%20Course%20Notes/sec_applications-to-business.html), Math 158 notes: consumer and producer surplus and continuous income streams.

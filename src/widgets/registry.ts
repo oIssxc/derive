@@ -47,4 +47,8 @@ export const WIDGETS = {
   NewtonsMethod: lazyWidget('NewtonsMethod', () => import('./NewtonsMethod')),
   OpenBox: lazyWidget('OpenBox', () => import('./OpenBox')),
   Accumulation: lazyWidget('Accumulation', () => import('./Accumulation')),
+  SubmergedPlate: lazyWidget('SubmergedPlate', () => import('./SubmergedPlate')),
+  CentroidExplorer: lazyWidget('CentroidExplorer', () => import('./CentroidExplorer')),
+  RmsExplorer: lazyWidget('RmsExplorer', () => import('./RmsExplorer')),
+  PdfExplorer: lazyWidget('PdfExplorer', () => import('./PdfExplorer')),
 };

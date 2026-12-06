@@ -1,8 +1,116 @@
 ---
 id: calc2.hydrostatic-force
 title: Hydrostatic force
-status: planned
+status: ready
 prerequisites:
   - calc2.work
-estMinutes: 25
+estMinutes: 35
+description: Find the total push of a fluid on a submerged wall, gate or window by adding up thin horizontal strips at different depths.
+summary:
+  - label: Pressure at depth h
+    tex: 'P = \rho g h \quad (\rho g = 9800\ \text{N/m}^3 \text{ for water})'
+  - label: Force on a vertical plate
+    tex: 'F = \int_a^b \rho g\,h\,w(h)\,dh'
+  - label: Centroid shortcut
+    tex: 'F = \rho g\,\bar h\,A'
+  - label: Center of pressure
+    tex: 'h_{cp} = \dfrac{\int h^2 w(h)\,dh}{\int h\,w(h)\,dh}'
 ---
+
+## Pressure grows with depth
+
+A column of water $h$ meters tall pressing on one square meter weighs $\rho g h$ newtons, so the pressure at depth $h$ is
+
+$$
+P = \rho g h,
+$$
+
+where $\rho$ is the density ($1000\ \text{kg/m}^3$ for fresh water) and $g = 9.8\ \text{m/s}^2$. Two facts make this work:
+
+1. **Pascal's principle**: at a given depth, pressure pushes equally in every direction. A vertical wall feels the same pressure as a floor at that depth.
+2. Pressure depends only on **depth**, not on the shape of the container. A narrow pipe and a lake push equally hard at 5 m down.
+
+If pressure were the same everywhere on a plate, the force would just be $F = PA$. On a vertical plate it isn't: the bottom feels more than the top. So we slice.
+
+## Slicing into strips
+
+Measure depth $h$ **downward** from the surface. Cut the plate into thin horizontal strips. A strip at depth $h$ with width $w(h)$ and thickness $\Delta h$ has area $w(h)\,\Delta h$, and every point on it sits at about the same depth, so it feels a force of about $\rho g h \cdot w(h)\,\Delta h$. Adding the strips and letting $\Delta h \to 0$:
+
+<Definition term="Hydrostatic force on a vertical plate">
+If a vertical plate spans depths $a \le h \le b$ and has width $w(h)$ at depth $h$, the total fluid force on one face is
+$$F = \int_a^b \rho g\,h\,w(h)\,dh.$$
+</Definition>
+
+<SubmergedPlate shape="triangleDown" />
+
+<KeyIdea>Slice **horizontally**, parallel to the surface, so each strip has one depth. The integrand is always pressure times strip area: $(\rho g h)\cdot(w(h)\,dh)$. Most of the work is finding $w(h)$ from the plate's geometry, usually with similar triangles or a circle's equation.</KeyIdea>
+
+## A shortcut you can use to check every answer
+
+Pull out $\rho g$: $F = \rho g\int h\,w(h)\,dh$. That integral is the plate's **first moment** about the surface, which equals $\bar h\,A$, where $\bar h$ is the depth of the plate's centroid. So
+
+<Theorem name="Centroid shortcut">
+$$F = \rho g\,\bar h\,A,$$
+the pressure at the centroid times the area. This holds for any plane plate, vertical or tilted.
+</Theorem>
+
+You'll prove the moment fact in the next lesson on centers of mass. Engineers use this formula directly; calculus courses ask for the integral. Do the integral, then check it with the shortcut. A triangle's centroid is $\frac13$ of its height from the base, and a circle's is at its center.
+
+**Where does the force act?** Not at the centroid. The bottom of the plate pushes harder, so the single equivalent force acts lower, at the **center of pressure**
+$$h_{cp} = \frac{\int h^2 w(h)\,dh}{\int h\,w(h)\,dh}.$$
+For a rectangle whose top is at the surface, that's $\frac23$ of the way down. This is why a sluice gate's hinge and a dam's bracing go low, not in the middle.
+
+## Worked examples
+
+<WorkedExample title="A rectangular sluice gate">
+A vertical gate 2 m wide and 3 m tall has its top edge at the water surface. Find the force on it.
+
+<Solution>
+The width is constant, $w(h) = 2$, for $0 \le h \le 3$:
+$$F = \int_0^3 9800\,h\,(2)\,dh = 19600\cdot\frac{9}{2} = 88{,}200\ \text{N}.$$
+Check with the shortcut: $\bar h = 1.5$ m and $A = 6\ \text{m}^2$, so $9800(1.5)(6) = 88{,}200$ N. That's about the weight of 9 tonnes.
+</Solution>
+</WorkedExample>
+
+<WorkedExample title="A triangular plate, point down">
+A triangle has a 4 m edge along the surface and its third corner 3 m straight below. Find the force on one face.
+
+<Solution>
+By similar triangles the width shrinks linearly from 4 at $h = 0$ to 0 at $h = 3$: $w(h) = 4\left(1 - \frac h3\right)$.
+$$F = 9800\int_0^3 h\cdot 4\left(1 - \frac h3\right)dh = 39200\left(\frac92 - 3\right) = 58{,}800\ \text{N}.$$
+Check: the centroid is $\frac13$ of the height below the top edge, so $\bar h = 1$, and $A = 6$: $9800(1)(6) = 58{,}800$ N.
+</Solution>
+</WorkedExample>
+
+<WorkedExample title="An ROV camera porthole">
+A circular window of radius 0.5 m has its center 4 m below the surface. Find the force on it.
+
+<Solution>
+Put $y$ = distance below the window's center, so depth $h = 4 + y$ and width $w = 2\sqrt{0.25 - y^2}$:
+$$F = 9800\int_{-0.5}^{0.5}(4 + y)\cdot 2\sqrt{0.25 - y^2}\,dy.$$
+Split it: the $y\sqrt{\ }$ part is odd, so it integrates to $0$. The rest is $4$ times the window's area $\frac{\pi}{4}$:
+$$F = 9800\cdot 4\cdot\frac{\pi}{4} = 9800\pi \approx 30{,}800\ \text{N}.$$
+Symmetry did the integral for us, and it's exactly the centroid shortcut in disguise.
+</Solution>
+</WorkedExample>
+
+<Callout kind="ee" title="Where fluid force matters in power and electronics">
+- **Hydroelectric plants**: dam faces, intake gates and penstock valves are sized with this integral. The power available, $P = \rho g Q h$, uses the same $\rho g h$.
+- **Oil-filled transformers** hold thousands of liters of mineral oil ($\rho \approx 870\ \text{kg/m}^3$); the tank walls are designed for the fluid force on each side.
+- **Underwater housings** for sensors, ROV cameras and subsea cable splices must survive $\rho g h$ on every face; the force on a window grows linearly with depth.
+- **Pressure sensors** often measure depth or tank level by reading $P = \rho g h$ and dividing.
+</Callout>
+
+<Callout kind="warning">
+- Measure $h$ from the **surface**, downward. If you set up $y$ some other way, write depth as a function of $y$ first.
+- Slice **horizontally**. Vertical strips have pressure that varies along them.
+- Units: with $\rho g = 9800$, lengths in meters give newtons. In US units, water weighs $62.4\ \text{lb/ft}^3$, and $\rho g$ is replaced by that weight density.
+- A plate whose top is below the surface integrates from that depth, not from $0$.
+</Callout>
+
+## Further reading
+
+- OpenStax, *Calculus Volume 2*, [§2.5 Physical Applications](https://openstax.org/books/calculus-volume-2/pages/2-5-physical-applications): hydrostatic force alongside work and mass from density.
+- Paul Dawkins, [*Hydrostatic Pressure and Force*](https://tutorial.math.lamar.edu/Classes/CalcII/HydrostaticPressure.aspx), Paul's Online Notes: worked examples with trapezoid and circular plates.
+- J. Cimbala, [*Hydrostatic force on plane surfaces*](https://me.psu.edu/cimbala/me320web_Spring_2015/pdf/Hydrostatic_force_on_plane_surfaces.pdf), Penn State ME 320 notes: the engineering view, with the centroid formula and the center of pressure for tilted plates. This is what the integral becomes in a fluids course.
+- C. Wassgren, [*Hydrostatic Pressure Forces*](https://engineering.purdue.edu/~wassgren/teaching/ME30800/NotesAndReading/HydrostaticPressureForces_Reading.pdf), Purdue ME 308 reading: curved surfaces, where you split the force into horizontal and vertical parts.
