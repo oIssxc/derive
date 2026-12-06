@@ -59,6 +59,24 @@ case("root: IVT needs continuity",
 case("root: located value",
      {"type": "root", "var": "x", "f": "cos(x) - x", "a": 0, "b": 1, "value": "0.739085", "tol": 1e-6},
      {"type": "root", "var": "x", "f": "cos(x) - x", "a": 0, "b": 1, "value": "0.74", "tol": 1e-6})
+case("derivative at a point",
+     {"type": "derivative", "var": "x", "f": "x**3", "at": 2, "answer": 12},
+     {"type": "derivative", "var": "x", "f": "x**3", "at": 2, "answer": 8})
+case("tangent line",
+     {"type": "tangent", "var": "x", "f": "x**2", "at": 3, "line": "6*x - 9"},
+     {"type": "tangent", "var": "x", "f": "x**2", "at": 3, "line": "6*x - 3"})
+case("normal line",
+     {"type": "tangent", "var": "x", "f": "x**2", "at": 1, "normal": True, "line": "-x/2 + 3/2"},
+     {"type": "tangent", "var": "x", "f": "x**2", "at": 1, "normal": True, "line": "2*x - 1"})
+case("implicit circle (answer uses the curve)",
+     {"type": "implicit", "lhs": "x**2 + y**2", "rhs": "25", "answer": "-x/y", "xs": [-4, -1, 2, 3.5], "at": [3, 4], "slope": "-3/4"},
+     {"type": "implicit", "lhs": "x**2 + y**2", "rhs": "25", "answer": "x/y", "xs": [-4, -1, 2, 3.5]})
+case("implicit folium",
+     {"type": "implicit", "lhs": "x**3 + y**3", "rhs": "6*x*y", "answer": "(2*y - x**2)/(y**2 - 2*x)", "at": [3, 3], "slope": -1},
+     {"type": "implicit", "lhs": "x**3 + y**3", "rhs": "6*x*y", "answer": "(2*y - x**2)/(y**2 + 2*x)"})
+case("implicit answer simplified with the curve equation",
+     {"type": "implicit", "lhs": "x*y", "rhs": "1", "answer": "-1/x**2"},
+     {"type": "implicit", "lhs": "x*y", "rhs": "1", "answer": "1/x**2"})
 case("antiderivative",
      {"type": "antiderivative", "var": "x", "integrand": "x*exp(x)", "answer": "(x - 1)*exp(x)"},
      {"type": "antiderivative", "var": "x", "integrand": "x*exp(x)", "answer": "(x + 1)*exp(x)"})
@@ -172,6 +190,8 @@ def latex_cases() -> list[tuple[str, str, dict, bool]]:
         ("latex: thousands separator mismatch", "$490{,}000$", d("49000"), False),
         ("latex: \\sqrt3 shorthand", "$\\dfrac{\\sqrt3}{2}$", d("sqrt(3)/2"), True),
         ("latex: \\frac12 shorthand", "$\\frac12 - \\ln 2$", d("1/2 - log(2)"), True),
+        ("latex: \\sqrt x without braces", "$f'(x) = 3 - \\dfrac{2}{\\sqrt x}$",
+         {"type": "derivative", "var": "x", "f": "3*x - 4*sqrt(x)", "answer": "3 - 2/sqrt(x)"}, True),
         ("latex: wrong value is caught", "$\\dfrac{2\\pi}{15}$", d("pi/15"), False),
     ]
 

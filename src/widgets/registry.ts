@@ -36,4 +36,8 @@ export const WIDGETS = {
   LimitExplorer: lazyWidget('LimitExplorer', () => import('./LimitExplorer')),
   AsymptoteExplorer: lazyWidget('AsymptoteExplorer', () => import('./AsymptoteExplorer')),
   IvtBisection: lazyWidget('IvtBisection', () => import('./IvtBisection')),
+  SecantTangent: lazyWidget('SecantTangent', () => import('./SecantTangent')),
+  DerivativePlotter: lazyWidget('DerivativePlotter', () => import('./DerivativePlotter')),
+  ChainRule: lazyWidget('ChainRule', () => import('./ChainRule')),
+  ImplicitTangent: lazyWidget('ImplicitTangent', () => import('./ImplicitTangent')),
 };

@@ -282,10 +282,12 @@ Expressions use SymPy syntax: `x**2`, `exp(x)`, `log(x)` (natural log), `sqrt(x)
 | `comparison` | `var`, `f`, `g`, `lower`, `upper`, `test` (`direct`/`limit`), `conclusion` (`converges`/`diverges`) | `at`, `L` | Direct: `0 ≤ f ≤ g` (or `f ≥ g ≥ 0`) sampled across the interval, and `∫g` behaves as claimed. Limit: `lim f/g = L` is finite and positive |
 | `equal` | `lhs`, `rhs` | `vars`, `domain`, `modConstant: true` | Equal (or equal up to a constant) at random points |
 | `value` | `expr`, `value` | `tol` | Numeric equality |
-| `derivative` | `var`, `f`, `answer` | `domain` | `d/dx f = answer` |
+| `derivative` | `var`, `f`, `answer` | `domain`, `order`, `at` | `d/dx f = answer`; with `at`, `answer` is the number f^(order)(at) |
 | `limit` | `var`, `expr`, `to`, and `value` **or** `dne: true` | `dir: '+'/'-'`, `tol`; with `dne`: `left`, `right` | SymPy limit. `dne: true` passes only if the one-sided limits differ or the function oscillates (SymPy `AccumBounds`); `left`/`right` pin the one-sided values |
 | `epsilon-delta` | `var`, `f`, `a`, `L`, `delta` | `eps` | Checks a δ that works: `L` must be the limit, and for every ε tested (`eps` if given, else 1, 0.1, 0.01, 0.001) the sampled values of `|f − L|` on `0 < |x − a| < δ(ε)` stay below ε. Write δ in terms of `eps`, e.g. `Min(1, eps/7)` |
 | `root` | `var`, `f`, `a`, `b` | `target`, `value`, `tol` | IVT check: `f − target` is real, finite and has no jumps on `[a, b]` (sampled) and changes sign. With `value`, the root in `[a, b]` (bisection) must match within `tol` (default 5e-5) |
+| `tangent` | `var`, `f`, `at`, `line` | `normal: true` | `line` (the right side of y = …) must equal f(a) + f'(a)(x − a), or the normal line. Numeric step values may be the slope or f(a) |
+| `implicit` | `answer` and `F` (or `lhs`, `rhs`) | `var` (x), `dep` (y), `xs`, `at: [x0, y0]`, `slope` | dy/dx = −F_x/F_y. Answers simplified using the curve's own equation are accepted: they are compared at real points on the curve (found at the `xs`) |
 | `series-sum` | `term`, `index`, `start`, `value` | `tol` | Sum of the series |
 | `series-converges` | `term`, `index`, `start`, `converges` | | SymPy convergence test |
 | `interval` | `term`, `index`, `var`, `center`, `radius` | `left`, `right`, `start` | Radius by the ratio test, plus endpoint behaviour |

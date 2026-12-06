@@ -455,6 +455,11 @@ def V_derivative(b: dict) -> Callable[[sp.Expr, dict], None]:
     x = sym(b["var"])
     f, ans = P(b["f"]), P(b["answer"])
     order = int(b.get("order", 1))
+    if "at" in b:
+        # answer is the number f^(order)(at)
+        val = sp.diff(f, x, order).subs(x, P(b["at"]))
+        check_value(val, ans, b.get("tol"), "derivative at point: ")
+        return lambda e, s: check_value(e.subs(s) if s else e, ans, b.get("tol"), "step: ")
     vars_ = sorted(f.free_symbols | ans.free_symbols, key=str) or [x]
     dom = parse_domain(b.get("domain"), vars_)
     equivalent(sp.diff(f, x, order), ans, vars_, dom, what="derivative: ")
@@ -973,6 +978,108 @@ def V_root(b: dict) -> Callable[[sp.Expr, dict], None]:
 
 
 
+def V_tangent(b: dict) -> Callable[[sp.Expr, dict], None]:
+    """Tangent (or normal, with `normal: true`) line to y = f(x) at x = at.
+    `line` is the right-hand side y = line(x); compared as functions of x."""
+    require(b, "var", "f", "at", "line")
+    x = sym(b["var"])
+    f, a, line = P(b["f"]), P(b["at"]), P(b["line"])
+    m = sp.diff(f, x).subs(x, a)
+    y0 = f.subs(x, a)
+    if b.get("normal"):
+        if sp.simplify(m) == 0:
+            target = None  # vertical normal line x = a
+            raise VerifyError("normal line is vertical (x = a); state it with a `value` check instead")
+        target = y0 - (x - a) / m
+    else:
+        target = y0 + m * (x - a)
+    equivalent(sp.expand(line), sp.expand(target), [x], parse_domain(None, [x]), what="tangent line: ")
+
+    def step(e: sp.Expr, ssub: dict) -> None:
+        got = e.subs(ssub) if ssub else e
+        if got.free_symbols:
+            equivalent(got, target, [x], parse_domain(None, [x]), what="step: ")
+        else:
+            # a number in the chain: accept the slope or the point's y-value
+            gv = value_of(got)
+            if not (close(gv, value_of(m), None) or close(gv, value_of(y0), None)):
+                raise VerifyError(f"step value {got} is neither the slope {m} nor f(a) = {y0}")
+
+    return step
+
+
+def _curve_points(F: sp.Expr, x: sp.Symbol, y: sp.Symbol, xs: list[float]) -> list[tuple[float, float]]:
+    """Real points on F(x, y) = 0 at the given x values (polynomial in y: all real roots; else nsolve)."""
+    pts: list[tuple[float, float]] = []
+    for x0 in xs:
+        g = F.subs(x, sp.Float(x0))
+        ys: list[float] = []
+        try:
+            poly = sp.Poly(g, y)
+            ys = [complex(r).real for r in poly.nroots(n=15) if abs(complex(r).imag) < 1e-9]
+        except (sp.PolynomialError, sp.polys.polyerrors.GeneratorsNeeded, TypeError):
+            for guess in (-3.0, -1.0, -0.3, 0.3, 1.0, 3.0):
+                try:
+                    r = float(sp.nsolve(g, y, guess))
+                    if all(abs(r - q) > 1e-6 for q in ys):
+                        ys.append(r)
+                except (ValueError, ZeroDivisionError, TypeError):
+                    pass
+        pts += [(x0, y0) for y0 in ys]
+    return pts
+
+
+def V_implicit(b: dict) -> Callable[[sp.Expr, dict], None]:
+    """Implicit differentiation of F(x, y) = 0 (give `F` as `lhs - rhs`, or `lhs` and `rhs`).
+    `answer` is dy/dx in x and y; checked against -F_x/F_y at real points of the curve, so answers
+    simplified with the curve's own equation are accepted. Optional `at: [x0, y0]` + `slope`."""
+    require(b, "answer")
+    x, y = sym(b.get("var", "x")), sym(b.get("dep", "y"))
+    if "F" in b:
+        F = P(b["F"])
+    else:
+        require(b, "lhs", "rhs")
+        F = P(b["lhs"]) - P(b["rhs"])
+    ans = P(b["answer"])
+    true = -sp.diff(F, x) / sp.diff(F, y)
+    if sp.simplify(true - ans) != 0:
+        xs = [float(v) for v in b.get("xs", [-1.7, -0.9, -0.35, 0.4, 1.1, 1.9])]
+        pts = _curve_points(F, x, y, xs)
+        if len(pts) < 2:
+            raise VerifyError("could not find points on the curve to compare dy/dx; give `xs` inside the curve's x-range")
+        for x0, y0 in pts:
+            tv = complex(true.subs({x: x0, y: y0}).evalf())
+            if not (abs(tv) < 1e9):
+                continue
+            av = complex(ans.subs({x: x0, y: y0}).evalf())
+            if not close(tv, av, 1e-7):
+                raise VerifyError(f"at ({x0:.4g}, {y0:.4g}) on the curve dy/dx = {tv.real:.6g}, answer gives {av.real:.6g}")
+    slope_target = None
+    if "at" in b:
+        x0, y0 = P(b["at"][0]), P(b["at"][1])
+        if not close(value_of(F.subs({x: x0, y: y0})), 0, 1e-9):
+            raise VerifyError(f"({x0}, {y0}) is not on the curve")
+        slope_target = true.subs({x: x0, y: y0})
+        if "slope" in b:
+            check_value(slope_target, P(b["slope"]), b.get("tol"), "slope at point: ")
+
+    def step(e: sp.Expr, ssub: dict) -> None:
+        got = e.subs(ssub) if ssub else e
+        if got.free_symbols:
+            if sp.simplify(got - ans) != 0 and sp.simplify(got - true) != 0:
+                pts = _curve_points(F, x, y, [-1.3, 0.6, 1.4])
+                for x0, y0 in pts:
+                    if not close(complex(got.subs({x: x0, y: y0}).evalf()), complex(true.subs({x: x0, y: y0}).evalf()), 1e-7):
+                        raise VerifyError("step dy/dx does not match on the curve")
+        else:
+            if slope_target is None:
+                raise VerifyError("numeric step needs `at` on the implicit block")
+            check_value(got, slope_target, b.get("tol"), "step slope: ")
+
+    return step
+
+
+
 TYPES: dict[str, Callable[[dict], Callable[[sp.Expr, dict], None]]] = {
     "antiderivative": V_antiderivative,
     "definite": lambda b: V_definite(b, improper=False),
@@ -980,6 +1087,8 @@ TYPES: dict[str, Callable[[dict], Callable[[sp.Expr, dict], None]]] = {
     "comparison": V_comparison,
     "epsilon-delta": V_epsilon_delta,
     "root": V_root,
+    "tangent": V_tangent,
+    "implicit": V_implicit,
     "equal": V_equal,
     "value": V_value,
     "derivative": V_derivative,
@@ -1040,6 +1149,7 @@ _LATEX_REPL = [
     (r"\\operatorname\{arcsec\}", r"\\arcsec"), (r"\\mathrm\{d\}", "d"), (r"\\displaystyle", ""), (r"\\big", ""), (r"\\Big", ""),
     # TeX shorthand: \sqrt3 -> \sqrt{3}, \frac12 -> \frac{1}{2}, \frac1{16} -> \frac{1}{16}
     (r"(\d)\{,\}(\d)", r"\1\2"),  # thousands separator 490{,}000
+    (r"\\sqrt\s+([A-Za-z0-9])", r"\\sqrt{\1}"),  # \sqrt x -> \sqrt{x}
     (r"\\sqrt(\d)", r"\\sqrt{\1}"),
     (r"\\frac(\d)(\d)", r"\\frac{\1}{\2}"),
     (r"\\frac(\d)\{", r"\\frac{\1}{"),
