@@ -60,6 +60,24 @@ export const WIDGETS = {
   QuadraticExplorer: lazyWidget('QuadraticExplorer', () => import('./QuadraticExplorer')),
   SinusoidExplorer: lazyWidget('SinusoidExplorer', () => import('./SinusoidExplorer')),
   TaylorExplorer: lazyWidget('TaylorExplorer', () => import('./TaylorExplorer')),
+<<<<<<< HEAD
   UnitCircle: lazyWidget('UnitCircle', () => import('./UnitCircle')),
   VectorSum: lazyWidget('VectorSum', () => import('./VectorSum')),
+=======
+  MotionGraphs: lazyWidget('MotionGraphs', () => import('./MotionGraphs')),
+  VectorAdder: lazyWidget('VectorAdder', () => import('./VectorAdder')),
+  ProjectileLab: lazyWidget('ProjectileLab', () => import('./ProjectileLab')),
+  InclineLab: lazyWidget('InclineLab', () => import('./InclineLab')),
+  CircularMotion: lazyWidget('CircularMotion', () => import('./CircularMotion')),
+  DragFall: lazyWidget('DragFall', () => import('./DragFall')),
+  EnergyLandscape: lazyWidget('EnergyLandscape', () => import('./EnergyLandscape')),
+  CollisionLab: lazyWidget('CollisionLab', () => import('./CollisionLab')),
+  RollingRace: lazyWidget('RollingRace', () => import('./RollingRace')),
+  OrbitLab: lazyWidget('OrbitLab', () => import('./OrbitLab')),
+  Oscillator: lazyWidget('Oscillator', () => import('./Oscillator')),
+  PendulumLab: lazyWidget('PendulumLab', () => import('./PendulumLab')),
+  WaveLab: lazyWidget('WaveLab', () => import('./WaveLab')),
+  DopplerLab: lazyWidget('DopplerLab', () => import('./DopplerLab')),
+  VenturiTube: lazyWidget('VenturiTube', () => import('./VenturiTube')),
+>>>>>>> a6e9de3 (Physics 1: 15 mechanics/waves widgets; kinematics topics units, vectors, 1D motion, constant acceleration, motion from acceleration)
 };

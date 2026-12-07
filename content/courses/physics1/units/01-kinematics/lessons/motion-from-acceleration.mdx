@@ -1,9 +1,168 @@
 ---
 id: physics1.motion-from-acceleration
 title: Velocity and position from acceleration
-status: planned
+status: ready
 prerequisites:
   - physics1.motion-1d-calculus
   - calc1.antiderivatives
-estMinutes: 25
+estMinutes: 50
+description: Run the derivative chain backward, integrating any acceleration a(t), a(v) or a(x) to get velocity and position, with initial conditions fixing the constants.
+summary:
+  - label: Velocity from acceleration (net change)
+    tex: 'v(t) = v_0 + \int_0^t a(t'')\,dt'''
+  - label: Position from velocity
+    tex: 'x(t) = x_0 + \int_0^t v(t'')\,dt'''
+  - label: Chain rule form of acceleration
+    tex: 'a = \frac{dv}{dt} = v\,\frac{dv}{dx}'
+  - label: Acceleration depends on velocity
+    tex: 't = \int_{v_0}^{v} \frac{dv''}{a(v'')},\qquad x - x_0 = \int_{v_0}^{v} \frac{v''\,dv''}{a(v'')}'
+  - label: Acceleration depends on position
+    tex: '\tfrac12 v^2 - \tfrac12 v_0^2 = \int_{x_0}^{x} a(x'')\,dx'''
+  - label: Distance traveled vs displacement
+    tex: '\text{distance} = \int_{t_1}^{t_2} \lvert v(t)\rvert\,dt,\qquad \Delta x = \int_{t_1}^{t_2} v(t)\,dt'
 ---
+
+## Running the derivatives backward
+
+Differentiating takes you down the chain: position, then velocity, then acceleration. In practice you are often handed the bottom of the chain. An accelerometer in a phone or a drone measures acceleration, not position. Newton's second law gives you $a = F/m$, and the force may depend on time (a motor ramping up), on speed (air or water drag) or on position (a spring). To find where the object goes, you integrate back up.
+
+Integration is the reverse of differentiation, but it loses one piece of information at each step: the constant. Infinitely many motions share the same $a(t)$; they differ only in where they started and how fast. That is why every integration needs an **initial condition**.
+
+The graphs below show a constant-jerk motion: the acceleration changes linearly in time. Watch how the velocity becomes a parabola and the position a cubic. The area under the $a$-$t$ graph between two times is the change in velocity; the area under the $v$-$t$ graph is the change in position.
+
+<MotionGraphs preset="jerk" />
+
+<Theorem name="Net change (fundamental theorem of calculus for motion)">
+If $a(t)$ is known and $v(0) = v_0$, $x(0) = x_0$, then
+$$
+v(t) = v_0 + \int_0^t a(t')\,dt', \qquad x(t) = x_0 + \int_0^t v(t')\,dt'.
+$$
+Geometrically: $\Delta v$ is the signed area under the $a$-$t$ graph, and $\Delta x$ is the signed area under the $v$-$t$ graph.
+</Theorem>
+
+With $a$ constant these two integrals give $v = v_0 + at$ and $x = x_0 + v_0 t + \tfrac12 a t^2$. Every other case uses exactly the same two integrals; only the integrand changes.
+
+### When the acceleration depends on velocity or position
+
+Drag depends on speed, spring forces depend on position, so often you know $a(v)$ or $a(x)$ instead of $a(t)$. You cannot integrate $a(v)$ "with respect to $t$" directly, because you do not yet know $v(t)$. The fix is to separate variables, and the chain rule supplies a second form of $a$ for questions about distance:
+
+$$
+a = \frac{dv}{dt} = \frac{dv}{dx}\,\frac{dx}{dt} = v\,\frac{dv}{dx}.
+$$
+
+<Definition term="Chain-rule form of acceleration">
+For motion along $x$, $a = v\,\dfrac{dv}{dx}$. It expresses the acceleration as the rate of change of velocity per meter traveled, times the velocity. It lets you relate speed to position without ever finding $t$.
+</Definition>
+
+- **$a = a(v)$, question about time:** $dt = \dfrac{dv}{a(v)}$, so $t = \displaystyle\int_{v_0}^{v} \frac{dv'}{a(v')}$.
+- **$a = a(v)$, question about distance:** $dx = \dfrac{v\,dv}{a(v)}$, so $x - x_0 = \displaystyle\int_{v_0}^{v} \frac{v'\,dv'}{a(v')}$.
+- **$a = a(x)$:** $v\,dv = a(x)\,dx$, so $\tfrac12 v^2 - \tfrac12 v_0^2 = \displaystyle\int_{x_0}^{x} a(x')\,dx'$. (In a later unit you will recognize this as the work-energy theorem divided by the mass.)
+
+<KeyIdea>Integrate acceleration to get velocity and velocity to get position, fixing one constant per integration with an initial condition; if a depends on v or x, separate variables, using a = v dv/dx whenever the question is about distance.</KeyIdea>
+
+### Displacement versus distance
+
+$\int v\,dt$ is a **signed** area: motion backward cancels motion forward. If the velocity changes sign, the distance traveled is $\int \lvert v\rvert\,dt$. Find where $v = 0$, split the interval there, and add the magnitudes of the pieces.
+
+### How to solve these
+
+1. **Identify what $a$ depends on:** $t$, $v$ or $x$. That decides the method.
+2. **Write the initial conditions** ($x_0$, $v_0$ at $t_0$) before integrating.
+3. **$a(t)$:** integrate with limits (or integrate and then fix $+C$ with the initial value). Repeat for $x$.
+4. **$a(v)$:** separate. Use $dv/dt$ for time questions and $v\,dv/dx$ for distance questions.
+5. **$a(x)$:** use $v\,dv = a\,dx$ to get $v(x)$; the turning points are where $v = 0$.
+6. **Check:** units of every constant, the initial conditions in your final formula, and a limiting case (for example, the constant-$a$ result).
+
+## Worked examples
+
+<WorkedExample title="An electric car whose push fades (a depends on t)">
+An electric car starts from rest. As the motor's torque falls off with rising speed, the acceleration tapers as $a(t) = 4.00 - 0.500t$ (in $\text{m/s}^2$, $t$ in s) for $0 \le t \le 8.00$ s. Find its speed and the distance covered at $t = 8.00$ s.
+
+<Solution>
+Integrate from the initial condition $v(0) = 0$:
+
+$$
+v(t) = \int_0^t (4.00 - 0.500t')\,dt' = 4.00t - 0.250t^2, \qquad v(8.00) = 32.0 - 16.0 = 16.0\ \text{m/s}.
+$$
+
+Integrate again with $x(0) = 0$:
+
+$$
+x(t) = \int_0^t (4.00t' - 0.250t'^2)\,dt' = 2.00t^2 - \frac{t^3}{12.0}, \qquad x(8.00) = 128 - 42.7 = 85.3\ \text{m}.
+$$
+
+Check the units: $0.500$ is in $\text{m/s}^3$, so $0.250t^2$ is in m/s. Notice the average velocity is $85.3/8.00 = 10.7$ m/s, not $\tfrac12(0 + 16.0) = 8.0$ m/s: that midpoint shortcut is only valid for constant acceleration. The car gains most of its speed early, so it covers more ground than a constant-acceleration car with the same final speed.
+</Solution>
+</WorkedExample>
+
+<WorkedExample title="A coasting boat with linear drag (a depends on v)">
+A small boat cuts its engine while moving at $8.00$ m/s. At low speed the water drag gives $a = -kv$ with $k = 0.400\ \text{s}^{-1}$. (a) Find $v(t)$ and $x(t)$. (b) How long and how far until it slows to $1.00$ m/s? (c) How far does it coast in total?
+
+<Solution>
+(a) Separate variables in $dv/dt = -kv$:
+
+$$
+\int_{v_0}^{v} \frac{dv'}{v'} = -k\int_0^t dt' \;\Rightarrow\; \ln\frac{v}{v_0} = -kt \;\Rightarrow\; v(t) = v_0 e^{-kt}.
+$$
+
+Integrate once more: $x(t) = \displaystyle\int_0^t v_0 e^{-kt'}\,dt' = \frac{v_0}{k}\left(1 - e^{-kt}\right)$.
+
+(b) Time: $t = \dfrac{1}{k}\ln\dfrac{v_0}{v} = \dfrac{\ln 8}{0.400} = 5.20$ s. For the distance, the chain-rule form is quicker: $v\,dv/dx = -kv$ gives $dv/dx = -k$, so
+
+$$
+v = v_0 - kx \;\Rightarrow\; x = \frac{v_0 - v}{k} = \frac{8.00 - 1.00}{0.400} = 17.5\ \text{m}.
+$$
+
+(c) As $t \to \infty$, $x \to v_0/k = 20.0$ m. The boat never quite stops in this model, yet it covers a finite distance. Real boats do stop, because other forces (and a different drag law) take over at very low speed.
+</Solution>
+</WorkedExample>
+
+<WorkedExample title="A pinball plunger (a depends on x)">
+A pinball plunger and ball are pulled back $5.00$ cm and released from rest. While the spring pushes, the acceleration is $a(x) = -\omega^2 x$ with $\omega^2 = 400\ \text{s}^{-2}$, where $x$ is measured from the spring's relaxed position. The ball leaves the plunger at $x = 0$. Find its launch speed.
+
+<Solution>
+Use $v\,dv = a(x)\,dx$ from $x_0 = -0.0500$ m (where $v = 0$) to $x = 0$:
+
+$$
+\tfrac12 v^2 - 0 = \int_{-0.0500}^{0} (-400x)\,dx = -200x^2\Big|_{-0.0500}^{0} = 0.500\ \text{m}^2/\text{s}^2.
+$$
+
+So $v = 1.00$ m/s. Symbolically $v = \omega\,\lvert x_0\rvert = (20.0\ \text{s}^{-1})(0.0500\ \text{m})$, which has the right units. Doubling the pull-back doubles the launch speed. No time was needed at any point.
+</Solution>
+</WorkedExample>
+
+<WorkedExample title="Net displacement versus distance">
+A lab cart has $a(t) = 6t - 12$ (in $\text{m/s}^2$) and $v(0) = 9.00$ m/s. Find its displacement and the total distance traveled from $t = 0$ to $t = 4.00$ s.
+
+<Solution>
+$v(t) = 9 + \int_0^t (6t' - 12)\,dt' = 3t^2 - 12t + 9 = 3(t - 1)(t - 3)$ m/s. The velocity is positive, then negative on $1 < t < 3$, then positive again.
+
+Displacement: $\Delta x = \int_0^4 (3t^2 - 12t + 9)\,dt = \left[t^3 - 6t^2 + 9t\right]_0^4 = 64 - 96 + 36 = 4.00$ m.
+
+Distance: split at the zeros. With $F(t) = t^3 - 6t^2 + 9t$: $F(1) - F(0) = 4$, $F(3) - F(1) = 0 - 4 = -4$, $F(4) - F(3) = 4$. Total distance $= 4 + 4 + 4 = 12.0$ m, three times the displacement.
+</Solution>
+</WorkedExample>
+
+<Callout kind="ee" title="Inertial navigation, integrators and capacitor voltage">
+An IMU (the accelerometer and gyro chip in phones, drones and cars) estimates position by integrating measured acceleration twice, exactly as on this page. Any constant sensor bias $b$ integrates into a velocity error $bt$ and a position error $\tfrac12 bt^2$. A tiny bias of $0.0200\ \text{m/s}^2$ becomes a $36.0$ m position error after one minute. This quadratic drift is why inertial navigation is fused with GPS, wheel encoders or cameras (a Kalman filter).
+
+The same mathematics runs electrical circuits. A capacitor voltage is the integral of its current, $v_C(t) = v_C(0) + \frac{1}{C}\int_0^t i\,dt'$, and an inductor current is the integral of its voltage, $i_L(t) = i_L(0) + \frac{1}{L}\int_0^t v\,dt'$. The initial voltage on the capacitor plays exactly the role of $v_0$, and an op-amp integrator circuit is a hardware version of the net-change theorem. Those initial conditions become the "initial state" that every transient circuit analysis needs.
+</Callout>
+
+<Callout kind="tip" title="Pick the form of a that matches the question">
+If acceleration depends on velocity, there are two separations and one is usually far easier. Asked "how long?", use $dv/dt$. Asked "how far?", use $v\,dv/dx$; for linear drag it turns an exponential problem into the straight line $v = v_0 - kx$. Two cheap checks then catch most errors: put $t = 0$ (or $x = x_0$) into your final formula and confirm it returns the initial conditions, and let the varying part of $a$ go to zero (for example $k \to 0$) to confirm you recover constant-velocity or constant-acceleration motion.
+</Callout>
+
+<Callout kind="warning">
+- Forgetting the constant of integration, or setting it to zero when the object did not start from rest at the origin.
+- Using constant-acceleration formulas such as $x = v_0 t + \tfrac12 a t^2$ or the midpoint average velocity when $a$ varies.
+- Integrating $a(v)$ or $a(x)$ "with respect to $t$" as if $v$ or $x$ were a constant.
+- Reporting displacement when the question asks for distance traveled; check whether $v$ changes sign.
+- Unit slips in coefficients: in $a = c\,t$ the constant $c$ is in $\text{m/s}^3$; in $a = -kv$, $k$ is in $\text{s}^{-1}$.
+</Callout>
+
+## Further reading
+
+- OpenStax, *University Physics Volume 1*, [§3.6 Finding Velocity and Displacement from Acceleration](https://openstax.org/books/university-physics-volume-1/pages/3-6-finding-velocity-and-displacement-from-acceleration): integral kinematics with a decelerating motorboat example.
+- Brown University EN4, [Straight-line motion examples](https://www.brown.edu/Departments/Engineering/Courses/En4/notes_old/straightlline/Straightlineex.htm): engineering examples for acceleration given as a function of time, velocity (ship drag) and position (springs), using $a = v\,dv/ds$.
+- HyperPhysics, [Velocity with Linear Drag](https://hyperphysics.gsu.edu/hbase/lindrg2.html): the exponential solution for drag proportional to speed.

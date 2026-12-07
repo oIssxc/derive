@@ -80,6 +80,7 @@ export const topicFrontmatterSchema = z
  * block is an object; the Python verifier checks every field in depth.
  */
 export const verifyTypes = [
+  'quantity',
   'antiderivative',
   'definite',
   'improper',
