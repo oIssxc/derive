@@ -1,9 +1,204 @@
 ---
 id: physics1.damped-driven-oscillations
 title: Damped and driven oscillations and resonance
-status: planned
+status: ready
 prerequisites:
   - physics1.simple-harmonic-motion
   - calc2.de-modeling
-estMinutes: 25
+estMinutes: 55
+description: Friction turns SHM into a decaying oscillation with three regimes, a periodic push sustains it, and when the push matches the natural frequency the response peaks with a sharpness set by the quality factor, exactly as in a series RLC circuit.
+flags: [important-ee]
+summary:
+  - label: Damped oscillator
+    tex: 'm\ddot x + b\dot x + kx = 0,\qquad \gamma = \frac{b}{2m},\quad \omega_0 = \sqrt{\frac{k}{m}}'
+  - label: Underdamped solution
+    tex: 'x(t) = A_0 e^{-\gamma t}\cos(\omega_d t + \phi),\qquad \omega_d = \sqrt{\omega_0^2 - \gamma^2}'
+  - label: Three cases (critical damping constant)
+    tex: 'b < b_c\ \text{under},\quad b = b_c\ \text{critical},\quad b > b_c\ \text{over};\qquad b_c = 2\sqrt{mk}'
+  - label: Quality factor
+    tex: 'Q = \frac{\omega_0}{2\gamma} = \frac{m\omega_0}{b} = \frac{\omega_0}{\Delta\omega},\qquad E(t) \approx E_0 e^{-\omega_0 t/Q}'
+  - label: Driven steady-state amplitude
+    tex: 'A(\omega) = \frac{F_0}{\sqrt{(k - m\omega^2)^2 + (b\omega)^2}},\qquad A(\omega_0) = \frac{F_0}{b\omega_0} = Q\,\frac{F_0}{k}'
+  - label: Series RLC analogue
+    tex: 'L\ddot q + R\dot q + \frac{q}{C} = V(t),\qquad \omega_0 = \frac{1}{\sqrt{LC}},\quad Q = \frac{1}{R}\sqrt{\frac{L}{C}}'
 ---
+
+## Real oscillators lose energy, and can be pumped
+
+A real spring in air, a car on its suspension, or a needle on a meter does not oscillate forever. A drag force steals a little energy each cycle and the swings shrink. Push the system periodically instead and it settles into steady motion at the **pushing** frequency, with an amplitude that becomes huge when you push at its natural frequency. That is **resonance**, and it is the same physics whether the oscillator is a bridge, a quartz crystal or a radio tuner.
+
+Start with damping. Raise $b$ in the widget and watch the decay speed up, then the oscillation disappear altogether.
+
+<Oscillator mode="damped" />
+
+### The damped oscillator
+
+Add a velocity-proportional drag $-b\dot x$ (a good model for a piston in oil or a magnet moving past a conductor) to Hooke's law:
+$$
+m\ddot x = -kx - b\dot x \qquad\Longrightarrow\qquad \ddot x + 2\gamma\dot x + \omega_0^2 x = 0,\qquad \gamma = \frac{b}{2m},\ \ \omega_0 = \sqrt{\frac{k}{m}}.
+$$
+This is a linear constant-coefficient ODE. Try $x = e^{rt}$: the characteristic equation $r^2 + 2\gamma r + \omega_0^2 = 0$ gives
+$$
+r = -\gamma \pm \sqrt{\gamma^2 - \omega_0^2}.
+$$
+The sign of $\gamma^2 - \omega_0^2$ decides everything.
+
+<Definition term="Underdamped, critically damped, overdamped">
+With $b_c = 2\sqrt{mk}$ (equivalently $\gamma = \omega_0$):
+
+- **Underdamped** ($b < b_c$): complex roots, $x = A_0e^{-\gamma t}\cos(\omega_d t + \phi)$ with $\omega_d = \sqrt{\omega_0^2 - \gamma^2}$. It oscillates inside a shrinking exponential envelope, slightly slower than the undamped system.
+- **Critically damped** ($b = b_c$): a repeated root, $x = (C_1 + C_2t)e^{-\omega_0 t}$. It returns to equilibrium as fast as possible without overshooting.
+- **Overdamped** ($b > b_c$): two real negative roots, $x = C_1e^{r_1t} + C_2e^{r_2t}$. No oscillation, and a slower creep back than critical.
+
+The **damping ratio** $\zeta = b/b_c = \gamma/\omega_0$ summarizes it: $\zeta < 1$, $= 1$, $> 1$.
+</Definition>
+
+Energy leaks at the rate $\frac{dE}{dt} = \frac{d}{dt}\left(\tfrac12 m\dot x^2 + \tfrac12 kx^2\right) = \dot x(m\ddot x + kx) = -b\dot x^2$: the drag force times the velocity. For light damping the energy decays as $e^{-2\gamma t}$, twice as fast as the amplitude.
+
+<Definition term="Quality factor Q">
+$$
+Q = \frac{\omega_0}{2\gamma} = \frac{m\omega_0}{b} = \frac{\sqrt{mk}}{b} = 2\pi\,\frac{\text{energy stored}}{\text{energy lost per cycle}}\quad(\text{light damping}).
+$$
+High $Q$ means many cycles before the ringing dies: a guitar string has $Q$ of order $10^3$, a quartz watch crystal around $10^4$ to $10^5$, a car suspension below $2$.
+</Definition>
+
+### The driven oscillator
+
+Now add a periodic force $F_0\cos\omega t$, where $\omega$ is the **driving** frequency (set by you, not by the system):
+$$
+m\ddot x + b\dot x + kx = F_0\cos\omega t.
+$$
+The general solution is the damped transient (which dies out) plus a **steady-state** response at the driving frequency, $x_p = A\cos(\omega t - \delta)$. Substituting it and matching the $\cos$ and $\sin$ terms gives the amplitude and the phase lag.
+
+Sweep the driving frequency in the widget and watch the steady amplitude peak near $\omega_0$; lower $b$ and the peak gets taller and narrower.
+
+<Oscillator mode="driven" />
+
+<Theorem name="Steady-state response of a driven oscillator">
+For $m\ddot x + b\dot x + kx = F_0\cos\omega t$, after transients decay
+$$
+x(t) = A(\omega)\cos(\omega t - \delta),\qquad A(\omega) = \frac{F_0}{\sqrt{(k - m\omega^2)^2 + (b\omega)^2}},\qquad \tan\delta = \frac{b\omega}{k - m\omega^2}.
+$$
+At $\omega = \omega_0$ the response lags the force by exactly $90^\circ$ (the velocity is in phase with the force, so the force does maximum positive work) and $A = F_0/(b\omega_0) = Q\,F_0/k$: the static deflection $F_0/k$ magnified $Q$ times. The amplitude peak itself sits slightly lower, at $\omega = \sqrt{\omega_0^2 - 2\gamma^2}$, and for light damping the full width of the power curve at half maximum is $\Delta\omega = 2\gamma = b/m$, so $Q = \omega_0/\Delta\omega$.
+</Theorem>
+
+Far below resonance ($\omega \ll \omega_0$) the spring dominates and $x \approx F_0/k$ in phase with the force. Far above ($\omega \gg \omega_0$) the mass dominates, $x \approx F_0/(m\omega^2)$, and the motion is $180^\circ$ out of phase: the block cannot keep up.
+
+### Tacoma Narrows: myth and fact
+
+**The myth:** gusts of wind happened to push the bridge at its natural frequency, and resonance tore it apart. **The facts:** on 7 November 1940 the wind was fairly steady, about $68$ km/h ($42$ mph), not a periodic push. After the deck switched from vertical bouncing to a twisting mode (about $12$ cycles per minute, or $0.2$ Hz), the twisting itself changed how air flowed over the deck, and the airflow then pushed in step with the motion. That is **self-excited aeroelastic flutter**: the wind acts like a *negative* damping term, so $b_{\text{eff}} < 0$ and the "decay" $e^{-\gamma t}$ becomes exponential growth. No external force was tuned to anything. Modern decks are stiffer, aerodynamically shaped and often slotted, and are wind-tunnel tested for flutter.
+
+<KeyIdea>Damping sets how fast free oscillations die ($e^{-\gamma t}$) and how sharp the resonance is ($Q = \omega_0/2\gamma$): the same number $Q$ is the ring-down count and the resonant amplification.</KeyIdea>
+
+### How to solve these
+
+1. Write $m\ddot x + b\dot x + kx = F(t)$ and compute $\omega_0 = \sqrt{k/m}$, $\gamma = b/2m$ (or $b_c = 2\sqrt{mk}$).
+2. Classify: compare $b$ with $b_c$ (or $\gamma$ with $\omega_0$).
+3. Free motion: write the matching solution form and fix the two constants from $x(0)$ and $\dot x(0)$.
+4. Driven motion: use $A(\omega)$ and $\delta$; at resonance use $A = QF_0/k$.
+5. For decay questions use the envelope $e^{-\gamma t}$ for amplitude and $e^{-2\gamma t}$ for energy.
+
+## Worked examples
+
+<WorkedExample title="Solving the damped ODE from initial conditions">
+A $0.500$ kg block on a spring with $k = 200$ N/m moves through oil with $b = 2.00$ kg/s. It is pulled to $x_0 = 5.00$ cm and released from rest. Find $x(t)$, the quality factor, and the time for the amplitude to halve.
+
+<Solution>
+$\omega_0 = \sqrt{200/0.500} = 20.0$ rad/s and $\gamma = b/2m = 2.00\ \text{s}^{-1}$. Since $\gamma < \omega_0$ the motion is underdamped, with
+$$
+\omega_d = \sqrt{20.0^2 - 2.00^2} = \sqrt{396} = 19.9\ \text{rad/s}.
+$$
+Write $x = e^{-2t}(C_1\cos\omega_d t + C_2\sin\omega_d t)$. Then $x(0) = C_1 = 0.0500$ m, and
+$$
+\dot x(0) = -\gamma C_1 + \omega_d C_2 = 0 \;\Rightarrow\; C_2 = \frac{\gamma}{\omega_d}C_1 = \frac{2.00}{19.9}(0.0500) = 0.00503\ \text{m}.
+$$
+$$
+x(t) = e^{-2.00t}\left[0.0500\cos(19.9t) + 0.00503\sin(19.9t)\right]\ \text{m}.
+$$
+Quality factor $Q = \omega_0/2\gamma = 20.0/4.00 = 5.00$. The envelope $e^{-2t}$ halves when $t = \ln 2/2.00 = 0.347$ s, a bit over one oscillation ($2\pi/\omega_d = 0.316$ s).
+</Solution>
+</WorkedExample>
+
+<WorkedExample title="Sizing a shock absorber">
+One corner of a car carries $400$ kg on a spring with $k = 2.50\times10^4$ N/m. Find the critical damping constant, the damper constant for a damping ratio $\zeta = 0.30$ (a typical comfort setting), the resulting bounce frequency, and how much the amplitude shrinks in one bounce.
+
+<Solution>
+$\omega_0 = \sqrt{2.50\times10^4/400} = 7.91$ rad/s. Critical damping: $b_c = 2\sqrt{mk} = 2\sqrt{(400)(2.50\times10^4)} = 6.32\times10^3$ kg/s.
+
+The damper: $b = 0.30\,b_c = 1.90\times10^3$ kg/s. Then $\gamma = \zeta\omega_0 = 2.37\ \text{s}^{-1}$ and
+$$
+\omega_d = \omega_0\sqrt{1 - \zeta^2} = 7.54\ \text{rad/s},\qquad f_d = 1.20\ \text{Hz}.
+$$
+In one period $T_d = 2\pi/\omega_d = 0.833$ s the amplitude is multiplied by $e^{-\gamma T_d} = e^{-1.98} = 0.139$. After a bump the car rebounds once, at about $14\%$ of the first excursion, and is essentially still. Critical damping would kill the rebound entirely but would transmit road bumps harshly, so passenger cars are deliberately underdamped; worn shocks (small $b$) let the car keep bouncing.
+</Solution>
+</WorkedExample>
+
+<WorkedExample title="Driving near resonance">
+A $2.00$ kg mass on a spring with $k = 800$ N/m and damping $b = 4.00$ kg/s is driven by $F_0 = 5.00$ N. Compare the steady-state amplitude at $\omega = 20.0$ rad/s and at $\omega = 15.0$ rad/s with the static deflection.
+
+<Solution>
+$\omega_0 = \sqrt{800/2.00} = 20.0$ rad/s and $Q = m\omega_0/b = 10.0$. Static deflection: $F_0/k = 6.25$ mm.
+
+At resonance the spring and inertia terms cancel ($k - m\omega_0^2 = 0$):
+$$
+A = \frac{F_0}{b\omega_0} = \frac{5.00}{(4.00)(20.0)} = 0.0625\ \text{m} = 62.5\ \text{mm} = Q\cdot 6.25\ \text{mm}.
+$$
+At $\omega = 15.0$ rad/s: $k - m\omega^2 = 800 - 450 = 350$ N/m and $b\omega = (4.00)(15.0) = 60.0$ N/m, so
+$$
+A = \frac{5.00}{\sqrt{350^2 + 60.0^2}} = \frac{5.00}{355} = 14.1\ \text{mm}.
+$$
+Detuning by $25\%$ cuts the response by a factor of about $4.4$; with less damping the drop would be even steeper.
+</Solution>
+</WorkedExample>
+
+<WorkedExample title="A series RLC tuner">
+A series circuit has $L = 10.0$ mH, $C = 1.00\ \mu\text{F}$ and $R = 20.0\ \Omega$, driven by a $5.00$ V amplitude source. Find the resonant frequency, $Q$, the bandwidth, and the current and capacitor-voltage amplitudes at resonance.
+
+<Solution>
+$$
+\omega_0 = \frac{1}{\sqrt{LC}} = \frac{1}{\sqrt{(0.0100)(1.00\times10^{-6})}} = 1.00\times10^4\ \text{rad/s},\qquad f_0 = 1.59\ \text{kHz}.
+$$
+$Q = \frac{1}{R}\sqrt{L/C} = \frac{1}{20.0}\sqrt{10^4} = 5.00$ and the bandwidth is $\Delta f = f_0/Q = 318$ Hz.
+
+At resonance the inductor and capacitor reactances cancel, so the current amplitude is $V_0/R = 0.250$ A, and the capacitor voltage amplitude is
+$$
+V_C = \frac{I_0}{\omega_0 C} = \frac{0.250}{(10^4)(10^{-6})} = 25.0\ \text{V} = Q\,V_0.
+$$
+A $5$ V source produces $25$ V across the capacitor: the electrical version of "amplitude $= Q$ times the static response."
+</Solution>
+</WorkedExample>
+
+<Callout kind="ee" title="Mass-spring-damper and series RLC are the same equation">
+Kirchhoff's voltage law for a series RLC loop driven by $V_0\cos\omega t$ is $L\ddot q + R\dot q + q/C = V_0\cos\omega t$. Term for term:
+
+| Mechanical | Electrical |
+| --- | --- |
+| displacement $x$ | charge $q$ |
+| velocity $\dot x$ | current $i$ |
+| mass $m$ | inductance $L$ |
+| damping $b$ | resistance $R$ |
+| stiffness $k$ | elastance $1/C$ |
+| force $F$ | voltage $V$ |
+| $\omega_0 = \sqrt{k/m}$, $Q = \sqrt{mk}/b$ | $\omega_0 = 1/\sqrt{LC}$, $Q = \sqrt{L/C}/R$ |
+
+So everything in this lesson carries over: critical damping is $R = 2\sqrt{L/C}$ (the fastest settling of a pulse circuit without ringing), the ring-down after a step is $e^{-Rt/2L}$, and the bandwidth of a tuned amplifier or filter is $\Delta\omega = R/L$. Engineers use the same second-order model, with the same $\zeta$ and $Q$, to tune control loops, servo motors and sensor front ends.
+</Callout>
+
+<Callout kind="tip" title="Read Q off a ring-down by counting">
+The amplitude falls by a factor $e$ in time $1/\gamma = 2Q/\omega_0$, which is $Q/\pi$ periods. So $Q \approx \pi \times$ (number of cycles for the amplitude to drop to $37\%$). If a struck tuning fork's sound amplitude takes about $300$ cycles to fall to $37\%$, its $Q$ is about $940$. Equivalently, the number of visible cycles before the ringing fades into noise is roughly $Q$. Two quick checks on any damped result: setting $b = 0$ must give back SHM, and at $\omega = 0$ the driven amplitude must be the static $F_0/k$.
+</Callout>
+
+<Callout kind="warning">
+- Confusing the driving frequency $\omega$ with the natural frequency $\omega_0$. The steady state oscillates at $\omega$, always.
+- Using $e^{-bt/m}$ for the amplitude envelope. The amplitude decays as $e^{-bt/2m}$; the energy decays as $e^{-bt/m}$.
+- Thinking critical damping means "the most damping." It is the boundary case that returns fastest without overshoot; overdamping returns more slowly.
+- Assuming resonance needs no damping to stay finite. Without damping the steady amplitude at $\omega_0$ is infinite in the model; it is $b$ alone that limits it.
+- Calling the Tacoma Narrows collapse a textbook resonance. It was self-excited flutter driven by a steady wind (see above).
+</Callout>
+
+## Further reading
+
+- OpenStax, *University Physics Volume 1*, [§15.5 Damped Oscillations](https://openstax.org/books/university-physics-volume-1/pages/15-5-damped-oscillations): the three damping regimes and the decaying envelope.
+- OpenStax, *University Physics Volume 1*, [§15.6 Forced Oscillations](https://openstax.org/books/university-physics-volume-1/pages/15-6-forced-oscillations): steady-state amplitude, resonance curves and the quality factor.
+- Physics Today, [The Tacoma Narrows Bridge collapse](https://physicstoday.aip.org/article/68/11/64/414979): why resonance is the wrong explanation, with the measured 12 cycles per minute torsional motion and references to Billah and Scanlan (1991).
+- MIT OCW 18.03 Differential Equations, [The Tacoma Narrows Bridge: resonance vs flutter](https://ocw.mit.edu/courses/18-03-differential-equations-spring-2010/63b26053bec64e7c32b93900b15d7fad_MIT18_03S10_Appendix_B.pdf): course notes contrasting forced resonance with self-excited flutter.
