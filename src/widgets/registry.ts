@@ -78,4 +78,6 @@ export const WIDGETS = {
   DopplerLab: lazyWidget('DopplerLab', () => import('./DopplerLab')),
   VenturiTube: lazyWidget('VenturiTube', () => import('./VenturiTube')),
   PoleZeroExplorer: lazyWidget('PoleZeroExplorer', () => import('./PoleZeroExplorer')),
+  SurfacePlot: lazyWidget('SurfacePlot', () => import('./SurfacePlot')),
+  VectorField2D: lazyWidget('VectorField2D', () => import('./VectorField2D')),
 };
