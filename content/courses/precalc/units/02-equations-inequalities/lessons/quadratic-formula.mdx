@@ -1,8 +1,112 @@
 ---
 id: precalc.quadratic-formula
 title: The quadratic formula
-status: planned
+status: ready
 prerequisites:
   - precalc.completing-the-square
 estMinutes: 25
+description: Solve any quadratic with the quadratic formula, use the discriminant to predict the number and kind of roots, and meet complex roots in damped circuits.
+summary:
+  - label: Quadratic formula
+    tex: 'ax^2 + bx + c = 0 \Rightarrow x = \frac{-b \pm \sqrt{b^2 - 4ac}}{2a}'
+  - label: Discriminant
+    tex: 'D = b^2 - 4ac:\ D > 0 \text{ two real},\ D = 0 \text{ one},\ D < 0 \text{ complex pair}'
+  - label: Complex roots
+    tex: 'D < 0 \Rightarrow x = -\frac{b}{2a} \pm \frac{\sqrt{-D}}{2a}\, i'
+  - label: Stable small root
+    tex: 'x_1 = \frac{-b - \operatorname{sign}(b)\sqrt D}{2a},\quad x_2 = \frac{c}{a x_1}'
+  - label: Series RLC
+    tex: 'Ls^2 + Rs + \frac1C = 0,\quad R_{\text{crit}} = 2\sqrt{L/C}'
 ---
+
+## One formula for every quadratic
+
+Completing the square works on any quadratic. Do it once for the general equation $ax^2 + bx + c = 0$ (with $a \ne 0$) and you never have to do it again. Divide by $a$, move $\frac ca$ across, and add $\left(\frac{b}{2a}\right)^2$ to both sides:
+$$\left(x + \frac{b}{2a}\right)^2 = \frac{b^2 - 4ac}{4a^2}.$$
+Take square roots, keeping both signs, and subtract $\frac{b}{2a}$.
+
+<Theorem name="Quadratic formula">
+If $a \ne 0$, the solutions of $ax^2 + bx + c = 0$ are
+$$x = \frac{-b \pm \sqrt{b^2 - 4ac}}{2a}.$$
+</Theorem>
+
+For $2x^2 - 4x - 3 = 0$, we have $a = 2$, $b = -4$, $c = -3$:
+$$x = \frac{4 \pm \sqrt{16 + 24}}{4} = \frac{4 \pm 2\sqrt{10}}{4} = 1 \pm \frac{\sqrt{10}}{2}.$$
+That is about $2.58$ and $-0.58$. Factoring over the integers would never find these.
+
+## The discriminant
+
+<Definition term="Discriminant">
+The number $D = b^2 - 4ac$, the quantity under the square root in the quadratic formula.
+</Definition>
+
+The sign of $D$ tells you what kind of roots to expect before you finish the work:
+
+- $D > 0$: two different real roots. The parabola crosses the $x$-axis twice.
+- $D = 0$: one repeated real root, $x = -\frac{b}{2a}$. The parabola just touches the axis at its vertex.
+- $D < 0$: no real roots. The parabola misses the axis.
+
+<KeyIdea>
+The two roots sit symmetrically about $x = -\frac{b}{2a}$, the vertex line. The term $\frac{\sqrt D}{2a}$ is how far each root is from that line. The discriminant measures that spread: positive means two crossings, zero means they merge, negative means the parabola never reaches the axis.
+</KeyIdea>
+
+Try it below. The graph of $y = x^2 - 2x - 3$ has $D = 4 + 12 = 16 > 0$ and crosses at $x = 3$ and $x = -1$. Raise $c$ and watch $D = 4 - 4c$. At $c = 1$ the parabola touches the axis once ($D = 0$), and for $c > 1$ it lifts off completely ($D < 0$).
+
+<QuadraticExplorer a={1} b={-2} c={-3} />
+
+## A first look at complex roots
+
+When $D < 0$, the formula asks for the square root of a negative number. Engineers do not stop there. They write $i$ for a number with $i^2 = -1$, so $\sqrt{-D} \cdot i$ squares to $D$. Then
+$$x = -\frac{b}{2a} \pm \frac{\sqrt{-D}}{2a}\, i.$$
+For $x^2 + 2x + 5 = 0$, $D = 4 - 20 = -16$, so $x = -1 \pm 2i$. The roots come as a **conjugate pair**: same real part, opposite imaginary parts. A later unit treats complex numbers in full. For now, read the real part as "where the vertex line is" and the imaginary part as "how far the parabola misses the axis". In circuits the real part becomes a decay rate and the imaginary part a frequency.
+
+<Callout kind="tip" title="Habits for the quadratic formula">
+- **Write the equation as $ax^2 + bx + c = 0$ first.** Then read $a$, $b$, $c$ with their signs. For $3x^2 = 5x + 1$, $b = -5$ and $c = -1$.
+- **Compute $D$ on its own line.** It catches sign slips and tells you what kind of answer to expect.
+- **The $2a$ divides everything.** $\frac{-b \pm \sqrt D}{2a}$, not $-b \pm \frac{\sqrt D}{2a}$.
+- **Use the stable form on a computer when $\lvert b \rvert$ is huge.** For $x^2 + 10^8 x + 1 = 0$, $-b + \sqrt D$ subtracts two nearly equal numbers. Double-precision arithmetic then returns about $-7.45 \times 10^{-9}$ for the small root, which is 25% off. Instead compute the large root $x_1 = \frac{-b - \operatorname{sign}(b)\sqrt D}{2a}$, where no cancellation happens, and get the small one from $x_1 x_2 = \frac ca$: $x_2 = \frac{c}{a x_1} = -10^{-8}$.
+</Callout>
+
+## Worked examples
+
+<WorkedExample title="Irrational roots">
+Solve $3x^2 = 5x + 1$.
+
+<Solution>
+Rewrite as $3x^2 - 5x - 1 = 0$, so $a = 3$, $b = -5$, $c = -1$. Then $D = 25 + 12 = 37 > 0$, so there are two real roots:
+$$x = \frac{5 \pm \sqrt{37}}{6} \approx 1.85 \text{ or } -0.18.$$
+</Solution>
+</WorkedExample>
+
+<WorkedExample title="When does the ball land?">
+A ball is thrown upward from a height of $1.5$ m at $20$ m/s. Its height is $h(t) = -4.9t^2 + 20t + 1.5$ meters after $t$ seconds. When does it hit the ground?
+
+<Solution>
+Solve $-4.9t^2 + 20t + 1.5 = 0$. Here $D = 400 - 4(-4.9)(1.5) = 400 + 29.4 = 429.4$, and $\sqrt{429.4} \approx 20.72$. So
+$$t = \frac{-20 \pm 20.72}{-9.8}, \quad t \approx -0.07 \text{ or } t \approx 4.16.$$
+The negative root is a time before the throw, so it does not fit the problem. The ball lands after about $4.16$ s.
+</Solution>
+</WorkedExample>
+
+<WorkedExample title="Damping in a series RLC circuit">
+A series RLC circuit has $L = 0.1$ H and $C = 10\ \mu\text{F}$. Its natural response is $e^{st}$, where $s$ solves the characteristic equation $Ls^2 + Rs + \frac1C = 0$. Find $s$ for $R = 100\ \Omega$, and find the resistance that makes the circuit critically damped.
+
+<Solution>
+Divide by $L$: $s^2 + \frac RL s + \frac{1}{LC} = 0$. With $R = 100$, this is $s^2 + 1000s + 10^6 = 0$. Then $D = 10^6 - 4 \cdot 10^6 = -3 \times 10^6 < 0$, so
+$$s = -500 \pm \frac{\sqrt{3 \times 10^6}}{2}\, i \approx -500 \pm 866\, i.$$
+Complex roots mean the circuit is **underdamped**: it rings at about $866$ rad/s while the envelope decays like $e^{-500t}$.
+
+Critical damping is $D = 0$: $\left(\frac RL\right)^2 = \frac{4}{LC}$, so $R = 2\sqrt{L/C} = 2\sqrt{0.1 / 10^{-5}} = 2\sqrt{10^4} = 200\ \Omega$. Above $200\ \Omega$ the roots are real and negative (**overdamped**, no ringing).
+</Solution>
+</WorkedExample>
+
+<Callout kind="ee" title="Quadratics in circuits and motion">
+- **Second-order circuits.** Every series or parallel RLC circuit has a quadratic characteristic equation. The sign of its discriminant decides whether the circuit rings, settles as fast as possible, or creeps back slowly.
+- **Filter design.** A second-order filter's poles are the roots of $s^2 + \frac{\omega_0}{Q}s + \omega_0^2$. For $Q > \frac12$ the discriminant is negative and the poles form a complex pair.
+- **Projectiles and braking.** Any motion with constant acceleration gives $x(t) = x_0 + v_0 t + \frac12 a t^2$. Asking "when does it reach this position?" is a quadratic.
+</Callout>
+
+## Further reading
+
+- OpenStax, *College Algebra 2e*, [§2.5 Quadratic Equations](https://openstax.org/books/college-algebra-2e/pages/2-5-quadratic-equations): the quadratic formula and the discriminant.
+- Paul Dawkins, [*Solving Equations and Inequalities*](https://tutorial.math.lamar.edu/Classes/Alg/Solving.aspx), Paul's Online Notes: the sections on the quadratic formula and on complex roots.
