@@ -1,8 +1,164 @@
 ---
 id: calc3.lagrange
 title: Lagrange multipliers
-status: planned
+status: ready
 prerequisites:
   - calc3.extrema
 estMinutes: 25
+description: Find the largest and smallest values of a function when its variables are tied together by one or two constraints, by lining up gradients instead of solving the constraint.
+summary:
+  - label: One constraint
+    tex: '\nabla f = \lambda\,\nabla g,\qquad g(x, y) = c'
+  - label: Two constraints
+    tex: '\nabla f = \lambda\,\nabla g + \mu\,\nabla h,\qquad g = c,\ h = k'
+  - label: Closed bounded constraint
+    tex: '\text{evaluate } f \text{ at every candidate; largest is the max, smallest the min}'
+  - label: Meaning of the multiplier
+    tex: '\lambda = \frac{dM}{dc} \quad (M = \text{optimal value})'
+  - label: Minimum power current split
+    tex: 'I_k = \frac{\lambda}{2R_k} \propto \frac{1}{R_k}'
 ---
+
+## Walking along a path on a hill
+
+Picture the graph of $f(x, y)$ as a hill, drawn as a contour map. You are not free to go anywhere: you must stay on a path drawn on the map, the curve $g(x, y) = c$. Where on the path are you highest?
+
+As you walk, you cross contour lines of $f$. While you are crossing them, $f$ is still changing, so you are not at the top yet. The highest point on the path is where you stop crossing contours: the path just **touches** a contour line, running alongside it for an instant. At that point the path and the contour line are tangent.
+
+Now use what you know about gradients. $\nabla f$ is perpendicular to the contour lines of $f$, and $\nabla g$ is perpendicular to the curve $g = c$. If the two curves are tangent at a point, their normal directions are the same line. So the two gradients are parallel:
+
+$$
+\nabla f = \lambda\,\nabla g
+$$
+
+for some number $\lambda$ (the Greek letter lambda), called a **Lagrange multiplier**.
+
+Another way to see it: $\nabla f$ points in the direction of steepest increase. If $\nabla f$ had any part along the path, you could step that way and climb. At a constrained max or min, $\nabla f$ has no part along the path, so it points straight across it, just like $\nabla g$.
+
+<Theorem name="Method of Lagrange multipliers">
+Suppose $f$ and $g$ have continuous first partial derivatives, and $f$ has a local maximum or minimum on the curve (or surface) $g = c$ at a point where $\nabla g \ne \mathbf 0$. Then at that point
+$$
+\nabla f = \lambda\,\nabla g
+$$
+for some number $\lambda$.
+</Theorem>
+
+In two variables this is three equations in three unknowns $x$, $y$, $\lambda$:
+$$
+f_x = \lambda g_x, \qquad f_y = \lambda g_y, \qquad g(x, y) = c.
+$$
+In three variables it is four equations in $x$, $y$, $z$, $\lambda$.
+
+## Using the method
+
+1. Write the gradient equations $\nabla f = \lambda \nabla g$ and the constraint $g = c$.
+2. Solve the system. Usually you eliminate $\lambda$ first (solve two equations for $\lambda$ and set them equal), which gives a relation between the variables. Then substitute into the constraint.
+3. Evaluate $f$ at every solution. If the constraint curve is **closed and bounded** (a circle, an ellipse, a sphere), $f$ must have a max and a min on it, so the largest value is the max and the smallest is the min.
+
+If the constraint is not bounded (a line, a plane, a positive branch like $xyz = V$), the method still gives the candidates, but you need a reason that a min or max exists. In design problems the reason is usually physical: the cost blows up as any dimension goes to $0$ or to infinity, so the one candidate must be the minimum.
+
+<KeyIdea>At a constrained max or min, the constraint curve is tangent to a level curve of $f$. Tangent curves share a normal line, so $\nabla f$ and $\nabla g$ are parallel: $\nabla f = \lambda \nabla g$. You never have to solve the constraint for one variable.</KeyIdea>
+
+## What the multiplier means
+
+$\lambda$ is more than a helper. Let $M(c)$ be the optimal value of $f$ on $g = c$. Then
+$$
+\lambda = \frac{dM}{dc}.
+$$
+So $\lambda$ tells you how much the best value changes if you loosen the constraint by one unit. Economists call it a **shadow price**: if the constraint is a budget, $\lambda$ is what one more dollar of budget is worth at the optimum. In the resistor example below, $\lambda$ turns out to be the rate at which the minimum power grows with the total current.
+
+## Two constraints
+
+In three variables, two constraints $g = c$ and $h = k$ usually cut out a curve: for example, a plane slicing through a cylinder gives an ellipse. At an extreme point on that curve, $\nabla f$ must be perpendicular to the curve. Both $\nabla g$ and $\nabla h$ are perpendicular to the curve too, and together they span every direction perpendicular to it. So $\nabla f$ is a combination of them:
+
+$$
+\nabla f = \lambda\,\nabla g + \mu\,\nabla h, \qquad g = c, \qquad h = k.
+$$
+
+That is five equations in the five unknowns $x$, $y$, $z$, $\lambda$, $\mu$ (mu).
+
+<Callout kind="tip" title="Habits for Lagrange problems">
+- Do not divide by a variable that might be zero. If an equation reads $2xy = 2\lambda x$, write it as $2x(y - \lambda) = 0$ and treat $x = 0$ and $y = \lambda$ as separate cases.
+- Eliminate $\lambda$ early. Solving two equations for $\lambda$ and setting them equal usually gives a clean relation like $y = 2x$.
+- Do not forget the constraint equation itself; it is part of the system.
+- Evaluate $f$ at **all** candidates and compare. The method finds both the max and the min; it does not say which is which.
+</Callout>
+
+## Worked examples
+
+<WorkedExample title="Extremes of xy on an ellipse">
+Find the maximum and minimum of $f(x, y) = xy$ on the ellipse $x^2 + 4y^2 = 8$.
+
+<Solution>
+Here $g(x, y) = x^2 + 4y^2$, so $\nabla f = \langle y, x \rangle$ and $\nabla g = \langle 2x, 8y \rangle$. The system is
+$$
+y = 2\lambda x, \qquad x = 8\lambda y, \qquad x^2 + 4y^2 = 8.
+$$
+If $y = 0$, the second equation gives $x = 0$, but $(0, 0)$ is not on the ellipse. So $y \ne 0$. Substitute the first equation into the second: $x = 8\lambda(2\lambda x) = 16\lambda^2 x$. Since $x = 0$ would force $y = 0$, we get $16\lambda^2 = 1$, so $\lambda = \pm\tfrac14$.
+
+- $\lambda = \tfrac14$: $y = \tfrac{x}{2}$, so $x^2 + x^2 = 8$, $x = \pm 2$. Points $(2, 1)$ and $(-2, -1)$, where $f = 2$.
+- $\lambda = -\tfrac14$: $y = -\tfrac{x}{2}$, so again $x = \pm 2$. Points $(2, -1)$ and $(-2, 1)$, where $f = -2$.
+
+The ellipse is closed and bounded, so the maximum is $2$ and the minimum is $-2$. At $(2, 1)$ the hyperbola $xy = 2$ just kisses the ellipse.
+</Solution>
+</WorkedExample>
+
+<WorkedExample title="The cheapest can">
+A closed cylindrical can must hold $256\pi\ \text{cm}^3$. The metal for the top and bottom costs twice as much per square centimeter as the metal for the side. What radius and height make it cheapest?
+
+<Solution>
+Measure cost in units of the side's price per $\text{cm}^2$. The top and bottom have area $2\pi r^2$ at double price, and the side has area $2\pi rh$:
+$$
+C(r, h) = 4\pi r^2 + 2\pi rh, \qquad g(r, h) = \pi r^2 h = 256\pi.
+$$
+The gradients are $\nabla C = \langle 8\pi r + 2\pi h,\ 2\pi r \rangle$ and $\nabla g = \langle 2\pi rh,\ \pi r^2 \rangle$.
+
+From the second component, $2\pi r = \lambda\pi r^2$, so $\lambda = \dfrac{2}{r}$. Put that in the first: $8\pi r + 2\pi h = \dfrac{2}{r}\cdot 2\pi rh = 4\pi h$, so $8\pi r = 2\pi h$ and $h = 4r$.
+
+The constraint gives $\pi r^2(4r) = 256\pi$, so $r^3 = 64$: $r = 4$ cm and $h = 16$ cm. The cost is $C = 4\pi(16) + 2\pi(4)(16) = 192\pi$ units. The cost grows without bound if $r \to 0$ or $r \to \infty$, so this single candidate is the minimum. (With equal prices everywhere, the same steps give $h = 2r$: height equal to diameter.)
+</Solution>
+</WorkedExample>
+
+<WorkedExample title="How current splits to waste the least power">
+A total current of $6$ A must be divided among three resistors in parallel, $R_1 = 2\ \Omega$, $R_2 = 3\ \Omega$, $R_3 = 6\ \Omega$. Which split $I_1 + I_2 + I_3 = 6$ makes the total power $P = R_1I_1^2 + R_2I_2^2 + R_3I_3^2$ smallest?
+
+<Solution>
+$\nabla P = \langle 2R_1I_1,\ 2R_2I_2,\ 2R_3I_3 \rangle$ and the constraint gradient is $\langle 1, 1, 1 \rangle$. So
+$$
+2R_1I_1 = 2R_2I_2 = 2R_3I_3 = \lambda, \qquad I_k = \frac{\lambda}{2R_k}.
+$$
+Each current is proportional to $\dfrac{1}{R_k}$. Here $4I_1 = 6I_2 = 12I_3 = \lambda$, and the constraint gives $\dfrac{\lambda}{4} + \dfrac{\lambda}{6} + \dfrac{\lambda}{12} = \dfrac{\lambda}{2} = 6$, so $\lambda = 12$. Then $I_1 = 3$ A, $I_2 = 2$ A, $I_3 = 1$ A, and
+$$
+P = 2(9) + 3(4) + 6(1) = 36\ \text{W}.
+$$
+This is exactly the current-divider split that Kirchhoff's laws give: every resistor has the same voltage $R_kI_k = 6$ V. Real circuits settle into the split that dissipates the least power. The multiplier means something too: the parallel resistance is $1\ \Omega$, so $P_{\min} = 1\cdot I^2$ and $\dfrac{dP_{\min}}{dI} = 2I = 12 = \lambda$.
+</Solution>
+</WorkedExample>
+
+<WorkedExample title="Highest and lowest points where a plane cuts a cylinder">
+The plane $x + y + z = 4$ cuts the cylinder $x^2 + y^2 = 2$ in an ellipse. Find the highest and lowest points on it.
+
+<Solution>
+Maximize and minimize $f = z$ with $g = x^2 + y^2 = 2$ and $h = x + y + z = 4$. The gradients are $\nabla f = \langle 0, 0, 1 \rangle$, $\nabla g = \langle 2x, 2y, 0 \rangle$, $\nabla h = \langle 1, 1, 1 \rangle$, so $\nabla f = \lambda\nabla g + \mu\nabla h$ reads
+$$
+0 = 2\lambda x + \mu, \qquad 0 = 2\lambda y + \mu, \qquad 1 = \mu.
+$$
+With $\mu = 1$, the first two give $2\lambda x = 2\lambda y = -1$, so $\lambda \ne 0$ and $x = y$. The cylinder gives $2x^2 = 2$, so $x = y = \pm 1$, and the plane gives $z = 4 - x - y$.
+
+- $(1, 1, 2)$: $z = 2$, the lowest point.
+- $(-1, -1, 6)$: $z = 6$, the highest point.
+
+The ellipse is closed and bounded, so these are the true extremes.
+</Solution>
+</WorkedExample>
+
+<Callout kind="ee" title="Where Lagrange multipliers show up in EE and physics">
+- **Minimum dissipation.** Currents in a resistor network distribute themselves to minimize total power for the given total current (Thomson's principle). The multiplier equations reproduce Kirchhoff's voltage law.
+- **Water-filling.** To send the most data over several channels with a fixed total transmit power, a Lagrange multiplier gives the "water level" that decides how much power each channel gets. Wi-Fi and DSL modems allocate power across subcarriers this way.
+- **Statistical physics and machine learning.** Maximizing entropy with a fixed total energy gives the Boltzmann distribution, and the multiplier turns out to be $\frac{1}{kT}$. Support vector machines and constrained least squares are solved with the same idea.
+</Callout>
+
+## Further reading
+
+- OpenStax, *Calculus Volume 3*, [§4.8 Lagrange Multipliers](https://openstax.org/books/calculus-volume-3/pages/4-8-lagrange-multipliers): the method with one and two constraints, with more worked problems.
+- Paul Dawkins, [Paul's Online Notes, Calculus III: Lagrange Multipliers](https://tutorial.math.lamar.edu/Classes/CalcIII/CalcIII.aspx): many examples, including what to do when the constraint is not bounded.
