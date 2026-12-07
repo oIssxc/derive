@@ -60,10 +60,8 @@ export const WIDGETS = {
   QuadraticExplorer: lazyWidget('QuadraticExplorer', () => import('./QuadraticExplorer')),
   SinusoidExplorer: lazyWidget('SinusoidExplorer', () => import('./SinusoidExplorer')),
   TaylorExplorer: lazyWidget('TaylorExplorer', () => import('./TaylorExplorer')),
-<<<<<<< HEAD
   UnitCircle: lazyWidget('UnitCircle', () => import('./UnitCircle')),
   VectorSum: lazyWidget('VectorSum', () => import('./VectorSum')),
-=======
   MotionGraphs: lazyWidget('MotionGraphs', () => import('./MotionGraphs')),
   VectorAdder: lazyWidget('VectorAdder', () => import('./VectorAdder')),
   ProjectileLab: lazyWidget('ProjectileLab', () => import('./ProjectileLab')),
@@ -79,5 +77,4 @@ export const WIDGETS = {
   WaveLab: lazyWidget('WaveLab', () => import('./WaveLab')),
   DopplerLab: lazyWidget('DopplerLab', () => import('./DopplerLab')),
   VenturiTube: lazyWidget('VenturiTube', () => import('./VenturiTube')),
->>>>>>> a6e9de3 (Physics 1: 15 mechanics/waves widgets; kinematics topics units, vectors, 1D motion, constant acceleration, motion from acceleration)
 };
