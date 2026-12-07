@@ -126,6 +126,11 @@ for (const t of catalog.topics) {
       remarkPlugins: [remarkFrontmatter, [remarkMdxFrontmatter, { name: 'frontmatter' }], remarkMath, remarkGfm, collectJsxNames],
       rehypePlugins: [[rehypeKatex, { strict: false, throwOnError: true, macros: { ...KATEX_MACROS } }]],
     });
+    // rehype-katex reports bad TeX as a file message and renders a red .katex-error span instead of throwing.
+    for (const m of out.messages) {
+      if (/katex/i.test(String(m.source ?? '')) || /KaTeX/.test(m.reason)) err(t.lessonPath, `math error${m.line ? ` at ${m.line}:${m.column}` : ''}: ${m.reason.split('\n')[0]}${m.cause instanceof Error ? ` (${m.cause.message.split('\n')[0]})` : ''}`);
+    }
+    if (out.messages.length === 0 && String(out.value).includes('katex-error')) err(t.lessonPath, 'math error: KaTeX could not render a formula');
     for (const name of (out.data.jsxNames as string[] | undefined) ?? []) {
       if (/^[A-Z]/.test(name) && !KNOWN_COMPONENTS.has(name)) {
         err(t.lessonPath, `unknown component <${name}>: add it to src/widgets/registry.ts or LessonBody (known: ${[...KNOWN_COMPONENTS].join(', ')})`);
