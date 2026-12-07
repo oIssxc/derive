@@ -1,9 +1,182 @@
 ---
 id: calc3.double-integrals-rectangles
 title: Double integrals over rectangles and Fubini's theorem
-status: planned
+status: ready
 prerequisites:
   - calc1.ftc-part-2
   - calc3.multivariable-functions
 estMinutes: 25
+description: Add up a function of two variables over a rectangle by chopping it into small boxes, then compute the result as two ordinary integrals in a row.
+summary:
+  - label: Double Riemann sum
+    tex: '\iint_R f\,dA = \lim_{m,n\to\infty}\sum_{i=1}^{m}\sum_{j=1}^{n} f(x_{ij}^*, y_{ij}^*)\,\Delta A'
+  - label: Fubini (rectangle)
+    tex: '\iint_{[a,b]\times[c,d]} f\,dA = \int_a^b\!\int_c^d f(x,y)\,dy\,dx = \int_c^d\!\int_a^b f(x,y)\,dx\,dy'
+  - label: Product integrand
+    tex: '\iint_R g(x)h(y)\,dA = \left(\int_a^b g(x)\,dx\right)\left(\int_c^d h(y)\,dy\right)'
+  - label: Average value
+    tex: 'f_{\text{avg}} = \frac{1}{\text{Area}(R)}\iint_R f(x,y)\,dA'
+  - label: Total charge on a plate
+    tex: 'Q = \iint_R \sigma(x,y)\,dA'
 ---
+
+## From area under a curve to volume under a surface
+
+In Calc 1, $\int_a^b f(x)\,dx$ added up $f$ over an interval. You chopped $[a, b]$ into thin pieces of width $\Delta x$, multiplied each width by a height $f(x_i^*)$, and summed.
+
+Now $f(x, y)$ depends on two variables, and its graph $z = f(x, y)$ is a surface. Take a rectangle $R = [a, b] \times [c, d]$ in the $xy$-plane. The solid between $R$ and the surface has a volume. To find it, do the same trick one dimension up:
+
+1. Chop $[a, b]$ into $m$ pieces and $[c, d]$ into $n$ pieces. This cuts $R$ into $mn$ small rectangles, each of area $\Delta A = \Delta x\,\Delta y$.
+2. In each small rectangle pick a sample point $(x_{ij}^*, y_{ij}^*)$.
+3. Build a thin box on each small rectangle with height $f(x_{ij}^*, y_{ij}^*)$. Its volume is $f(x_{ij}^*, y_{ij}^*)\,\Delta A$.
+4. Add up all the boxes.
+
+<SurfacePlot preset="hill" />
+
+Picture the hill above sitting over a rectangle. Each box is a thin column under the surface. As the grid gets finer, the columns hug the surface and their total volume approaches the true volume.
+
+<Definition term="Double integral over a rectangle">
+The double integral of $f$ over the rectangle $R$ is
+$$
+\iint_R f(x, y)\,dA = \lim_{m, n \to \infty} \sum_{i=1}^{m}\sum_{j=1}^{n} f(x_{ij}^*, y_{ij}^*)\,\Delta A,
+$$
+when this limit exists. It does for every continuous $f$. If $f \ge 0$, it is the volume of the solid under $z = f(x, y)$ and above $R$.
+</Definition>
+
+Just like a single integral, the double integral is **signed**: where $f < 0$, the boxes count as negative.
+
+The sum is not just a definition. With a few boxes it is a practical estimate. The **midpoint rule** uses the center of each small rectangle as the sample point, and it is usually quite accurate.
+
+## Fubini's theorem: one integral at a time
+
+Computing a limit of double sums directly is painful. The good news is that you never have to.
+
+Fix one value of $x$ and slice the solid with the plane at that $x$. The slice is a flat region whose area is an ordinary integral in $y$:
+$$
+A(x) = \int_c^d f(x, y)\,dy.
+$$
+Now the solid is a stack of these slices, each with thickness $dx$. That is exactly the slicing method from Calc 2: volume $= \int_a^b A(x)\,dx$. You could just as well slice at fixed $y$ first. Both ways stack up the same solid, so they must give the same number.
+
+<Theorem name="Fubini's theorem (rectangles)">
+If $f$ is continuous on $R = [a, b] \times [c, d]$, then
+$$
+\iint_R f(x, y)\,dA = \int_a^b\!\left[\int_c^d f(x, y)\,dy\right]dx = \int_c^d\!\left[\int_a^b f(x, y)\,dx\right]dy.
+$$
+</Theorem>
+
+The bracketed integral is the **inner** integral. While you do it, the other variable is held constant, just like a partial derivative in reverse. The answer of the inner integral is a function of the outer variable only. Then you do the outer integral.
+
+<KeyIdea>A double integral over a rectangle is two single integrals in a row. Do the inner one while treating the other variable as a constant, then integrate the result. On a rectangle you may pick either order, so pick the easier one.</KeyIdea>
+
+When the integrand is a product $g(x)\,h(y)$, the inner integral pulls the other factor out as a constant, and the double integral splits into a product of two single integrals:
+$$
+\iint_R g(x)\,h(y)\,dA = \left(\int_a^b g(x)\,dx\right)\left(\int_c^d h(y)\,dy\right).
+$$
+
+## Average value
+
+For one variable, the average of $f$ on $[a, b]$ was the total $\int_a^b f\,dx$ divided by the length $b - a$. In two variables, divide the total by the area instead:
+
+<Definition term="Average value over a region">
+$$
+f_{\text{avg}} = \frac{1}{\text{Area}(R)}\iint_R f(x, y)\,dA.
+$$
+Geometrically, $f_{\text{avg}}$ is the height of the flat box over $R$ that holds the same volume as the solid under the surface.
+</Definition>
+
+<Callout kind="tip" title="Habits for iterated integrals">
+- Write the limits next to the right variable: $\int_a^b \int_c^d f\,dy\,dx$ means $y$ runs from $c$ to $d$. The inner $d(\cdot)$ goes with the inner limits.
+- During the inner integral, the outer variable is a constant. $\int_0^2 x^2 y\,dy = x^2 \cdot 2$, not $\tfrac{x^3}{3}\cdot 2$.
+- If one order leads to integration by parts and the other does not, switch. On a rectangle switching costs nothing.
+- Check that a product integrand splits: $\iint x^2 y\,dA$ is $\left(\int x^2\,dx\right)\left(\int y\,dy\right)$. A sum like $x^2 + y$ does not split this way.
+</Callout>
+
+## Worked examples
+
+<WorkedExample title="A basic iterated integral">
+Evaluate $\iint_R x^2 y\,dA$ where $R = [0, 2] \times [1, 3]$.
+
+<Solution>
+**Inner integral in $y$** (hold $x$ fixed):
+$$
+\int_1^3 x^2 y\,dy = x^2\left[\frac{y^2}{2}\right]_1^3 = x^2\cdot\frac{9 - 1}{2} = 4x^2.
+$$
+
+**Outer integral in $x$:**
+$$
+\int_0^2 4x^2\,dx = \left[\frac{4x^3}{3}\right]_0^2 = \frac{32}{3}.
+$$
+
+Since the integrand is a product, you can also check it as $\left(\int_0^2 x^2\,dx\right)\left(\int_1^3 y\,dy\right) = \frac83 \cdot 4 = \frac{32}{3}$.
+</Solution>
+</WorkedExample>
+
+<WorkedExample title="Midpoint rule versus the exact value">
+Estimate $\iint_R (x^2 + y^2)\,dA$ on $R = [0, 2] \times [0, 2]$ with the midpoint rule on a $2 \times 2$ grid, then compute it exactly.
+
+<Solution>
+**Estimate.** The grid has four unit squares, so $\Delta A = 1$. Their centers are $(0.5, 0.5)$, $(0.5, 1.5)$, $(1.5, 0.5)$, $(1.5, 1.5)$, where $f$ equals $0.5$, $2.5$, $2.5$, $4.5$. The estimate is
+$$
+(0.5 + 2.5 + 2.5 + 4.5)\cdot 1 = 10.
+$$
+
+**Exact.**
+$$
+\int_0^2\!\int_0^2 (x^2 + y^2)\,dy\,dx = \int_0^2\left(2x^2 + \frac83\right)dx = \frac{16}{3} + \frac{16}{3} = \frac{32}{3} \approx 10.67.
+$$
+
+Four boxes already land within about $6\%$. The midpoint rule underestimates here because the surface curves upward (it is convex).
+</Solution>
+</WorkedExample>
+
+<WorkedExample title="Choose the easier order">
+Evaluate $\iint_R x\,e^{xy}\,dA$ on $R = [0, 1] \times [0, 2]$.
+
+<Solution>
+If you integrate in $x$ first, $x\,e^{xy}$ needs integration by parts. Integrate in $y$ first instead. With $x$ fixed, $x\,e^{xy}$ is the derivative of $e^{xy}$ with respect to $y$:
+$$
+\int_0^2 x\,e^{xy}\,dy = \Big[e^{xy}\Big]_{y=0}^{y=2} = e^{2x} - 1.
+$$
+
+Then
+$$
+\int_0^1 \left(e^{2x} - 1\right)dx = \left[\frac{e^{2x}}{2} - x\right]_0^1 = \frac{e^2}{2} - 1 - \frac12 = \frac{e^2 - 3}{2} \approx 2.19.
+$$
+</Solution>
+</WorkedExample>
+
+<WorkedExample title="Average temperature of a plate">
+A metal plate covers $0 \le x \le 2$, $0 \le y \le 3$ (meters). Its temperature is $T(x, y) = 20 + 4xy$ degrees C. Find the average temperature.
+
+<Solution>
+The area is $2 \cdot 3 = 6$. The total is
+$$
+\iint_R (20 + 4xy)\,dA = 20 \cdot 6 + 4\left(\int_0^2 x\,dx\right)\left(\int_0^3 y\,dy\right) = 120 + 4 \cdot 2 \cdot \frac92 = 156.
+$$
+So $T_{\text{avg}} = \dfrac{156}{6} = 26$ degrees C.
+</Solution>
+</WorkedExample>
+
+<WorkedExample title="Total charge on a plate (EE)">
+A rectangular electrode covers $0 \le x \le 4$ cm, $0 \le y \le 2$ cm. Its surface charge density is $\sigma(x, y) = 2 + xy$ nC/cm². Find the total charge.
+
+<Solution>
+A tiny patch of area $dA$ holds charge $\sigma\,dA$. Add up all the patches:
+$$
+Q = \iint_R \sigma\,dA = \int_0^4\!\int_0^2 (2 + xy)\,dy\,dx = \int_0^4 (4 + 2x)\,dx = 16 + 16 = 32\ \text{nC}.
+$$
+
+Check the units: nC/cm² times cm² is nC. If $\sigma$ were constant at $2$, the answer would be $2 \cdot 8 = 16$ nC; the $xy$ term doubles it.
+</Solution>
+</WorkedExample>
+
+<Callout kind="ee" title="Where double integrals show up in EE and physics">
+- **Charge and mass from densities.** Any "per area" quantity (surface charge $\sigma$ in C/m², areal mass in kg/m², irradiance in W/m²) turns into a total by $\iint (\text{density})\,dA$. Gauss's law in Physics 2 needs exactly this to find the enclosed charge.
+- **Flux.** The flux of a uniform-direction field through a flat plate, $\iint_R B_z(x, y)\,dA$, is a double integral over the plate. Faraday's law then turns the rate of change of that flux into an induced EMF.
+- **Images and sensors.** A camera pixel or photodiode reports the integral of light intensity over its area, which is a double Riemann sum made physical. Average value over a sensor is exactly $\frac{1}{A}\iint I\,dA$.
+</Callout>
+
+## Further reading
+
+- OpenStax, *Calculus Volume 3*, [§5.1 Double Integrals over Rectangular Regions](https://openstax.org/books/calculus-volume-3/pages/5-1-double-integrals-over-rectangular-regions): Riemann sums, Fubini's theorem, and average value.
+- Paul Dawkins, [Paul's Online Notes, Calculus III: Iterated Integrals](https://tutorial.math.lamar.edu/Classes/CalcIII/CalcIII.aspx): many worked iterated integrals over rectangles (see the Multiple Integrals chapter).

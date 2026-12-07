@@ -1,0 +1,351 @@
+topic: calc3.curl-divergence
+problems:
+  - id: calc3.curl-divergence.p01
+    difficulty: 1
+    statement: 'Find the divergence of $\mathbf F = \langle x^2y,\ 3yz,\ xz \rangle$ and evaluate it at $(1, 2, -1)$.'
+    hints:
+      - >-
+        Divergence is $P_x + Q_y + R_z$: differentiate each component in its own variable.
+      - >-
+        $P_x = 2xy$, $Q_y = 3z$, $R_z = x$.
+    steps:
+      - math: '\nabla\cdot\mathbf F = 2xy + 3z + x'
+        why: Add the three partials.
+        check:
+          type: equal
+          vars: [x, y, z]
+          lhs: 'Derivative(x**2*y, x) + Derivative(3*y*z, y) + Derivative(x*z, z)'
+          rhs: '2*x*y + 3*z + x'
+      - math: '2(1)(2) + 3(-1) + 1 = 2'
+        why: Substitute the point.
+        expr: '2*1*2 + 3*(-1) + 1'
+    answer: '$\nabla\cdot\mathbf F = 2xy + 3z + x$, which equals $2$ at $(1, 2, -1)$'
+    commonMistakes:
+      - >-
+        Differentiating $P$ with respect to $y$ instead of $x$ (mixing up which variable goes with which component).
+      - >-
+        Writing the divergence as a vector. It is a single number at each point.
+    verify:
+      type: value
+      expr: '(Derivative(x**2*y, x) + Derivative(3*y*z, y) + Derivative(x*z, z)).doit().subs({x: 1, y: 2, z: -1})'
+      value: '2'
+
+  - id: calc3.curl-divergence.p02
+    difficulty: 1
+    statement: 'Find the curl of $\mathbf F = \langle z,\ x,\ y \rangle$.'
+    hints:
+      - >-
+        Use $\nabla\times\mathbf F = \langle R_y - Q_z,\ P_z - R_x,\ Q_x - P_y \rangle$ with $P = z$, $Q = x$, $R = y$.
+      - >-
+        Each component is a difference of a $1$ and a $0$.
+    steps:
+      - math: 'R_y - Q_z = 1 - 0 = 1'
+        why: $R = y$ depends on $y$; $Q = x$ does not depend on $z$.
+        check:
+          type: value
+          expr: 'Derivative(y, y) - Derivative(x, z)'
+          value: '1'
+      - math: 'P_z - R_x = 1 - 0 = 1,\qquad Q_x - P_y = 1 - 0 = 1'
+        why: The same pattern for the other two components.
+        check:
+          type: value
+          expr: 'Derivative(z, z) - Derivative(y, x) + Derivative(x, x) - Derivative(z, y)'
+          value: '2'
+    answer: '$\nabla\times\mathbf F = \langle 1, 1, 1 \rangle$'
+    commonMistakes:
+      - >-
+        Getting the middle component backwards as $R_x - P_z = -1$.
+      - >-
+        Concluding the curl is zero because the field is linear. Linear fields can still swirl.
+    verify:
+      type: multi
+      parts:
+        - type: value
+          expr: 'Derivative(y, y) - Derivative(x, z)'
+          value: '1'
+        - type: value
+          expr: 'Derivative(z, z) - Derivative(y, x)'
+          value: '1'
+        - type: value
+          expr: 'Derivative(x, x) - Derivative(z, y)'
+          value: '1'
+
+  - id: calc3.curl-divergence.p03
+    difficulty: 1
+    statement: 'For the plane field $\mathbf F = \langle x^2 - y,\ xy \rangle$, find the divergence and the scalar curl $Q_x - P_y$ at the point $(2, 1)$.'
+    hints:
+      - >-
+        Divergence in 2D is $P_x + Q_y$.
+      - >-
+        $P_y = -1$, so the scalar curl is $y - (-1)$.
+    steps:
+      - math: '\nabla\cdot\mathbf F = 2x + x = 3x = 6'
+        why: $P_x = 2x$, $Q_y = x$, then set $x = 2$.
+        check:
+          type: value
+          expr: '(Derivative(x**2 - y, x) + Derivative(x*y, y)).doit().subs({x: 2, y: 1})'
+          value: '6'
+      - math: 'Q_x - P_y = y + 1 = 2'
+        why: $Q_x = y$, $P_y = -1$, then set $y = 1$.
+        check:
+          type: value
+          expr: '(Derivative(x*y, x) - Derivative(x**2 - y, y)).doit().subs({x: 2, y: 1})'
+          value: '2'
+    answer: 'Divergence $6$, scalar curl $2$'
+    commonMistakes:
+      - >-
+        Using $P_y - Q_x$ for the curl, which flips the sign.
+      - >-
+        Forgetting the minus sign in $P = x^2 - y$, giving curl $y - 1 = 0$.
+    verify:
+      type: multi
+      parts:
+        - type: value
+          expr: '(Derivative(x**2 - y, x) + Derivative(x*y, y)).doit().subs({x: 2, y: 1})'
+          value: '6'
+        - type: value
+          expr: '(Derivative(x*y, x) - Derivative(x**2 - y, y)).doit().subs({x: 2, y: 1})'
+          value: '2'
+
+  - id: calc3.curl-divergence.p04
+    difficulty: 2
+    statement: 'Inside a long charged cylinder, the electric field is $\mathbf E = c\langle x, y, 0 \rangle$ with $c = 2.0\times10^{5}$ V/m$^2$. Use Gauss''s law $\nabla\cdot\mathbf E = \rho/\varepsilon_0$ with $\varepsilon_0 = 8.854\times10^{-12}$ F/m to find the charge density $\rho$.'
+    hints:
+      - >-
+        Compute $\nabla\cdot\mathbf E$ first. The $z$ component is zero.
+      - >-
+        Then $\rho = \varepsilon_0\,\nabla\cdot\mathbf E$.
+    steps:
+      - math: '\nabla\cdot\mathbf E = c + c + 0 = 2c = 4.0\times10^{5}\ \text{V/m}^2'
+        why: Each of the $x$ and $y$ components contributes $c$.
+        check:
+          type: value
+          expr: '2*2.0e5'
+          value: '4.0e5'
+      - math: '\rho = \varepsilon_0(2c) = (8.854\times10^{-12})(4.0\times10^{5}) \approx 3.54\times10^{-6}\ \text{C/m}^3'
+        why: Solve Gauss's law for $\rho$.
+        expr: '8.854e-12*2*2.0e5'
+    answer: '$\rho \approx 3.54\times10^{-6}$ C/m$^3$ (uniform throughout the cylinder)'
+    commonMistakes:
+      - >-
+        Counting three components and getting $3c$. The field has no $z$ component.
+      - >-
+        Dividing by $\varepsilon_0$ instead of multiplying.
+    verify:
+      type: value
+      expr: '8.854e-12*2*2.0e5'
+      value: '3.5416e-6'
+      tol: 1e-9
+
+  - id: calc3.curl-divergence.p05
+    difficulty: 2
+    statement: 'Show that $\mathbf F = \langle 2xy + z^2,\ x^2,\ 2xz \rangle$ has zero curl, and find a potential $f$ with $\nabla f = \mathbf F$.'
+    hints:
+      - >-
+        Compute $R_y - Q_z$, $P_z - R_x$ and $Q_x - P_y$. Each should be $0$.
+      - >-
+        Integrate $f_x = 2xy + z^2$ in $x$, then match $f_y$ and $f_z$.
+    steps:
+      - math: 'R_y - Q_z = 0,\quad P_z - R_x = 2z - 2z = 0,\quad Q_x - P_y = 2x - 2x = 0'
+        why: All three components vanish, and $\mathbb R^3$ has no holes, so a potential exists.
+        check:
+          type: value
+          expr: 'Derivative(2*x*z, y) - Derivative(x**2, z) + Derivative(2*x*y + z**2, z) - Derivative(2*x*z, x) + Derivative(x**2, x) - Derivative(2*x*y + z**2, y)'
+          value: '0'
+      - math: 'f = x^2y + xz^2 + g(y, z)'
+        why: Antiderivative of $f_x$ in $x$.
+      - math: 'f_y = x^2 + g_y = x^2,\ f_z = 2xz + g_z = 2xz \Rightarrow g = C'
+        why: The remaining components add nothing new.
+    answer: '$\nabla\times\mathbf F = \mathbf 0$ and $f = x^2y + xz^2 + C$'
+    commonMistakes:
+      - >-
+        Adding the $\int Q\,dy$ and $\int R\,dz$ results to $\int P\,dx$ without removing repeated terms, giving $2x^2y + 2xz^2$.
+      - >-
+        Concluding there is no potential because one partial looked nonzero; check each pair carefully.
+    verify:
+      type: multi
+      parts:
+        - type: equal
+          vars: [x, y, z]
+          lhs: 'Derivative(x**2*y + x*z**2, x)'
+          rhs: '2*x*y + z**2'
+        - type: equal
+          vars: [x, y, z]
+          lhs: 'Derivative(x**2*y + x*z**2, y)'
+          rhs: 'x**2'
+        - type: equal
+          vars: [x, y, z]
+          lhs: 'Derivative(x**2*y + x*z**2, z)'
+          rhs: '2*x*z'
+
+  - id: calc3.curl-divergence.p06
+    difficulty: 2
+    statement: 'Find the constant $a$ that makes $\mathbf F = \langle axy + z,\ x^2,\ x \rangle$ curl-free.'
+    hints:
+      - >-
+        Check each curl component. Two of them are zero for every $a$.
+      - >-
+        The $\mathbf k$ component is $Q_x - P_y = 2x - ax$.
+    steps:
+      - math: 'R_y - Q_z = 0,\qquad P_z - R_x = 1 - 1 = 0'
+        why: These do not involve $a$.
+        check:
+          type: value
+          expr: 'Derivative(x, y) - Derivative(x**2, z) + Derivative(z, z) - Derivative(x, x)'
+          value: '0'
+      - math: 'Q_x - P_y = 2x - ax = (2 - a)x = 0 \text{ for all } x \Rightarrow a = 2'
+        why: The coefficient of $x$ must vanish.
+        expr: '2'
+    answer: '$a = 2$'
+    commonMistakes:
+      - >-
+        Setting $2x - ax = 0$ and answering $x = 0$. The curl must vanish everywhere, not at one point.
+      - >-
+        Using $P_x$ instead of $P_y$ in the $\mathbf k$ component.
+    verify:
+      type: solve
+      var: a
+      equation: '2 - a = 0'
+      solutions: ['2']
+
+  - id: calc3.curl-divergence.p07
+    difficulty: 2
+    statement: 'Water in a wide channel flows with velocity $\mathbf v = \langle 0.2y,\ 0,\ 0 \rangle$ m/s, where $y$ is the distance in meters from one bank. Find $\nabla\times\mathbf v$. A small paddle wheel with a vertical axis spins at angular velocity $\tfrac12(\nabla\times\mathbf v)\cdot\mathbf k$. How fast does it spin, and which way?'
+    hints:
+      - >-
+        Only $P = 0.2y$ is nonzero, so only $P_y$ appears in the curl.
+      - >-
+        The $\mathbf k$ component is $Q_x - P_y$.
+    steps:
+      - math: '\nabla\times\mathbf v = \langle 0,\ 0,\ 0 - 0.2 \rangle = \langle 0, 0, -0.2 \rangle\ \text{s}^{-1}'
+        why: $P_z = 0$ and $Q_x = 0$; $P_y = 0.2$.
+        check:
+          type: value
+          expr: 'Derivative(0, x) - Derivative(0.2*y, y)'
+          value: '-0.2'
+      - math: '\omega = \tfrac12(-0.2) = -0.1\ \text{rad/s}'
+        why: Negative means clockwise seen from above.
+        expr: '-0.2/2'
+    answer: '$\nabla\times\mathbf v = \langle 0, 0, -0.2 \rangle$; the wheel turns clockwise at $0.1$ rad/s'
+    commonMistakes:
+      - >-
+        Saying the curl is zero because the water moves in straight lines. The speed changes across the stream, so the wheel spins.
+      - >-
+        Forgetting the factor $\tfrac12$ between curl and angular velocity.
+    verify:
+      type: value
+      expr: '(Derivative(0, x) - Derivative(0.2*y, y))/2'
+      value: '-0.1'
+
+  - id: calc3.curl-divergence.p08
+    difficulty: 3
+    statement: 'For $\mathbf F = \langle x^2z,\ xy^2,\ yz^2 \rangle$, compute $\nabla\times\mathbf F$ and then check directly that $\nabla\cdot(\nabla\times\mathbf F) = 0$.'
+    hints:
+      - >-
+        $R_y - Q_z = z^2 - 0$, $P_z - R_x = x^2 - 0$, $Q_x - P_y = y^2 - 0$.
+      - >-
+        Each curl component depends only on a variable that the divergence does not differentiate it by.
+    steps:
+      - math: '\nabla\times\mathbf F = \langle z^2,\ x^2,\ y^2 \rangle'
+        why: Apply the curl formula component by component.
+        check:
+          type: multi
+          parts:
+            - type: equal
+              vars: [x, y, z]
+              lhs: 'Derivative(y*z**2, y) - Derivative(x*y**2, z)'
+              rhs: 'z**2'
+            - type: equal
+              vars: [x, y, z]
+              lhs: 'Derivative(x**2*z, z) - Derivative(y*z**2, x)'
+              rhs: 'x**2'
+            - type: equal
+              vars: [x, y, z]
+              lhs: 'Derivative(x*y**2, x) - Derivative(x**2*z, y)'
+              rhs: 'y**2'
+      - math: '\nabla\cdot\langle z^2, x^2, y^2 \rangle = \partial_x(z^2) + \partial_y(x^2) + \partial_z(y^2) = 0'
+        why: The first component has no $x$, the second no $y$, the third no $z$.
+    answer: '$\nabla\times\mathbf F = \langle z^2, x^2, y^2 \rangle$ and its divergence is $0$'
+    commonMistakes:
+      - >-
+        Taking the divergence of $\mathbf F$ itself ($2xz + 2xy + 2yz$) instead of the divergence of the curl.
+      - >-
+        Thinking the zero is a coincidence. It holds for every smooth field because mixed partials are equal.
+    verify:
+      type: equal
+      vars: [x, y, z]
+      lhs: 'Derivative(z**2, x) + Derivative(x**2, y) + Derivative(y**2, z)'
+      rhs: '0'
+
+  - id: calc3.curl-divergence.p09
+    difficulty: 3
+    statement: 'A point charge at the origin makes the field $\mathbf E = k\dfrac{\langle x, y, z \rangle}{(x^2 + y^2 + z^2)^{3/2}}$. Show that $\nabla\cdot\mathbf E = 0$ everywhere except the origin. What does Gauss''s law say this means?'
+    hints:
+      - >-
+        Write $r^2 = x^2 + y^2 + z^2$. Then $\partial_x\left(x r^{-3}\right) = r^{-3} - 3x^2r^{-5}$.
+      - >-
+        Add the three similar terms and use $x^2 + y^2 + z^2 = r^2$.
+    steps:
+      - math: '\partial_x\!\left(\frac{x}{r^3}\right) = \frac{1}{r^3} - \frac{3x^2}{r^5}'
+        why: Product rule, with $\partial_x r = x/r$.
+        check:
+          type: equal
+          vars: [x, y, z]
+          lhs: 'Derivative(x/(x**2 + y**2 + z**2)**Rational(3, 2), x)'
+          rhs: '1/(x**2 + y**2 + z**2)**Rational(3, 2) - 3*x**2/(x**2 + y**2 + z**2)**Rational(5, 2)'
+          domain: [0.5, 2]
+      - math: '\nabla\cdot\mathbf E = k\left(\frac{3}{r^3} - \frac{3(x^2 + y^2 + z^2)}{r^5}\right) = k\left(\frac{3}{r^3} - \frac{3}{r^3}\right) = 0'
+        why: The three squared terms add up to $r^2$.
+    answer: '$\nabla\cdot\mathbf E = 0$ for $(x, y, z) \ne \mathbf 0$: there is no charge anywhere except at the origin, where all of it sits'
+    commonMistakes:
+      - >-
+        Treating $r$ as a constant when differentiating.
+      - >-
+        Concluding the total flux out of a sphere is zero. The divergence is undefined at the origin, which is exactly where the charge is.
+    verify:
+      type: equal
+      vars: [x, y, z]
+      lhs: 'Derivative(x/(x**2 + y**2 + z**2)**Rational(3, 2), x) + Derivative(y/(x**2 + y**2 + z**2)**Rational(3, 2), y) + Derivative(z/(x**2 + y**2 + z**2)**Rational(3, 2), z)'
+      rhs: '0'
+      domain: [0.5, 2]
+
+  - id: calc3.curl-divergence.p10
+    difficulty: 3
+    statement: 'A long straight wire of radius $a$ along the $z$-axis carries a uniform current density $J_0\mathbf k$. Inside the wire $\mathbf B = \dfrac{\mu_0 J_0}{2}\langle -y,\ x,\ 0 \rangle$; outside it $\mathbf B = \dfrac{\mu_0 I}{2\pi}\dfrac{\langle -y,\ x,\ 0 \rangle}{x^2 + y^2}$. Find $\nabla\times\mathbf B$ in each region and compare with Ampère''s law $\nabla\times\mathbf B = \mu_0\mathbf J$.'
+    hints:
+      - >-
+        Only the $\mathbf k$ component $Q_x - P_y$ can be nonzero, since nothing depends on $z$ and $R = 0$.
+      - >-
+        Outside, $\partial_x\!\left(\frac{x}{x^2 + y^2}\right) = \frac{y^2 - x^2}{(x^2 + y^2)^2}$ and $\partial_y\!\left(\frac{-y}{x^2 + y^2}\right) = \frac{y^2 - x^2}{(x^2 + y^2)^2}$.
+    steps:
+      - math: '\text{inside: } Q_x - P_y = \frac{\mu_0J_0}{2}\big(1 - (-1)\big) = \mu_0J_0'
+        why: Same shape as the turntable field; the curl is twice the coefficient.
+        check:
+          type: value
+          expr: 'Derivative(x, x) - Derivative(-y, y)'
+          value: '2'
+      - math: '\text{outside: } Q_x - P_y = \frac{\mu_0I}{2\pi}\left(\frac{y^2 - x^2}{(x^2 + y^2)^2} - \frac{y^2 - x^2}{(x^2 + y^2)^2}\right) = 0'
+        why: The two partials are equal, so they cancel.
+        check:
+          type: equal
+          vars: [x, y]
+          lhs: 'Derivative(x/(x**2 + y**2), x) - Derivative(-y/(x**2 + y**2), y)'
+          rhs: '0'
+          domain: [0.5, 2]
+    answer: 'Inside, $\nabla\times\mathbf B = \mu_0J_0\mathbf k = \mu_0\mathbf J$; outside, $\nabla\times\mathbf B = \mathbf 0$ because $\mathbf J = \mathbf 0$ there. Both agree with Ampère''s law.'
+    commonMistakes:
+      - >-
+        Deciding that the outside field has curl because its field lines are circles. Curl measures local spin, and outside the wire it is zero.
+      - >-
+        Getting a factor of $\tfrac12$ wrong inside: the curl of $\langle -y, x, 0 \rangle$ is $\langle 0, 0, 2 \rangle$, not $\langle 0, 0, 1 \rangle$.
+    verify:
+      type: multi
+      parts:
+        - type: value
+          expr: 'Derivative(x, x) - Derivative(-y, y)'
+          value: '2'
+        - type: equal
+          vars: [x, y]
+          lhs: 'Derivative(x/(x**2 + y**2), x) - Derivative(-y/(x**2 + y**2), y)'
+          rhs: '0'
+          domain: [0.5, 2]

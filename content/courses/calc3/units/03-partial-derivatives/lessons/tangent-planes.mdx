@@ -1,10 +1,112 @@
 ---
 id: calc3.tangent-planes
 title: Tangent planes and linear approximation
-status: planned
+status: ready
 prerequisites:
   - calc3.partial-derivatives
   - calc3.lines-planes
   - calc1.linear-approximation
 estMinutes: 25
+description: Near a point, a smooth surface looks like a flat plane built from the two partial derivatives, and that plane gives fast, accurate estimates of a function of two variables.
+summary:
+  - label: Tangent plane to z = f(x, y)
+    tex: 'z = f(a, b) + f_x(a, b)(x - a) + f_y(a, b)(y - b)'
+  - label: Linearization
+    tex: 'L(x, y) = f(a, b) + f_x(a, b)\,\Delta x + f_y(a, b)\,\Delta y'
+  - label: Normal vector
+    tex: '\mathbf n = \langle f_x(a, b),\ f_y(a, b),\ -1 \rangle'
+  - label: Estimate
+    tex: 'f(a + \Delta x,\ b + \Delta y) \approx L(a + \Delta x,\ b + \Delta y)'
+  - label: Differentiable
+    tex: 'f_x, f_y \text{ continuous near } (a, b) \Rightarrow f \text{ differentiable at } (a, b)'
 ---
+
+## Zoom in until the surface looks flat
+
+In Calc 1, if you zoom in on a smooth curve, it looks like a straight line: the tangent line. The same thing happens one dimension up. Zoom in on a smooth surface $z = f(x, y)$ near a point and it looks like a flat sheet. That sheet is the **tangent plane**.
+
+Where does the plane come from? Slice the surface with the vertical plane $y = b$. You get a curve whose slope at $x = a$ is $f_x(a, b)$. Slice with $x = a$ instead and you get a curve with slope $f_y(a, b)$. Each slice has its own tangent line through the point $(a, b, f(a, b))$. Two lines through one point fix exactly one plane, and that plane is the tangent plane.
+
+A plane through $(a, b, z_0)$ can be written $z = z_0 + m(x - a) + n(y - b)$. Moving only in $x$, the plane rises with slope $m$; moving only in $y$, it rises with slope $n$. To match the surface, those slopes must be the partial derivatives.
+
+<Definition term="Tangent plane">
+If $f$ has continuous partial derivatives near $(a, b)$, the tangent plane to $z = f(x, y)$ at $(a, b, f(a, b))$ is
+$$z = f(a, b) + f_x(a, b)(x - a) + f_y(a, b)(y - b).$$
+Rewritten as $f_x(x - a) + f_y(y - b) - (z - z_0) = 0$, it has normal vector $\mathbf n = \langle f_x(a, b),\ f_y(a, b),\ -1 \rangle$.
+</Definition>
+
+<SurfacePlot preset="paraboloid" />
+
+Drag the point around and turn on the tangent plane. On the bowl it always sits under the surface and touches at one point. On the saddle it cuts through the surface, but near the point of contact it still hugs it closely.
+
+## Linear approximation
+
+The right side of the tangent plane equation is a function of $x$ and $y$. Call it the **linearization** of $f$ at $(a, b)$:
+
+$$L(x, y) = f(a, b) + f_x(a, b)(x - a) + f_y(a, b)(y - b).$$
+
+Near $(a, b)$, $f(x, y) \approx L(x, y)$. In words: start at the known value, then add (rate in $x$) times (step in $x$) plus (rate in $y$) times (step in $y$). Each input pushes the output by its own amount, and for small steps the pushes simply add.
+
+<KeyIdea>The tangent plane is the best flat model of a surface near a point. Its two slopes are the partial derivatives, so a small change in the inputs changes the output by about $f_x\,\Delta x + f_y\,\Delta y$. Every sensitivity analysis in engineering starts from this one formula.</KeyIdea>
+
+## When does the plane really fit?
+
+Having both partial derivatives is not enough. Partials only look along two directions. The function $f(x, y) = \dfrac{xy}{x^2 + y^2}$ (with $f(0, 0) = 0$) has $f_x(0, 0) = f_y(0, 0) = 0$, because it is zero along both axes. But along the line $y = x$ it equals $\frac12$ everywhere except the origin. No plane can fit that; the function is not even continuous.
+
+We call $f$ **differentiable** at $(a, b)$ when the error $f - L$ shrinks faster than the distance to $(a, b)$. The practical test is the one in the definition above:
+
+<Theorem name="Differentiability test">
+If $f_x$ and $f_y$ exist near $(a, b)$ and are continuous at $(a, b)$, then $f$ is differentiable at $(a, b)$, and the linearization $L$ is a good approximation there.
+</Theorem>
+
+Polynomials, exponentials, sines, and their sums, products and quotients (away from zero denominators) all pass this test.
+
+<Callout kind="tip" title="Habits for tangent planes">
+- Evaluate $f$, $f_x$ and $f_y$ at the point **first**, as numbers. Then plug them in. Leaving $x$'s inside the slopes gives a curved "plane."
+- The point on the surface is $(a, b, f(a, b))$. Compute the $z$ value; do not guess it.
+- For a normal vector, put a $-1$ in the $z$ slot: $\langle f_x, f_y, -1 \rangle$.
+- Linear estimates are good for small steps. Report them with the precision the steps deserve, not ten digits.
+</Callout>
+
+## Worked examples
+
+<WorkedExample title="A tangent plane">
+Find the tangent plane to $z = x^2y + 3y$ at the point where $(x, y) = (1, 2)$.
+
+<Solution>
+The height is $f(1, 2) = 1\cdot 2 + 6 = 8$. The partials are $f_x = 2xy$ and $f_y = x^2 + 3$, so $f_x(1, 2) = 4$ and $f_y(1, 2) = 4$. The plane is
+$$z = 8 + 4(x - 1) + 4(y - 2) = 4x + 4y - 4.$$
+A normal vector is $\langle 4, 4, -1 \rangle$.
+</Solution>
+</WorkedExample>
+
+<WorkedExample title="Estimating a square root">
+Use a linear approximation to estimate $\sqrt{(3.02)^2 + (3.97)^2}$.
+
+<Solution>
+Let $f(x, y) = \sqrt{x^2 + y^2}$ and pick the nearby nice point $(3, 4)$, where $f = 5$. The partials are $f_x = \dfrac{x}{\sqrt{x^2 + y^2}}$ and $f_y = \dfrac{y}{\sqrt{x^2 + y^2}}$, so $f_x(3, 4) = 0.6$ and $f_y(3, 4) = 0.8$. With $\Delta x = 0.02$ and $\Delta y = -0.03$,
+$$f \approx 5 + 0.6(0.02) + 0.8(-0.03) = 5 + 0.012 - 0.024 = 4.988.$$
+The true value is $4.98812\ldots$, so the estimate is off by about $0.0001$.
+</Solution>
+</WorkedExample>
+
+<WorkedExample title="Power in a resistor">
+A resistor with $R = 8\ \Omega$ has $V = 12$ V across it, so it dissipates $P = \dfrac{V^2}{R} = 18$ W. Estimate the power if the voltage rises to $12.2$ V while heating lowers the resistance to $7.9\ \Omega$.
+
+<Solution>
+The partials are $P_V = \dfrac{2V}{R} = \dfrac{24}{8} = 3$ W/V and $P_R = -\dfrac{V^2}{R^2} = -\dfrac{144}{64} = -2.25$ W/Ω. With $\Delta V = 0.2$ and $\Delta R = -0.1$,
+$$P \approx 18 + 3(0.2) + (-2.25)(-0.1) = 18 + 0.6 + 0.225 = 18.825\ \text{W}.$$
+The exact value is $\dfrac{12.2^2}{7.9} \approx 18.841$ W. Both changes push the power up: more voltage, and less resistance to drop it across.
+</Solution>
+</WorkedExample>
+
+<Callout kind="ee" title="Where linearization shows up in EE and physics">
+- **Small-signal models.** A transistor's current depends on two voltages, $i_C = f(v_{BE}, v_{CE})$. Linearizing around the bias point gives the transconductance $g_m = \partial i_C/\partial v_{BE}$ and output conductance $\partial i_C/\partial v_{CE}$: the tangent plane is the small-signal model.
+- **Sensor calibration.** A sensor whose reading depends on the measured quantity and on temperature is linearized around its operating point, so a temperature drift can be corrected with one coefficient.
+- **Fields near a point.** The potential $V(x, y)$ near a point is approximately $V_0 + V_x\,\Delta x + V_y\,\Delta y$, and the slopes $-V_x, -V_y$ are the electric field components.
+</Callout>
+
+## Further reading
+
+- OpenStax, *Calculus Volume 3*, [§4.4 Tangent Planes and Linear Approximations](https://openstax.org/books/calculus-volume-3/pages/4-4-tangent-planes-and-linear-approximations): more examples, and the precise definition of differentiability.
+- Paul's Online Notes, [Calculus III: Tangent Planes and Linear Approximations](https://tutorial.math.lamar.edu/Classes/CalcIII/CalcIII.aspx) (open the Partial Derivatives chapter): short worked examples and practice problems.

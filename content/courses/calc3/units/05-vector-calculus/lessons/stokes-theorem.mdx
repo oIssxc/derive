@@ -1,10 +1,149 @@
 ---
 id: calc3.stokes-theorem
 title: Stokes' theorem
-status: planned
+status: ready
 prerequisites:
   - calc3.surface-integrals
   - calc3.curl-divergence
   - calc3.greens-theorem
 estMinutes: 25
+description: Turn the circulation of a field around a closed curve into the flux of its curl through any surface that the curve bounds, and back again.
+summary:
+  - label: "Stokes' theorem"
+    tex: '\oint_C \mathbf F\cdot d\mathbf r = \iint_S (\nabla\times\mathbf F)\cdot d\mathbf S'
+  - label: Orientation (right-hand rule)
+    tex: '\text{fingers along } C,\ \text{thumb along } \mathbf n'
+  - label: Graph surface z = g(x, y), upward
+    tex: 'd\mathbf S = \langle -g_x,\,-g_y,\,1\rangle\,dA'
+  - label: "Faraday's law"
+    tex: '\oint_C \mathbf E\cdot d\mathbf r = -\frac{d}{dt}\iint_S \mathbf B\cdot d\mathbf S \iff \nabla\times\mathbf E = -\frac{\partial \mathbf B}{\partial t}'
+  - label: "Ampere's law (steady currents)"
+    tex: '\oint_C \mathbf B\cdot d\mathbf r = \mu_0 I_{\text{enc}} \iff \nabla\times\mathbf B = \mu_0\mathbf J'
 ---
+
+## Green's theorem, lifted off the floor
+
+Green's theorem says that the circulation of a field around a closed curve in the plane equals the total "spin" inside:
+$$
+\oint_C \mathbf F\cdot d\mathbf r = \iint_D \left(\frac{\partial Q}{\partial x} - \frac{\partial P}{\partial y}\right) dA.
+$$
+The integrand on the right is the $z$-component of $\nabla\times\mathbf F$. So Green's theorem is really "circulation around the edge equals the flux of the curl through the flat region inside".
+
+Stokes' theorem keeps that sentence and drops the word "flat". The curve can twist through space, and the surface can be any curved cap whose edge is that curve.
+
+<Theorem name="Stokes' theorem">
+Let $S$ be an oriented, piecewise smooth surface whose boundary is a simple closed curve $C$, oriented to match $S$. If $\mathbf F$ has continuous partial derivatives on an open region containing $S$, then
+$$
+\oint_C \mathbf F\cdot d\mathbf r = \iint_S (\nabla\times\mathbf F)\cdot d\mathbf S.
+$$
+</Theorem>
+
+## Why it is true
+
+Chop $S$ into many tiny patches. Each patch is nearly flat, so Green's theorem (tilted) holds on it: the circulation around the patch's edge is about $(\nabla\times\mathbf F)\cdot\mathbf n\,\Delta S$. That is exactly what curl means: circulation per unit area around the normal direction.
+
+Now add up all the patch circulations. Each inside edge is shared by two neighboring patches, and the two patches walk it in **opposite** directions, so those contributions cancel. Only the outer edge, which belongs to one patch each time, survives. The sum of the curl fluxes becomes the circulation around $C$.
+
+<KeyIdea>Curl measures circulation per unit area at a point. Stokes' theorem adds up all the tiny circulations on a surface; the inside edges cancel in pairs, and only the circulation around the boundary is left.</KeyIdea>
+
+## Orientation: the right-hand rule
+
+The two sides of the theorem only agree if the curve and the surface are oriented the same way.
+
+<Definition term="Positive orientation of the boundary">
+Curl the fingers of your right hand in the direction you travel along $C$. Your thumb must point along the chosen normal $\mathbf n$ of $S$. Equivalently: walk along $C$ with your head pointing along $\mathbf n$; the surface should be on your **left**.
+</Definition>
+
+For a cap with upward normal, that means $C$ runs counterclockwise when viewed from above. Flip the normal and you must reverse the curve, which flips the sign of both sides.
+
+## Any surface with the same edge works
+
+The right side depends only on the boundary curve. So if two surfaces $S_1$ and $S_2$ share the same oriented boundary $C$, then
+$$
+\iint_{S_1} (\nabla\times\mathbf F)\cdot d\mathbf S = \iint_{S_2} (\nabla\times\mathbf F)\cdot d\mathbf S.
+$$
+This is a huge practical shortcut. Asked for the flux of a curl through a bumpy dome? Swap in the flat disk with the same rim, or skip surfaces entirely and do the line integral.
+
+Two more consequences:
+
+- If $\nabla\times\mathbf F = \mathbf 0$ everywhere (and the domain has no holes), every circulation is $0$. That is the conservative-field test from earlier in the unit, now explained.
+- A **closed** surface (a sphere, a box) has no boundary curve, so the flux of any curl through it is $0$.
+
+<Callout kind="tip" title="Habits for Stokes problems">
+- Fix the orientation first: pick $\mathbf n$, then use the right-hand rule to direct $C$ (or the reverse).
+- Decide which side is easier. A messy curl over a simple disk, or a simple field around a simple circle?
+- When the surface is ugly, replace it with the flattest surface that has the same boundary.
+- For $z = g(x, y)$ with upward normal, $d\mathbf S = \langle -g_x, -g_y, 1\rangle\,dA$; do not normalize it.
+</Callout>
+
+## Worked examples
+
+<WorkedExample title="Verifying both sides on a hemisphere">
+Let $\mathbf F = \langle -y,\ x,\ z\rangle$ and let $S$ be the upper hemisphere $x^2 + y^2 + z^2 = 4$, $z \ge 0$, with upward (outward) normal. Check Stokes' theorem.
+
+<Solution>
+**Curl side.**
+$$
+\nabla\times\mathbf F = \left\langle \frac{\partial z}{\partial y} - \frac{\partial x}{\partial z},\ \frac{\partial(-y)}{\partial z} - \frac{\partial z}{\partial x},\ \frac{\partial x}{\partial x} - \frac{\partial(-y)}{\partial y}\right\rangle = \langle 0, 0, 2\rangle.
+$$
+A constant field $\langle 0,0,2\rangle$ through the hemisphere has the same flux as through its shadow on the $xy$-plane (the disk of radius $2$), because only the $\mathbf k$-component of $d\mathbf S$ matters and that is $dA$. So the flux is $2\cdot \pi(2)^2 = 8\pi$.
+
+**Line side.** The boundary is the circle $x^2 + y^2 = 4$, $z = 0$, counterclockwise from above (right-hand rule with upward normal). Use $\mathbf r(t) = \langle 2\cos t, 2\sin t, 0\rangle$, $0 \le t \le 2\pi$:
+$$
+\mathbf F\cdot\mathbf r^{\prime}(t) = (-2\sin t)(-2\sin t) + (2\cos t)(2\cos t) + 0 = 4,
+$$
+$$
+\oint_C \mathbf F\cdot d\mathbf r = \int_0^{2\pi} 4\,dt = 8\pi.
+$$
+Both sides give $8\pi$.
+</Solution>
+</WorkedExample>
+
+<WorkedExample title="A triangle in space">
+Let $C$ be the triangle with vertices $(1,0,0)$, $(0,1,0)$, $(0,0,1)$, traversed in that order, and $\mathbf F = \langle z, x, y\rangle$. Find $\oint_C \mathbf F\cdot d\mathbf r$.
+
+<Solution>
+Three line integrals would work, but Stokes' theorem needs one. The triangle bounds the flat piece of the plane $z = 1 - x - y$ over the triangle $D$: $x \ge 0$, $y \ge 0$, $x + y \le 1$. Walking $(1,0,0)\to(0,1,0)\to(0,0,1)$ is counterclockwise seen from above, so use the upward normal:
+$$
+d\mathbf S = \langle -g_x, -g_y, 1\rangle\,dA = \langle 1, 1, 1\rangle\,dA.
+$$
+The curl is
+$$
+\nabla\times\mathbf F = \left\langle \frac{\partial y}{\partial y} - \frac{\partial x}{\partial z},\ \frac{\partial z}{\partial z} - \frac{\partial y}{\partial x},\ \frac{\partial x}{\partial x} - \frac{\partial z}{\partial y}\right\rangle = \langle 1, 1, 1\rangle.
+$$
+So
+$$
+\oint_C \mathbf F\cdot d\mathbf r = \iint_D \langle 1,1,1\rangle\cdot\langle 1,1,1\rangle\,dA = 3\cdot\text{Area}(D) = 3\cdot\tfrac12 = \tfrac32.
+$$
+Check one edge directly: from $(1,0,0)$ to $(0,1,0)$, $\mathbf r = \langle 1 - t, t, 0\rangle$, $\mathbf F = \langle 0, 1 - t, t\rangle$, $\mathbf r^{\prime} = \langle -1, 1, 0\rangle$, so $\int_0^1 (1 - t)\,dt = \tfrac12$. By symmetry each of the three edges gives $\tfrac12$, for a total of $\tfrac32$.
+</Solution>
+</WorkedExample>
+
+<WorkedExample title="Faraday's law: the EMF in a loop">
+A circular loop of wire with radius $5$ cm sits in a uniform magnetic field perpendicular to the loop, $B(t) = 0.2\sin(120\pi t)$ T (a $60$ Hz field). Find the induced EMF, and the electric field on the loop.
+
+<Solution>
+Faraday's law in integral form says the EMF (the circulation of $\mathbf E$ around the loop) is minus the rate of change of magnetic flux through any surface bounded by the loop. Take the flat disk: $\Phi = \pi r^2 B(t)$.
+$$
+\mathcal E = \oint_C \mathbf E\cdot d\mathbf r = -\frac{d\Phi}{dt} = -\pi(0.05)^2(0.2)(120\pi)\cos(120\pi t) = -0.06\pi^2\cos(120\pi t)\ \text{V}.
+$$
+The peak EMF is $0.06\pi^2 \approx 0.59$ V.
+
+By symmetry $\mathbf E$ circles the axis with constant size on the loop, so $\oint \mathbf E\cdot d\mathbf r = E_\theta\cdot 2\pi r$. Then
+$$
+E_\theta = -\frac{r}{2}\frac{dB}{dt}.
+$$
+The differential form says the same thing point by point: $\nabla\times\mathbf E = -\partial\mathbf B/\partial t$. Stokes' theorem is the bridge: integrate the differential form over the disk, and the left side becomes the circulation.
+</Solution>
+</WorkedExample>
+
+<Callout kind="ee" title="Where Stokes' theorem shows up in E&M">
+- **Faraday's law.** $\nabla\times\mathbf E = -\partial\mathbf B/\partial t$ is the local law. Integrate over a surface and apply Stokes to get $\mathcal E = -d\Phi_B/dt$, the law behind transformers, generators and inductors.
+- **Ampere's law.** $\nabla\times\mathbf B = \mu_0\mathbf J$ becomes $\oint \mathbf B\cdot d\mathbf r = \mu_0 I_{\text{enc}}$. For a long straight wire, a circle of radius $r$ gives $B\cdot 2\pi r = \mu_0 I$, so $B = \mu_0 I/(2\pi r)$.
+- **Electrostatics.** A static $\mathbf E$ has zero curl, so $\oint \mathbf E\cdot d\mathbf r = 0$ around every loop: this is Kirchhoff's voltage law, and the reason voltage (potential) is well defined.
+</Callout>
+
+## Further reading
+
+- OpenStax, *Calculus Volume 3*, [§6.7 Stokes' Theorem](https://openstax.org/books/calculus-volume-3/pages/6-7-stokes-theorem): the statement, orientation, and Faraday's law as an application.
+- Paul Dawkins, [Paul's Online Notes, Calculus III: Stokes' Theorem (Surface Integrals chapter)](https://tutorial.math.lamar.edu/Classes/CalcIII/CalcIII.aspx): more examples of choosing the easier side.
