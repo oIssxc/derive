@@ -1,10 +1,146 @@
 ---
 id: diffeq.inverse-laplace
 title: Inverse transforms and partial fractions
-status: planned
+status: ready
 prerequisites:
   - diffeq.laplace-properties
   - calc2.partial-fractions
   - calc2.completing-square
-estMinutes: 25
+estMinutes: 45
+description: Turn a rational F(s) back into a time signal by splitting it into partial fractions, completing the square for complex poles, and reading each piece from the table.
+flags: [important-ee]
+summary:
+  - label: Inverse transform
+    tex: 'f = \mathcal{L}^{-1}\{F\}\ \text{ is the unique continuous } f \text{ with } \mathcal{L}\{f\} = F'
+  - label: Cover-up (simple pole at a)
+    tex: '\frac{P(s)}{(s - a)Q(s)} = \frac{A}{s - a} + \cdots,\quad A = \frac{P(a)}{Q(a)}'
+  - label: Damped sinusoid
+    tex: '\mathcal{L}^{-1}\left\{\frac{c_1(s + \alpha) + c_2\beta}{(s + \alpha)^2 + \beta^2}\right\} = e^{-\alpha t}\left(c_1\cos\beta t + c_2\sin\beta t\right)'
+  - label: Repeated pole
+    tex: '\mathcal{L}^{-1}\left\{\frac{1}{(s - a)^{n}}\right\} = \frac{t^{n-1}e^{at}}{(n - 1)!}'
+  - label: Pole location to time behavior
+    tex: 'p = \sigma \pm i\omega \ \longrightarrow\ e^{\sigma t}\cos\omega t,\ e^{\sigma t}\sin\omega t'
 ---
+
+## Reading the table backwards
+
+Solving an ODE with Laplace transforms ends with a function $Y(s)$, almost always a **rational function**: a polynomial over a polynomial. The last job is to find the $y(t)$ it came from. Nobody evaluates the complex inversion integral for this. Instead you rewrite $Y(s)$ as a sum of pieces that each appear in the table, then read the table from right to left.
+
+<Definition term="Inverse Laplace transform">
+If $F(s) = \mathcal{L}\{f(t)\}$, we write $f(t) = \mathcal{L}^{-1}\{F(s)\}$. By Lerch's uniqueness theorem there is only one continuous $f$ with a given transform, so the inverse is well defined. $\mathcal{L}^{-1}$ is linear: $\mathcal{L}^{-1}\{aF + bG\} = af + bg$.
+</Definition>
+
+The basic pairs, read backwards:
+
+| $F(s)$ | $f(t) = \mathcal{L}^{-1}\{F\}$ |
+| --- | --- |
+| $\frac{1}{s - a}$ | $e^{at}$ |
+| $\frac{1}{(s - a)^n}$ | $\frac{t^{n-1}e^{at}}{(n - 1)!}$ |
+| $\frac{s - a}{(s - a)^2 + \beta^2}$ | $e^{at}\cos\beta t$ |
+| $\frac{\beta}{(s - a)^2 + \beta^2}$ | $e^{at}\sin\beta t$ |
+
+Notice that the sine entry needs $\beta$ in the numerator. If it is missing, put it in yourself: $\frac{1}{s^2 + 9} = \frac13\cdot\frac{3}{s^2 + 9} \to \frac13\sin 3t$.
+
+## Poles decide everything
+
+Factor the denominator. Its roots are the **poles** of $F$, and each kind of pole produces one kind of time function:
+
+| Pole of $F(s)$ | Partial-fraction term | Time function |
+| --- | --- | --- |
+| simple real $a$ | $\frac{A}{s - a}$ | $Ae^{at}$ |
+| repeated real $a$ (order $m$) | $\frac{A_1}{s - a} + \cdots + \frac{A_m}{(s - a)^m}$ | $\left(A_1 + A_2 t + \cdots\right)e^{at}$ |
+| complex pair $\alpha \pm i\beta$ | $\frac{B(s - \alpha) + C\beta}{(s - \alpha)^2 + \beta^2}$ | $e^{\alpha t}(B\cos\beta t + C\sin\beta t)$ |
+
+<KeyIdea>The real part of a pole is a growth or decay rate, and the imaginary part is an angular frequency. You can predict the shape of $f(t)$ from the pole list before computing a single coefficient.</KeyIdea>
+
+## Finding coefficients fast
+
+<Theorem name="Heaviside cover-up">
+If $F(s) = \frac{P(s)}{(s - a)Q(s)}$ with $Q(a) \ne 0$ and $\deg P < \deg\left[(s - a)Q\right]$, then the coefficient of $\frac{1}{s - a}$ in the partial-fraction expansion is
+$$
+A = \left.\frac{P(s)}{Q(s)}\right|_{s = a}.
+$$
+In words: cover up the factor $(s - a)$ and evaluate what is left at $s = a$.
+</Theorem>
+
+Why it works: multiply the expansion by $(s - a)$ and set $s = a$; every other term picks up a factor $(s - a) = 0$. For a repeated pole, cover-up gives only the **highest-power** coefficient; get the rest by plugging in a convenient value of $s$, comparing the coefficient of the highest power, or differentiating.
+
+For a complex pair, **complete the square** and split the numerator to match: rewrite $\frac{2s + 3}{s^2 + 4s + 13}$ as $\frac{2(s + 2) - 1}{(s + 2)^2 + 9} = 2\cdot\frac{s + 2}{(s + 2)^2 + 9} - \frac13\cdot\frac{3}{(s + 2)^2 + 9}$, so the inverse is $e^{-2t}\left(2\cos 3t - \frac13\sin 3t\right)$.
+
+## Worked examples
+
+<WorkedExample title="Distinct real poles by cover-up">
+Find $\mathcal{L}^{-1}\left\{\dfrac{5s - 1}{(s - 2)(s + 1)}\right\}$.
+
+<Solution>
+Write $\frac{A}{s - 2} + \frac{B}{s + 1}$. Cover up $(s - 2)$ and set $s = 2$: $A = \frac{10 - 1}{3} = 3$. Cover up $(s + 1)$ and set $s = -1$: $B = \frac{-6}{-3} = 2$. So
+$$
+\mathcal{L}^{-1}\left\{\frac{3}{s - 2} + \frac{2}{s + 1}\right\} = 3e^{2t} + 2e^{-t}.
+$$
+Check: at $t = 0$ the answer is $5$, and the initial value theorem gives $\lim_{s\to\infty} sF(s) = 5$.
+</Solution>
+</WorkedExample>
+
+<WorkedExample title="A repeated pole">
+Find $\mathcal{L}^{-1}\left\{\dfrac{s + 3}{(s + 1)^2}\right\}$.
+
+<Solution>
+The quick way: write the numerator in powers of $(s + 1)$. Since $s + 3 = (s + 1) + 2$,
+$$
+\frac{s + 3}{(s + 1)^2} = \frac{1}{s + 1} + \frac{2}{(s + 1)^2} \;\longrightarrow\; e^{-t} + 2te^{-t}.
+$$
+The $te^{-t}$ term is the signature of a double pole: a critically damped response.
+</Solution>
+</WorkedExample>
+
+<WorkedExample title="Real and complex poles together">
+Find $\mathcal{L}^{-1}\left\{\dfrac{10}{s(s^2 + 2s + 5)}\right\}$.
+
+<Solution>
+The quadratic has roots $-1 \pm 2i$, so write $\frac{A}{s} + \frac{Bs + C}{s^2 + 2s + 5}$. Cover-up at $s = 0$: $A = \frac{10}{5} = 2$. Then
+$$
+10 = 2(s^2 + 2s + 5) + (Bs + C)s \;\Rightarrow\; s^2:\ 0 = 2 + B,\quad s^1:\ 0 = 4 + C,
+$$
+so $B = -2$, $C = -4$. Complete the square:
+$$
+\frac{-2s - 4}{(s + 1)^2 + 4} = -2\cdot\frac{s + 1}{(s + 1)^2 + 4} - \frac{2}{(s + 1)^2 + 4}.
+$$
+Hence $f(t) = 2 - 2e^{-t}\cos 2t - e^{-t}\sin 2t$.
+</Solution>
+</WorkedExample>
+
+<WorkedExample title="Step response of a series RLC circuit">
+A series RLC circuit with $L = 1$ H, $R = 2\ \Omega$, $C = 0.2$ F, initially at rest, is switched onto a $10$ V source. The capacitor voltage has transform $V_C(s) = \dfrac{50}{s(s^2 + 2s + 5)}$. Find $v_C(t)$.
+
+<Solution>
+This is $5$ times the previous example: $V_C(s) = 5\cdot\frac{10}{s(s^2 + 2s + 5)}$. So
+$$
+v_C(t) = 10 - 10e^{-t}\cos 2t - 5e^{-t}\sin 2t \ \text{V}.
+$$
+Read it physically: the pole at $0$ gives the final $10$ V; the poles $-1 \pm 2i$ give a ringing transient at $2$ rad/s that decays like $e^{-t}$ (the circuit is underdamped since $R^2 < 4L/C$).
+</Solution>
+</WorkedExample>
+
+<Callout kind="ee" title="Why an EE cares: pole-zero plots">
+- Circuits and control texts draw the poles of $F(s)$ as crosses in the complex $s$-plane. Left half-plane means decaying, right half-plane means growing, on the imaginary axis means sustained oscillation. You will read stability off this picture constantly.
+- MATLAB's `residue` and Python's `scipy.signal.residue` compute exactly these partial-fraction coefficients; the coefficients are called **residues**.
+- For a complex pair, the two residues are conjugates $K$ and $\bar K$, and together they give $2\lvert K\rvert e^{\alpha t}\cos(\beta t + \angle K)$: amplitude and phase in one shot.
+</Callout>
+
+<Callout kind="warning">
+- Cover-up only works for a factor that appears **once**, or for the top power of a repeated factor.
+- If $\deg P \ge \deg Q$, divide first. (In Laplace problems from ODEs this rarely happens; if it does, the leftover polynomial means impulses.)
+- After completing the square, shift the numerator too: $\frac{s}{(s + 2)^2 + 9}$ is **not** $e^{-2t}\cos 3t$. Write $s = (s + 2) - 2$.
+- $\frac{1}{s^2 + 9}$ inverts to $\frac13\sin 3t$, not $\sin 3t$.
+</Callout>
+
+<Callout kind="tip" title="Skip the algebra for complex poles">
+For a complex pole $p = \alpha + i\beta$, cover-up still works with complex arithmetic: $K = \left.(s - p)F(s)\right|_{s = p}$. Then the pair contributes $2\,\mathrm{Re}\left(Ke^{pt}\right)$. For $\frac{1}{s^2 + 4}$, $p = 2i$ and $K = \frac{1}{4i}$, so $2\,\mathrm{Re}\left(\frac{e^{2it}}{4i}\right) = \frac12\sin 2t$. This is often faster than matching coefficients, and it is how software does it.
+</Callout>
+
+## Further reading
+
+- Paul Dawkins, [*Inverse Laplace Transforms*](https://tutorial.math.lamar.edu/Classes/DE/InverseTransforms.aspx), Paul's Online Notes: many partial-fraction examples with every algebra step.
+- MIT OCW 18.03SC, [*Partial Fractions and Inverse Laplace Transform*](https://ocw.mit.edu/courses/18-03sc-differential-equations-fall-2011/resources/heaviside-coverup-method): the Heaviside cover-up method, including repeated and complex factors.
+- Swarthmore Linear Physical Systems, [*Inverse Laplace Transform by Partial Fraction Expansion*](https://lpsa.swarthmore.edu/LaplaceXform/InvLaplace/InvLaplaceXformPFE.html): the engineering approach with complex residues.
+- Boyce and DiPrima, §6.2 (inverse transforms and partial fractions in IVPs).

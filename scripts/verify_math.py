@@ -83,6 +83,7 @@ _FUNCS: dict[str, Any] = {
     "Piecewise": sp.Piecewise, "True": sp.true, "False": sp.false, "Min": sp.Min, "Max": sp.Max,
     "floor": sp.floor, "ceiling": sp.ceiling, "sign": sp.sign,
     "erf": sp.erf, "erfc": sp.erfc, "gamma": sp.gamma, "Si": sp.Si,
+    "besselj": sp.besselj, "bessely": sp.bessely, "besseli": sp.besseli, "legendre": sp.legendre,
     "Eq": sp.Eq, "Matrix": sp.Matrix, "Rational": sp.Rational, "factorial": sp.factorial,
     "binomial": sp.binomial, "floor": sp.floor, "ceiling": sp.ceiling, "Max": sp.Max, "Min": sp.Min,
     "pi": sp.pi, "E": sp.E, "I": sp.I, "oo": sp.oo,

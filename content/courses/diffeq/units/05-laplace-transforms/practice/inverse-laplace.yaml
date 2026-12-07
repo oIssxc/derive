@@ -1,0 +1,461 @@
+topic: diffeq.inverse-laplace
+problems:
+  - id: diffeq.inverse-laplace.p01
+    difficulty: 1
+    statement: 'Find $\mathcal{L}^{-1}\left\{\dfrac{3}{s - 4} - \dfrac{2}{s^3}\right\}$.'
+    hints:
+      - >-
+        Invert term by term: both pieces are already table entries (up to constants).
+      - >-
+        $\mathcal{L}\{t^2\} = \frac{2}{s^3}$.
+    steps:
+      - math: '\mathcal{L}^{-1}\left\{\frac{3}{s - 4}\right\} = 3e^{4t}'
+        why: $\frac{1}{s - a} \leftrightarrow e^{at}$ with $a = 4$, and linearity carries the $3$.
+        check:
+          type: inverse-laplace
+          t: t
+          s: s
+          F: '3/(s - 4)'
+          f: '3*exp(4*t)'
+          domain: [5, 9]
+      - math: '\mathcal{L}^{-1}\left\{\frac{2}{s^3}\right\} = t^2'
+        why: $\frac{n!}{s^{n+1}} \leftrightarrow t^n$ with $n = 2$, and $2! = 2$ matches the numerator exactly.
+        check:
+          type: inverse-laplace
+          t: t
+          s: s
+          F: '2/s**3'
+          f: 't**2'
+      - math: 'f(t) = 3e^{4t} - t^2'
+        why: Linearity of $\mathcal{L}^{-1}$.
+        expr: '3*exp(4*t) - t**2'
+    answer: '$f(t) = 3e^{4t} - t^2$'
+    commonMistakes:
+      - >-
+        Writing $2t^2$ or $t^3$ for $\frac{2}{s^3}$: the exponent of $s$ is one more than the power of $t$.
+      - >-
+        Writing $3e^{-4t}$: the pole is at $s = +4$, so the exponential grows.
+    verify:
+      type: inverse-laplace
+      t: t
+      s: s
+      F: '3/(s - 4) - 2/s**3'
+      f: '3*exp(4*t) - t**2'
+      domain: [5, 9]
+
+  - id: diffeq.inverse-laplace.p02
+    difficulty: 1
+    statement: 'Find $\mathcal{L}^{-1}\left\{\dfrac{2s + 6}{s^2 + 9}\right\}$.'
+    hints:
+      - >-
+        Split into $\frac{2s}{s^2 + 9} + \frac{6}{s^2 + 9}$.
+      - >-
+        The sine entry needs $3$ in the numerator: $\frac{6}{s^2 + 9} = 2\cdot\frac{3}{s^2 + 9}$.
+    steps:
+      - math: '\frac{2s + 6}{s^2 + 9} = 2\cdot\frac{s}{s^2 + 9} + 2\cdot\frac{3}{s^2 + 9}'
+        why: Split the numerator so that each piece matches a table entry with $b = 3$.
+        expr: '2*s/(s**2 + 9) + 2*3/(s**2 + 9)'
+      - math: 'f(t) = 2\cos 3t + 2\sin 3t'
+        why: $\frac{s}{s^2 + b^2} \leftrightarrow \cos bt$ and $\frac{b}{s^2 + b^2} \leftrightarrow \sin bt$.
+        expr: '2*cos(3*t) + 2*sin(3*t)'
+    answer: '$f(t) = 2\cos 3t + 2\sin 3t$'
+    commonMistakes:
+      - >-
+        Writing $6\sin 3t$: the table entry is $\frac{3}{s^2 + 9}$, so $\frac{6}{s^2 + 9}$ is twice it.
+      - >-
+        Using $\sin 9t$: the frequency is $\sqrt{9} = 3$.
+    verify:
+      type: inverse-laplace
+      t: t
+      s: s
+      F: '(2*s + 6)/(s**2 + 9)'
+      f: '2*cos(3*t) + 2*sin(3*t)'
+
+  - id: diffeq.inverse-laplace.p03
+    difficulty: 1
+    statement: 'Find $\mathcal{L}^{-1}\left\{\dfrac{1}{s(s + 3)}\right\}$ using partial fractions.'
+    hints:
+      - >-
+        Write $\frac{A}{s} + \frac{B}{s + 3}$ and use cover-up.
+      - >-
+        At $s = 0$ cover $s$: $A = \frac13$. At $s = -3$ cover $s + 3$: $B = -\frac13$.
+    steps:
+      - math: '\frac{1}{s(s + 3)} = \frac{1/3}{s} - \frac{1/3}{s + 3}'
+        why: Cover-up at each simple pole.
+        check:
+          type: partial-fractions
+          var: s
+          expr: '1/(s*(s + 3))'
+          answer: '(1/3)/s - (1/3)/(s + 3)'
+      - math: 'f(t) = \frac13 - \frac13e^{-3t} = \frac13\left(1 - e^{-3t}\right)'
+        why: Invert each fraction from the table.
+        expr: '(1 - exp(-3*t))/3'
+    answer: '$f(t) = \frac13\left(1 - e^{-3t}\right)$'
+    commonMistakes:
+      - >-
+        Getting the signs of $A$ and $B$ swapped; check that $A + B = 0$ because the numerator has no $s$ term.
+      - >-
+        Writing $e^{3t}$ for the pole at $s = -3$.
+    verify:
+      type: inverse-laplace
+      t: t
+      s: s
+      F: '1/(s*(s + 3))'
+      f: '(1 - exp(-3*t))/3'
+
+  - id: diffeq.inverse-laplace.p04
+    difficulty: 2
+    statement: 'Find $\mathcal{L}^{-1}\left\{\dfrac{s + 1}{s^2 + 4s + 13}\right\}$.'
+    hints:
+      - >-
+        The quadratic has complex roots, so complete the square: $s^2 + 4s + 13 = (s + 2)^2 + 9$.
+      - >-
+        Rewrite the numerator in terms of $s + 2$: $s + 1 = (s + 2) - 1$.
+    steps:
+      - math: 's^2 + 4s + 13 = (s + 2)^2 + 9'
+        why: Complete the square; the poles are $-2 \pm 3i$.
+        check:
+          type: equal
+          lhs: 's**2 + 4*s + 13'
+          rhs: '(s + 2)**2 + 9'
+          vars: [s]
+      - math: '\frac{s + 1}{(s + 2)^2 + 9} = \frac{s + 2}{(s + 2)^2 + 9} - \frac13\cdot\frac{3}{(s + 2)^2 + 9}'
+        why: Shift the numerator to match $s + 2$, and put $3 = \beta$ into the sine piece.
+        expr: '(s + 2)/((s + 2)**2 + 9) - (1/3)*3/((s + 2)**2 + 9)'
+      - math: 'f(t) = e^{-2t}\left(\cos 3t - \tfrac13\sin 3t\right)'
+        why: Shifted cosine and sine entries with $a = -2$, $\beta = 3$.
+        expr: 'exp(-2*t)*(cos(3*t) - sin(3*t)/3)'
+    answer: '$f(t) = e^{-2t}\left(\cos 3t - \frac13\sin 3t\right)$'
+    commonMistakes:
+      - >-
+        Reading $\frac{s + 1}{(s + 2)^2 + 9}$ as $e^{-2t}\cos 3t$ without fixing the numerator.
+      - >-
+        Factoring the quadratic over the reals, which is impossible here (discriminant $16 - 52 < 0$).
+    verify:
+      type: inverse-laplace
+      t: t
+      s: s
+      F: '(s + 1)/(s**2 + 4*s + 13)'
+      f: 'exp(-2*t)*(cos(3*t) - sin(3*t)/3)'
+
+  - id: diffeq.inverse-laplace.p05
+    difficulty: 2
+    statement: 'Find $\mathcal{L}^{-1}\left\{\dfrac{s^2 + 2}{s(s + 1)(s + 2)}\right\}$.'
+    hints:
+      - >-
+        Three distinct simple poles: $0, -1, -2$. Cover-up gives each coefficient directly.
+      - >-
+        At $s = -1$: cover $(s + 1)$ and evaluate $\frac{s^2 + 2}{s(s + 2)}$ at $-1$.
+    steps:
+      - math: 'A = \left.\frac{s^2 + 2}{(s + 1)(s + 2)}\right|_{s=0} = 1,\quad B = \left.\frac{s^2 + 2}{s(s + 2)}\right|_{s=-1} = -3,\quad C = \left.\frac{s^2 + 2}{s(s + 1)}\right|_{s=-2} = 3'
+        why: Cover-up at each pole.
+        check:
+          type: partial-fractions
+          var: s
+          expr: '(s**2 + 2)/(s*(s + 1)*(s + 2))'
+          answer: '1/s - 3/(s + 1) + 3/(s + 2)'
+      - math: 'f(t) = 1 - 3e^{-t} + 3e^{-2t}'
+        why: Invert each term.
+        expr: '1 - 3*exp(-t) + 3*exp(-2*t)'
+      - math: 'f(0) = 1 - 3 + 3 = 1 = \lim_{s\to\infty} sF(s)'
+        why: The initial value theorem is a free check on the coefficients.
+        check:
+          type: limit
+          var: s
+          expr: 's*(s**2 + 2)/(s*(s + 1)*(s + 2))'
+          to: oo
+          value: 1
+    answer: '$f(t) = 1 - 3e^{-t} + 3e^{-2t}$'
+    commonMistakes:
+      - >-
+        Forgetting to include the covered-up factor's neighbors with their signs: $s(s + 2)$ at $s = -1$ is $(-1)(1) = -1$.
+      - >-
+        Assuming the numerator degree must be zero for cover-up; it only needs to be lower than the denominator degree.
+    verify:
+      type: inverse-laplace
+      t: t
+      s: s
+      F: '(s**2 + 2)/(s*(s + 1)*(s + 2))'
+      f: '1 - 3*exp(-t) + 3*exp(-2*t)'
+
+  - id: diffeq.inverse-laplace.p06
+    difficulty: 2
+    statement: 'Find $\mathcal{L}^{-1}\left\{\dfrac{s^2 + 1}{(s - 1)^3}\right\}$.'
+    hints:
+      - >-
+        Expand the numerator in powers of $u = s - 1$: substitute $s = u + 1$.
+      - >-
+        $s^2 + 1 = (s - 1)^2 + 2(s - 1) + 2$.
+    steps:
+      - math: 's^2 + 1 = (s - 1)^2 + 2(s - 1) + 2'
+        why: With $s = u + 1$, $s^2 + 1 = u^2 + 2u + 2$. This is a Taylor expansion about the repeated pole.
+        check:
+          type: equal
+          lhs: 's**2 + 1'
+          rhs: '(s - 1)**2 + 2*(s - 1) + 2'
+          vars: [s]
+      - math: '\frac{s^2 + 1}{(s - 1)^3} = \frac{1}{s - 1} + \frac{2}{(s - 1)^2} + \frac{2}{(s - 1)^3}'
+        why: Divide each term by $(s - 1)^3$.
+        check:
+          type: partial-fractions
+          var: s
+          expr: '(s**2 + 1)/(s - 1)**3'
+          answer: '1/(s - 1) + 2/(s - 1)**2 + 2/(s - 1)**3'
+      - math: 'f(t) = e^t + 2te^t + t^2e^t = (1 + t)^2e^t'
+        why: $\frac{1}{(s - a)^n} \leftrightarrow \frac{t^{n-1}e^{at}}{(n - 1)!}$, so $\frac{2}{(s - 1)^3} \to 2\cdot\frac{t^2}{2}e^t$.
+        expr: '(1 + t)**2*exp(t)'
+    answer: '$f(t) = (1 + 2t + t^2)e^{t} = (1 + t)^2e^t$'
+    commonMistakes:
+      - >-
+        Forgetting the $\frac{1}{(n - 1)!}$: $\frac{2}{(s - 1)^3}$ inverts to $t^2e^t$, not $2t^2e^t$.
+      - >-
+        Using cover-up for the lower powers of a repeated pole; it only gives the top coefficient ($2$ here).
+    verify:
+      type: inverse-laplace
+      t: t
+      s: s
+      F: '(s**2 + 1)/(s - 1)**3'
+      f: '(1 + t)**2*exp(t)'
+      domain: [3, 9]
+
+  - id: diffeq.inverse-laplace.p07
+    difficulty: 2
+    statement: 'A series RL circuit ($R = 8\ \Omega$, $L = 2$ H, $i(0) = 0$) is switched onto a $12$ V battery. KVL in the s-domain gives $(2s + 8)I(s) = \dfrac{12}{s}$. Find $i(t)$ and the steady-state current.'
+    hints:
+      - >-
+        $I(s) = \frac{12}{s(2s + 8)} = \frac{6}{s(s + 4)}$.
+      - >-
+        Cover-up: the coefficients at $s = 0$ and $s = -4$ are $\frac64$ and $-\frac64$.
+    steps:
+      - math: 'I(s) = \frac{6}{s(s + 4)}'
+        why: Solve the algebraic equation for $I$ and factor $2$ out of $2s + 8$.
+      - math: '\frac{6}{s(s + 4)} = \frac{3/2}{s} - \frac{3/2}{s + 4}'
+        why: Cover-up at $s = 0$ and $s = -4$.
+        check:
+          type: partial-fractions
+          var: s
+          expr: '6/(s*(s + 4))'
+          answer: '(3/2)/s - (3/2)/(s + 4)'
+      - math: 'i(t) = \tfrac32\left(1 - e^{-4t}\right)\ \text{A}'
+        why: Invert. The time constant is $L/R = 0.25$ s, matching the pole at $-4$.
+        expr: '3*(1 - exp(-4*t))/2'
+      - math: 'i(\infty) = \tfrac32\ \text{A} = \frac{12\ \text{V}}{8\ \Omega}'
+        why: At DC the inductor is a short, so only $R$ limits the current; the final value theorem agrees.
+        check:
+          type: limit
+          var: s
+          expr: '6/(s + 4)'
+          to: 0
+          value: '3/2'
+    answer: '$i(t) = 1.5\left(1 - e^{-4t}\right)$ A; steady state $1.5$ A'
+    commonMistakes:
+      - >-
+        Forgetting to divide by $L = 2$ and getting the pole at $s = -8$.
+      - >-
+        Leaving out the factor $\frac1s$ from the step source.
+    verify:
+      type: inverse-laplace
+      t: t
+      s: s
+      F: '12/(s*(2*s + 8))'
+      f: '3*(1 - exp(-4*t))/2'
+
+  - id: diffeq.inverse-laplace.p08
+    difficulty: 2
+    statement: 'Find $\mathcal{L}^{-1}\left\{\dfrac{4}{(s^2 + 1)(s^2 + 4)}\right\}$.'
+    hints:
+      - >-
+        Treat $u = s^2$: $\frac{4}{(u + 1)(u + 4)}$ splits by cover-up in $u$.
+      - >-
+        $\frac{4}{(u + 1)(u + 4)} = \frac{4/3}{u + 1} - \frac{4/3}{u + 4}$.
+    steps:
+      - math: '\frac{4}{(s^2 + 1)(s^2 + 4)} = \frac43\cdot\frac{1}{s^2 + 1} - \frac43\cdot\frac{1}{s^2 + 4}'
+        why: Cover-up in the variable $u = s^2$ at $u = -1$ and $u = -4$. This shortcut works because only even powers of $s$ appear.
+        check:
+          type: partial-fractions
+          var: s
+          expr: '4/((s**2 + 1)*(s**2 + 4))'
+          answer: '(4/3)/(s**2 + 1) - (4/3)/(s**2 + 4)'
+      - math: '\frac43\cdot\frac{1}{s^2 + 4} = \frac23\cdot\frac{2}{s^2 + 4}'
+        why: The sine entry needs $b = 2$ in the numerator.
+      - math: 'f(t) = \tfrac43\sin t - \tfrac23\sin 2t'
+        why: Invert both sine entries.
+        expr: '4*sin(t)/3 - 2*sin(2*t)/3'
+    answer: '$f(t) = \frac43\sin t - \frac23\sin 2t$'
+    commonMistakes:
+      - >-
+        Writing $\frac43\sin 2t$ for the second term, missing the factor $\frac12$.
+      - >-
+        Setting up $\frac{As + B}{s^2 + 1} + \frac{Cs + D}{s^2 + 4}$ and stopping at four unknowns; it works, but $A = C = 0$ by symmetry.
+    verify:
+      type: inverse-laplace
+      t: t
+      s: s
+      F: '4/((s**2 + 1)*(s**2 + 4))'
+      f: '4*sin(t)/3 - 2*sin(2*t)/3'
+
+  - id: diffeq.inverse-laplace.p09
+    difficulty: 3
+    statement: 'Find $\mathcal{L}^{-1}\left\{\dfrac{s^2 + 5}{(s + 1)(s^2 + 2s + 5)}\right\}$.'
+    hints:
+      - >-
+        Write $\frac{A}{s + 1} + \frac{Bs + C}{s^2 + 2s + 5}$. Cover-up gives $A$.
+      - >-
+        $A = \frac{6}{4} = \frac32$. Compare the $s^2$ and constant coefficients to get $B$ and $C$, then complete the square.
+    steps:
+      - math: 'A = \left.\frac{s^2 + 5}{s^2 + 2s + 5}\right|_{s=-1} = \frac{6}{4} = \frac32'
+        why: Cover-up at the real pole.
+        check:
+          type: value
+          expr: '((-1)**2 + 5)/((-1)**2 + 2*(-1) + 5)'
+          value: '3/2'
+      - math: 's^2 + 5 = \tfrac32(s^2 + 2s + 5) + (Bs + C)(s + 1) \;\Rightarrow\; B = -\tfrac12,\ C = -\tfrac52'
+        why: $s^2$ terms give $1 = \frac32 + B$; constants give $5 = \frac{15}{2} + C$.
+        check:
+          type: partial-fractions
+          var: s
+          expr: '(s**2 + 5)/((s + 1)*(s**2 + 2*s + 5))'
+          answer: '(3/2)/(s + 1) + (-s/2 - 5/2)/(s**2 + 2*s + 5)'
+      - math: '\frac{-\frac12 s - \frac52}{(s + 1)^2 + 4} = -\frac12\cdot\frac{s + 1}{(s + 1)^2 + 4} - \frac{2}{(s + 1)^2 + 4}'
+        why: Complete the square and write $-\frac12 s - \frac52 = -\frac12(s + 1) - 2$; the $2$ is exactly $\beta$.
+        expr: '(3/2)/(s + 1) - (1/2)*(s + 1)/((s + 1)**2 + 4) - 2/((s + 1)**2 + 4)'
+      - math: 'f(t) = \tfrac32e^{-t} - e^{-t}\left(\tfrac12\cos 2t + \sin 2t\right)'
+        why: Shifted cosine and sine with $a = -1$, $\beta = 2$. Check $f(0) = \frac32 - \frac12 = 1 = \lim sF(s)$.
+        expr: '3*exp(-t)/2 - exp(-t)*(cos(2*t)/2 + sin(2*t))'
+    answer: '$f(t) = \frac32e^{-t} - e^{-t}\left(\frac12\cos 2t + \sin 2t\right)$'
+    commonMistakes:
+      - >-
+        Using cover-up on the quadratic factor as if it were linear.
+      - >-
+        Forgetting to rewrite the numerator around $s + 1$ after completing the square.
+    verify:
+      type: inverse-laplace
+      t: t
+      s: s
+      F: '(s**2 + 5)/((s + 1)*(s**2 + 2*s + 5))'
+      f: '3*exp(-t)/2 - exp(-t)*(cos(2*t)/2 + sin(2*t))'
+
+  - id: diffeq.inverse-laplace.p10
+    difficulty: 3
+    statement: 'An undamped LC circuit driven at its resonant frequency has charge transform $Q(s) = \dfrac{8}{(s^2 + 4)^2}$. Find $q(t)$ and describe its long-time behavior. (Use $\mathcal{L}\{\sin bt - bt\cos bt\} = \dfrac{2b^3}{(s^2 + b^2)^2}$, or derive it.)'
+    hints:
+      - >-
+        Match $b = 2$: $\frac{2b^3}{(s^2 + b^2)^2} = \frac{16}{(s^2 + 4)^2}$, so $Q(s)$ is half of that.
+      - >-
+        To derive the pair, combine $\mathcal{L}\{\sin bt\} = \frac{b}{s^2 + b^2}$ with $\mathcal{L}\{t\cos bt\} = \frac{s^2 - b^2}{(s^2 + b^2)^2}$.
+    steps:
+      - math: '\mathcal{L}\{\sin 2t - 2t\cos 2t\} = \frac{2}{s^2 + 4} - \frac{2(s^2 - 4)}{(s^2 + 4)^2} = \frac{16}{(s^2 + 4)^2}'
+        why: Put the two known transforms over the common denominator $(s^2 + 4)^2$.
+        check:
+          type: laplace
+          t: t
+          s: s
+          f: 'sin(2*t) - 2*t*cos(2*t)'
+          F: '16/(s**2 + 4)**2'
+      - math: 'q(t) = \tfrac12\left(\sin 2t - 2t\cos 2t\right)'
+        why: $Q(s) = \frac12\cdot\frac{16}{(s^2 + 4)^2}$.
+        expr: '(sin(2*t) - 2*t*cos(2*t))/2'
+      - math: '\lvert q(t)\rvert \approx t \ \text{for large } t'
+        why: The double pole at $\pm 2i$ produces the $t\cos 2t$ term, an oscillation whose amplitude grows linearly. This is resonance; in a real circuit resistance or breakdown limits it.
+    answer: '$q(t) = \frac12\sin 2t - t\cos 2t$; the amplitude grows without bound (resonance)'
+    commonMistakes:
+      - >-
+        Inverting $\frac{1}{(s^2 + 4)^2}$ as $\left(\frac12\sin 2t\right)^2$: squaring in $s$ is not squaring in $t$.
+      - >-
+        Concluding the charge stays bounded because the poles are on the imaginary axis; repeated imaginary poles grow.
+    verify:
+      type: inverse-laplace
+      t: t
+      s: s
+      F: '8/(s**2 + 4)**2'
+      f: '(sin(2*t) - 2*t*cos(2*t))/2'
+
+  - id: diffeq.inverse-laplace.p11
+    difficulty: 3
+    statement: 'Find $\mathcal{L}^{-1}\left\{\dfrac{1}{s^4 + 4}\right\}$. (Hint: $s^4 + 4 = (s^2 + 2s + 2)(s^2 - 2s + 2)$.)'
+    hints:
+      - >-
+        Check the factorization: $(s^2 + 2)^2 - (2s)^2 = s^4 + 4$. Poles are $\pm 1 \pm i$.
+      - >-
+        The expansion is $\frac18\left[\frac{s + 2}{s^2 + 2s + 2} - \frac{s - 2}{s^2 - 2s + 2}\right]$; verify it, then complete both squares.
+    steps:
+      - math: 's^4 + 4 = (s^2 + 2)^2 - 4s^2 = (s^2 + 2s + 2)(s^2 - 2s + 2)'
+        why: Add and subtract $4s^2$ (the Sophie Germain identity), then factor a difference of squares.
+        check:
+          type: equal
+          lhs: 's**4 + 4'
+          rhs: '(s**2 + 2*s + 2)*(s**2 - 2*s + 2)'
+          vars: [s]
+      - math: '\frac{1}{s^4 + 4} = \frac18\left[\frac{s + 2}{s^2 + 2s + 2} - \frac{s - 2}{s^2 - 2s + 2}\right]'
+        why: >-
+          Matching coefficients (or symmetry under $s \to -s$) gives this; the numerator combination is $(s + 2)(s^2 - 2s + 2) - (s - 2)(s^2 + 2s + 2) = 8$.
+        check:
+          type: partial-fractions
+          var: s
+          expr: '1/(s**4 + 4)'
+          answer: '(s + 2)/(8*(s**2 + 2*s + 2)) - (s - 2)/(8*(s**2 - 2*s + 2))'
+      - math: '\frac{s + 2}{(s + 1)^2 + 1} \to e^{-t}(\cos t + \sin t),\qquad \frac{s - 2}{(s - 1)^2 + 1} \to e^{t}(\cos t - \sin t)'
+        why: Complete the squares and split the numerators, $s + 2 = (s + 1) + 1$ and $s - 2 = (s - 1) - 1$.
+        check:
+          type: inverse-laplace
+          t: t
+          s: s
+          F: '(s - 2)/(s**2 - 2*s + 2)'
+          f: 'exp(t)*(cos(t) - sin(t))'
+      - math: 'f(t) = \tfrac18\left[e^{-t}(\cos t + \sin t) - e^{t}(\cos t - \sin t)\right] = \tfrac14\left(\sin t\cosh t - \cos t\sinh t\right)'
+        why: Group $e^{t}$ and $e^{-t}$ into hyperbolic functions.
+        expr: '(sin(t)*cosh(t) - cos(t)*sinh(t))/4'
+    answer: '$f(t) = \frac14\left(\sin t\cosh t - \cos t\sinh t\right)$'
+    commonMistakes:
+      - >-
+        Trying to factor $s^4 + 4$ as $(s^2 + 2)^2$, which is $s^4 + 4s^2 + 4$.
+      - >-
+        Missing that two poles ($1 \pm i$) are in the right half-plane, so the result grows like $e^t$.
+    verify:
+      type: inverse-laplace
+      t: t
+      s: s
+      F: '1/(s**4 + 4)'
+      f: '(sin(t)*cosh(t) - cos(t)*sinh(t))/4'
+
+  - id: diffeq.inverse-laplace.p12
+    difficulty: 3
+    statement: 'A DC motor started from rest has speed transform $\Omega(s) = \dfrac{100}{s(s + 2)(s + 10)}$ (rad/s). Find $\omega(t)$, its final value, and which pole dominates the transient.'
+    hints:
+      - >-
+        Three simple real poles: $0$, $-2$, $-10$. Use cover-up three times.
+      - >-
+        At $s = -2$: $\frac{100}{(-2)(8)} = -6.25$.
+    steps:
+      - math: 'A_0 = \frac{100}{2\cdot 10} = 5,\quad A_{-2} = \frac{100}{(-2)(8)} = -\frac{25}{4},\quad A_{-10} = \frac{100}{(-10)(-8)} = \frac54'
+        why: Cover-up at each pole.
+        check:
+          type: partial-fractions
+          var: s
+          expr: '100/(s*(s + 2)*(s + 10))'
+          answer: '5/s - (25/4)/(s + 2) + (5/4)/(s + 10)'
+      - math: '\omega(t) = 5 - \tfrac{25}{4}e^{-2t} + \tfrac54e^{-10t}'
+        why: Invert term by term. Check $\omega(0) = 5 - 6.25 + 1.25 = 0$, the motor starts at rest.
+        expr: '5 - 25*exp(-2*t)/4 + 5*exp(-10*t)/4'
+      - math: '\omega(\infty) = \lim_{s\to 0} s\Omega(s) = \frac{100}{20} = 5\ \text{rad/s}'
+        why: Final value theorem; the remaining poles $-2, -10$ are in the left half-plane.
+        check:
+          type: limit
+          var: s
+          expr: '100/((s + 2)*(s + 10))'
+          to: 0
+          value: 5
+      - math: 'e^{-10t} \text{ dies 5 times faster than } e^{-2t}'
+        why: The pole at $-2$ (closest to the imaginary axis) is dominant; the settling time is about $4/2 = 2$ s.
+    answer: '$\omega(t) = 5 - 6.25e^{-2t} + 1.25e^{-10t}$ rad/s, final speed $5$ rad/s; the pole at $s = -2$ dominates'
+    commonMistakes:
+      - >-
+        Calling the pole at $-10$ dominant because its coefficient looks important; dominance is about slow decay, i.e. the pole nearest the imaginary axis.
+      - >-
+        Sign errors in cover-up: $(s)(s + 10)$ at $s = -2$ is $(-2)(8) = -16$.
+    verify:
+      type: inverse-laplace
+      t: t
+      s: s
+      F: '100/(s*(s + 2)*(s + 10))'
+      f: '5 - 25*exp(-2*t)/4 + 5*exp(-10*t)/4'

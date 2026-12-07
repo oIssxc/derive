@@ -1,0 +1,487 @@
+topic: diffeq.convolution
+problems:
+  - id: diffeq.convolution.p01
+    difficulty: 1
+    statement: 'Compute $1 * t$ from the definition, and check it with the convolution theorem.'
+    hints:
+      - >-
+        $(f * g)(t) = \int_0^t f(\tau)g(t - \tau)\,d\tau$ with $f = 1$, $g(t) = t$.
+      - >-
+        The integrand is $t - \tau$; integrate in $\tau$, treating $t$ as a constant.
+    steps:
+      - math: '1 * t = \int_0^t 1\cdot(t - \tau)\,d\tau'
+        why: Substitute into the definition; $g(t - \tau) = t - \tau$.
+      - math: '= \left[t\tau - \tfrac{\tau^2}{2}\right]_0^t = \frac{t^2}{2}'
+        why: Integrate in $\tau$ and evaluate.
+        expr: 't**2/2'
+      - math: '\mathcal{L}\{1\}\mathcal{L}\{t\} = \frac1s\cdot\frac{1}{s^2} = \frac{1}{s^3} = \mathcal{L}\left\{\frac{t^2}{2}\right\}'
+        why: The convolution theorem agrees.
+        check:
+          type: inverse-laplace
+          t: t
+          s: s
+          F: '1/s**3'
+          f: 't**2/2'
+    answer: '$1 * t = \dfrac{t^2}{2}$'
+    commonMistakes:
+      - >-
+        Thinking $1 * t = t$ because $1$ acts like an identity; convolving with $1$ integrates.
+      - >-
+        Integrating with respect to $t$ instead of $\tau$.
+    verify:
+      type: convolution
+      var: t
+      f: '1'
+      g: 't'
+      answer: 't**2/2'
+
+  - id: diffeq.convolution.p02
+    difficulty: 1
+    statement: 'Compute $e^{t} * e^{2t}$.'
+    hints:
+      - >-
+        $\int_0^t e^{\tau}e^{2(t - \tau)}\,d\tau = e^{2t}\int_0^t e^{-\tau}\,d\tau$.
+      - >-
+        Factor $e^{2t}$ out of the integral: it does not depend on $\tau$.
+    steps:
+      - math: 'e^t * e^{2t} = \int_0^t e^{\tau}e^{2t - 2\tau}\,d\tau = e^{2t}\int_0^t e^{-\tau}\,d\tau'
+        why: Combine the exponentials and factor out what does not depend on $\tau$.
+      - math: '= e^{2t}\left(1 - e^{-t}\right) = e^{2t} - e^{t}'
+        why: Evaluate the integral.
+        expr: 'exp(2*t) - exp(t)'
+      - math: '\frac{1}{(s - 1)(s - 2)} = \frac{1}{s - 2} - \frac{1}{s - 1}'
+        why: Check by the convolution theorem and partial fractions.
+        check:
+          type: partial-fractions
+          var: s
+          expr: '1/((s - 1)*(s - 2))'
+          answer: '1/(s - 2) - 1/(s - 1)'
+    answer: '$e^{2t} - e^{t}$'
+    commonMistakes:
+      - >-
+        Answering $e^{3t}$, the ordinary product.
+      - >-
+        Leaving $t$ inside the integral as a variable of integration.
+    verify:
+      type: convolution
+      var: t
+      f: 'exp(t)'
+      g: 'exp(2*t)'
+      answer: 'exp(2*t) - exp(t)'
+
+  - id: diffeq.convolution.p03
+    difficulty: 1
+    statement: 'Find $\mathcal{L}\left\{\displaystyle\int_0^t (t - \tau)^2\cos 2\tau\,d\tau\right\}$ without computing the integral, then invert to evaluate the integral.'
+    hints:
+      - >-
+        The integral is $\cos 2t * t^2$ (the $t - \tau$ slot holds $t^2$).
+      - >-
+        Its transform is $\frac{s}{s^2 + 4}\cdot\frac{2}{s^3}$.
+    steps:
+      - math: '\int_0^t (t - \tau)^2\cos 2\tau\,d\tau = (\cos 2t) * (t^2)'
+        why: Match the convolution pattern $f(\tau)g(t - \tau)$.
+      - math: '\mathcal{L} = \frac{s}{s^2 + 4}\cdot\frac{2}{s^3} = \frac{2}{s^2(s^2 + 4)}'
+        why: Convolution theorem.
+        check:
+          type: equal
+          lhs: 's/(s**2 + 4)*2/s**3'
+          rhs: '2/(s**2*(s**2 + 4))'
+          vars: [s]
+          domain: [1, 5]
+      - math: '\frac{2}{s^2(s^2 + 4)} = \frac{1/2}{s^2} - \frac{1/2}{s^2 + 4} \;\to\; \frac t2 - \frac{\sin 2t}{4}'
+        why: Partial fractions in $u = s^2$, then invert.
+        expr: 't/2 - sin(2*t)/4'
+    answer: '$\dfrac{2}{s^2(s^2 + 4)}$; the integral equals $\dfrac t2 - \dfrac{\sin 2t}{4}$'
+    commonMistakes:
+      - >-
+        Transforming $(t - \tau)^2$ with respect to $t$ while $\tau$ is still free; identify the convolution first.
+      - >-
+        Using $\frac{1}{s^3}$ for $t^2$ (the numerator is $2!$).
+    verify:
+      type: multi
+      parts:
+        - type: convolution
+          var: t
+          f: 'cos(2*t)'
+          g: 't**2'
+          answer: 't/2 - sin(2*t)/4'
+        - type: inverse-laplace
+          t: t
+          s: s
+          F: '2/(s**2*(s**2 + 4))'
+          f: 't/2 - sin(2*t)/4'
+
+  - id: diffeq.convolution.p04
+    difficulty: 2
+    statement: 'Compute $\sin t * \cos t$.'
+    hints:
+      - >-
+        Use $\sin A\cos B = \frac12\left[\sin(A + B) + \sin(A - B)\right]$ with $A = \tau$, $B = t - \tau$.
+      - >-
+        $A + B = t$ (constant in $\tau$) and $A - B = 2\tau - t$.
+    steps:
+      - math: '\sin t * \cos t = \int_0^t\sin\tau\cos(t - \tau)\,d\tau = \frac12\int_0^t\left[\sin t + \sin(2\tau - t)\right]d\tau'
+        why: Product-to-sum identity.
+      - math: '= \frac12\left[t\sin t - \frac{\cos(2\tau - t)}{2}\Big|_0^t\right] = \frac12 t\sin t'
+        why: The cosine terms give $\cos t - \cos(-t) = 0$.
+        expr: 't*sin(t)/2'
+      - math: '\frac{1}{s^2 + 1}\cdot\frac{s}{s^2 + 1} = \frac{s}{(s^2 + 1)^2} = \mathcal{L}\left\{\tfrac12 t\sin t\right\}'
+        why: Convolution theorem check, using $\mathcal{L}\{t\sin t\} = \frac{2s}{(s^2 + 1)^2}$.
+        check:
+          type: laplace
+          t: t
+          s: s
+          f: 't*sin(t)/2'
+          F: 's/(s**2 + 1)**2'
+    answer: '$\sin t * \cos t = \frac12 t\sin t$'
+    commonMistakes:
+      - >-
+        Answering $\sin t\cos t = \frac12\sin 2t$, the pointwise product.
+      - >-
+        Dropping the $\sin t$ term because it looks constant; it integrates to $t\sin t$.
+    verify:
+      type: convolution
+      var: t
+      f: 'sin(t)'
+      g: 'cos(t)'
+      answer: 't*sin(t)/2'
+
+  - id: diffeq.convolution.p05
+    difficulty: 2
+    statement: 'Use convolution to find $\mathcal{L}^{-1}\left\{\dfrac{1}{s^2(s + 1)}\right\}$, and check by partial fractions.'
+    hints:
+      - >-
+        $\frac{1}{s^2}\cdot\frac{1}{s + 1}$ is the transform of $t * e^{-t}$.
+      - >-
+        Put $e^{-t}$ in the flipped slot: $\int_0^t \tau e^{-(t - \tau)}\,d\tau$.
+    steps:
+      - math: '\mathcal{L}^{-1}\left\{\frac{1}{s^2}\cdot\frac{1}{s + 1}\right\} = t * e^{-t} = e^{-t}\int_0^t\tau e^{\tau}\,d\tau'
+        why: Convolution theorem; factor out $e^{-t}$.
+      - math: '= e^{-t}\left[(\tau - 1)e^{\tau}\right]_0^t = t - 1 + e^{-t}'
+        why: By parts, $\int\tau e^\tau d\tau = (\tau - 1)e^\tau$.
+        expr: 't - 1 + exp(-t)'
+      - math: '\frac{1}{s^2(s + 1)} = \frac{1}{s^2} - \frac1s + \frac{1}{s + 1}'
+        why: The partial-fraction check gives the same three terms.
+        check:
+          type: partial-fractions
+          var: s
+          expr: '1/(s**2*(s + 1))'
+          answer: '1/s**2 - 1/s + 1/(s + 1)'
+    answer: '$t - 1 + e^{-t}$'
+    commonMistakes:
+      - >-
+        Evaluating $(\tau - 1)e^{\tau}$ at $0$ as $0$ instead of $-1$.
+      - >-
+        Not factoring $e^{-t}$ out, which leaves a messier integral.
+    verify:
+      type: multi
+      parts:
+        - type: inverse-laplace
+          t: t
+          s: s
+          F: '1/(s**2*(s + 1))'
+          f: 't - 1 + exp(-t)'
+        - type: convolution
+          var: t
+          f: 't'
+          g: 'exp(-t)'
+          answer: 't - 1 + exp(-t)'
+
+  - id: diffeq.convolution.p06
+    difficulty: 2
+    statement: 'Write the solution of $y^{\prime\prime} + 9y = g(t)$, $y(0) = y^{\prime}(0) = 0$, as a convolution integral. Then evaluate it for the ramp input $g(t) = t$.'
+    hints:
+      - >-
+        $H(s) = \frac{1}{s^2 + 9}$, so $h(t) = \frac13\sin 3t$.
+      - >-
+        For $g = t$ it is quicker to invert $\frac{1}{s^2(s^2 + 9)}$.
+    steps:
+      - math: 'y(t) = \frac13\int_0^t\sin 3(t - \tau)\,g(\tau)\,d\tau'
+        why: $Y = H(s)G(s)$ and $h = \mathcal{L}^{-1}\{H\} = \frac13\sin 3t$.
+      - math: 'g = t:\ Y = \frac{1}{s^2(s^2 + 9)} = \frac19\left(\frac{1}{s^2} - \frac{1}{s^2 + 9}\right)'
+        why: Multiply the transforms and split in $u = s^2$.
+        check:
+          type: partial-fractions
+          var: s
+          expr: '1/(s**2*(s**2 + 9))'
+          answer: '(1/9)/s**2 - (1/9)/(s**2 + 9)'
+      - math: 'y(t) = \frac t9 - \frac{\sin 3t}{27}'
+        why: Invert; $\frac{1}{s^2 + 9} = \frac13\cdot\frac{3}{s^2 + 9}$.
+        expr: 't/9 - sin(3*t)/27'
+    answer: '$y = \frac13\int_0^t\sin 3(t - \tau)g(\tau)\,d\tau$; for $g = t$, $y = \frac t9 - \frac{\sin 3t}{27}$'
+    commonMistakes:
+      - >-
+        Using $h(t) = \sin 3t$ without the $\frac13$.
+      - >-
+        Writing $\sin 3\tau\cdot g(t - \tau)$ and then substituting $g(\tau)$; be consistent about which function is flipped.
+    verify:
+      type: multi
+      parts:
+        - type: ode
+          var: t
+          func: y
+          ode: "y'' + 9*y = t"
+          solution: 't/9 - sin(3*t)/27'
+          ics:
+            y(0): 0
+            y'(0): 0
+        - type: convolution
+          var: t
+          f: 'sin(3*t)/3'
+          g: 't'
+          answer: 't/9 - sin(3*t)/27'
+
+  - id: diffeq.convolution.p07
+    difficulty: 2
+    statement: 'Solve the Volterra integral equation $y(t) = t - \displaystyle\int_0^t (t - \tau)\,y(\tau)\,d\tau$.'
+    hints:
+      - >-
+        The integral is $t * y$, with transform $\frac{Y(s)}{s^2}$.
+      - >-
+        $Y = \frac{1}{s^2} - \frac{Y}{s^2}$; solve for $Y$.
+    steps:
+      - math: 'Y = \frac{1}{s^2} - \frac{1}{s^2}Y'
+        why: Transform both sides with the convolution theorem.
+      - math: 'Y\left(1 + \frac{1}{s^2}\right) = \frac{1}{s^2} \;\Rightarrow\; Y = \frac{1}{s^2 + 1}'
+        why: Multiply through by $s^2$.
+      - math: 'y(t) = \sin t'
+        why: Invert.
+        expr: 'sin(t)'
+      - math: 't - (t * \sin t) = t - (t - \sin t) = \sin t'
+        why: Check in the original equation; $t * \sin t = t - \sin t$.
+        check:
+          type: convolution
+          var: t
+          f: 't'
+          g: 'sin(t)'
+          answer: 't - sin(t)'
+    answer: '$y(t) = \sin t$'
+    commonMistakes:
+      - >-
+        Transforming the integral as $\frac1s Y$ (that would be $1 * y$, with no factor $t - \tau$).
+      - >-
+        Trying to differentiate the equation twice and forgetting the initial conditions it implies.
+    verify:
+      type: multi
+      parts:
+        - type: inverse-laplace
+          t: t
+          s: s
+          F: '1/(s**2 + 1)'
+          f: 'sin(t)'
+        - type: convolution
+          var: t
+          f: 't'
+          g: 'sin(t)'
+          answer: 't - sin(t)'
+
+  - id: diffeq.convolution.p08
+    difficulty: 2
+    statement: 'A series RC circuit with $R = 2\ \Omega$ and $C = 0.25$ F, capacitor initially uncharged, is connected to a $10$ V source. KVL gives $2i(t) + 4\displaystyle\int_0^t i(\tau)\,d\tau = 10$. Find the current.'
+    hints:
+      - >-
+        $\int_0^t i = 1 * i$, with transform $\frac{I}{s}$.
+      - >-
+        $\left(2 + \frac4s\right)I = \frac{10}{s}$.
+    steps:
+      - math: '2I + \frac{4}{s}I = \frac{10}{s}'
+        why: Transform; the integral term becomes $I/s$.
+      - math: 'I = \frac{10}{2s + 4} = \frac{5}{s + 2}'
+        why: Multiply by $s$ and solve.
+      - math: 'i(t) = 5e^{-2t}\ \text{A}'
+        why: Invert. The time constant is $RC = 0.5$ s and the initial current is $10/2 = 5$ A.
+        expr: '5*exp(-2*t)'
+      - math: '\int_0^t i = \tfrac52\left(1 - e^{-2t}\right),\quad 2i + 4\int_0^t i = 10e^{-2t} + 10 - 10e^{-2t} = 10'
+        why: Check in the original equation.
+        check:
+          type: convolution
+          var: t
+          f: '1'
+          g: '5*exp(-2*t)'
+          answer: '5*(1 - exp(-2*t))/2'
+    answer: '$i(t) = 5e^{-2t}$ A'
+    commonMistakes:
+      - >-
+        Transforming the constant $10$ as $10$ instead of $\frac{10}{s}$.
+      - >-
+        Converting to a differential equation and losing the initial condition $i(0) = 5$ A that the integral equation contains.
+    verify:
+      type: inverse-laplace
+      t: t
+      s: s
+      F: '10/(2*s + 4)'
+      f: '5*exp(-2*t)'
+
+  - id: diffeq.convolution.p09
+    difficulty: 3
+    statement: 'A series RLC circuit with $L = 1$ H, $R = 2\ \Omega$, $C = 0.2$ F, at rest, is connected to a $10$ V battery. KVL gives the integro-differential equation $i^{\prime} + 2i + 5\displaystyle\int_0^t i(\tau)\,d\tau = 10$, $i(0) = 0$. Find $i(t)$.'
+    hints:
+      - >-
+        $\left(s + 2 + \frac5s\right)I = \frac{10}{s}$.
+      - >-
+        $I = \frac{10}{s^2 + 2s + 5} = 5\cdot\frac{2}{(s + 1)^2 + 4}$.
+    steps:
+      - math: 'sI + 2I + \frac{5}{s}I = \frac{10}{s}'
+        why: Transform each term, using $i(0) = 0$ and the integral rule.
+      - math: 'I = \frac{10}{s^2 + 2s + 5} = 5\cdot\frac{2}{(s + 1)^2 + 4}'
+        why: Multiply by $s$, then complete the square.
+      - math: 'i(t) = 5e^{-t}\sin 2t\ \text{A}'
+        why: Shifted sine with $\beta = 2$.
+        expr: '5*exp(-t)*sin(2*t)'
+      - math: 'q(t) = \int_0^t i = 2 - e^{-t}\left(2\cos 2t + \sin 2t\right)'
+        why: The charge rises to $CE = 2$ C; it is the convolution $1 * i$.
+        check:
+          type: convolution
+          var: t
+          f: '1'
+          g: '5*exp(-t)*sin(2*t)'
+          answer: '2 - exp(-t)*(2*cos(2*t) + sin(2*t))'
+    answer: '$i(t) = 5e^{-t}\sin 2t$ A'
+    commonMistakes:
+      - >-
+        Dropping the $\frac1s$ on the integral term.
+      - >-
+        Inverting $\frac{10}{(s + 1)^2 + 4}$ as $10e^{-t}\sin 2t$.
+    verify:
+      type: inverse-laplace
+      t: t
+      s: s
+      F: '10/(s**2 + 2*s + 5)'
+      f: '5*exp(-t)*sin(2*t)'
+
+  - id: diffeq.convolution.p10
+    difficulty: 3
+    statement: 'Solve $y(t) = 1 - \displaystyle\int_0^t e^{t - \tau}y(\tau)\,d\tau$.'
+    hints:
+      - >-
+        The kernel $e^{t - \tau}$ makes the integral $e^{t} * y$, with transform $\frac{Y}{s - 1}$.
+      - >-
+        $Y\left(1 + \frac{1}{s - 1}\right) = \frac1s$, so $Y = \frac{s - 1}{s^2}$.
+    steps:
+      - math: 'Y = \frac1s - \frac{Y}{s - 1}'
+        why: Transform with the convolution theorem.
+      - math: 'Y\cdot\frac{s}{s - 1} = \frac1s \;\Rightarrow\; Y = \frac{s - 1}{s^2} = \frac1s - \frac{1}{s^2}'
+        why: $1 + \frac{1}{s - 1} = \frac{s}{s - 1}$.
+      - math: 'y(t) = 1 - t'
+        why: Invert.
+        expr: '1 - t'
+      - math: 'e^t * (1 - t) = t \;\Rightarrow\; 1 - t \text{ checks}'
+        why: The convolution of the kernel with the answer equals $t$, so the right side is $1 - t$.
+        check:
+          type: convolution
+          var: t
+          f: 'exp(t)'
+          g: '1 - t'
+          answer: 't'
+    answer: '$y(t) = 1 - t$'
+    commonMistakes:
+      - >-
+        Transforming the kernel as $\frac{1}{s + 1}$.
+      - >-
+        Treating $e^{t - \tau}$ as $e^{t}e^{\tau}$ and pulling out the wrong factor.
+    verify:
+      type: multi
+      parts:
+        - type: inverse-laplace
+          t: t
+          s: s
+          F: '(s - 1)/s**2'
+          f: '1 - t'
+        - type: convolution
+          var: t
+          f: 'exp(t)'
+          g: '1 - t'
+          answer: 't'
+
+  - id: diffeq.convolution.p11
+    difficulty: 3
+    statement: 'A critically damped system $y^{\prime\prime} + 2y^{\prime} + y = g(t)$, at rest, is driven by $g(t) = e^{-t}$, which matches its own natural mode. Find the impulse response $h$ and the output $y = h * g$.'
+    hints:
+      - >-
+        $H(s) = \frac{1}{(s + 1)^2}$, so $h(t) = te^{-t}$.
+      - >-
+        $h * g = \int_0^t \tau e^{-\tau}e^{-(t - \tau)}\,d\tau = e^{-t}\int_0^t\tau\,d\tau$.
+    steps:
+      - math: 'h(t) = \mathcal{L}^{-1}\left\{\frac{1}{(s + 1)^2}\right\} = te^{-t}'
+        why: Repeated pole at $-1$.
+        check:
+          type: inverse-laplace
+          t: t
+          s: s
+          F: '1/(s + 1)**2'
+          f: 't*exp(-t)'
+      - math: 'y = \int_0^t\tau e^{-\tau}e^{-(t - \tau)}\,d\tau = e^{-t}\int_0^t\tau\,d\tau'
+        why: The exponentials combine to $e^{-t}$, independent of $\tau$.
+      - math: 'y(t) = \frac{t^2}{2}e^{-t}'
+        why: A triple pole $\frac{1}{(s + 1)^3}$; driving a system at its own pole raises the power of $t$.
+        expr: 't**2*exp(-t)/2'
+    answer: '$h(t) = te^{-t}$, $y(t) = \frac12t^2e^{-t}$'
+    commonMistakes:
+      - >-
+        Trying the undetermined-coefficients guess $Ae^{-t}$, which fails (it is a homogeneous solution twice over).
+      - >-
+        Using $h = e^{-t}$ for the double pole.
+    verify:
+      type: multi
+      parts:
+        - type: ode
+          var: t
+          func: y
+          ode: "y'' + 2*y' + y = exp(-t)"
+          solution: 't**2*exp(-t)/2'
+          ics:
+            y(0): 0
+            y'(0): 0
+        - type: convolution
+          var: t
+          f: 't*exp(-t)'
+          g: 'exp(-t)'
+          answer: 't**2*exp(-t)/2'
+
+  - id: diffeq.convolution.p12
+    difficulty: 3
+    statement: 'A temperature sensor responds to a unit step in temperature with output $r(t) = 1 - e^{-2t}$. Find its impulse response $h(t)$, its transfer function $H(s)$, and its output when the input is the ramp $g(t) = t$. How far behind the ramp does the sensor read in the long run?'
+    hints:
+      - >-
+        The step response is $h * 1$, so $h = r^{\prime}$; equivalently $H(s) = sR(s)$.
+      - >-
+        Ramp output: $\mathcal{L}^{-1}\left\{\frac{2}{s^2(s + 2)}\right\}$.
+    steps:
+      - math: 'h(t) = r^{\prime}(t) = 2e^{-2t},\qquad H(s) = \frac{2}{s + 2}'
+        why: The step input has transform $\frac1s$, so $R = \frac Hs$ and $H = sR$.
+        check:
+          type: equal
+          lhs: 's*(1/s - 1/(s + 2))'
+          rhs: '2/(s + 2)'
+          vars: [s]
+          domain: [1, 5]
+      - math: 'Y(s) = \frac{2}{s^2(s + 2)} = \frac{1}{s^2} - \frac{1/2}{s} + \frac{1/2}{s + 2}'
+        why: Multiply by $\frac{1}{s^2}$ (the ramp) and split.
+        check:
+          type: partial-fractions
+          var: s
+          expr: '2/(s**2*(s + 2))'
+          answer: '1/s**2 - (1/2)/s + (1/2)/(s + 2)'
+      - math: 'y(t) = t - \tfrac12 + \tfrac12e^{-2t}'
+        why: Invert.
+        expr: 't - 1/2 + exp(-2*t)/2'
+      - math: 't - y(t) \to \tfrac12'
+        why: The sensor lags the ramp by its time constant, $\frac12$ s, in the long run.
+        check:
+          type: limit
+          var: t
+          expr: 't - (t - 1/2 + exp(-2*t)/2)'
+          to: oo
+          value: '1/2'
+    answer: '$h = 2e^{-2t}$, $H(s) = \frac{2}{s + 2}$, ramp output $y = t - \frac12 + \frac12e^{-2t}$; the steady lag is $\frac12$'
+    commonMistakes:
+      - >-
+        Taking the step response itself as the impulse response.
+      - >-
+        Forgetting that the ramp transform is $\frac{1}{s^2}$.
+    verify:
+      type: convolution
+      var: t
+      f: '2*exp(-2*t)'
+      g: 't'
+      answer: 't - 1/2 + exp(-2*t)/2'

@@ -1,0 +1,450 @@
+topic: diffeq.laplace-definition
+problems:
+  - id: diffeq.laplace-definition.p01
+    difficulty: 1
+    statement: 'Use the definition to find $\mathcal{L}\{e^{4t}\}$, and state the values of $s$ for which it exists.'
+    hints:
+      - >-
+        Combine the exponentials: $e^{-st}e^{4t} = e^{-(s - 4)t}$.
+      - >-
+        Integrate from $0$ to $T$, then let $T \to \infty$. The term $e^{-(s - 4)T}$ only dies when $s - 4 > 0$.
+    steps:
+      - math: 'F(s) = \int_0^\infty e^{-st}e^{4t}\,dt = \int_0^\infty e^{-(s - 4)t}\,dt'
+        why: Write the definition and combine the two exponentials into one.
+        check:
+          type: equal
+          lhs: 'Integral(exp(-(s - 4)*t), (t, 0, oo))'
+          rhs: '1/(s - 4)'
+          vars: [s]
+          domain: [5, 9]
+      - math: '\int_0^T e^{-(s - 4)t}\,dt = \frac{1 - e^{-(s - 4)T}}{s - 4}'
+        why: An antiderivative of $e^{-kt}$ is $-\frac{1}{k}e^{-kt}$ with $k = s - 4$; evaluate at $T$ and $0$.
+        check:
+          type: equal
+          lhs: 'Integral(exp(-(s - 4)*t), (t, 0, 2))'
+          rhs: '(1 - exp(-2*(s - 4)))/(s - 4)'
+          vars: [s]
+          domain: [5, 9]
+      - math: 'F(s) = \lim_{T\to\infty}\frac{1 - e^{-(s - 4)T}}{s - 4} = \frac{1}{s - 4},\quad s > 4'
+        why: For $s > 4$ the exponent is negative and $e^{-(s - 4)T} \to 0$; for $s \le 4$ the integral diverges.
+        expr: '1/(s - 4)'
+    answer: '$\mathcal{L}\{e^{4t}\} = \dfrac{1}{s - 4}$ for $s > 4$'
+    commonMistakes:
+      - >-
+        Writing $\frac{1}{s + 4}$: the sign flips because the integrand is $e^{-(s - 4)t}$.
+      - >-
+        Omitting the condition $s > 4$, which is exactly what makes the limit exist.
+    verify:
+      type: laplace
+      t: t
+      s: s
+      f: 'exp(4*t)'
+      F: '1/(s - 4)'
+      domain: [5, 9]
+
+  - id: diffeq.laplace-definition.p02
+    difficulty: 1
+    statement: 'Use the definition and integration by parts to show that $\mathcal{L}\{t\} = \dfrac{1}{s^2}$ for $s > 0$.'
+    hints:
+      - >-
+        Choose $u = t$ and $dv = e^{-st}\,dt$, so $v = -\frac{1}{s}e^{-st}$.
+      - >-
+        The boundary term $\left[-\frac{t}{s}e^{-st}\right]_0^\infty$ is $0$ for $s > 0$; what remains is $\frac{1}{s}\mathcal{L}\{1\}$.
+    steps:
+      - math: '\int_0^\infty te^{-st}\,dt = \left[-\frac{t}{s}e^{-st}\right]_0^\infty + \frac1s\int_0^\infty e^{-st}\,dt'
+        why: Integration by parts with $u = t$, $dv = e^{-st}\,dt$.
+        check:
+          type: antiderivative
+          var: t
+          integrand: 't*exp(-2*t)'
+          answer: '-t*exp(-2*t)/2 - exp(-2*t)/4'
+          domain: [0, 3]
+      - math: '\lim_{t\to\infty} t e^{-st} = 0 \quad (s > 0)'
+        why: Exponential decay beats linear growth (L'Hopital), and at $t = 0$ the term is $0$ too.
+        check:
+          type: limit
+          var: t
+          expr: 't*exp(-3*t)'
+          to: oo
+          value: 0
+      - math: '\mathcal{L}\{t\} = \frac1s\cdot\frac1s = \frac{1}{s^2}'
+        why: The remaining integral is $\mathcal{L}\{1\} = \frac1s$.
+        expr: '1/s**2'
+    answer: '$\mathcal{L}\{t\} = \dfrac{1}{s^2}$, $s > 0$'
+    commonMistakes:
+      - >-
+        Choosing $u = e^{-st}$, which makes the new integral contain $t^2$.
+      - >-
+        Dropping the boundary term without checking it really vanishes at both ends.
+    verify:
+      type: laplace
+      t: t
+      s: s
+      f: 't'
+      F: '1/s**2'
+
+  - id: diffeq.laplace-definition.p03
+    difficulty: 1
+    statement: 'Use linearity and the basic transforms to find $\mathcal{L}\{3 + 2e^{-t} - 4t\}$.'
+    hints:
+      - >-
+        Transform term by term: $\mathcal{L}\{1\} = \frac1s$, $\mathcal{L}\{e^{at}\} = \frac{1}{s - a}$, $\mathcal{L}\{t\} = \frac{1}{s^2}$.
+      - >-
+        Here $a = -1$, so $\mathcal{L}\{e^{-t}\} = \frac{1}{s + 1}$.
+    steps:
+      - math: '\mathcal{L}\{3 + 2e^{-t} - 4t\} = 3\mathcal{L}\{1\} + 2\mathcal{L}\{e^{-t}\} - 4\mathcal{L}\{t\}'
+        why: Linearity of the integral lets constants come out and sums split.
+      - math: '= \frac{3}{s} + \frac{2}{s + 1} - \frac{4}{s^2}'
+        why: Insert the three basic transforms. The result holds for $s > 0$, the strictest of the three conditions.
+        expr: '3/s + 2/(s + 1) - 4/s**2'
+      - math: '= \frac{5s^2 - s - 4}{s^2(s + 1)}'
+        why: >-
+          Optional: combine over the common denominator $s^2(s + 1)$. Either form is correct.
+        expr: '(5*s**2 - s - 4)/(s**2*(s + 1))'
+    answer: '$\dfrac{3}{s} + \dfrac{2}{s + 1} - \dfrac{4}{s^2}$ for $s > 0$'
+    commonMistakes:
+      - >-
+        Writing $\mathcal{L}\{3\} = 3$ instead of $\frac{3}{s}$.
+      - >-
+        Using $\frac{2}{s - 1}$ for $2e^{-t}$.
+    verify:
+      type: laplace
+      t: t
+      s: s
+      f: '3 + 2*exp(-t) - 4*t'
+      F: '3/s + 2/(s + 1) - 4/s**2'
+
+  - id: diffeq.laplace-definition.p04
+    difficulty: 1
+    statement: 'Find the Laplace transform of $f(t) = \begin{cases} 1, & 0 \le t < 3 \\ 0, & t \ge 3 \end{cases}$ directly from the definition.'
+    hints:
+      - >-
+        The integrand is zero for $t \ge 3$, so the improper integral is really $\int_0^3 e^{-st}\,dt$.
+      - >-
+        An antiderivative of $e^{-st}$ in $t$ is $-\frac{1}{s}e^{-st}$.
+    steps:
+      - math: 'F(s) = \int_0^3 e^{-st}\,dt + \int_3^\infty 0\cdot e^{-st}\,dt'
+        why: Split the integral at the break point $t = 3$ and use the right formula on each piece.
+      - math: '= \left[-\frac{e^{-st}}{s}\right]_0^3 = \frac{1 - e^{-3s}}{s}'
+        why: Evaluate at $3$ and $0$; $e^{0} = 1$.
+        expr: '(1 - exp(-3*s))/s'
+      - math: 'F(s) \to 0 \text{ as } s \to \infty'
+        why: A quick sanity check every transform must pass. This finite pulse has a transform for every $s \ne 0$, and the formula extends continuously to $s = 0$, where it gives the pulse area $3$.
+        check:
+          type: limit
+          var: s
+          expr: '(1 - exp(-3*s))/s'
+          to: 0
+          value: 3
+    answer: '$F(s) = \dfrac{1 - e^{-3s}}{s}$'
+    commonMistakes:
+      - >-
+        Integrating to $\infty$ with the formula $1$, which gives $\frac1s$ and ignores the switch-off.
+      - >-
+        Sign error: $\left[-\frac{e^{-st}}{s}\right]_0^3 = \frac{1 - e^{-3s}}{s}$, not $\frac{e^{-3s} - 1}{s}$.
+    verify:
+      type: laplace
+      t: t
+      s: s
+      f: '1 - Heaviside(t - 3)'
+      F: '(1 - exp(-3*s))/s'
+
+  - id: diffeq.laplace-definition.p05
+    difficulty: 2
+    statement: 'Find $\mathcal{L}\{\sin 2t\}$ using $\mathcal{L}\{e^{at}\} = \dfrac{1}{s - a}$ with the complex value $a = 2i$ and Euler''s formula.'
+    hints:
+      - >-
+        $e^{2it} = \cos 2t + i\sin 2t$, so $\sin 2t$ is the imaginary part of $e^{2it}$.
+      - >-
+        Rationalize: $\frac{1}{s - 2i} = \frac{s + 2i}{s^2 + 4}$.
+    steps:
+      - math: '\mathcal{L}\{e^{2it}\} = \frac{1}{s - 2i}'
+        why: The computation for $e^{at}$ works for complex $a$ as long as $s > \operatorname{Re} a = 0$.
+      - math: '\frac{1}{s - 2i} = \frac{s + 2i}{(s - 2i)(s + 2i)} = \frac{s + 2i}{s^2 + 4}'
+        why: Multiply by the conjugate to separate real and imaginary parts.
+        check:
+          type: equal
+          lhs: '1/(s - 2*I)'
+          rhs: '(s + 2*I)/(s**2 + 4)'
+          vars: [s]
+          domain: [1, 5]
+      - math: '\mathcal{L}\{\cos 2t\} + i\,\mathcal{L}\{\sin 2t\} = \frac{s}{s^2 + 4} + i\,\frac{2}{s^2 + 4}'
+        why: By linearity the transform of $\cos 2t + i\sin 2t$ is the transform of the real part plus $i$ times that of the imaginary part. Match real and imaginary parts.
+      - math: '\mathcal{L}\{\sin 2t\} = \frac{2}{s^2 + 4},\quad s > 0'
+        why: Take the imaginary part. As a bonus, the real part gives $\mathcal{L}\{\cos 2t\}$.
+        expr: '2/(s**2 + 4)'
+    answer: '$\mathcal{L}\{\sin 2t\} = \dfrac{2}{s^2 + 4}$, $s > 0$'
+    commonMistakes:
+      - >-
+        Mixing up sine and cosine: $\frac{s}{s^2 + 4}$ is the transform of $\cos 2t$.
+      - >-
+        Writing $\frac{2}{s^2 - 4}$, which is the transform of $\sinh 2t$.
+    verify:
+      type: laplace
+      t: t
+      s: s
+      f: 'sin(2*t)'
+      F: '2/(s**2 + 4)'
+
+  - id: diffeq.laplace-definition.p06
+    difficulty: 2
+    statement: 'Find $\mathcal{L}\{\cosh 3t\}$ and give its region of convergence.'
+    hints:
+      - >-
+        Write $\cosh 3t = \frac{e^{3t} + e^{-3t}}{2}$ and use linearity.
+      - >-
+        The first term needs $s > 3$, the second $s > -3$; the sum needs both.
+    steps:
+      - math: '\mathcal{L}\{\cosh 3t\} = \frac12\mathcal{L}\{e^{3t}\} + \frac12\mathcal{L}\{e^{-3t}\}'
+        why: Definition of hyperbolic cosine plus linearity.
+      - math: '= \frac12\left(\frac{1}{s - 3} + \frac{1}{s + 3}\right)'
+        why: Each exponential transforms by $\mathcal{L}\{e^{at}\} = \frac{1}{s - a}$.
+        expr: '(1/(s - 3) + 1/(s + 3))/2'
+      - math: '= \frac{s}{s^2 - 9},\quad s > 3'
+        why: Combine over $(s - 3)(s + 3) = s^2 - 9$. Convergence needs $s > 3$, the larger of the two growth rates.
+        expr: 's/(s**2 - 9)'
+    answer: '$\mathcal{L}\{\cosh 3t\} = \dfrac{s}{s^2 - 9}$ for $s > 3$'
+    commonMistakes:
+      - >-
+        Writing $\frac{s}{s^2 + 9}$, the transform of $\cos 3t$: the hyperbolic version has a minus sign.
+      - >-
+        Giving the region $s > -3$; the growing part $e^{3t}$ controls convergence.
+    verify:
+      type: laplace
+      t: t
+      s: s
+      f: 'cosh(3*t)'
+      F: 's/(s**2 - 9)'
+      domain: [4, 9]
+
+  - id: diffeq.laplace-definition.p07
+    difficulty: 2
+    statement: 'A function generator ramps its output voltage linearly from $0$ to $1$ V over the first second and then holds it: $v(t) = t$ for $0 \le t < 1$ and $v(t) = 1$ for $t \ge 1$. Find $V(s)$ from the definition.'
+    hints:
+      - >-
+        Split: $V(s) = \int_0^1 te^{-st}\,dt + \int_1^\infty e^{-st}\,dt$.
+      - >-
+        By parts, an antiderivative of $te^{-st}$ is $-\frac{t}{s}e^{-st} - \frac{1}{s^2}e^{-st}$.
+    steps:
+      - math: 'V(s) = \int_0^1 te^{-st}\,dt + \int_1^\infty e^{-st}\,dt'
+        why: Split at the break point and use the right formula on each piece.
+      - math: '\int_0^1 te^{-st}\,dt = \left[-\frac{t}{s}e^{-st} - \frac{e^{-st}}{s^2}\right]_0^1 = -\frac{e^{-s}}{s} - \frac{e^{-s}}{s^2} + \frac{1}{s^2}'
+        why: Integration by parts with $u = t$, then evaluate at $1$ and $0$.
+        check:
+          type: equal
+          lhs: 'Integral(t*exp(-s*t), (t, 0, 1))'
+          rhs: '-exp(-s)/s - exp(-s)/s**2 + 1/s**2'
+          vars: [s]
+          domain: [1, 5]
+      - math: '\int_1^\infty e^{-st}\,dt = \frac{e^{-s}}{s}'
+        why: Same as $\mathcal{L}\{1\}$ but starting at $1$.
+        check:
+          type: equal
+          lhs: 'Integral(exp(-s*t), (t, 1, oo))'
+          rhs: 'exp(-s)/s'
+          vars: [s]
+          domain: [1, 5]
+      - math: 'V(s) = \frac{1 - e^{-s}}{s^2}'
+        why: The $\pm\frac{e^{-s}}{s}$ terms cancel. The result is the transform of a ramp minus a delayed ramp.
+        expr: '(1 - exp(-s))/s**2'
+    answer: '$V(s) = \dfrac{1 - e^{-s}}{s^2}$'
+    commonMistakes:
+      - >-
+        Forgetting the second piece $\int_1^\infty e^{-st}\,dt$ (the hold).
+      - >-
+        Evaluating the by-parts antiderivative at $0$ incorrectly: the lower limit contributes $+\frac{1}{s^2}$.
+    verify:
+      type: laplace
+      t: t
+      s: s
+      f: 't - (t - 1)*Heaviside(t - 1)'
+      F: '(1 - exp(-s))/s**2'
+
+  - id: diffeq.laplace-definition.p08
+    difficulty: 2
+    statement: 'A $12$ V source charges a capacitor through a resistor with $RC = 0.2$ s, so $v(t) = 12\left(1 - e^{-5t}\right)$. Find $V(s)$ as a single fraction, and check that $sV(s) \to 12$ as $s \to 0$.'
+    hints:
+      - >-
+        Linearity: $V(s) = 12\mathcal{L}\{1\} - 12\mathcal{L}\{e^{-5t}\}$.
+      - >-
+        Common denominator $s(s + 5)$.
+    steps:
+      - math: 'V(s) = \frac{12}{s} - \frac{12}{s + 5}'
+        why: Transform each term; $e^{-5t}$ has $a = -5$.
+        expr: '12/s - 12/(s + 5)'
+      - math: '= \frac{12(s + 5) - 12s}{s(s + 5)} = \frac{60}{s(s + 5)}'
+        why: Combine over the common denominator.
+        expr: '60/(s*(s + 5))'
+      - math: 'sV(s) = \frac{60}{s + 5} \to 12 \ \text{as}\ s \to 0'
+        why: The limit of $sV(s)$ at $s = 0$ recovers the final capacitor voltage, $12$ V. This is the final value theorem in action.
+        check:
+          type: limit
+          var: s
+          expr: '60/(s + 5)'
+          to: 0
+          value: 12
+    answer: '$V(s) = \dfrac{60}{s(s + 5)}$, and $sV(s) \to 12$'
+    commonMistakes:
+      - >-
+        Writing $\mathcal{L}\{12\} = 12$.
+      - >-
+        Getting $\frac{12}{s(s + 5)}$ by subtracting numerators without the factor $5$.
+    verify:
+      type: multi
+      parts:
+        - type: laplace
+          t: t
+          s: s
+          f: '12*(1 - exp(-5*t))'
+          F: '60/(s*(s + 5))'
+        - type: limit
+          var: s
+          expr: '60/(s + 5)'
+          to: 0
+          value: 12
+
+  - id: diffeq.laplace-definition.p09
+    difficulty: 2
+    statement: 'Find $\mathcal{L}\{\cos^2 t\}$.'
+    hints:
+      - >-
+        There is no product rule. Use the identity $\cos^2 t = \frac{1 + \cos 2t}{2}$ first.
+      - >-
+        $\mathcal{L}\{\cos 2t\} = \frac{s}{s^2 + 4}$.
+    steps:
+      - math: '\cos^2 t = \tfrac12 + \tfrac12\cos 2t'
+        why: The power-reducing identity turns a product into a sum of basic functions.
+        check:
+          type: equal
+          lhs: 'cos(t)**2'
+          rhs: '1/2 + cos(2*t)/2'
+          vars: [t]
+          domain: [-3, 3]
+      - math: '\mathcal{L}\{\cos^2 t\} = \frac{1}{2s} + \frac{s}{2(s^2 + 4)}'
+        why: Transform term by term.
+        expr: '1/(2*s) + s/(2*(s**2 + 4))'
+      - math: '= \frac{s^2 + 2}{s(s^2 + 4)}'
+        why: Combine over $2s(s^2 + 4)$ and cancel the $2$.
+        expr: '(s**2 + 2)/(s*(s**2 + 4))'
+    answer: '$\mathcal{L}\{\cos^2 t\} = \dfrac{s^2 + 2}{s(s^2 + 4)}$'
+    commonMistakes:
+      - >-
+        Squaring the transform of $\cos t$: $\left(\frac{s}{s^2 + 1}\right)^2$ is not the transform of $\cos^2 t$.
+      - >-
+        Forgetting that the constant $\frac12$ transforms to $\frac{1}{2s}$.
+    verify:
+      type: laplace
+      t: t
+      s: s
+      f: 'cos(t)**2'
+      F: '(s**2 + 2)/(s*(s**2 + 4))'
+
+  - id: diffeq.laplace-definition.p10
+    difficulty: 3
+    statement: 'Find $\mathcal{L}\{te^{2t}\}$ directly from the definition, and state where it converges.'
+    hints:
+      - >-
+        Combine exponentials: the integrand is $te^{-(s - 2)t}$. Put $k = s - 2$.
+      - >-
+        By parts with $u = t$, $dv = e^{-kt}\,dt$; the boundary term vanishes when $k > 0$.
+    steps:
+      - math: 'F(s) = \int_0^\infty te^{-(s - 2)t}\,dt = \int_0^\infty te^{-kt}\,dt,\quad k = s - 2'
+        why: Merge $e^{-st}e^{2t}$; the substitution $k = s - 2$ makes it look like $\mathcal{L}\{t\}$.
+      - math: '= \left[-\frac{t}{k}e^{-kt}\right]_0^\infty + \frac1k\int_0^\infty e^{-kt}\,dt'
+        why: Integration by parts.
+      - math: '= 0 + \frac{1}{k^2} = \frac{1}{(s - 2)^2}'
+        why: For $k > 0$ the boundary term is $0$ at both ends and $\int_0^\infty e^{-kt}\,dt = \frac1k$.
+        expr: '1/(s - 2)**2'
+      - math: 's > 2'
+        why: Convergence needs $k = s - 2 > 0$.
+        check:
+          type: equal
+          lhs: 'Integral(t*exp(-(s - 2)*t), (t, 0, oo))'
+          rhs: '1/(s - 2)**2'
+          vars: [s]
+          domain: [3, 8]
+    answer: '$\mathcal{L}\{te^{2t}\} = \dfrac{1}{(s - 2)^2}$ for $s > 2$'
+    commonMistakes:
+      - >-
+        Multiplying transforms: $\mathcal{L}\{t\}\,\mathcal{L}\{e^{2t}\} = \frac{1}{s^2(s - 2)}$ is wrong.
+      - >-
+        Writing $\frac{1}{s^2 - 2}$: the shift replaces $s$ by $s - 2$ inside the square.
+    verify:
+      type: laplace
+      t: t
+      s: s
+      f: 't*exp(2*t)'
+      F: '1/(s - 2)**2'
+
+  - id: diffeq.laplace-definition.p11
+    difficulty: 3
+    statement: 'Use the substitution $u = st$ and $\Gamma\left(\tfrac32\right) = \tfrac{\sqrt\pi}{2}$ to find $\mathcal{L}\{\sqrt t\}$ for $s > 0$.'
+    hints:
+      - >-
+        With $u = st$: $t = \frac{u}{s}$, $dt = \frac{du}{s}$, and the limits stay $0$ to $\infty$ because $s > 0$.
+      - >-
+        $\Gamma(a) = \int_0^\infty u^{a - 1}e^{-u}\,du$. You will get $\Gamma\left(\frac32\right)$ times a power of $s$.
+    steps:
+      - math: '\int_0^\infty t^{1/2}e^{-st}\,dt = \int_0^\infty \left(\frac{u}{s}\right)^{1/2}e^{-u}\,\frac{du}{s}'
+        why: Substitute $u = st$, which turns $e^{-st}$ into $e^{-u}$.
+      - math: '= s^{-3/2}\int_0^\infty u^{1/2}e^{-u}\,du = \frac{\Gamma\left(\frac32\right)}{s^{3/2}}'
+        why: Pull out $s^{-1/2}\cdot s^{-1}$. The remaining integral is the Gamma function with $a - 1 = \frac12$.
+        check:
+          type: improper
+          var: u
+          integrand: 'sqrt(u)*exp(-u)'
+          lower: 0
+          upper: oo
+          value: 'sqrt(pi)/2'
+      - math: '\mathcal{L}\{\sqrt t\} = \frac{\sqrt\pi}{2s^{3/2}}'
+        why: Insert $\Gamma\left(\frac32\right) = \frac12\Gamma\left(\frac12\right) = \frac{\sqrt\pi}{2}$.
+        expr: 'sqrt(pi)/(2*s**(3/2))'
+    answer: '$\mathcal{L}\{\sqrt t\} = \dfrac{\sqrt{\pi}}{2s^{3/2}}$'
+    commonMistakes:
+      - >-
+        Forgetting the $\frac{1}{s}$ from $dt = \frac{du}{s}$, which gives $s^{-1/2}$ instead of $s^{-3/2}$.
+      - >-
+        Using the factorial formula with $n = \frac12$ without the Gamma function.
+    verify:
+      type: laplace
+      t: t
+      s: s
+      f: 'sqrt(t)'
+      F: 'sqrt(pi)/(2*s**(3/2))'
+
+  - id: diffeq.laplace-definition.p12
+    difficulty: 3
+    statement: 'A half-wave rectifier passes a single positive half-cycle: $f(t) = \sin t$ for $0 \le t < \pi$ and $f(t) = 0$ for $t \ge \pi$. Find $F(s)$ from the definition.'
+    hints:
+      - >-
+        $F(s) = \int_0^\pi e^{-st}\sin t\,dt$. Integrate by parts twice, or use $\int e^{-st}\sin t\,dt = -\frac{e^{-st}(s\sin t + \cos t)}{s^2 + 1}$.
+      - >-
+        At $t = \pi$: $\sin\pi = 0$ and $\cos\pi = -1$.
+    steps:
+      - math: 'F(s) = \int_0^\pi e^{-st}\sin t\,dt'
+        why: The integrand is zero after $t = \pi$.
+      - math: '\int e^{-st}\sin t\,dt = -\frac{e^{-st}\left(s\sin t + \cos t\right)}{s^2 + 1} + C'
+        why: Two integrations by parts bring back the original integral; solve for it. Differentiate to confirm.
+        check:
+          type: antiderivative
+          var: t
+          integrand: 'exp(-2*t)*sin(t)'
+          answer: '-exp(-2*t)*(2*sin(t) + cos(t))/5'
+          domain: [0, 3]
+      - math: 'F(s) = \frac{-e^{-\pi s}(0 - 1) + e^{0}(0 + 1)}{s^2 + 1}'
+        why: Evaluate at $\pi$ (upper) minus $0$ (lower), using $\sin\pi = 0$, $\cos\pi = -1$, $\cos 0 = 1$.
+      - math: 'F(s) = \frac{1 + e^{-\pi s}}{s^2 + 1}'
+        why: Simplify. The $e^{-\pi s}$ term is the switch-off at $t = \pi$.
+        expr: '(1 + exp(-pi*s))/(s**2 + 1)'
+    answer: '$F(s) = \dfrac{1 + e^{-\pi s}}{s^2 + 1}$'
+    commonMistakes:
+      - >-
+        Using $\cos\pi = 1$, which gives $1 - e^{-\pi s}$ in the numerator.
+      - >-
+        Integrating to $\infty$ and answering $\frac{1}{s^2 + 1}$, the transform of the full sine wave.
+    verify:
+      type: laplace
+      t: t
+      s: s
+      f: 'sin(t)*(1 - Heaviside(t - pi))'
+      F: '(1 + exp(-pi*s))/(s**2 + 1)'

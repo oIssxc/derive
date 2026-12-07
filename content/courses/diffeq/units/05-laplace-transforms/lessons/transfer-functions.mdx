@@ -1,9 +1,149 @@
 ---
 id: diffeq.transfer-functions
-title: Transfer functions
-status: planned
+title: Transfer functions, poles and stability
+status: ready
 prerequisites:
   - diffeq.convolution
   - diffeq.dirac-delta
-estMinutes: 25
+estMinutes: 55
+description: Describe a linear system by its transfer function, read stability and transient behavior from its poles, find DC gain and sinusoidal steady state, and analyze circuits with s-domain impedances.
+flags: [important-ee]
+summary:
+  - label: Transfer function (zero initial conditions)
+    tex: 'H(s) = \frac{Y(s)}{X(s)} = \mathcal{L}\{h(t)\},\qquad a y^{\prime\prime} + b y^{\prime} + c y = x \Rightarrow H = \frac{1}{as^2 + bs + c}'
+  - label: Poles and zeros
+    tex: 'H(s) = K\frac{(s - z_1)\cdots(s - z_m)}{(s - p_1)\cdots(s - p_n)}'
+  - label: BIBO stability
+    tex: '\text{stable} \iff \operatorname{Re} p_k < 0 \text{ for every pole}'
+  - label: DC gain and step response
+    tex: 'y_{\text{step}}(\infty) = \lim_{s\to 0} s\cdot H(s)\frac1s = H(0)'
+  - label: Sinusoidal steady state
+    tex: 'x = \cos\omega t \Rightarrow y_{ss} = \lvert H(j\omega)\rvert\cos\left(\omega t + \angle H(j\omega)\right)'
+  - label: Second-order standard form
+    tex: 'H(s) = \frac{\omega_n^2}{s^2 + 2\zeta\omega_n s + \omega_n^2},\quad p = -\zeta\omega_n \pm j\omega_n\sqrt{1 - \zeta^2}'
 ---
+
+## One function that describes the whole system
+
+For a linear, time-invariant system at rest, the output transform is the input transform times a fixed function of $s$:
+$$
+Y(s) = H(s)\,X(s).
+$$
+That function $H(s)$ is the **transfer function**. Taking $x = \delta(t)$ (so $X = 1$) shows that $H$ is the transform of the impulse response $h(t)$, and the convolution theorem says $y = h * x$ in time. Everything about the system, its natural modes, its stability, its gain at each frequency, is encoded in $H$.
+
+<Definition term="Transfer function">
+For $a_ny^{(n)} + \cdots + a_0y = b_mx^{(m)} + \cdots + b_0x$ with all initial conditions zero,
+$$
+H(s) = \frac{Y(s)}{X(s)} = \frac{b_ms^m + \cdots + b_0}{a_ns^n + \cdots + a_0}.
+$$
+The roots of the numerator are the **zeros**, the roots of the denominator (the characteristic polynomial) are the **poles**.
+</Definition>
+
+<PoleZeroExplorer />
+
+## Poles decide stability
+
+Each pole $p$ contributes a mode $e^{pt}$ (times a polynomial in $t$ if the pole repeats) to the impulse response.
+
+<Theorem name="BIBO stability">
+A system with rational transfer function $H(s)$ (numerator degree at most denominator degree) is **bounded-input, bounded-output stable** exactly when every pole has negative real part. Then $h(t) \to 0$ exponentially and every bounded input produces a bounded output.
+</Theorem>
+
+- A simple pole on the imaginary axis gives a mode that neither grows nor decays ($1$ or $\cos\omega_0 t$): **marginally stable**. A bounded input at that frequency causes resonance, so it is not BIBO stable.
+- A pole in the right half-plane, or a repeated pole on the axis, gives a growing mode: **unstable**.
+
+For a quadratic denominator $as^2 + bs + c$ with $a > 0$, both poles are in the left half-plane exactly when $b > 0$ and $c > 0$. (For higher degree, positive coefficients are necessary but not sufficient; the Routh–Hurwitz test settles it.)
+
+Zeros do not affect stability. They shape the response: a zero near a pole nearly cancels that mode, and a zero in the right half-plane makes the step response start off in the wrong direction.
+
+## The two most useful numbers you can read off
+
+**DC gain.** For a stable system and a unit-step input, the final value theorem gives $y(\infty) = \lim_{s\to0}s\cdot H(s)\cdot\frac1s = H(0)$.
+
+**Frequency response.** For a stable system and input $\cos\omega t$, the transient dies and the output settles to
+$$
+y_{ss}(t) = \lvert H(j\omega)\rvert\cos\left(\omega t + \angle H(j\omega)\right).
+$$
+The gain $\lvert H(j\omega)\rvert$ and phase $\angle H(j\omega)$ plotted against $\omega$ form the **Bode plot**. Geometrically, $\lvert H(j\omega)\rvert$ is $K$ times the product of distances from $j\omega$ to the zeros, divided by the product of distances to the poles. A pole close to the imaginary axis makes the gain spike at nearby frequencies: resonance.
+
+<KeyIdea>Poles tell you whether and how fast the system settles (real part) and how it rings (imaginary part). $H(0)$ is the steady response to a step; $H(j\omega)$ is the steady response to a sinusoid.</KeyIdea>
+
+## Worked examples
+
+<WorkedExample title="RC low-pass filter">
+An RC circuit takes input $v_{in}$ across the series pair and output $v_{out}$ across the capacitor. Find $H(s)$, its pole, the DC gain and the gain at $\omega = 1/(RC)$.
+
+<Solution>
+With impedances $R$ and $\frac{1}{sC}$, the voltage divider gives
+$$
+H(s) = \frac{1/(sC)}{R + 1/(sC)} = \frac{1}{RCs + 1}.
+$$
+One pole at $s = -\frac{1}{RC}$: stable, time constant $RC$. $H(0) = 1$: DC passes unchanged. At $\omega = \frac{1}{RC}$, $H(j\omega) = \frac{1}{1 + j}$, so $\lvert H\rvert = \frac{1}{\sqrt2}$ ($-3$ dB) and the phase is $-45^\circ$. This is the filter's cutoff frequency.
+</Solution>
+</WorkedExample>
+
+<WorkedExample title="From an ODE with a derivative on the input">
+Find the transfer function, poles, zeros and step response of $y^{\prime\prime} + 3y^{\prime} + 2y = x^{\prime} + 4x$.
+
+<Solution>
+Zero initial conditions: $(s^2 + 3s + 2)Y = (s + 4)X$, so
+$$
+H(s) = \frac{s + 4}{(s + 1)(s + 2)}.
+$$
+Poles $-1, -2$ (stable), zero $-4$, DC gain $H(0) = 2$. Step response: $Y = \frac{s + 4}{s(s + 1)(s + 2)} = \frac2s - \frac{3}{s + 1} + \frac{1}{s + 2}$, so $y = 2 - 3e^{-t} + e^{-2t}$, which settles at $H(0) = 2$.
+</Solution>
+</WorkedExample>
+
+<WorkedExample title="Series RLC: the standard second-order system">
+In a series RLC circuit with output across the capacitor, find $H(s)$, then $\omega_n$ and $\zeta$ for $L = 1$ H, $C = 0.25$ F and $R = 2\ \Omega$.
+
+<Solution>
+Voltage divider: $H(s) = \frac{1/(sC)}{sL + R + 1/(sC)} = \frac{1}{LCs^2 + RCs + 1} = \frac{1/(LC)}{s^2 + \frac RLs + \frac{1}{LC}}$. Matching the standard form, $\omega_n = \frac{1}{\sqrt{LC}}$ and $\zeta = \frac R2\sqrt{\frac CL}$.
+
+With the given values, $H(s) = \frac{4}{s^2 + 2s + 4}$, so $\omega_n = 2$ rad/s and $\zeta = 0.5$. Poles: $-1 \pm j\sqrt3$. The step response overshoots by $e^{-\zeta\pi/\sqrt{1 - \zeta^2}} \approx 16\%$ and settles at $H(0) = 1$.
+</Solution>
+</WorkedExample>
+
+<WorkedExample title="Sinusoidal steady state">
+For $H(s) = \frac{2}{s + 2}$, find the steady-state output when $x(t) = 3\cos 2t$.
+
+<Solution>
+$H(2j) = \frac{2}{2 + 2j} = \frac{1}{1 + j}$, with $\lvert H\rvert = \frac{1}{\sqrt2}$ and $\angle H = -\frac\pi4$. So
+$$
+y_{ss}(t) = \frac{3}{\sqrt2}\cos\left(2t - \frac\pi4\right) = \frac32\left(\cos 2t + \sin 2t\right).
+$$
+No partial fractions and no transient: for steady state, evaluating $H$ at $j\omega$ is all you need.
+</Solution>
+</WorkedExample>
+
+<WorkedExample title="Stability of a feedback loop">
+A plant $G(s) = \frac{1}{s(s + 2)}$ is placed in a unity-feedback loop with gain $K$, giving the closed-loop transfer function $T(s) = \frac{KG}{1 + KG} = \frac{K}{s^2 + 2s + K}$. For which $K$ is the loop stable, and for which $K$ does it oscillate?
+
+<Solution>
+The denominator $s^2 + 2s + K$ has both roots in the left half-plane exactly when $K > 0$ (both coefficients positive). The roots are $-1 \pm\sqrt{1 - K}$: real for $0 < K \le 1$ (no overshoot) and complex for $K > 1$ (ringing that gets faster as $K$ grows, while the decay rate stays at $e^{-t}$). Note that $G$ alone has a pole at $0$ and is only marginally stable; feedback stabilizes it.
+</Solution>
+</WorkedExample>
+
+<Callout kind="ee" title="Why an EE cares">
+- This lesson *is* the bridge into Signals and Systems, Circuits II and Control. Filters are designed by placing poles and zeros; amplifier stability is checked by looking at closed-loop poles; Bode plots are $\lvert H(j\omega)\rvert$ in dB against $\log\omega$.
+- s-domain circuit analysis: replace $R$, $L$, $C$ by $R$, $sL$, $\frac{1}{sC}$, and every rule from DC circuits (series, parallel, dividers, nodal analysis) works with complex impedances.
+- $\zeta$ and $\omega_n$ are the vocabulary of every control-systems spec sheet: overshoot, rise time and settling time ($\approx \frac{4}{\zeta\omega_n}$) all come from the pole positions.
+</Callout>
+
+<Callout kind="warning">
+- The transfer function assumes **zero initial conditions**. Initial energy adds a separate zero-input response that $H$ does not describe.
+- A pole on the imaginary axis is not "stable enough": the system is not BIBO stable, and the final value theorem does not apply.
+- Do not cancel a right-half-plane pole with a zero and declare the system stable. In a real circuit the cancellation is never exact, and the hidden mode still grows.
+- $H(j\omega)$ gives the steady state only for a stable system; for an unstable one the "transient" never dies.
+</Callout>
+
+<Callout kind="tip" title="Read the step response from the pole picture">
+For a standard second-order system, the poles sit on a circle of radius $\omega_n$, at angle $\theta$ from the negative real axis with $\cos\theta = \zeta$. Settling time depends only on the real part ($t_s \approx 4/\lvert\sigma\rvert$), the ringing frequency only on the imaginary part, and overshoot only on the angle. So "keep overshoot under 5%" means "keep the poles inside a wedge of half-angle about $46^\circ$ around the negative real axis", the basis of root-locus design.
+</Callout>
+
+## Further reading
+
+- Jiří Lebl, *Notes on Diffy Qs*, [§6.4 Dirac delta and impulse response](https://jirka.org/diffyqs/html/diracdelta_section.html): transfer functions and the impulse response.
+- MIT OCW 18.03SC, [*Differential Equations*, Unit III](https://ocw.mit.edu/courses/18-03sc-differential-equations-fall-2011/): transfer functions, poles and the pole diagram.
+- University of Illinois ECE 486, [*Control Systems lecture notes*](https://courses.grainger.illinois.edu/ece486/fa2020/handbook/lec04.html): BIBO stability, second-order step-response specifications and the final value theorem.
+- Boyce and DiPrima, §6.6 (transfer functions and the impulse response), and Nilsson and Riedel, *Electric Circuits*, ch. 12–13 (s-domain circuit analysis).

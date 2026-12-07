@@ -1,0 +1,513 @@
+topic: diffeq.dirac-delta
+problems:
+  - id: diffeq.dirac-delta.p01
+    difficulty: 1
+    statement: 'Find $\mathcal{L}\{e^{-t}\sin 2t\;\delta(t - \pi/4)\}$, and use it to evaluate $\displaystyle\int_0^\infty e^{-t}\sin 2t\;\delta\left(t - \tfrac{\pi}{4}\right)dt$.'
+    hints:
+      - >-
+        Sifting: $\int_0^\infty g(t)\delta(t - c)\,dt = g(c)$. Here $g(t) = e^{-st}e^{-t}\sin 2t$.
+      - >-
+        At $t = \frac\pi4$, $\sin 2t = 1$.
+    steps:
+      - math: '\mathcal{L}\{e^{-t}\sin 2t\,\delta(t - \tfrac\pi4)\} = \int_0^\infty e^{-st}e^{-t}\sin 2t\,\delta(t - \tfrac\pi4)\,dt'
+        why: The definition of the transform.
+      - math: '= e^{-\pi s/4}\,e^{-\pi/4}\sin\tfrac{\pi}{2} = e^{-\pi/4}e^{-\pi s/4}'
+        why: The sifting property evaluates everything else at $t = \frac\pi4$.
+        expr: 'exp(-pi/4)*exp(-pi*s/4)'
+      - math: '\int_0^\infty e^{-t}\sin 2t\,\delta(t - \tfrac\pi4)\,dt = e^{-\pi/4} \approx 0.456'
+        why: Set $s = 0$ (the weight $e^{-st}$ becomes $1$).
+        check:
+          type: value
+          expr: 'exp(-pi/4)'
+          value: '0.45593812776600'
+          tol: 1.0e-9
+    answer: '$e^{-\pi/4}e^{-\pi s/4}$; the integral is $e^{-\pi/4}$'
+    commonMistakes:
+      - >-
+        Integrating $e^{-t}\sin 2t$ from $0$ to $\infty$ as if $\delta$ were the constant $1$.
+      - >-
+        Forgetting that $\delta(t - c)$ times a function equals $\delta(t - c)$ times the function value at $c$.
+    verify:
+      type: laplace
+      t: t
+      s: s
+      f: 'exp(-t)*sin(2*t)*DiracDelta(t - pi/4)'
+      F: 'exp(-pi/4)*exp(-pi*s/4)'
+
+  - id: diffeq.dirac-delta.p02
+    difficulty: 1
+    statement: 'Find $\mathcal{L}\{3\delta(t - 2) + u_1(t)\}$ and explain how the two terms differ in the $s$-domain.'
+    hints:
+      - >-
+        $\mathcal{L}\{\delta(t - c)\} = e^{-cs}$ and $\mathcal{L}\{u_c(t)\} = \frac{e^{-cs}}{s}$.
+      - >-
+        Use linearity.
+    steps:
+      - math: '\mathcal{L}\{3\delta(t - 2)\} = 3e^{-2s}'
+        why: Transform of a delayed impulse, scaled by its strength $3$.
+        check:
+          type: laplace
+          t: t
+          s: s
+          f: '3*DiracDelta(t - 2)'
+          F: '3*exp(-2*s)'
+      - math: '\mathcal{L}\{u_1(t)\} = \frac{e^{-s}}{s}'
+        why: Transform of a delayed step.
+      - math: '\mathcal{L}\{3\delta(t - 2) + u_1(t)\} = 3e^{-2s} + \frac{e^{-s}}{s}'
+        why: The step carries an extra $\frac1s$ (an integrator) compared with the impulse, because $u_c = \int\delta(t - c)$.
+        expr: '3*exp(-2*s) + exp(-s)/s'
+    answer: '$3e^{-2s} + \dfrac{e^{-s}}{s}$'
+    commonMistakes:
+      - >-
+        Writing $\frac{3e^{-2s}}{s}$ for the impulse.
+      - >-
+        Writing $e^{2s}$ with the wrong sign.
+    verify:
+      type: laplace
+      t: t
+      s: s
+      f: '3*DiracDelta(t - 2) + Heaviside(t - 1)'
+      F: '3*exp(-2*s) + exp(-s)/s'
+
+  - id: diffeq.dirac-delta.p03
+    difficulty: 1
+    statement: 'Solve $y^{\prime} + 3y = \delta(t - 1)$, $y(0) = 0$.'
+    hints:
+      - >-
+        $(s + 3)Y = e^{-s}$.
+      - >-
+        Invert $\frac{1}{s + 3}$ and delay by $1$.
+    steps:
+      - math: 'Y = \frac{e^{-s}}{s + 3}'
+        why: Transform with $y(0) = 0$.
+      - math: 'y(t) = u_1(t)e^{-3(t - 1)}'
+        why: $\frac{1}{s + 3} \to e^{-3t}$, then the second shifting theorem.
+        expr: 'Heaviside(t - 1)*exp(-3*(t - 1))'
+      - math: 'y(1^+) - y(1^-) = 1'
+        why: For a first-order equation the impulse makes $y$ itself jump by the impulse strength.
+    answer: '$y(t) = u_1(t)e^{-3(t - 1)}$'
+    commonMistakes:
+      - >-
+        Writing $e^{-3t}$ without shifting.
+      - >-
+        Transforming $\delta(t - 1)$ as $\frac{e^{-s}}{s}$.
+    verify:
+      type: multi
+      parts:
+        - type: ode
+          var: t
+          func: y
+          ode: "y' + 3*y = DiracDelta(t - 1)"
+          solution: 'Heaviside(t - 1)*exp(-3*(t - 1))'
+          ics:
+            y(0): 0
+          domain: [0.05, 5]
+        - type: inverse-laplace
+          t: t
+          s: s
+          F: 'exp(-s)/(s + 3)'
+          f: 'Heaviside(t - 1)*exp(-3*(t - 1))'
+
+  - id: diffeq.dirac-delta.p04
+    difficulty: 2
+    statement: 'Find the impulse response of $y^{\prime\prime} + 9y$, that is, solve $y^{\prime\prime} + 9y = \delta(t)$ with $y(0^-) = y^{\prime}(0^-) = 0$. Then show it equals the solution of the free equation $y^{\prime\prime} + 9y = 0$ with $y(0) = 0$, $y^{\prime}(0) = 1$.'
+    hints:
+      - >-
+        $\mathcal{L}\{\delta(t)\} = 1$, so $(s^2 + 9)Y = 1$.
+      - >-
+        An impulse of strength $1$ on $1\cdot y^{\prime\prime}$ changes the velocity by $1$.
+    steps:
+      - math: 'Y = \frac{1}{s^2 + 9} = \frac13\cdot\frac{3}{s^2 + 9}'
+        why: Transform with zero pre-impulse initial conditions.
+      - math: 'h(t) = \tfrac13\sin 3t\quad (t > 0)'
+        why: Invert the sine entry.
+        expr: 'sin(3*t)/3'
+      - math: 'h(0^+) = 0,\qquad h^{\prime}(0^+) = \cos 0 = 1'
+        why: The position is continuous; the velocity jumped from $0$ to $1$, so the impulse is equivalent to the initial condition $y^{\prime}(0) = 1$.
+    answer: '$h(t) = \frac13\sin 3t$ for $t > 0$, the same as the free solution with $y(0) = 0$, $y^{\prime}(0) = 1$'
+    commonMistakes:
+      - >-
+        Answering $\sin 3t$, missing the $\frac13$.
+      - >-
+        Thinking the impulse moves the position at $t = 0$.
+    verify:
+      type: multi
+      parts:
+        - type: ode
+          var: t
+          func: y
+          ode: "y'' + 9*y = 0"
+          solution: 'sin(3*t)/3'
+          ics:
+            y(0): 0
+            y'(0): 1
+        - type: inverse-laplace
+          t: t
+          s: s
+          F: '1/(s**2 + 9)'
+          f: 'sin(3*t)/3'
+
+  - id: diffeq.dirac-delta.p05
+    difficulty: 2
+    statement: 'Solve $y^{\prime\prime} + 4y = \delta(t - \pi)$, $y(0) = 1$, $y^{\prime}(0) = 0$.'
+    hints:
+      - >-
+        $(s^2 + 4)Y = s + e^{-\pi s}$.
+      - >-
+        $\frac{s}{s^2 + 4} \to \cos 2t$ and $\frac{e^{-\pi s}}{s^2 + 4} \to \frac12u_\pi(t)\sin 2(t - \pi)$.
+    steps:
+      - math: 'Y = \frac{s}{s^2 + 4} + \frac{e^{-\pi s}}{s^2 + 4}'
+        why: Transform; $y(0) = 1$ produces the $s$.
+      - math: 'y = \cos 2t + \tfrac12u_\pi(t)\sin 2(t - \pi)'
+        why: Invert both pieces; delay the second by $\pi$.
+        expr: 'cos(2*t) + Heaviside(t - pi)*sin(2*(t - pi))/2'
+      - math: 'y = \cos 2t + \tfrac12u_\pi(t)\sin 2t'
+        why: $\sin(2t - 2\pi) = \sin 2t$. After the blow the amplitude is $\sqrt{1 + \frac14} = \frac{\sqrt5}{2}$.
+        expr: 'cos(2*t) + Heaviside(t - pi)*sin(2*t)/2'
+    answer: '$y = \cos 2t + \frac12u_\pi(t)\sin 2t$'
+    commonMistakes:
+      - >-
+        Dropping the free response $\cos 2t$ from the initial condition.
+      - >-
+        Using $\frac{e^{-\pi s}}{s(s^2 + 4)}$, as if the input were a step.
+    verify:
+      type: multi
+      parts:
+        - type: ode
+          var: t
+          func: y
+          ode: "y'' + 4*y = DiracDelta(t - pi)"
+          solution: 'cos(2*t) + Heaviside(t - pi)*sin(2*t)/2'
+          ics:
+            y(0): 1
+            y'(0): 0
+          domain: [0.05, 8]
+        - type: inverse-laplace
+          t: t
+          s: s
+          F: 's/(s**2 + 4) + exp(-pi*s)/(s**2 + 4)'
+          f: 'cos(2*t) + Heaviside(t - pi)*sin(2*t)/2'
+          tdomain: [0.1, 8]
+
+  - id: diffeq.dirac-delta.p06
+    difficulty: 2
+    statement: 'Solve $y^{\prime\prime} + 3y^{\prime} + 2y = \delta(t - 1)$, $y(0) = y^{\prime}(0) = 0$.'
+    hints:
+      - >-
+        $Y = \frac{e^{-s}}{(s + 1)(s + 2)}$.
+      - >-
+        $\frac{1}{(s + 1)(s + 2)} = \frac{1}{s + 1} - \frac{1}{s + 2}$.
+    steps:
+      - math: 'Y = e^{-s}\cdot\frac{1}{(s + 1)(s + 2)}'
+        why: Transform and factor.
+      - math: '\frac{1}{(s + 1)(s + 2)} = \frac{1}{s + 1} - \frac{1}{s + 2} \to e^{-t} - e^{-2t}'
+        why: Cover-up, then the table.
+        check:
+          type: partial-fractions
+          var: s
+          expr: '1/((s + 1)*(s + 2))'
+          answer: '1/(s + 1) - 1/(s + 2)'
+      - math: 'y = u_1(t)\left(e^{-(t - 1)} - e^{-2(t - 1)}\right)'
+        why: Delay by $1$.
+        expr: 'Heaviside(t - 1)*(exp(-(t - 1)) - exp(-2*(t - 1)))'
+    answer: '$y = u_1(t)\left[e^{-(t - 1)} - e^{-2(t - 1)}\right]$'
+    commonMistakes:
+      - >-
+        Shifting only one of the two exponentials.
+      - >-
+        Expecting $y$ to jump at $t = 1$; for second order only $y^{\prime}$ jumps.
+    verify:
+      type: multi
+      parts:
+        - type: ode
+          var: t
+          func: y
+          ode: "y'' + 3*y' + 2*y = DiracDelta(t - 1)"
+          solution: 'Heaviside(t - 1)*(exp(-(t - 1)) - exp(-2*(t - 1)))'
+          ics:
+            y(0): 0
+            y'(0): 0
+          domain: [0.05, 6]
+        - type: inverse-laplace
+          t: t
+          s: s
+          F: 'exp(-s)/((s + 1)*(s + 2))'
+          f: 'Heaviside(t - 1)*(exp(-(t - 1)) - exp(-2*(t - 1)))'
+
+  - id: diffeq.dirac-delta.p07
+    difficulty: 2
+    statement: 'A $C = 2$ F capacitor in parallel with an $R = 1\ \Omega$ resistor is uncharged. At $t = 1$ s a current pulse deposits $6$ C almost instantly, so $2v^{\prime} + v = 6\delta(t - 1)$. Find $v(t)$ and the size of the voltage jump.'
+    hints:
+      - >-
+        Divide by $2$: $v^{\prime} + \frac12v = 3\delta(t - 1)$.
+      - >-
+        $V = \frac{3e^{-s}}{s + 1/2}$.
+    steps:
+      - math: 'v^{\prime} + \tfrac12v = 3\delta(t - 1)'
+        why: Divide by $C = 2$; the impulse strength becomes $\frac{Q}{C} = 3$.
+      - math: 'V(s) = \frac{3e^{-s}}{s + \frac12}'
+        why: Transform with $v(0) = 0$.
+      - math: 'v(t) = 3u_1(t)e^{-(t - 1)/2}\ \text{V}'
+        why: Invert and delay. The voltage jumps by $Q/C = 3$ V at $t = 1$, then discharges with time constant $RC = 2$ s.
+        expr: '3*Heaviside(t - 1)*exp(-(t - 1)/2)'
+    answer: '$v(t) = 3u_1(t)e^{-(t - 1)/2}$ V; the jump is $Q/C = 3$ V'
+    commonMistakes:
+      - >-
+        Forgetting to divide the impulse by $C$, giving a $6$ V jump.
+      - >-
+        Using time constant $\frac12$ s instead of $RC = 2$ s.
+    verify:
+      type: multi
+      parts:
+        - type: ode
+          var: t
+          func: v
+          ode: "2*v' + v = 6*DiracDelta(t - 1)"
+          solution: '3*Heaviside(t - 1)*exp(-(t - 1)/2)'
+          ics:
+            v(0): 0
+          domain: [0.05, 6]
+        - type: inverse-laplace
+          t: t
+          s: s
+          F: '3*exp(-s)/(s + 1/2)'
+          f: '3*Heaviside(t - 1)*exp(-(t - 1)/2)'
+
+  - id: diffeq.dirac-delta.p08
+    difficulty: 2
+    statement: 'A $2$ kg mass on a spring with $k = 8$ N/m rests at equilibrium. At $t = \pi/2$ s a hammer delivers an impulse of $4$ N·s: $2y^{\prime\prime} + 8y = 4\delta(t - \pi/2)$. Find $y(t)$ and the velocity just after the blow.'
+    hints:
+      - >-
+        Divide by $2$: $y^{\prime\prime} + 4y = 2\delta(t - \pi/2)$.
+      - >-
+        $Y = \frac{2e^{-\pi s/2}}{s^2 + 4}$.
+    steps:
+      - math: 'Y = e^{-\pi s/2}\frac{2}{s^2 + 4}'
+        why: Transform with zero initial conditions after dividing by the mass.
+      - math: 'y = u_{\pi/2}(t)\sin 2\left(t - \tfrac\pi2\right)'
+        why: $\frac{2}{s^2 + 4} \to \sin 2t$, then delay by $\frac\pi2$.
+        expr: 'Heaviside(t - pi/2)*sin(2*(t - pi/2))'
+      - math: 'y = -u_{\pi/2}(t)\sin 2t,\qquad y^{\prime}\left(\tfrac\pi2^+\right) = 2\ \text{m/s}'
+        why: $\sin(2t - \pi) = -\sin 2t$. The velocity jump is impulse over mass, $\frac42 = 2$.
+        expr: '-Heaviside(t - pi/2)*sin(2*t)'
+    answer: '$y = -u_{\pi/2}(t)\sin 2t$ m; velocity just after the blow $2$ m/s'
+    commonMistakes:
+      - >-
+        Not dividing by the mass, which doubles the response.
+      - >-
+        Writing the velocity jump as the impulse itself ($4$) instead of impulse over mass.
+    verify:
+      type: multi
+      parts:
+        - type: ode
+          var: t
+          func: y
+          ode: "2*y'' + 8*y = 4*DiracDelta(t - pi/2)"
+          solution: '-Heaviside(t - pi/2)*sin(2*t)'
+          ics:
+            y(0): 0
+            y'(0): 0
+          domain: [0.05, 8]
+        - type: inverse-laplace
+          t: t
+          s: s
+          F: '2*exp(-pi*s/2)/(s**2 + 4)'
+          f: '-Heaviside(t - pi/2)*sin(2*t)'
+          tdomain: [0.1, 8]
+
+  - id: diffeq.dirac-delta.p09
+    difficulty: 3
+    statement: 'Solve $y^{\prime\prime} + 2y^{\prime} + 2y = \delta(t - \pi)$, $y(0) = 1$, $y^{\prime}(0) = 0$.'
+    hints:
+      - >-
+        $(s^2 + 2s + 2)Y = s + 2 + e^{-\pi s}$.
+      - >-
+        With $(s + 1)^2 + 1$ in the denominator: $\frac{s + 2}{(s + 1)^2 + 1} \to e^{-t}(\cos t + \sin t)$ and $\frac{1}{(s + 1)^2 + 1} \to e^{-t}\sin t$.
+    steps:
+      - math: '(s^2Y - s) + 2(sY - 1) + 2Y = e^{-\pi s}'
+        why: Transform with $y(0) = 1$, $y^{\prime}(0) = 0$.
+      - math: 'Y = \frac{(s + 1) + 1}{(s + 1)^2 + 1} + \frac{e^{-\pi s}}{(s + 1)^2 + 1}'
+        why: Solve and complete the square.
+      - math: 'y_{\text{free}} = e^{-t}(\cos t + \sin t)'
+        why: Shifted cosine plus shifted sine.
+        check:
+          type: inverse-laplace
+          t: t
+          s: s
+          F: '(s + 2)/(s**2 + 2*s + 2)'
+          f: 'exp(-t)*(cos(t) + sin(t))'
+      - math: 'y = e^{-t}(\cos t + \sin t) + u_\pi(t)e^{-(t - \pi)}\sin(t - \pi)'
+        why: The impulse adds a delayed copy of the impulse response $e^{-t}\sin t$.
+        expr: 'exp(-t)*(cos(t) + sin(t)) + Heaviside(t - pi)*exp(-(t - pi))*sin(t - pi)'
+    answer: '$y = e^{-t}(\cos t + \sin t) + u_\pi(t)\,e^{-(t - \pi)}\sin(t - \pi)$'
+    commonMistakes:
+      - >-
+        Forgetting the $2y(0)$ term from $2y^{\prime}$, which gives numerator $s$ instead of $s + 2$.
+      - >-
+        Shifting $\sin$ but not the exponential in the impulse term.
+    verify:
+      type: multi
+      parts:
+        - type: ode
+          var: t
+          func: y
+          ode: "y'' + 2*y' + 2*y = DiracDelta(t - pi)"
+          solution: 'exp(-t)*(cos(t) + sin(t)) + Heaviside(t - pi)*exp(-(t - pi))*sin(t - pi)'
+          ics:
+            y(0): 1
+            y'(0): 0
+          domain: [0.05, 8]
+        - type: inverse-laplace
+          t: t
+          s: s
+          F: '(s + 2 + exp(-pi*s))/(s**2 + 2*s + 2)'
+          f: 'exp(-t)*(cos(t) + sin(t)) + Heaviside(t - pi)*exp(-(t - pi))*sin(t - pi)'
+          tdomain: [0.1, 8]
+
+  - id: diffeq.dirac-delta.p10
+    difficulty: 3
+    statement: 'A frictionless mass-spring system $y^{\prime\prime} + y = 0$ is set moving with $y(0) = 0$, $y^{\prime}(0) = 1$. An engineer wants to stop it dead with a single hammer blow $I\delta(t - T)$. Show that $I = 1$ at $T = \pi$ works by solving $y^{\prime\prime} + y = \delta(t - \pi)$, $y(0) = 0$, $y^{\prime}(0) = 1$.'
+    hints:
+      - >-
+        At $t = \pi$ the free motion $\sin t$ is at $y = 0$ with velocity $\cos\pi = -1$. A blow that adds $+1$ to the velocity leaves the mass at rest at equilibrium.
+      - >-
+        $Y = \frac{1 + e^{-\pi s}}{s^2 + 1}$.
+    steps:
+      - math: '(s^2 + 1)Y = 1 + e^{-\pi s}'
+        why: Transform; $y^{\prime}(0) = 1$ gives the $1$.
+      - math: 'y = \sin t + u_\pi(t)\sin(t - \pi)'
+        why: Invert and delay.
+        expr: 'sin(t) + Heaviside(t - pi)*sin(t - pi)'
+      - math: 'y = \left(1 - u_\pi(t)\right)\sin t'
+        why: $\sin(t - \pi) = -\sin t$, so for $t \ge \pi$ the two terms cancel and $y \equiv 0$.
+        expr: '(1 - Heaviside(t - pi))*sin(t)'
+      - math: 'y^{\prime}(\pi^-) = -1,\qquad y^{\prime}(\pi^+) = -1 + 1 = 0'
+        why: The impulse cancels the velocity exactly at the moment the position is zero. A blow at any other time can not stop the motion, because the position would be nonzero.
+    answer: '$y = (1 - u_\pi(t))\sin t$: the mass stops completely at $t = \pi$'
+    commonMistakes:
+      - >-
+        Choosing the blow at $t = \pi/2$, where the velocity is $0$ but the position is $1$; the mass keeps oscillating.
+      - >-
+        Using $I = -1$: at $t = \pi$ the velocity is negative, so the blow must push in the positive direction.
+    verify:
+      type: multi
+      parts:
+        - type: ode
+          var: t
+          func: y
+          ode: "y'' + y = DiracDelta(t - pi)"
+          solution: '(1 - Heaviside(t - pi))*sin(t)'
+          ics:
+            y(0): 0
+            y'(0): 1
+          domain: [0.05, 9]
+        - type: inverse-laplace
+          t: t
+          s: s
+          F: '(1 + exp(-pi*s))/(s**2 + 1)'
+          f: '(1 - Heaviside(t - pi))*sin(t)'
+          tdomain: [0.1, 8]
+
+  - id: diffeq.dirac-delta.p11
+    difficulty: 3
+    statement: 'A series RLC circuit with $L = 1$ H, $R = 4\ \Omega$, $C = \frac{1}{13}$ F is at rest. At $t = 1$ s a voltage spike of strength $6$ V·s hits it: $q^{\prime\prime} + 4q^{\prime} + 13q = 6\delta(t - 1)$. Find the charge $q(t)$ and the current $i(t) = q^{\prime}(t)$.'
+    hints:
+      - >-
+        $Q = \frac{6e^{-s}}{(s + 2)^2 + 9}$.
+      - >-
+        $\frac{6}{(s + 2)^2 + 9} = 2\cdot\frac{3}{(s + 2)^2 + 9} \to 2e^{-2t}\sin 3t$.
+    steps:
+      - math: 'Q(s) = \frac{6e^{-s}}{s^2 + 4s + 13} = e^{-s}\frac{6}{(s + 2)^2 + 9}'
+        why: Transform with zero initial conditions and complete the square.
+      - math: 'q(t) = 2u_1(t)e^{-2(t - 1)}\sin 3(t - 1)'
+        why: Shifted sine with $\beta = 3$, delayed by $1$.
+        expr: '2*Heaviside(t - 1)*exp(-2*(t - 1))*sin(3*(t - 1))'
+      - math: 'i(t) = u_1(t)e^{-2(t - 1)}\left[6\cos 3(t - 1) - 4\sin 3(t - 1)\right]'
+        why: Differentiate for $t > 1$ (product rule). The current jumps to $6$ A at $t = 1$, the spike strength over $L$.
+        check:
+          type: derivative
+          var: t
+          f: '2*exp(-2*(t - 1))*sin(3*(t - 1))'
+          answer: 'exp(-2*(t - 1))*(6*cos(3*(t - 1)) - 4*sin(3*(t - 1)))'
+          domain: [1.1, 4]
+    answer: '$q = 2u_1(t)e^{-2(t - 1)}\sin 3(t - 1)$ C; $i = u_1(t)e^{-2(t - 1)}\left[6\cos 3(t - 1) - 4\sin 3(t - 1)\right]$ A'
+    commonMistakes:
+      - >-
+        Inverting $\frac{6}{(s + 2)^2 + 9}$ as $6e^{-2t}\sin 3t$.
+      - >-
+        Expecting the charge to jump; only the current (the derivative) jumps.
+    verify:
+      type: multi
+      parts:
+        - type: ode
+          var: t
+          func: q
+          ode: "q'' + 4*q' + 13*q = 6*DiracDelta(t - 1)"
+          solution: '2*Heaviside(t - 1)*exp(-2*(t - 1))*sin(3*(t - 1))'
+          ics:
+            q(0): 0
+            q'(0): 0
+          domain: [0.05, 5]
+        - type: inverse-laplace
+          t: t
+          s: s
+          F: '6*exp(-s)/(s**2 + 4*s + 13)'
+          f: '2*Heaviside(t - 1)*exp(-2*(t - 1))*sin(3*(t - 1))'
+
+  - id: diffeq.dirac-delta.p12
+    difficulty: 3
+    statement: 'Justify the delta as a limit. For the pulse $d_\varepsilon(t) = \frac{1}{\varepsilon}\left(1 - u_\varepsilon(t)\right)$ (height $\frac1\varepsilon$ on $[0, \varepsilon)$), solve $y^{\prime} + y = d_\varepsilon(t)$, $y(0) = 0$, show that for $t \ge \varepsilon$ the solution is $y = \frac{e^{\varepsilon} - 1}{\varepsilon}e^{-t}$, and find the limit as $\varepsilon \to 0$. Compare with the solution of $y^{\prime} + y = \delta(t)$.'
+    hints:
+      - >-
+        For $0 \le t < \varepsilon$: $y = \frac1\varepsilon\left(1 - e^{-t}\right)$. After that the input is $0$, so $y$ decays from $y(\varepsilon)$.
+      - >-
+        $y(\varepsilon)e^{-(t - \varepsilon)} = \frac{1 - e^{-\varepsilon}}{\varepsilon}e^{\varepsilon}e^{-t}$.
+    steps:
+      - math: '0 \le t < \varepsilon:\quad y = \frac{1}{\varepsilon}\left(1 - e^{-t}\right)'
+        why: Constant input $\frac1\varepsilon$ with $y(0) = 0$.
+        check:
+          type: ode
+          var: t
+          func: y
+          ode: "y' + y = 1/eps"
+          solution: '(1 - exp(-t))/eps'
+          ics:
+            y(0): 0
+          domain: [0.2, 2]
+      - math: 't \ge \varepsilon:\quad y = \frac{1 - e^{-\varepsilon}}{\varepsilon}e^{-(t - \varepsilon)} = \frac{e^{\varepsilon} - 1}{\varepsilon}e^{-t}'
+        why: Free decay from the value reached at $t = \varepsilon$.
+        check:
+          type: equal
+          lhs: '(1 - exp(-eps))/eps*exp(-(t - eps))'
+          rhs: '(exp(eps) - 1)/eps*exp(-t)'
+          vars: [t, eps]
+          domain: [0.1, 2]
+      - math: '\lim_{\varepsilon\to 0}\frac{e^{\varepsilon} - 1}{\varepsilon} = 1 \;\Rightarrow\; y \to e^{-t}'
+        why: The limit is the derivative of $e^{\varepsilon}$ at $0$.
+        check:
+          type: limit
+          var: eps
+          expr: '(exp(eps) - 1)/eps'
+          to: 0
+          value: 1
+      - math: 'y^{\prime} + y = \delta(t),\ y(0^-) = 0 \;\Rightarrow\; Y = \frac{1}{s + 1},\ y = e^{-t}'
+        why: The delta problem gives the same answer, which is exactly why $\delta$ is the right model for a short, strong pulse.
+    answer: '$y = \frac{e^{\varepsilon} - 1}{\varepsilon}e^{-t}$ for $t \ge \varepsilon$, which tends to $e^{-t}$, the solution of $y^{\prime} + y = \delta(t)$'
+    commonMistakes:
+      - >-
+        Forgetting to restart the free solution from $y(\varepsilon)$ rather than from $0$.
+      - >-
+        Thinking the limit depends on the pulse shape; only its area ($1$) matters.
+    verify:
+      type: multi
+      parts:
+        - type: limit
+          var: eps
+          expr: '(exp(eps) - 1)/eps'
+          to: 0
+          value: 1
+        - type: inverse-laplace
+          t: t
+          s: s
+          F: '1/(s + 1)'
+          f: 'exp(-t)'

@@ -77,4 +77,5 @@ export const WIDGETS = {
   WaveLab: lazyWidget('WaveLab', () => import('./WaveLab')),
   DopplerLab: lazyWidget('DopplerLab', () => import('./DopplerLab')),
   VenturiTube: lazyWidget('VenturiTube', () => import('./VenturiTube')),
+  PoleZeroExplorer: lazyWidget('PoleZeroExplorer', () => import('./PoleZeroExplorer')),
 };

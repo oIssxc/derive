@@ -1,8 +1,122 @@
 ---
 id: diffeq.dirac-delta
 title: Impulses and the Dirac delta
-status: planned
+status: ready
 prerequisites:
   - diffeq.step-functions
-estMinutes: 25
+estMinutes: 45
+description: Model sudden blows and instantaneous charge transfers with the Dirac delta, transform it, and solve IVPs with impulsive forcing.
+flags: [important-ee]
+summary:
+  - label: Defining properties
+    tex: '\delta(t - c) = 0\ (t \ne c),\qquad \int_{-\infty}^{\infty}\delta(t - c)\,dt = 1'
+  - label: Sifting property
+    tex: '\int_0^\infty f(t)\,\delta(t - c)\,dt = f(c)\quad (c > 0,\ f \text{ continuous at } c)'
+  - label: Transform
+    tex: '\mathcal{L}\{\delta(t - c)\} = e^{-cs},\qquad \mathcal{L}\{\delta(t)\} = 1'
+  - label: Step and impulse
+    tex: 'u_c^{\prime}(t) = \delta(t - c)'
+  - label: Effect on ay'' + by' + cy
+    tex: '\text{impulse } I\delta(t - t_0) \Rightarrow y^{\prime} \text{ jumps by } I/a,\ y \text{ stays continuous}'
 ---
+
+## A very large force for a very short time
+
+A hammer hitting a mass, a bat hitting a ball, a lightning strike on a power line, a capacitor dumped into a circuit through a switch: each delivers a finite total "kick" in a time too short to resolve. What matters is not the force profile but its integral, the **impulse** $\int F\,dt$, which equals the change in momentum.
+
+Model this with a rectangular pulse of height $\frac{1}{\varepsilon}$ on $[c, c + \varepsilon)$:
+$$
+d_\varepsilon(t) = \frac{u_c(t) - u_{c+\varepsilon}(t)}{\varepsilon},\qquad \int_0^\infty d_\varepsilon\,dt = 1.
+$$
+Its transform is $\frac{e^{-cs}\left(1 - e^{-\varepsilon s}\right)}{\varepsilon s}$, which tends to $e^{-cs}$ as $\varepsilon \to 0$ (L'Hôpital). The **Dirac delta** is the idealized limit.
+
+<Definition term="Dirac delta">
+$\delta(t - c)$ is the "unit impulse at $t = c$": it is zero for $t \ne c$, and its integral over any interval containing $c$ is $1$. It is not an ordinary function (no function can have both properties) but a *generalized function*, defined by what it does inside integrals:
+$$
+\int_a^b f(t)\,\delta(t - c)\,dt = f(c)\qquad\text{for } a < c < b,\ f \text{ continuous at } c.
+$$
+This is the **sifting property**.
+</Definition>
+
+<Theorem name="Transform of the delta">
+For $c \ge 0$, $\mathcal{L}\{\delta(t - c)\} = e^{-cs}$. In particular $\mathcal{L}\{\delta(t)\} = 1$ (using the $0^-$ convention, so the impulse at $0$ is inside the integral).
+</Theorem>
+
+The sifting property with $f(t) = e^{-st}$ proves it in one line. Note that $1$ is not the transform of any ordinary function, since ordinary transforms tend to $0$ as $s \to \infty$: a first hint that $\delta$ is special.
+
+Because $u_c(t) = \int_0^t\delta(\tau - c)\,d\tau$, the delta is the "derivative" of the step: $u_c^{\prime}(t) = \delta(t - c)$. In the $s$-domain this reads $s\cdot\frac{e^{-cs}}{s} = e^{-cs}$.
+
+<KeyIdea>An impulse of strength $I$ applied to $ay^{\prime\prime} + by^{\prime} + cy$ makes $y^{\prime}$ jump by $I/a$ while $y$ stays continuous. After the blow the system evolves freely from its new velocity.</KeyIdea>
+
+## Worked examples
+
+<WorkedExample title="Sifting">
+Evaluate $\displaystyle\int_0^\infty e^{-2t}\cos t\;\delta(t - \pi)\,dt$ and $\mathcal{L}\{t^2\delta(t - 3)\}$.
+
+<Solution>
+Sifting picks out the value at $t = \pi$: $e^{-2\pi}\cos\pi = -e^{-2\pi}$.
+
+For the transform, $\mathcal{L}\{t^2\delta(t - 3)\} = \int_0^\infty e^{-st}t^2\delta(t - 3)\,dt = 9e^{-3s}$. A delta multiplied by a function is just a delta scaled by the function's value: $t^2\delta(t - 3) = 9\delta(t - 3)$.
+</Solution>
+</WorkedExample>
+
+<WorkedExample title="A struck spring">
+A mass on a spring, $y^{\prime\prime} + 4y = 0$, sits at rest at equilibrium until a hammer delivers a unit impulse at $t = 1$: $y^{\prime\prime} + 4y = \delta(t - 1)$, $y(0) = y^{\prime}(0) = 0$. Find $y$.
+
+<Solution>
+Transform: $(s^2 + 4)Y = e^{-s}$, so $Y = e^{-s}\cdot\frac{1}{s^2 + 4}$ and
+$$
+y(t) = \tfrac12u_1(t)\sin 2(t - 1).
+$$
+Before $t = 1$ nothing happens. At $t = 1$, $y$ is still $0$ but $y^{\prime}$ jumps from $0$ to $1$ (the impulse divided by the mass coefficient $1$), and the mass then oscillates freely.
+</Solution>
+</WorkedExample>
+
+<WorkedExample title="Impulse response of a damped system">
+Find the impulse response of $y^{\prime\prime} + 2y^{\prime} + 5y$: the solution of $y^{\prime\prime} + 2y^{\prime} + 5y = \delta(t)$ with zero initial conditions.
+
+<Solution>
+$Y = \frac{1}{s^2 + 2s + 5} = \frac12\cdot\frac{2}{(s + 1)^2 + 4}$, so
+$$
+h(t) = \tfrac12e^{-t}\sin 2t.
+$$
+This is the same as the free response with $y(0) = 0$, $y^{\prime}(0) = 1$: an impulse at $t = 0$ is equivalent to an initial velocity. The function $h$ is the system's fingerprint; the convolution lesson shows that it determines the response to *every* input.
+</Solution>
+</WorkedExample>
+
+<WorkedExample title="Charge dumped into an RC circuit">
+A capacitor $C = 1$ F in parallel with a resistor $R = 0.5\ \Omega$ is uncharged. At $t = 2$ s a current pulse delivers $3$ C of charge almost instantly: $v^{\prime} + 2v = 3\delta(t - 2)$ (from $Cv^{\prime} + v/R = i_{in}$). Find $v(t)$.
+
+<Solution>
+$(s + 2)V = 3e^{-2s}$, so $V = \frac{3e^{-2s}}{s + 2}$ and
+$$
+v(t) = 3u_2(t)e^{-2(t - 2)}.
+$$
+For a first-order equation the impulse makes $v$ itself jump: by $\frac{Q}{C} = 3$ V, after which the capacitor discharges through $R$ with time constant $RC = 0.5$ s.
+</Solution>
+</WorkedExample>
+
+<Callout kind="ee" title="Why an EE cares">
+- The **impulse response** $h(t)$ is the central object of Signals and Systems. Its transform $H(s) = \mathcal{L}\{h\}$ is the transfer function, because $\mathcal{L}\{\delta\} = 1$.
+- Sampling is multiplication by an impulse train $\sum\delta(t - kT)$; the sifting property is exactly "read the value at the sample time".
+- Lightning surges, ESD events and switch closures onto charged capacitors are modeled as impulses when they are much shorter than the circuit's time constants.
+- Your circuits course will tell you a capacitor's voltage and an inductor's current "cannot change instantaneously". That is true unless an impulse of current (or voltage) is applied; the delta is how you handle the exception.
+</Callout>
+
+<Callout kind="warning">
+- $\mathcal{L}\{\delta(t - c)\} = e^{-cs}$, **not** $\frac{e^{-cs}}{s}$ (that is the step).
+- For a second-order equation the impulse changes $y^{\prime}$, not $y$. For a first-order equation it changes $y$.
+- The impulse strength is the coefficient in front of $\delta$: $5\delta(t - 1)$ delivers $5$ units, and in $2y^{\prime\prime} + \cdots = 5\delta$ the velocity jumps by $\frac52$.
+- $\delta(t)^2$ and $\delta$ evaluated "at its spike" are meaningless; only integrals against $\delta$ are defined.
+</Callout>
+
+<Callout kind="tip" title="Convert an impulse into initial conditions">
+An impulse $I\delta(t - t_0)$ in $ay^{\prime\prime} + by^{\prime} + cy = I\delta(t - t_0)$ can be replaced by a free problem starting at $t_0$ with $y(t_0^+) = y(t_0^-)$ and $y^{\prime}(t_0^+) = y^{\prime}(t_0^-) + \frac{I}{a}$. This gives an independent check on a Laplace answer, and it is how numerical solvers (which cannot represent $\delta$) handle impulses: stop, kick the velocity, restart.
+</Callout>
+
+## Further reading
+
+- Paul Dawkins, [*Dirac Delta Function*](https://tutorial.math.lamar.edu/Classes/DE/DiracDeltaFunction.aspx), Paul's Online Notes.
+- Jiří Lebl, *Notes on Diffy Qs*, [§6.4 Dirac delta and impulse response](https://jirka.org/diffyqs/html/diracdelta_section.html).
+- Rose-Hulman, [*The Dirac delta function*](https://www.rose-hulman.edu/class/ma/holden/Archived_Courses/Math222-0304/dirac.pdf): the pulse-limit construction and applications.
+- Boyce and DiPrima, §6.5 (impulse functions).

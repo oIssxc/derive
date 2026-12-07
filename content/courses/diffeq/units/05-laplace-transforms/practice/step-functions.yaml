@@ -1,0 +1,515 @@
+topic: diffeq.step-functions
+problems:
+  - id: diffeq.step-functions.p01
+    difficulty: 1
+    statement: 'Find $\mathcal{L}\{5u_3(t) + u_2(t)(t - 2)^2\}$.'
+    hints:
+      - >-
+        $\mathcal{L}\{u_c(t)\} = \frac{e^{-cs}}{s}$.
+      - >-
+        The second term is already in the form $u_c(t)f(t - c)$ with $f(t) = t^2$.
+    steps:
+      - math: '\mathcal{L}\{5u_3(t)\} = \frac{5e^{-3s}}{s}'
+        why: A step switched on at $t = 3$ is the constant $1$ delayed by $3$.
+        check:
+          type: laplace
+          t: t
+          s: s
+          f: '5*Heaviside(t - 3)'
+          F: '5*exp(-3*s)/s'
+      - math: '\mathcal{L}\{u_2(t)(t - 2)^2\} = e^{-2s}\cdot\frac{2}{s^3}'
+        why: Second shifting theorem with $f(t) = t^2$, $F(s) = \frac{2}{s^3}$, $c = 2$.
+        check:
+          type: laplace
+          t: t
+          s: s
+          f: 'Heaviside(t - 2)*(t - 2)**2'
+          F: '2*exp(-2*s)/s**3'
+      - math: '\mathcal{L}\{5u_3 + u_2(t - 2)^2\} = \frac{5e^{-3s}}{s} + \frac{2e^{-2s}}{s^3}'
+        why: Linearity.
+        expr: '5*exp(-3*s)/s + 2*exp(-2*s)/s**3'
+    answer: '$\dfrac{5e^{-3s}}{s} + \dfrac{2e^{-2s}}{s^3}$'
+    commonMistakes:
+      - >-
+        Writing $e^{3s}$: a delay gives a decaying factor $e^{-cs}$.
+      - >-
+        Expanding $(t - 2)^2$ before transforming; that throws away the ready-made shift.
+    verify:
+      type: laplace
+      t: t
+      s: s
+      f: '5*Heaviside(t - 3) + Heaviside(t - 2)*(t - 2)**2'
+      F: '5*exp(-3*s)/s + 2*exp(-2*s)/s**3'
+
+  - id: diffeq.step-functions.p02
+    difficulty: 1
+    statement: 'Find $\mathcal{L}^{-1}\left\{\dfrac{e^{-3s}}{s^2 + 4}\right\}$.'
+    hints:
+      - >-
+        Invert $\frac{1}{s^2 + 4}$ first, ignoring the exponential.
+      - >-
+        Then replace $t$ by $t - 3$ and multiply by $u_3(t)$.
+    steps:
+      - math: 'F(s) = \frac{1}{s^2 + 4} \;\to\; f(t) = \tfrac12\sin 2t'
+        why: Sine entry with $b = 2$; the factor $\frac12$ supplies the missing $2$.
+        check:
+          type: inverse-laplace
+          t: t
+          s: s
+          F: '1/(s**2 + 4)'
+          f: 'sin(2*t)/2'
+      - math: '\mathcal{L}^{-1}\{e^{-3s}F(s)\} = u_3(t)\,\tfrac12\sin\left(2(t - 3)\right)'
+        why: Second shifting theorem with $c = 3$.
+        expr: 'Heaviside(t - 3)*sin(2*(t - 3))/2'
+    answer: '$\frac12u_3(t)\sin\left(2t - 6\right)$'
+    commonMistakes:
+      - >-
+        Writing $u_3(t)\frac12\sin 2t$, without shifting the argument.
+      - >-
+        Leaving out $u_3(t)$, which makes the signal nonzero before $t = 3$.
+    verify:
+      type: inverse-laplace
+      t: t
+      s: s
+      F: 'exp(-3*s)/(s**2 + 4)'
+      f: 'Heaviside(t - 3)*sin(2*(t - 3))/2'
+      tdomain: [0.1, 8]
+
+  - id: diffeq.step-functions.p03
+    difficulty: 1
+    statement: 'Write $g(t) = \begin{cases} 3, & 0 \le t < 2 \\ -1, & 2 \le t < 5 \\ 0, & t \ge 5 \end{cases}$ with unit steps and find $G(s)$.'
+    hints:
+      - >-
+        Start with $3$ and at each switching time add the jump (new value minus old value).
+      - >-
+        At $t = 2$ the jump is $-4$; at $t = 5$ it is $+1$.
+    steps:
+      - math: 'g(t) = 3 - 4u_2(t) + u_5(t)'
+        why: Add the difference at each breakpoint.
+        check:
+          type: equal
+          lhs: '3 - 4*Heaviside(t - 2) + Heaviside(t - 5)'
+          rhs: 'Piecewise((3, t < 2), (-1, t < 5), (0, True))'
+          vars: [t]
+          domain: [0.1, 8]
+      - math: 'G(s) = \frac3s - \frac{4e^{-2s}}{s} + \frac{e^{-5s}}{s}'
+        why: Transform each step.
+        expr: '3/s - 4*exp(-2*s)/s + exp(-5*s)/s'
+    answer: '$g = 3 - 4u_2(t) + u_5(t)$, $G(s) = \dfrac{3 - 4e^{-2s} + e^{-5s}}{s}$'
+    commonMistakes:
+      - >-
+        Writing $3 - u_2$: the step must carry the full jump from $3$ to $-1$.
+      - >-
+        Forgetting the final step back to $0$ at $t = 5$.
+    verify:
+      type: laplace
+      t: t
+      s: s
+      f: '3 - 4*Heaviside(t - 2) + Heaviside(t - 5)'
+      F: '(3 - 4*exp(-2*s) + exp(-5*s))/s'
+
+  - id: diffeq.step-functions.p04
+    difficulty: 2
+    statement: 'Find $\mathcal{L}\{u_2(t)\,t^2\}$.'
+    hints:
+      - >-
+        The function is not written in terms of $t - 2$. Use $\mathcal{L}\{u_c(t)g(t)\} = e^{-cs}\mathcal{L}\{g(t + c)\}$.
+      - >-
+        $g(t + 2) = (t + 2)^2 = t^2 + 4t + 4$.
+    steps:
+      - math: '\mathcal{L}\{u_2(t)t^2\} = e^{-2s}\mathcal{L}\{(t + 2)^2\}'
+        why: The companion form of the second shifting theorem.
+      - math: '(t + 2)^2 = t^2 + 4t + 4'
+        why: Expand so each term is in the table.
+      - math: '= e^{-2s}\left(\frac{2}{s^3} + \frac{4}{s^2} + \frac{4}{s}\right)'
+        why: Transform term by term.
+        expr: 'exp(-2*s)*(2/s**3 + 4/s**2 + 4/s)'
+    answer: '$e^{-2s}\left(\dfrac{2}{s^3} + \dfrac{4}{s^2} + \dfrac{4}{s}\right)$'
+    commonMistakes:
+      - >-
+        Answering $e^{-2s}\cdot\frac{2}{s^3}$, which is the transform of $u_2(t)(t - 2)^2$, a different function.
+      - >-
+        Shifting the wrong way, using $(t - 2)^2$ instead of $(t + 2)^2$.
+    verify:
+      type: laplace
+      t: t
+      s: s
+      f: 'Heaviside(t - 2)*t**2'
+      F: 'exp(-2*s)*(2/s**3 + 4/s**2 + 4/s)'
+
+  - id: diffeq.step-functions.p05
+    difficulty: 2
+    statement: 'Find $\mathcal{L}\{u_\pi(t)\sin t\}$.'
+    hints:
+      - >-
+        Use $\mathcal{L}\{u_c(t)g(t)\} = e^{-cs}\mathcal{L}\{g(t + c)\}$ with $c = \pi$.
+      - >-
+        $\sin(t + \pi) = -\sin t$.
+    steps:
+      - math: '\mathcal{L}\{u_\pi(t)\sin t\} = e^{-\pi s}\mathcal{L}\{\sin(t + \pi)\}'
+        why: Shift the function left by $\pi$ before transforming.
+      - math: '\sin(t + \pi) = -\sin t'
+        why: Adding a half-period flips the sign of sine.
+        check:
+          type: equal
+          lhs: 'sin(t + pi)'
+          rhs: '-sin(t)'
+          vars: [t]
+      - math: '\mathcal{L}\{u_\pi(t)\sin t\} = -\frac{e^{-\pi s}}{s^2 + 1}'
+        why: Transform $-\sin t$ and keep the delay factor.
+        expr: '-exp(-pi*s)/(s**2 + 1)'
+    answer: '$-\dfrac{e^{-\pi s}}{s^2 + 1}$'
+    commonMistakes:
+      - >-
+        Writing $+\frac{e^{-\pi s}}{s^2 + 1}$; that is $\mathcal{L}\{u_\pi(t)\sin(t - \pi)\}$.
+      - >-
+        Dropping the exponential factor entirely.
+    verify:
+      type: laplace
+      t: t
+      s: s
+      f: 'Heaviside(t - pi)*sin(t)'
+      F: '-exp(-pi*s)/(s**2 + 1)'
+
+  - id: diffeq.step-functions.p06
+    difficulty: 2
+    statement: 'Find $\mathcal{L}^{-1}\left\{\dfrac{s\,e^{-2s}}{s^2 + 2s + 5}\right\}$.'
+    hints:
+      - >-
+        Invert $F(s) = \frac{s}{(s + 1)^2 + 4}$ first; write $s = (s + 1) - 1$.
+      - >-
+        Then replace $t$ by $t - 2$ everywhere and multiply by $u_2(t)$.
+    steps:
+      - math: 'F(s) = \frac{(s + 1) - 1}{(s + 1)^2 + 4} \;\to\; f(t) = e^{-t}\left(\cos 2t - \tfrac12\sin 2t\right)'
+        why: Complete the square and split the numerator into shifted cosine and sine pieces.
+        check:
+          type: inverse-laplace
+          t: t
+          s: s
+          F: 's/(s**2 + 2*s + 5)'
+          f: 'exp(-t)*(cos(2*t) - sin(2*t)/2)'
+      - math: 'u_2(t)f(t - 2) = u_2(t)\,e^{-(t - 2)}\left(\cos 2(t - 2) - \tfrac12\sin 2(t - 2)\right)'
+        why: Second shifting theorem with $c = 2$; every $t$ becomes $t - 2$, including in the exponential.
+        expr: 'Heaviside(t - 2)*exp(-(t - 2))*(cos(2*(t - 2)) - sin(2*(t - 2))/2)'
+    answer: '$u_2(t)\,e^{-(t - 2)}\left[\cos 2(t - 2) - \frac12\sin 2(t - 2)\right]$'
+    commonMistakes:
+      - >-
+        Shifting the trig arguments but leaving $e^{-t}$ unshifted.
+      - >-
+        Treating $\frac{s}{(s + 1)^2 + 4}$ as a pure shifted cosine.
+    verify:
+      type: inverse-laplace
+      t: t
+      s: s
+      F: 's*exp(-2*s)/(s**2 + 2*s + 5)'
+      f: 'Heaviside(t - 2)*exp(-(t - 2))*(cos(2*(t - 2)) - sin(2*(t - 2))/2)'
+      tdomain: [0.1, 6]
+
+  - id: diffeq.step-functions.p07
+    difficulty: 2
+    statement: 'Solve $y^{\prime} + 2y = u_1(t)$, $y(0) = 0$.'
+    hints:
+      - >-
+        $(s + 2)Y = \frac{e^{-s}}{s}$.
+      - >-
+        Invert $\frac{1}{s(s + 2)} = \frac{1/2}{s} - \frac{1/2}{s + 2}$, then delay by $1$.
+    steps:
+      - math: 'Y = \frac{e^{-s}}{s(s + 2)}'
+        why: Transform; the step switched on at $1$ gives $\frac{e^{-s}}{s}$.
+      - math: '\frac{1}{s(s + 2)} = \frac{1/2}{s} - \frac{1/2}{s + 2} \;\to\; f(t) = \tfrac12\left(1 - e^{-2t}\right)'
+        why: Cover-up and invert, ignoring the delay for now.
+        check:
+          type: partial-fractions
+          var: s
+          expr: '1/(s*(s + 2))'
+          answer: '(1/2)/s - (1/2)/(s + 2)'
+      - math: 'y(t) = \tfrac12u_1(t)\left(1 - e^{-2(t - 1)}\right)'
+        why: Delay by $1$. The solution is $0$ until the input arrives, then rises toward $\frac12$.
+        expr: 'Heaviside(t - 1)*(1 - exp(-2*(t - 1)))/2'
+    answer: '$y(t) = \frac12u_1(t)\left(1 - e^{-2(t - 1)}\right)$'
+    commonMistakes:
+      - >-
+        Writing $e^{-2t}$ instead of $e^{-2(t - 1)}$ after the shift.
+      - >-
+        Forgetting the $u_1(t)$, which would make $y$ negative before $t = 1$.
+    verify:
+      type: multi
+      parts:
+        - type: ode
+          var: t
+          func: y
+          ode: "y' + 2*y = Heaviside(t - 1)"
+          solution: 'Heaviside(t - 1)*(1 - exp(-2*(t - 1)))/2'
+          ics:
+            y(0): 0
+          domain: [0.05, 6]
+        - type: inverse-laplace
+          t: t
+          s: s
+          F: 'exp(-s)/(s*(s + 2))'
+          f: 'Heaviside(t - 1)*(1 - exp(-2*(t - 1)))/2'
+          tdomain: [0.1, 8]
+
+  - id: diffeq.step-functions.p08
+    difficulty: 2
+    statement: 'An RC circuit with time constant $RC = 0.5$ s is initially uncharged. A $10$ V pulse is applied for $0 \le t < 3$ s, so $v^{\prime} + 2v = 20\left(1 - u_3(t)\right)$. Find the capacitor voltage $v(t)$.'
+    hints:
+      - >-
+        Divide the circuit law $RCv^{\prime} + v = v_{in}$ by $RC$ to see where the $20$ comes from. Transform: $(s + 2)V = 20\,\frac{1 - e^{-3s}}{s}$.
+      - >-
+        $\frac{20}{s(s + 2)} \to 10\left(1 - e^{-2t}\right)$; the $e^{-3s}$ term is the same response delayed by $3$.
+    steps:
+      - math: 'V(s) = \left(1 - e^{-3s}\right)\frac{20}{s(s + 2)}'
+        why: Transform the pulse $20(1 - u_3)$ and divide by $s + 2$.
+      - math: '\frac{20}{s(s + 2)} = \frac{10}{s} - \frac{10}{s + 2} \;\to\; f(t) = 10\left(1 - e^{-2t}\right)'
+        why: Cover-up and invert. This is the response to a step that stays on.
+        check:
+          type: partial-fractions
+          var: s
+          expr: '20/(s*(s + 2))'
+          answer: '10/s - 10/(s + 2)'
+      - math: 'v(t) = 10\left(1 - e^{-2t}\right) - 10u_3(t)\left(1 - e^{-2(t - 3)}\right)'
+        why: The pulse is a step on at $0$ minus a step on at $3$; superpose the two responses.
+        expr: '10*(1 - exp(-2*t)) - 10*Heaviside(t - 3)*(1 - exp(-2*(t - 3)))'
+      - math: 'v(t) = 10\left(e^{6} - 1\right)e^{-2t}\quad (t \ge 3)'
+        why: For $t \ge 3$ the constants cancel and only decay remains; at $t = 3$ the voltage is $10(1 - e^{-6}) \approx 9.98$ V.
+        check:
+          type: equal
+          lhs: '10*(1 - exp(-2*t)) - 10*(1 - exp(-2*(t - 3)))'
+          rhs: '10*(exp(6) - 1)*exp(-2*t)'
+          vars: [t]
+          domain: [3, 6]
+    answer: '$v(t) = 10\left(1 - e^{-2t}\right) - 10u_3(t)\left(1 - e^{-2(t - 3)}\right)$ V'
+    commonMistakes:
+      - >-
+        Using $10$ instead of $20$ on the right side: the equation was divided by $RC = 0.5$.
+      - >-
+        Expecting the voltage to jump down at $t = 3$; a capacitor voltage is continuous.
+    verify:
+      type: multi
+      parts:
+        - type: ode
+          var: t
+          func: v
+          ode: "v' + 2*v = 20*(1 - Heaviside(t - 3))"
+          solution: '10*(1 - exp(-2*t)) - 10*Heaviside(t - 3)*(1 - exp(-2*(t - 3)))'
+          ics:
+            v(0): 0
+          domain: [0.05, 7]
+        - type: inverse-laplace
+          t: t
+          s: s
+          F: '20*(1 - exp(-3*s))/(s*(s + 2))'
+          f: '10*(1 - exp(-2*t)) - 10*Heaviside(t - 3)*(1 - exp(-2*(t - 3)))'
+          tdomain: [0.1, 8]
+
+  - id: diffeq.step-functions.p09
+    difficulty: 3
+    statement: 'An undamped spring-mass system satisfies $y^{\prime\prime} + y = u_\pi(t)$, $y(0) = 1$, $y^{\prime}(0) = 0$: the mass is released from $y = 1$ and a unit force switches on at $t = \pi$. Find $y(t)$ and the amplitude of the motion after $t = \pi$.'
+    hints:
+      - >-
+        $(s^2 + 1)Y = s + \frac{e^{-\pi s}}{s}$.
+      - >-
+        $\frac{1}{s(s^2 + 1)} = \frac1s - \frac{s}{s^2 + 1} \to 1 - \cos t$.
+    steps:
+      - math: 'Y = \frac{s}{s^2 + 1} + e^{-\pi s}\frac{1}{s(s^2 + 1)}'
+        why: Transform with $y(0) = 1$, $y^{\prime}(0) = 0$.
+      - math: '\frac{1}{s(s^2 + 1)} = \frac1s - \frac{s}{s^2 + 1} \to 1 - \cos t'
+        why: Cover-up at $s = 0$; the remaining coefficient follows from the $s^2$ terms.
+        check:
+          type: partial-fractions
+          var: s
+          expr: '1/(s*(s**2 + 1))'
+          answer: '1/s - s/(s**2 + 1)'
+      - math: 'y = \cos t + u_\pi(t)\left(1 - \cos(t - \pi)\right) = \cos t + u_\pi(t)\left(1 + \cos t\right)'
+        why: Delay the second piece by $\pi$, and use $\cos(t - \pi) = -\cos t$.
+        expr: 'cos(t) + Heaviside(t - pi)*(1 + cos(t))'
+      - math: 't \ge \pi:\ y = 1 + 2\cos t'
+        why: The force moves the equilibrium to $y = 1$; the mass was at $y = -1$, at rest, when the force arrived, so it oscillates about $1$ with amplitude $2$.
+    answer: '$y = \cos t + u_\pi(t)(1 + \cos t)$; for $t \ge \pi$, $y = 1 + 2\cos t$ (amplitude $2$ about the new equilibrium $1$)'
+    commonMistakes:
+      - >-
+        Writing $1 - \cos t$ for the delayed piece instead of $1 - \cos(t - \pi)$.
+      - >-
+        Concluding the amplitude stays $1$; the timing of the force changes it.
+    verify:
+      type: multi
+      parts:
+        - type: ode
+          var: t
+          func: y
+          ode: "y'' + y = Heaviside(t - pi)"
+          solution: 'cos(t) + Heaviside(t - pi)*(1 + cos(t))'
+          ics:
+            y(0): 1
+            y'(0): 0
+          domain: [0.05, 9]
+        - type: inverse-laplace
+          t: t
+          s: s
+          F: 's/(s**2 + 1) + exp(-pi*s)/(s*(s**2 + 1))'
+          f: 'cos(t) + Heaviside(t - pi)*(1 + cos(t))'
+          tdomain: [0.1, 8]
+
+  - id: diffeq.step-functions.p10
+    difficulty: 3
+    statement: 'Solve $y^{\prime\prime} + 4y = g(t)$, $y(0) = y^{\prime}(0) = 0$, where $g(t) = t$ for $0 \le t < 1$ and $g(t) = 1$ for $t \ge 1$ (a ramp that levels off).'
+    hints:
+      - >-
+        $g(t) = t - u_1(t)(t - 1)$, so $G(s) = \frac{1 - e^{-s}}{s^2}$.
+      - >-
+        $\frac{1}{s^2(s^2 + 4)} = \frac14\left(\frac{1}{s^2} - \frac{1}{s^2 + 4}\right)$.
+    steps:
+      - math: 'g(t) = t - u_1(t)(t - 1),\qquad G(s) = \frac{1 - e^{-s}}{s^2}'
+        why: A ramp minus a delayed ramp; the delayed ramp is already in shifted form.
+        check:
+          type: laplace
+          t: t
+          s: s
+          f: 't - Heaviside(t - 1)*(t - 1)'
+          F: '(1 - exp(-s))/s**2'
+      - math: 'Y = \left(1 - e^{-s}\right)\frac{1}{s^2(s^2 + 4)}'
+        why: Divide by $s^2 + 4$; the initial conditions are zero.
+      - math: '\frac{1}{s^2(s^2 + 4)} = \frac{1/4}{s^2} - \frac{1/4}{s^2 + 4} \to f(t) = \frac t4 - \frac{\sin 2t}{8}'
+        why: Partial fractions in $u = s^2$, then the table.
+        check:
+          type: inverse-laplace
+          t: t
+          s: s
+          F: '1/(s**2*(s**2 + 4))'
+          f: 't/4 - sin(2*t)/8'
+      - math: 'y = \frac t4 - \frac{\sin 2t}{8} - u_1(t)\left(\frac{t - 1}{4} - \frac{\sin 2(t - 1)}{8}\right)'
+        why: Superpose the response and its delayed copy.
+        expr: 't/4 - sin(2*t)/8 - Heaviside(t - 1)*((t - 1)/4 - sin(2*(t - 1))/8)'
+    answer: '$y = \frac t4 - \frac{\sin 2t}{8} - u_1(t)\left[\frac{t - 1}{4} - \frac{\sin 2(t - 1)}{8}\right]$'
+    commonMistakes:
+      - >-
+        Writing $g = t - u_1(t)$, which drops the ramp by $1$ instead of flattening it.
+      - >-
+        Delaying only the $\sin$ term and not the $\frac t4$ term.
+    verify:
+      type: multi
+      parts:
+        - type: ode
+          var: t
+          func: y
+          ode: "y'' + 4*y = t - Heaviside(t - 1)*(t - 1)"
+          solution: 't/4 - sin(2*t)/8 - Heaviside(t - 1)*((t - 1)/4 - sin(2*(t - 1))/8)'
+          ics:
+            y(0): 0
+            y'(0): 0
+          domain: [0.05, 6]
+        - type: inverse-laplace
+          t: t
+          s: s
+          F: '(1 - exp(-s))/(s**2*(s**2 + 4))'
+          f: 't/4 - sin(2*t)/8 - Heaviside(t - 1)*((t - 1)/4 - sin(2*(t - 1))/8)'
+          tdomain: [0.1, 8]
+
+  - id: diffeq.step-functions.p11
+    difficulty: 3
+    statement: 'A series RLC circuit with $L = 1$ H, $R = 3\ \Omega$, $C = 0.5$ F is at rest when a $2$ V source is switched in at $t = 1$ s: $q^{\prime\prime} + 3q^{\prime} + 2q = 2u_1(t)$, $q(0) = q^{\prime}(0) = 0$. Find the charge $q(t)$ and the final charge.'
+    hints:
+      - >-
+        $Q = \frac{2e^{-s}}{s(s + 1)(s + 2)}$.
+      - >-
+        Cover-up on $\frac{2}{s(s + 1)(s + 2)}$ gives $\frac1s - \frac{2}{s + 1} + \frac{1}{s + 2}$.
+    steps:
+      - math: 'Q(s) = \frac{2e^{-s}}{s(s^2 + 3s + 2)} = e^{-s}\frac{2}{s(s + 1)(s + 2)}'
+        why: Transform with zero initial conditions and factor the characteristic polynomial.
+      - math: '\frac{2}{s(s + 1)(s + 2)} = \frac1s - \frac{2}{s + 1} + \frac{1}{s + 2}'
+        why: Cover-up at $0, -1, -2$.
+        check:
+          type: partial-fractions
+          var: s
+          expr: '2/(s*(s + 1)*(s + 2))'
+          answer: '1/s - 2/(s + 1) + 1/(s + 2)'
+      - math: 'q(t) = u_1(t)\left(1 - 2e^{-(t - 1)} + e^{-2(t - 1)}\right)'
+        why: Invert and delay by $1$ s.
+        expr: 'Heaviside(t - 1)*(1 - 2*exp(-(t - 1)) + exp(-2*(t - 1)))'
+      - math: 'q(\infty) = 1\ \text{C} = CE'
+        why: In steady state no current flows and the capacitor holds $CE = 0.5\cdot 2$.
+        check:
+          type: limit
+          var: t
+          expr: '1 - 2*exp(-(t - 1)) + exp(-2*(t - 1))'
+          to: oo
+          value: 1
+    answer: '$q(t) = u_1(t)\left[1 - 2e^{-(t - 1)} + e^{-2(t - 1)}\right]$ C; final charge $1$ C'
+    commonMistakes:
+      - >-
+        Writing the step input as $\frac{2}{s}$ without $e^{-s}$, which switches the source on at $t = 0$.
+      - >-
+        Delaying only part of the response.
+    verify:
+      type: multi
+      parts:
+        - type: ode
+          var: t
+          func: q
+          ode: "q'' + 3*q' + 2*q = 2*Heaviside(t - 1)"
+          solution: 'Heaviside(t - 1)*(1 - 2*exp(-(t - 1)) + exp(-2*(t - 1)))'
+          ics:
+            q(0): 0
+            q'(0): 0
+          domain: [0.05, 7]
+        - type: inverse-laplace
+          t: t
+          s: s
+          F: '2*exp(-s)/(s*(s + 1)*(s + 2))'
+          f: 'Heaviside(t - 1)*(1 - 2*exp(-(t - 1)) + exp(-2*(t - 1)))'
+          tdomain: [0.1, 8]
+
+  - id: diffeq.step-functions.p12
+    difficulty: 3
+    statement: 'A damped oscillator at rest is pushed by a unit force only while $\pi \le t < 2\pi$: $y^{\prime\prime} + 2y^{\prime} + 2y = u_\pi(t) - u_{2\pi}(t)$, $y(0) = y^{\prime}(0) = 0$. Find $y(t)$.'
+    hints:
+      - >-
+        $Y = \left(e^{-\pi s} - e^{-2\pi s}\right)\frac{1}{s(s^2 + 2s + 2)}$.
+      - >-
+        $\frac{1}{s(s^2 + 2s + 2)} = \frac{1/2}{s} - \frac12\cdot\frac{s + 2}{(s + 1)^2 + 1}$, which inverts to $h(t) = \frac12 - \frac12e^{-t}(\cos t + \sin t)$.
+    steps:
+      - math: 'Y = \left(e^{-\pi s} - e^{-2\pi s}\right)H(s),\qquad H(s) = \frac{1}{s(s^2 + 2s + 2)}'
+        why: Transform the window and divide by the characteristic polynomial.
+      - math: 'H(s) = \frac{1/2}{s} - \frac{\frac12 s + 1}{s^2 + 2s + 2}'
+        why: Cover-up at $0$ gives $\frac12$; the $s^2$ and $s$ coefficients give the quadratic part.
+        check:
+          type: partial-fractions
+          var: s
+          expr: '1/(s*(s**2 + 2*s + 2))'
+          answer: '(1/2)/s - (s/2 + 1)/(s**2 + 2*s + 2)'
+      - math: 'h(t) = \tfrac12 - \tfrac12e^{-t}\left(\cos t + \sin t\right)'
+        why: Complete the square, $\frac{s + 2}{(s + 1)^2 + 1} = \frac{s + 1}{(s + 1)^2 + 1} + \frac{1}{(s + 1)^2 + 1}$, and invert.
+        check:
+          type: inverse-laplace
+          t: t
+          s: s
+          F: '1/(s*(s**2 + 2*s + 2))'
+          f: '1/2 - exp(-t)*(cos(t) + sin(t))/2'
+      - math: 'y(t) = u_\pi(t)h(t - \pi) - u_{2\pi}(t)h(t - 2\pi)'
+        why: Each exponential factor delays a copy of $h$; for $t > 2\pi$ the two copies nearly cancel and $y$ decays to $0$.
+        expr: 'Heaviside(t - pi)*(1/2 - exp(-(t - pi))*(cos(t - pi) + sin(t - pi))/2) - Heaviside(t - 2*pi)*(1/2 - exp(-(t - 2*pi))*(cos(t - 2*pi) + sin(t - 2*pi))/2)'
+    answer: '$y = u_\pi(t)h(t - \pi) - u_{2\pi}(t)h(t - 2\pi)$ with $h(t) = \frac12 - \frac12e^{-t}(\cos t + \sin t)$'
+    commonMistakes:
+      - >-
+        Using $h(t)$ instead of $h(t - \pi)$ in the delayed terms.
+      - >-
+        Adding the two delayed responses instead of subtracting.
+    verify:
+      type: multi
+      parts:
+        - type: ode
+          var: t
+          func: y
+          ode: "y'' + 2*y' + 2*y = Heaviside(t - pi) - Heaviside(t - 2*pi)"
+          solution: 'Heaviside(t - pi)*(1/2 - exp(-(t - pi))*(cos(t - pi) + sin(t - pi))/2) - Heaviside(t - 2*pi)*(1/2 - exp(-(t - 2*pi))*(cos(t - 2*pi) + sin(t - 2*pi))/2)'
+          ics:
+            y(0): 0
+            y'(0): 0
+          domain: [0.05, 10]
+        - type: inverse-laplace
+          t: t
+          s: s
+          F: '(exp(-pi*s) - exp(-2*pi*s))/(s*(s**2 + 2*s + 2))'
+          f: 'Heaviside(t - pi)*(1/2 - exp(-(t - pi))*(cos(t - pi) + sin(t - pi))/2) - Heaviside(t - 2*pi)*(1/2 - exp(-(t - 2*pi))*(cos(t - 2*pi) + sin(t - 2*pi))/2)'
+          tdomain: [0.1, 8]

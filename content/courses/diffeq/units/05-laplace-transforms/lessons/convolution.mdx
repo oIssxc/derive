@@ -1,8 +1,125 @@
 ---
 id: diffeq.convolution
 title: Convolution
-status: planned
+status: ready
 prerequisites:
   - diffeq.laplace-ivp
-estMinutes: 25
+  - diffeq.dirac-delta
+estMinutes: 45
+description: Define the convolution integral, prove that it corresponds to multiplying transforms, and use it to write the response to any input and to solve integral equations.
+flags: [important-ee]
+summary:
+  - label: Convolution
+    tex: '(f * g)(t) = \int_0^t f(\tau)\,g(t - \tau)\,d\tau'
+  - label: Convolution theorem
+    tex: '\mathcal{L}\{f * g\} = F(s)\,G(s),\qquad \mathcal{L}^{-1}\{F(s)G(s)\} = f * g'
+  - label: Response to any input (zero ICs)
+    tex: 'y = h * g,\quad h = \mathcal{L}^{-1}\{H(s)\},\quad H(s) = \frac{1}{as^2 + bs + c}'
+  - label: Properties
+    tex: 'f * g = g * f,\quad f * (g + k) = f * g + f * k,\quad f * \delta = f,\quad 1 * f = \int_0^t f'
 ---
+
+## The missing product rule
+
+Transforms add when functions add, but $\mathcal{L}\{fg\} \ne FG$. So what time-domain operation *does* produce the product $F(s)G(s)$? The answer is a "moving weighted average" called the convolution.
+
+<Definition term="Convolution">
+For functions defined for $t \ge 0$, the convolution of $f$ and $g$ is
+$$
+(f * g)(t) = \int_0^t f(\tau)\,g(t - \tau)\,d\tau.
+$$
+</Definition>
+
+Read it as "**flip, slide, multiply, integrate**": reverse $g$, slide it to position $t$, multiply by $f$, and add up the overlap. The substitution $u = t - \tau$ shows $f * g = g * f$.
+
+<Theorem name="Convolution theorem">
+If $f$ and $g$ are piecewise continuous of exponential order, then
+$$
+\mathcal{L}\{f * g\} = F(s)\,G(s).
+$$
+</Theorem>
+
+Sketch: $F(s)G(s) = \int_0^\infty\int_0^\infty e^{-s(\tau + u)}f(\tau)g(u)\,du\,d\tau$. Substitute $t = \tau + u$ and swap the order of integration over the region $0 \le \tau \le t$; the inner integral is exactly $(f * g)(t)$.
+
+## Why it matters: the response to every input
+
+Consider $ay^{\prime\prime} + by^{\prime} + cy = g(t)$ with zero initial conditions. Transforming gives $Y = H(s)G(s)$ with $H(s) = \frac{1}{as^2 + bs + c}$, and $H$ is the transform of the impulse response $h(t)$. By the convolution theorem,
+$$
+y(t) = (h * g)(t) = \int_0^t h(t - \tau)\,g(\tau)\,d\tau.
+$$
+Each instant $\tau$ of the input acts like a small impulse of size $g(\tau)\,d\tau$, and the system answers each one with a delayed copy of $h$. Adding up all those responses is the convolution. This is **Duhamel's principle**.
+
+<KeyIdea>Know the impulse response, and you know the response to every input: $y = h * g$. In the $s$-domain this is simply $Y = HG$.</KeyIdea>
+
+## Worked examples
+
+<WorkedExample title="Computing a convolution directly">
+Find $t * e^{t}$ and check it with the convolution theorem.
+
+<Solution>
+$$
+t * e^t = \int_0^t \tau e^{t - \tau}\,d\tau = e^t\int_0^t\tau e^{-\tau}\,d\tau = e^t\left[1 - (t + 1)e^{-t}\right] = e^t - t - 1.
+$$
+Check: $\mathcal{L}\{t\}\mathcal{L}\{e^t\} = \frac{1}{s^2(s - 1)} = \frac{1}{s - 1} - \frac{1}{s} - \frac{1}{s^2}$, which inverts to $e^t - 1 - t$.
+</Solution>
+</WorkedExample>
+
+<WorkedExample title="Inverting a product">
+Find $\mathcal{L}^{-1}\left\{\dfrac{1}{(s^2 + 1)^2}\right\}$.
+
+<Solution>
+Write it as $\frac{1}{s^2 + 1}\cdot\frac{1}{s^2 + 1}$, so the answer is $\sin t * \sin t$:
+$$
+\int_0^t\sin\tau\sin(t - \tau)\,d\tau = \frac12\int_0^t\left[\cos(2\tau - t) - \cos t\right]d\tau = \frac12\left(\sin t - t\cos t\right).
+$$
+(Product-to-sum identity, then integrate.) Partial fractions cannot split this repeated quadratic, so convolution is the cleanest route.
+</Solution>
+</WorkedExample>
+
+<WorkedExample title="Response to an arbitrary input">
+Write the solution of $y^{\prime\prime} + 4y = g(t)$, $y(0) = y^{\prime}(0) = 0$, as a convolution, then evaluate it for $g = 1$.
+
+<Solution>
+$H(s) = \frac{1}{s^2 + 4}$ so $h(t) = \frac12\sin 2t$, and
+$$
+y(t) = \frac12\int_0^t \sin 2(t - \tau)\,g(\tau)\,d\tau.
+$$
+This formula works for *any* $g$, even one known only as measured data. For $g = 1$: $y = \frac12\int_0^t\sin 2u\,du = \frac14\left(1 - \cos 2t\right)$.
+</Solution>
+</WorkedExample>
+
+<WorkedExample title="An integral equation from a circuit">
+A series RC circuit with $R = 1\ \Omega$, $C = 1$ F and an uncharged capacitor is driven by $v(t) = 1$ V. KVL reads
+$$
+i(t) + \int_0^t i(\tau)\,d\tau = 1.
+$$
+Find $i(t)$.
+
+<Solution>
+The integral is $1 * i$, whose transform is $\frac{I(s)}{s}$. So $I + \frac{I}{s} = \frac1s$, which gives $I = \frac{1}{s + 1}$ and $i(t) = e^{-t}$ A. This is a **Volterra integral equation**; Laplace turns it into algebra just as it does for differential equations.
+</Solution>
+</WorkedExample>
+
+<Callout kind="ee" title="Why an EE cares">
+- **LTI systems are convolutions.** For any linear time-invariant system, output $=$ impulse response $*$ input. This is the first big theorem of Signals and Systems, and $Y = HX$ is its $s$-domain form.
+- FIR digital filters, audio reverb, and image blur are discrete convolutions $y[n] = \sum h[k]x[n - k]$: the same flip-slide-multiply-add.
+- Convolution in time is multiplication in frequency, so filtering a signal means multiplying its spectrum by the filter's frequency response $H(j\omega)$.
+</Callout>
+
+<Callout kind="warning">
+- $\mathcal{L}\{fg\} \ne FG$. Only the convolution corresponds to the product.
+- The arguments are $f(\tau)$ and $g(t - \tau)$, integrated in $\tau$ from $0$ to $t$. Writing $g(\tau - t)$ or integrating to $\infty$ gives a different (wrong) quantity.
+- $1 * f$ is not $f$: it is $\int_0^t f$. The identity for convolution is $\delta$, not $1$.
+- Inside the integral, $t$ is a constant; only $\tau$ varies. Pull factors like $e^{t}$ out before integrating.
+</Callout>
+
+<Callout kind="tip" title="Choose which function to flip">
+Since $f * g = g * f$, put the simpler function in the slot with $t - \tau$. For $e^{-2t} * \cos t$, flipping the exponential gives $e^{-2t}\int_0^t e^{2\tau}\cos\tau\,d\tau$, a standard integral with $t$ factored out. You can also skip the integral entirely: multiply the transforms, use partial fractions, and invert. Often that is faster, and the integral is then a free check.
+</Callout>
+
+## Further reading
+
+- Paul Dawkins, [*Convolution Integrals*](https://tutorial.math.lamar.edu/Classes/DE/ConvolutionIntegrals.aspx), Paul's Online Notes.
+- Jiří Lebl, *Notes on Diffy Qs*, [§6.3 Convolution](https://jirka.org/diffyqs/html/convolution_section.html): Volterra integral equations and the transfer-function viewpoint.
+- MIT OCW 18.03SC, [*Differential Equations*, Unit III](https://ocw.mit.edu/courses/18-03sc-differential-equations-fall-2011/): the convolution sessions, with the flip-and-slide picture and Green's formula.
+- Boyce and DiPrima, §6.6 (the convolution integral).

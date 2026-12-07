@@ -212,6 +212,15 @@ case("pde heat equation with conditions",
 case("pde Neumann condition",
      {"type": "pde", "vars": ["x", "t"], "func": "u", "pde": "u_t = u_xx", "solution": "exp(-t)*cos(x)", "conditions": ["u_x(0, t) = 0", "u_x(pi, t) = 0"]},
      {"type": "pde", "vars": ["x", "t"], "func": "u", "pde": "u_t = u_xx", "solution": "exp(-t)*sin(x)", "conditions": ["u_x(0, t) = 0"]})
+case("bessel J0 solves Bessel's equation of order 0",
+     {"type": "ode", "var": "x", "func": "y", "ode": "x**2*y'' + x*y' + x**2*y = 0", "solution": "besselj(0, x)", "domain": [0.5, 5]},
+     {"type": "ode", "var": "x", "func": "y", "ode": "x**2*y'' + x*y' + (x**2 - 1)*y = 0", "solution": "besselj(0, x)", "domain": [0.5, 5]})
+case("modified bessel I0(2 sqrt x) solves the triangular-fin equation",
+     {"type": "ode", "var": "x", "func": "y", "ode": "x*y'' + y' - y = 0", "solution": "besseli(0, 2*sqrt(x))", "domain": [0.2, 3]},
+     {"type": "ode", "var": "x", "func": "y", "ode": "x*y'' + y' + y = 0", "solution": "besseli(0, 2*sqrt(x))", "domain": [0.2, 3]})
+case("legendre P3 solves Legendre's equation with n = 3",
+     {"type": "ode", "var": "x", "func": "y", "ode": "(1 - x**2)*y'' - 2*x*y' + 12*y = 0", "solution": "legendre(3, x)", "domain": [-0.9, 0.9]},
+     {"type": "ode", "var": "x", "func": "y", "ode": "(1 - x**2)*y'' - 2*x*y' + 6*y = 0", "solution": "legendre(3, x)", "domain": [-0.9, 0.9]})
 case("fourier square wave",
      {"type": "fourier", "var": "x", "f": "Piecewise((-1, x < 0), (1, True))", "L": "pi", "a0": 0, "an": 0, "bn": "2*(1 - (-1)**n)/(n*pi)"},
      {"type": "fourier", "var": "x", "f": "Piecewise((-1, x < 0), (1, True))", "L": "pi", "bn": "4/(n*pi)"})

@@ -1,8 +1,177 @@
 ---
 id: diffeq.laplace-properties
 title: Properties and table of Laplace transforms
-status: planned
+status: ready
 prerequisites:
   - diffeq.laplace-definition
-estMinutes: 25
+estMinutes: 50
+description: Build a working table of transforms from a few rules (shifting in s, multiplying by t, derivatives, integrals, periodic signals) and read long-time behavior with the initial and final value theorems.
+flags: [important-ee]
+summary:
+  - label: First shift (multiply by an exponential)
+    tex: '\mathcal{L}\{e^{at}f(t)\} = F(s - a)'
+  - label: Multiply by t
+    tex: '\mathcal{L}\{t^n f(t)\} = (-1)^n F^{(n)}(s)'
+  - label: Derivatives
+    tex: '\mathcal{L}\{f^{\prime}\} = sF - f(0),\quad \mathcal{L}\{f^{\prime\prime}\} = s^2F - sf(0) - f^{\prime}(0)'
+  - label: Integral
+    tex: '\mathcal{L}\left\{\int_0^t f(\tau)\,d\tau\right\} = \frac{F(s)}{s}'
+  - label: Periodic, period T
+    tex: '\mathcal{L}\{f\} = \frac{1}{1 - e^{-sT}}\int_0^T e^{-st}f(t)\,dt'
+  - label: Initial and final value theorems
+    tex: 'f(0^+) = \lim_{s\to\infty} sF(s),\qquad f(\infty) = \lim_{s\to 0} sF(s)\ \text{(poles of } sF \text{ in } \operatorname{Re}s < 0)'
 ---
+
+## Rules beat integrals
+
+Nobody computes transforms from the definition for long. A handful of rules, each proved once from the integral, turn the five basic pairs into a table big enough for every ODE in this course. Learn the rules as "what happens in $t$" $\leftrightarrow$ "what happens in $s$":
+
+| In time | In $s$ |
+| --- | --- |
+| multiply by $e^{at}$ | shift: $s \to s - a$ |
+| multiply by $t$ | differentiate and negate: $-F^{\prime}(s)$ |
+| differentiate $f$ | multiply by $s$, subtract $f(0)$ |
+| integrate $f$ from $0$ | divide by $s$ |
+| compress time, $f(ct)$ | stretch $s$: $\frac1c F\left(\frac sc\right)$ |
+| delay by $a$ (next lessons) | multiply by $e^{-as}$ |
+
+## The basic table
+
+| $f(t)$ | $F(s)$ | valid for |
+| --- | --- | --- |
+| $1$ | $\frac1s$ | $s > 0$ |
+| $t^n$ | $\frac{n!}{s^{n+1}}$ | $s > 0$ |
+| $e^{at}$ | $\frac{1}{s - a}$ | $s > a$ |
+| $\sin bt$ | $\frac{b}{s^2 + b^2}$ | $s > 0$ |
+| $\cos bt$ | $\frac{s}{s^2 + b^2}$ | $s > 0$ |
+| $\sinh bt$ | $\frac{b}{s^2 - b^2}$ | $s > \lvert b\rvert$ |
+| $\cosh bt$ | $\frac{s}{s^2 - b^2}$ | $s > \lvert b\rvert$ |
+
+## Shifting in s
+
+<Theorem name="First shifting theorem">
+If $\mathcal{L}\{f\} = F(s)$ for $s > c$, then $\mathcal{L}\{e^{at}f(t)\} = F(s - a)$ for $s > c + a$.
+</Theorem>
+
+Proof in one line: $\int_0^\infty e^{-st}e^{at}f\,dt = \int_0^\infty e^{-(s - a)t}f\,dt = F(s - a)$. So damped oscillations come for free:
+$$
+\mathcal{L}\{e^{-2t}\cos 3t\} = \frac{s + 2}{(s + 2)^2 + 9},\qquad \mathcal{L}\{t^3e^{5t}\} = \frac{6}{(s - 5)^4}.
+$$
+Shifting replaces **every** $s$, including the one in the numerator.
+
+## Multiplying by t
+
+Differentiate $F(s) = \int_0^\infty e^{-st}f\,dt$ under the integral sign: $F^{\prime}(s) = \int_0^\infty (-t)e^{-st}f\,dt$. Hence
+
+<Theorem name="Derivative of a transform">
+$\mathcal{L}\{tf(t)\} = -F^{\prime}(s)$, and more generally $\mathcal{L}\{t^nf(t)\} = (-1)^nF^{(n)}(s)$.
+</Theorem>
+
+These are the "resonance" transforms: $\mathcal{L}\{t\sin bt\} = \frac{2bs}{(s^2 + b^2)^2}$ and $\mathcal{L}\{t\cos bt\} = \frac{s^2 - b^2}{(s^2 + b^2)^2}$, exactly the terms that appear when a system is driven at its natural frequency.
+
+## Transforms of derivatives: the reason the method works
+
+<Theorem name="Transform of a derivative">
+If $f$ is continuous and of exponential order and $f^{\prime}$ is piecewise continuous, then $\mathcal{L}\{f^{\prime}\} = sF(s) - f(0)$. Applying it twice,
+$$\mathcal{L}\{f^{\prime\prime}\} = s^2F(s) - sf(0) - f^{\prime}(0),$$
+and in general $\mathcal{L}\{f^{(n)}\} = s^nF - s^{n-1}f(0) - \cdots - f^{(n-1)}(0)$.
+</Theorem>
+
+Integrating by parts: $\int_0^\infty e^{-st}f^{\prime}\,dt = \left[e^{-st}f\right]_0^\infty + s\int_0^\infty e^{-st}f\,dt = -f(0) + sF(s)$. Differentiation becomes multiplication by $s$, and the initial condition shows up automatically. Running the same idea backwards:
+
+<Theorem name="Transform of an integral">
+$\mathcal{L}\left\{\int_0^t f(\tau)\,d\tau\right\} = \dfrac{F(s)}{s}$.
+</Theorem>
+
+<KeyIdea>Differentiate in time: multiply by $s$ (and subtract the initial value). Integrate in time: divide by $s$. That single fact turns every linear constant-coefficient ODE, and every RLC circuit, into algebra.</KeyIdea>
+
+## Periodic signals
+
+If $f(t + T) = f(t)$, chop $[0, \infty)$ into periods. Each period contributes the first one times $e^{-ksT}$, and the geometric series sums:
+
+<Theorem name="Transform of a periodic function">
+If $f$ has period $T$, then $\displaystyle \mathcal{L}\{f\} = \frac{1}{1 - e^{-sT}}\int_0^T e^{-st}f(t)\,dt$.
+</Theorem>
+
+## Reading the ends of a signal from F(s)
+
+<Theorem name="Initial and final value theorems">
+If $f$ and $f^{\prime}$ have transforms, then $f(0^+) = \lim_{s\to\infty} sF(s)$. If, in addition, $f(t)$ has a limit as $t \to \infty$ (guaranteed when every pole of $sF(s)$ has negative real part), then $\lim_{t\to\infty} f(t) = \lim_{s\to 0} sF(s)$.
+</Theorem>
+
+The fine print matters. For $F(s) = \frac{1}{s - 2}$, the formula gives $\lim_{s\to0}\frac{s}{s - 2} = 0$, but $f(t) = e^{2t}$ blows up. For $F(s) = \frac{1}{s^2 + 1}$ it gives $0$, but $\sin t$ never settles. Check the poles first.
+
+## Worked examples
+
+<WorkedExample title="A damped cosine">
+Find $\mathcal{L}\{e^{-t}(3\cos 2t - \sin 2t)\}$.
+
+<Solution>
+Without the exponential: $\mathcal{L}\{3\cos 2t - \sin 2t\} = \frac{3s - 2}{s^2 + 4}$. The first shift with $a = -1$ replaces $s$ by $s + 1$ everywhere:
+$$
+\frac{3(s + 1) - 2}{(s + 1)^2 + 4} = \frac{3s + 1}{s^2 + 2s + 5}.
+$$
+Notice the denominator $s^2 + 2s + 5$: completing the square back to $(s + 1)^2 + 4$ is exactly how you will invert it.
+</Solution>
+</WorkedExample>
+
+<WorkedExample title="t times a sine">
+Find $\mathcal{L}\{t\sin 3t\}$.
+
+<Solution>
+$F(s) = \frac{3}{s^2 + 9}$, so
+$$
+\mathcal{L}\{t\sin 3t\} = -\frac{d}{ds}\frac{3}{s^2 + 9} = \frac{6s}{(s^2 + 9)^2}.
+$$
+The squared denominator is the fingerprint of resonance: a repeated pair of poles at $\pm 3i$.
+</Solution>
+</WorkedExample>
+
+<WorkedExample title="Inductor and capacitor in the s-domain">
+Use the derivative rule to transform the element laws $v = L\,i^{\prime}$ (inductor) and $i = C\,v^{\prime}$ (capacitor).
+
+<Solution>
+Inductor: $V(s) = L\left(sI(s) - i(0)\right) = sL\,I(s) - L\,i(0)$. The inductor acts like an **impedance** $sL$ in series with a voltage source $L\,i(0)$ that remembers the initial current.
+
+Capacitor: $I(s) = C\left(sV(s) - v(0)\right)$, so
+$$V(s) = \frac{1}{sC}I(s) + \frac{v(0)}{s},$$
+an impedance $\frac{1}{sC}$ in series with a step source of size $v(0)$. With these two facts you can draw an "s-domain circuit" and analyze it with Ohm's law, KVL and voltage dividers, initial conditions included.
+</Solution>
+</WorkedExample>
+
+<WorkedExample title="A square-wave clock">
+Find the transform of the square wave $f(t) = 1$ on $[0, 1)$, $0$ on $[1, 2)$, repeated with period $2$.
+
+<Solution>
+One period gives $\int_0^1 e^{-st}\,dt = \frac{1 - e^{-s}}{s}$. With $T = 2$:
+$$
+F(s) = \frac{1 - e^{-s}}{s\left(1 - e^{-2s}\right)} = \frac{1 - e^{-s}}{s(1 - e^{-s})(1 + e^{-s})} = \frac{1}{s\left(1 + e^{-s}\right)}.
+$$
+Sanity check: $sF(s) \to \frac12$ as $s \to 0$, the average value of the wave. (The final value theorem does not apply, since $f$ has no limit, but the average shows up anyway.)
+</Solution>
+</WorkedExample>
+
+<Callout kind="ee" title="Why an EE cares">
+- The derivative rule *is* the s-domain circuit model: $Z_R = R$, $Z_L = sL$, $Z_C = \frac{1}{sC}$, plus initial-condition sources $L\,i(0)$ (series voltage) and $\frac{v(0)}{s}$ (series step). Setting $s = j\omega$ recovers the phasor impedances $j\omega L$ and $\frac{1}{j\omega C}$.
+- The integral rule says an integrator (an op-amp integrator, or a capacitor fed by a current) has transfer function $\frac1s$; a differentiator has $s$.
+- The initial and final value theorems let you read a circuit's starting jump and steady-state value straight from $V(s)$ without inverting it: the DC gain of a stable system is $H(0)$.
+- Periodic-signal transforms describe clocks, PWM outputs and rectified sine waves.
+</Callout>
+
+<Callout kind="warning">
+- In the first shift, replace **every** $s$: $\mathcal{L}\{e^{-2t}\cos 3t\}$ is $\frac{s + 2}{(s + 2)^2 + 9}$, not $\frac{s}{(s + 2)^2 + 9}$.
+- The sign in $\mathcal{L}\{tf\} = -F^{\prime}(s)$: forgetting the minus turns every answer negative.
+- $\mathcal{L}\{f^{\prime\prime}\} = s^2F - sf(0) - f^{\prime}(0)$: the $s$ multiplies $f(0)$, not $f^{\prime}(0)$.
+- Using the final value theorem when $sF(s)$ has a pole on the imaginary axis or in the right half-plane gives a confident wrong answer.
+</Callout>
+
+<Callout kind="tip" title="Dividing by t, and an integral you could not do in Calc 2">
+Running the "multiply by $t$" rule backwards gives $\mathcal{L}\left\{\frac{f(t)}{t}\right\} = \int_s^\infty F(\sigma)\,d\sigma$ (when $f(t)/t$ has a limit at $0$). For $f = \sin t$: $\mathcal{L}\left\{\frac{\sin t}{t}\right\} = \int_s^\infty\frac{d\sigma}{\sigma^2 + 1} = \frac\pi2 - \arctan s$. Setting $s = 0$ evaluates the famous Dirichlet integral $\int_0^\infty\frac{\sin t}{t}\,dt = \frac{\pi}{2}$, which has no elementary antiderivative.
+</Callout>
+
+## Further reading
+
+- Paul Dawkins, [*Laplace Transforms*](https://tutorial.math.lamar.edu/Classes/DE/LaplaceTransforms.aspx) and the [*Table of Laplace Transforms*](https://tutorial.math.lamar.edu/Classes/DE/Laplace_Table.aspx), Paul's Online Notes.
+- Jiří Lebl, *Notes on Diffy Qs*, [§6.2 Transforms of derivatives and ODEs](https://jirka.org/diffyqs/html/transformsofders_section.html): derivative and integral rules, with the "multiply by $t$" rule.
+- University of Illinois ECE 486, [*Lecture 4*](https://courses.grainger.illinois.edu/ece486/fa2020/handbook/lec04.html): the final value theorem and when it fails, from a control-systems course.
+- Boyce and DiPrima, §6.1–6.2 (Theorem 6.2.1, transforms of derivatives).

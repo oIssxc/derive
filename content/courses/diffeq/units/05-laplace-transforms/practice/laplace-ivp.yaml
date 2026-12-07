@@ -1,0 +1,494 @@
+topic: diffeq.laplace-ivp
+problems:
+  - id: diffeq.laplace-ivp.p01
+    difficulty: 1
+    statement: 'Use Laplace transforms to solve $y^{\prime} + 4y = 8$, $y(0) = 0$.'
+    hints:
+      - >-
+        Transform: $\mathcal{L}\{y^{\prime}\} = sY - y(0)$ and $\mathcal{L}\{8\} = \frac8s$.
+      - >-
+        You get $Y = \frac{8}{s(s + 4)}$; split it by cover-up.
+    steps:
+      - math: 'sY - 0 + 4Y = \frac8s'
+        why: Transform both sides; the initial condition is $0$.
+      - math: 'Y = \frac{8}{s(s + 4)} = \frac2s - \frac{2}{s + 4}'
+        why: Solve for $Y$, then cover-up at $s = 0$ and $s = -4$.
+        check:
+          type: partial-fractions
+          var: s
+          expr: '8/(s*(s + 4))'
+          answer: '2/s - 2/(s + 4)'
+      - math: 'y(t) = 2 - 2e^{-4t}'
+        why: Invert each term.
+        expr: '2 - 2*exp(-4*t)'
+    answer: '$y(t) = 2\left(1 - e^{-4t}\right)$'
+    commonMistakes:
+      - >-
+        Transforming the constant $8$ as $8$ instead of $\frac8s$.
+      - >-
+        Sign error in the cover-up at $s = -4$: $\frac{8}{-4} = -2$.
+    verify:
+      type: ode
+      var: t
+      func: y
+      ode: "y' + 4*y = 8"
+      solution: '2 - 2*exp(-4*t)'
+      ics:
+        y(0): 0
+
+  - id: diffeq.laplace-ivp.p02
+    difficulty: 1
+    statement: 'Solve $y^{\prime} - y = e^{2t}$, $y(0) = 1$, by Laplace transforms.'
+    hints:
+      - >-
+        $sY - 1 - Y = \frac{1}{s - 2}$.
+      - >-
+        $Y = \frac{1}{s - 1} + \frac{1}{(s - 1)(s - 2)}$; expand the second term.
+    steps:
+      - math: '(s - 1)Y = 1 + \frac{1}{s - 2}'
+        why: Transform, using $y(0) = 1$, and collect the $Y$ terms.
+      - math: 'Y = \frac{1}{s - 1} + \frac{1}{(s - 1)(s - 2)} = \frac{1}{s - 1} + \left(\frac{1}{s - 2} - \frac{1}{s - 1}\right)'
+        why: Divide by $s - 1$ and split the product by cover-up.
+        check:
+          type: partial-fractions
+          var: s
+          expr: '1/((s - 1)*(s - 2))'
+          answer: '1/(s - 2) - 1/(s - 1)'
+      - math: 'Y = \frac{1}{s - 2} \;\Rightarrow\; y = e^{2t}'
+        why: The $\frac{1}{s - 1}$ terms cancel, so the natural mode $e^t$ is absent for this particular initial value.
+        expr: 'exp(2*t)'
+    answer: '$y(t) = e^{2t}$'
+    commonMistakes:
+      - >-
+        Forgetting the $-y(0) = -1$ when transforming $y^{\prime}$.
+      - >-
+        Not noticing the cancellation and leaving $e^t - e^t$ in the answer.
+    verify:
+      type: ode
+      var: t
+      func: y
+      ode: "y' - y = exp(2*t)"
+      solution: 'exp(2*t)'
+      ics:
+        y(0): 1
+
+  - id: diffeq.laplace-ivp.p03
+    difficulty: 1
+    statement: 'Solve $y^{\prime\prime} + 9y = 0$, $y(0) = 2$, $y^{\prime}(0) = -3$.'
+    hints:
+      - >-
+        $\mathcal{L}\{y^{\prime\prime}\} = s^2Y - sy(0) - y^{\prime}(0) = s^2Y - 2s + 3$.
+      - >-
+        $Y = \frac{2s - 3}{s^2 + 9}$; split into a cosine piece and a sine piece.
+    steps:
+      - math: 's^2Y - 2s + 3 + 9Y = 0'
+        why: Transform with both initial conditions.
+      - math: 'Y = \frac{2s - 3}{s^2 + 9} = 2\cdot\frac{s}{s^2 + 9} - \frac{3}{s^2 + 9}'
+        why: Solve for $Y$. The second piece already has $b = 3$ on top.
+        check:
+          type: inverse-laplace
+          t: t
+          s: s
+          F: '(2*s - 3)/(s**2 + 9)'
+          f: '2*cos(3*t) - sin(3*t)'
+      - math: 'y(t) = 2\cos 3t - \sin 3t'
+        why: Invert from the table.
+        expr: '2*cos(3*t) - sin(3*t)'
+    answer: '$y(t) = 2\cos 3t - \sin 3t$'
+    commonMistakes:
+      - >-
+        Writing $s^2Y - 2 + 3s$: the $s$ multiplies $y(0)$, not $y^{\prime}(0)$.
+      - >-
+        Inverting $\frac{3}{s^2 + 9}$ as $3\sin 3t$.
+    verify:
+      type: ode
+      var: t
+      func: y
+      ode: "y'' + 9*y = 0"
+      solution: '2*cos(3*t) - sin(3*t)'
+      ics:
+        y(0): 2
+        y'(0): -3
+
+  - id: diffeq.laplace-ivp.p04
+    difficulty: 2
+    statement: 'Solve $y^{\prime\prime} + 4y^{\prime} + 4y = 0$, $y(0) = 1$, $y^{\prime}(0) = 1$.'
+    hints:
+      - >-
+        After transforming, the denominator is $(s + 2)^2$: a repeated pole.
+      - >-
+        Write the numerator as $(s + 2) + 3$.
+    steps:
+      - math: '(s^2Y - s - 1) + 4(sY - 1) + 4Y = 0'
+        why: Transform each derivative with its initial conditions.
+      - math: 'Y = \frac{s + 5}{(s + 2)^2}'
+        why: Collect $Y(s^2 + 4s + 4) = s + 5$.
+        check:
+          type: inverse-laplace
+          t: t
+          s: s
+          F: '(s + 5)/(s + 2)**2'
+          f: '(1 + 3*t)*exp(-2*t)'
+      - math: 'Y = \frac{1}{s + 2} + \frac{3}{(s + 2)^2}'
+        why: $s + 5 = (s + 2) + 3$.
+        check:
+          type: partial-fractions
+          var: s
+          expr: '(s + 5)/(s + 2)**2'
+          answer: '1/(s + 2) + 3/(s + 2)**2'
+      - math: 'y(t) = (1 + 3t)e^{-2t}'
+        why: $\frac{1}{(s + 2)^2} \leftrightarrow te^{-2t}$.
+        expr: '(1 + 3*t)*exp(-2*t)'
+    answer: '$y(t) = (1 + 3t)e^{-2t}$'
+    commonMistakes:
+      - >-
+        Missing the $-4y(0) = -4$ from the $4y^{\prime}$ term, which gives numerator $s + 1$.
+      - >-
+        Inverting $\frac{3}{(s + 2)^2}$ as $3e^{-2t}$ without the factor $t$.
+    verify:
+      type: ode
+      var: t
+      func: y
+      ode: "y'' + 4*y' + 4*y = 0"
+      solution: '(1 + 3*t)*exp(-2*t)'
+      ics:
+        y(0): 1
+        y'(0): 1
+
+  - id: diffeq.laplace-ivp.p05
+    difficulty: 2
+    statement: 'Solve $y^{\prime\prime} + 2y^{\prime} + 5y = 0$, $y(0) = 1$, $y^{\prime}(0) = 1$.'
+    hints:
+      - >-
+        $Y = \frac{s + 3}{s^2 + 2s + 5}$. The poles are complex: complete the square.
+      - >-
+        $s^2 + 2s + 5 = (s + 1)^2 + 4$ and $s + 3 = (s + 1) + 2$.
+    steps:
+      - math: '(s^2 + 2s + 5)Y = s + 1 + 2 = s + 3'
+        why: Transform; the IC terms are $sy(0) + y^{\prime}(0) + 2y(0)$.
+      - math: 'Y = \frac{(s + 1) + 2}{(s + 1)^2 + 4}'
+        why: Complete the square and shift the numerator.
+        check:
+          type: inverse-laplace
+          t: t
+          s: s
+          F: '(s + 3)/(s**2 + 2*s + 5)'
+          f: 'exp(-t)*(cos(2*t) + sin(2*t))'
+      - math: 'y(t) = e^{-t}\left(\cos 2t + \sin 2t\right)'
+        why: Shifted cosine and sine with $\beta = 2$; the $2$ in the numerator is exactly $\beta$.
+        expr: 'exp(-t)*(cos(2*t) + sin(2*t))'
+    answer: '$y(t) = e^{-t}(\cos 2t + \sin 2t)$'
+    commonMistakes:
+      - >-
+        Forgetting the $2y(0)$ from $2\left(sY - y(0)\right)$.
+      - >-
+        Writing $e^{t}$ instead of $e^{-t}$; the poles $-1 \pm 2i$ have negative real part.
+    verify:
+      type: ode
+      var: t
+      func: y
+      ode: "y'' + 2*y' + 5*y = 0"
+      solution: 'exp(-t)*(cos(2*t) + sin(2*t))'
+      ics:
+        y(0): 1
+        y'(0): 1
+
+  - id: diffeq.laplace-ivp.p06
+    difficulty: 2
+    statement: 'Solve $y^{\prime\prime} + y = 2e^{t}$, $y(0) = 0$, $y^{\prime}(0) = 0$.'
+    hints:
+      - >-
+        $Y = \frac{2}{(s - 1)(s^2 + 1)}$.
+      - >-
+        Write $\frac{A}{s - 1} + \frac{Bs + C}{s^2 + 1}$; cover-up gives $A = 1$.
+    steps:
+      - math: '(s^2 + 1)Y = \frac{2}{s - 1}'
+        why: Zero initial conditions, so only the forcing survives.
+      - math: '\frac{2}{(s - 1)(s^2 + 1)} = \frac{1}{s - 1} - \frac{s + 1}{s^2 + 1}'
+        why: $A = \frac{2}{2} = 1$; then $2 = (s^2 + 1) + (Bs + C)(s - 1)$ gives $B = -1$, $C = -1$.
+        check:
+          type: partial-fractions
+          var: s
+          expr: '2/((s - 1)*(s**2 + 1))'
+          answer: '1/(s - 1) - (s + 1)/(s**2 + 1)'
+      - math: 'y(t) = e^t - \cos t - \sin t'
+        why: Invert. The $e^t$ is the forced response; $-\cos t - \sin t$ is the transient needed to meet the zero initial conditions.
+        expr: 'exp(t) - cos(t) - sin(t)'
+    answer: '$y(t) = e^{t} - \cos t - \sin t$'
+    commonMistakes:
+      - >-
+        Using cover-up on $s^2 + 1$ as if it were linear.
+      - >-
+        Dropping the transient and answering only $y = e^t$, which fails $y^{\prime}(0) = 0$.
+    verify:
+      type: ode
+      var: t
+      func: y
+      ode: "y'' + y = 2*exp(t)"
+      solution: 'exp(t) - cos(t) - sin(t)'
+      ics:
+        y(0): 0
+        y'(0): 0
+
+  - id: diffeq.laplace-ivp.p07
+    difficulty: 2
+    statement: 'A series RL circuit with $L = 1$ H and $R = 1\ \Omega$ is driven by $v(t) = 2\sin t$ V starting at $t = 0$ with $i(0) = 0$. So $i^{\prime} + i = 2\sin t$. Find $i(t)$ and its steady-state part.'
+    hints:
+      - >-
+        $(s + 1)I = \frac{2}{s^2 + 1}$.
+      - >-
+        Expand $\frac{2}{(s + 1)(s^2 + 1)} = \frac{1}{s + 1} + \frac{Bs + C}{s^2 + 1}$.
+    steps:
+      - math: 'I(s) = \frac{2}{(s + 1)(s^2 + 1)}'
+        why: Transform the circuit equation with $i(0) = 0$.
+      - math: 'I(s) = \frac{1}{s + 1} + \frac{-s + 1}{s^2 + 1}'
+        why: Cover-up gives $\frac{2}{2} = 1$; matching $s^2$ and constant terms gives $B = -1$, $C = 1$.
+        check:
+          type: partial-fractions
+          var: s
+          expr: '2/((s + 1)*(s**2 + 1))'
+          answer: '1/(s + 1) + (1 - s)/(s**2 + 1)'
+      - math: 'i(t) = e^{-t} - \cos t + \sin t'
+        why: Invert each term.
+        expr: 'exp(-t) - cos(t) + sin(t)'
+      - math: 'i_{ss}(t) = \sin t - \cos t = \sqrt2\sin\left(t - \tfrac{\pi}{4}\right)'
+        why: The $e^{-t}$ transient dies; the current lags the voltage by $45^\circ$ because $\omega L = R$.
+        check:
+          type: equal
+          lhs: 'sin(t) - cos(t)'
+          rhs: 'sqrt(2)*sin(t - pi/4)'
+          vars: [t]
+    answer: '$i(t) = e^{-t} + \sin t - \cos t$ A; steady state $\sqrt2\sin(t - \pi/4)$ A'
+    commonMistakes:
+      - >-
+        Transforming $2\sin t$ as $\frac{2s}{s^2 + 1}$ (that is cosine).
+      - >-
+        Calling $e^{-t}$ part of the steady state.
+    verify:
+      type: ode
+      var: t
+      func: i
+      ode: "i' + i = 2*sin(t)"
+      solution: 'exp(-t) - cos(t) + sin(t)'
+      ics:
+        i(0): 0
+
+  - id: diffeq.laplace-ivp.p08
+    difficulty: 2
+    statement: 'A mass-spring-damper starting at rest obeys $y^{\prime\prime} + 5y^{\prime} + 6y = 12$, $y(0) = 0$, $y^{\prime}(0) = 0$ (a constant force switched on at $t = 0$). Find $y(t)$ and the final displacement.'
+    hints:
+      - >-
+        $Y = \frac{12}{s(s + 2)(s + 3)}$.
+      - >-
+        Cover-up at $0$, $-2$, $-3$.
+    steps:
+      - math: 'Y(s) = \frac{12}{s(s^2 + 5s + 6)} = \frac{12}{s(s + 2)(s + 3)}'
+        why: Transform with zero initial conditions and factor.
+      - math: 'Y = \frac2s - \frac{6}{s + 2} + \frac{4}{s + 3}'
+        why: 'Cover-up: $\frac{12}{6} = 2$, $\frac{12}{(-2)(1)} = -6$, $\frac{12}{(-3)(-1)} = 4$.'
+        check:
+          type: partial-fractions
+          var: s
+          expr: '12/(s*(s + 2)*(s + 3))'
+          answer: '2/s - 6/(s + 2) + 4/(s + 3)'
+      - math: 'y(t) = 2 - 6e^{-2t} + 4e^{-3t}'
+        why: Invert. Check $y(0) = 0$ and $y^{\prime}(0) = 12 - 12 = 0$.
+        expr: '2 - 6*exp(-2*t) + 4*exp(-3*t)'
+      - math: 'y(\infty) = 2 = \frac{12}{6}'
+        why: The static deflection, force divided by spring constant; the final value theorem gives the same.
+        check:
+          type: limit
+          var: s
+          expr: '12/((s + 2)*(s + 3))'
+          to: 0
+          value: 2
+    answer: '$y(t) = 2 - 6e^{-2t} + 4e^{-3t}$; final displacement $2$'
+    commonMistakes:
+      - >-
+        Transforming the constant force $12$ as $12$ rather than $\frac{12}{s}$.
+      - >-
+        Getting the cover-up sign wrong at $s = -2$.
+    verify:
+      type: ode
+      var: t
+      func: y
+      ode: "y'' + 5*y' + 6*y = 12"
+      solution: '2 - 6*exp(-2*t) + 4*exp(-3*t)'
+      ics:
+        y(0): 0
+        y'(0): 0
+
+  - id: diffeq.laplace-ivp.p09
+    difficulty: 3
+    statement: 'A series RLC circuit with $L = 1$ H, $R = 2\ \Omega$, $C = 0.2$ F is connected to a $10$ V battery at $t = 0$. The capacitor initially holds charge $q(0) = 1$ C and no current flows, $q^{\prime}(0) = 0$. With $q^{\prime\prime} + 2q^{\prime} + 5q = 10$, find $q(t)$.'
+    hints:
+      - >-
+        $(s^2 + 2s + 5)Q = \frac{10}{s} + s + 2$.
+      - >-
+        $Q = \frac{s^2 + 2s + 10}{s(s^2 + 2s + 5)}$. Cover-up at $s = 0$ gives $2$; compare coefficients for the quadratic part.
+    steps:
+      - math: '(s^2Q - s) + 2(sQ - 1) + 5Q = \frac{10}{s}'
+        why: Transform; $q(0) = 1$ produces $-s$ and $-2$.
+      - math: 'Q(s) = \frac{s^2 + 2s + 10}{s(s^2 + 2s + 5)} = \frac2s - \frac{s + 2}{s^2 + 2s + 5}'
+        why: Cover-up gives $\frac{10}{5} = 2$; then $s^2$ coefficients give $1 = 2 + B$ and $s$ coefficients give $2 = 4 + C$.
+        check:
+          type: partial-fractions
+          var: s
+          expr: '(s**2 + 2*s + 10)/(s*(s**2 + 2*s + 5))'
+          answer: '2/s - (s + 2)/(s**2 + 2*s + 5)'
+      - math: '\frac{s + 2}{(s + 1)^2 + 4} = \frac{s + 1}{(s + 1)^2 + 4} + \frac12\cdot\frac{2}{(s + 1)^2 + 4}'
+        why: Complete the square; $s + 2 = (s + 1) + 1$ and the sine piece needs $\beta = 2$ on top.
+        check:
+          type: inverse-laplace
+          t: t
+          s: s
+          F: '(s + 2)/(s**2 + 2*s + 5)'
+          f: 'exp(-t)*(cos(2*t) + sin(2*t)/2)'
+      - math: 'q(t) = 2 - e^{-t}\left(\cos 2t + \tfrac12\sin 2t\right)'
+        why: Combine. The charge rises from $1$ C to $CE = 2$ C with a decaying ring at $2$ rad/s.
+        expr: '2 - exp(-t)*(cos(2*t) + sin(2*t)/2)'
+    answer: '$q(t) = 2 - e^{-t}\left(\cos 2t + \frac12\sin 2t\right)$ C'
+    commonMistakes:
+      - >-
+        Dropping the initial charge terms $s + 2$.
+      - >-
+        Final charge sanity check missed: it must be $CE = 0.2\cdot 10 = 2$ C.
+    verify:
+      type: ode
+      var: t
+      func: q
+      ode: "q'' + 2*q' + 5*q = 10"
+      solution: '2 - exp(-t)*(cos(2*t) + sin(2*t)/2)'
+      ics:
+        q(0): 1
+        q'(0): 0
+
+  - id: diffeq.laplace-ivp.p10
+    difficulty: 3
+    statement: 'An LC circuit ($L = 1$ H, $C = 1$ F) starting from rest is driven at its natural frequency: $q^{\prime\prime} + q = \cos t$, $q(0) = 0$, $q^{\prime}(0) = 0$. Find $q(t)$.'
+    hints:
+      - >-
+        $Q = \frac{s}{(s^2 + 1)^2}$: a double pole at $\pm i$.
+      - >-
+        Recognize $-\frac12\frac{d}{ds}\frac{1}{s^2 + 1} = \frac{s}{(s^2 + 1)^2}$ and use $\mathcal{L}\{tf\} = -F^{\prime}(s)$.
+    steps:
+      - math: 'Q(s) = \frac{s}{(s^2 + 1)^2}'
+        why: $(s^2 + 1)Q = \frac{s}{s^2 + 1}$ with zero initial conditions.
+      - math: '\frac{s}{(s^2 + 1)^2} = -\frac12\frac{d}{ds}\left(\frac{1}{s^2 + 1}\right)'
+        why: Spot the derivative; then $\mathcal{L}\{t\sin t\} = -\frac{d}{ds}\frac{1}{s^2 + 1}$.
+        check:
+          type: equal
+          lhs: '-(1/2)*Derivative(1/(s**2 + 1), s)'
+          rhs: 's/(s**2 + 1)**2'
+          vars: [s]
+      - math: 'q(t) = \tfrac12 t\sin t'
+        why: The amplitude grows linearly, the hallmark of resonance.
+        expr: 't*sin(t)/2'
+    answer: '$q(t) = \frac12 t\sin t$ (resonance: unbounded growth)'
+    commonMistakes:
+      - >-
+        Trying cover-up on a repeated complex pole.
+      - >-
+        Expecting a bounded answer because there is no growing exponential; double poles on the imaginary axis grow.
+    verify:
+      type: ode
+      var: t
+      func: q
+      ode: "q'' + q = cos(t)"
+      solution: 't*sin(t)/2'
+      ics:
+        q(0): 0
+        q'(0): 0
+
+  - id: diffeq.laplace-ivp.p11
+    difficulty: 3
+    statement: 'Two well-stirred tanks exchange brine so that the salt amounts (kg) satisfy $x^{\prime} = -2x + y$, $y^{\prime} = x - 2y$. Initially tank 1 holds $x(0) = 1$ kg and tank 2 is fresh water, $y(0) = 0$. Solve with Laplace transforms.'
+    hints:
+      - >-
+        Transform both equations: $(s + 2)X - Y = 1$ and $-X + (s + 2)Y = 0$.
+      - >-
+        The determinant is $(s + 2)^2 - 1 = (s + 1)(s + 3)$. Use Cramer's rule.
+    steps:
+      - math: '(s + 2)X - Y = 1,\qquad -X + (s + 2)Y = 0'
+        why: Transform each equation with its initial condition.
+      - math: 'X = \frac{s + 2}{(s + 1)(s + 3)},\qquad Y = \frac{1}{(s + 1)(s + 3)}'
+        why: Cramer's rule with determinant $(s + 2)^2 - 1$.
+        check:
+          type: inverse-laplace
+          t: t
+          s: s
+          F: '(s + 2)/((s + 1)*(s + 3))'
+          f: '(exp(-t) + exp(-3*t))/2'
+      - math: 'X = \frac{1/2}{s + 1} + \frac{1/2}{s + 3},\qquad Y = \frac{1/2}{s + 1} - \frac{1/2}{s + 3}'
+        why: Cover-up on each.
+        check:
+          type: partial-fractions
+          var: s
+          expr: '1/((s + 1)*(s + 3))'
+          answer: '(1/2)/(s + 1) - (1/2)/(s + 3)'
+      - math: 'x = \tfrac12\left(e^{-t} + e^{-3t}\right),\qquad y = \tfrac12\left(e^{-t} - e^{-3t}\right)'
+        why: Invert. The fast mode $e^{-3t}$ evens out the tanks; the slow mode $e^{-t}$ drains both.
+    answer: '$x(t) = \frac12\left(e^{-t} + e^{-3t}\right)$, $y(t) = \frac12\left(e^{-t} - e^{-3t}\right)$'
+    commonMistakes:
+      - >-
+        Sign errors when moving terms: $sX - 1 = -2X + Y$ becomes $(s + 2)X - Y = 1$.
+      - >-
+        Using the same partial fractions for $X$ and $Y$; their numerators differ.
+    verify:
+      type: ode-system
+      var: t
+      funcs: [x, y]
+      odes:
+        - "x' = -2*x + y"
+        - "y' = x - 2*y"
+      solution:
+        x: '(exp(-t) + exp(-3*t))/2'
+        y: '(exp(-t) - exp(-3*t))/2'
+      ics:
+        x(0): 1
+        y(0): 0
+
+  - id: diffeq.laplace-ivp.p12
+    difficulty: 3
+    statement: 'Solve the third-order problem $y^{\prime\prime\prime} - y^{\prime\prime} + 4y^{\prime} - 4y = 0$, $y(0) = 0$, $y^{\prime}(0) = 0$, $y^{\prime\prime}(0) = 5$.'
+    hints:
+      - >-
+        $\mathcal{L}\{y^{\prime\prime\prime}\} = s^3Y - s^2y(0) - sy^{\prime}(0) - y^{\prime\prime}(0)$. Only $y^{\prime\prime}(0)$ is nonzero.
+      - >-
+        The characteristic polynomial factors as $(s - 1)(s^2 + 4)$.
+    steps:
+      - math: '(s^3 - s^2 + 4s - 4)Y = 5'
+        why: Transform; the only initial-condition term is $-y^{\prime\prime}(0) = -5$ from the third derivative.
+      - math: 's^3 - s^2 + 4s - 4 = s^2(s - 1) + 4(s - 1) = (s - 1)(s^2 + 4)'
+        why: Factor by grouping.
+        check:
+          type: equal
+          lhs: 's**3 - s**2 + 4*s - 4'
+          rhs: '(s - 1)*(s**2 + 4)'
+          vars: [s]
+      - math: 'Y = \frac{5}{(s - 1)(s^2 + 4)} = \frac{1}{s - 1} - \frac{s + 1}{s^2 + 4}'
+        why: Cover-up gives $\frac55 = 1$; then $5 = (s^2 + 4) + (Bs + C)(s - 1)$ gives $B = -1$, $C = -1$.
+        check:
+          type: partial-fractions
+          var: s
+          expr: '5/((s - 1)*(s**2 + 4))'
+          answer: '1/(s - 1) - (s + 1)/(s**2 + 4)'
+      - math: 'y(t) = e^t - \cos 2t - \tfrac12\sin 2t'
+        why: Invert; $\frac{1}{s^2 + 4} = \frac12\cdot\frac{2}{s^2 + 4}$.
+        expr: 'exp(t) - cos(2*t) - sin(2*t)/2'
+    answer: '$y(t) = e^{t} - \cos 2t - \frac12\sin 2t$'
+    commonMistakes:
+      - >-
+        Putting $s^2$ on $y^{\prime\prime}(0)$; the powers of $s$ go down as the derivative order of the initial value goes up.
+      - >-
+        Forgetting the factor $\frac12$ on the sine.
+    verify:
+      type: ode
+      var: t
+      func: y
+      ode: "y''' - y'' + 4*y' - 4*y = 0"
+      solution: 'exp(t) - cos(2*t) - sin(2*t)/2'
+      ics:
+        y(0): 0
+        y'(0): 0
+        y''(0): 5

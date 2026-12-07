@@ -1,9 +1,122 @@
 ---
 id: diffeq.laplace-ivp
 title: Solving IVPs with Laplace transforms
-status: planned
+status: ready
 prerequisites:
   - diffeq.inverse-laplace
   - diffeq.constant-coeff-complex
-estMinutes: 25
+estMinutes: 50
+description: Solve linear constant-coefficient initial value problems, systems and circuits by transforming, solving an algebraic equation for Y(s), and inverting.
+flags: [important-ee]
+summary:
+  - label: Transform the IVP
+    tex: 'ay^{\prime\prime} + by^{\prime} + cy = g \;\to\; a\left(s^2Y - sy_0 - y_1\right) + b\left(sY - y_0\right) + cY = G(s)'
+  - label: Solve for Y
+    tex: 'Y(s) = \frac{G(s)}{as^2 + bs + c} + \frac{(as + b)y_0 + ay_1}{as^2 + bs + c}'
+  - label: Zero-state plus zero-input
+    tex: 'y = \underbrace{\mathcal{L}^{-1}\{H(s)G(s)\}}_{\text{forced, zero ICs}} + \underbrace{\mathcal{L}^{-1}\{\text{IC terms}\}}_{\text{free, no input}}'
+  - label: s-domain elements
+    tex: 'Z_R = R,\quad Z_L = sL\ (\text{source } Li(0)),\quad Z_C = \tfrac{1}{sC}\ (\text{source } \tfrac{v(0)}{s})'
 ---
+
+## Three steps, no guessing
+
+Undetermined coefficients asks you to guess a form, and the guess changes with every forcing function. Variation of parameters needs integrals of Wronskian quotients. The Laplace method replaces both with one fixed routine, and it builds the initial conditions in from the start:
+
+1. **Transform** both sides of the ODE, using $\mathcal{L}\{y^{\prime}\} = sY - y(0)$ and $\mathcal{L}\{y^{\prime\prime}\} = s^2Y - sy(0) - y^{\prime}(0)$.
+2. **Solve** the resulting *algebraic* equation for $Y(s)$.
+3. **Invert** $Y(s)$ with partial fractions and the table.
+
+You never find a general solution and then fit constants: the constants $y(0)$, $y^{\prime}(0)$ are inside $Y(s)$ from step 1.
+
+<Theorem name="Transformed second-order IVP">
+For $ay^{\prime\prime} + by^{\prime} + cy = g(t)$, $y(0) = y_0$, $y^{\prime}(0) = y_1$,
+$$
+Y(s) = \underbrace{\frac{G(s)}{as^2 + bs + c}}_{\text{zero-state response}} + \underbrace{\frac{(as + b)y_0 + ay_1}{as^2 + bs + c}}_{\text{zero-input response}}.
+$$
+The denominator $as^2 + bs + c$ is the characteristic polynomial, so the poles of $Y$ include the characteristic roots, plus the poles of the forcing $G(s)$.
+</Theorem>
+
+<KeyIdea>The characteristic polynomial appears by itself in the denominator. Its roots give the natural (transient) response; the poles of $G(s)$ give the forced response. Partial fractions sorts the two for you.</KeyIdea>
+
+## Worked examples
+
+<WorkedExample title="First order with exponential forcing">
+Solve $y^{\prime} + 2y = e^{-t}$, $y(0) = 3$.
+
+<Solution>
+Transform: $sY - 3 + 2Y = \frac{1}{s + 1}$, so
+$$
+Y = \frac{3}{s + 2} + \frac{1}{(s + 1)(s + 2)} = \frac{3}{s + 2} + \frac{1}{s + 1} - \frac{1}{s + 2} = \frac{1}{s + 1} + \frac{2}{s + 2}.
+$$
+Hence $y = e^{-t} + 2e^{-2t}$. Check: $y(0) = 3$, and $y^{\prime} + 2y = -e^{-t} - 4e^{-2t} + 2e^{-t} + 4e^{-2t} = e^{-t}$.
+</Solution>
+</WorkedExample>
+
+<WorkedExample title="Second order, both initial conditions nonzero">
+Solve $y^{\prime\prime} - y^{\prime} - 6y = 0$, $y(0) = 1$, $y^{\prime}(0) = -1$.
+
+<Solution>
+Transform: $\left(s^2Y - s + 1\right) - \left(sY - 1\right) - 6Y = 0$, so $(s^2 - s - 6)Y = s - 2$ and
+$$
+Y = \frac{s - 2}{(s - 3)(s + 2)} = \frac{1/5}{s - 3} + \frac{4/5}{s + 2}
+$$
+by cover-up. So $y = \frac15e^{3t} + \frac45e^{-2t}$. Watch the signs: $s^2Y - sy(0) - y^{\prime}(0) = s^2Y - s + 1$ because $y^{\prime}(0) = -1$, and $-\left(sY - y(0)\right) = -sY + 1$. The two $+1$'s together with $-s$ give the right side $s - 2$.
+</Solution>
+</WorkedExample>
+
+<WorkedExample title="A forced oscillator">
+Solve $y^{\prime\prime} + 4y = 8t$, $y(0) = 0$, $y^{\prime}(0) = 1$.
+
+<Solution>
+Transform: $s^2Y - 1 + 4Y = \frac{8}{s^2}$, so
+$$
+Y = \frac{1}{s^2 + 4} + \frac{8}{s^2(s^2 + 4)} = \frac{1}{s^2 + 4} + \frac{2}{s^2} - \frac{2}{s^2 + 4} = \frac{2}{s^2} - \frac{1}{s^2 + 4}.
+$$
+(Split $\frac{8}{u(u + 4)}$ with $u = s^2$.) So $y = 2t - \frac12\sin 2t$.
+</Solution>
+</WorkedExample>
+
+<WorkedExample title="RLC circuit with stored energy">
+A series RLC circuit has $R = 3\ \Omega$, $L = 1$ H, $C = 0.5$ F and no source. At $t = 0$ the capacitor holds $v_C(0) = 4$ V and the current is $i(0) = 0$. Find $i(t)$ for $t > 0$.
+
+<Solution>
+Draw the s-domain circuit: $R$, an impedance $sL = s$ with a series source $L\,i(0) = 0$, and $\frac{1}{sC} = \frac2s$ with a series step source $\frac{v_C(0)}{s} = \frac4s$. KVL around the loop (the capacitor source drives the current):
+$$
+\left(s + 3 + \frac2s\right)I(s) = -\frac4s \;\Rightarrow\; I(s) = \frac{-4}{s^2 + 3s + 2} = \frac{-4}{s + 1} + \frac{4}{s + 2}.
+$$
+So $i(t) = -4e^{-t} + 4e^{-2t}$ A. The minus sign says the current flows out of the capacitor's positive terminal as it discharges; it starts at $0$ (the inductor forbids a jump) and dies out (overdamped, since $R^2 > 4L/C$).
+</Solution>
+</WorkedExample>
+
+## Systems
+
+Laplace handles systems just as easily. For $x^{\prime} = x + y$, $y^{\prime} = 4x + y$ with $x(0) = 1$, $y(0) = 0$: transforming gives two linear equations
+$$
+(s - 1)X - Y = 1, \qquad -4X + (s - 1)Y = 0,
+$$
+which Cramer's rule solves: $X = \frac{s - 1}{(s - 1)^2 - 4}$, $Y = \frac{4}{(s - 1)^2 - 4}$. Inverting, $x = \frac12\left(e^{3t} + e^{-t}\right)$ and $y = e^{3t} - e^{-t}$.
+
+<Callout kind="ee" title="Why an EE cares">
+- Circuit analysis in your second circuits course is exactly this method in disguise: replace each element by its s-domain model, write KVL/KCL as algebra, solve for the unknown transform, invert. No differential equation is ever written down.
+- Splitting $Y$ into **zero-state** (forcing, zero ICs) and **zero-input** (ICs, no forcing) is how linear systems are analyzed in Signals and Systems. The zero-state part is $H(s)G(s)$, where $H(s) = \frac{1}{as^2 + bs + c}$ is the transfer function.
+- SPICE's transient analysis is solving these same equations numerically; Laplace gives the closed form to check it against.
+</Callout>
+
+<Callout kind="warning">
+- Forgetting the initial-condition terms, or attaching $s$ to $y^{\prime}(0)$ instead of $y(0)$.
+- Sign slips when distributing the minus in $b\left(sY - y(0)\right)$ with $b < 0$.
+- Transforming $g(t)$ carelessly: $\mathcal{L}\{8t\} = \frac{8}{s^2}$, not $\frac8s$.
+- If the initial conditions are given at $t_0 \ne 0$, Laplace does not apply directly; substitute $\tau = t - t_0$ first.
+</Callout>
+
+<Callout kind="tip" title="Read the answer before you invert">
+Before doing partial fractions, check two things straight from $Y(s)$: the initial value theorem ($\lim_{s\to\infty} sY = y(0)$, and $\lim_{s\to\infty} s\left(sY - y(0)\right) = y^{\prime}(0)$) catches algebra errors at once, and the pole list tells you which exponentials and sinusoids must appear. If your inverse has a term with no matching pole, something went wrong.
+</Callout>
+
+## Further reading
+
+- Paul Dawkins, [*Solving IVPs with Laplace Transforms*](https://tutorial.math.lamar.edu/Classes/DE/IVPWithLaplace.aspx), Paul's Online Notes.
+- Jiří Lebl, *Notes on Diffy Qs*, [§6.2 Transforms of derivatives and ODEs](https://jirka.org/diffyqs/html/transformsofders_section.html).
+- Cornell ECE 2100, [*Lecture 36 notes*](https://ocw.ece.cornell.edu/files/2019/06/ECE2100-L36-notes.pdf): s-domain circuit models with initial-condition sources.
+- Boyce and DiPrima, §6.2 (solution of initial value problems).

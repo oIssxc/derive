@@ -1,0 +1,491 @@
+topic: diffeq.transfer-functions
+problems:
+  - id: diffeq.transfer-functions.p01
+    difficulty: 1
+    statement: 'Find the transfer function $H(s) = Y(s)/X(s)$ of $y^{\prime\prime} + 5y^{\prime} + 6y = x(t)$, its poles, and its impulse response $h(t)$.'
+    hints:
+      - >-
+        Transform with zero initial conditions: $(s^2 + 5s + 6)Y = X$.
+      - >-
+        $h = \mathcal{L}^{-1}\{H\}$; factor $s^2 + 5s + 6 = (s + 2)(s + 3)$.
+    steps:
+      - math: 'H(s) = \frac{1}{s^2 + 5s + 6} = \frac{1}{(s + 2)(s + 3)}'
+        why: Zero initial conditions, so $Y = H X$ with $H$ the reciprocal of the characteristic polynomial.
+      - math: 'p = -2,\ -3'
+        why: Roots of the denominator; both negative, so the system is stable.
+        check:
+          type: solve
+          var: s
+          equation: 's**2 + 5*s + 6 = 0'
+          solutions: ['-2', '-3']
+      - math: 'h(t) = e^{-2t} - e^{-3t}'
+        why: Cover-up gives $\frac{1}{s + 2} - \frac{1}{s + 3}$.
+        expr: 'exp(-2*t) - exp(-3*t)'
+    answer: '$H(s) = \dfrac{1}{(s + 2)(s + 3)}$, poles $-2, -3$, $h(t) = e^{-2t} - e^{-3t}$'
+    commonMistakes:
+      - >-
+        Including initial-condition terms; a transfer function always assumes the system starts at rest.
+      - >-
+        Writing $H = s^2 + 5s + 6$ (upside down).
+    verify:
+      type: inverse-laplace
+      t: t
+      s: s
+      F: '1/(s**2 + 5*s + 6)'
+      f: 'exp(-2*t) - exp(-3*t)'
+
+  - id: diffeq.transfer-functions.p02
+    difficulty: 1
+    statement: 'An RC low-pass filter has $R = 1\ \text{k}\Omega$ and $C = 1\ \mu\text{F}$, with output across the capacitor. Find $H(s)$, its pole, and its DC gain.'
+    hints:
+      - >-
+        Voltage divider with impedances $R$ and $\frac{1}{sC}$.
+      - >-
+        $RC = 10^3\cdot 10^{-6} = 10^{-3}$ s.
+    steps:
+      - math: 'H(s) = \frac{1/(sC)}{R + 1/(sC)} = \frac{1}{RCs + 1}'
+        why: Voltage divider; multiply top and bottom by $sC$.
+        check:
+          type: equal
+          lhs: '(1/(s*C))/(R + 1/(s*C))'
+          rhs: '1/(R*C*s + 1)'
+          vars: [s, R, C]
+          domain: [0.5, 3]
+      - math: 'H(s) = \frac{1}{0.001s + 1} = \frac{1000}{s + 1000}'
+        why: Substitute $RC = 10^{-3}$ s.
+      - math: 'p = -1000\ \text{s}^{-1},\qquad H(0) = 1'
+        why: The pole is $-\frac{1}{RC}$ (time constant $1$ ms); at DC the capacitor is open and the full input appears at the output.
+        check:
+          type: value
+          expr: '1000/(0 + 1000)'
+          value: 1
+    answer: '$H(s) = \dfrac{1000}{s + 1000}$, pole at $s = -1000$, DC gain $1$'
+    commonMistakes:
+      - >-
+        Using the resistor in the numerator, which gives the high-pass filter $\frac{RCs}{RCs + 1}$.
+      - >-
+        Getting the pole at $-RC$ instead of $-\frac{1}{RC}$.
+    verify:
+      type: multi
+      parts:
+        - type: equal
+          lhs: '(1/(s*1.0e-6))/(1000 + 1/(s*1.0e-6))'
+          rhs: '1000/(s + 1000)'
+          vars: [s]
+          domain: [1, 50]
+        - type: solve
+          var: s
+          equation: 's + 1000 = 0'
+          solutions: ['-1000']
+
+  - id: diffeq.transfer-functions.p03
+    difficulty: 1
+    statement: 'Classify each system as stable, marginally stable or unstable: (a) $H_1 = \dfrac{1}{s^2 + 4}$, (b) $H_2 = \dfrac{s - 1}{s^2 + 3s + 2}$, (c) $H_3 = \dfrac{1}{s^2 - s + 1}$.'
+    hints:
+      - >-
+        Only the poles matter. Find the roots of each denominator.
+      - >-
+        A zero in the right half-plane (like $s = 1$ in $H_2$) does not affect stability.
+    steps:
+      - math: 's^2 + 4 = 0 \Rightarrow s = \pm 2j'
+        why: Simple poles on the imaginary axis; the impulse response $\frac12\sin 2t$ neither grows nor decays. Marginally stable.
+        check:
+          type: solve
+          var: s
+          equation: 's**2 + 4 = 0'
+          solutions: ['2*I', '-2*I']
+          domain: complex
+      - math: 's^2 + 3s + 2 = 0 \Rightarrow s = -1, -2'
+        why: Both poles in the left half-plane. Stable (the zero at $+1$ is irrelevant to stability).
+        check:
+          type: solve
+          var: s
+          equation: 's**2 + 3*s + 2 = 0'
+          solutions: ['-1', '-2']
+      - math: 's^2 - s + 1 = 0 \Rightarrow s = \tfrac12 \pm \tfrac{\sqrt3}{2}j'
+        why: Positive real part, a growing oscillation. Unstable. (A negative coefficient in a quadratic is an instant giveaway.)
+        check:
+          type: solve
+          var: s
+          equation: 's**2 - s + 1 = 0'
+          solutions: ['1/2 + sqrt(3)*I/2', '1/2 - sqrt(3)*I/2']
+          domain: complex
+    answer: '(a) marginally stable, (b) stable, (c) unstable'
+    commonMistakes:
+      - >-
+        Calling (b) unstable because of the zero at $s = 1$.
+      - >-
+        Calling (a) stable; poles on the imaginary axis are not in the open left half-plane, and a bounded input at $\omega = 2$ produces resonance.
+    verify:
+      type: multi
+      parts:
+        - type: solve
+          var: s
+          equation: 's**2 + 4 = 0'
+          solutions: ['2*I', '-2*I']
+          domain: complex
+        - type: solve
+          var: s
+          equation: 's**2 + 3*s + 2 = 0'
+          solutions: ['-1', '-2']
+        - type: solve
+          var: s
+          equation: 's**2 - s + 1 = 0'
+          solutions: ['1/2 + sqrt(3)*I/2', '1/2 - sqrt(3)*I/2']
+          domain: complex
+
+  - id: diffeq.transfer-functions.p04
+    difficulty: 2
+    statement: 'Find the impulse response of the system with $H(s) = \dfrac{s + 3}{s^2 + 2s + 2}$. What are its poles and zero?'
+    hints:
+      - >-
+        Complete the square: $s^2 + 2s + 2 = (s + 1)^2 + 1$.
+      - >-
+        $s + 3 = (s + 1) + 2$.
+    steps:
+      - math: 'H(s) = \frac{(s + 1) + 2}{(s + 1)^2 + 1}'
+        why: Poles $-1 \pm j$, zero $-3$.
+        check:
+          type: solve
+          var: s
+          equation: 's**2 + 2*s + 2 = 0'
+          solutions: ['-1 + I', '-1 - I']
+          domain: complex
+      - math: 'h(t) = e^{-t}\left(\cos t + 2\sin t\right)'
+        why: Shifted cosine plus twice the shifted sine (with $\beta = 1$).
+        expr: 'exp(-t)*(cos(t) + 2*sin(t))'
+    answer: '$h(t) = e^{-t}(\cos t + 2\sin t)$; poles $-1 \pm j$, zero $-3$'
+    commonMistakes:
+      - >-
+        Leaving the numerator as $s + 3$ and reading $e^{-t}\cos t$ only.
+      - >-
+        Treating the zero as a pole.
+    verify:
+      type: inverse-laplace
+      t: t
+      s: s
+      F: '(s + 3)/(s**2 + 2*s + 2)'
+      f: 'exp(-t)*(cos(t) + 2*sin(t))'
+
+  - id: diffeq.transfer-functions.p05
+    difficulty: 2
+    statement: 'For $H(s) = \dfrac{6}{(s + 1)(s + 3)}$, find the DC gain and the unit-step response, and confirm that the step response settles at the DC gain.'
+    hints:
+      - >-
+        DC gain $= H(0)$. The step response is $\mathcal{L}^{-1}\left\{\frac{H(s)}{s}\right\}$.
+      - >-
+        Cover-up on $\frac{6}{s(s + 1)(s + 3)}$.
+    steps:
+      - math: 'H(0) = \frac{6}{3} = 2'
+        why: Set $s = 0$.
+        check:
+          type: value
+          expr: '6/((0 + 1)*(0 + 3))'
+          value: 2
+      - math: '\frac{6}{s(s + 1)(s + 3)} = \frac2s - \frac{3}{s + 1} + \frac{1}{s + 3}'
+        why: Cover-up at $0, -1, -3$.
+        check:
+          type: partial-fractions
+          var: s
+          expr: '6/(s*(s + 1)*(s + 3))'
+          answer: '2/s - 3/(s + 1) + 1/(s + 3)'
+      - math: 'y_{step}(t) = 2 - 3e^{-t} + e^{-3t} \to 2'
+        why: Invert; the transients die and the output settles at $H(0)$.
+        expr: '2 - 3*exp(-t) + exp(-3*t)'
+    answer: '$H(0) = 2$; $y_{step} = 2 - 3e^{-t} + e^{-3t}$, which tends to $2$'
+    commonMistakes:
+      - >-
+        Inverting $H$ instead of $H/s$ (that is the impulse response).
+      - >-
+        Using $\lim_{s\to\infty}$ for the DC gain.
+    verify:
+      type: inverse-laplace
+      t: t
+      s: s
+      F: '6/(s*(s + 1)*(s + 3))'
+      f: '2 - 3*exp(-t) + exp(-3*t)'
+
+  - id: diffeq.transfer-functions.p06
+    difficulty: 2
+    statement: 'A first-order system $y^{\prime} + y = x$ has $H(s) = \dfrac{1}{s + 1}$. Use $H(j\omega)$ to find the steady-state output for $x(t) = \cos t$, and verify that it satisfies the ODE.'
+    hints:
+      - >-
+        $H(j) = \frac{1}{1 + j}$; find its magnitude and angle.
+      - >-
+        $y_{ss} = \lvert H(j)\rvert\cos(t + \angle H(j))$.
+    steps:
+      - math: 'H(j) = \frac{1}{1 + j} = \frac{1 - j}{2},\quad \lvert H(j)\rvert = \frac{1}{\sqrt2},\quad \angle H(j) = -\frac\pi4'
+        why: Rationalize the denominator.
+        check:
+          type: value
+          expr: 'Abs(1/(1 + I))'
+          value: '1/sqrt(2)'
+      - math: 'y_{ss}(t) = \frac{1}{\sqrt2}\cos\left(t - \frac\pi4\right) = \frac12\left(\cos t + \sin t\right)'
+        why: Scale by the gain and shift by the phase; expand with the angle-difference formula.
+        expr: '(cos(t) + sin(t))/2'
+    answer: '$y_{ss}(t) = \frac{1}{\sqrt2}\cos\left(t - \frac\pi4\right) = \frac12(\cos t + \sin t)$'
+    commonMistakes:
+      - >-
+        Adding the phase as $+\frac\pi4$; a low-pass system lags.
+      - >-
+        Including the transient $Ce^{-t}$ in the steady state.
+    verify:
+      type: ode
+      var: t
+      func: y
+      ode: "y' + y = cos(t)"
+      solution: '(cos(t) + sin(t))/2'
+
+  - id: diffeq.transfer-functions.p07
+    difficulty: 2
+    statement: 'A series RLC circuit with $L = 1$ H, $C = 0.1$ F and $R = 2\ \Omega$ has output across the capacitor. Find $H(s)$, the poles, $\omega_n$, $\zeta$, and the percent overshoot of the step response.'
+    hints:
+      - >-
+        $H = \frac{1}{LCs^2 + RCs + 1}$; divide by $LC$.
+      - >-
+        Match $s^2 + 2\zeta\omega_ns + \omega_n^2$. Overshoot is $e^{-\zeta\pi/\sqrt{1 - \zeta^2}}$.
+    steps:
+      - math: 'H(s) = \frac{1}{0.1s^2 + 0.2s + 1} = \frac{10}{s^2 + 2s + 10}'
+        why: Voltage divider with $Z_C = \frac{1}{sC}$ over the series total; multiply through by $10$.
+        check:
+          type: equal
+          lhs: '(1/(s*0.1))/(s*1 + 2 + 1/(s*0.1))'
+          rhs: '10/(s**2 + 2*s + 10)'
+          vars: [s]
+          domain: [0.5, 5]
+      - math: 'p = -1 \pm 3j'
+        why: Roots of $s^2 + 2s + 10$.
+        check:
+          type: solve
+          var: s
+          equation: 's**2 + 2*s + 10 = 0'
+          solutions: ['-1 + 3*I', '-1 - 3*I']
+          domain: complex
+      - math: '\omega_n = \sqrt{10} \approx 3.16,\qquad \zeta = \frac{2}{2\sqrt{10}} = \frac{1}{\sqrt{10}} \approx 0.316'
+        why: $\omega_n^2 = 10$ and $2\zeta\omega_n = 2$.
+      - math: '\text{overshoot} = e^{-\zeta\pi/\sqrt{1 - \zeta^2}} = e^{-\pi/3} \approx 35\%'
+        why: $\frac{\zeta}{\sqrt{1 - \zeta^2}} = \frac{1/\sqrt{10}}{3/\sqrt{10}} = \frac13$; equivalently, the ratio of real to imaginary part of the poles.
+        check:
+          type: value
+          expr: 'exp(-pi/3)'
+          value: '0.35091'
+          tol: 1.0e-4
+    answer: '$H = \frac{10}{s^2 + 2s + 10}$, poles $-1 \pm 3j$, $\omega_n = \sqrt{10}$, $\zeta = \frac{1}{\sqrt{10}}$, overshoot $\approx 35\%$'
+    commonMistakes:
+      - >-
+        Reading $\zeta = 1$ from the coefficient $2$ without dividing by $2\omega_n$.
+      - >-
+        Using the overshoot formula when there is a zero; here there is none, so it applies.
+    verify:
+      type: multi
+      parts:
+        - type: solve
+          var: s
+          equation: 's**2 + 2*s + 10 = 0'
+          solutions: ['-1 + 3*I', '-1 - 3*I']
+          domain: complex
+        - type: value
+          expr: 'exp(-(1/sqrt(10))*pi/sqrt(1 - 1/10))'
+          value: 'exp(-pi/3)'
+
+  - id: diffeq.transfer-functions.p08
+    difficulty: 2
+    statement: 'A system has $H(s) = \dfrac{2s + 1}{s^2 + 4s + 3}$. Write the differential equation that relates input $x$ to output $y$, and find the impulse response.'
+    hints:
+      - >-
+        Cross-multiply: $(s^2 + 4s + 3)Y = (2s + 1)X$, and read $s$ as $\frac{d}{dt}$.
+      - >-
+        Cover-up on $\frac{2s + 1}{(s + 1)(s + 3)}$.
+    steps:
+      - math: 'y^{\prime\prime} + 4y^{\prime} + 3y = 2x^{\prime} + x'
+        why: Each power of $s$ is a derivative (with zero initial conditions).
+      - math: '\frac{2s + 1}{(s + 1)(s + 3)} = \frac{-1/2}{s + 1} + \frac{5/2}{s + 3}'
+        why: 'Cover-up: at $s = -1$, $\frac{-1}{2}$; at $s = -3$, $\frac{-5}{-2}$.'
+        check:
+          type: partial-fractions
+          var: s
+          expr: '(2*s + 1)/((s + 1)*(s + 3))'
+          answer: '(-1/2)/(s + 1) + (5/2)/(s + 3)'
+      - math: 'h(t) = -\tfrac12e^{-t} + \tfrac52e^{-3t}'
+        why: Invert. Note $h(0^+) = 2$, the leading numerator coefficient, because the input derivative passes part of the impulse straight to $y^{\prime}$.
+        expr: '-exp(-t)/2 + 5*exp(-3*t)/2'
+    answer: '$y^{\prime\prime} + 4y^{\prime} + 3y = 2x^{\prime} + x$; $h(t) = -\frac12e^{-t} + \frac52e^{-3t}$'
+    commonMistakes:
+      - >-
+        Forgetting the $x^{\prime}$ term; the zero of $H$ comes from derivatives of the input.
+      - >-
+        Sign error in the cover-up at $s = -1$.
+    verify:
+      type: inverse-laplace
+      t: t
+      s: s
+      F: '(2*s + 1)/(s**2 + 4*s + 3)'
+      f: '-exp(-t)/2 + 5*exp(-3*t)/2'
+
+  - id: diffeq.transfer-functions.p09
+    difficulty: 3
+    statement: 'A motor position loop has plant $G(s) = \dfrac{1}{s(s + 4)}$ and proportional gain $K$ in unity feedback, so the closed loop is $T(s) = \dfrac{K}{s^2 + 4s + K}$. (a) For which $K$ is the loop stable? (b) Which $K$ gives critical damping? (c) Which $K$ gives $\zeta = 0.5$?'
+    hints:
+      - >-
+        Quadratic with positive leading coefficient: stable iff the other coefficients are positive.
+      - >-
+        $\omega_n = \sqrt K$ and $2\zeta\omega_n = 4$. Critical damping is $\zeta = 1$ (zero discriminant).
+    steps:
+      - math: 'K > 0'
+        why: Both coefficients $4$ and $K$ must be positive for both roots to have negative real part.
+      - math: '16 - 4K = 0 \Rightarrow K = 4'
+        why: Critical damping means a repeated real pole, so the discriminant of $s^2 + 4s + K$ is zero; the double pole is at $-2$.
+        check:
+          type: solve
+          var: K
+          equation: '16 - 4*K = 0'
+          solutions: ['4']
+      - math: '2\zeta\sqrt K = 4,\ \zeta = 0.5 \Rightarrow \sqrt K = 4 \Rightarrow K = 16'
+        why: Match the standard form; the poles become $-2 \pm 2\sqrt3\,j$.
+        check:
+          type: solve
+          var: s
+          equation: 's**2 + 4*s + 16 = 0'
+          solutions: ['-2 + 2*sqrt(3)*I', '-2 - 2*sqrt(3)*I']
+          domain: complex
+    answer: '(a) $K > 0$; (b) $K = 4$; (c) $K = 16$'
+    commonMistakes:
+      - >-
+        Using the open-loop poles $0, -4$ to judge closed-loop stability.
+      - >-
+        Solving $2\zeta\omega_n = 4$ with $\omega_n = K$ instead of $\sqrt K$.
+    verify:
+      type: multi
+      parts:
+        - type: solve
+          var: K
+          equation: '16 - 4*K = 0'
+          solutions: ['4']
+        - type: solve
+          var: K
+          equation: '2*(1/2)*sqrt(K) = 4'
+          solutions: ['16']
+
+  - id: diffeq.transfer-functions.p10
+    difficulty: 3
+    statement: 'A system $v^{\prime} + 2v = 2x$ (an RC filter with time constant $0.5$ s) starts with $v(0) = 3$ V and receives a $1$ V step input at $t = 0$. Split the response into zero-input and zero-state parts, and find $v(t)$.'
+    hints:
+      - >-
+        Transform: $sV - 3 + 2V = \frac2s$, so $V = \frac{3}{s + 2} + \frac{2}{s(s + 2)}$.
+      - >-
+        The second term is $H(s)X(s)$ with $H = \frac{2}{s + 2}$; the first comes only from $v(0)$.
+    steps:
+      - math: 'V(s) = \underbrace{\frac{3}{s + 2}}_{\text{zero input}} + \underbrace{\frac{2}{s + 2}\cdot\frac1s}_{\text{zero state}}'
+        why: The transfer function describes only the zero-state part.
+      - math: 'v_{zi} = 3e^{-2t},\qquad v_{zs} = 1 - e^{-2t}'
+        why: Invert each part; $\frac{2}{s(s + 2)} = \frac1s - \frac{1}{s + 2}$.
+        check:
+          type: partial-fractions
+          var: s
+          expr: '2/(s*(s + 2))'
+          answer: '1/s - 1/(s + 2)'
+      - math: 'v(t) = 1 + 2e^{-2t}\ \text{V}'
+        why: Add the parts. The output starts at $3$ and decays to the DC gain times the input, $H(0)\cdot 1 = 1$.
+        expr: '1 + 2*exp(-2*t)'
+    answer: '$v_{zi} = 3e^{-2t}$, $v_{zs} = 1 - e^{-2t}$, $v = 1 + 2e^{-2t}$ V'
+    commonMistakes:
+      - >-
+        Computing only $H(s)X(s)$ and ignoring the initial voltage.
+      - >-
+        Thinking the system is unstable because the output decreases; it is approaching its new steady state.
+    verify:
+      type: ode
+      var: t
+      func: v
+      ode: "v' + 2*v = 2"
+      solution: '1 + 2*exp(-2*t)'
+      ics:
+        v(0): 3
+
+  - id: diffeq.transfer-functions.p11
+    difficulty: 3
+    statement: 'The system $H(s) = \dfrac{2 - s}{(s + 1)(s + 2)}$ has a zero in the right half-plane. Find its step response, its DC gain, and the initial slope $y^{\prime}(0^+)$. What is unusual about the response?'
+    hints:
+      - >-
+        Step response: $\frac{2 - s}{s(s + 1)(s + 2)}$, by cover-up.
+      - >-
+        Initial value theorem for the slope: $y^{\prime}(0^+) = \lim_{s\to\infty} s\left[sY(s) - y(0)\right]$ with $y(0) = 0$.
+    steps:
+      - math: 'Y(s) = \frac{2 - s}{s(s + 1)(s + 2)} = \frac1s - \frac{3}{s + 1} + \frac{2}{s + 2}'
+        why: 'Cover-up: $\frac{2}{2} = 1$, $\frac{3}{(-1)(1)} = -3$, $\frac{4}{(-2)(-1)} = 2$.'
+        check:
+          type: partial-fractions
+          var: s
+          expr: '(2 - s)/(s*(s + 1)*(s + 2))'
+          answer: '1/s - 3/(s + 1) + 2/(s + 2)'
+      - math: 'y(t) = 1 - 3e^{-t} + 2e^{-2t},\qquad H(0) = 1'
+        why: Invert; the response settles at the DC gain.
+        expr: '1 - 3*exp(-t) + 2*exp(-2*t)'
+      - math: 'y^{\prime}(0^+) = \lim_{s\to\infty}\frac{s(2 - s)}{(s + 1)(s + 2)} = -1'
+        why: The response starts by moving the wrong way (undershoot) before rising to $1$. This is the signature of a right-half-plane zero.
+        check:
+          type: limit
+          var: s
+          expr: 's*(2 - s)/((s + 1)*(s + 2))'
+          to: oo
+          value: -1
+    answer: '$y = 1 - 3e^{-t} + 2e^{-2t}$, DC gain $1$, $y^{\prime}(0^+) = -1$: the step response first dips negative (undershoot) before settling at $1$'
+    commonMistakes:
+      - >-
+        Concluding the system is unstable because of the zero at $s = 2$; only poles determine stability.
+      - >-
+        Using $\lim_{s\to\infty} sY$ for the slope; that gives $y(0^+) = 0$.
+    verify:
+      type: inverse-laplace
+      t: t
+      s: s
+      F: '(2 - s)/(s*(s + 1)*(s + 2))'
+      f: '1 - 3*exp(-t) + 2*exp(-2*t)'
+
+  - id: diffeq.transfer-functions.p12
+    difficulty: 3
+    statement: 'In a series RLC circuit with $L = 1$ H, $C = 1$ F and $R = 0.5\ \Omega$, take the output across the resistor. Show that $H(s) = \dfrac{0.5s}{s^2 + 0.5s + 1}$, and compute $\lvert H(j\omega)\rvert$ at $\omega = 0$, $1$ and $2$ rad/s. What kind of filter is this?'
+    hints:
+      - >-
+        Voltage divider: $H = \frac{R}{sL + R + \frac{1}{sC}}$; multiply top and bottom by $s$.
+      - >-
+        At $\omega = 1 = \frac{1}{\sqrt{LC}}$ the inductor and capacitor impedances cancel.
+    steps:
+      - math: 'H(s) = \frac{R}{sL + R + 1/(sC)} = \frac{Rs}{Ls^2 + Rs + 1/C} = \frac{0.5s}{s^2 + 0.5s + 1}'
+        why: Multiply numerator and denominator by $s$ and insert the values.
+        check:
+          type: equal
+          lhs: '0.5/(s + 0.5 + 1/s)'
+          rhs: '0.5*s/(s**2 + 0.5*s + 1)'
+          vars: [s]
+          domain: [0.3, 4]
+      - math: '\lvert H(0)\rvert = 0,\qquad \lvert H(j)\rvert = \left\lvert\frac{0.5j}{-1 + 0.5j + 1}\right\rvert = 1'
+        why: The zero at $s = 0$ blocks DC; at resonance $j\omega L + \frac{1}{j\omega C} = 0$ and the whole input appears across $R$.
+        check:
+          type: value
+          expr: 'Abs(0.5*I/((I)**2 + 0.5*I + 1))'
+          value: 1
+      - math: '\lvert H(2j)\rvert = \left\lvert\frac{j}{-3 + j}\right\rvert = \frac{1}{\sqrt{10}} \approx 0.32'
+        why: Away from resonance the reactances dominate and the gain falls.
+        check:
+          type: value
+          expr: 'Abs(0.5*2*I/((2*I)**2 + 0.5*2*I + 1))'
+          value: '1/sqrt(10)'
+    answer: 'Gains $0$, $1$, $\frac{1}{\sqrt{10}}$ at $\omega = 0, 1, 2$: a band-pass filter centered at $\omega_0 = 1$ rad/s'
+    commonMistakes:
+      - >-
+        Taking the output across $C$ (low-pass) instead of $R$.
+      - >-
+        Computing $\lvert H\rvert$ by plugging in $s = \omega$ instead of $s = j\omega$.
+    verify:
+      type: multi
+      parts:
+        - type: value
+          expr: 'Abs(0.5*I/((I)**2 + 0.5*I + 1))'
+          value: 1
+        - type: value
+          expr: 'Abs(0.5*2*I/((2*I)**2 + 0.5*2*I + 1))'
+          value: '1/sqrt(10)'
+        - type: value
+          expr: 'Abs(0.5*0/(0 + 0 + 1))'
+          value: 0

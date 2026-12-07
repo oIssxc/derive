@@ -1,9 +1,172 @@
 ---
 id: diffeq.laplace-definition
 title: Definition and existence of the Laplace transform
-status: planned
+status: ready
 prerequisites:
   - calc2.improper-integrals
   - calc2.ibp
-estMinutes: 25
+  - calc2.eulers-formula
+estMinutes: 45
+description: Define the Laplace transform as an improper integral, compute it straight from the definition for exponentials, powers, sines and piecewise signals, and learn when it exists.
+flags: [important-ee]
+summary:
+  - label: Definition
+    tex: '\mathcal{L}\{f\}(s) = F(s) = \int_0^\infty e^{-st} f(t)\,dt'
+  - label: Constant and exponential
+    tex: '\mathcal{L}\{1\} = \frac{1}{s}\ (s > 0),\qquad \mathcal{L}\{e^{at}\} = \frac{1}{s - a}\ (s > a)'
+  - label: Powers
+    tex: '\mathcal{L}\{t^n\} = \frac{n!}{s^{n+1}},\qquad \mathcal{L}\{t^{a}\} = \frac{\Gamma(a + 1)}{s^{a+1}}\ (a > -1)'
+  - label: Sine and cosine
+    tex: '\mathcal{L}\{\sin bt\} = \frac{b}{s^2 + b^2},\qquad \mathcal{L}\{\cos bt\} = \frac{s}{s^2 + b^2}'
+  - label: Exponential order
+    tex: '\lvert f(t)\rvert \le Me^{ct} \ \Rightarrow\ F(s) \text{ exists for } s > c \text{ and } F(s) \to 0 \text{ as } s \to \infty'
 ---
+
+## A machine that turns calculus into algebra
+
+Every method so far attacks a differential equation in the "time domain": guess a form, differentiate, match coefficients. The Laplace transform takes a different route. It converts a function of time $f(t)$ into a function $F(s)$ of a new variable $s$, and it does so in a way that turns **differentiation into multiplication by $s$**. A linear ODE with constant coefficients becomes an *algebra* problem: solve for $F(s)$, then translate back.
+
+The translation is an integral. Multiply $f(t)$ by a decaying weight $e^{-st}$ and add up the result over all positive time:
+$$
+F(s) = \int_0^\infty e^{-st} f(t)\,dt.
+$$
+Think of $s$ as a knob. For each setting of the knob you get one number, $F(s)$, that measures "how much of $f$ survives" the weighting $e^{-st}$. Large $s$ crushes everything except the first instant; small $s$ lets the long-time behavior count. Collecting all those numbers gives the function $F$.
+
+<Definition term="Laplace transform">
+Let $f$ be defined for $t \ge 0$. Its Laplace transform is
+$$
+\mathcal{L}\{f(t)\} = F(s) = \int_0^\infty e^{-st} f(t)\,dt = \lim_{T\to\infty}\int_0^T e^{-st} f(t)\,dt,
+$$
+defined for every $s$ for which the improper integral converges. Convention: lowercase for the time function, uppercase for its transform ($y \leftrightarrow Y$, $v \leftrightarrow V$).
+</Definition>
+
+Only $t \ge 0$ matters. That is a feature: circuits and mechanical systems are switched on at some moment, called $t = 0$, and what happened before enters only through initial conditions.
+
+## The first transforms, straight from the definition
+
+**The constant 1.** For $s > 0$,
+$$
+\mathcal{L}\{1\} = \lim_{T\to\infty}\left[-\frac{e^{-st}}{s}\right]_0^T = \lim_{T\to\infty}\frac{1 - e^{-sT}}{s} = \frac1s.
+$$
+For $s \le 0$ the integral diverges. So the answer comes with a **region of convergence**, here $s > 0$.
+
+**The exponential $e^{at}$.** The integrand is $e^{-(s - a)t}$, so the same computation with $s - a$ in place of $s$ gives
+$$
+\mathcal{L}\{e^{at}\} = \frac{1}{s - a}, \qquad s > a.
+$$
+
+**Powers of $t$.** Integration by parts with $u = t^n$ moves one power of $t$ at a time: $\mathcal{L}\{t^n\} = \frac{n}{s}\mathcal{L}\{t^{n-1}\}$, so $\mathcal{L}\{t\} = \frac{1}{s^2}$, $\mathcal{L}\{t^2\} = \frac{2}{s^3}$ and in general $\mathcal{L}\{t^n\} = \frac{n!}{s^{n+1}}$.
+
+**Sine and cosine, both at once.** Allow $a$ to be complex: $a = ib$. Then $e^{ibt} = \cos bt + i\sin bt$ and
+$$
+\mathcal{L}\{e^{ibt}\} = \frac{1}{s - ib} = \frac{s + ib}{s^2 + b^2}.
+$$
+Real and imaginary parts give $\mathcal{L}\{\cos bt\} = \frac{s}{s^2 + b^2}$ and $\mathcal{L}\{\sin bt\} = \frac{b}{s^2 + b^2}$, with no double integration by parts.
+
+<Theorem name="Linearity">
+If $\mathcal{L}\{f\}$ and $\mathcal{L}\{g\}$ exist for $s > c$, then for constants $\alpha, \beta$,
+$$\mathcal{L}\{\alpha f + \beta g\} = \alpha F(s) + \beta G(s), \qquad s > c.$$
+</Theorem>
+
+Linearity is just linearity of the integral. Beware: there is **no** product rule. $\mathcal{L}\{fg\}$ is not $F(s)G(s)$ (the product of transforms corresponds to *convolution*, a later lesson).
+
+## When does the transform exist?
+
+The integral can fail at two places: at $t = \infty$ if $f$ grows too fast, and at finite points if $f$ blows up.
+
+<Definition term="Piecewise continuous; exponential order">
+$f$ is **piecewise continuous** on $[0, \infty)$ if on every finite interval it has at most finitely many jumps and is continuous between them, with finite one-sided limits at each jump. $f$ is of **exponential order $c$** if there are constants $M$ and $T$ with $\lvert f(t)\rvert \le Me^{ct}$ for all $t \ge T$.
+</Definition>
+
+<Theorem name="Existence">
+If $f$ is piecewise continuous on $[0, \infty)$ and of exponential order $c$, then $F(s) = \mathcal{L}\{f\}$ exists for all $s > c$. Moreover $F(s) \to 0$ as $s \to \infty$.
+</Theorem>
+
+Polynomials, $e^{at}$, sines, cosines, and every product and sum of them are of exponential order, so every forcing function you will meet in a circuits course qualifies. Functions like $e^{t^2}$ grow faster than any $e^{ct}$ and have **no** Laplace transform; $\tan t$ and $\frac1t$ blow up too badly at finite points.
+
+<Theorem name="Uniqueness (Lerch)">
+If $f$ and $g$ are piecewise continuous of exponential order and $F(s) = G(s)$ for all large $s$, then $f = g$ at every point where both are continuous.
+</Theorem>
+
+Uniqueness is what makes the method work: once you know $F$, you know $f$. The only ambiguity is the value at a jump, which no physical measurement can see anyway.
+
+<KeyIdea>The Laplace transform is an improper integral that weights $f(t)$ by $e^{-st}$. It exists for piecewise continuous functions that grow at most exponentially, it is linear, and it loses no information: different functions have different transforms.</KeyIdea>
+
+## Worked examples
+
+<WorkedExample title="An exponential, with its region of convergence">
+Find $\mathcal{L}\{e^{-3t}\}$ from the definition and state where it converges.
+
+<Solution>
+$$
+\int_0^T e^{-st}e^{-3t}\,dt = \int_0^T e^{-(s + 3)t}\,dt = \frac{1 - e^{-(s + 3)T}}{s + 3}.
+$$
+As $T \to \infty$, $e^{-(s+3)T} \to 0$ exactly when $s + 3 > 0$. So
+$$\mathcal{L}\{e^{-3t}\} = \frac{1}{s + 3}, \qquad s > -3.$$
+A decaying signal has a transform even for some negative $s$: the region of convergence starts at the growth rate of the signal.
+</Solution>
+</WorkedExample>
+
+<WorkedExample title="A rectangular voltage pulse">
+A source puts out $5$ V for $0 \le t < 2$ s and then switches off. Find the transform of the source voltage.
+
+<Solution>
+Split the integral where the formula changes; the second piece is zero:
+$$
+V(s) = \int_0^2 5e^{-st}\,dt + \int_2^\infty 0\,dt = 5\left[-\frac{e^{-st}}{s}\right]_0^2 = \frac{5\left(1 - e^{-2s}\right)}{s}.
+$$
+The factor $e^{-2s}$ records the switch-off time. In the step-functions lesson you will read such factors directly as time delays.
+</Solution>
+</WorkedExample>
+
+<WorkedExample title="A power times an exponential">
+Find $\mathcal{L}\{te^{2t}\}$ from the definition.
+
+<Solution>
+For $s > 2$, write $k = s - 2 > 0$, so the integrand is $te^{-kt}$. By parts with $u = t$, $dv = e^{-kt}\,dt$:
+$$
+\int_0^\infty te^{-kt}\,dt = \left[-\frac{t e^{-kt}}{k}\right]_0^\infty + \frac1k\int_0^\infty e^{-kt}\,dt = 0 + \frac{1}{k^2}.
+$$
+(The boundary term vanishes because $te^{-kt} \to 0$; exponential decay beats linear growth.) So
+$$\mathcal{L}\{te^{2t}\} = \frac{1}{(s - 2)^2},\qquad s > 2.$$
+Compare with $\mathcal{L}\{t\} = \frac{1}{s^2}$: multiplying by $e^{2t}$ replaced $s$ by $s - 2$. That pattern is the first shifting theorem of the next lesson.
+</Solution>
+</WorkedExample>
+
+<WorkedExample title="Charging capacitor">
+In an RC circuit with $R = 2\ \text{k}\Omega$, $C = 100\ \mu\text{F}$ switched onto a $9$ V battery at $t = 0$, the capacitor voltage is $v(t) = 9\left(1 - e^{-5t}\right)$. Find $V(s)$.
+
+<Solution>
+The time constant is $RC = 0.2$ s, hence the $e^{-5t}$. By linearity,
+$$
+V(s) = 9\,\mathcal{L}\{1\} - 9\,\mathcal{L}\{e^{-5t}\} = \frac9s - \frac{9}{s + 5} = \frac{45}{s(s + 5)}.
+$$
+Two checks you can always run: $V(s) \to 0$ as $s \to \infty$, as the existence theorem promises; and $sV(s) = \frac{45}{s + 5}$ tends to $9$ as $s \to 0$, the final voltage. That second fact is the final value theorem you will meet later in the unit.
+</Solution>
+</WorkedExample>
+
+<Callout kind="ee" title="Why an EE cares: s is complex frequency">
+- In circuits, $s$ is allowed to be complex: $s = \sigma + j\omega$. The weight $e^{-st} = e^{-\sigma t}e^{-j\omega t}$ is a decaying exponential times a pure oscillation, so $F(s)$ measures how much of $f$ looks like a damped sinusoid with decay rate $\sigma$ and frequency $\omega$.
+- Setting $\sigma = 0$ gives $F(j\omega)$, the Fourier transform of a causal signal: the frequency response you will plot as a Bode diagram.
+- EE texts use the **$0^-$ convention**: the integral starts just before $t = 0$, so a switch closing at $t = 0$, or an impulse at $t = 0$, is fully inside the integral. For ordinary functions $0^-$ and $0$ give the same answer.
+- Every component law becomes algebraic: an inductor, $v = L\,i^{\prime}$, becomes $V = sL\,I$ (plus an initial-condition term). This is how circuit simulators and your Signals and Systems course analyze circuits.
+</Callout>
+
+<Callout kind="warning">
+- $\mathcal{L}\{1\} = \frac1s$, not $1$. The transform of a constant is never a constant.
+- Always carry the region of convergence: $\mathcal{L}\{e^{at}\} = \frac{1}{s - a}$ only for $s > a$. Evaluating the limit $e^{-(s-a)T} \to 0$ requires it.
+- The sign in the exponent is $e^{-st}$. Using $e^{st}$ makes the integral diverge for almost everything.
+- $\mathcal{L}\{fg\} \ne F(s)\,G(s)$. Products in time are not products in $s$.
+- When $f$ is piecewise, split the integral at each break point and use the right formula on each piece.
+</Callout>
+
+<Callout kind="tip" title="Two sanity checks and a hidden case">
+Every legitimate transform satisfies $F(s) \to 0$ as $s \to \infty$, and for nice $f$, $sF(s) \to f(0^+)$. So if you compute $\mathcal{L}\{\sin 3t\}$ and get something like $\frac{s}{s^2 + 9}$, the second check flags it at once: $s \cdot \frac{s}{s^2+9} \to 1$, but $\sin 0 = 0$. Also, the existence theorem is sufficient, not necessary: $\frac{1}{\sqrt t}$ blows up at $0$, yet $\mathcal{L}\{t^{-1/2}\} = \sqrt{\pi/s}$ exists through the Gamma function, $\int_0^\infty t^{a}e^{-st}dt = \Gamma(a+1)/s^{a+1}$ for any $a > -1$.
+</Callout>
+
+## Further reading
+
+- Paul Dawkins, [*The Definition*](https://tutorial.math.lamar.edu/Classes/DE/LaplaceDefinition.aspx), Paul's Online Notes: careful limit computations, including the $e^{at}$ and $\sin$ cases.
+- Jiří Lebl, *Notes on Diffy Qs*, [§6.1 The Laplace transform](https://jirka.org/diffyqs/html/laplace_section.html): exponential order, existence and uniqueness, and functions with no transform.
+- MIT OCW 18.03SC, [Laplace transform: basics](https://ocw.mit.edu/courses/18-03sc-differential-equations-fall-2011/d40ad07a62996f6dad93b832f8de0e04_MIT18_03SCF11_s27_1text.pdf): the region of convergence and the $s$-plane picture.
+- Boyce and DiPrima, *Elementary Differential Equations and Boundary Value Problems*, §6.1 (definition, piecewise continuity, Theorem 6.1.2 on existence).

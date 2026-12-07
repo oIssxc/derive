@@ -1,8 +1,132 @@
 ---
 id: diffeq.step-functions
 title: Step functions and discontinuous forcing
-status: planned
+status: ready
 prerequisites:
   - diffeq.laplace-ivp
-estMinutes: 25
+estMinutes: 50
+description: Model switches and piecewise inputs with the Heaviside unit step, transform delayed signals with the second shifting theorem, and solve IVPs with discontinuous forcing.
+flags: [important-ee]
+summary:
+  - label: Unit step
+    tex: 'u_c(t) = u(t - c) = \begin{cases} 0, & t < c \\ 1, & t \ge c \end{cases},\qquad \mathcal{L}\{u_c\} = \frac{e^{-cs}}{s}'
+  - label: Second shift (delay)
+    tex: '\mathcal{L}\{u_c(t)f(t - c)\} = e^{-cs}F(s),\qquad \mathcal{L}^{-1}\{e^{-cs}F(s)\} = u_c(t)f(t - c)'
+  - label: Step times a function
+    tex: '\mathcal{L}\{u_c(t)g(t)\} = e^{-cs}\,\mathcal{L}\{g(t + c)\}'
+  - label: Window (on for a ≤ t < b)
+    tex: 'u_a(t) - u_b(t)'
 ---
+
+## Switches, written as functions
+
+Real inputs switch on and off: a battery connected at $t = 2$, a motor turned off after a minute, a valve opened for ten seconds. Writing such inputs as piecewise formulas is clumsy in a differential equation. The **unit step** packages a switch into one symbol.
+
+<Definition term="Unit step (Heaviside) function">
+For $c \ge 0$,
+$$
+u_c(t) = u(t - c) = \begin{cases} 0, & t < c, \\ 1, & t \ge c. \end{cases}
+$$
+EE texts write $u(t - c)$; Boyce–DiPrima write $u_c(t)$; software writes `Heaviside(t - c)`.
+</Definition>
+
+Building blocks:
+
+- **Switch on at $c$**: multiply by $u_c(t)$.
+- **Window from $a$ to $b$**: multiply by $u_a(t) - u_b(t)$, which is $1$ on $[a, b)$ and $0$ elsewhere.
+- **Change formula at $c$** from $f_1$ to $f_2$: $f_1(t) + u_c(t)\left(f_2(t) - f_1(t)\right)$. You add the *difference* at each switching time.
+
+For example $g(t) = \begin{cases} 2, & 0 \le t < 3 \\ t - 1, & t \ge 3 \end{cases}$ is $g = 2 + u_3(t)\left(t - 3\right)$.
+
+## Delays become exponentials
+
+<Theorem name="Second shifting theorem">
+If $F(s) = \mathcal{L}\{f(t)\}$ and $c \ge 0$, then
+$$
+\mathcal{L}\{u_c(t)f(t - c)\} = e^{-cs}F(s),\qquad\text{equivalently}\qquad \mathcal{L}^{-1}\{e^{-cs}F(s)\} = u_c(t)f(t - c).
+$$
+</Theorem>
+
+Proof: substitute $\tau = t - c$ in $\int_c^\infty e^{-st}f(t - c)\,dt = e^{-cs}\int_0^\infty e^{-s\tau}f(\tau)\,d\tau$. The graph of $u_c(t)f(t - c)$ is the graph of $f$ slid right by $c$ and zero before $c$.
+
+In practice the input usually looks like $u_c(t)g(t)$, with $g$ **not** written in terms of $t - c$. Then use the companion form
+$$
+\mathcal{L}\{u_c(t)g(t)\} = e^{-cs}\,\mathcal{L}\{g(t + c)\}.
+$$
+For instance $\mathcal{L}\{u_2(t)\,t^2\} = e^{-2s}\mathcal{L}\{(t + 2)^2\} = e^{-2s}\left(\frac{2}{s^3} + \frac{4}{s^2} + \frac{4}{s}\right)$.
+
+<KeyIdea>A delay of $c$ in time is a factor $e^{-cs}$ in the $s$-domain. When you see $e^{-cs}$ in $Y(s)$, invert the rest, then slide the result right by $c$ and switch it on at $c$.</KeyIdea>
+
+## Worked examples
+
+<WorkedExample title="Transform of a piecewise input">
+Find $\mathcal{L}\{g\}$ for $g(t) = \begin{cases} 0, & t < 1 \\ t, & 1 \le t < 3 \\ 0, & t \ge 3. \end{cases}$
+
+<Solution>
+$g = t\left(u_1(t) - u_3(t)\right)$. Using $\mathcal{L}\{u_c(t)g(t)\} = e^{-cs}\mathcal{L}\{g(t + c)\}$:
+$$
+\mathcal{L}\{tu_1\} = e^{-s}\mathcal{L}\{t + 1\} = e^{-s}\left(\frac{1}{s^2} + \frac1s\right),\qquad \mathcal{L}\{tu_3\} = e^{-3s}\left(\frac{1}{s^2} + \frac3s\right).
+$$
+So $G(s) = e^{-s}\left(\frac{1}{s^2} + \frac1s\right) - e^{-3s}\left(\frac{1}{s^2} + \frac3s\right)$.
+</Solution>
+</WorkedExample>
+
+<WorkedExample title="Inverting with a delay">
+Find $\mathcal{L}^{-1}\left\{\dfrac{e^{-2s}}{s(s + 1)}\right\}$.
+
+<Solution>
+Ignore the exponential and invert $F(s) = \frac{1}{s(s + 1)} = \frac1s - \frac{1}{s + 1}$: $f(t) = 1 - e^{-t}$. Then delay by $2$:
+$$
+\mathcal{L}^{-1}\left\{\frac{e^{-2s}}{s(s + 1)}\right\} = u_2(t)\left(1 - e^{-(t - 2)}\right).
+$$
+Every $t$ inside $f$ becomes $t - 2$, including the one in the exponent.
+</Solution>
+</WorkedExample>
+
+<WorkedExample title="RC circuit with a pulse">
+An RC circuit with $RC = 1$ s, initially uncharged, receives a $5$ V pulse lasting $2$ s: $v^{\prime} + v = 5\left(1 - u_2(t)\right)$, $v(0) = 0$. Find the capacitor voltage.
+
+<Solution>
+Transform: $(s + 1)V = 5\,\frac{1 - e^{-2s}}{s}$, so $V = 5\left(1 - e^{-2s}\right)\frac{1}{s(s + 1)}$. With $f(t) = 1 - e^{-t}$ from the previous example,
+$$
+v(t) = 5\left(1 - e^{-t}\right) - 5u_2(t)\left(1 - e^{-(t - 2)}\right).
+$$
+For $t < 2$ the capacitor charges toward $5$ V; at $t = 2$ it has reached $5(1 - e^{-2}) \approx 4.32$ V; after that, $v = 5(e^{2} - 1)e^{-t}$ decays. The voltage is **continuous** at $t = 2$ even though the input jumps: integrating a jump gives a corner, not a jump.
+</Solution>
+</WorkedExample>
+
+<WorkedExample title="A spring whose forcing turns off">
+Solve $y^{\prime\prime} + 4y = g(t)$, $y(0) = y^{\prime}(0) = 0$, where $g = 4$ for $0 \le t < \pi$ and $0$ after.
+
+<Solution>
+$g = 4\left(1 - u_\pi(t)\right)$, so $Y = 4\left(1 - e^{-\pi s}\right)\frac{1}{s(s^2 + 4)}$. Since $\frac{4}{s(s^2 + 4)} = \frac1s - \frac{s}{s^2 + 4} \to 1 - \cos 2t$,
+$$
+y = 1 - \cos 2t - u_\pi(t)\left(1 - \cos 2(t - \pi)\right) = (1 - \cos 2t)\left(1 - u_\pi(t)\right).
+$$
+After $t = \pi$ the mass is exactly at rest at equilibrium: the force was switched off after exactly one full period, when $y = y^{\prime} = 0$.
+</Solution>
+</WorkedExample>
+
+<Callout kind="ee" title="Why an EE cares">
+- $u(t)$ is the idealized switch. The **step response** (output for input $u(t)$ with zero initial conditions) is the standard test of every amplifier, filter and control loop: rise time, overshoot and settling time are all read from it.
+- Digital signals are sums of shifted steps: a bit stream or a PWM wave is $\sum \pm u(t - c_k)$, so its transform is $\frac1s\sum \pm e^{-c_ks}$.
+- $e^{-cs}$ is the transfer function of a pure **time delay** (transport lag, a transmission line). It is not rational, which is why delays make control design hard.
+</Callout>
+
+<Callout kind="warning">
+- $\mathcal{L}\{u_c(t)g(t)\}$ is **not** $e^{-cs}G(s)$. Shift the function first: use $g(t + c)$.
+- When inverting $e^{-cs}F(s)$, replace **every** $t$ in $f$ by $t - c$, and keep the factor $u_c(t)$.
+- A window $u_a - u_b$ needs both steps; leaving out $-u_b$ keeps the input on forever.
+- The response of a second-order system to a jump is continuous with a continuous first derivative; only $y^{\prime\prime}$ jumps. If your answer jumps, recheck the delays.
+</Callout>
+
+<Callout kind="tip" title="Write piecewise inputs by adding differences">
+For an input with many pieces, list the formula on each interval and write $g = g_1 + u_{c_1}(g_2 - g_1) + u_{c_2}(g_3 - g_2) + \cdots$. Then transform each term with $\mathcal{L}\{u_c(t)h(t)\} = e^{-cs}\mathcal{L}\{h(t + c)\}$. A ramp that levels off, $g = t$ for $t < 1$ and $1$ after, becomes $t - u_1(t)(t - 1)$, with transform $\frac{1 - e^{-s}}{s^2}$: a "ramp minus a delayed ramp".
+</Callout>
+
+## Further reading
+
+- Paul Dawkins, [*Step Functions*](https://tutorial.math.lamar.edu/Classes/DE/StepFunctions.aspx) and [*IVPs with Step Functions*](https://tutorial.math.lamar.edu/Classes/DE/IVPWithStepFunction.aspx), Paul's Online Notes.
+- Jiří Lebl, *Notes on Diffy Qs*, [§6.1–6.2](https://jirka.org/diffyqs/html/LT_chapter.html): the Heaviside function and the shifting property.
+- Brown University APMA 0330, [*Heaviside function*](https://www.cfm.brown.edu/people/dobrush/am33/Mathematica/ch6/heaviside.html): many piecewise examples with computer checks.
+- Boyce and DiPrima, §6.3–6.4 (step functions; ODEs with discontinuous forcing).
