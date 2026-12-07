@@ -1,9 +1,167 @@
 ---
 id: physics1.center-of-mass
 title: Center of mass
-status: planned
+status: ready
 prerequisites:
   - physics1.momentum-conservation
   - calc2.center-of-mass
-estMinutes: 25
+estMinutes: 50
+description: Locate the mass-weighted average position of particles, rods and plates (by integration when the density varies), and use the fact that it moves like a single particle under the external forces alone.
+summary:
+  - label: Discrete particles
+    tex: '\vec r_{\text{cm}} = \frac{1}{M}\sum_j m_j\vec r_j,\qquad M = \sum_j m_j'
+  - label: Continuous object
+    tex: '\vec r_{\text{cm}} = \frac{1}{M}\int \vec r\,dm,\qquad dm = \lambda\,dx \ \text{or}\ \sigma\,dA'
+  - label: Nonuniform rod
+    tex: 'x_{\text{cm}} = \frac{\int_0^L x\,\lambda(x)\,dx}{\int_0^L \lambda(x)\,dx}'
+  - label: Velocity and momentum of the CM
+    tex: '\vec v_{\text{cm}} = \frac{1}{M}\sum_j m_j\vec v_j,\qquad \vec p_{\text{tot}} = M\vec v_{\text{cm}}'
+  - label: Motion of the CM
+    tex: '\vec F_{\text{net,ext}} = M\vec a_{\text{cm}} = \frac{d\vec p_{\text{tot}}}{dt}'
+  - label: Semicircular plate and arc
+    tex: 'y_{\text{cm,plate}} = \frac{4R}{3\pi},\qquad y_{\text{cm,arc}} = \frac{2R}{\pi}'
 ---
+
+## The idea: one point that stands in for the whole object
+
+Throw a wrench end over end across a frictionless table and watch it closely. Every point of the wrench traces a complicated looping path, except one: a single point moves in a perfectly straight line at constant speed. That point is the **center of mass** (CM). Toss the same wrench through the air and that one point follows a clean parabola while the rest of the wrench spins around it.
+
+The center of mass is the **mass-weighted average position** of a system. Heavier parts pull the average toward themselves; a part twice as massive counts twice. For two particles it sits on the line between them, closer to the heavier one, and the distances are in inverse ratio to the masses (that is just the seesaw balance rule). For a solid object it is the balance point: support a plate there and it does not tip, because gravity's torques about that point cancel.
+
+Why it matters in a momentum unit: the total momentum of any system equals the total mass times the CM velocity, $\vec p_{\text{tot}} = M\vec v_{\text{cm}}$. Internal forces (springs between parts, the explosion inside a firework shell, your feet pushing on a boat) come in Newton's-third-law pairs and cancel in the total. So **only external forces can change how the CM moves**. A shell that bursts in mid-air scatters fragments everywhere, but their center of mass keeps following the original parabola until the first piece hits something.
+
+Play with the plates below. The dot is the centroid (the CM of a uniform plate). Notice that it always sits toward the wide, heavy part of the shape, and that for the semicircle it lies at $4R/(3\pi) \approx 0.42R$ above the flat edge.
+
+<CentroidExplorer region="semicircle" />
+
+<Definition term="Center of mass">
+For particles of masses $m_j$ at positions $\vec r_j$, with total mass $M = \sum m_j$,
+$$
+\vec r_{\text{cm}} = \frac{1}{M}\sum_j m_j \vec r_j,
+\qquad\text{i.e.}\qquad
+x_{\text{cm}} = \frac{\sum m_j x_j}{M},\ \ y_{\text{cm}} = \frac{\sum m_j y_j}{M},\ \ z_{\text{cm}} = \frac{\sum m_j z_j}{M}.
+$$
+For a continuous object, chop it into elements of mass $dm$ and let the sum become an integral:
+$$
+\vec r_{\text{cm}} = \frac{1}{M}\int \vec r\,dm,
+\qquad M = \int dm .
+$$
+For a rod along $x$ with linear density $\lambda(x)$ (kg/m), $dm = \lambda\,dx$; for a thin plate with surface density $\sigma$ (kg/m²), $dm = \sigma\,dA$. If the density is uniform it cancels, and the CM is the geometric **centroid**.
+</Definition>
+
+<Theorem name="Motion of the center of mass">
+Differentiating the definition gives $\vec v_{\text{cm}} = \frac{1}{M}\sum m_j\vec v_j$, so the total momentum is $\vec p_{\text{tot}} = M\vec v_{\text{cm}}$. Differentiating again and summing Newton's second law over all particles, the internal forces cancel in pairs and
+$$
+\vec F_{\text{net,ext}} = M\vec a_{\text{cm}} = \frac{d\vec p_{\text{tot}}}{dt}.
+$$
+The CM moves exactly like a single particle of mass $M$ acted on by the net external force. If $\vec F_{\text{net,ext}} = \vec 0$, the CM velocity is constant, and a CM that starts at rest stays put.
+</Theorem>
+
+<KeyIdea>The center of mass is the mass-weighted average position, and it moves as if all the mass were there and only the external forces acted on it.</KeyIdea>
+
+### How to solve these
+
+1. **Choose axes and an origin** that make the arithmetic easy: put the origin on one mass or on a symmetry axis.
+2. **Use symmetry first.** If the object (with its density) is symmetric about a line, the CM lies on that line. That often removes one or two coordinates.
+3. **Discrete pieces:** list $m_j$ and $(x_j, y_j)$ for each piece (treat each uniform sub-shape as a point at its own centroid), then take the weighted averages.
+4. **Continuous object:** write $dm$ in terms of one variable ($\lambda\,dx$, $\sigma\,dA$, $\lambda R\,d\theta$ for an arc), compute $M = \int dm$ and $\int x\,dm$ with the same limits, and divide.
+5. **Moving systems:** ask whether there is a net external force in the direction of interest. If not, $x_{\text{cm}}$ (or $v_{\text{cm}}$) is fixed in that direction, and that one equation usually finishes the problem.
+
+## Worked examples
+
+<WorkedExample title="Where a quadcopter balances">
+A small quadcopter frame is modeled as four $0.060$ kg motors at the corners of a square, $(\pm 0.150, \pm 0.150)$ m, a $0.240$ kg battery at $(0.040, 0)$ m and a $0.080$ kg camera at $(0.120, -0.050)$ m (the frame itself is light and symmetric about the origin). Where is the center of mass, and why does the flight controller care?
+
+<Solution>
+The four motors are symmetric about the origin, so their weighted sum is zero in both $x$ and $y$; they only add to the total mass:
+$$
+M = 4(0.060) + 0.240 + 0.080 = 0.560\ \text{kg}.
+$$
+Then
+$$
+x_{\text{cm}} = \frac{(0.240)(0.040) + (0.080)(0.120)}{0.560} = \frac{0.0096 + 0.0096}{0.560} = 0.0343\ \text{m},
+$$
+$$
+y_{\text{cm}} = \frac{(0.080)(-0.050)}{0.560} = -0.00714\ \text{m}.
+$$
+The CM sits $3.4$ cm forward and $0.7$ cm to the side of the geometric center. In a hover the four thrusts must have zero torque about the CM, so the front motors must spin faster than the rear ones. Builders slide the battery along its strap until $x_{\text{cm}} \approx 0$ so the motors share the load evenly.
+</Solution>
+</WorkedExample>
+
+<WorkedExample title="A tapered rod: integrating a nonuniform density">
+A $2.00$ m tapered aluminum mast has linear density $\lambda(x) = \lambda_0\left(1 - \dfrac{x}{2L}\right)$, where $x$ is measured from the thick base, $L = 2.00$ m and $\lambda_0 = 3.00$ kg/m. Find its mass and the height of its center of mass.
+
+<Solution>
+With $dm = \lambda(x)\,dx$,
+$$
+M = \int_0^L \lambda_0\left(1 - \frac{x}{2L}\right)dx = \lambda_0\left(L - \frac{L}{4}\right) = \frac{3}{4}\lambda_0 L = \frac34(3.00)(2.00) = 4.50\ \text{kg}.
+$$
+The first moment is
+$$
+\int_0^L x\,\lambda_0\left(1 - \frac{x}{2L}\right)dx = \lambda_0\left(\frac{L^2}{2} - \frac{L^2}{6}\right) = \frac{1}{3}\lambda_0 L^2 = 4.00\ \text{kg·m}.
+$$
+So
+$$
+x_{\text{cm}} = \frac{\lambda_0 L^2/3}{3\lambda_0 L/4} = \frac{4L}{9} = 0.889\ \text{m}.
+$$
+Check: a uniform mast would give $L/2 = 1.00$ m. More mass near the base pulls the CM down, to $0.889$ m. The answer $4L/9$ does not depend on $\lambda_0$, as it must: doubling every density does not move the balance point.
+</Solution>
+</WorkedExample>
+
+<WorkedExample title="A semicircular plate">
+Find the center of mass of a uniform semicircular plate of radius $R$, flat edge on the $x$-axis.
+
+<Solution>
+By symmetry $x_{\text{cm}} = 0$. For $y$, slice the plate into horizontal strips of thickness $dy$ at height $y$. A strip has width $2\sqrt{R^2 - y^2}$, so $dm = \sigma\,2\sqrt{R^2 - y^2}\,dy$ and
+$$
+\int y\,dm = 2\sigma\int_0^R y\sqrt{R^2 - y^2}\,dy = 2\sigma\left[-\tfrac13 (R^2 - y^2)^{3/2}\right]_0^R = \frac{2\sigma R^3}{3}.
+$$
+The mass is $M = \sigma\cdot\frac12\pi R^2$. Dividing,
+$$
+y_{\text{cm}} = \frac{2\sigma R^3/3}{\sigma\pi R^2/2} = \frac{4R}{3\pi} \approx 0.424R .
+$$
+For a $30.0$ cm radius steel half-disk, that is $12.7$ cm above the flat edge. (Compare the semicircular **wire**, where all the mass is at distance $R$: its CM is higher, at $2R/\pi \approx 0.637R$.)
+</Solution>
+</WorkedExample>
+
+<WorkedExample title="A firework shell that bursts at the top">
+A $3.00$ kg shell is launched at $40.0$ m/s at $60.0^\circ$ above level ground. At the top of its path it explodes into two equal halves. One half is momentarily at rest just after the burst and falls straight down. Where does the other half land? Ignore air resistance.
+
+<Solution>
+The explosion forces are internal, and gravity is the only external force, so the CM keeps following the original parabola and lands where the unexploded shell would have:
+$$
+R = \frac{v_0^2\sin 2\theta}{g} = \frac{(40.0)^2\sin 120^\circ}{9.80} = 141.4\ \text{m}.
+$$
+The burst happens at the top, $x = R/2 = 70.7$ m, and the first half falls straight down there. Both halves start with zero vertical velocity at the same height, so they land at the same time, and at that moment
+$$
+x_{\text{cm}} = \frac{m(R/2) + m\,x_2}{2m} = R \quad\Rightarrow\quad x_2 = \frac{3R}{2} = 212\ \text{m}.
+$$
+The equal landing times matter: if one piece lands first, the ground pushes on it and from then on the CM no longer follows the parabola.
+</Solution>
+</WorkedExample>
+
+<Callout kind="ee" title="Millman's theorem is a center-of-mass formula">
+Connect several voltage sources $V_j$, each through its own conductance $G_j = 1/R_j$, to one common node. Kirchhoff's current law at that node gives
+$$
+V_{\text{node}} = \frac{\sum_j G_j V_j}{\sum_j G_j},
+$$
+which is exactly $x_{\text{cm}} = \sum m_j x_j / \sum m_j$ with conductances playing the role of masses: the node voltage is "pulled" toward the stiffest (lowest-resistance) source. The same weighted average appears for the **center of charge** of a charge distribution: far away, a cluster of like charges looks like one point charge at the charge-weighted average position, and the first correction (the dipole moment) is measured about that point. Battery-pack designers also track the physical CM, because large packs in vehicles are placed low and central to keep the car's CM low.
+</Callout>
+
+<Callout kind="tip" title="Holes are negative mass">
+To find the CM of a plate with a hole, treat it as the full plate plus a "negative-mass" disk where the hole is: $x_{\text{cm}} = (M_{\text{full}}x_{\text{full}} - m_{\text{hole}}x_{\text{hole}})/(M_{\text{full}} - m_{\text{hole}})$. The CM moves **away** from the hole. Two quick sanity checks on any CM answer: it must lie inside the smallest convex region that encloses all the mass (so a negative coordinate for an object entirely at positive $x$ means an error), and it must not depend on the overall density scale ($\lambda_0$ or $\sigma$ should cancel).
+</Callout>
+
+<Callout kind="warning">
+- Dividing by the number of particles instead of the total mass: the CM is a **mass-weighted** average.
+- Forgetting a particle that sits at the origin in $M$: it contributes nothing to $\sum m_j x_j$ but still counts in the denominator.
+- Writing $dm = \lambda\,dx$ and then using different limits (or a different variable) for $M$ and for $\int x\,dm$.
+- Assuming the CM of a nonuniform rod is at the middle. Only a uniform density (or a symmetric one) gives $L/2$.
+- Using the CM-follows-the-parabola argument after one fragment has already hit the ground: from then on the ground exerts an external force.
+- Confusing the semicircular plate ($4R/3\pi$) with the semicircular wire ($2R/\pi$).
+</Callout>
+
+## Further reading
+
+- OpenStax, *University Physics Volume 1*, [§9.6 Center of Mass](https://openstax.org/books/university-physics-volume-1/pages/9-6-center-of-mass): discrete and continuous definitions, the motion-of-the-CM theorem and a problem-solving strategy.
+- HyperPhysics, [Center of Mass](https://hyperphysics.gsu.edu/hbase/cm.html): the definition with a two-mass balance picture and the sum and integral forms for discrete and continuous mass distributions.

@@ -1,9 +1,190 @@
 ---
 id: physics1.rotational-work-power
 title: Work, energy and power in rotation
-status: planned
+status: ready
 prerequisites:
   - physics1.torque
   - physics1.energy-conservation
-estMinutes: 25
+estMinutes: 45
+description: Torque acting through an angle does work, that work changes rotational kinetic energy, and torque times angular speed is the power a motor or engine delivers.
+flags: [important-ee]
+summary:
+  - label: Rotational work (variable torque)
+    tex: 'W = \int_{\theta_A}^{\theta_B} \tau\,d\theta'
+  - label: Rotational work (constant torque)
+    tex: 'W = \tau\,\Delta\theta'
+  - label: Work-energy theorem for rotation
+    tex: 'W_{\text{net}} = \tfrac12 I\omega_f^2 - \tfrac12 I\omega_i^2'
+  - label: Rotational power
+    tex: 'P = \frac{dW}{dt} = \tau\,\omega'
+  - label: Pulley systems (rope does not slip)
+    tex: 'K = \tfrac12 m v^2 + \tfrac12 I\omega^2,\quad v = R\omega'
+  - label: Linear motor curve, peak power
+    tex: 'P_{\max} = \tfrac14\,\tau_s\,\omega_0 \ \text{at}\ \omega = \tfrac12\omega_0'
 ---
+
+## The idea
+
+In linear motion, a force pushing through a distance does work, and that work shows up as kinetic energy. Rotation has exactly the same story with the variables swapped: a **torque** turning through an **angle** does work, and that work shows up as **rotational kinetic energy** $\tfrac12 I\omega^2$.
+
+Why does torque times angle give work? Push tangentially on the rim of a wheel of radius $r$ with force $F$. When the wheel turns by $d\theta$, the point you push on moves a distance $ds = r\,d\theta$ along the force, so
+
+$$
+dW = F\,ds = F r\,d\theta = \tau\,d\theta .
+$$
+
+Only the tangential part of the force matters, which is exactly the part that makes torque. A force through the axle (the bearing force, or the weight of a wheel balanced on its axle) has no torque about the axis and does no work.
+
+Divide $dW = \tau\,d\theta$ by $dt$ and you get the rotational power, $P = \tau\omega$. This is the single most used formula on a motor's datasheet: torque and speed together set the mechanical power.
+
+| Linear | Rotational |
+| --- | --- |
+| $W = \int F\,dx$ | $W = \int \tau\,d\theta$ |
+| $K = \tfrac12 m v^2$ | $K = \tfrac12 I\omega^2$ |
+| $W_{\text{net}} = \Delta K$ | $W_{\text{net}} = \Delta K_{\text{rot}}$ |
+| $P = F v$ | $P = \tau\omega$ |
+
+<Definition term="Rotational work">
+The work done by a torque $\tau(\theta)$ about a fixed axis as the body turns from $\theta_A$ to $\theta_B$ is $W = \int_{\theta_A}^{\theta_B} \tau\,d\theta$, with $\theta$ in radians. For a constant torque, $W = \tau\,\Delta\theta$.
+</Definition>
+
+<Theorem name="Work-energy theorem for rotation">
+For a rigid body rotating about a fixed axis, the net work done by all the torques equals the change in its rotational kinetic energy:
+$W_{\text{net}} = \int \tau_{\text{net}}\,d\theta = \tfrac12 I\omega_f^2 - \tfrac12 I\omega_i^2.$
+It follows from $\tau_{\text{net}} = I\alpha$ and the chain rule $\alpha = \frac{d\omega}{dt} = \omega\frac{d\omega}{d\theta}$, so $\tau_{\text{net}}\,d\theta = I\omega\,d\omega$.
+</Theorem>
+
+<Theorem name="Rotational power">
+The instantaneous power delivered by a torque $\tau$ to a body spinning at $\omega$ is $P = \tau\omega$ (watts when $\tau$ is in N·m and $\omega$ in rad/s).
+</Theorem>
+
+<KeyIdea>Torque is to angle what force is to distance: $\int \tau\,d\theta$ is work, $\tfrac12 I\omega^2$ is where it goes, and $\tau\omega$ is how fast it gets there.</KeyIdea>
+
+### Systems that translate and rotate
+
+Most real problems mix the two: a hanging load on a rope wrapped around a heavy pulley, an elevator car on a drum, a cart pulled by a winch. Treat the whole system with one energy equation. Every moving piece gets its own kinetic energy term,
+
+$$
+K_{\text{system}} = \sum \tfrac12 m_i v_i^2 + \sum \tfrac12 I_j \omega_j^2 ,
+$$
+
+and a rope that does not slip ties them together: the rope speed equals the rim speed, $v = R\omega$. The tension forces are internal to the system and drop out (they do positive work on the pulley and equal negative work on the block).
+
+A handy way to see the result: after substituting $\omega = v/R$, a pulley of inertia $I$ behaves like an extra **effective mass** $I/R^2$ that has to be accelerated with the load. A uniform disk pulley ($I = \tfrac12 MR^2$) adds half its mass.
+
+### How to solve these
+
+1. **Pick the system.** Include every object that moves together (blocks, pulleys, drums). Internal tensions then cancel.
+2. **List the energy flows.** Gravity (use $mgh$), springs, motor torques ($\int\tau\,d\theta$), and nonconservative losses (friction $-\mu_k F_n d$, brakes $-\int \tau_b\,d\theta$).
+3. **Write every kinetic energy term** and use the no-slip constraints $v = R\omega$ to reduce to one unknown speed.
+4. **Convert units first.** Revolutions to radians ($\times 2\pi$), rpm to rad/s ($\times \pi/30$).
+5. **For power questions,** use $P = \tau\omega$ at an instant, or $P_{\text{avg}} = \Delta K / \Delta t$ over an interval.
+6. **Sanity check.** Set the pulley mass to zero or the friction to zero and make sure you recover a familiar answer.
+
+## Worked examples
+
+<WorkedExample title="Spinning up a flywheel with a constant torque">
+A uniform solid-disk flywheel has mass $40.0$ kg and radius $0.250$ m. A motor applies a constant net torque of $15.0$ N·m. Starting from rest, how fast is it spinning (in rpm) after $50.0$ revolutions, and how much energy does it then store?
+
+<Solution>
+**Moment of inertia.** $I = \tfrac12 MR^2 = \tfrac12(40.0)(0.250)^2 = 1.25\ \text{kg·m}^2$.
+
+**Work done by the torque.** The torque is constant, so $W = \tau\,\Delta\theta$ with the angle in radians:
+
+$$
+\Delta\theta = 50.0 \times 2\pi = 314.2\ \text{rad},\qquad W = (15.0)(314.2) = 4.71\times 10^{3}\ \text{J}.
+$$
+
+**Work-energy theorem.** Starting from rest, $W = \tfrac12 I\omega_f^2$:
+
+$$
+\omega_f = \sqrt{\frac{2W}{I}} = \sqrt{\frac{2(4712)}{1.25}} = 86.8\ \text{rad/s} = 86.8 \times \frac{30}{\pi} \approx 829\ \text{rpm}.
+$$
+
+The stored energy is simply the work done, $4.71\ \text{kJ}$. No kinematics equations (and no time) were needed: the energy method skips straight from angle to speed.
+</Solution>
+</WorkedExample>
+
+<WorkedExample title="Work done by a torque that weakens as it turns (calculus)">
+A torsion-spring actuator applies a torque $\tau(\theta) = 8.0 - 2.0\,\theta$ N·m (with $\theta$ in radians) to a rotor of moment of inertia $0.040\ \text{kg·m}^2$ that starts from rest. Friction is negligible. Find the rotor's angular speed when $\theta = 3.0$ rad, and the angle at which its speed is largest.
+
+<Solution>
+**Work is the integral of torque over angle.**
+
+$$
+W = \int_0^{3.0} (8.0 - 2.0\,\theta)\,d\theta = \Big[8.0\,\theta - \theta^2\Big]_0^{3.0} = 24.0 - 9.0 = 15.0\ \text{J}.
+$$
+
+**Work-energy theorem.** $\tfrac12 I\omega^2 = 15.0$ J, so
+
+$$
+\omega = \sqrt{\frac{2(15.0)}{0.040}} = \sqrt{750} = 27.4\ \text{rad/s}.
+$$
+
+**Where is the speed largest?** The kinetic energy is $K(\theta) = \int_0^\theta \tau\,d\theta' = 8.0\,\theta - \theta^2$. Setting $dK/d\theta = \tau(\theta) = 0$ gives $\theta = 4.0$ rad. That makes sense: the rotor speeds up as long as the torque is positive and starts slowing once the torque reverses. At $\theta = 4.0$ rad, $K = 16.0$ J and $\omega = 28.3$ rad/s.
+</Solution>
+</WorkedExample>
+
+<WorkedExample title="A hoist with a heavy drum: energy of a combined system">
+A construction hoist lowers a $60.0$ kg load on a cable wound around a drum, a uniform solid cylinder of mass $80.0$ kg and radius $0.200$ m. The brake is released with the load at rest. Ignoring bearing friction, how fast is the load moving after it has dropped $2.50$ m, and what is the drum's angular speed?
+
+<Solution>
+**System:** load + drum + cable (cable mass negligible). The tension is internal and drops out. Gravity is the only force doing work on the system.
+
+**Energy conservation** with $\omega = v/R$ and $I = \tfrac12 MR^2$:
+
+$$
+m g h = \tfrac12 m v^2 + \tfrac12\left(\tfrac12 M R^2\right)\left(\frac{v}{R}\right)^2 = \tfrac12\left(m + \tfrac12 M\right) v^2 .
+$$
+
+The drum acts like an extra $40.0$ kg that must be set in motion. Solving,
+
+$$
+v = \sqrt{\frac{2 m g h}{m + M/2}} = \sqrt{\frac{2(60.0)(9.80)(2.50)}{100.0}} = 5.42\ \text{m/s},\qquad \omega = \frac{v}{R} = 27.1\ \text{rad/s}.
+$$
+
+**Check:** with a massless drum ($M \to 0$) this becomes $v = \sqrt{2gh} = 7.00$ m/s, free fall. The heavy drum takes $40\%$ of the energy.
+</Solution>
+</WorkedExample>
+
+<WorkedExample title="Where a DC motor delivers the most power (calculus)">
+A small permanent-magnet DC motor has a straight-line torque-speed curve: stall torque $\tau_s = 0.120$ N·m at $\omega = 0$, falling linearly to zero at the no-load speed $\omega_0 = 900$ rad/s. At what speed does it deliver the most mechanical power, and how much?
+
+<Solution>
+**Torque as a function of speed:** $\tau(\omega) = \tau_s\left(1 - \dfrac{\omega}{\omega_0}\right)$.
+
+**Power:** $P(\omega) = \tau\omega = \tau_s\left(\omega - \dfrac{\omega^2}{\omega_0}\right)$, a downward parabola that is zero at stall and at no load.
+
+**Maximize:** $\dfrac{dP}{d\omega} = \tau_s\left(1 - \dfrac{2\omega}{\omega_0}\right) = 0 \Rightarrow \omega = \tfrac12\omega_0 = 450$ rad/s. There the torque is $\tfrac12\tau_s$, so
+
+$$
+P_{\max} = \left(\tfrac12\tau_s\right)\left(\tfrac12\omega_0\right) = \tfrac14(0.120)(900) = 27.0\ \text{W}.
+$$
+
+Engineers size gear ratios so that the load sits near this half-speed point when peak power matters, and well above it when efficiency matters (copper losses are largest at high torque).
+</Solution>
+</WorkedExample>
+
+<Callout kind="ee" title="P = τω is the mechanical twin of P = VI">
+In a DC motor the torque is proportional to the current, $\tau = K_t I$, and the back EMF is proportional to the speed, $\mathcal{E} = K_e\omega$. In SI units $K_t = K_e$ (same number, N·m/A = V·s/rad), which is just energy conservation: the electrical power converted, $\mathcal{E} I = K_e\omega I$, equals the mechanical power $\tau\omega = K_t I\omega$. The same analogy runs further: a flywheel storing $\tfrac12 I\omega^2$ is the mechanical version of a capacitor storing $\tfrac12 CV^2$ (or an inductor storing $\tfrac12 L I^2$), which is why flywheel energy-storage systems are used for grid frequency regulation and as ride-through backup in uninterruptible power supplies.
+</Callout>
+
+<Callout kind="tip" title="Two quick conversions worth memorizing">
+- rpm to rad/s: multiply by $\pi/30 \approx 0.1047$. So $3000$ rpm $\approx 314$ rad/s.
+- Shaft power in kilowatts from torque in N·m and speed in rpm: $P\,[\text{kW}] = \dfrac{\tau\,[\text{N·m}] \times n\,[\text{rpm}]}{9549}$. The 9549 is just $60000/(2\pi)$. Nameplate data on industrial motors is given this way.
+- Unit check: N·m × rad/s = J/s = W, because the radian is dimensionless. If a power comes out a factor of about 6 or 10 off, you probably forgot $2\pi$ or $\pi/30$.
+</Callout>
+
+<Callout kind="warning">
+- Using revolutions or degrees in $W = \tau\,\Delta\theta$ or $P = \tau\omega$; the angle must be in radians.
+- Forgetting the pulley's kinetic energy in a block-and-pulley problem, or giving it $\tfrac12 M v^2$ instead of $\tfrac12 I\omega^2$.
+- Treating the rope tension as equal to the hanging weight. With a massive pulley or an accelerating load, $T \neq mg$; the energy method sidesteps tension entirely.
+- Applying $W = \tau\Delta\theta$ when the torque varies with angle; integrate instead.
+- Assuming a motor gives maximum power at maximum torque. On a linear torque-speed curve, stall torque comes with zero speed and zero power.
+</Callout>
+
+## Further reading
+
+- [OpenStax University Physics Vol. 1, 10.8 Work and Power for Rotational Motion](https://openstax.org/books/university-physics-volume-1/pages/10-8-work-and-power-for-rotational-motion): derivation of $W = \int\tau\,d\theta$, the rotational work-energy theorem, and flywheel and propeller examples.
+- [OpenStax University Physics Vol. 1, Chapter 10 summary](https://openstax.org/books/university-physics-volume-1/pages/10-summary): the full table of linear and rotational analogues in one place.
+- [HyperPhysics: Hoop and cylinder motion](https://hyperphysics.gsu.edu/hbase/hoocyl.html): how a body's moment of inertia sets how energy is split between translation and rotation.

@@ -1,10 +1,164 @@
 ---
 id: physics1.moment-of-inertia
 title: Rotational kinetic energy and moment of inertia
-status: planned
+status: ready
 prerequisites:
   - physics1.rotational-kinematics
   - physics1.kinetic-energy
   - calc2.center-of-mass
-estMinutes: 25
+estMinutes: 50
+description: Find the kinetic energy of a spinning body, compute moments of inertia by summing and integrating over the mass, and shift axes with the parallel-axis theorem.
+summary:
+  - label: Rotational kinetic energy
+    tex: 'K_{\text{rot}} = \tfrac12 I\omega^2'
+  - label: Moment of inertia (point masses)
+    tex: 'I = \sum_i m_i r_i^2'
+  - label: Moment of inertia (continuous body)
+    tex: 'I = \int r^2\,dm,\qquad dm = \lambda\,dx = \sigma\,dA = \rho\,dV'
+  - label: Rods (length L)
+    tex: 'I_{\text{center}} = \tfrac{1}{12}ML^2,\qquad I_{\text{end}} = \tfrac13 ML^2'
+  - label: Hoop, disk, spheres (radius R, central axis)
+    tex: 'I_{\text{hoop}} = MR^2,\quad I_{\text{disk}} = \tfrac12 MR^2,\quad I_{\text{solid sphere}} = \tfrac25 MR^2,\quad I_{\text{shell}} = \tfrac23 MR^2'
+  - label: Parallel-axis theorem
+    tex: 'I = I_{\text{cm}} + Md^2'
 ---
+
+## Where the mass sits matters
+
+A spinning flywheel is not moving anywhere, yet it holds kinetic energy: every bit of it is moving in a circle. A piece of mass $m_i$ at distance $r_i$ from the axis has speed $v_i = r_i\omega$, so its kinetic energy is $\tfrac12 m_i r_i^2\omega^2$. Adding up the pieces, the whole body has
+$$
+K = \sum_i \tfrac12 m_i r_i^2\omega^2 = \tfrac12\Big(\sum_i m_i r_i^2\Big)\omega^2 = \tfrac12 I\omega^2 .
+$$
+The bracket is the **moment of inertia** $I$. It plays the role that mass plays in $\tfrac12 mv^2$: it measures how hard it is to get the body spinning. Unlike mass, it depends on *where* the mass is. Mass far from the axis counts with the square of its distance, so the same kilogram on the rim counts four times as much as it would halfway out.
+
+Race a hoop, a disk and a solid ball of the same mass and radius down a ramp. They all lose the same potential energy, but each must split it between moving forward and spinning. The hoop, with all its mass on the rim, has to put the biggest share into spin, so it loses.
+
+<RollingRace />
+
+<Definition term="Moment of inertia">
+The moment of inertia of a body about a given axis is
+$$
+I = \sum_i m_i r_i^2 \quad\text{(point masses)},\qquad I = \int r^2\,dm \quad\text{(continuous body)},
+$$
+where $r$ is the **perpendicular distance from the axis** to each bit of mass. Units: $\text{kg}\cdot\text{m}^2$. A moment of inertia always belongs to an axis; change the axis and $I$ changes.
+</Definition>
+
+<Theorem name="Rotational kinetic energy">
+A rigid body rotating with angular velocity $\omega$ about a fixed axis has kinetic energy $K = \tfrac12 I\omega^2$, with $I$ about that axis and $\omega$ in rad/s.
+</Theorem>
+
+To do the integral $\int r^2\,dm$, turn $dm$ into a geometric element through a density: $dm = \lambda\,dx$ for a rod ($\lambda$ in kg/m), $dm = \sigma\,dA$ for a plate ($\sigma$ in kg/m$^2$), $dm = \rho\,dV$ for a solid. Then choose slices on which every bit of mass has the **same** $r$: points along a rod, thin rings in a disk, thin disks or shells in a sphere.
+
+<Theorem name="Parallel-axis theorem">
+If $I_{\text{cm}}$ is the moment of inertia about an axis through the center of mass, then about any parallel axis a distance $d$ away,
+$$
+I = I_{\text{cm}} + Md^2 .
+$$
+</Theorem>
+
+The proof is one line: put the origin at the center of mass and the new axis at $(d, 0)$. Then $\int\left[(x - d)^2 + y^2\right]dm = \int(x^2 + y^2)\,dm - 2d\int x\,dm + d^2\int dm$, and the middle integral vanishes because $\int x\,dm = 0$ at the center of mass. One consequence: among all parallel axes, the one through the center of mass has the smallest $I$.
+
+<KeyIdea>Moment of inertia is mass weighted by distance squared from a chosen axis, and $\tfrac12 I\omega^2$ is the energy stored in spinning it.</KeyIdea>
+
+### How to find a moment of inertia
+
+1. **Name the axis.** Draw it. Every $r$ is measured perpendicular to it.
+2. **Point masses or composites:** add $m r^2$ or table values, moving each piece to the common axis with $I_{\text{cm}} + Md^2$.
+3. **Continuous bodies:** write the density, choose slices of equal $r$, write $dm$, then integrate $r^2\,dm$ with limits that cover the whole body. Also integrate $dm$ to express the answer in terms of the total mass $M$.
+4. **Holes** are negative mass: subtract the moment of inertia of the missing piece about the same axis.
+5. **Check** the form $I = cMR^2$ (or $cML^2$): the coefficient $c$ must be between $0$ and $1$ if all the mass lies within distance $R$ of the axis.
+
+## Worked examples
+
+<WorkedExample title="A uniform rod about its center and about its end (calculus)">
+A uniform rod has mass $M$ and length $L$. Find its moment of inertia about a perpendicular axis (a) through its center and (b) through one end. Then check (b) with the parallel-axis theorem.
+
+<Solution>
+The linear density is $\lambda = M/L$, so a slice of length $dx$ at position $x$ has $dm = (M/L)\,dx$ and distance $\lvert x\rvert$ from an axis at $x = 0$.
+
+(a) Center axis, rod from $-L/2$ to $L/2$:
+$$
+I_{\text{cm}} = \int_{-L/2}^{L/2} x^2\,\frac{M}{L}\,dx = \frac{M}{L}\cdot\frac{x^3}{3}\Bigg|_{-L/2}^{L/2} = \frac{M}{L}\cdot\frac{2}{3}\cdot\frac{L^3}{8} = \frac{1}{12}ML^2 .
+$$
+(b) End axis, rod from $0$ to $L$:
+$$
+I_{\text{end}} = \int_0^L x^2\,\frac{M}{L}\,dx = \frac{M}{L}\cdot\frac{L^3}{3} = \frac13 ML^2 .
+$$
+Check: the end is $d = L/2$ from the center, so $I_{\text{cm}} + Md^2 = \tfrac{1}{12}ML^2 + \tfrac14 ML^2 = \tfrac13 ML^2$. Swinging a bat from the knob is four times harder than spinning it about its middle.
+</Solution>
+</WorkedExample>
+
+<WorkedExample title="Disk by rings, sphere by disks (calculus)">
+Show that a uniform solid disk of mass $M$ and radius $R$ has $I = \tfrac12 MR^2$ about its central axis, and use that to show a uniform solid sphere has $I = \tfrac25 MR^2$ about a diameter.
+
+<Solution>
+**Disk.** Slice it into thin rings of radius $r$ and width $dr$. Every bit of a ring is at the same distance $r$. With $\sigma = M/(\pi R^2)$, the ring's mass is $dm = \sigma(2\pi r\,dr)$, so
+$$
+I = \int_0^R r^2\,\sigma\,2\pi r\,dr = 2\pi\sigma\frac{R^4}{4} = \frac{2\pi M}{\pi R^2}\cdot\frac{R^4}{4} = \frac12 MR^2 .
+$$
+**Sphere.** Slice the sphere into thin disks perpendicular to the axis. The disk at height $z$ has radius $y = \sqrt{R^2 - z^2}$ and mass $dm = \rho\,\pi y^2\,dz$, with $\rho = 3M/(4\pi R^3)$. Using the disk result for each slice, $dI = \tfrac12\,dm\,y^2 = \tfrac12\rho\pi(R^2 - z^2)^2\,dz$:
+$$
+I = \frac{\rho\pi}{2}\int_{-R}^{R}\left(R^4 - 2R^2z^2 + z^4\right)dz = \frac{\rho\pi}{2}\left(2R^5 - \frac43 R^5 + \frac25 R^5\right) = \frac{\rho\pi}{2}\cdot\frac{16}{15}R^5 .
+$$
+Substituting $\rho$: $I = \dfrac{3M}{4\pi R^3}\cdot\dfrac{\pi}{2}\cdot\dfrac{16}{15}R^5 = \dfrac25 MR^2$. The sphere's mass is concentrated near the axis compared with a disk, so its coefficient is smaller.
+</Solution>
+</WorkedExample>
+
+<WorkedExample title="Flywheel energy storage">
+A grid-support flywheel is a solid steel cylinder of mass $120$ kg and radius $0.400$ m spinning at $9000$ rpm about its axis. How much energy does it store, in joules and in kWh?
+
+<Solution>
+$I = \tfrac12 MR^2 = \tfrac12(120)(0.400)^2 = 9.60\ \text{kg}\cdot\text{m}^2$.
+
+$\omega = 9000\cdot\dfrac{2\pi}{60} = 942.5\ \text{rad/s}$.
+$$
+K = \tfrac12 I\omega^2 = \tfrac12(9.60)(942.5)^2 = 4.26\times 10^{6}\ \text{J} = \frac{4.26\times10^6}{3.6\times10^6}\ \text{kWh} = 1.18\ \text{kWh}.
+$$
+Because $K \propto \omega^2$, doubling the speed quadruples the stored energy, which is why modern flywheels spin at tens of thousands of rpm in a vacuum enclosure, limited by the strength of the rim material.
+</Solution>
+</WorkedExample>
+
+<WorkedExample title="A rod-and-disk pendulum (parallel-axis theorem and energy)">
+A clock pendulum is a uniform rod of mass $0.400$ kg and length $0.800$ m, pivoted at its top end, with a uniform disk of mass $0.600$ kg and radius $0.100$ m fixed with its center at the bottom of the rod. Find $I$ about the pivot. If the pendulum is released from horizontal, how fast is it turning at the bottom?
+
+<Solution>
+Rod about its end: $\tfrac13(0.400)(0.800)^2 = 0.0853\ \text{kg}\cdot\text{m}^2$.
+
+Disk (in the plane of swing) about the pivot, its center $d = 0.800$ m away:
+$$
+\tfrac12(0.600)(0.100)^2 + (0.600)(0.800)^2 = 0.0030 + 0.384 = 0.387\ \text{kg}\cdot\text{m}^2 .
+$$
+Total $I = 0.472\ \text{kg}\cdot\text{m}^2$.
+
+Energy: the rod's center drops $0.400$ m and the disk's center drops $0.800$ m, so
+$$
+\Delta U = (0.400)(9.80)(0.400) + (0.600)(9.80)(0.800) = 1.568 + 4.704 = 6.27\ \text{J}.
+$$
+Setting $\tfrac12 I\omega^2 = 6.27$ J gives $\omega = \sqrt{2(6.27)/0.472} = 5.15$ rad/s. Note the disk's own spin term ($0.0030$) is under $1\%$ of the total: treating it as a point mass would have been a fine estimate.
+</Solution>
+</WorkedExample>
+
+<Callout kind="ee" title="Rotor inertia and grid inertia">
+Moment of inertia is a design number in electrical machines. A DC motor's mechanical time constant is $\tau_m = RJ/(k_t k_e)$, where $J$ is the rotor's moment of inertia (motor datasheets use $J$), so a low-inertia rotor responds faster; servo designers try to match load inertia to rotor inertia. On the power grid, every synchronous generator stores $\tfrac12 I\omega^2$ in its spinning rotor. When a large plant trips, that energy is released automatically, and the grid frequency falls at a rate set by the total inertia. Power engineers describe it with the inertia constant $H = \tfrac12 I\omega^2/S_{\text{rated}}$, typically $2$ to $9$ s. Solar and battery inverters have no spinning mass, so grids with many of them need "synthetic inertia" from fast inverter controls or from flywheels and synchronous condensers.
+</Callout>
+
+<Callout kind="tip" title="Two shortcuts the tables do not mention">
+**The coefficient check.** Every result has the form $I = cMR^2$ with $0 \le c \le 1$ when all the mass is within $R$ of the axis ($c = 1$ only for a thin hoop). The race down a ramp depends only on $c$: the acceleration is $g\sin\theta/(1 + c)$, independent of mass and radius, so any solid sphere ($c = 0.4$) beats any disk ($c = 0.5$), which beats any hoop ($c = 1$).
+
+**The perpendicular-axis theorem** works for flat objects: $I_z = I_x + I_y$, where $x$ and $y$ lie in the plane. A hoop has $I_z = MR^2$ about its central axis and, by symmetry, $I_x = I_y$, so about a diameter $I = \tfrac12 MR^2$ with no integral at all. The same trick gives a disk about a diameter, $\tfrac14 MR^2$.
+</Callout>
+
+<Callout kind="warning">
+- Quoting $I$ without an axis. $\tfrac{1}{12}ML^2$ and $\tfrac13 ML^2$ are the same rod.
+- Using the parallel-axis theorem from an axis that is not through the center of mass. $d$ must be measured from the center of mass.
+- Adding moments of inertia that are about different axes. Move every piece to the common axis first.
+- Using the distance to a point instead of the perpendicular distance to the axis.
+- Using the disk formula $\tfrac12 MR^2$ for a ring or a hollow tube (those are $MR^2$), or forgetting to subtract a hole.
+- Putting $\omega$ in rpm into $\tfrac12 I\omega^2$.
+</Callout>
+
+## Further reading
+
+- OpenStax, *University Physics Volume 1*, [§10.4 Moment of Inertia and Rotational Kinetic Energy](https://openstax.org/books/university-physics-volume-1/pages/10-4-moment-of-inertia-and-rotational-kinetic-energy): the derivation of $\tfrac12 I\omega^2$ and the table of common shapes.
+- OpenStax, *University Physics Volume 1*, [§10.5 Calculating Moments of Inertia](https://openstax.org/books/university-physics-volume-1/pages/10-5-calculating-moments-of-inertia): rod and disk integrals, the parallel-axis theorem and compound objects.
+- HyperPhysics, [Moment of Inertia](https://hyperphysics.gsu.edu/hbase/mi.html): links to the integrations for a rod, a cylinder and a sphere, and why the axis must always be named.

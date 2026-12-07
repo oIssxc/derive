@@ -1,9 +1,156 @@
 ---
 id: physics1.rocket-variable-mass
 title: Rocket propulsion and variable mass
-status: planned
+status: ready
 prerequisites:
   - physics1.momentum-conservation
   - calc1.exp-log-derivatives
-estMinutes: 25
+estMinutes: 50
+description: Derive the rocket equation from momentum conservation, compute thrust and burnout speed with and without gravity, and handle conveyor belts and carts that gain or lose mass.
+summary:
+  - label: Rocket equation (no external force)
+    tex: '\Delta v = u\ln\frac{m_0}{m_f}'
+  - label: Equation of motion of a rocket
+    tex: 'm\frac{dv}{dt} = u\left\lvert\frac{dm}{dt}\right\rvert + F_{\text{ext}}'
+  - label: Thrust
+    tex: 'F_{\text{thrust}} = u\left\lvert\frac{dm}{dt}\right\rvert'
+  - label: Vertical launch in uniform gravity
+    tex: 'v(t) = u\ln\frac{m_0}{m(t)} - gt'
+  - label: Mass added at zero speed (belt, cart)
+    tex: 'F_{\text{ext}} = \frac{d}{dt}(mv) = m\frac{dv}{dt} + v\frac{dm}{dt}'
+  - label: Conveyor belt at constant speed
+    tex: 'F = v\frac{dm}{dt},\qquad P = v^2\frac{dm}{dt} = 2\,\frac{dK}{dt}'
 ---
+
+## The idea: push mass backward, go forward
+
+Stand on a skateboard holding a pile of bricks and throw them backward one at a time. Each throw gives the bricks backward momentum, so you get the same amount forward. A rocket does exactly this, but with a continuous stream of hot gas instead of bricks, and with nothing to push against: the exhaust is the thing it pushes on. There is no air needed, which is why rockets work best in vacuum.
+
+Two features make rockets different from ordinary Newton's-second-law problems. First, the **mass changes**, so you cannot just write $F = ma$ for a fixed body. Second, each bit of exhaust leaves at speed $u$ **relative to the rocket**, not relative to the ground, and the rocket's speed keeps changing. Momentum conservation applied to one short instant at a time handles both.
+
+**The derivation.** In deep space (no external force), at time $t$ the rocket has mass $m$ and velocity $v$. During $dt$ it ejects a small mass $dm_g > 0$ of gas backward at speed $u$ relative to itself, so the gas moves at $v - u$ in our frame, and the rocket (now of mass $m - dm_g$) speeds up to $v + dv$. Momentum before equals momentum after:
+$$
+mv = (m - dm_g)(v + dv) + dm_g(v - u).
+$$
+Expanding and dropping the product of two small quantities, $dm_g\,dv$, leaves $m\,dv = u\,dm_g$. The rocket's mass changes by $dm = -dm_g$, so
+$$
+m\,dv = -u\,dm \quad\Rightarrow\quad \int_{v_0}^{v_f} dv = -u\int_{m_0}^{m_f}\frac{dm}{m} \quad\Rightarrow\quad \Delta v = u\ln\frac{m_0}{m_f}.
+$$
+The logarithm is the surprise: doubling the fuel does **not** double the speed gain. Each kilogram of fuel has to accelerate all the fuel still waiting to be burned, so returns diminish. That is why real launchers use **stages**: throwing away empty tanks makes the remaining burns far more effective.
+
+Dividing $m\,dv = u\,dm_g$ by $dt$ shows that the exhaust pushes on the rocket with a force, the **thrust**, of $u\,\lvert dm/dt\rvert$. With an external force such as gravity, add it to the right side.
+
+<Definition term="Exhaust speed and thrust">
+The **exhaust speed** $u$ is the speed of the ejected gas measured relative to the rocket. If the rocket burns fuel at the rate $\lvert dm/dt\rvert$ (kg/s), the exhaust exerts a forward force on it, the **thrust**,
+$$
+F_{\text{thrust}} = u\left\lvert\frac{dm}{dt}\right\rvert .
+$$
+</Definition>
+
+<Theorem name="Rocket equation (Tsiolkovsky)">
+A rocket with exhaust speed $u$, subject to an external force $F_{\text{ext}}$, obeys
+$$
+m\frac{dv}{dt} = u\left\lvert\frac{dm}{dt}\right\rvert + F_{\text{ext}} .
+$$
+With no external force, burning from mass $m_0$ to mass $m_f$ changes its speed by $\Delta v = u\ln(m_0/m_f)$, independent of how fast the fuel is burned. Rising vertically in uniform gravity, $F_{\text{ext}} = -mg$, and after time $t$
+$$
+v(t) = v_0 + u\ln\frac{m_0}{m(t)} - gt .
+$$
+</Theorem>
+
+<KeyIdea>Apply momentum conservation to a short instant and integrate: the rocket's speed grows with the logarithm of its mass ratio, $\Delta v = u\ln(m_0/m_f)$, and its thrust is $u\lvert dm/dt\rvert$.</KeyIdea>
+
+**The other kind of variable mass.** Gravel dropped onto a moving conveyor belt, or rain falling into an open railcar, arrives with **zero** horizontal velocity and must be brought up to speed. Here the system's momentum is $p = mv$, and the external force needed is
+$$
+F_{\text{ext}} = \frac{d(mv)}{dt} = m\frac{dv}{dt} + v\frac{dm}{dt}.
+$$
+For a belt at constant speed, $F = v\,dm/dt$. For a free cart with nothing pushing it, $F = 0$, so $mv$ stays constant and the cart slows as it fills. (Mass that **leaves** with the object's own velocity, such as sand leaking straight down through a hole in a moving cart, carries away its own momentum and does not change the cart's speed at all.)
+
+### How to solve these
+
+1. **Identify the type.** Mass ejected at a relative speed $u$ (rocket, hose, jet) → rocket equation. Mass picked up from rest (belt, falling sand, rain) → $F = d(mv)/dt$. Mass leaking out at the object's own speed → no effect on its speed.
+2. **Write $m(t)$.** For a constant burn or fill rate $R$, $m(t) = m_0 \mp Rt$.
+3. **List external forces** (gravity, a motor, friction). With none, use $\Delta v = u\ln(m_0/m_f)$ directly.
+4. **For a constant burn in gravity,** use $v(t) = u\ln(m_0/m(t)) - gt$, and integrate $v(t)$ to get the height.
+5. **Check:** the acceleration of a rocket rises during the burn (same thrust, less mass), and the ratio $m_0/m_f$ must be greater than $1$.
+
+## Worked examples
+
+<WorkedExample title="A deep-space burn">
+A $4.00\times10^{3}$ kg space probe (including fuel) fires its engine, whose exhaust speed is $3.10$ km/s, until it has burned $1.50\times10^{3}$ kg of propellant. What is its change in speed?
+
+<Solution>
+No external force acts, so the rocket equation applies with $m_0 = 4000$ kg and $m_f = 4000 - 1500 = 2500$ kg:
+$$
+\Delta v = u\ln\frac{m_0}{m_f} = (3100\ \text{m/s})\ln\frac{4000}{2500} = (3100)(0.470) = 1.46\times10^{3}\ \text{m/s}.
+$$
+Notice that $1.46$ km/s is less than the exhaust speed even though over a third of the probe's mass was fuel. To exceed $u$ the mass ratio must exceed $e \approx 2.72$.
+</Solution>
+</WorkedExample>
+
+<WorkedExample title="Lifting off: thrust, acceleration and burnout speed">
+A launch vehicle of initial mass $6.00\times10^{5}$ kg burns propellant at $2.40\times10^{3}$ kg/s with exhaust speed $3.00$ km/s, rising vertically. Find (a) the thrust, (b) the initial acceleration and (c) the speed after $150$ s of burn, ignoring air resistance and the variation of $g$.
+
+<Solution>
+(a) $F_{\text{thrust}} = u\lvert dm/dt\rvert = (3000)(2400) = 7.20\times10^{6}$ N.
+
+(b) At liftoff the weight is $m_0g = 5.88\times10^{6}$ N, so
+$$
+a_0 = \frac{F_{\text{thrust}} - m_0g}{m_0} = \frac{7.20\times10^{6}}{6.00\times10^{5}} - 9.80 = 2.20\ \text{m/s}^2 .
+$$
+(c) The mass is $m(t) = m_0 - Rt$ with $R = 2400$ kg/s, and Newton's law for the rocket reads
+$$
+\frac{dv}{dt} = \frac{uR}{m_0 - Rt} - g .
+$$
+Integrating from $0$ to $t$ (the antiderivative of $R/(m_0 - Rt)$ is $-\ln(m_0 - Rt)$):
+$$
+v(t) = u\ln\frac{m_0}{m_0 - Rt} - gt .
+$$
+At $t = 150$ s, $m = 6.00\times10^{5} - 3.60\times10^{5} = 2.40\times10^{5}$ kg, so
+$$
+v = (3000)\ln 2.50 - (9.80)(150) = 2749 - 1470 = 1.28\times10^{3}\ \text{m/s}.
+$$
+The acceleration climbs from $2.2$ m/s² at liftoff to $7.20\times10^{6}/2.40\times10^{5} - 9.80 = 20.2$ m/s² at burnout. The gravity term $gt$ is called **gravity loss**: it grows with burn time, which is why launchers burn hard and fast.
+</Solution>
+</WorkedExample>
+
+<WorkedExample title="Gravel on a conveyor belt">
+A quarry conveyor runs at a constant $2.00$ m/s. Gravel drops vertically onto it at $25.0$ kg/s. What extra force must the drive motor supply, what extra power does that take, and where does the power go?
+
+<Solution>
+Each second, $25.0$ kg of gravel goes from zero horizontal speed to $2.00$ m/s. With the belt speed constant,
+$$
+F = \frac{d(mv)}{dt} = v\frac{dm}{dt} = (2.00)(25.0) = 50.0\ \text{N}.
+$$
+The motor delivers this force at the belt's speed, so $P = Fv = v^2\,dm/dt = 100$ W.
+
+But the gravel's kinetic energy grows only at
+$$
+\frac{dK}{dt} = \frac12\frac{dm}{dt}v^2 = \frac12(25.0)(2.00)^2 = 50.0\ \text{W}.
+$$
+The other $50.0$ W is dissipated as heat and noise by friction while each piece of gravel slides on the belt before it catches up. This exact half-and-half split does not depend on the friction coefficient: a grippier belt just makes the sliding shorter and more violent.
+</Solution>
+</WorkedExample>
+
+<Callout kind="ee" title="Ion thrusters: the rocket equation, powered by a power supply">
+An electric (ion) thruster ionizes xenon and accelerates the ions through a grid voltage $V$, so each ion leaves with $\frac12 m_i u^2 = qV$, giving exhaust speeds of $u = \sqrt{2qV/m_i} \approx 30$ to $50$ km/s, about ten times a chemical rocket. The mass flow is set by the beam current, $\lvert dm/dt\rvert = I\,m_i/q$, so the thrust is $F = u\,I m_i/q$ (well under a newton), and the beam power is $P = IV$. Combining them, $F/P = 2/u$: for a fixed solar-panel power, a higher exhaust speed buys better fuel economy ($\Delta v = u\ln(m_0/m_f)$ grows) at the cost of less thrust. Choosing the grid voltage is a power-electronics trade-off between how far the spacecraft can go and how quickly it gets there.
+</Callout>
+
+<Callout kind="tip" title="Two limiting cases to check every answer">
+For a small burn, $\ln(m_0/m_f) = -\ln(1 - \Delta m/m_0) \approx \Delta m/m_0$, so $\Delta v \approx u\,\Delta m/m_0$: exactly the recoil you get from one momentum-conservation step, throwing $\Delta m$ backward at $u$ from a body of mass $m_0$. And when $m_0/m_f = e$, $\Delta v = u$. If your rocket answer is far above $u$ for a modest mass ratio, or does not reduce to simple recoil for a tiny burn, something is off. A third check from the conveyor example: whenever material is picked up from rest at constant speed, the input power is exactly twice the rate of kinetic-energy gain.
+</Callout>
+
+<Callout kind="warning">
+- Using $F = ma$ with a fixed mass for a rocket. The mass changes, so the acceleration grows during a constant-thrust burn.
+- Measuring the exhaust speed relative to the ground. The $u$ in the rocket equation is relative to the rocket.
+- Writing $\ln(m_f/m_0)$ and getting a negative $\Delta v$, or putting the fuel mass (instead of the final total mass) in the denominator.
+- Forgetting gravity loss $gt$ for a vertical launch, or forgetting the weight when computing the liftoff acceleration.
+- Applying $F = v\,dm/dt$ to mass that leaves with the object's own velocity (sand leaking through a hole). That mass takes its momentum with it and exerts no force.
+- Equating the conveyor motor's power to the rate of kinetic-energy gain. Half of the input power is always lost to friction.
+</Callout>
+
+## Further reading
+
+- OpenStax, *University Physics Volume 1*, [§9.7 Rocket Propulsion](https://openstax.org/books/university-physics-volume-1/pages/9-7-rocket-propulsion): the momentum-conservation derivation, thrust, and the rocket in a uniform gravitational field.
+- MIT OpenCourseWare 8.01SC, [Chapter 12: Momentum and the Flow of Mass](https://ocw.mit.edu/courses/8-01sc-classical-mechanics-fall-2016/mit8_01scs22_chapter12.pdf): a classification of mass-transfer problems (coal cars, freight cars, a fire hose) plus single- and two-stage rockets.
+- Physics Forums Insights, [Corrections to MIT OCW: Systems of Varying Mass](https://www.physicsforums.com/insights/corrections-to-mit-open-courseware-systems-of-varying-mass/): why $F = dp/dt$ must be applied to a clearly defined system, and why leaking mass exerts no force.
