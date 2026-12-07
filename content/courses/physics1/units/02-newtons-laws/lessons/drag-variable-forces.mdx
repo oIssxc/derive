@@ -1,9 +1,189 @@
 ---
 id: physics1.drag-variable-forces
 title: Drag, terminal velocity and velocity-dependent forces
-status: planned
+status: ready
 prerequisites:
   - physics1.newtons-laws
   - calc2.separable-equations
-estMinutes: 25
+estMinutes: 55
+description: When a force depends on velocity or time, Newton's second law becomes a differential equation; solve it for falling and coasting objects with linear and quadratic drag, and integrate time-dependent forces to get velocity.
+summary:
+  - label: Drag force (opposes the velocity)
+    tex: 'F_D = bv\ \ \text{(linear, slow and small)},\qquad F_D = \tfrac12 C\rho A v^2\ \ \text{(quadratic, fast and large)}'
+  - label: Terminal speed
+    tex: 'v_T = \frac{mg}{b}\ \ \text{(linear)},\qquad v_T = \sqrt{\frac{2mg}{C\rho A}}\ \ \text{(quadratic)}'
+  - label: Falling with linear drag from rest
+    tex: 'v(t) = v_T\left(1 - e^{-t/\tau}\right),\qquad \tau = \frac{m}{b}'
+  - label: Falling with quadratic drag from rest
+    tex: 'v(t) = v_T\tanh\!\left(\frac{gt}{v_T}\right)'
+  - label: Coasting with linear drag
+    tex: 'v = v_0e^{-t/\tau},\qquad x_{\max} = v_0\tau = \frac{mv_0}{b}'
+  - label: Coasting with quadratic drag (c = half C rho A)
+    tex: 'v(t) = \frac{v_0}{1 + cv_0t/m},\qquad x = \frac{m}{c}\ln\frac{v_0}{v}'
+  - label: Time-dependent force
+    tex: 'v(t) = v_0 + \frac1m\int_0^t F(t^{\prime})\,dt^{\prime}'
 ---
+
+## When the force depends on how fast you are going
+
+Drop a ball and a sheet of paper. The paper's fall is dominated by air resistance: it reaches a steady speed almost immediately. The ball speeds up for longer, but it too would stop accelerating if it fell far enough. The reason is that **drag grows with speed**. As the object speeds up, the drag grows until it balances the weight; from then on the net force is zero and the speed stays at the **terminal speed**.
+
+That makes the force depend on $v$, so the acceleration depends on $v$, so the motion is no longer a constant-acceleration problem. Newton's second law becomes a **differential equation**:
+$$
+m\frac{dv}{dt} = mg - F_D(v).
+$$
+Watch the velocity curve in the widget: it starts with slope $g$ (no drag yet) and bends over to approach $v_T$. Change the mass and the drag constant and see how both the terminal speed and the time to get there change.
+
+<DragFall mode="linear" />
+
+<Definition term="Drag force">
+A force exerted by a fluid on an object moving through it, directed **opposite the velocity relative to the fluid**. Two models cover most cases:
+
+- **Linear (viscous) drag** $F_D = bv$, for small objects moving slowly in a viscous fluid (dust, droplets, bacteria, a bead in oil). For a sphere, Stokes' law gives $b = 6\pi\eta R$.
+- **Quadratic (pressure) drag** $F_D = \frac12 C\rho Av^2$, for everyday objects in air or water: cars, balls, people. $C$ is the dimensionless drag coefficient (about $0.3$ for a car, $0.5$ for a sphere, $1.0$ for a spread-eagle skydiver), $\rho$ the fluid density and $A$ the frontal area.
+</Definition>
+
+<Theorem name="Terminal speed">
+An object falling from rest under gravity and drag approaches the speed at which drag equals weight:
+$$
+F_D(v_T) = mg \quad\Longrightarrow\quad v_T = \frac{mg}{b}\ \ \text{(linear)},\qquad v_T = \sqrt{\frac{2mg}{C\rho A}}\ \ \text{(quadratic)}.
+$$
+</Theorem>
+
+<KeyIdea>A velocity-dependent force turns $F = ma$ into the differential equation $m\,dv/dt = F(v)$; separate the variables, integrate, and the solution approaches a terminal value exponentially (linear drag) or as $\tanh$ (quadratic drag).</KeyIdea>
+
+### Solving $m\,dv/dt = mg - bv$
+
+Take down as positive and start from rest. Separate the variables (everything with $v$ on one side):
+$$
+\int_0^v \frac{dv^{\prime}}{g - (b/m)v^{\prime}} = \int_0^t dt^{\prime} \quad\Longrightarrow\quad -\frac{m}{b}\ln\!\left(1 - \frac{bv}{mg}\right) = t,
+$$
+so
+$$
+v(t) = \frac{mg}{b}\left(1 - e^{-bt/m}\right) = v_T\left(1 - e^{-t/\tau}\right),\qquad \tau = \frac{m}{b}.
+$$
+The **time constant** $\tau$ is the whole story: after $\tau$ the object is at $63$ percent of $v_T$, after $3\tau$ at $95$ percent, after $5\tau$ within $1$ percent. Integrating once more gives the distance fallen, $y(t) = v_T t - v_T\tau\left(1 - e^{-t/\tau}\right)$.
+
+For quadratic drag the same separation works with partial fractions (or a $\tanh^{-1}$ table entry) and gives $v = v_T\tanh(gt/v_T)$.
+
+### Time-dependent forces
+
+If the force depends on **time** instead of velocity, the equation $m\,dv/dt = F(t)$ is solved by a single integral: $v(t) = v_0 + \frac1m\int_0^t F\,dt^{\prime}$, and a second integral gives the position. The integral $\int F\,dt$ is the **impulse**, which you will meet again with momentum.
+
+### How to solve these
+
+1. Choose a positive direction (usually the direction of motion) and write every force with its sign; drag always opposes $v$.
+2. Write $m\,dv/dt = F_{\text{net}}(v)$ or $F_{\text{net}}(t)$.
+3. Terminal or steady state first: set $dv/dt = 0$. That number often answers the question by itself and is a check on everything else.
+4. Separate: $\dfrac{m\,dv}{F_{\text{net}}(v)} = dt$, integrate with the initial condition as the lower limit, then solve for $v(t)$.
+5. For distance, either integrate $v(t)$ over time, or use $v\,\dfrac{dv}{dx}$ in place of $\dfrac{dv}{dt}$ to get $v(x)$ directly.
+6. Check: $v(0)$, the slope at $t = 0$ (it must be $F_{\text{net}}(v_0)/m$), the $t \to \infty$ limit, and units of $\tau$.
+
+## Worked examples
+
+<WorkedExample title="Terminal speed of a skydiver">
+An $80.0$ kg skydiver falls spread-eagle, with frontal area $0.700\ \text{m}^2$ and drag coefficient $1.00$, through air of density $1.21\ \text{kg/m}^3$. Find her terminal speed.
+
+<Solution>
+At terminal speed the quadratic drag equals the weight:
+
+$$
+\tfrac12 C\rho Av_T^2 = mg \;\Rightarrow\; v_T = \sqrt{\frac{2mg}{C\rho A}} = \sqrt{\frac{2(80.0)(9.80)}{(1.00)(1.21)(0.700)}} = 43.0\ \text{m/s}.
+$$
+
+That is about $155$ km/h. Pulling into a feet-first dive cuts both $C$ and $A$ and roughly doubles $v_T$; opening a canopy with $A \approx 25\ \text{m}^2$ drops it to around $5$ m/s.
+</Solution>
+</WorkedExample>
+
+<WorkedExample title="A drone drops a package with a drag chute">
+A drone releases a $1.50$ kg package from rest. Its small drag chute gives linear drag with $b = 0.500$ kg/s. (a) Find the terminal speed and time constant. (b) How long until it reaches $95$ percent of $v_T$? (c) How far does it fall in the first $6.00$ s?
+
+<Solution>
+(a) $v_T = \dfrac{mg}{b} = \dfrac{(1.50)(9.80)}{0.500} = 29.4$ m/s, and $\tau = \dfrac mb = 3.00$ s.
+
+(b) Solve $1 - e^{-t/\tau} = 0.95$: $t = \tau\ln 20 = 3.00(3.00) = 8.99$ s, about $3\tau$.
+
+(c) Integrate the velocity:
+
+$$
+y(t) = \int_0^t v_T\left(1 - e^{-t^{\prime}/\tau}\right)dt^{\prime} = v_Tt - v_T\tau\left(1 - e^{-t/\tau}\right).
+$$
+
+$$
+y(6.00) = 29.4(6.00) - 29.4(3.00)\left(1 - e^{-2}\right) = 176.4 - 76.3 = 100\ \text{m}.
+$$
+
+Without drag it would have fallen $\frac12 g t^2 = 176$ m. The term $v_T\tau$ is the "lag": the package ends up a fixed $88.2$ m behind an imaginary package that fell at $v_T$ from the start.
+</Solution>
+</WorkedExample>
+
+<WorkedExample title="A launch sled with a decaying thrust">
+A $150$ kg test sled on frictionless rails is pushed from rest by a force that ramps down linearly, $F(t) = F_0\left(1 - t/T\right)$ with $F_0 = 600$ N and $T = 4.00$ s, after which the force is zero. Find the sled's speed and distance at $t = T$.
+
+<Solution>
+Newton's second law, $m\,dv/dt = F(t)$, integrated from rest:
+
+$$
+v(t) = \frac{1}{m}\int_0^t F_0\left(1 - \frac{t^{\prime}}{T}\right)dt^{\prime} = \frac{F_0}{m}\left(t - \frac{t^2}{2T}\right).
+$$
+
+At $t = T$: $v = \dfrac{F_0T}{2m} = \dfrac{(600)(4.00)}{300} = 8.00$ m/s. That is the impulse (the area of the triangle under $F$, $1200$ N·s) divided by the mass.
+
+Integrating again: $x(t) = \dfrac{F_0}{m}\left(\dfrac{t^2}{2} - \dfrac{t^3}{6T}\right)$, so $x(T) = \dfrac{F_0T^2}{3m} = \dfrac{(600)(16.0)}{450} = 21.3$ m.
+</Solution>
+</WorkedExample>
+
+<WorkedExample title="Coast-down test of an electric car">
+Engineers measure a car's drag by letting it coast in neutral. Model a $1500$ kg EV with only quadratic drag, $c = \frac12 C\rho A$ with $C = 0.280$, $A = 2.20\ \text{m}^2$, $\rho = 1.21\ \text{kg/m}^3$. How long and how far does it coast from $30.0$ m/s down to $20.0$ m/s?
+
+<Solution>
+$c = \tfrac12(0.280)(1.21)(2.20) = 0.373$ kg/m, so $m/c = 4025$ m. Newton's second law while coasting: $m\,\dfrac{dv}{dt} = -cv^2$. Separate:
+
+$$
+\int_{v_0}^{v}\frac{dv^{\prime}}{v^{\prime 2}} = -\frac cm\int_0^t dt^{\prime} \;\Rightarrow\; \frac1v - \frac1{v_0} = \frac{c}{m}t \;\Rightarrow\; t = \frac mc\left(\frac1v - \frac1{v_0}\right) = 4025\left(\frac1{20.0} - \frac1{30.0}\right) = 67.1\ \text{s}.
+$$
+
+For the distance, write $\dfrac{dv}{dt} = v\,\dfrac{dv}{dx}$: $mv\,\dfrac{dv}{dx} = -cv^2$, so $\dfrac{dv}{v} = -\dfrac cm\,dx$ and
+
+$$
+x = \frac mc\ln\frac{v_0}{v} = 4025\ln(1.50) = 1.63\times10^{3}\ \text{m}.
+$$
+
+Fitting measured $v(t)$ to $1/v$ versus $t$ (a straight line of slope $c/m$) is exactly how coast-down tests extract $C$; real data also include a constant rolling-resistance term.
+</Solution>
+</WorkedExample>
+
+<Callout kind="ee" title="Linear drag is an RL circuit (and magnetic brakes make it on purpose)">
+Compare a falling object with linear drag to a series RL circuit switched onto a battery:
+
+$$
+m\frac{dv}{dt} = mg - bv \qquad\longleftrightarrow\qquad L\frac{di}{dt} = V_0 - Ri.
+$$
+
+Mass plays the role of inductance (it resists changes in velocity as $L$ resists changes in current), the drag constant is the resistance, and the weight is the source. The solutions match term for term: $i(t) = \frac{V_0}{R}\left(1 - e^{-Rt/L}\right)$ with time constant $L/R$, just like $v_T(1 - e^{-t/\tau})$ with $\tau = m/b$. Engineers also build linear drag on purpose: a conductor moving through a magnetic field has eddy currents induced in it, and their force is proportional to speed. Eddy-current brakes on trains and roller coasters, the damping magnet in an analog meter movement, and the back-EMF of a DC motor (torque falls linearly with speed) are all $F = -bv$ forces, which is why a motor spins up with the same exponential curve.
+</Callout>
+
+<Callout kind="tip" title="Is it linear or quadratic? Estimate the ratio">
+For a sphere of diameter $D$ in air near room conditions, the two drag terms are roughly $f_{\text{lin}} \approx \left(1.6\times10^{-4}\ \text{N·s/m}^2\right)Dv$ and $f_{\text{quad}} \approx \left(0.25\ \text{N·s}^2/\text{m}^4\right)D^2v^2$, so
+
+$$
+\frac{f_{\text{quad}}}{f_{\text{lin}}} \approx \left(1.6\times10^{3}\ \text{s/m}^2\right)Dv.
+$$
+
+A baseball ($D = 0.07$ m, $v = 5$ m/s) gives about $600$: quadratic. A $1\ \mu$m oil drop at $10^{-4}$ m/s gives about $10^{-7}$: linear. (This is the Reynolds number in disguise; see Taylor's *Classical Mechanics*, chapter 2.) Also, for quadratic drag the natural time scale is $v_T/g$: after one of those the object is at $\tanh 1 = 76$ percent of $v_T$, after two at $96$ percent.
+</Callout>
+
+<Callout kind="warning">
+- Giving drag the wrong sign. It always opposes the velocity: for something thrown **upward**, drag points down, adding to gravity.
+- Writing $F_D = -cv^2$ for motion in the negative direction; the correct vector form is $-c\lvert v\rvert v$.
+- Using constant-acceleration formulas ($v = gt$, $y = \frac12gt^2$) once drag matters.
+- Forgetting the lower limits when separating variables (or the $+C$), so the initial condition is lost.
+- Assuming the object reaches $v_T$ in a finite time. It only approaches it; quote "95 percent after $3\tau$" instead.
+- Mixing $C$ (drag coefficient) with $c = \frac12C\rho A$ (the combined constant, units kg/m).
+</Callout>
+
+## Further reading
+
+- OpenStax, *University Physics Volume 1*, [§6.4 Drag Force and Terminal Speed](https://openstax.org/books/university-physics-volume-1/pages/6-4-drag-force-and-terminal-speed): the drag equation, drag coefficients, terminal speed, and the separation-of-variables solution for linear drag.
+- HyperPhysics, [Terminal velocity](http://hyperphysics.phy-astr.gsu.edu/hbase/airfri2.html): quadratic drag, the $\tanh$ solution and a calculator for falling objects.
+- MIT OpenCourseWare 8.01SC, [Classical Mechanics](https://ocw.mit.edu/courses/8-01sc-classical-mechanics-fall-2016/): the unit on drag forces and velocity-dependent motion, with worked problems.

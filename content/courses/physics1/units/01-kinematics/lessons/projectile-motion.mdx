@@ -1,9 +1,149 @@
 ---
 id: physics1.projectile-motion
 title: Projectile motion
-status: planned
+status: ready
 prerequisites:
   - physics1.motion-2d-3d
   - physics1.constant-acceleration
-estMinutes: 25
+estMinutes: 50
+description: Split a launched object's motion into a constant-velocity horizontal part and a free-fall vertical part, linked only by time, to find range, peak height, flight time and the angle needed to hit a target.
+summary:
+  - label: Components (launch from height h, no air resistance)
+    tex: 'x = v_0\cos\theta_0\,t,\qquad y = h + v_0\sin\theta_0\,t - \tfrac12 g t^2'
+  - label: Velocity components
+    tex: 'v_x = v_0\cos\theta_0\ (\text{constant}),\qquad v_y = v_0\sin\theta_0 - g t'
+  - label: Trajectory (a parabola)
+    tex: 'y = h + x\tan\theta_0 - \frac{g\,x^2}{2v_0^2\cos^2\theta_0}'
+  - label: Maximum height above launch
+    tex: 'H = \frac{v_0^2\sin^2\theta_0}{2g}'
+  - label: Level-ground range and flight time
+    tex: 'R = \frac{v_0^2\sin 2\theta_0}{g},\qquad T = \frac{2v_0\sin\theta_0}{g}'
+  - label: Landing speed (any angle, drop height h)
+    tex: 'v_f^2 = v_0^2 + 2gh'
 ---
+
+## Two independent motions sharing one clock
+
+Throw a ball and it follows a curve. That curve looks complicated, but it is two simple motions happening at once:
+
+- **Horizontally**, nothing pushes the ball (we ignore air for now), so $v_x$ never changes. The ball covers equal horizontal distances in equal times.
+- **Vertically**, the ball is in free fall with $a_y = -g$, exactly like a ball thrown straight up.
+
+The only thing the two motions share is **time**. A ball dropped and a ball fired horizontally from the same height hit the floor together, because their vertical motions are identical.
+
+Try it below. Change the angle and speed, then turn on air drag: without drag the path is a symmetric parabola; with drag it comes down more steeply than it went up and falls short.
+
+<ProjectileLab drag />
+
+<Definition term="Projectile">
+An object that, after launch, moves under gravity alone. With $+y$ up, its acceleration is $\vec a = -g\,\hat j$ everywhere on the path, including at the top, where $v_y = 0$ but the acceleration is still $g$ downward.
+</Definition>
+
+Integrating $\vec a = -g\,\hat j$ twice from launch at $(0, h)$ with speed $v_0$ at angle $\theta_0$ above the horizontal gives everything:
+
+<Theorem name="Projectile equations (no air resistance)">
+$$
+v_x = v_0\cos\theta_0,\quad v_y = v_0\sin\theta_0 - g t,\qquad
+x = v_0\cos\theta_0\,t,\quad y = h + v_0\sin\theta_0\,t - \tfrac12 g t^2 .
+$$
+Eliminating $t$ gives the parabola $y = h + x\tan\theta_0 - \dfrac{g\,x^2}{2v_0^2\cos^2\theta_0}$. On level ground ($h = 0$, landing at $y = 0$) the range is $R = v_0^2\sin 2\theta_0/g$, largest at $\theta_0 = 45^\circ$, and complementary angles ($\theta$ and $90^\circ - \theta$) give the same range.
+</Theorem>
+
+<KeyIdea>Solve the vertical motion for the time, then use that time in the horizontal motion: time is the only link between the two.</KeyIdea>
+
+### How to solve these
+
+1. Pick axes ($+y$ up) and an origin, usually the launch point or the ground below it. Write $h$, $v_0$, $\theta_0$ and the target point.
+2. Split the launch velocity: $v_{0x} = v_0\cos\theta_0$, $v_{0y} = v_0\sin\theta_0$.
+3. Use the vertical equation to find the time (time to the top: $v_y = 0$; time to land: $y = y_{\text{land}}$, usually a quadratic; keep the positive root that makes sense).
+4. Put that time into the horizontal equation, or the other way round if the horizontal distance is known.
+5. Recombine components for speeds and angles. Use $R = v_0^2\sin 2\theta_0/g$ **only** when launch and landing heights are equal.
+
+## Worked examples
+
+<WorkedExample title="Throw from a cliff">
+A stone is thrown from the top of a $25.0$ m sea cliff at $15.0$ m/s, $30.0^\circ$ above the horizontal. Find how long it is in the air, how far from the base of the cliff it lands, and its velocity just before it hits the water.
+
+<Solution>
+Origin at the base of the cliff, $+y$ up. Components: $v_{0x} = 15.0\cos 30.0^\circ = 13.0$ m/s, $v_{0y} = 15.0\sin 30.0^\circ = 7.50$ m/s.
+
+**Time.** Landing means $y = 0$:
+$$
+0 = 25.0 + 7.50\,t - 4.90\,t^2
+\;\Rightarrow\;
+t = \frac{7.50 + \sqrt{7.50^2 + 4(4.90)(25.0)}}{2(4.90)} = \frac{7.50 + 23.4}{9.80} = 3.15\ \text{s}.
+$$
+(The negative root is a time before the throw.)
+
+**Distance.** $x = v_{0x}t = (13.0)(3.15) = 40.9$ m.
+
+**Impact velocity.** $v_x = 13.0$ m/s still; $v_y = 7.50 - 9.80(3.15) = -23.4$ m/s. So
+$$
+v = \sqrt{13.0^2 + 23.4^2} = 26.7\ \text{m/s},\qquad \tan^{-1}\frac{23.4}{13.0} = 60.9^\circ\ \text{below horizontal}.
+$$
+Check: $v_f^2 = v_0^2 + 2gh = 225 + 490 = 715$, so $v_f = 26.7$ m/s, and that holds for any launch angle.
+</Solution>
+</WorkedExample>
+
+<WorkedExample title="Calculus: derive the range and find the best angle">
+Starting from $\vec a = -g\,\hat j$, derive the level-ground range $R(\theta_0)$ and use a derivative to find the angle that maximizes it. Evaluate for $v_0 = 20.0$ m/s.
+
+<Solution>
+Integrate each component from launch at the origin:
+$$
+v_x = v_0\cos\theta_0,\quad v_y = v_0\sin\theta_0 - g t,\qquad x = v_0\cos\theta_0\,t,\quad y = v_0\sin\theta_0\,t - \tfrac12 g t^2 .
+$$
+It lands when $y = 0$ with $t > 0$: $t = 2v_0\sin\theta_0/g$. Then
+$$
+R(\theta_0) = v_0\cos\theta_0\cdot\frac{2v_0\sin\theta_0}{g} = \frac{v_0^2\sin 2\theta_0}{g}.
+$$
+Maximize:
+$$
+\frac{dR}{d\theta_0} = \frac{2v_0^2\cos 2\theta_0}{g} = 0 \;\Rightarrow\; 2\theta_0 = 90^\circ \;\Rightarrow\; \theta_0 = 45^\circ,
+$$
+and $d^2R/d\theta_0^2 = -4v_0^2\sin 2\theta_0/g < 0$ there, so it is a maximum. For $v_0 = 20.0$ m/s, $R_{\max} = 400/9.80 = 40.8$ m. Since $\sin 2\theta_0 = \sin(180^\circ - 2\theta_0)$, a $30^\circ$ and a $60^\circ$ launch both give $R = 35.3$ m; the $60^\circ$ shot just stays up longer.
+
+When the launch point is above the landing point the best angle drops below $45^\circ$ (a shot-putter releasing at shoulder height does best near $42^\circ$), and air drag lowers it further.
+</Solution>
+</WorkedExample>
+
+<WorkedExample title="Aiming a fire hose at a window">
+A fire hose nozzle at ground level shoots water at $25.0$ m/s. The firefighter stands $30.0$ m (horizontally) from a building and wants the stream to enter a window $10.0$ m above the nozzle. At what angle(s) should the nozzle point?
+
+<Solution>
+Put $x = 30.0$ m, $y = 10.0$ m into the trajectory and use $1/\cos^2\theta = 1 + \tan^2\theta$ so the only unknown is $T = \tan\theta_0$:
+$$
+10.0 = 30.0\,T - \frac{(9.80)(30.0)^2}{2(25.0)^2}(1 + T^2) = 30.0\,T - 7.056(1 + T^2).
+$$
+That is a quadratic in $T$:
+$$
+7.056\,T^2 - 30.0\,T + 17.06 = 0 \;\Rightarrow\; T = \frac{30.0 \pm \sqrt{900 - 481.4}}{14.11} = 0.676\ \text{or}\ 3.58 .
+$$
+So $\theta_0 = 34.1^\circ$ or $74.4^\circ$. The low shot reaches the window in $x/(v_0\cos\theta_0) = 1.45$ s, the lob in $4.46$ s; the firefighter uses the low, fast, flat stream. If the discriminant had been negative, the window would have been out of reach at that nozzle speed.
+</Solution>
+</WorkedExample>
+
+<Callout kind="ee" title="Electrons are projectiles too">
+Between the deflection plates of a cathode-ray tube or an electrostatic inkjet printer, a charged particle feels a **uniform** electric field $\vec E$, so it has constant acceleration $\vec a = q\vec E/m$ perpendicular to its initial velocity. That is projectile motion with $g$ replaced by $qE/m$: the electron enters with $v_x$, coasts through plates of length $L$ in $t = L/v_x$, and is deflected sideways by $\tfrac12(qE/m)t^2$. The sideways deflection is proportional to the plate voltage, which is exactly how an analog oscilloscope turns a voltage into a spot position. You will meet this again in the electric-field unit of Physics 2.
+</Callout>
+
+<Callout kind="tip" title="Two free checks">
+- **Landing speed ignores the angle.** For a drop of $h$ from launch to landing, $v_f^2 = v_0^2 + 2gh$ (it follows from adding $v_x^2$, which is unchanged, to the vertical $v_y^2 = v_{0y}^2 + 2gh$). Use it to check any impact-velocity answer.
+- **The discriminant tells you if a target is reachable.** Writing the trajectory as a quadratic in $\tan\theta_0$ gives two angles when the target is in range, one angle exactly at the edge of the reachable region, and none outside it.
+</Callout>
+
+<Callout kind="warning">
+- Thinking the acceleration is zero at the top. Only $v_y$ is zero there; $a_y = -g$ the whole flight. (This is one of the most persistent misconceptions in physics-education research.)
+- Using $R = v_0^2\sin 2\theta_0/g$ for a launch from a height or a landing on a slope. It is only for equal launch and landing heights.
+- Putting the full speed $v_0$ into the vertical equation instead of $v_0\sin\theta_0$.
+- Letting the horizontal velocity change. With no air resistance $v_x$ is constant from launch to landing.
+- Picking the wrong root of the quadratic for the landing time; reject negative times and check which crossing of that height is meant.
+- Calculator in radians when the angle is in degrees.
+</Callout>
+
+## Further reading
+
+- [OpenStax University Physics Vol. 1, 4.3 Projectile Motion](https://openstax.org/books/university-physics-volume-1/pages/4-3-projectile-motion): the full derivation, launches from a height, and the range formula with its limits.
+- [HyperPhysics, Trajectories](https://hyperphysics.gsu.edu/hbase/traj.html): an interactive calculator for launches at any angle and height, useful for checking answers.
+- [HyperPhysics, Horizontal launch](https://hyperphysics.gsu.edu/hbase/hortraj.html): the dropped-versus-thrown comparison worked out.
+- [University of Maryland PER group, projectile motion thinking problems](https://physics.umd.edu/ripe/perg/abp/think/mech/mechpm.htm): conceptual questions that target the common misconceptions.

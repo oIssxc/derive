@@ -1,9 +1,166 @@
 ---
 id: physics1.motion-2d-3d
 title: Motion in two and three dimensions
-status: planned
+status: ready
 prerequisites:
   - physics1.vectors
   - physics1.motion-1d-calculus
-estMinutes: 25
+estMinutes: 45
+description: Describe motion with a position vector r(t), get velocity and acceleration by differentiating each component, and split acceleration into the part that changes speed and the part that turns the path.
+summary:
+  - label: Position vector
+    tex: '\vec r(t) = x(t)\,\hat i + y(t)\,\hat j + z(t)\,\hat k'
+  - label: Velocity and acceleration (component by component)
+    tex: '\vec v = \frac{d\vec r}{dt} = \dot x\,\hat i + \dot y\,\hat j + \dot z\,\hat k,\qquad \vec a = \frac{d\vec v}{dt}'
+  - label: Average velocity
+    tex: '\vec v_{\text{avg}} = \frac{\Delta \vec r}{\Delta t} = \frac{\vec r(t_2) - \vec r(t_1)}{t_2 - t_1}'
+  - label: Going backwards (integrate each component)
+    tex: '\vec v(t) = \vec v_0 + \int_0^t \vec a\,dt^{\prime},\qquad \vec r(t) = \vec r_0 + \int_0^t \vec v\,dt^{\prime}'
+  - label: Tangential acceleration (changes the speed)
+    tex: 'a_T = \frac{d\lvert\vec v\rvert}{dt} = \frac{\vec v\cdot\vec a}{\lvert\vec v\rvert}'
+  - label: Normal acceleration (turns the path)
+    tex: 'a_N = \frac{\lvert\vec v\times\vec a\rvert}{\lvert\vec v\rvert} = \frac{v^2}{\rho},\qquad a_T^2 + a_N^2 = \lvert\vec a\rvert^2'
 ---
+
+## Three 1D problems running side by side
+
+In one dimension you had a position $x(t)$, and calculus gave you everything else: $v = dx/dt$, $a = dv/dt$. In two or three dimensions, nothing new happens to the calculus. You just run that same machine **once for each axis**.
+
+A drone, a robot arm or a thrown ball is located by a **position vector** $\vec r(t)$ that points from the origin to the object. Its components $x(t)$, $y(t)$, $z(t)$ are three ordinary functions of time. Differentiate each one and you have the velocity; differentiate again and you have the acceleration.
+
+Play with the lab below. Watch the velocity arrow: it is always **tangent to the path**. The acceleration arrow is not; it usually points partly along the path and partly toward the inside of the curve.
+
+<ProjectileLab />
+
+<Definition term="Position, velocity and acceleration vectors">
+For an object at $\vec r(t) = x(t)\,\hat i + y(t)\,\hat j + z(t)\,\hat k$,
+$$
+\vec v(t) = \frac{d\vec r}{dt} = \frac{dx}{dt}\hat i + \frac{dy}{dt}\hat j + \frac{dz}{dt}\hat k,
+\qquad
+\vec a(t) = \frac{d\vec v}{dt} = \frac{d^2x}{dt^2}\hat i + \frac{d^2y}{dt^2}\hat j + \frac{d^2z}{dt^2}\hat k.
+$$
+The **speed** is the magnitude $v = \lvert\vec v\rvert = \sqrt{v_x^2 + v_y^2 + v_z^2}$. The **average velocity** over $[t_1, t_2]$ is the displacement divided by the time, $\Delta\vec r/\Delta t$; it depends only on the endpoints, not on the path between them.
+</Definition>
+
+The unit vectors $\hat i, \hat j, \hat k$ are fixed in space, so their derivatives are zero. That is the only reason "differentiate each component" works.
+
+## Two jobs for one acceleration
+
+An acceleration can do two different things to a velocity: change its **length** (speed up or slow down) or change its **direction** (turn). Split $\vec a$ into a piece along $\vec v$ and a piece perpendicular to it:
+
+<Theorem name="Tangential and normal components of acceleration">
+With unit tangent $\hat T = \vec v/\lvert\vec v\rvert$,
+$$
+\vec a = a_T\,\hat T + a_N\,\hat N,\qquad
+a_T = \frac{d\lvert\vec v\rvert}{dt} = \frac{\vec v\cdot\vec a}{\lvert\vec v\rvert},\qquad
+a_N = \frac{\lvert\vec v\times\vec a\rvert}{\lvert\vec v\rvert} = \frac{v^2}{\rho},
+$$
+where $\hat N$ points toward the inside of the curve and $\rho$ is the **radius of curvature** of the path at that point (the radius of the circle that best fits the path there).
+</Theorem>
+
+- $a_T > 0$: speeding up. $a_T < 0$: slowing down. $a_T = 0$: speed momentarily constant (a minimum or maximum of speed, or uniform motion).
+- $a_N = 0$: moving in a straight line at that instant. A large $a_N$ at modest speed means a tight curve.
+
+<KeyIdea>Treat each axis as its own 1D problem, then put the vector back together; the part of the acceleration along the velocity changes speed, the part across it bends the path.</KeyIdea>
+
+### How to solve these
+
+1. Write the components $x(t), y(t), z(t)$ (or $v_x, v_y, v_z$, or $a_x, a_y, a_z$) with units.
+2. Going down (position to acceleration): differentiate each component. Going up (acceleration to position): integrate each component and fix each constant with its own initial condition.
+3. Evaluate at the requested time **before** taking magnitudes.
+4. For speed, direction or angle: magnitude by Pythagoras, direction by $\tan\theta = v_y/v_x$ (check the quadrant).
+5. For "is it speeding up, and how sharply is it turning": compute $\vec v\cdot\vec a$ and $\vec v\times\vec a$ at that instant.
+
+## Worked examples
+
+<WorkedExample title="Differentiating a position vector">
+A particle moves in the plane with $\vec r(t) = (3.0\,t^2)\,\hat i + (8.0\,t - 1.0\,t^3)\,\hat j$, with $\vec r$ in meters and $t$ in seconds. At $t = 2.0$ s find the velocity, the speed, the acceleration, and the tangential and normal components of the acceleration.
+
+<Solution>
+Differentiate each component (the coefficients carry units such as m/s² and m/s³):
+$$
+\vec v = \frac{d\vec r}{dt} = (6.0\,t)\,\hat i + (8.0 - 3.0\,t^2)\,\hat j,
+\qquad
+\vec a = \frac{d\vec v}{dt} = 6.0\,\hat i - (6.0\,t)\,\hat j.
+$$
+At $t = 2.0$ s:
+$$
+\vec v = (12\,\hat i - 4.0\,\hat j)\ \text{m/s},\quad v = \sqrt{12^2 + 4.0^2} = 12.6\ \text{m/s},
+\qquad
+\vec a = (6.0\,\hat i - 12\,\hat j)\ \text{m/s}^2,\quad \lvert\vec a\rvert = 13.4\ \text{m/s}^2.
+$$
+Tangential part:
+$$
+a_T = \frac{\vec v\cdot\vec a}{v} = \frac{(12)(6.0) + (-4.0)(-12)}{12.65} = \frac{120}{12.65} = 9.49\ \text{m/s}^2 .
+$$
+Normal part, using the 2D cross product $v_x a_y - v_y a_x$:
+$$
+a_N = \frac{\lvert (12)(-12) - (-4.0)(6.0)\rvert}{12.65} = \frac{120}{12.65} = 9.49\ \text{m/s}^2 .
+$$
+Check: $a_T^2 + a_N^2 = 90 + 90 = 180 = \lvert\vec a\rvert^2$. The particle is speeding up ($a_T > 0$) and turning on a curve of radius $\rho = v^2/a_N = 160/9.49 = 16.9$ m.
+</Solution>
+</WorkedExample>
+
+<WorkedExample title="Integrating a drone's velocity (survey flight)">
+A survey drone leaves its launch pad (the origin) with velocity
+$$
+\vec v(t) = (2.0\,t)\,\hat i + 3.0\,\hat j + (4.0 - 1.0\,t)\,\hat k\ \ \text{m/s}
+$$
+($\hat k$ is up, $t$ in seconds). Where is it at $t = 4.0$ s, how far is it from the pad, and what is its average velocity over those 4 s?
+
+<Solution>
+Integrate each component from $0$ to $t$ and use $\vec r(0) = \vec 0$:
+$$
+x = \int_0^t 2.0\,t^{\prime}\,dt^{\prime} = 1.0\,t^2,\qquad
+y = 3.0\,t,\qquad
+z = \int_0^t (4.0 - 1.0\,t^{\prime})\,dt^{\prime} = 4.0\,t - 0.50\,t^2 .
+$$
+At $t = 4.0$ s: $\vec r = (16\,\hat i + 12\,\hat j + 8.0\,\hat k)$ m. Distance from the pad:
+$$
+\lvert\vec r\rvert = \sqrt{16^2 + 12^2 + 8.0^2} = \sqrt{464} = 21.5\ \text{m}.
+$$
+Average velocity $= \Delta\vec r/\Delta t = (4.0\,\hat i + 3.0\,\hat j + 2.0\,\hat k)$ m/s, magnitude $21.5/4.0 = 5.39$ m/s.
+
+Notice $v_z = 0$ at exactly $t = 4.0$ s, so $8.0$ m is the drone's peak altitude: the vertical motion is a 1D problem you already know how to solve.
+</Solution>
+</WorkedExample>
+
+<WorkedExample title="How sharply is the plane turning?">
+An airliner's flight computer reports, at one instant, $\vec v = (120\,\hat i + 50\,\hat j)$ m/s and $\vec a = (2.0\,\hat i + 6.0\,\hat j)$ m/s² (horizontal plane). Is it speeding up? What is the radius of the turn?
+
+<Solution>
+Speed: $v = \sqrt{120^2 + 50^2} = 130$ m/s.
+$$
+a_T = \frac{\vec v\cdot\vec a}{v} = \frac{(120)(2.0) + (50)(6.0)}{130} = \frac{540}{130} = 4.15\ \text{m/s}^2 > 0,
+$$
+so it is speeding up.
+$$
+a_N = \frac{\lvert v_x a_y - v_y a_x\rvert}{v} = \frac{\lvert 720 - 100\rvert}{130} = 4.77\ \text{m/s}^2,
+\qquad
+\rho = \frac{v^2}{a_N} = \frac{16\,900}{4.77} = 3.54\times10^{3}\ \text{m}.
+$$
+The plane is on a gentle turn of radius about $3.5$ km. The total acceleration $\lvert\vec a\rvert = \sqrt{40} = 6.32$ m/s² checks out: $4.15^2 + 4.77^2 = 40.0$.
+</Solution>
+</WorkedExample>
+
+<Callout kind="ee" title="Phasors are rotating position vectors">
+An AC voltage $v(t) = V_0\cos(\omega t)$ is the $x$-component of a vector $\vec r(t) = V_0\cos(\omega t)\,\hat i + V_0\sin(\omega t)\,\hat j$ spinning at angular frequency $\omega$. Differentiate it component by component and you get a vector of length $\omega V_0$ that is $90^\circ$ **ahead** of $\vec r$: that is the phasor statement "$d/dt$ means multiply by $j\omega$", and it is why a capacitor's current ($i = C\,dv/dt$) leads its voltage by $90^\circ$. An oscilloscope in X-Y mode draws exactly such a position vector, $(V_x(t), V_y(t))$, as a Lissajous figure.
+</Callout>
+
+<Callout kind="tip" title="Skip the square-root derivative">
+To find $a_T$ you could differentiate the speed $\sqrt{v_x^2 + v_y^2 + v_z^2}$, but $a_T = \vec v\cdot\vec a/\lvert\vec v\rvert$ gives the same thing with no chain rule. Then get $a_N$ without a cross product as $\sqrt{\lvert\vec a\rvert^2 - a_T^2}$. And the sign of $\vec v\cdot\vec a$ alone answers "speeding up or slowing down?" with no square roots at all.
+</Callout>
+
+<Callout kind="warning">
+- Taking magnitudes too early. $\lvert\vec v\rvert$ is **not** $v_x + v_y$, and $d\lvert\vec v\rvert/dt$ is **not** $\lvert d\vec v/dt\rvert$: in uniform circular motion the speed is constant but the acceleration is not zero.
+- Using one integration constant for all three components. Each axis has its own initial position and initial velocity.
+- Confusing average velocity ($\Delta\vec r/\Delta t$, a vector) with average speed (path length over time, a scalar). After a full lap the first is zero and the second is not.
+- Drawing the acceleration tangent to the path. Only the velocity has to be tangent; the acceleration points toward the inside of any curve.
+- Reading an angle straight off a calculator: $\tan^{-1}(v_y/v_x)$ is wrong by $180^\circ$ when $v_x < 0$.
+</Callout>
+
+## Further reading
+
+- [OpenStax University Physics Vol. 1, 4.1 Displacement and Velocity Vectors](https://openstax.org/books/university-physics-volume-1/pages/4-1-displacement-and-velocity-vectors): position and velocity as vector functions, with 3D examples.
+- [OpenStax University Physics Vol. 1, 4.2 Acceleration Vector](https://openstax.org/books/university-physics-volume-1/pages/4-2-acceleration-vector): component-by-component differentiation and constant-acceleration vector equations.
+- [MIT OCW 8.01SC Classical Mechanics, chapter 6 notes (two-dimensional kinematics)](https://ocw.mit.edu/courses/8-01sc-classical-mechanics-fall-2016/mit8_01scs22_chapter6.pdf): a careful treatment of vector kinematics in Cartesian coordinates.
