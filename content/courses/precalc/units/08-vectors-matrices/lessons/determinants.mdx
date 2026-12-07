@@ -1,8 +1,118 @@
 ---
 id: precalc.determinants
 title: Determinants
-status: planned
+status: ready
 prerequisites:
   - precalc.gaussian-elimination
 estMinutes: 25
+description: Compute 2 by 2 and 3 by 3 determinants, use their row properties, find areas of parallelograms and triangles, and test whether a matrix is invertible.
+summary:
+  - label: 2 by 2
+    tex: '\begin{vmatrix} a & b \\ c & d \end{vmatrix} = ad - bc'
+  - label: Cofactor expansion
+    tex: '\det A = a_{11}C_{11} + a_{12}C_{12} + a_{13}C_{13},\quad C_{ij} = (-1)^{i+j}M_{ij}'
+  - label: Row operations
+    tex: '\text{swap: } -\det,\quad \text{scale row by } k\text{: } k\det,\quad \text{add a multiple: unchanged}'
+  - label: Area
+    tex: '\text{parallelogram} = \lvert ad - bc \rvert,\quad \text{triangle} = \tfrac12 \lvert ad - bc \rvert'
+  - label: Invertibility
+    tex: '\det A \ne 0 \iff A^{-1} \text{ exists} \iff A\mathbf{x} = \mathbf{b} \text{ has one solution}'
 ---
+
+## One number for a square matrix
+
+Every square matrix has a **determinant**, a single number that tells you whether the matrix can be inverted and how much it stretches area or volume. For a $2 \times 2$ matrix it is the product of the main diagonal minus the product of the other diagonal:
+$$\det\begin{bmatrix} a & b \\ c & d \end{bmatrix} = \begin{vmatrix} a & b \\ c & d \end{vmatrix} = ad - bc.$$
+For example, $\begin{vmatrix} 3 & 5 \\ 2 & 4 \end{vmatrix} = 12 - 10 = 2$. Vertical bars mean "determinant of", not absolute value; a determinant can be negative.
+
+## 3 by 3: expansion by cofactors
+
+<Definition term="Minor and cofactor">
+The **minor** $M_{ij}$ of an entry $a_{ij}$ is the determinant of the smaller matrix left after you delete row $i$ and column $j$. The **cofactor** is $C_{ij} = (-1)^{i+j}M_{ij}$: the minor with a sign taken from the checkerboard
+$$\begin{bmatrix} + & - & + \\ - & + & - \\ + & - & + \end{bmatrix}.$$
+</Definition>
+
+To find a $3 \times 3$ determinant, pick any row or column, multiply each entry by its cofactor, and add. Along the first row:
+$$\begin{vmatrix} a_{11} & a_{12} & a_{13} \\ a_{21} & a_{22} & a_{23} \\ a_{31} & a_{32} & a_{33} \end{vmatrix} = a_{11}\begin{vmatrix} a_{22} & a_{23} \\ a_{32} & a_{33} \end{vmatrix} - a_{12}\begin{vmatrix} a_{21} & a_{23} \\ a_{31} & a_{33} \end{vmatrix} + a_{13}\begin{vmatrix} a_{21} & a_{22} \\ a_{31} & a_{32} \end{vmatrix}.$$
+Every row and every column gives the same answer, so choose the one with the most zeros. Each zero entry kills a whole $2 \times 2$ computation.
+
+## Properties that save work
+
+<Theorem name="Row properties of determinants">
+For a square matrix $A$:
+1. Swapping two rows changes the sign of $\det A$.
+2. Multiplying one row by $k$ multiplies $\det A$ by $k$. So $\det(kA) = k^n\det A$ for an $n \times n$ matrix.
+3. Adding a multiple of one row to another row does not change $\det A$.
+4. A triangular matrix has determinant equal to the product of its diagonal entries.
+5. $\det(A^T) = \det A$ and $\det(AB) = \det A\cdot\det B$.
+
+The same rules hold for columns. A row of zeros, or two equal rows, makes the determinant $0$.
+</Theorem>
+
+Rules 1 to 4 let you use the row reduction from Gaussian elimination: reduce to triangular form, keep track of swaps and scalings, and multiply down the diagonal. For large matrices this is far faster than cofactors.
+
+## Area and invertibility
+
+The vectors $\langle a, c\rangle$ and $\langle b, d\rangle$ (the columns) span a parallelogram whose area is $\lvert ad - bc\rvert$. The sign records orientation: positive when the turn from the first column to the second is counterclockwise. A triangle with vertices $P_1, P_2, P_3$ is half of the parallelogram built on $\overrightarrow{P_1P_2}$ and $\overrightarrow{P_1P_3}$, so
+$$\text{Area} = \tfrac12\left\lvert (x_2 - x_1)(y_3 - y_1) - (x_3 - x_1)(y_2 - y_1)\right\rvert.$$
+If the area comes out $0$, the three points are collinear.
+
+<KeyIdea>
+$\det A = 0$ means the matrix squashes the plane (or space) flat: the columns are dependent, and some nonzero $\mathbf{x}$ is sent to $\mathbf{0}$. Then $A$ has no inverse and $A\mathbf{x} = \mathbf{b}$ has either no solution or infinitely many. If $\det A \ne 0$, the system has exactly one solution for every $\mathbf{b}$.
+</KeyIdea>
+
+<Callout kind="tip" title="Habits for determinants">
+- **Expand along the row or column with the most zeros.** Do not default to row 1.
+- **Never forget the checkerboard sign.** The middle term of a first-row expansion is subtracted.
+- **Track every row operation.** A swap flips the sign and scaling a row scales the answer; only "add a multiple of a row" is free.
+- **$\det(A + B) \ne \det A + \det B$** in general, and $\det(2A) = 2^n\det A$, not $2\det A$.
+</Callout>
+
+## Worked examples
+
+<WorkedExample title="A 3 by 3 determinant by cofactors">
+Find $\det A$ for $A = \begin{bmatrix} 2 & 1 & 3 \\ 0 & -1 & 4 \\ 1 & 2 & 0 \end{bmatrix}$.
+
+<Solution>
+Column 1 has a zero, so expand down column 1 (signs $+, -, +$):
+$$\det A = 2\begin{vmatrix} -1 & 4 \\ 2 & 0 \end{vmatrix} - 0 + 1\begin{vmatrix} 1 & 3 \\ -1 & 4 \end{vmatrix} = 2(0 - 8) + (4 + 3) = -16 + 7 = -9.$$
+Since $\det A \ne 0$, $A$ is invertible.
+</Solution>
+</WorkedExample>
+
+<WorkedExample title="Area of a triangle">
+Find the area of the triangle with vertices $(1, 2)$, $(5, 3)$ and $(2, 7)$.
+
+<Solution>
+From $(1, 2)$ the edge vectors are $\langle 4, 1\rangle$ and $\langle 1, 5\rangle$.
+$$\begin{vmatrix} 4 & 1 \\ 1 & 5 \end{vmatrix} = 20 - 1 = 19, \qquad \text{Area} = \tfrac12(19) = 9.5.$$
+</Solution>
+</WorkedExample>
+
+<WorkedExample title="When is the matrix singular?">
+For which $k$ is $\begin{bmatrix} k & 2 \\ 3 & k - 1 \end{bmatrix}$ not invertible?
+
+<Solution>
+$\det = k(k - 1) - 6 = k^2 - k - 6 = (k - 3)(k + 2)$. The matrix is singular when $k = 3$ or $k = -2$. For example at $k = 3$ the rows are $(3, 2)$ and $(3, 2)$, identical.
+</Solution>
+</WorkedExample>
+
+<WorkedExample title="A mesh-resistance matrix is never singular">
+A two-loop circuit has resistors $R_1$ and $R_3$ in the outer branches and $R_2$ shared by both loops. Its mesh equations have coefficient matrix $\begin{bmatrix} R_1 + R_2 & -R_2 \\ -R_2 & R_2 + R_3 \end{bmatrix}$. Show it is invertible for positive resistances, and evaluate it for $R_1 = 2$, $R_2 = 4$, $R_3 = 6$ ohms.
+
+<Solution>
+$$\det = (R_1 + R_2)(R_2 + R_3) - R_2^2 = R_1R_2 + R_1R_3 + R_2R_3 > 0.$$
+So the mesh currents are always uniquely determined. With the numbers, $\begin{vmatrix} 6 & -4 \\ -4 & 10 \end{vmatrix} = 60 - 16 = 44 = 8 + 12 + 24$.
+</Solution>
+</WorkedExample>
+
+<Callout kind="ee" title="Where determinants show up">
+- **Circuit analysis.** Nodal and mesh equations form a square system. A nonzero determinant guarantees one set of currents and voltages; a zero determinant flags a modeling error such as a floating node.
+- **Graphics and sensors.** A $2 \times 2$ transform scales every area by $\lvert\det\rvert$. Calibration matrices for sensors must have $\det \ne 0$ to be undone.
+- **Eigenvalues.** In linear algebra and control, the natural frequencies of a system solve $\det(A - \lambda I) = 0$, so determinants come back in every course on dynamics.
+</Callout>
+
+## Further reading
+
+- OpenStax, *Precalculus 2e*, [§9.8 Solving Systems with Cramer's Rule](https://openstax.org/books/precalculus-2e/pages/9-8-solving-systems-with-cramers-rule): evaluating $2 \times 2$ and $3 \times 3$ determinants and their properties.
+- Paul Dawkins, [*Algebra*](https://tutorial.math.lamar.edu/Classes/Alg/Alg.aspx), Paul's Online Notes: the Systems of Equations chapter, on augmented matrices and solving linear systems.

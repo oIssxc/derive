@@ -128,6 +128,12 @@ case("solve over the complex numbers",
 case("solve with no solution",
      {"type": "solve", "var": "x", "equation": "x/(x - 1) = 1/(x - 1)", "solutions": []},
      {"type": "solve", "var": "x", "equation": "x/(x - 1) = 1/(x - 1)", "solutions": ["1"]})
+case("solve a trig equation on an interval",
+     {"type": "solve", "var": "x", "equation": "sin(2*x) = sqrt(3)/2", "solutions": ["pi/6", "pi/3", "7*pi/6", "4*pi/3"], "interval": "Interval.Ropen(0, 2*pi)"},
+     {"type": "solve", "var": "x", "equation": "sin(2*x) = sqrt(3)/2", "solutions": ["pi/6", "pi/3"], "interval": "Interval.Ropen(0, 2*pi)"})
+case("solve on an interval keeps every solution",
+     {"type": "solve", "var": "x", "equation": "2*sin(x)**2 - sin(x) - 1 = 0", "solutions": ["pi/2", "7*pi/6", "11*pi/6"], "interval": "Interval.Ropen(0, 2*pi)"},
+     {"type": "solve", "var": "x", "equation": "2*sin(x)**2 - sin(x) - 1 = 0", "solutions": ["pi/2"], "interval": "Interval.Ropen(0, 2*pi)"})
 case("inequality",
      {"type": "inequality", "var": "x", "lhs": "(x + 2)/(x - 1)", "rel": "<=", "rhs": "0", "answer": "Interval.Ropen(-2, 1)"},
      {"type": "inequality", "var": "x", "lhs": "(x + 2)/(x - 1)", "rel": "<=", "rhs": "0", "answer": "Interval(-2, 1)"})

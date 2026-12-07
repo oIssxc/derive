@@ -86,7 +86,7 @@ _FUNCS: dict[str, Any] = {
     "Eq": sp.Eq, "Matrix": sp.Matrix, "Rational": sp.Rational, "factorial": sp.factorial,
     "binomial": sp.binomial, "floor": sp.floor, "ceiling": sp.ceiling, "Max": sp.Max, "Min": sp.Min,
     "pi": sp.pi, "E": sp.E, "I": sp.I, "oo": sp.oo,
-    "Interval": sp.Interval, "Union": sp.Union, "FiniteSet": sp.FiniteSet, "EmptySet": sp.S.EmptySet,
+    "Interval": sp.Interval, "atan2": sp.atan2, "Union": sp.Union, "FiniteSet": sp.FiniteSet, "EmptySet": sp.S.EmptySet,
 }
 
 _symbol_cache: dict[str, sp.Symbol] = {}
@@ -1228,7 +1228,8 @@ def V_solve(b: dict) -> Callable[[sp.Expr, dict], None]:
     """Solve an equation over the reals (or `domain: complex`).
 
     fields: var, equation ('lhs = rhs') or lhs + rhs, solutions (list; [] = no solution);
-    optional extraneous (candidates that must NOT satisfy the equation, e.g. from squaring).
+    optional extraneous (candidates that must NOT satisfy the equation, e.g. from squaring);
+    optional interval (a real SymPy set such as 'Interval.Ropen(0, 2*pi)') to solve on, e.g. trig equations.
     A numeric step must be one of the solutions.
     """
     require(b, "var", "solutions")
@@ -1241,8 +1242,19 @@ def V_solve(b: dict) -> Callable[[sp.Expr, dict], None]:
         x_s, dom = z, sp.S.Complexes
     else:
         x_s, dom = x, sp.S.Reals
+        if b.get("interval") is not None:
+            dom = P(str(b["interval"]))
+            if not isinstance(dom, sp.Set) or not dom.is_subset(sp.S.Reals):
+                raise VerifyError("interval must be a real SymPy set, e.g. 'Interval.Ropen(0, 2*pi)'")
     want = sp.FiniteSet(*[P(v) for v in b["solutions"]])
-    got = sp.solveset(sp.together(g), x_s, dom)
+    if b.get("interval") is not None:
+        # solveset on a bounded interval can silently drop solutions (e.g. sin x = -1/2 on
+        # [0, 2*pi)); solve over the reals and intersect, and union with the direct result.
+        parts = [sp.solveset(sp.together(g), x_s, sp.S.Reals).intersect(dom), sp.solveset(sp.together(g), x_s, dom)]
+        finite = [q for q in parts if isinstance(q, sp.FiniteSet) or q == sp.S.EmptySet]
+        got = sp.Union(*finite) if finite else parts[0]
+    else:
+        got = sp.solveset(sp.together(g), x_s, dom)
     if not isinstance(got, sp.FiniteSet) and got != sp.S.EmptySet:
         raise VerifyError(f"solution set is {got}, not a finite set; state the domain or use another type")
     if len(got) != len(want) or any(min(abs(complex(sp.N(a - c))) for c in want) > 1e-9 for a in got):
