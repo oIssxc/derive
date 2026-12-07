@@ -58,5 +58,8 @@ export const WIDGETS = {
   ConicExplorer: lazyWidget('ConicExplorer', () => import('./ConicExplorer')),
   PartialSums: lazyWidget('PartialSums', () => import('./PartialSums')),
   QuadraticExplorer: lazyWidget('QuadraticExplorer', () => import('./QuadraticExplorer')),
+  SinusoidExplorer: lazyWidget('SinusoidExplorer', () => import('./SinusoidExplorer')),
   TaylorExplorer: lazyWidget('TaylorExplorer', () => import('./TaylorExplorer')),
+  UnitCircle: lazyWidget('UnitCircle', () => import('./UnitCircle')),
+  VectorSum: lazyWidget('VectorSum', () => import('./VectorSum')),
 };
