@@ -1,9 +1,145 @@
 ---
 id: diffeq.separation-of-variables
 title: Separation of variables
-status: planned
+status: ready
 prerequisites:
   - diffeq.even-odd-extensions
   - diffeq.constant-coeff-complex
-estMinutes: 25
+estMinutes: 50
+description: Turn a linear PDE into ODEs by looking for product solutions, solve the boundary-value eigenvalue problem that results, and superpose the modes with a Fourier series; applied here to Laplace's equation on a rectangle.
+flags: [important-ee]
+summary:
+  - label: Product guess
+    tex: 'u(x, t) = X(x)\,T(t)\ \Rightarrow\ \frac{X^{\prime\prime}}{X} = \frac{T^{\prime}}{kT} = -\lambda'
+  - label: Dirichlet eigenpairs
+    tex: 'X(0) = X(L) = 0:\quad \lambda_n = \left(\frac{n\pi}{L}\right)^2,\ X_n = \sin\frac{n\pi x}{L},\ n \ge 1'
+  - label: Neumann eigenpairs
+    tex: 'X^{\prime}(0) = X^{\prime}(L) = 0:\quad \lambda_n = \left(\frac{n\pi}{L}\right)^2,\ X_n = \cos\frac{n\pi x}{L},\ n \ge 0'
+  - label: Mixed eigenpairs
+    tex: 'X(0) = X^{\prime}(L) = 0:\quad X_n = \sin\frac{(2n - 1)\pi x}{2L}'
+  - label: Laplace on a rectangle (top side f)
+    tex: 'u = \sum_{n=1}^{\infty} b_n\frac{\sinh(n\pi y/a)}{\sinh(n\pi b/a)}\sin\frac{n\pi x}{a}'
 ---
+
+## The idea: guess a product
+
+A **partial differential equation** involves an unknown function of several variables, like the temperature $u(x, t)$ in a rod. The three classics of this unit are
+$$
+\underbrace{u_t = k\,u_{xx}}_{\text{heat}},\qquad \underbrace{u_{tt} = c^2u_{xx}}_{\text{wave}},\qquad \underbrace{u_{xx} + u_{yy} = 0}_{\text{Laplace}}.
+$$
+All three are **linear and homogeneous**: sums and constant multiples of solutions are solutions (the **superposition principle**). Separation of variables exploits this in two moves:
+
+1. Find many simple solutions of the form $u = X(x)T(t)$, each satisfying the **boundary conditions**.
+2. Add them up, with coefficients chosen (by a Fourier series) to match the **initial condition**.
+
+Try it on $u_t = ku_{xx}$. Substituting $u = X(x)T(t)$ gives $XT^{\prime} = kX^{\prime\prime}T$; divide by $kXT$:
+$$
+\frac{T^{\prime}(t)}{k\,T(t)} = \frac{X^{\prime\prime}(x)}{X(x)}.
+$$
+The left side depends only on $t$, the right only on $x$. If you change $x$ with $t$ fixed, the left side cannot change, so neither can the right. Both sides equal one constant, written $-\lambda$:
+$$
+X^{\prime\prime} + \lambda X = 0,\qquad T^{\prime} + k\lambda T = 0.
+$$
+One PDE has become two ODEs, joined by the **separation constant** $\lambda$.
+
+## The eigenvalue problem
+
+The boundary conditions $u(0, t) = u(L, t) = 0$ for all $t$ become $X(0) = X(L) = 0$ (otherwise $T \equiv 0$). So we need the values of $\lambda$ for which
+$$
+X^{\prime\prime} + \lambda X = 0,\qquad X(0) = 0,\quad X(L) = 0
+$$
+has a **nonzero** solution. Unlike an initial value problem, a boundary value problem usually has only the zero solution; the special $\lambda$ that allow more are the **eigenvalues**, and the solutions are **eigenfunctions**.
+
+<Theorem name="The three standard eigenvalue problems">
+For $X^{\prime\prime} + \lambda X = 0$ on $0 < x < L$:
+
+| Boundary conditions | Eigenvalues | Eigenfunctions |
+| --- | --- | --- |
+| $X(0) = X(L) = 0$ (Dirichlet) | $\lambda_n = \left(\frac{n\pi}{L}\right)^2$, $n = 1, 2, \dots$ | $\sin\frac{n\pi x}{L}$ |
+| $X^{\prime}(0) = X^{\prime}(L) = 0$ (Neumann) | $\lambda_n = \left(\frac{n\pi}{L}\right)^2$, $n = 0, 1, 2, \dots$ | $\cos\frac{n\pi x}{L}$ (and $1$ for $n = 0$) |
+| $X(0) = X^{\prime}(L) = 0$ (mixed) | $\lambda_n = \left(\frac{(2n - 1)\pi}{2L}\right)^2$, $n = 1, 2, \dots$ | $\sin\frac{(2n - 1)\pi x}{2L}$ |
+</Theorem>
+
+This is where the previous lesson pays off: fixed-value (Dirichlet) ends call for a **sine series**, insulated (Neumann) ends for a **cosine series**.
+
+<KeyIdea>Separation of variables = product guess → two ODEs with a shared constant → the boundary conditions make the $x$-problem an eigenvalue problem → each eigenvalue gives one "mode" → superpose the modes and fit the remaining condition with a Fourier series.</KeyIdea>
+
+## Laplace's equation on a rectangle
+
+**Laplace's equation** $u_{xx} + u_{yy} = 0$ describes steady-state temperature and, for an EE, the **electrostatic potential** in a charge-free region. On the rectangle $0 < x < a$, $0 < y < b$, suppose three sides are held at $0$ and the top at $u(x, b) = f(x)$. Separate $u = X(x)Y(y)$:
+$$
+\frac{X^{\prime\prime}}{X} = -\frac{Y^{\prime\prime}}{Y} = -\lambda.
+$$
+The $x$-problem with $X(0) = X(a) = 0$ is the Dirichlet one: $X_n = \sin\frac{n\pi x}{a}$, $\lambda_n = \left(\frac{n\pi}{a}\right)^2$. Now $Y^{\prime\prime} = \lambda_nY$ has **exponential** (not oscillating) solutions, and $Y(0) = 0$ picks $Y_n = \sinh\frac{n\pi y}{a}$. Superposing,
+$$
+u(x, y) = \sum_{n=1}^{\infty} c_n\sinh\frac{n\pi y}{a}\sin\frac{n\pi x}{a},\qquad c_n\sinh\frac{n\pi b}{a} = b_n = \frac2a\int_0^a f(x)\sin\frac{n\pi x}{a}\,dx.
+$$
+Writing the modes as $\frac{\sinh(n\pi y/a)}{\sinh(n\pi b/a)}$ makes each one equal to $1$ on the top edge and keeps the numbers small. If several sides are nonzero, solve one nonzero side at a time and **add** the four solutions.
+
+## Worked examples
+
+<WorkedExample title="Deriving the Dirichlet eigenvalues">
+Find all $\lambda$ for which $X^{\prime\prime} + \lambda X = 0$, $X(0) = X(L) = 0$ has a nonzero solution.
+
+<Solution>
+Three cases, by the sign of $\lambda$ (the characteristic roots are $\pm\sqrt{-\lambda}$):
+
+- $\lambda = -\mu^2 < 0$: $X = A\cosh\mu x + B\sinh\mu x$. $X(0) = A = 0$, then $B\sinh\mu L = 0$ forces $B = 0$ because $\sinh\mu L > 0$. Only $X = 0$.
+- $\lambda = 0$: $X = A + Bx$; $X(0) = X(L) = 0$ forces $A = B = 0$.
+- $\lambda = \mu^2 > 0$: $X = A\cos\mu x + B\sin\mu x$. $X(0) = A = 0$, and $B\sin\mu L = 0$ allows $B \ne 0$ exactly when $\mu L = n\pi$.
+
+So $\lambda_n = \left(\frac{n\pi}{L}\right)^2$ with $X_n = \sin\frac{n\pi x}{L}$, $n = 1, 2, 3, \dots$ (negative $n$ repeats the same functions).
+</Solution>
+</WorkedExample>
+
+<WorkedExample title="A heat problem from start to finish">
+Solve $u_t = u_{xx}$ on $0 < x < \pi$ with $u(0, t) = u(\pi, t) = 0$ and $u(x, 0) = 4\sin x - 2\sin 3x$.
+
+<Solution>
+Here $k = 1$, $L = \pi$, so the eigenfunctions are $\sin nx$ with $\lambda_n = n^2$, and $T^{\prime} = -n^2T$ gives $T_n = e^{-n^2t}$. Superposing,
+$$
+u(x, t) = \sum_{n=1}^{\infty} b_ne^{-n^2t}\sin nx.
+$$
+At $t = 0$ this must equal $4\sin x - 2\sin 3x$, which is already a sine series: $b_1 = 4$, $b_3 = -2$, all others $0$. So
+$$
+u(x, t) = 4e^{-t}\sin x - 2e^{-9t}\sin 3x.
+$$
+The $n = 3$ mode decays nine times faster, so after a short time only the smooth $\sin x$ hump remains.
+</Solution>
+</WorkedExample>
+
+<WorkedExample title="Potential in a metal box (Laplace)">
+A rectangular conducting duct has cross-section $0 < x < \pi$, $0 < y < 1$. Three walls are grounded and the top wall carries the potential $V(x, 1) = 10\sin 2x$ volts. Find the potential inside.
+
+<Solution>
+From the general solution with $a = \pi$, $b = 1$, the top data is already a single sine, so only $n = 2$ appears:
+$$
+V(x, y) = 10\,\frac{\sinh 2y}{\sinh 2}\sin 2x.
+$$
+Check: $V_{xx} = -4V$ and $V_{yy} = 4V$, so $V_{xx} + V_{yy} = 0$; $V = 0$ on $x = 0$, $x = \pi$, $y = 0$; and $V = 10\sin 2x$ on $y = 1$. At the center $\left(\frac\pi4, \frac12\right)$ (where $\sin 2x$ peaks), $V = 10\frac{\sinh 1}{\sinh 2} \approx 3.24$ V. Higher modes die off even faster away from the driven wall, which is why fringing fields decay so quickly into a waveguide below cutoff.
+</Solution>
+</WorkedExample>
+
+<Callout kind="ee" title="Why an EE cares">
+- **Electrostatics** is Laplace's equation: the potential between electrodes, in a shielded enclosure, or across a capacitor's fringe region. Separation of variables is how textbooks get closed-form fields.
+- **Modes everywhere.** The eigenfunctions are *modes*: TE/TM modes of a waveguide, standing waves on a transmission line, vibration modes of a speaker cone. Each eigenvalue sets a natural frequency or a cutoff.
+- **The time constants of a PCB trace heating up** come from the heat equation's eigenvalues: the slowest mode decays like $e^{-k(\pi/L)^2t}$.
+</Callout>
+
+<Callout kind="warning">
+- Apply the boundary conditions to $X$ **before** looking at $T$; the eigenvalues come from the boundary conditions alone.
+- Check all three cases $\lambda < 0$, $\lambda = 0$, $\lambda > 0$. With Neumann conditions $\lambda = 0$ **is** an eigenvalue (constant eigenfunction); forgetting it loses the average value of the solution.
+- Separation needs **homogeneous** boundary conditions on the variable you turn into an eigenvalue problem. With $u(0, t) = 50$, subtract a steady state first (next lesson).
+- In Laplace's equation the "other" direction gives $\sinh$/$\cosh$, not sines.
+</Callout>
+
+<Callout kind="tip" title="Choose the hyperbolic function that kills a side">
+For Laplace's equation, pick the $y$-functions so each one already vanishes where you need it: $\sinh\frac{n\pi y}{a}$ is $0$ at $y = 0$, and $\sinh\frac{n\pi(b - y)}{a}$ is $0$ at $y = b$. Then only one coefficient per mode is left to fit. For an insulated side use $\cosh$ instead. Also, by the **maximum principle** a solution of Laplace's equation takes its maximum and minimum on the boundary: a quick sanity check on any answer.
+</Callout>
+
+## Further reading
+
+- Paul Dawkins, [*Separation of Variables*](https://tutorial.math.lamar.edu/Classes/DE/SeparationofVariables.aspx) and [*Laplace's Equation*](https://tutorial.math.lamar.edu/Classes/DE/LaplacesEqn.aspx), Paul's Online Notes.
+- Jiří Lebl, *Notes on Diffy Qs*, [§4.1 Boundary value problems](https://jirka.org/diffyqs/html/bvp_section.html) and [§4.9 Steady state temperature and the Laplacian](https://jirka.org/diffyqs/html/dirich_section.html).
+- William Trench, *Elementary Differential Equations with Boundary Value Problems*, [§12.3 Laplace's equation in rectangular coordinates](https://math.libretexts.org/Bookshelves/Differential_Equations/Book%3A_Elementary_Differential_Equations_with_Boundary_Values_Problems_(Trench)/12%3A_Fourier_Solutions_of_Partial_Differential_Equations/12.03%3A_Laplace's_Equation_in_Rectangular_Coordinates) (LibreTexts).
+- Boyce and DiPrima, §10.1 (boundary value problems), §10.5 (separation of variables) and §10.8 (Laplace's equation).

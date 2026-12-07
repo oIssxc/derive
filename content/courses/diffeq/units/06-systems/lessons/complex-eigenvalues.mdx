@@ -1,9 +1,147 @@
 ---
 id: diffeq.complex-eigenvalues
 title: Systems with complex eigenvalues
-status: planned
+status: ready
 prerequisites:
   - diffeq.real-eigenvalues
   - diffeq.constant-coeff-complex
-estMinutes: 25
+estMinutes: 45
+description: When A has complex eigenvalues α ± iβ, solutions of x' = Ax rotate at angular frequency β while growing or decaying like e^(αt); extract two real solutions from one complex one.
+summary:
+  - label: Complex eigenpair
+    tex: '\lambda = \alpha \pm i\beta,\qquad \mathbf{v} = \mathbf{a} \pm i\mathbf{b}'
+  - label: Two real solutions
+    tex: '\mathbf{x}_1 = e^{\alpha t}(\mathbf{a}\cos\beta t - \mathbf{b}\sin\beta t),\quad \mathbf{x}_2 = e^{\alpha t}(\mathbf{a}\sin\beta t + \mathbf{b}\cos\beta t)'
+  - label: IVP shortcut (2×2)
+    tex: '\mathbf{x}(t) = e^{\alpha t}\left[\cos\beta t\,\mathbf{x}_0 + \frac{\sin\beta t}{\beta}(A - \alpha I)\mathbf{x}_0\right]'
+  - label: Type of the origin
+    tex: '\alpha < 0:\ \text{stable spiral};\quad \alpha = 0:\ \text{center};\quad \alpha > 0:\ \text{unstable spiral}'
+  - label: Direction of rotation
+    tex: 'A = \begin{pmatrix} a & b \\ c & d \end{pmatrix}:\ c > 0 \Rightarrow \text{counterclockwise}'
 ---
+
+## The idea: no real straight lines, so everything turns
+
+For $\mathbf{x}^{\prime} = A\mathbf{x}$ the eigenvalue method looks for straight-line solutions $\mathbf{v}e^{\lambda t}$. When the characteristic equation $\lambda^2 - T\lambda + D = 0$ has $T^2 - 4D < 0$, there are **no real eigenvectors**: no line through the origin is mapped onto itself, so no solution can move in a straight line. Every trajectory has to turn.
+
+The algebra still works over the complex numbers. The eigenvalues come as a conjugate pair $\lambda = \alpha \pm i\beta$, and Euler's formula
+$$
+e^{(\alpha + i\beta)t} = e^{\alpha t}(\cos\beta t + i\sin\beta t)
+$$
+says exactly what you see: a rotation at angular frequency $\beta$ (period $2\pi/\beta$) inside an envelope $e^{\alpha t}$ that shrinks, stays fixed, or grows. That is a **spiral** or, when $\alpha = 0$, a closed ellipse around a **center**.
+
+Pick the spiral preset and drag the starting point, then slide $a$ and $d$ to move the trace through zero: the spiral tightens into closed ellipses and then unwinds.
+
+<LinearPhasePortrait preset="spiral" />
+
+## Real solutions from one complex solution
+
+<Theorem name="Complex eigenvalues">
+Let $A$ be a real matrix with eigenvalue $\lambda = \alpha + i\beta$ ($\beta \ne 0$) and eigenvector $\mathbf{v} = \mathbf{a} + i\mathbf{b}$, with $\mathbf{a}, \mathbf{b}$ real. Then the real and imaginary parts of $\mathbf{v}e^{\lambda t}$,
+$$
+\mathbf{x}_1(t) = e^{\alpha t}\left(\mathbf{a}\cos\beta t - \mathbf{b}\sin\beta t\right),\qquad
+\mathbf{x}_2(t) = e^{\alpha t}\left(\mathbf{a}\sin\beta t + \mathbf{b}\cos\beta t\right),
+$$
+are two linearly independent real solutions of $\mathbf{x}^{\prime} = A\mathbf{x}$. For a $2\times 2$ system the general solution is $c_1\mathbf{x}_1 + c_2\mathbf{x}_2$.
+</Theorem>
+
+Why it works: $A$ is real, so applying $A$ to the real and imaginary parts of $\mathbf{z}(t) = \mathbf{v}e^{\lambda t}$ separately gives $\mathbf{x}_1^{\prime} + i\mathbf{x}_2^{\prime} = A\mathbf{x}_1 + iA\mathbf{x}_2$, and real parts must match real parts. The conjugate eigenvalue $\alpha - i\beta$ gives nothing new: its solution is the complex conjugate, with the same real and imaginary parts (up to sign). **One complex eigenvalue, two real solutions.**
+
+To get $\mathbf{a}$ and $\mathbf{b}$, find the eigenvector exactly as in the real case. For $A = \begin{pmatrix} a & b \\ c & d \end{pmatrix}$ with $b \ne 0$, the vector $\mathbf{v} = (b,\ \lambda - a)$ always works; split it into real and imaginary parts.
+
+<Definition term="Spiral point and center">
+The origin is a **spiral point** (focus) when the eigenvalues are $\alpha \pm i\beta$ with $\alpha \ne 0$: asymptotically stable if $\alpha < 0$, unstable if $\alpha > 0$. It is a **center** when $\alpha = 0$: every solution is periodic with period $2\pi/\beta$, trajectories are closed ellipses, and the origin is stable but not asymptotically stable.
+</Definition>
+
+<KeyIdea>The imaginary part β sets how fast solutions turn; the real part α alone decides whether they spiral in, circle forever, or spiral out.</KeyIdea>
+
+## Which way does it turn?
+
+The eigenvalues do not tell you the direction of rotation (the conjugate pair is symmetric). Look at the vector field at one convenient point instead: at $(1, 0)$ the velocity is $A(1, 0)^T = (a, c)$. If $c > 0$ the trajectory crossing the positive $x_1$-axis is heading up, so the rotation is **counterclockwise**; if $c < 0$ it is **clockwise**. (When the eigenvalues are complex, $bc < 0$, so $b$ and $c$ always have opposite signs and you can use either one.)
+
+## Worked examples
+
+<WorkedExample title="A stable spiral from the complex eigenvector">
+Find the general solution of $\mathbf{x}^{\prime} = \begin{pmatrix} -1 & -4 \\ 1 & -1 \end{pmatrix}\mathbf{x}$ and describe the phase portrait.
+
+<Solution>
+$T = -2$, $D = 1 + 4 = 5$, so $\lambda^2 + 2\lambda + 5 = 0$ and $\lambda = -1 \pm 2i$. Take $\lambda = -1 + 2i$. Then $A - \lambda I = \begin{pmatrix} -2i & -4 \\ 1 & -2i \end{pmatrix}$, and its second row says $v_1 - 2i\,v_2 = 0$, so $v_1 = 2i\,v_2$ (the first row agrees: $-2i(2i) - 4 = 0$):
+$$
+\mathbf{v} = \begin{pmatrix} 2i \\ 1 \end{pmatrix} = \underbrace{\begin{pmatrix} 0 \\ 1 \end{pmatrix}}_{\mathbf{a}} + i\underbrace{\begin{pmatrix} 2 \\ 0 \end{pmatrix}}_{\mathbf{b}}.
+$$
+Then $\mathbf{x}_1 = e^{-t}(\mathbf{a}\cos 2t - \mathbf{b}\sin 2t)$ and $\mathbf{x}_2 = e^{-t}(\mathbf{a}\sin 2t + \mathbf{b}\cos 2t)$:
+$$
+\mathbf{x}(t) = c_1 e^{-t}\begin{pmatrix} -2\sin 2t \\ \cos 2t \end{pmatrix} + c_2 e^{-t}\begin{pmatrix} 2\cos 2t \\ \sin 2t \end{pmatrix}.
+$$
+$\alpha = -1 < 0$: a stable spiral. The lower-left entry $c = 1 > 0$, so solutions turn counterclockwise, completing a lap every $\pi$ time units while shrinking by a factor $e^{-\pi} \approx 0.04$ per lap. The factor 2 in the first component means the spiral is stretched along the $x_1$-axis.
+</Solution>
+</WorkedExample>
+
+<WorkedExample title="An LC tank: a center">
+In an ideal LC circuit with $L = 1$ H and $C = \frac14$ F, the charge $q$ and current $i = q^{\prime}$ satisfy $q^{\prime} = i$, $i^{\prime} = -4q$. The capacitor starts with $q(0) = 2$ C and no current. Find $q(t)$ and $i(t)$ and describe the trajectory in the $(q, i)$-plane.
+
+<Solution>
+$A = \begin{pmatrix} 0 & 1 \\ -4 & 0 \end{pmatrix}$ has $T = 0$, $D = 4$: $\lambda = \pm 2i$, so $\alpha = 0$, $\beta = 2$. Use the IVP shortcut (see the tip below) with $\mathbf{x}_0 = (2, 0)$:
+$$
+\mathbf{x}(t) = \cos 2t\begin{pmatrix} 2 \\ 0 \end{pmatrix} + \frac{\sin 2t}{2}\begin{pmatrix} 0 & 1 \\ -4 & 0 \end{pmatrix}\begin{pmatrix} 2 \\ 0 \end{pmatrix} = \begin{pmatrix} 2\cos 2t \\ -4\sin 2t \end{pmatrix}.
+$$
+So $q = 2\cos 2t$ and $i = -4\sin 2t$, oscillating at $\omega_0 = 1/\sqrt{LC} = 2$ rad/s. The trajectory is the ellipse $\frac{q^2}{4} + \frac{i^2}{16} = 1$, traversed **clockwise** ($c = -4 < 0$). Multiplying the ellipse by 8 gives $2q^2 + \frac12 i^2 = 8$, which is $\frac{q^2}{2C} + \frac12 Li^2 = $ constant: energy sloshing between the capacitor and the inductor.
+</Solution>
+</WorkedExample>
+
+<WorkedExample title="A series RLC circuit in state-space form">
+A series RLC circuit has $L = 1$ H, $R = 2\ \Omega$, $C = \frac15$ F and no source. Write it as a system for the charge $q$ and current $i$, and find both if $q(0) = 1$ C and $i(0) = 0$.
+
+<Solution>
+Kirchhoff's voltage law $Li^{\prime} + Ri + q/C = 0$ with $q^{\prime} = i$ gives
+$$
+\begin{pmatrix} q \\ i \end{pmatrix}^{\prime} = \begin{pmatrix} 0 & 1 \\ -5 & -2 \end{pmatrix}\begin{pmatrix} q \\ i \end{pmatrix},\qquad \lambda^2 + 2\lambda + 5 = 0,\quad \lambda = -1 \pm 2i.
+$$
+With $\alpha = -1$, $\beta = 2$: $(A + I)\mathbf{x}_0 = \begin{pmatrix} 1 & 1 \\ -5 & -1 \end{pmatrix}\begin{pmatrix} 1 \\ 0 \end{pmatrix} = \begin{pmatrix} 1 \\ -5 \end{pmatrix}$, so
+$$
+\begin{pmatrix} q \\ i \end{pmatrix} = e^{-t}\left[\cos 2t\begin{pmatrix} 1 \\ 0 \end{pmatrix} + \frac{\sin 2t}{2}\begin{pmatrix} 1 \\ -5 \end{pmatrix}\right],\qquad q = e^{-t}\left(\cos 2t + \tfrac12\sin 2t\right),\quad i = -\tfrac52 e^{-t}\sin 2t.
+$$
+Check: $q^{\prime} = -e^{-t}(\cos 2t + \frac12\sin 2t) + e^{-t}(-2\sin 2t + \cos 2t) = -\frac52 e^{-t}\sin 2t = i$. The circuit is underdamped: the eigenvalues are the circuit's poles, $\alpha = -R/2L$ is the decay rate and $\beta = 2$ rad/s the damped natural frequency.
+</Solution>
+</WorkedExample>
+
+<WorkedExample title="A 3×3 system: one decaying mode and one rotation">
+Solve $\mathbf{x}^{\prime} = \begin{pmatrix} -2 & 0 & 0 \\ 0 & 0 & 1 \\ 0 & -1 & 0 \end{pmatrix}\mathbf{x}$, $\mathbf{x}(0) = (3, 1, 0)$.
+
+<Solution>
+The matrix is block diagonal. The first equation is $x_1^{\prime} = -2x_1$, so $x_1 = 3e^{-2t}$. The $(x_2, x_3)$ block has $T = 0$, $D = 1$, so $\lambda = \pm i$, a center: with the shortcut, $(x_2, x_3) = \cos t\,(1, 0) + \sin t\,(0, -1)$. So
+$$
+\mathbf{x}(t) = \begin{pmatrix} 3e^{-2t} \\ \cos t \\ -\sin t \end{pmatrix}.
+$$
+In space the solution spirals onto the unit circle in the $x_2x_3$-plane: the real eigenvalue $-2$ kills the $x_1$-component while the pair $\pm i$ keeps it rotating forever. In general, an $n\times n$ real matrix contributes one rotation-plus-envelope pair of real solutions for each complex-conjugate pair of eigenvalues.
+</Solution>
+</WorkedExample>
+
+<Callout kind="ee" title="Why an EE cares: poles, damping and oscillators">
+- **Complex poles are ringing.** In state-space form $\mathbf{x}^{\prime} = A\mathbf{x}$, the eigenvalues of $A$ are the poles of the circuit. A pair $\alpha \pm i\beta$ produces a step response that overshoots and rings at the damped frequency $\omega_d = \beta$ with envelope $e^{\alpha t}$. The damping ratio is $\zeta = -\alpha/\sqrt{\alpha^2 + \beta^2}$.
+- **The real part is the design knob.** Settling time is about $4/\lvert\alpha\rvert$ (to 2%), regardless of $\beta$.
+- **A linear oscillator is fragile.** An ideal LC tank is a center, $\alpha = 0$ exactly; any loss makes it a stable spiral and any gain an unstable one. Real oscillators (Colpitts, Wien bridge) are designed slightly unstable and rely on a nonlinearity to cap the amplitude: a limit cycle, which you meet in the nonlinear-systems unit.
+</Callout>
+
+<Callout kind="warning">
+- **Using both conjugate eigenvalues and getting four "solutions".** One eigenvalue of the pair gives two real solutions; the conjugate adds nothing new.
+- **Sign slip in the real solutions.** It is $\mathbf{a}\cos\beta t - \mathbf{b}\sin\beta t$ (minus) and $\mathbf{a}\sin\beta t + \mathbf{b}\cos\beta t$ (plus), from $i^2 = -1$.
+- **Calling a center asymptotically stable.** With $\alpha = 0$ solutions circle forever; they do not approach the origin.
+- **Reading the direction of rotation from the eigenvalues.** $\alpha \pm i\beta$ is symmetric; use the sign of the lower-left entry $c$ (or test one point).
+- **Treating $\beta$ as the frequency in hertz.** $\beta$ is in rad/s; the period is $2\pi/\beta$.
+</Callout>
+
+<Callout kind="tip" title="Skip complex eigenvectors entirely">
+For a $2\times 2$ matrix with eigenvalues $\alpha \pm i\beta$, Cayley–Hamilton gives $(A - \alpha I)^2 = -\beta^2 I$. That makes the initial value problem solvable in one line:
+$$
+\mathbf{x}(t) = e^{\alpha t}\left[\cos\beta t\,\mathbf{x}_0 + \frac{\sin\beta t}{\beta}(A - \alpha I)\mathbf{x}_0\right].
+$$
+Check it: at $t = 0$ it gives $\mathbf{x}_0$, and differentiating gives $A\mathbf{x}$. No complex arithmetic, no constants to solve for, and it is the same formula as $e^{At}\mathbf{x}_0$ from the matrix-exponential lesson.
+</Callout>
+
+## Further reading
+
+- Paul Dawkins, [*Complex Eigenvalues*](https://tutorial.math.lamar.edu/Classes/DE/ComplexEigenvalues.aspx), Paul's Online Notes: worked examples with phase portraits and the direction-of-rotation test.
+- Jiří Lebl, *Notes on Diffy Qs*, [§3.4 Eigenvalue method](https://jirka.org/diffyqs/html/eigenmethod_section.html) (the complex-eigenvalue subsection).
+- MIT OCW 18.03SC, [*Linear systems: complex eigenvalues and the phase plane*](https://ocw.mit.edu/courses/18-03sc-differential-equations-fall-2011/f64bc0fdfcaadca3185bc1cfa495e199_MIT18_03SCF11_s34_2text.pdf) (Unit IV notes).
+- Boyce and DiPrima, *Elementary Differential Equations*, §7.6 (complex-valued eigenvalues), including the coupled spring–mass example.

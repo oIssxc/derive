@@ -1,9 +1,123 @@
 ---
 id: diffeq.ordinary-points
 title: Power series solutions near ordinary points
-status: planned
+status: ready
 prerequisites:
   - diffeq.constant-coeff-real
   - calc2.taylor-maclaurin
-estMinutes: 25
+estMinutes: 50
+description: Solve variable-coefficient linear equations such as Airy's and Hermite's by substituting a power series, deriving a recurrence for its coefficients, and predicting where the series converges.
+summary:
+  - label: Ansatz at an ordinary point
+    tex: 'y = \sum_{n=0}^{\infty} a_n (x - x_0)^n,\quad a_0 = y(x_0),\ a_1 = y^{\prime}(x_0)'
+  - label: Index shift for y''
+    tex: 'y^{\prime\prime} = \sum_{n=0}^{\infty} (n + 2)(n + 1)a_{n+2}(x - x_0)^n'
+  - label: 'Example recurrence (y'''' + y = 0)'
+    tex: 'a_{n+2} = -\frac{a_n}{(n + 2)(n + 1)}'
+  - label: Radius of convergence
+    tex: '\rho \ge \text{distance from } x_0 \text{ to the nearest (complex) singular point}'
 ---
+
+## Why series?
+
+Constant-coefficient equations have exponential solutions, and Cauchy–Euler equations have powers. Change one coefficient to a function of $x$, as in **Airy's equation**
+$$
+y^{\prime\prime} - xy = 0,
+$$
+and none of the earlier methods apply. The solutions exist (the existence theorem says so) but they are not elementary functions. The way out is to **assume a Taylor series** and let the equation tell us its coefficients. That turns one differential equation into infinitely many algebraic equations, which collapse into a single **recurrence relation**.
+
+You already know the answer for $y^{\prime\prime} + y = 0$: $\cos x$ and $\sin x$. The series method recovers their Maclaurin series without ever guessing a trig function, and that is the point: it works the same way when no named function exists.
+
+## Ordinary and singular points
+
+Write the equation as $P(x)y^{\prime\prime} + Q(x)y^{\prime} + R(x)y = 0$, or in standard form $y^{\prime\prime} + p(x)y^{\prime} + q(x)y = 0$ with $p = Q/P$, $q = R/P$.
+
+<Definition term="Ordinary point">
+A point $x_0$ is an **ordinary point** if $p$ and $q$ are analytic at $x_0$ (equal to their Taylor series near it). For polynomial coefficients this means simply $P(x_0) \ne 0$ after cancelling common factors. Otherwise $x_0$ is a **singular point**.
+</Definition>
+
+<Theorem name="Series solutions at an ordinary point (Fuchs)">
+If $x_0$ is an ordinary point, the general solution is $y = \sum_{n\ge0} a_n(x - x_0)^n = a_0\,y_1(x) + a_1\,y_2(x)$, where $a_0, a_1$ are arbitrary and $y_1, y_2$ are power series forming a fundamental set. Each series converges at least on $\lvert x - x_0\rvert < \rho$, where $\rho$ is the distance from $x_0$ to the nearest singular point of $p$ or $q$ **in the complex plane**.
+</Theorem>
+
+## The method
+
+1. Substitute $y = \sum a_n x^n$, $y^{\prime} = \sum n a_n x^{n-1}$, $y^{\prime\prime} = \sum n(n - 1)a_n x^{n-2}$.
+2. Multiply in the coefficients ($x\cdot x^{n-1} = x^n$ and so on).
+3. **Shift indices** so every sum carries the same power $x^n$. For $y^{\prime\prime}$, replace $n$ by $n + 2$.
+4. Peel off any low-$n$ terms that are not present in every sum and handle them separately.
+5. Set the coefficient of each $x^n$ to zero. Solve for the highest-index coefficient: that is the recurrence.
+6. Run the recurrence from $a_0$ and $a_1$, and group the result into $a_0y_1 + a_1y_2$.
+
+<KeyIdea>The equation becomes a recurrence: every coefficient is determined by earlier ones, and only $a_0 = y(x_0)$ and $a_1 = y^{\prime}(x_0)$ are free, exactly the two constants a second-order equation should have.</KeyIdea>
+
+<Callout kind="tip" title="Read the radius off the equation, not the series">
+You never have to apply the ratio test to a series you can't write in closed form. The singular points of $(1 + x^2)y^{\prime\prime} + y = 0$ are $\pm i$, so series about $0$ converge at least on $\lvert x\rvert < 1$, even though nothing goes wrong on the real line. This is the same reason $\frac{1}{1 + x^2}$ has radius $1$. Measure the distance in the complex plane from the expansion point you chose.
+</Callout>
+
+## Worked examples
+
+<WorkedExample title="Rediscovering sine and cosine">
+Solve $y^{\prime\prime} + y = 0$ by a series about $0$.
+
+<Solution>
+After the shift, $\sum_{n\ge0}\left[(n + 2)(n + 1)a_{n+2} + a_n\right]x^n = 0$, so
+$$a_{n+2} = -\frac{a_n}{(n + 2)(n + 1)}.$$
+Evens: $a_2 = -\frac{a_0}{2!}$, $a_4 = \frac{a_0}{4!}$, ..., $a_{2k} = \frac{(-1)^k a_0}{(2k)!}$. Odds: $a_{2k+1} = \frac{(-1)^k a_1}{(2k + 1)!}$. Therefore
+$$y = a_0\left(1 - \frac{x^2}{2!} + \frac{x^4}{4!} - \cdots\right) + a_1\left(x - \frac{x^3}{3!} + \cdots\right) = a_0\cos x + a_1\sin x.$$
+</Solution>
+</WorkedExample>
+
+<WorkedExample title="Airy's equation: a three-step recurrence">
+Find two series solutions of $y^{\prime\prime} - xy = 0$ about $0$.
+
+<Solution>
+$xy = \sum_{n\ge1} a_{n-1}x^n$, so the $x^0$ coefficient is $2a_2 = 0$, and for $n \ge 1$
+$$(n + 2)(n + 1)a_{n+2} = a_{n-1}.$$
+The recurrence jumps by three. With $a_2 = 0$ the chain $a_2, a_5, a_8, \dots$ is zero. The others give
+$$y_1 = 1 + \frac{x^3}{2\cdot3} + \frac{x^6}{2\cdot3\cdot5\cdot6} + \cdots,\qquad y_2 = x + \frac{x^4}{3\cdot4} + \frac{x^7}{3\cdot4\cdot6\cdot7} + \cdots$$
+There are no singular points, so both converge for all $x$. For $x > 0$ the solutions grow (like a spring with negative stiffness); for $x < 0$ they oscillate faster and faster. The Airy functions $\mathrm{Ai}$ and $\mathrm{Bi}$ are particular combinations of $y_1$ and $y_2$; they describe light near a rainbow's caustic and a quantum particle in a uniform field.
+</Solution>
+</WorkedExample>
+
+<WorkedExample title="An aging spring">
+A spring whose stiffness decays as its material relaxes obeys $x^{\prime\prime} + e^{-t}x = 0$ with $x(0) = 1$, $x^{\prime}(0) = 0$. Find the series through $t^4$.
+
+<Solution>
+Here the coefficient is not a polynomial, but it is analytic, so $t = 0$ is ordinary. The fastest route for an initial value problem is to differentiate the equation itself:
+$$x^{\prime\prime}(0) = -x(0) = -1,\qquad x^{\prime\prime\prime} = e^{-t}x - e^{-t}x^{\prime} \Rightarrow x^{\prime\prime\prime}(0) = 1,$$
+$$x^{(4)} = -e^{-t}x + 2e^{-t}x^{\prime} - e^{-t}x^{\prime\prime} \Rightarrow x^{(4)}(0) = -1 + 0 + 1 = 0.$$
+Dividing by factorials, $x(t) = 1 - \frac{t^2}{2} + \frac{t^3}{6} + 0\cdot t^4 + \cdots$. Compared with $\cos t$, the $+\frac{t^3}{6}$ term shows the mass slowing down as the spring weakens.
+</Solution>
+</WorkedExample>
+
+<WorkedExample title="A polynomial solution (Hermite)">
+For $y^{\prime\prime} - 2xy^{\prime} + 2\lambda y = 0$, show that a polynomial solution exists when $\lambda$ is a non-negative integer.
+
+<Solution>
+The recurrence is
+$$a_{n+2} = \frac{2(n - \lambda)}{(n + 2)(n + 1)}a_n.$$
+When $n = \lambda$ the factor vanishes, so $a_{\lambda+2} = a_{\lambda+4} = \cdots = 0$: the chain with the same parity as $\lambda$ **terminates**. For $\lambda = 2$ and $a_1 = 0$: $a_2 = -2a_0$, $a_4 = 0$, so $y = a_0(1 - 2x^2)$, a multiple of $H_2(x) = 4x^2 - 2$. In quantum mechanics, the terminating condition $\lambda = 0, 1, 2, \dots$ is exactly why the oscillator's energy is quantized.
+</Solution>
+</WorkedExample>
+
+<Callout kind="ee" title="Why an EE cares">
+- **Time-varying circuits and parametric systems.** An LC circuit with a varying capacitor (a varactor, or a mechanically tuned plate) gives $x^{\prime\prime} + \omega^2(t)x = 0$. When $\omega^2(t)$ is linear, that is Airy's equation; when it is periodic, Mathieu's. Series are the first tool for both.
+- **Special polynomials in signal processing.** Chebyshev polynomials, terminating series of Chebyshev's equation, set the ripple shape of Chebyshev filters; Legendre and Hermite polynomials appear in antenna patterns and Gaussian pulse shaping.
+- **Numerical solvers** started life as truncated Taylor series. Knowing the radius of convergence tells you how far a single expansion can be trusted.
+</Callout>
+
+<Callout kind="warning">
+- Shift indices before comparing coefficients. Comparing $x^{n-2}$ with $x^n$ is the classic error.
+- Check the lowest powers separately. A sum that starts at $n = 1$ leaves an $n = 0$ equation (often $a_2 = 0$).
+- Solve the recurrence for the **highest** index ($a_{n+2}$ in terms of lower ones), not the other way around.
+- The radius theorem gives a **lower bound**, and the singularities that count include complex ones.
+- In a Cauchy product, the coefficient of $x^n$ in $\left(\sum b_k x^k\right)\left(\sum a_k x^k\right)$ is $\sum_{k=0}^{n} b_k a_{n-k}$, not $b_n a_n$.
+</Callout>
+
+## Further reading
+
+- Paul Dawkins, [*Series Solutions*](https://tutorial.math.lamar.edu/Classes/DE/SeriesSolutions.aspx), Paul's Online Notes: many index-shifting examples worked slowly.
+- Jiří Lebl, [*Notes on Diffy Qs*, §7.2 Series solutions of linear second-order ODEs](https://www.jirka.org/diffyqs/html/seriessols_section.html): concise, with the Airy and Hermite examples.
+- W. F. Trench, [*Series Solutions Near an Ordinary Point*](https://math.libretexts.org/Bookshelves/Differential_Equations/Elementary_Differential_Equations_with_Boundary_Value_Problems_(Trench)/07%3A_Series_Solutions_of_Linear_Second_Order_Equations/7.02%3A_Series_Solutions_Near_an_Ordinary_Point_I), LibreTexts: a careful treatment including radius of convergence.
+- Boyce and DiPrima, *Elementary Differential Equations and Boundary Value Problems*, §§5.2–5.3.

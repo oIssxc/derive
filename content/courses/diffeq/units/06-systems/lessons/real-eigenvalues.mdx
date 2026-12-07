@@ -1,8 +1,144 @@
 ---
 id: diffeq.real-eigenvalues
 title: Systems with real distinct eigenvalues
-status: planned
+status: ready
 prerequisites:
   - diffeq.higher-order-to-systems
-estMinutes: 25
+estMinutes: 45
+description: Solve x' = Ax by the eigenvalue method when A has real, distinct eigenvalues, and read the motion as a sum of straight-line exponential modes.
+summary:
+  - label: Trial solution
+    tex: '\mathbf{x} = \mathbf{v}e^{\lambda t}\ \Rightarrow\ A\mathbf{v} = \lambda\mathbf{v}'
+  - label: General solution (2×2, distinct real λ)
+    tex: '\mathbf{x}(t) = c_1\mathbf{v}_1 e^{\lambda_1 t} + c_2\mathbf{v}_2 e^{\lambda_2 t}'
+  - label: Initial conditions
+    tex: 'c_1\mathbf{v}_1 + c_2\mathbf{v}_2 = \mathbf{x}(0)\iff V\mathbf{c} = \mathbf{x}(0)'
+  - label: Wronskian
+    tex: 'W(t) = \det\big[\mathbf{x}_1\ \mathbf{x}_2\big] = \det\big[\mathbf{v}_1\ \mathbf{v}_2\big]\,e^{(\lambda_1 + \lambda_2)t}'
+  - label: Saddle vs node
+    tex: '\lambda_1\lambda_2 = \det A < 0 \Rightarrow \text{saddle};\quad \det A > 0 \Rightarrow \text{node}'
 ---
+
+## The idea: look for solutions that move in a straight line
+
+For one equation, $x^{\prime} = a x$ has the solution $x = c e^{at}$. For a system $\mathbf{x}^{\prime} = A\mathbf{x}$, guess the same shape with a **fixed direction**:
+$$
+\mathbf{x}(t) = \mathbf{v}\,e^{\lambda t}.
+$$
+Then $\mathbf{x}^{\prime} = \lambda\mathbf{v}e^{\lambda t}$ and $A\mathbf{x} = A\mathbf{v}e^{\lambda t}$. Cancel the never-zero $e^{\lambda t}$:
+$$
+A\mathbf{v} = \lambda\mathbf{v}.
+$$
+So the guess works exactly when $\lambda$ is an eigenvalue and $\mathbf{v}$ an eigenvector. These solutions are **straight-line solutions**: the point $\mathbf{x}(t)$ slides along the line through $\mathbf{v}$, outward if $\lambda > 0$ and inward if $\lambda < 0$, at an exponential rate.
+
+Every other solution is a blend of these straight-line **modes**. Drag the starting point below (preset: saddle) and watch a general solution hug one eigenvector line in the past and the other in the future.
+
+<LinearPhasePortrait preset="saddle" />
+
+## The theorem
+
+<Theorem name="Eigenvalue method, distinct real eigenvalues">
+If the $n\times n$ constant matrix $A$ has $n$ real, distinct eigenvalues $\lambda_1, \dots, \lambda_n$ with eigenvectors $\mathbf{v}_1, \dots, \mathbf{v}_n$, then the eigenvectors are linearly independent, and every solution of $\mathbf{x}^{\prime} = A\mathbf{x}$ is
+$$
+\mathbf{x}(t) = c_1\mathbf{v}_1 e^{\lambda_1 t} + c_2\mathbf{v}_2 e^{\lambda_2 t} + \dots + c_n\mathbf{v}_n e^{\lambda_n t}.
+$$
+</Theorem>
+
+Two facts make this work. **Superposition**: sums and multiples of solutions of a linear homogeneous system are solutions. **Independence**: the Wronskian of the $n$ mode solutions is $\det[\mathbf{v}_1 \cdots \mathbf{v}_n]\,e^{(\lambda_1 + \dots + \lambda_n)t}$, never zero because eigenvectors for distinct eigenvalues are independent. So the $n$ modes form a **fundamental set** and the $c_i$ can match any initial vector.
+
+<Definition term="Fundamental matrix">
+The matrix $X(t) = \big[\mathbf{x}_1(t)\ \cdots\ \mathbf{x}_n(t)\big]$ whose columns are $n$ independent solutions. The general solution is $X(t)\mathbf{c}$, and the initial value problem $\mathbf{x}(0) = \mathbf{x}_0$ is the linear system $X(0)\mathbf{c} = \mathbf{x}_0$.
+</Definition>
+
+<KeyIdea>Decompose the initial vector into eigenvector components; then each component simply grows or decays at its own rate $e^{\lambda_i t}$.</KeyIdea>
+
+## Reading the picture (2×2)
+
+- **Saddle** ($\lambda_1 < 0 < \lambda_2$, equivalently $\det A < 0$): one line of solutions comes in, the other goes out. Every other solution arrives from infinity near the incoming line and leaves near the outgoing one. The origin is unstable.
+- **Stable node** ($\lambda_2 < \lambda_1 < 0$): everything decays to the origin. Unstable node ($0 < \lambda_1 < \lambda_2$): everything leaves.
+- **A zero eigenvalue** ($\det A = 0$): the line through its eigenvector is a whole line of equilibria, and the other mode moves solutions straight toward (or away from) it.
+
+## Worked examples
+
+<WorkedExample title="A saddle, with an initial condition">
+Solve $\mathbf{x}^{\prime} = \begin{pmatrix} 1 & 1 \\ 4 & 1 \end{pmatrix}\mathbf{x}$, $\mathbf{x}(0) = \begin{pmatrix} 2 \\ 0 \end{pmatrix}$.
+
+<Solution>
+$T = 2$, $D = 1 - 4 = -3$, so $\lambda^2 - 2\lambda - 3 = (\lambda - 3)(\lambda + 1) = 0$: $\lambda_1 = 3$, $\lambda_2 = -1$. With $\mathbf{v} = (b,\ \lambda - a) = (1,\ \lambda - 1)$:
+$$
+\lambda_1 = 3:\ \mathbf{v}_1 = \begin{pmatrix} 1 \\ 2 \end{pmatrix},\qquad \lambda_2 = -1:\ \mathbf{v}_2 = \begin{pmatrix} 1 \\ -2 \end{pmatrix}.
+$$
+General solution $\mathbf{x} = c_1\begin{pmatrix} 1 \\ 2 \end{pmatrix}e^{3t} + c_2\begin{pmatrix} 1 \\ -2 \end{pmatrix}e^{-t}$. At $t = 0$: $c_1 + c_2 = 2$ and $2c_1 - 2c_2 = 0$, so $c_1 = c_2 = 1$:
+$$
+x_1 = e^{3t} + e^{-t},\qquad x_2 = 2e^{3t} - 2e^{-t}.
+$$
+As $t \to \infty$ the $e^{3t}$ mode dominates and the solution runs off along the line $x_2 = 2x_1$; the determinant was negative, so this is a saddle.
+</Solution>
+</WorkedExample>
+
+<WorkedExample title="A stable node: fast and slow directions">
+Find the general solution of $\mathbf{x}^{\prime} = \begin{pmatrix} -4 & 2 \\ 1 & -3 \end{pmatrix}\mathbf{x}$ and describe the phase portrait.
+
+<Solution>
+$T = -7$, $D = 12 - 2 = 10$: $\lambda^2 + 7\lambda + 10 = 0$, so $\lambda = -2, -5$. Eigenvectors $(2,\ \lambda + 4)$: $(2, 2) \sim (1, 1)$ for $-2$ and $(2, -1) \sim (-2, 1)$ for $-5$.
+$$
+\mathbf{x} = c_1\begin{pmatrix} 1 \\ 1 \end{pmatrix}e^{-2t} + c_2\begin{pmatrix} -2 \\ 1 \end{pmatrix}e^{-5t}.
+$$
+Both modes decay: a stable node. The $e^{-5t}$ component dies much faster, so after a short time every solution is essentially $c_1(1, 1)e^{-2t}$: trajectories bend over and enter the origin **tangent to the slow eigenvector** $(1, 1)$. Run backward in time, the fast mode dominates, so far from the origin the trajectories run parallel to $(-2, 1)$.
+</Solution>
+</WorkedExample>
+
+<WorkedExample title="Salt in two tanks in a cascade">
+Tank 1 holds 100 L of water with 20 kg of dissolved salt; tank 2 holds 50 L of fresh water. Fresh water flows into tank 1 at 10 L/min, the well-mixed solution flows from tank 1 into tank 2 at 10 L/min, and out of tank 2 at 10 L/min. Find the salt $x_2(t)$ in tank 2 and its maximum.
+
+<Solution>
+Rate in minus rate out, with concentration $= x_i/V_i$:
+$$
+x_1^{\prime} = -\frac{10}{100}x_1,\qquad x_2^{\prime} = \frac{10}{100}x_1 - \frac{10}{50}x_2,\qquad A = \begin{pmatrix} -\frac{1}{10} & 0 \\ \frac{1}{10} & -\frac15 \end{pmatrix}.
+$$
+$A$ is triangular, so $\lambda = -\frac{1}{10}, -\frac15$. Eigenvectors: $(1, 1)$ for $-\frac1{10}$ (check: second row $\frac1{10} - \frac15 = -\frac1{10}$) and $(0, 1)$ for $-\frac15$. So $\mathbf{x} = c_1(1, 1)e^{-t/10} + c_2(0, 1)e^{-t/5}$, and $\mathbf{x}(0) = (20, 0)$ gives $c_1 = 20$, $c_2 = -20$:
+$$
+x_1 = 20e^{-t/10},\qquad x_2 = 20\left(e^{-t/10} - e^{-t/5}\right).
+$$
+$x_2^{\prime} = 0$ when $\frac{1}{10}e^{-t/10} = \frac15 e^{-t/5}$, i.e. $e^{t/10} = 2$, $t = 10\ln 2 \approx 6.9$ min, where $x_2 = 20\left(\frac12 - \frac14\right) = 5$ kg.
+
+The same mathematics describes a drug passing from the gut to the bloodstream, or two cascaded RC stages separated by a buffer: the output of a cascade of first-order lags rises, peaks and decays as a **difference of exponentials**.
+</Solution>
+</WorkedExample>
+
+<WorkedExample title="A zero eigenvalue: two tanks exchanging fluid">
+Two 50 L tanks exchange fluid: 5 L/min is pumped from each into the other, and nothing enters or leaves. Initially tank 1 has 30 kg of salt, tank 2 none. Find the long-run salt levels.
+
+<Solution>
+$x_1^{\prime} = -\frac{5}{50}x_1 + \frac{5}{50}x_2$ and $x_2^{\prime} = \frac{5}{50}x_1 - \frac{5}{50}x_2$, so $A = \frac{1}{10}\begin{pmatrix} -1 & 1 \\ 1 & -1 \end{pmatrix}$ with $T = -\frac15$ and $D = 0$: $\lambda = 0$ and $\lambda = -\frac15$, eigenvectors $(1, 1)$ and $(1, -1)$.
+$$
+\mathbf{x} = c_1\begin{pmatrix} 1 \\ 1 \end{pmatrix} + c_2\begin{pmatrix} 1 \\ -1 \end{pmatrix}e^{-t/5},\qquad c_1 = c_2 = 15.
+$$
+So $x_1 = 15 + 15e^{-t/5}$ and $x_2 = 15 - 15e^{-t/5}$, both tending to 15 kg. The zero eigenvalue is conservation of salt ($x_1 + x_2 = 30$ forever); every point of the line $x_1 = x_2$ is an equilibrium.
+</Solution>
+</WorkedExample>
+
+<Callout kind="ee" title="Why an EE cares: modes and time constants">
+- **Each real eigenvalue is a time constant** $\tau = -1/\lambda$. A two-stage RC ladder, a transformer's coupled windings, or two coupled RL loops have two time constants, and the eigenvectors tell you which combination of voltages or currents decays at each rate.
+- **Dominant pole.** The eigenvalue closest to zero sets the settling time; the fast mode is gone after a few of its own time constants. Engineers routinely drop the fast mode to get a first-order approximation.
+- **Saddles mean instability.** A positive eigenvalue anywhere means some initial condition grows without bound (until the circuit saturates). Latches and flip-flops exploit exactly that.
+</Callout>
+
+<Callout kind="warning">
+- **Mixing up which eigenvector goes with which eigenvalue.** Pair them before writing the general solution.
+- **Solving for $c_1, c_2$ with the wrong matrix.** $c_1\mathbf{v}_1 + c_2\mathbf{v}_2 = \mathbf{x}(0)$ uses the eigenvectors as **columns**.
+- **Applying the initial condition at $t = 0$ but evaluating exponentials wrongly** when $t_0 \ne 0$: at $t_0$, the columns are $\mathbf{v}_i e^{\lambda_i t_0}$.
+- **Assuming every solution is a straight line.** Only those starting on an eigenvector line are; the rest curve.
+- **Mass balance slips** in tank problems: concentration is amount divided by the volume of the tank it is **leaving**.
+</Callout>
+
+<Callout kind="tip" title="Skip the second eigenvector computation with the trace">
+For a $2\times 2$ matrix the two eigenvalues add up to the trace, so once you know $\lambda_1$, $\lambda_2 = T - \lambda_1$ for free. And if you used $\mathbf{v} = (b,\ \lambda - a)$, both eigenvectors come from one formula. A further check that catches most errors: the general solution at $t = 0$ is $c_1\mathbf{v}_1 + c_2\mathbf{v}_2$, and plugging it back into $A$ must give $\lambda_1 c_1\mathbf{v}_1 + \lambda_2 c_2\mathbf{v}_2$.
+</Callout>
+
+## Further reading
+
+- Jiří Lebl, *Notes on Diffy Qs*, [§3.4 Eigenvalue method](https://jirka.org/diffyqs/html/eigenmethod_section.html) and [§3.5 Two-dimensional systems and their vector fields](https://jirka.org/diffyqs/html/sec_twodimaut.html).
+- Paul Dawkins, [*Real Eigenvalues*](https://tutorial.math.lamar.edu/Classes/DE/RealEigenvalues.aspx), Paul's Online Notes: worked 2×2 examples with phase portraits.
+- Boyce and DiPrima, *Elementary Differential Equations*, §7.5 (homogeneous linear systems with constant coefficients).
+- Russell Herman, [*Mixture problems*](https://math.libretexts.org/Bookshelves/Differential_Equations/A_First_Course_in_Differential_Equations_for_Scientists_and_Engineers_(Herman)/06%3A_Linear_Systems/6.02%3A_Applications/6.2.03%3A_Mixture_Problems) (LibreTexts): systems of connected tanks.

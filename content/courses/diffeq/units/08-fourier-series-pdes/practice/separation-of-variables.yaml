@@ -1,0 +1,541 @@
+topic: diffeq.separation-of-variables
+problems:
+  - id: diffeq.separation-of-variables.p01
+    difficulty: 1
+    statement: 'Use separation of variables to find all product solutions $u = X(x)T(t)$ of $u_x = 3u_t$.'
+    hints:
+      - >-
+        Substitute $u = XT$: $X^{\prime}T = 3XT^{\prime}$. Divide by $XT$.
+      - >-
+        $\frac{X^{\prime}}{X} = \frac{3T^{\prime}}{T} = k$, a constant. Solve the two first-order ODEs.
+    steps:
+      - math: '\frac{X^{\prime}}{X} = 3\frac{T^{\prime}}{T} = k'
+        why: Each side depends on a different variable, so both equal the same constant.
+      - math: 'X = Ae^{kx},\qquad T = Be^{kt/3}'
+        why: Each is a first-order linear (exponential growth) equation.
+        check:
+          type: ode
+          var: t
+          func: T
+          ode: "3*T' = k*T"
+          solution: 'B*exp(k*t/3)'
+      - math: 'u(x, t) = Ce^{k(x + t/3)} = Ce^{k(3x + t)/3}'
+        why: Multiply and merge the constants $C = AB$.
+        expr: 'C*exp(k*(x + t/3))'
+    answer: '$u = Ce^{k(x + t/3)}$ for any constants $C$, $k$'
+    commonMistakes:
+      - >-
+        Putting the factor $3$ on the wrong side, which gives $e^{k(x + 3t)}$; substitute back to check.
+      - >-
+        Using different constants on the two sides; they must be the same $k$.
+    verify:
+      type: pde
+      vars: [x, t]
+      func: u
+      pde: 'u_x = 3*u_t'
+      solution: 'C*exp(k*(x + t/3))'
+
+  - id: diffeq.separation-of-variables.p02
+    difficulty: 1
+    statement: 'Find the eigenvalues and eigenfunctions of $X^{\prime\prime} + \lambda X = 0$, $X(0) = 0$, $X(\pi) = 0$, and check that $X_3$ works.'
+    hints:
+      - >-
+        Only $\lambda > 0$ gives nonzero solutions (the lesson's case analysis). Write $\lambda = \mu^2$.
+      - >-
+        $X = A\cos\mu x + B\sin\mu x$; $X(0) = 0$ gives $A = 0$; then $\sin\mu\pi = 0$.
+    steps:
+      - math: 'X(0) = 0 \Rightarrow A = 0,\qquad B\sin\mu\pi = 0 \Rightarrow \mu = n'
+        why: $\sin\mu\pi = 0$ exactly when $\mu$ is a whole number.
+      - math: '\lambda_n = n^2,\qquad X_n = \sin nx,\qquad n = 1, 2, 3, \dots'
+        why: Here $L = \pi$, so $\frac{n\pi}{L} = n$.
+      - math: 'X_3 = \sin 3x:\ X_3^{\prime\prime} + 9X_3 = 0,\ X_3(0) = X_3(\pi) = 0'
+        why: Direct check of one eigenpair.
+        check:
+          type: ode
+          var: x
+          func: X
+          ode: "X'' + 9*X = 0"
+          solution: 'sin(3*x)'
+          ics:
+            X(0): 0
+            X(pi): 0
+    answer: '$\lambda_n = n^2$, $X_n = \sin nx$, $n = 1, 2, 3, \dots$'
+    commonMistakes:
+      - >-
+        Including $n = 0$: $\sin 0 = 0$ is the trivial solution, not an eigenfunction.
+      - >-
+        Concluding $\lambda = 0$ works because $X = 0$ satisfies everything; an eigenfunction must be nonzero.
+    verify:
+      type: multi
+      parts:
+        - type: ode
+          var: x
+          func: X
+          ode: "X'' + 9*X = 0"
+          solution: 'sin(3*x)'
+          ics:
+            X(0): 0
+            X(pi): 0
+        - type: ode
+          var: x
+          func: X
+          ode: "X'' + 1*X = 0"
+          solution: 'sin(x)'
+          ics:
+            X(0): 0
+            X(pi): 0
+
+  - id: diffeq.separation-of-variables.p03
+    difficulty: 1
+    statement: 'Verify that $u(x, t) = e^{-4t}\sin 2x$ solves $u_t = u_{xx}$ with $u(0, t) = u(\pi, t) = 0$. Which separation constant does it correspond to?'
+    hints:
+      - >-
+        Compute $u_t$ and $u_{xx}$ separately and compare.
+      - >-
+        $X = \sin 2x$ satisfies $X^{\prime\prime} = -4X$, so $\lambda = 4$.
+    steps:
+      - math: 'u_t = -4e^{-4t}\sin 2x,\qquad u_{xx} = -4e^{-4t}\sin 2x'
+        why: The time derivative and the second space derivative agree.
+        check:
+          type: pde
+          vars: [x, t]
+          func: u
+          pde: 'u_t = u_xx'
+          solution: 'exp(-4*t)*sin(2*x)'
+      - math: '\sin 0 = \sin 2\pi = 0'
+        why: Boundary conditions hold for all $t$.
+      - math: '\lambda = 4 = 2^2\quad (n = 2)'
+        why: $X^{\prime\prime} + \lambda X = 0$ with $X = \sin 2x$; and $T^{\prime} = -\lambda T$ gives the $e^{-4t}$.
+    answer: 'It is a solution; $\lambda = 4$ (the $n = 2$ mode)'
+    commonMistakes:
+      - >-
+        Getting $\lambda = 2$ by reading the frequency instead of its square.
+      - >-
+        Checking only the PDE and not the boundary conditions.
+    verify:
+      type: pde
+      vars: [x, t]
+      func: u
+      pde: 'u_t = u_xx'
+      solution: 'exp(-4*t)*sin(2*x)'
+      conditions:
+        - 'u(0, t) = 0'
+        - 'u(pi, t) = 0'
+
+  - id: diffeq.separation-of-variables.p04
+    difficulty: 2
+    statement: 'Find all eigenvalues and eigenfunctions of $X^{\prime\prime} + \lambda X = 0$, $X^{\prime}(0) = 0$, $X^{\prime}(2) = 0$ (insulated ends).'
+    hints:
+      - >-
+        Check $\lambda < 0$, $\lambda = 0$ and $\lambda > 0$ separately.
+      - >-
+        For $\lambda = 0$, $X = A + Bx$; the conditions only force $B = 0$.
+      - >-
+        For $\lambda = \mu^2$, $X = A\cos\mu x + B\sin\mu x$; $X^{\prime}(0) = B\mu = 0$, then $-A\mu\sin 2\mu = 0$.
+    steps:
+      - math: '\lambda = -\mu^2:\ X = A\cosh\mu x + B\sinh\mu x,\ X^{\prime}(0) = B\mu = 0,\ X^{\prime}(2) = A\mu\sinh 2\mu = 0 \Rightarrow X = 0'
+        why: $\sinh 2\mu \ne 0$ for $\mu > 0$; no negative eigenvalues.
+      - math: '\lambda = 0:\ X = A + Bx,\ X^{\prime} = B = 0 \Rightarrow X_0 = 1'
+        why: Constants satisfy insulated conditions, so $\lambda_0 = 0$ is an eigenvalue.
+        check:
+          type: ode
+          var: x
+          func: X
+          ode: "X'' = 0"
+          solution: '1'
+          ics:
+            X'(0): 0
+            X'(2): 0
+      - math: '\lambda = \mu^2:\ \sin 2\mu = 0 \Rightarrow \mu = \frac{n\pi}{2},\ X_n = \cos\frac{n\pi x}{2}'
+        why: $X^{\prime}(0) = 0$ removes the sine; $X^{\prime}(2) = 0$ quantizes $\mu$.
+        check:
+          type: ode
+          var: x
+          func: X
+          ode: "X'' + (3*pi/2)**2*X = 0"
+          solution: 'cos(3*pi*x/2)'
+          ics:
+            X'(0): 0
+            X'(2): 0
+    answer: '$\lambda_n = \left(\dfrac{n\pi}{2}\right)^2$, $X_n = \cos\dfrac{n\pi x}{2}$, $n = 0, 1, 2, \dots$ (with $X_0 = 1$)'
+    commonMistakes:
+      - >-
+        Leaving out $\lambda = 0$; for insulated ends it is the mode that carries the average temperature.
+      - >-
+        Using sines, which have the wrong slope at $x = 0$.
+    verify:
+      type: multi
+      parts:
+        - type: ode
+          var: x
+          func: X
+          ode: "X'' + (pi/2)**2*X = 0"
+          solution: 'cos(pi*x/2)'
+          ics:
+            X'(0): 0
+            X'(2): 0
+        - type: ode
+          var: x
+          func: X
+          ode: "X'' + (3*pi/2)**2*X = 0"
+          solution: 'cos(3*pi*x/2)'
+          ics:
+            X'(0): 0
+            X'(2): 0
+        - type: ode
+          var: x
+          func: X
+          ode: "X'' = 0"
+          solution: '1'
+          ics:
+            X'(0): 0
+            X'(2): 0
+
+  - id: diffeq.separation-of-variables.p05
+    difficulty: 2
+    statement: 'Find the eigenvalues and eigenfunctions of $X^{\prime\prime} + \lambda X = 0$, $X(0) = 0$, $X^{\prime}(1) = 0$ (one end held at zero, the other insulated).'
+    hints:
+      - >-
+        As for Dirichlet, $\lambda \le 0$ gives only $X = 0$. For $\lambda = \mu^2$, $X(0) = 0$ leaves $X = B\sin\mu x$.
+      - >-
+        $X^{\prime}(1) = B\mu\cos\mu = 0$ needs $\cos\mu = 0$.
+    steps:
+      - math: 'X = B\sin\mu x,\qquad X^{\prime}(1) = B\mu\cos\mu = 0'
+        why: The fixed end removes the cosine.
+      - math: '\mu_n = \frac{(2n - 1)\pi}{2},\qquad \lambda_n = \frac{(2n - 1)^2\pi^2}{4},\qquad X_n = \sin\frac{(2n - 1)\pi x}{2}'
+        why: >-
+          The zeros of $\cos\mu$ are the odd multiples of $\frac\pi2$: a quarter wave, three quarter waves, and so on.
+        check:
+          type: ode
+          var: x
+          func: X
+          ode: "X'' + (3*pi/2)**2*X = 0"
+          solution: 'sin(3*pi*x/2)'
+          ics:
+            X(0): 0
+            X'(1): 0
+    answer: '$\lambda_n = \dfrac{(2n - 1)^2\pi^2}{4}$, $X_n = \sin\dfrac{(2n - 1)\pi x}{2}$, $n = 1, 2, \dots$'
+    commonMistakes:
+      - >-
+        Answering $\mu = n\pi$ (that is the Dirichlet condition at $x = 1$).
+      - >-
+        Including even multiples of $\frac\pi2$, where $\cos\mu = \pm1 \ne 0$.
+    verify:
+      type: multi
+      parts:
+        - type: ode
+          var: x
+          func: X
+          ode: "X'' + (pi/2)**2*X = 0"
+          solution: 'sin(pi*x/2)'
+          ics:
+            X(0): 0
+            X'(1): 0
+        - type: ode
+          var: x
+          func: X
+          ode: "X'' + (3*pi/2)**2*X = 0"
+          solution: 'sin(3*pi*x/2)'
+          ics:
+            X(0): 0
+            X'(1): 0
+        - type: ode
+          var: x
+          func: X
+          ode: "X'' + (5*pi/2)**2*X = 0"
+          solution: 'sin(5*pi*x/2)'
+          ics:
+            X(0): 0
+            X'(1): 0
+
+  - id: diffeq.separation-of-variables.p06
+    difficulty: 2
+    statement: 'Solve $u_t = u_{xx}$ on $0 < x < \pi$, $u(0, t) = u(\pi, t) = 0$, with $u(x, 0) = 3\sin x - \sin 4x$.'
+    hints:
+      - >-
+        The modes are $e^{-n^2t}\sin nx$.
+      - >-
+        The initial data is already a finite sine series; read off $b_1 = 3$, $b_4 = -1$.
+    steps:
+      - math: 'u = \sum_{n=1}^{\infty} b_ne^{-n^2t}\sin nx'
+        why: General solution from separation with $\lambda_n = n^2$.
+      - math: 'b_1 = 3,\quad b_4 = -1,\quad \text{others } 0'
+        why: Match $u(x, 0)$ term by term (uniqueness of Fourier coefficients).
+      - math: 'u(x, t) = 3e^{-t}\sin x - e^{-16t}\sin 4x'
+        why: Each mode decays at its own rate $n^2$.
+        expr: '3*exp(-t)*sin(x) - exp(-16*t)*sin(4*x)'
+    answer: '$u(x, t) = 3e^{-t}\sin x - e^{-16t}\sin 4x$'
+    commonMistakes:
+      - >-
+        Using $e^{-4t}$ for the $\sin 4x$ mode; the rate is $n^2 = 16$.
+      - >-
+        Computing Fourier integrals when the data is already a sine series.
+    verify:
+      type: pde
+      vars: [x, t]
+      func: u
+      pde: 'u_t = u_xx'
+      solution: '3*exp(-t)*sin(x) - exp(-16*t)*sin(4*x)'
+      conditions:
+        - 'u(0, t) = 0'
+        - 'u(pi, t) = 0'
+        - 'u(x, 0) = 3*sin(x) - sin(4*x)'
+
+  - id: diffeq.separation-of-variables.p07
+    difficulty: 2
+    statement: 'A thin rod $0 < x < L$ loses heat through its sides into surroundings at $0°$: $u_t = ku_{xx} - hu$ with $h > 0$, and its ends are held at $0°$. Use separation of variables to find the product solutions.'
+    hints:
+      - >-
+        $XT^{\prime} = kX^{\prime\prime}T - hXT$. Divide by $kXT$ and move the $h$ term to the $T$ side.
+      - >-
+        $\frac{T^{\prime} + hT}{kT} = \frac{X^{\prime\prime}}{X} = -\lambda$; the $X$ problem is the usual Dirichlet one.
+    steps:
+      - math: 'X^{\prime\prime} + \lambda X = 0,\ X(0) = X(L) = 0 \Rightarrow X_n = \sin\frac{n\pi x}{L},\ \lambda_n = \frac{n^2\pi^2}{L^2}'
+        why: The side loss does not touch the spatial problem.
+      - math: 'T^{\prime} = -\left(k\lambda_n + h\right)T \Rightarrow T_n = e^{-(kn^2\pi^2/L^2 + h)t}'
+        why: Each mode now decays faster by the extra factor $e^{-ht}$.
+      - math: 'u_n(x, t) = e^{-ht}e^{-kn^2\pi^2t/L^2}\sin\frac{n\pi x}{L}'
+        why: Product of the two factors. Equivalently, $u = e^{-ht}w$ where $w$ solves the plain heat equation.
+        expr: 'exp(-h*t)*exp(-k*n**2*pi**2*t/L**2)*sin(n*pi*x/L)'
+    answer: '$u_n = e^{-(h + kn^2\pi^2/L^2)t}\sin\dfrac{n\pi x}{L}$, $n = 1, 2, \dots$'
+    commonMistakes:
+      - >-
+        Putting $-h$ into the $X$ equation, which shifts the eigenvalues and breaks the sine modes (it still works, but the bookkeeping gets harder).
+      - >-
+        Forgetting that the loss term affects every mode equally.
+    verify:
+      type: pde
+      vars: [x, t]
+      func: u
+      pde: 'u_t = k*u_xx - h*u'
+      solution: 'exp(-h*t)*exp(-k*n**2*pi**2*t/L**2)*sin(n*pi*x/L)'
+      conditions:
+        - 'u(0, t) = 0'
+      domain:
+        x: [0.1, 0.9]
+        t: [0.1, 1]
+        k: [0.2, 1]
+        h: [0.1, 1]
+        L: [1, 2]
+        n: [1, 3]
+
+  - id: diffeq.separation-of-variables.p08
+    difficulty: 2
+    statement: 'Solve Laplace''s equation $u_{xx} + u_{yy} = 0$ in $0 < x < \pi$, $0 < y < 1$ with $u(0, y) = u(\pi, y) = 0$, $u(x, 0) = 0$ and $u(x, 1) = \sin 2x$.'
+    hints:
+      - >-
+        Homogeneous conditions in $x$ give $X_n = \sin nx$; then $Y^{\prime\prime} = n^2Y$ with $Y(0) = 0$ gives $\sinh ny$.
+      - >-
+        The top data is the single mode $n = 2$.
+    steps:
+      - math: 'u = \sum_{n=1}^{\infty} c_n\sinh ny\sin nx'
+        why: Separation with $X^{\prime\prime} = -n^2X$ and $Y^{\prime\prime} = n^2Y$, $Y(0) = 0$.
+      - math: 'u(x, 1) = \sum c_n\sinh n\sin nx = \sin 2x \Rightarrow c_2 = \frac{1}{\sinh 2}'
+        why: Match coefficients; all other $c_n = 0$.
+      - math: 'u(x, y) = \frac{\sinh 2y}{\sinh 2}\sin 2x'
+        why: The potential grows from $0$ at the bottom to the prescribed values on top.
+        expr: 'sinh(2*y)*sin(2*x)/sinh(2)'
+    answer: '$u(x, y) = \dfrac{\sinh 2y}{\sinh 2}\sin 2x$'
+    commonMistakes:
+      - >-
+        Using $\sin 2y$ in the $y$ direction; Laplace's equation needs opposite signs in the two separated equations.
+      - >-
+        Choosing $\cosh 2y$, which does not vanish at $y = 0$.
+    verify:
+      type: pde
+      vars: [x, y]
+      func: u
+      pde: 'u_xx + u_yy = 0'
+      solution: 'sinh(2*y)*sin(2*x)/sinh(2)'
+      conditions:
+        - 'u(0, y) = 0'
+        - 'u(pi, y) = 0'
+        - 'u(x, 0) = 0'
+        - 'u(x, 1) = sin(2*x)'
+
+  - id: diffeq.separation-of-variables.p09
+    difficulty: 3
+    statement: 'Solve $u_{xx} + u_{yy} = 0$ in $0 < x < 1$, $0 < y < 2$ with $u = 0$ on the sides $x = 0$, $x = 1$ and on the top $y = 2$, and $u(x, 0) = \sin\pi x + \frac12\sin 3\pi x$ on the bottom.'
+    hints:
+      - >-
+        Now the nonzero side is the bottom, so use $Y_n = \sinh n\pi(2 - y)$, which vanishes on top.
+      - >-
+        Normalize each mode by its value at $y = 0$, $\sinh 2n\pi$.
+    steps:
+      - math: 'X_n = \sin n\pi x,\qquad Y_n = \sinh n\pi(2 - y)'
+        why: $Y^{\prime\prime} = n^2\pi^2Y$ with $Y(2) = 0$.
+        check:
+          type: ode
+          var: y
+          func: Y
+          ode: "Y'' = pi**2*Y"
+          solution: 'sinh(pi*(2 - y))'
+          ics:
+            Y(2): 0
+      - math: 'u = \sum_{n=1}^{\infty} b_n\frac{\sinh n\pi(2 - y)}{\sinh 2n\pi}\sin n\pi x'
+        why: Each normalized mode equals $\sin n\pi x$ on the bottom edge.
+      - math: 'u = \frac{\sinh\pi(2 - y)}{\sinh 2\pi}\sin\pi x + \frac12\frac{\sinh 3\pi(2 - y)}{\sinh 6\pi}\sin 3\pi x'
+        why: $b_1 = 1$, $b_3 = \frac12$ from the bottom data.
+        expr: 'sinh(pi*(2 - y))*sin(pi*x)/sinh(2*pi) + sinh(3*pi*(2 - y))*sin(3*pi*x)/(2*sinh(6*pi))'
+    answer: '$u = \dfrac{\sinh\pi(2 - y)}{\sinh 2\pi}\sin\pi x + \dfrac{\sinh 3\pi(2 - y)}{2\sinh 6\pi}\sin 3\pi x$'
+    commonMistakes:
+      - >-
+        Using $\sinh n\pi y$, which is $0$ on the bottom where the data is nonzero.
+      - >-
+        Forgetting to divide by $\sinh 2n\pi$, so the bottom values come out wrong.
+    verify:
+      type: pde
+      vars: [x, y]
+      func: u
+      pde: 'u_xx + u_yy = 0'
+      solution: 'sinh(pi*(2 - y))*sin(pi*x)/sinh(2*pi) + sinh(3*pi*(2 - y))*sin(3*pi*x)/(2*sinh(6*pi))'
+      conditions:
+        - 'u(0, y) = 0'
+        - 'u(1, y) = 0'
+        - 'u(x, 2) = 0'
+        - 'u(x, 0) = sin(pi*x) + sin(3*pi*x)/2'
+      domain: [0.1, 1.9]
+
+  - id: diffeq.separation-of-variables.p10
+    difficulty: 3
+    statement: 'A square metal trough $0 < x < 1$, $0 < y < 1$ has three grounded walls and a lid at $u(x, 1) = 100$ V (insulated from the walls). Find the potential as a series, and the potential at the center.'
+    hints:
+      - >-
+        Modes $\frac{\sinh n\pi y}{\sinh n\pi}\sin n\pi x$ with $b_n$ the sine coefficients of the constant $100$ on $(0, 1)$.
+      - >-
+        At the center use $\frac{\sinh(n\pi/2)}{\sinh n\pi} = \frac{1}{2\cosh(n\pi/2)}$, or argue by symmetry: if all four walls were at $100$ V the potential would be $100$ everywhere.
+    steps:
+      - math: 'b_n = 2\int_0^1 100\sin n\pi x\,dx = \frac{200\left(1 - (-1)^n\right)}{n\pi}'
+        why: >-
+          Sine series of the lid voltage: $\frac{400}{n\pi}$ for odd $n$.
+        check:
+          type: fourier
+          kind: sine
+          var: x
+          f: '100'
+          L: 1
+          bn: '200*(1 - (-1)**n)/(n*pi)'
+      - math: 'u(x, y) = \frac{400}{\pi}\sum_{n\ \text{odd}}\frac{\sinh n\pi y}{n\sinh n\pi}\sin n\pi x'
+        why: Superpose the normalized modes.
+        check:
+          type: pde
+          vars: [x, y]
+          func: u
+          pde: 'u_xx + u_yy = 0'
+          solution: '400/pi*sinh(pi*y)*sin(pi*x)/sinh(pi)'
+          conditions:
+            - 'u(0, y) = 0'
+            - 'u(1, y) = 0'
+            - 'u(x, 0) = 0'
+            - 'u(x, 1) = 400/pi*sin(pi*x)'
+      - math: 'u\left(\tfrac12, \tfrac12\right) = \frac{200}{\pi}\sum_{k=1}^{\infty}\frac{(-1)^{k+1}}{(2k - 1)\cosh\frac{(2k - 1)\pi}{2}} = 25\ \text{V}'
+        why: >-
+          The series converges fast (the first term gives $25.3$). The exact value follows from symmetry: rotating the box gives four problems whose sum is the constant $100$, and each contributes the same amount at the center.
+        check:
+          type: series-sum
+          term: '200*(-1)**(k + 1)/((2*k - 1)*pi*cosh((2*k - 1)*pi/2))'
+          index: k
+          start: 1
+          value: 25
+    answer: '$u = \dfrac{400}{\pi}\displaystyle\sum_{n\ \text{odd}}\dfrac{\sinh n\pi y}{n\sinh n\pi}\sin n\pi x$; $u(\tfrac12, \tfrac12) = 25$ V'
+    commonMistakes:
+      - >-
+        Expecting $50$ V at the center by averaging the lid and the floor; the two grounded side walls also pull it down.
+      - >-
+        Writing $b_n = \frac{400}{n\pi}$ for every $n$; even $n$ give $0$.
+    verify:
+      type: multi
+      parts:
+        - type: fourier
+          kind: sine
+          var: x
+          f: '100'
+          L: 1
+          bn: '200*(1 - (-1)**n)/(n*pi)'
+        - type: series-sum
+          term: '200*(-1)**(k + 1)/((2*k - 1)*pi*cosh((2*k - 1)*pi/2))'
+          index: k
+          start: 1
+          value: 25
+
+  - id: diffeq.separation-of-variables.p11
+    difficulty: 3
+    statement: 'Separate $u_t = u_{xx} + 2u_x$ on $0 < x < \pi$ with $u(0, t) = u(\pi, t) = 0$. Find the eigenvalues, eigenfunctions, and product solutions.'
+    hints:
+      - >-
+        $\frac{T^{\prime}}{T} = \frac{X^{\prime\prime} + 2X^{\prime}}{X} = -\lambda$, so $X^{\prime\prime} + 2X^{\prime} + \lambda X = 0$.
+      - >-
+        Characteristic roots $r = -1 \pm\sqrt{1 - \lambda}$. Nonzero solutions with $X(0) = X(\pi) = 0$ need complex roots: $\lambda > 1$.
+      - >-
+        $X = e^{-x}(A\cos\mu x + B\sin\mu x)$ with $\mu = \sqrt{\lambda - 1}$.
+    steps:
+      - math: 'X^{\prime\prime} + 2X^{\prime} + \lambda X = 0,\qquad T^{\prime} = -\lambda T'
+        why: Divide $XT^{\prime} = (X^{\prime\prime} + 2X^{\prime})T$ by $XT$.
+      - math: 'X = e^{-x}\left(A\cos\mu x + B\sin\mu x\right),\ X(0) = 0 \Rightarrow A = 0,\ \sin\mu\pi = 0 \Rightarrow \mu = n'
+        why: Complex roots $-1 \pm i\mu$. (Real roots give only $X = 0$, as in the Dirichlet case.)
+        check:
+          type: ode
+          var: x
+          func: X
+          ode: "X'' + 2*X' + 5*X = 0"
+          solution: 'exp(-x)*sin(2*x)'
+          ics:
+            X(0): 0
+            X(pi): 0
+      - math: '\lambda_n = n^2 + 1,\quad X_n = e^{-x}\sin nx,\quad u_n = e^{-(n^2 + 1)t}e^{-x}\sin nx'
+        why: $\mu^2 = \lambda - 1 = n^2$.
+        expr: 'exp(-(n**2 + 1)*t)*exp(-x)*sin(n*x)'
+    answer: '$\lambda_n = n^2 + 1$, $X_n = e^{-x}\sin nx$, $u_n = e^{-(n^2 + 1)t}e^{-x}\sin nx$'
+    commonMistakes:
+      - >-
+        Using $\sin nx$ without the $e^{-x}$ factor; the first-derivative term changes the eigenfunctions.
+      - >-
+        Concluding $\lambda_n = n^2$; the eigenvalue is $1 + \mu^2$.
+    verify:
+      type: pde
+      vars: [x, t]
+      func: u
+      pde: 'u_t = u_xx + 2*u_x'
+      solution: 'exp(-(n**2 + 1)*t)*exp(-x)*sin(n*x)'
+      conditions:
+        - 'u(0, t) = 0'
+      domain:
+        x: [0.1, 3]
+        t: [0.1, 1]
+        n: [1, 4]
+
+  - id: diffeq.separation-of-variables.p12
+    difficulty: 3
+    statement: 'Solve $u_{xx} + u_{yy} = 0$ in $0 < x < \pi$, $0 < y < 1$, with insulated sides $u_x(0, y) = u_x(\pi, y) = 0$, bottom $u(x, 0) = 0$ and top $u(x, 1) = 1 + \cos x$.'
+    hints:
+      - >-
+        Insulated sides give cosine modes $X_n = \cos nx$, including $n = 0$.
+      - >-
+        For $n = 0$, $Y^{\prime\prime} = 0$ so $Y_0 = y$ (vanishing at $y = 0$). For $n \ge 1$, $Y_n = \sinh ny$.
+      - >-
+        Match $u(x, 1) = c_0 + c_1\sinh 1\cos x + \cdots$ to $1 + \cos x$.
+    steps:
+      - math: 'u = c_0y + \sum_{n=1}^{\infty} c_n\sinh ny\cos nx'
+        why: Neumann eigenfunctions in $x$; $Y(0) = 0$ in $y$. The $n = 0$ mode is linear in $y$, not hyperbolic.
+      - math: 'c_0 = 1,\qquad c_1\sinh 1 = 1'
+        why: Match the constant and the $\cos x$ term on the top edge.
+      - math: 'u(x, y) = y + \frac{\sinh y}{\sinh 1}\cos x'
+        why: A uniform gradient plus a single decaying mode.
+        expr: 'y + sinh(y)*cos(x)/sinh(1)'
+    answer: '$u(x, y) = y + \dfrac{\sinh y}{\sinh 1}\cos x$'
+    commonMistakes:
+      - >-
+        Dropping the $n = 0$ mode, which leaves the constant $1$ on the top edge unmatched.
+      - >-
+        Using $Y_0 = \sinh(0\cdot y) = 0$ for $n = 0$; when $\lambda = 0$ the $y$-equation is $Y^{\prime\prime} = 0$.
+    verify:
+      type: pde
+      vars: [x, y]
+      func: u
+      pde: 'u_xx + u_yy = 0'
+      solution: 'y + sinh(y)*cos(x)/sinh(1)'
+      conditions:
+        - 'u_x(0, y) = 0'
+        - 'u_x(pi, y) = 0'
+        - 'u(x, 0) = 0'
+        - 'u(x, 1) = 1 + cos(x)'

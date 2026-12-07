@@ -1,0 +1,458 @@
+topic: diffeq.reduction-of-order
+problems:
+  - id: diffeq.reduction-of-order.p01
+    difficulty: 1
+    statement: 'Given that $y_1 = e^{2t}$ solves $y^{\prime\prime} - 4y^{\prime} + 4y = 0$, use reduction of order to find a second solution and the general solution.'
+    hints:
+      - >-
+        Substitute $y = ve^{2t}$ and simplify; the $v$ terms must cancel.
+      - >-
+        You should get $e^{2t}v^{\prime\prime} = 0$.
+    steps:
+      - math: 'y = ve^{2t},\quad y^{\prime} = (v^{\prime} + 2v)e^{2t},\quad y^{\prime\prime} = (v^{\prime\prime} + 4v^{\prime} + 4v)e^{2t}'
+        why: Product rule, twice.
+      - math: '(v^{\prime\prime} + 4v^{\prime} + 4v) - 4(v^{\prime} + 2v) + 4v = v^{\prime\prime} = 0'
+        why: Substitute and divide by $e^{2t}$. The $v$ terms cancel because $e^{2t}$ is a solution, and here the $v^{\prime}$ terms cancel too (repeated root).
+      - math: 'v = C_1 + C_2t \;\Rightarrow\; y = (C_1 + C_2t)e^{2t}'
+        why: Integrate twice. The second solution is $y_2 = te^{2t}$.
+        expr: '(C1 + C2*t)*exp(2*t)'
+    answer: '$y_2 = te^{2t}$, $y = (C_1 + C_2t)e^{2t}$'
+    commonMistakes:
+      - >-
+        Forgetting the $4v^{\prime}$ term in $y^{\prime\prime}$ (the product rule gives $2v^{\prime}\cdot 2$).
+      - >-
+        Stopping at $v = t$ and reporting $y_2 = t$; multiply by $y_1$.
+    verify:
+      type: ode
+      var: t
+      func: y
+      ode: "y'' - 4*y' + 4*y = 0"
+      solution: '(C1 + C2*t)*exp(2*t)'
+
+  - id: diffeq.reduction-of-order.p02
+    difficulty: 1
+    statement: 'Given $y_1 = t^{2}$, find a second solution of $t^{2}y^{\prime\prime} - 3ty^{\prime} + 4y = 0$ for $t > 0$.'
+    hints:
+      - >-
+        Use $y_2 = y_1\int\frac{e^{-\int p}}{y_1^2}\,dt$ with $p$ from the standard form.
+      - >-
+        $p = -\frac3t$, so $e^{-\int p} = t^3$.
+    steps:
+      - math: 'p = -\frac{3}{t},\qquad e^{-\int p\,dt} = e^{3\ln t} = t^{3}'
+        why: Divide by $t^2$ to read off $p$.
+      - math: 'y_2 = t^{2}\int\frac{t^{3}}{t^{4}}\,dt = t^{2}\ln t'
+        why: The integrand is $\frac1t$.
+        check:
+          type: ode
+          var: t
+          func: y
+          ode: "t**2*y'' - 3*t*y' + 4*y = 0"
+          solution: 't**2*log(t)'
+      - math: 'y = C_1t^{2} + C_2t^{2}\ln t'
+        why: General solution on $t > 0$.
+        expr: 'C1*t**2 + C2*t**2*log(t)'
+    answer: '$y_2 = t^{2}\ln t$'
+    commonMistakes:
+      - >-
+        Using $p = -3t$ from the unnormalized equation.
+      - >-
+        Dividing by $y_1$ instead of $y_1^2$ inside the integral.
+    verify:
+      type: ode
+      var: t
+      func: y
+      ode: "t**2*y'' - 3*t*y' + 4*y = 0"
+      solution: 'C1*t**2 + C2*t**2*log(t)'
+
+  - id: diffeq.reduction-of-order.p03
+    difficulty: 1
+    statement: 'Given $y_1 = t$, find a second solution of $t^{2}y^{\prime\prime} + 2ty^{\prime} - 2y = 0$ for $t > 0$.'
+    hints:
+      - >-
+        Standard form: $p = \frac2t$, so $e^{-\int p} = t^{-2}$.
+      - >-
+        $y_2 = t\int\frac{t^{-2}}{t^2}\,dt = t\int t^{-4}\,dt$.
+    steps:
+      - math: 'e^{-\int p\,dt} = e^{-2\ln t} = t^{-2}'
+        why: $p = \frac{2t}{t^2} = \frac2t$.
+      - math: 'y_2 = t\int t^{-4}\,dt = t\cdot\left(-\frac{1}{3t^{3}}\right) = -\frac{1}{3t^{2}}'
+        why: Power rule.
+        check:
+          type: ode
+          var: t
+          func: y
+          ode: "t**2*y'' + 2*t*y' - 2*y = 0"
+          solution: '-1/(3*t**2)'
+      - math: 'y = C_1t + \frac{C_2}{t^{2}}'
+        why: Drop the constant $-\frac13$; any nonzero multiple of a solution is a solution.
+        expr: 'C1*t + C2/t**2'
+    answer: '$y_2 = t^{-2}$; $y = C_1t + C_2t^{-2}$'
+    commonMistakes:
+      - >-
+        Integrating $t^{-4}$ to $-\frac{1}{5}t^{-5}$ (power rule slip).
+      - >-
+        Writing $e^{-\int p} = t^2$ (sign of the exponent).
+    verify:
+      type: ode
+      var: t
+      func: y
+      ode: "t**2*y'' + 2*t*y' - 2*y = 0"
+      solution: 'C1*t + C2/t**2'
+
+  - id: diffeq.reduction-of-order.p04
+    difficulty: 2
+    statement: 'Given $y_1 = t^{-1}$, find the general solution of $t^{2}y^{\prime\prime} + 3ty^{\prime} + y = 0$ for $t > 0$.'
+    hints:
+      - >-
+        $p = \frac3t$, $e^{-\int p} = t^{-3}$, $y_1^2 = t^{-2}$.
+      - >-
+        The integrand becomes $\frac{t^{-3}}{t^{-2}} = \frac1t$.
+    steps:
+      - math: 'p = \frac{3}{t},\qquad e^{-\int p\,dt} = t^{-3}'
+        why: Standard form.
+      - math: 'y_2 = t^{-1}\int\frac{t^{-3}}{t^{-2}}\,dt = t^{-1}\int\frac{dt}{t} = \frac{\ln t}{t}'
+        why: Apply the formula.
+        check:
+          type: ode
+          var: t
+          func: y
+          ode: "t**2*y'' + 3*t*y' + y = 0"
+          solution: 'log(t)/t'
+      - math: 'y = \frac{C_1 + C_2\ln t}{t}'
+        why: General solution.
+        expr: '(C1 + C2*log(t))/t'
+    answer: '$y = \dfrac{C_1 + C_2\ln t}{t}$'
+    commonMistakes:
+      - >-
+        Squaring $y_1$ incorrectly: $(t^{-1})^2 = t^{-2}$, not $t^{-1}$.
+      - >-
+        Concluding $y_2 = \ln t$ (forgetting the factor $y_1$).
+    verify:
+      type: ode
+      var: t
+      func: y
+      ode: "t**2*y'' + 3*t*y' + y = 0"
+      solution: '(C1 + C2*log(t))/t'
+
+  - id: diffeq.reduction-of-order.p05
+    difficulty: 2
+    statement: 'Given that $y_1 = \sin(t^{2})$ solves $ty^{\prime\prime} - y^{\prime} + 4t^{3}y = 0$ for $t > 0$, find a second solution.'
+    hints:
+      - >-
+        Standard form: $p = -\frac1t$, so $e^{-\int p} = t$.
+      - >-
+        $\int\frac{t}{\sin^2(t^2)}\,dt$: substitute $u = t^2$.
+    steps:
+      - math: 'p = -\frac{1}{t},\qquad e^{-\int p\,dt} = e^{\ln t} = t'
+        why: Divide by $t$.
+      - math: 'v = \int\frac{t}{\sin^{2}(t^{2})}\,dt = \frac12\int\csc^{2}u\,du = -\frac12\cot(t^{2})'
+        why: With $u = t^2$, $du = 2t\,dt$.
+        check:
+          type: antiderivative
+          var: t
+          integrand: 't/sin(t**2)**2'
+          answer: '-cot(t**2)/2'
+      - math: 'y_2 = \sin(t^{2})\cdot\left(-\tfrac12\cot(t^{2})\right) = -\tfrac12\cos(t^{2})'
+        why: $\sin u\cot u = \cos u$. Drop the constant factor.
+        check:
+          type: ode
+          var: t
+          func: y
+          ode: "t*y'' - y' + 4*t**3*y = 0"
+          solution: 'cos(t**2)'
+      - math: 'y = C_1\sin(t^{2}) + C_2\cos(t^{2})'
+        why: General solution.
+        expr: 'C1*sin(t**2) + C2*cos(t**2)'
+    answer: '$y_2 = \cos(t^{2})$'
+    commonMistakes:
+      - >-
+        Forgetting the chain-rule factor $\frac12$ in the substitution.
+      - >-
+        Leaving $y_2 = \sin(t^2)\cot(t^2)$ unsimplified; it is $\cos(t^2)$.
+    verify:
+      type: ode
+      var: t
+      func: y
+      ode: "t*y'' - y' + 4*t**3*y = 0"
+      solution: 'C1*sin(t**2) + C2*cos(t**2)'
+
+  - id: diffeq.reduction-of-order.p06
+    difficulty: 2
+    statement: 'A series RLC circuit with $L = 1$ H, $R = 6\ \Omega$, $C = \frac19$ F is critically damped: $q^{\prime\prime} + 6q^{\prime} + 9q = 0$. Starting from the obvious mode $q_1 = e^{-3t}$, use reduction of order to find the second mode, then find the charge with $q(0) = 2$ C and $q^{\prime}(0) = 0$ A.'
+    hints:
+      - >-
+        With $q = ve^{-3t}$, the reduced equation is $v^{\prime\prime} = 0$.
+      - >-
+        So $q = (C_1 + C_2t)e^{-3t}$. Use $q^{\prime}(0) = C_2 - 3C_1$.
+    steps:
+      - math: 'q = ve^{-3t} \;\Rightarrow\; e^{-3t}\left(v^{\prime\prime} - 6v^{\prime} + 9v + 6v^{\prime} - 18v + 9v\right) = e^{-3t}v^{\prime\prime} = 0'
+        why: Substitute $q^{\prime} = (v^{\prime} - 3v)e^{-3t}$, $q^{\prime\prime} = (v^{\prime\prime} - 6v^{\prime} + 9v)e^{-3t}$.
+      - math: 'v = C_1 + C_2t \;\Rightarrow\; q = (C_1 + C_2t)e^{-3t}'
+        why: The second mode is $te^{-3t}$.
+      - math: 'q(0) = C_1 = 2,\qquad q^{\prime}(0) = C_2 - 3C_1 = 0 \;\Rightarrow\; C_2 = 6'
+        why: Apply the initial conditions.
+      - math: 'q(t) = (2 + 6t)e^{-3t}'
+        why: Critically damped decay with no overshoot ($q > 0$ for all $t \ge 0$).
+        expr: '(2 + 6*t)*exp(-3*t)'
+    answer: '$q(t) = (2 + 6t)e^{-3t}$ C'
+    commonMistakes:
+      - >-
+        Using $q^{\prime}(0) = C_2$ and forgetting the $-3C_1$ from differentiating $e^{-3t}$.
+      - >-
+        Writing the second mode as $e^{-3t}$ again; repeated roots need the factor $t$.
+    verify:
+      type: ode
+      var: t
+      func: q
+      ode: "q'' + 6*q' + 9*q = 0"
+      solution: '(2 + 6*t)*exp(-3*t)'
+      ics:
+        q(0): 2
+        q'(0): 0
+
+  - id: diffeq.reduction-of-order.p07
+    difficulty: 2
+    statement: 'The radial amplitude of a spherical wave with wavenumber $k = 2$ satisfies $u^{\prime\prime} + \frac{2}{r}u^{\prime} + 4u = 0$ for $r > 0$. Given $u_1 = \dfrac{\sin 2r}{r}$, find a second solution by reduction of order.'
+    hints:
+      - >-
+        $p = \frac2r$, so $e^{-\int p} = r^{-2}$.
+      - >-
+        The integrand is $\frac{r^{-2}}{\sin^2(2r)/r^2} = \csc^2 2r$.
+    steps:
+      - math: 'e^{-\int p\,dr} = e^{-2\ln r} = r^{-2}'
+        why: The equation is already in standard form.
+      - math: 'v = \int\frac{r^{-2}}{\sin^{2}(2r)/r^{2}}\,dr = \int\csc^{2}2r\,dr = -\frac{\cot 2r}{2}'
+        why: The powers of $r$ cancel.
+        check:
+          type: antiderivative
+          var: r
+          integrand: '1/sin(2*r)**2'
+          answer: '-cot(2*r)/2'
+      - math: 'u_2 = \frac{\sin 2r}{r}\cdot\left(-\frac{\cot 2r}{2}\right) = -\frac{\cos 2r}{2r}'
+        why: Multiply by $u_1$; drop the factor $-\frac12$.
+      - math: 'u = \frac{C_1\sin 2r + C_2\cos 2r}{r}'
+        why: Both modes decay like $\frac1r$, the familiar falloff of spherical wave amplitude.
+        expr: '(C1*sin(2*r) + C2*cos(2*r))/r'
+    answer: '$u_2 = \dfrac{\cos 2r}{r}$; $u = \dfrac{C_1\sin 2r + C_2\cos 2r}{r}$'
+    commonMistakes:
+      - >-
+        Using $e^{-\int p} = r^2$ (sign error).
+      - >-
+        Forgetting to square $u_1$, including its $\frac1r$ factor.
+    verify:
+      type: ode
+      var: r
+      func: u
+      ode: "u'' + 2*u'/r + 4*u = 0"
+      solution: '(C1*sin(2*r) + C2*cos(2*r))/r'
+
+  - id: diffeq.reduction-of-order.p08
+    difficulty: 2
+    statement: 'Bessel''s equation of order $\frac12$ is $t^{2}y^{\prime\prime} + ty^{\prime} + \left(t^{2} - \frac14\right)y = 0$, $t > 0$. Given $y_1 = t^{-1/2}\sin t$, find a second solution.'
+    hints:
+      - >-
+        $p = \frac1t$, so $e^{-\int p} = \frac1t$.
+      - >-
+        $y_1^2 = \frac{\sin^2t}{t}$, so the integrand is $\csc^2t$.
+    steps:
+      - math: 'e^{-\int p\,dt} = \frac{1}{t},\qquad \frac{e^{-\int p}}{y_1^{2}} = \frac{1/t}{\sin^{2}t/t} = \csc^{2}t'
+        why: Standard form gives $p = \frac1t$.
+      - math: 'v = \int\csc^{2}t\,dt = -\cot t'
+        why: Standard antiderivative.
+      - math: 'y_2 = t^{-1/2}\sin t\cdot(-\cot t) = -t^{-1/2}\cos t'
+        why: Drop the sign. These are, up to a factor $\sqrt{2/\pi}$, the Bessel functions $J_{1/2}$ and $Y_{1/2}$.
+        check:
+          type: ode
+          var: t
+          func: y
+          ode: "t**2*y'' + t*y' + (t**2 - Rational(1, 4))*y = 0"
+          solution: 'cos(t)/sqrt(t)'
+      - math: 'y = \frac{C_1\sin t + C_2\cos t}{\sqrt{t}}'
+        why: General solution.
+        expr: '(C1*sin(t) + C2*cos(t))/sqrt(t)'
+    answer: '$y_2 = t^{-1/2}\cos t$; $y = t^{-1/2}(C_1\sin t + C_2\cos t)$'
+    commonMistakes:
+      - >-
+        Using $p = t$ from the unnormalized equation.
+      - >-
+        Squaring $t^{-1/2}$ to $t^{-1/4}$; it is $t^{-1}$.
+    verify:
+      type: ode
+      var: t
+      func: y
+      ode: "t**2*y'' + t*y' + (t**2 - Rational(1, 4))*y = 0"
+      solution: '(C1*sin(t) + C2*cos(t))/sqrt(t)'
+
+  - id: diffeq.reduction-of-order.p09
+    difficulty: 3
+    statement: '$y_1 = e^{t}$ solves $(t - 1)y^{\prime\prime} - ty^{\prime} + y = 0$ for $t > 1$. Find a second solution, then solve the initial value problem with $y(2) = 1$, $y^{\prime}(2) = 0$.'
+    hints:
+      - >-
+        $p = -\frac{t}{t - 1} = -1 - \frac{1}{t - 1}$, so $e^{-\int p} = (t - 1)e^{t}$.
+      - >-
+        $v^{\prime} = \frac{(t - 1)e^t}{e^{2t}} = (t - 1)e^{-t}$; integrate by parts.
+      - >-
+        With $y = C_1e^t + C_2t$: $C_1e^2 + 2C_2 = 1$ and $C_1e^2 + C_2 = 0$.
+    steps:
+      - math: 'e^{-\int p\,dt} = e^{t + \ln(t - 1)} = (t - 1)e^{t}'
+        why: $\int\frac{t}{t - 1}\,dt = t + \ln(t - 1)$ on $t > 1$.
+        check:
+          type: antiderivative
+          var: t
+          integrand: 't/(t - 1)'
+          answer: 't + log(t - 1)'
+          domain: [1.5, 4]
+      - math: 'v = \int(t - 1)e^{-t}\,dt = -te^{-t} \;\Rightarrow\; y_2 = e^{t}(-te^{-t}) = -t'
+        why: >-
+          By parts. Drop the sign: $y_2 = t$.
+        check:
+          type: ode
+          var: t
+          func: y
+          ode: "(t - 1)*y'' - t*y' + y = 0"
+          solution: 't'
+      - math: 'C_1e^{2} + 2C_2 = 1,\quad C_1e^{2} + C_2 = 0 \;\Rightarrow\; C_2 = 1,\ C_1 = -e^{-2}'
+        why: $y(2)$ and $y^{\prime}(2)$ for $y = C_1e^t + C_2t$.
+      - math: 'y = t - e^{t - 2}'
+        why: Substitute.
+        expr: 't - exp(t - 2)'
+    answer: '$y_2 = t$; $y = t - e^{t - 2}$'
+    commonMistakes:
+      - >-
+        Integrating $\frac{t}{t - 1}$ as $\ln(t - 1)$ only; divide first: $\frac{t}{t - 1} = 1 + \frac{1}{t - 1}$.
+      - >-
+        Applying the initial conditions at $t = 0$, which is outside the interval $t > 1$.
+    verify:
+      type: ode
+      var: t
+      func: y
+      ode: "(t - 1)*y'' - t*y' + y = 0"
+      solution: 't - exp(t - 2)'
+      ics:
+        y(2): 1
+        y'(2): 0
+      domain: [1.5, 4]
+
+  - id: diffeq.reduction-of-order.p10
+    difficulty: 3
+    statement: 'Use reduction of order with $y_1 = t^{2}$ to solve the nonhomogeneous equation $t^{2}y^{\prime\prime} - 3ty^{\prime} + 4y = t^{2}$ for $t > 0$.'
+    hints:
+      - >-
+        Substitute $y = vt^2$ into the original equation (no formula). Every term with $v$ itself cancels.
+      - >-
+        You should reach $t^4v^{\prime\prime} + t^3v^{\prime} = t^2$, i.e. $t^2w^{\prime} + tw = 1$ with $w = v^{\prime}$.
+      - >-
+        $t^2w^{\prime} + tw = t(tw)^{\prime}$, so $(tw)^{\prime} = \frac1t$.
+    steps:
+      - math: 'y = vt^{2},\ y^{\prime} = v^{\prime}t^{2} + 2tv,\ y^{\prime\prime} = v^{\prime\prime}t^{2} + 4tv^{\prime} + 2v'
+        why: Product rule.
+      - math: 't^{4}v^{\prime\prime} + 4t^{3}v^{\prime} + 2t^{2}v - 3t^{3}v^{\prime} - 6t^{2}v + 4t^{2}v = t^{4}v^{\prime\prime} + t^{3}v^{\prime} = t^{2}'
+        why: The $v$ terms cancel ($2 - 6 + 4 = 0$), confirming that $t^2$ is a homogeneous solution.
+      - math: '(tw)^{\prime} = \frac{1}{t} \;\Rightarrow\; w = \frac{\ln t + C_1}{t}'
+        why: Divide by $t^2$ to get $t^2w^{\prime} + tw = 1$, i.e. $t(tw)^{\prime} = 1$.
+      - math: 'v = \tfrac12(\ln t)^{2} + C_1\ln t + C_2'
+        why: Integrate $w$; $\int\frac{\ln t}{t}\,dt = \frac12(\ln t)^2$.
+        check:
+          type: antiderivative
+          var: t
+          integrand: 'log(t)/t'
+          answer: 'log(t)**2/2'
+      - math: 'y = t^{2}\left(\tfrac12(\ln t)^{2} + C_1\ln t + C_2\right)'
+        why: Multiply by $y_1 = t^2$. The particular solution is $\frac12t^2(\ln t)^2$.
+        expr: 't**2*(log(t)**2/2 + C1*log(t) + C2)'
+    answer: '$y = t^{2}\left(\tfrac12(\ln t)^{2} + C_1\ln t + C_2\right)$'
+    commonMistakes:
+      - >-
+        Using $g = t^2$ in the reduced equation without accounting for the leading coefficient $t^2$.
+      - >-
+        Dropping the constant $C_1$ when integrating $w$, which loses the second homogeneous solution $t^2\ln t$.
+    verify:
+      type: ode
+      var: t
+      func: y
+      ode: "t**2*y'' - 3*t*y' + 4*y = t**2"
+      solution: 't**2*(log(t)**2/2 + C1*log(t) + C2)'
+
+  - id: diffeq.reduction-of-order.p11
+    difficulty: 3
+    statement: 'Check that $y_1 = e^{t}$ solves $ty^{\prime\prime} - (2t + 1)y^{\prime} + (t + 1)y = 0$ ($t > 0$). Then use reduction of order to find the general solution of $ty^{\prime\prime} - (2t + 1)y^{\prime} + (t + 1)y = t^{2}e^{t}$.'
+    hints:
+      - >-
+        With $y = ve^t$: $y^{\prime} = (v^{\prime} + v)e^t$, $y^{\prime\prime} = (v^{\prime\prime} + 2v^{\prime} + v)e^t$.
+      - >-
+        After cancelling, $t v^{\prime\prime} - v^{\prime} = t^2$, i.e. $\left(\frac{v^{\prime}}{t}\right)^{\prime} = 1$.
+    steps:
+      - math: 't - (2t + 1) + (t + 1) = 0'
+        why: For $y = e^t$ all derivatives equal $e^t$, so the coefficients must add to zero. They do.
+      - math: 't(v^{\prime\prime} + 2v^{\prime} + v) - (2t + 1)(v^{\prime} + v) + (t + 1)v = tv^{\prime\prime} - v^{\prime} = t^{2}'
+        why: Substitute $y = ve^t$ and divide by $e^t$. The $v$ terms cancel.
+      - math: '\left(\frac{v^{\prime}}{t}\right)^{\prime} = \frac{tv^{\prime\prime} - v^{\prime}}{t^{2}} = 1 \;\Rightarrow\; v^{\prime} = t^{2} + 2C_1t'
+        why: Divide by $t^2$ and recognize the quotient rule.
+      - math: 'v = \frac{t^{3}}{3} + C_1t^{2} + C_2'
+        why: Integrate.
+      - math: 'y = e^{t}\left(\frac{t^{3}}{3} + C_1t^{2} + C_2\right)'
+        why: The second homogeneous solution is $t^2e^t$, the particular solution is $\frac13t^3e^t$.
+        check:
+          type: ode
+          var: t
+          func: y
+          ode: "t*y'' - (2*t + 1)*y' + (t + 1)*y = 0"
+          solution: 't**2*exp(t)'
+        expr: 'exp(t)*(t**3/3 + C1*t**2 + C2)'
+    answer: '$y = e^{t}\left(\dfrac{t^{3}}{3} + C_1t^{2} + C_2\right)$'
+    commonMistakes:
+      - >-
+        Forgetting to divide the right side $t^2e^t$ by $e^t$ after substituting.
+      - >-
+        Solving $tv^{\prime\prime} - v^{\prime} = t^2$ as if it were $v^{\prime\prime} = t$.
+    verify:
+      type: ode
+      var: t
+      func: y
+      ode: "t*y'' - (2*t + 1)*y' + (t + 1)*y = t**2*exp(t)"
+      solution: 'exp(t)*(t**3/3 + C1*t**2 + C2)'
+
+  - id: diffeq.reduction-of-order.p12
+    difficulty: 3
+    statement: 'A critically damped series RLC circuit ($L = 1$ H, $R = 4\ \Omega$, $C = \frac14$ F) starts at rest, $q(0) = 0$, $q^{\prime}(0) = 0$, and is driven by $E(t) = 2e^{-2t}$ V, which matches its natural frequency: $q^{\prime\prime} + 4q^{\prime} + 4q = 2e^{-2t}$. (a) Use reduction of order with $q = ve^{-2t}$ to find $q(t)$. (b) Find the maximum charge and when it occurs.'
+    hints:
+      - >-
+        The substitution gives $v^{\prime\prime}e^{-2t} = 2e^{-2t}$, so $v^{\prime\prime} = 2$.
+      - >-
+        $v = t^2 + C_1t + C_2$; the rest conditions force $C_1 = C_2 = 0$.
+      - >-
+        Maximize $t^2e^{-2t}$: set the derivative $2te^{-2t}(1 - t)$ to zero.
+    steps:
+      - math: 'q = ve^{-2t} \;\Rightarrow\; e^{-2t}v^{\prime\prime} = 2e^{-2t} \;\Rightarrow\; v^{\prime\prime} = 2'
+        why: For a repeated root the $v$ and $v^{\prime}$ terms both cancel, so the forcing is integrated directly.
+      - math: 'v = t^{2} + C_1t + C_2,\quad q(0) = C_2 = 0,\quad q^{\prime}(0) = C_1 - 2C_2 = 0'
+        why: Integrate twice, then apply the rest conditions.
+      - math: 'q(t) = t^{2}e^{-2t}'
+        why: The charge builds up and then decays; the double resonance with the natural mode shows up as the $t^2$ factor.
+        part: 0
+        expr: 't**2*exp(-2*t)'
+      - math: 'q^{\prime} = 2te^{-2t}(1 - t) = 0 \;\Rightarrow\; t = 1\ \text{s},\quad q_{\max} = e^{-2} \approx 0.135\ \text{C}'
+        why: $q^{\prime} > 0$ on $(0, 1)$ and $< 0$ after, so $t = 1$ is the maximum.
+        part: 1
+        expr: 'exp(-2)'
+    answer: '(a) $q(t) = t^{2}e^{-2t}$ C; (b) $q_{\max} = e^{-2} \approx 0.135$ C at $t = 1$ s'
+    commonMistakes:
+      - >-
+        Guessing $q_p = Ae^{-2t}$ or $Ate^{-2t}$: both are homogeneous; the correct form is $At^2e^{-2t}$, which reduction of order finds automatically.
+      - >-
+        Forgetting the $-2C_2$ term in $q^{\prime}(0)$.
+    verify:
+      type: multi
+      parts:
+        - type: ode
+          var: t
+          func: q
+          ode: "q'' + 4*q' + 4*q = 2*exp(-2*t)"
+          solution: 't**2*exp(-2*t)'
+          ics:
+            q(0): 0
+            q'(0): 0
+        - type: value
+          expr: 'exp(-2)'
+          value: '0.135335'
+          tol: 0.0001

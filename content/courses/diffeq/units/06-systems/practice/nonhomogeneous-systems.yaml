@@ -1,0 +1,508 @@
+topic: diffeq.nonhomogeneous-systems
+problems:
+  - id: diffeq.nonhomogeneous-systems.p01
+    difficulty: 1
+    statement: 'Find the general solution of $\mathbf{x}^{\prime} = \begin{pmatrix} -3 & 1 \\ 2 & -2 \end{pmatrix}\mathbf{x} + \begin{pmatrix} 2 \\ -6 \end{pmatrix}$. What does every solution approach as $t \to \infty$?'
+    hints:
+      - >-
+        For a constant input, guess a constant particular solution $\mathbf{x}_p = \mathbf{a}$ with $A\mathbf{a} = -\mathbf{b}$.
+      - >-
+        Then find the eigenvalues of $A$: $T = -5$, $D = 4$.
+    steps:
+      - math: '\begin{cases} -3a_1 + a_2 = -2 \\ 2a_1 - 2a_2 = 6 \end{cases}\ \Rightarrow\ \mathbf{a} = \begin{pmatrix} -\frac12 \\ -\frac72 \end{pmatrix}'
+        why: A constant guess has zero derivative, so $0 = A\mathbf{a} + \mathbf{b}$. From the first row $a_2 = 3a_1 - 2$; substituting into the second gives $-4a_1 = 2$.
+        check:
+          type: equal
+          lhs: '-3*(-Rational(1, 2)) + (-Rational(7, 2)) + 2'
+          rhs: '0'
+      - math: '\lambda^2 + 5\lambda + 4 = 0\ \Rightarrow\ \lambda = -1:\ \begin{pmatrix} 1 \\ 2 \end{pmatrix},\quad \lambda = -4:\ \begin{pmatrix} 1 \\ -1 \end{pmatrix}'
+        why: The homogeneous part comes from the eigenvalues and eigenvectors of $A$.
+        check:
+          type: eigen
+          matrix: [['-3', '1'], ['2', '-2']]
+          eigenvalues: ['-1', '-4']
+          eigenvectors:
+            - {value: '-1', vector: ['1', '2']}
+            - {value: '-4', vector: ['1', '-1']}
+      - math: '\mathbf{x} = c_1\begin{pmatrix} 1 \\ 2 \end{pmatrix}e^{-t} + c_2\begin{pmatrix} 1 \\ -1 \end{pmatrix}e^{-4t} + \begin{pmatrix} -\frac12 \\ -\frac72 \end{pmatrix}'
+        why: General solution = complementary + particular. Both exponentials decay, so every solution tends to the equilibrium $\mathbf{x}_p$.
+        expr: 'C1*exp(-t) + C2*exp(-4*t) - Rational(1, 2)'
+    answer: '$\mathbf{x} = c_1(1, 2)e^{-t} + c_2(1, -1)e^{-4t} + (-\tfrac12, -\tfrac72)$; every solution tends to $(-\tfrac12, -\tfrac72)$'
+    commonMistakes:
+      - >-
+        Solving $A\mathbf{a} = \mathbf{b}$ instead of $A\mathbf{a} = -\mathbf{b}$, which flips the sign of the equilibrium.
+    verify:
+      type: ode-system
+      var: t
+      funcs: [x, y]
+      odes: ["x' = -3*x + y + 2", "y' = 2*x - 2*y - 6"]
+      solution:
+        x: 'C1*exp(-t) + C2*exp(-4*t) - Rational(1, 2)'
+        y: '2*C1*exp(-t) - C2*exp(-4*t) - Rational(7, 2)'
+
+  - id: diffeq.nonhomogeneous-systems.p02
+    difficulty: 1
+    statement: 'Find a particular solution of $\mathbf{x}^{\prime} = \begin{pmatrix} 1 & 2 \\ 2 & 1 \end{pmatrix}\mathbf{x} + \begin{pmatrix} e^{2t} \\ 0 \end{pmatrix}$, then the general solution.'
+    hints:
+      - >-
+        The eigenvalues of $A$ are $3$ and $-1$, so $r = 2$ is not resonant: guess $\mathbf{x}_p = \mathbf{a}e^{2t}$.
+      - >-
+        Solve $(2I - A)\mathbf{a} = (1, 0)$.
+    steps:
+      - math: '(2I - A)\mathbf{a} = \begin{pmatrix} 1 & -2 \\ -2 & 1 \end{pmatrix}\mathbf{a} = \begin{pmatrix} 1 \\ 0 \end{pmatrix}'
+        why: Substituting $\mathbf{a}e^{2t}$ gives $2\mathbf{a}e^{2t} = A\mathbf{a}e^{2t} + (1, 0)e^{2t}$; cancel $e^{2t}$.
+      - math: 'a_2 = 2a_1,\ a_1 - 4a_1 = 1\ \Rightarrow\ \mathbf{a} = \begin{pmatrix} -\frac13 \\ -\frac23 \end{pmatrix}'
+        why: The second row gives $a_2 = 2a_1$; substitute into the first.
+        check:
+          type: ode-system
+          var: t
+          funcs: [x, y]
+          odes: ["x' = x + 2*y + exp(2*t)", "y' = 2*x + y"]
+          solution:
+            x: '-exp(2*t)/3'
+            y: '-2*exp(2*t)/3'
+      - math: '\mathbf{x} = c_1\begin{pmatrix} 1 \\ 1 \end{pmatrix}e^{3t} + c_2\begin{pmatrix} 1 \\ -1 \end{pmatrix}e^{-t} - \frac13\begin{pmatrix} 1 \\ 2 \end{pmatrix}e^{2t}'
+        why: Add the homogeneous solution from the eigenpairs $3, (1, 1)$ and $-1, (1, -1)$.
+        expr: 'C1*exp(3*t) + C2*exp(-t) - exp(2*t)/3'
+    answer: '$\mathbf{x}_p = -\frac13(1, 2)e^{2t}$; $\mathbf{x} = c_1(1, 1)e^{3t} + c_2(1, -1)e^{-t} - \frac13(1, 2)e^{2t}$'
+    commonMistakes:
+      - >-
+        Taking $\mathbf{a} = (a_1, 0)$ because the forcing has a zero second component; coupling puts a response in both components.
+      - >-
+        Solving $(A - 2I)\mathbf{a} = (1, 0)$, which gives the wrong sign.
+    verify:
+      type: ode-system
+      var: t
+      funcs: [x, y]
+      odes: ["x' = x + 2*y + exp(2*t)", "y' = 2*x + y"]
+      solution:
+        x: 'C1*exp(3*t) + C2*exp(-t) - exp(2*t)/3'
+        y: 'C1*exp(3*t) - C2*exp(-t) - 2*exp(2*t)/3'
+
+  - id: diffeq.nonhomogeneous-systems.p03
+    difficulty: 1
+    statement: 'Solve the triangular system $x^{\prime} = -x + 2$, $y^{\prime} = x - 2y$ with $x(0) = 0$, $y(0) = 0$ by back-substitution.'
+    hints:
+      - >-
+        The first equation involves only $x$. Solve it first.
+      - >-
+        Substitute $x(t)$ into the second equation, which becomes a first-order linear equation $y^{\prime} + 2y = x(t)$.
+    steps:
+      - math: 'x^{\prime} + x = 2,\ x(0) = 0\ \Rightarrow\ x = 2 - 2e^{-t}'
+        why: Equilibrium $2$ plus a decaying transient chosen to start at $0$.
+        check:
+          type: ode
+          var: t
+          func: x
+          ode: "x' = -x + 2"
+          solution: '2 - 2*exp(-t)'
+          ics: {"x(0)": 0}
+      - math: 'y^{\prime} + 2y = 2 - 2e^{-t}'
+        why: The output of the first stage drives the second.
+      - math: 'y_p = 1 - 2e^{-t}\ \Rightarrow\ y = 1 - 2e^{-t} + Ce^{-2t},\ y(0) = 0\ \Rightarrow\ C = 1'
+        why: 'Guess $y_p = A + Be^{-t}$: $2A = 2$ and $-B + 2B = -2$. Then fit the initial condition.'
+        check:
+          type: ode
+          var: t
+          func: y
+          ode: "y' + 2*y = 2 - 2*exp(-t)"
+          solution: '1 - 2*exp(-t) + exp(-2*t)'
+          ics: {"y(0)": 0}
+    answer: '$x = 2 - 2e^{-t}$, $y = 1 - 2e^{-t} + e^{-2t}$'
+    commonMistakes:
+      - >-
+        Applying $y(0) = 0$ to the homogeneous part only ($C = 0$) instead of to the whole solution.
+    verify:
+      type: ode-system
+      var: t
+      funcs: [x, y]
+      odes: ["x' = -x + 2", "y' = x - 2*y"]
+      solution:
+        x: '2 - 2*exp(-t)'
+        y: '1 - 2*exp(-t) + exp(-2*t)'
+      ics: {"x(0)": 0, "y(0)": 0}
+
+  - id: diffeq.nonhomogeneous-systems.p04
+    difficulty: 2
+    statement: 'Use undetermined coefficients to find a particular solution of $\mathbf{x}^{\prime} = \begin{pmatrix} 1 & 1 \\ 4 & 1 \end{pmatrix}\mathbf{x} + \begin{pmatrix} t \\ 0 \end{pmatrix}$, and write the general solution.'
+    hints:
+      - >-
+        Guess $\mathbf{x}_p = \mathbf{a}t + \mathbf{b}$ with two unknown vectors.
+      - >-
+        Matching the $t$ terms gives $A\mathbf{a} = -(1, 0)$; matching constants gives $A\mathbf{b} = \mathbf{a}$.
+    steps:
+      - math: '\mathbf{a} = A\mathbf{a}t + A\mathbf{b} + \begin{pmatrix} 1 \\ 0 \end{pmatrix}t'
+        why: Substitute the guess; the left side is $\mathbf{x}_p^{\prime} = \mathbf{a}$.
+      - math: 'A\mathbf{a} = \begin{pmatrix} -1 \\ 0 \end{pmatrix}\ \Rightarrow\ \mathbf{a} = \begin{pmatrix} \frac13 \\ -\frac43 \end{pmatrix}'
+        why: 'Coefficient of $t$: $a_1 + a_2 = -1$ and $4a_1 + a_2 = 0$, so $3a_1 = 1$.'
+        check:
+          type: equal
+          lhs: 'Rational(1, 3) + (-Rational(4, 3))'
+          rhs: '-1'
+      - math: 'A\mathbf{b} = \mathbf{a}\ \Rightarrow\ \mathbf{b} = \begin{pmatrix} -\frac59 \\ \frac89 \end{pmatrix}'
+        why: 'Constant terms: $b_1 + b_2 = \frac13$ and $4b_1 + b_2 = -\frac43$; subtracting, $3b_1 = -\frac53$.'
+        check:
+          type: equal
+          lhs: '4*(-Rational(5, 9)) + Rational(8, 9)'
+          rhs: '-Rational(4, 3)'
+      - math: '\mathbf{x} = c_1\begin{pmatrix} 1 \\ 2 \end{pmatrix}e^{3t} + c_2\begin{pmatrix} 1 \\ -2 \end{pmatrix}e^{-t} + \begin{pmatrix} \frac13 \\ -\frac43 \end{pmatrix}t + \begin{pmatrix} -\frac59 \\ \frac89 \end{pmatrix}'
+        why: The eigenvalues are $1 \pm 2$ with eigenvectors $(1, \pm 2)$.
+        expr: 'C1*exp(3*t) + C2*exp(-t) + t/3 - Rational(5, 9)'
+    answer: '$\mathbf{x} = c_1(1, 2)e^{3t} + c_2(1, -2)e^{-t} + (\tfrac13, -\tfrac43)t + (-\tfrac59, \tfrac89)$'
+    commonMistakes:
+      - >-
+        Guessing $\mathbf{a}t$ without the constant vector $\mathbf{b}$: the derivative $\mathbf{a}$ must be balanced by a constant term.
+    verify:
+      type: ode-system
+      var: t
+      funcs: [x, y]
+      odes: ["x' = x + y + t", "y' = 4*x + y"]
+      solution:
+        x: 'C1*exp(3*t) + C2*exp(-t) + t/3 - Rational(5, 9)'
+        y: '2*C1*exp(3*t) - 2*C2*exp(-t) - 4*t/3 + Rational(8, 9)'
+
+  - id: diffeq.nonhomogeneous-systems.p05
+    difficulty: 2
+    statement: 'Find the steady periodic solution of $\mathbf{x}^{\prime} = \begin{pmatrix} -1 & -1 \\ 1 & -1 \end{pmatrix}\mathbf{x} + \begin{pmatrix} \cos t \\ 0 \end{pmatrix}$.'
+    hints:
+      - >-
+        The eigenvalues $-1 \pm i$ have negative real part, so the transients decay and only a particular solution $\mathbf{a}\cos t + \mathbf{b}\sin t$ remains.
+      - >-
+        Matching cosines and sines gives $\mathbf{b} = A\mathbf{a} + (1, 0)$ and $-\mathbf{a} = A\mathbf{b}$. Eliminate $\mathbf{a}$ to get $(I + A^2)\mathbf{b} = (1, 0)$.
+    steps:
+      - math: '\mathbf{b} = A\mathbf{a} + \begin{pmatrix} 1 \\ 0 \end{pmatrix},\qquad -\mathbf{a} = A\mathbf{b}'
+        why: 'The derivative of the guess is $-\mathbf{a}\sin t + \mathbf{b}\cos t$; match the $\cos t$ and $\sin t$ coefficients.'
+      - math: 'A^2 = \begin{pmatrix} 0 & 2 \\ -2 & 0 \end{pmatrix},\quad \begin{pmatrix} 1 & 2 \\ -2 & 1 \end{pmatrix}\mathbf{b} = \begin{pmatrix} 1 \\ 0 \end{pmatrix}\ \Rightarrow\ \mathbf{b} = \begin{pmatrix} \frac15 \\ \frac25 \end{pmatrix}'
+        why: Substitute $\mathbf{a} = -A\mathbf{b}$ into the first equation. The inverse of the $2\times 2$ matrix has determinant $5$.
+        check:
+          type: equal
+          lhs: 'Rational(1, 5) + 2*Rational(2, 5)'
+          rhs: '1'
+      - math: '\mathbf{a} = -A\mathbf{b} = \begin{pmatrix} \frac35 \\ \frac15 \end{pmatrix}'
+        why: $A\mathbf{b} = (-\frac15 - \frac25, \frac15 - \frac25) = (-\frac35, -\frac15)$.
+      - math: '\mathbf{x}_p = \frac15\begin{pmatrix} 3\cos t + \sin t \\ \cos t + 2\sin t \end{pmatrix}'
+        why: Assemble $\mathbf{a}\cos t + \mathbf{b}\sin t$.
+        expr: '(3*cos(t) + sin(t))/5'
+    answer: '$\mathbf{x}_p = \frac15\left(3\cos t + \sin t,\ \cos t + 2\sin t\right)$'
+    commonMistakes:
+      - >-
+        Guessing only $\mathbf{a}\cos t$: differentiation produces sines, so the $\sin t$ term is needed even though the input has none.
+    verify:
+      type: ode-system
+      var: t
+      funcs: [x, y]
+      odes: ["x' = -x - y + cos(t)", "y' = x - y"]
+      solution:
+        x: '(3*cos(t) + sin(t))/5'
+        y: '(cos(t) + 2*sin(t))/5'
+
+  - id: diffeq.nonhomogeneous-systems.p06
+    difficulty: 2
+    statement: 'A two-section RC ladder (each $R = 1\ \Omega$, each $C = 1$ F) is connected to a 6 V source at $t = 0$ with both capacitors uncharged. Its capacitor voltages satisfy $v_1^{\prime} = -2v_1 + v_2 + 6$, $v_2^{\prime} = v_1 - 2v_2$. Find $v_1(t)$ and $v_2(t)$ and their final values.'
+    hints:
+      - >-
+        The final values are the equilibrium: solve $A\mathbf{v} = -(6, 0)$. Check it against the resistive voltage divider.
+      - >-
+        $A$ has eigenvalues $-1$ (eigenvector $(1, 1)$) and $-3$ (eigenvector $(1, -1)$). Fit the constants to $\mathbf{v}(0) = \mathbf{0}$.
+    steps:
+      - math: '-2a_1 + a_2 = -6,\ a_1 - 2a_2 = 0\ \Rightarrow\ \mathbf{v}_{ss} = \begin{pmatrix} 4 \\ 2 \end{pmatrix}'
+        why: At DC no current flows into the capacitors, so the three resistors form a divider and the node voltages are $\frac23$ and $\frac13$ of 6 V.
+        check:
+          type: equal
+          lhs: '-2*4 + 2 + 6'
+          rhs: '0'
+      - math: '\mathbf{v} = c_1\begin{pmatrix} 1 \\ 1 \end{pmatrix}e^{-t} + c_2\begin{pmatrix} 1 \\ -1 \end{pmatrix}e^{-3t} + \begin{pmatrix} 4 \\ 2 \end{pmatrix}'
+        why: Complementary solution from the two modes plus the DC solution.
+        check:
+          type: eigen
+          matrix: [['-2', '1'], ['1', '-2']]
+          eigenvalues: ['-1', '-3']
+          eigenvectors:
+            - {value: '-1', vector: ['1', '1']}
+            - {value: '-3', vector: ['1', '-1']}
+      - math: 'c_1 + c_2 = -4,\ c_1 - c_2 = -2\ \Rightarrow\ c_1 = -3,\ c_2 = -1'
+        why: Apply $\mathbf{v}(0) = \mathbf{0}$ to the full solution.
+      - math: 'v_1 = 4 - 3e^{-t} - e^{-3t},\qquad v_2 = 2 - 3e^{-t} + e^{-3t}'
+        why: Substitute the constants. The slow mode (time constant 1 s) dominates the charging.
+        expr: '4 - 3*exp(-t) - exp(-3*t)'
+    answer: '$v_1 = 4 - 3e^{-t} - e^{-3t}$ V, $v_2 = 2 - 3e^{-t} + e^{-3t}$ V; final values 4 V and 2 V'
+    commonMistakes:
+      - >-
+        Expecting both capacitors to charge to the full 6 V: the resistor to ground keeps a DC current flowing, so they settle at the divider voltages.
+      - >-
+        Fitting the constants with $\mathbf{x}_c(0) = \mathbf{0}$ and forgetting the $(4, 2)$.
+    verify:
+      type: ode-system
+      var: t
+      funcs: [x, y]
+      odes: ["x' = -2*x + y + 6", "y' = x - 2*y"]
+      solution:
+        x: '4 - 3*exp(-t) - exp(-3*t)'
+        y: '2 - 3*exp(-t) + exp(-3*t)'
+      ics: {"x(0)": 0, "y(0)": 0}
+
+  - id: diffeq.nonhomogeneous-systems.p07
+    difficulty: 2
+    statement: 'Tank 1 (50 L) and tank 2 (100 L) start with pure water. Brine with 0.5 kg of salt per liter flows into tank 1 at 10 L/min, tank 1 drains into tank 2 at 10 L/min, and tank 2 drains at 10 L/min. Write the system for the salt amounts $x_1, x_2$ (kg) and solve it.'
+    hints:
+      - >-
+        Rate in minus rate out: salt enters tank 1 at $0.5 \cdot 10 = 5$ kg/min and leaves at $\frac{10}{50}x_1$.
+      - >-
+        The system is triangular: solve for $x_1$ first, then substitute into $x_2^{\prime} + \frac{1}{10}x_2 = \frac15 x_1$.
+    steps:
+      - math: 'x_1^{\prime} = 5 - \tfrac15 x_1,\qquad x_2^{\prime} = \tfrac15 x_1 - \tfrac1{10}x_2'
+        why: Each outflow concentration is the amount divided by that tank's volume, times 10 L/min.
+      - math: 'x_1 = 25 - 25e^{-t/5}'
+        why: Equilibrium $25$ kg (0.5 kg/L times 50 L) approached from $0$.
+        check:
+          type: ode
+          var: t
+          func: x
+          ode: "x' = 5 - x/5"
+          solution: '25 - 25*exp(-t/5)'
+          ics: {"x(0)": 0}
+      - math: 'x_2^{\prime} + \tfrac1{10}x_2 = 5 - 5e^{-t/5}\ \Rightarrow\ x_2 = 50 + 50e^{-t/5} + Ce^{-t/10}'
+        why: 'Guess $A + Be^{-t/5}$: $\frac{A}{10} = 5$ and $-\frac{B}{5} + \frac{B}{10} = -5$, so $A = 50$, $B = 50$.'
+      - math: 'x_2(0) = 0\ \Rightarrow\ C = -100:\quad x_2 = 50 + 50e^{-t/5} - 100e^{-t/10}'
+        why: Fit the initial condition to the full solution. Both tanks end at 0.5 kg/L.
+        check:
+          type: ode
+          var: t
+          func: y
+          ode: "y' + y/10 = 5 - 5*exp(-t/5)"
+          solution: '50 + 50*exp(-t/5) - 100*exp(-t/10)'
+          ics: {"y(0)": 0}
+    answer: '$x_1 = 25 - 25e^{-t/5}$ kg, $x_2 = 50 + 50e^{-t/5} - 100e^{-t/10}$ kg'
+    commonMistakes:
+      - >-
+        Using the same volume for both tanks: tank 2 has rate constant $\frac{10}{100}$, not $\frac{10}{50}$.
+      - >-
+        Writing the inflow as 0.5 kg/min instead of $0.5 \times 10 = 5$ kg/min.
+    verify:
+      type: ode-system
+      var: t
+      funcs: [x, y]
+      odes: ["x' = 5 - x/5", "y' = x/5 - y/10"]
+      solution:
+        x: '25 - 25*exp(-t/5)'
+        y: '50 + 50*exp(-t/5) - 100*exp(-t/10)'
+      ics: {"x(0)": 0, "y(0)": 0}
+
+  - id: diffeq.nonhomogeneous-systems.p08
+    difficulty: 2
+    statement: 'The system $\mathbf{x}^{\prime} = \begin{pmatrix} 0 & 1 \\ -2 & -3 \end{pmatrix}\mathbf{x} + \begin{pmatrix} 0 \\ 1 \end{pmatrix}$, $\mathbf{x}(0) = \mathbf{0}$, has $e^{At} = \begin{pmatrix} 2e^{-t} - e^{-2t} & e^{-t} - e^{-2t} \\ -2e^{-t} + 2e^{-2t} & -e^{-t} + 2e^{-2t} \end{pmatrix}$. Use the variation of parameters formula $\mathbf{x}(t) = \int_0^t e^{A(t - s)}\mathbf{g}\,ds$ to find $\mathbf{x}(t)$.'
+    hints:
+      - >-
+        $e^{A(t - s)}(0, 1)$ is the second column of $e^{At}$ evaluated at $t - s$.
+      - >-
+        Substitute $\tau = t - s$: the integral becomes $\int_0^t$ of the second column at $\tau$, $d\tau$.
+    steps:
+      - math: 'e^{A\tau}\begin{pmatrix} 0 \\ 1 \end{pmatrix} = \begin{pmatrix} e^{-\tau} - e^{-2\tau} \\ -e^{-\tau} + 2e^{-2\tau} \end{pmatrix}'
+        why: Multiplying by the second basis vector picks out the second column.
+      - math: 'x_1 = \int_0^t \left(e^{-\tau} - e^{-2\tau}\right)d\tau = \frac12 - e^{-t} + \frac12 e^{-2t}'
+        why: The input is constant, so $\int_0^t e^{A(t - s)}\,ds = \int_0^t e^{A\tau}\,d\tau$.
+        check:
+          type: definite
+          var: s
+          integrand: 'exp(-s) - exp(-2*s)'
+          lower: '0'
+          upper: '1'
+          value: '1/2 - exp(-1) + exp(-2)/2'
+      - math: 'x_2 = \int_0^t \left(-e^{-\tau} + 2e^{-2\tau}\right)d\tau = e^{-t} - e^{-2t}'
+        why: Integrate the second entry the same way. As a check, $x_2 = x_1^{\prime}$, as the first equation requires.
+        expr: '1/2 - exp(-t) + exp(-2*t)/2'
+    answer: '$\mathbf{x}(t) = \left(\tfrac12 - e^{-t} + \tfrac12 e^{-2t},\ e^{-t} - e^{-2t}\right)$'
+    commonMistakes:
+      - >-
+        Using $e^{At}e^{As}$ instead of $e^{A(t - s)} = e^{At}e^{-As}$ inside the integral.
+      - >-
+        Integrating the first column: the input enters through $(0, 1)$, so only the second column matters.
+    verify:
+      type: ode-system
+      var: t
+      funcs: [x, y]
+      odes: ["x' = y", "y' = -2*x - 3*y + 1"]
+      solution:
+        x: '1/2 - exp(-t) + exp(-2*t)/2'
+        y: 'exp(-t) - exp(-2*t)'
+      ics: {"x(0)": 0, "y(0)": 0}
+
+  - id: diffeq.nonhomogeneous-systems.p09
+    difficulty: 3
+    statement: 'Find a particular solution of $\mathbf{x}^{\prime} = \begin{pmatrix} 2 & 1 \\ 1 & 2 \end{pmatrix}\mathbf{x} + \begin{pmatrix} 0 \\ 2e^{3t} \end{pmatrix}$. Note that $3$ is an eigenvalue of $A$.'
+    hints:
+      - >-
+        Resonance: the guess $\mathbf{a}e^{3t}$ fails because $3I - A$ is singular. Use $(\mathbf{a}t + \mathbf{b})e^{3t}$.
+      - >-
+        Matching $te^{3t}$ terms gives $(A - 3I)\mathbf{a} = \mathbf{0}$; matching $e^{3t}$ terms gives $(A - 3I)\mathbf{b} = \mathbf{a} - (0, 2)$.
+    steps:
+      - math: '\mathbf{a} + 3(\mathbf{a}t + \mathbf{b}) = A(\mathbf{a}t + \mathbf{b}) + \begin{pmatrix} 0 \\ 2 \end{pmatrix}'
+        why: Substitute the guess and cancel $e^{3t}$.
+      - math: '(A - 3I)\mathbf{a} = \mathbf{0}\ \Rightarrow\ \mathbf{a} = \alpha\begin{pmatrix} 1 \\ 1 \end{pmatrix}'
+        why: The $t$ terms force $\mathbf{a}$ to be an eigenvector for $\lambda = 3$.
+        check:
+          type: eigen
+          matrix: [['2', '1'], ['1', '2']]
+          eigenvalues: ['3', '1']
+          eigenvectors:
+            - {value: '3', vector: ['1', '1']}
+      - math: '\begin{pmatrix} -1 & 1 \\ 1 & -1 \end{pmatrix}\mathbf{b} = \begin{pmatrix} \alpha \\ \alpha - 2 \end{pmatrix}\ \Rightarrow\ \alpha = -(\alpha - 2),\ \alpha = 1'
+        why: The two rows of $A - 3I$ are negatives of each other, so the right side must be too. This solvability condition fixes $\alpha$.
+        check:
+          type: solve
+          var: alpha
+          equation: 'alpha = -(alpha - 2)'
+          solutions: ['1']
+      - math: '-b_1 + b_2 = 1\ \Rightarrow\ \mathbf{b} = \begin{pmatrix} -\frac12 \\ \frac12 \end{pmatrix},\qquad \mathbf{x}_p = \begin{pmatrix} t - \frac12 \\ t + \frac12 \end{pmatrix}e^{3t}'
+        why: Any $\mathbf{b}$ on that line works (they differ by a multiple of the eigenvector, which belongs to $\mathbf{x}_c$); this choice is symmetric.
+        expr: '(t - 1/2)*exp(3*t)'
+    answer: '$\mathbf{x}_p = \left(t - \tfrac12,\ t + \tfrac12\right)e^{3t}$ (plus any multiple of $(1, 1)e^{3t}$)'
+    commonMistakes:
+      - >-
+        Using the scalar rule $\mathbf{x}_p = \mathbf{a}te^{3t}$: that forces $\mathbf{a} = (0, 2)$ and $(A - 3I)\mathbf{a} = \mathbf{0}$ at the same time, which is impossible.
+      - >-
+        Taking $\alpha$ arbitrary: only $\alpha = 1$ makes the equation for $\mathbf{b}$ solvable.
+    verify:
+      type: ode-system
+      var: t
+      funcs: [x, y]
+      odes: ["x' = 2*x + y", "y' = x + 2*y + 2*exp(3*t)"]
+      solution:
+        x: '(t - 1/2)*exp(3*t)'
+        y: '(t + 1/2)*exp(3*t)'
+
+  - id: diffeq.nonhomogeneous-systems.p10
+    difficulty: 3
+    statement: 'A mass-spring-damper ($m = 1$, $c = 2$, $k = 5$) driven by a force $u(t)$ has state $\mathbf{x} = (x, v)$ with $\mathbf{x}^{\prime} = A\mathbf{x} + Bu$, $y = C\mathbf{x}$, where $A = \begin{pmatrix} 0 & 1 \\ -5 & -2 \end{pmatrix}$, $B = \begin{pmatrix} 0 \\ 1 \end{pmatrix}$, $C = \begin{pmatrix} 1 & 0 \end{pmatrix}$. Find the transfer function $H(s) = C(sI - A)^{-1}B$, the impulse response, and the response $y(t)$ to a unit step force starting from rest.'
+    hints:
+      - >-
+        $(sI - A)^{-1} = \frac{1}{s^2 + 2s + 5}\begin{pmatrix} s + 2 & 1 \\ -5 & s \end{pmatrix}$. Multiply by $B$, then by $C$.
+      - >-
+        The impulse response is $\mathcal{L}^{-1}\{H(s)\}$; the step response is $\mathcal{L}^{-1}\{H(s)/s\}$.
+    steps:
+      - math: 'H(s) = \begin{pmatrix} 1 & 0 \end{pmatrix}\frac{1}{s^2 + 2s + 5}\begin{pmatrix} 1 \\ s \end{pmatrix} = \frac{1}{s^2 + 2s + 5}'
+        why: '$(sI - A)^{-1}B$ is the second column of the inverse, and $C$ keeps its first entry. The denominator is $\det(sI - A)$: the poles are the eigenvalues $-1 \pm 2i$.'
+      - math: 'h(t) = \mathcal{L}^{-1}\left\{\frac{1}{(s + 1)^2 + 4}\right\} = \frac12 e^{-t}\sin 2t'
+        why: Complete the square and use the first shifting theorem.
+        check:
+          type: inverse-laplace
+          t: t
+          s: s
+          F: '1/(s**2 + 2*s + 5)'
+          f: 'exp(-t)*sin(2*t)/2'
+      - math: 'Y(s) = \frac{1}{s\left(s^2 + 2s + 5\right)} = \frac{1/5}{s} - \frac{\frac15(s + 1) + \frac15}{(s + 1)^2 + 4}'
+        why: Partial fractions; the step input has transform $1/s$.
+        check:
+          type: partial-fractions
+          var: s
+          expr: '1/(s*(s**2 + 2*s + 5))'
+          answer: '(1/5)/s - (s/5 + 2/5)/(s**2 + 2*s + 5)'
+      - math: 'y(t) = \frac15 - e^{-t}\left(\frac15\cos 2t + \frac1{10}\sin 2t\right)'
+        why: Invert term by term. The final displacement $\frac15 = \frac{1}{k}$ is the static deflection under a unit force.
+        check:
+          type: inverse-laplace
+          t: t
+          s: s
+          F: '1/(s*(s**2 + 2*s + 5))'
+          f: '1/5 - exp(-t)*(cos(2*t)/5 + sin(2*t)/10)'
+    answer: '$H(s) = \dfrac{1}{s^2 + 2s + 5}$, $h(t) = \tfrac12 e^{-t}\sin 2t$, $y(t) = \tfrac15 - e^{-t}\left(\tfrac15\cos 2t + \tfrac1{10}\sin 2t\right)$'
+    commonMistakes:
+      - >-
+        Computing $B(sI - A)^{-1}C$ or using the first column of the inverse: the input enters through $B = (0, 1)$, the second column.
+      - >-
+        Forgetting that the step response has the extra factor $1/s$.
+    verify:
+      type: multi
+      parts:
+        - type: inverse-laplace
+          t: t
+          s: s
+          F: '1/(s**2 + 2*s + 5)'
+          f: 'exp(-t)*sin(2*t)/2'
+        - type: ode-system
+          var: t
+          funcs: [x, v]
+          odes: ["x' = v", "v' = -5*x - 2*v + 1"]
+          solution:
+            x: '1/5 - exp(-t)*(cos(2*t)/5 + sin(2*t)/10)'
+            v: 'exp(-t)*sin(2*t)/2'
+          ics: {"x(0)": 0, "v(0)": 0}
+
+  - id: diffeq.nonhomogeneous-systems.p11
+    difficulty: 3
+    statement: 'Solve $\mathbf{x}^{\prime} = \begin{pmatrix} 0 & 1 \\ -1 & 0 \end{pmatrix}\mathbf{x} + \begin{pmatrix} 0 \\ \sec t \end{pmatrix}$, $\mathbf{x}(0) = \mathbf{0}$, on $-\frac{\pi}{2} < t < \frac{\pi}{2}$. Why can undetermined coefficients not be used?'
+    hints:
+      - >-
+        $\sec t$ has infinitely many independent derivatives, so no finite guess works. Use $\mathbf{x}(t) = \int_0^t e^{A(t - s)}\mathbf{g}(s)\,ds$ with $e^{At} = \begin{pmatrix} \cos t & \sin t \\ -\sin t & \cos t \end{pmatrix}$.
+      - >-
+        The integrand is $\sec s$ times the second column of $e^{A(t - s)}$, namely $(\sin(t - s), \cos(t - s))$. Expand with the angle-difference formulas.
+    steps:
+      - math: 'x_1 = \int_0^t \sin(t - s)\sec s\,ds = \sin t\int_0^t ds - \cos t\int_0^t \tan s\,ds'
+        why: $\sin(t - s) = \sin t\cos s - \cos t\sin s$; dividing by $\cos s$ leaves $\sin t - \cos t\tan s$. Pull the $t$-dependent factors out of the integral.
+      - math: 'x_1 = t\sin t + \cos t\ln(\cos t)'
+        why: $\int_0^t \tan s\,ds = -\ln\cos t$ on this interval, where $\cos t > 0$.
+        check:
+          type: definite
+          var: s
+          integrand: 'sin(1 - s)/cos(s)'
+          lower: '0'
+          upper: '1'
+          value: 'sin(1) + cos(1)*log(cos(1))'
+      - math: 'x_2 = \int_0^t \cos(t - s)\sec s\,ds = t\cos t - \sin t\ln(\cos t)'
+        why: $\cos(t - s) = \cos t\cos s + \sin t\sin s$, so the integrand is $\cos t + \sin t\tan s$. As a check, $x_2 = x_1^{\prime}$.
+        expr: 't*sin(t) + cos(t)*log(cos(t))'
+    answer: '$x_1 = t\sin t + \cos t\ln(\cos t)$, $x_2 = t\cos t - \sin t\ln(\cos t)$; $\sec t$ is not a finite combination of the functions undetermined coefficients can handle'
+    commonMistakes:
+      - >-
+        Treating $\sin t$ and $\cos t$ inside the integral as if they depended on $s$ (or the other way round): only factors with $s$ stay inside.
+      - >-
+        Dropping the absolute value carelessly outside $(-\frac{\pi}{2}, \frac{\pi}{2})$; the solution is only valid on an interval where $\sec t$ is continuous.
+    verify:
+      type: ode-system
+      var: t
+      funcs: [x, y]
+      odes: ["x' = y", "y' = -x + 1/cos(t)"]
+      solution:
+        x: 't*sin(t) + cos(t)*log(cos(t))'
+        y: 't*cos(t) - sin(t)*log(cos(t))'
+      ics: {"x(0)": 0, "y(0)": 0}
+      domain: [-1.2, 1.2]
+
+  - id: diffeq.nonhomogeneous-systems.p12
+    difficulty: 3
+    statement: 'A lossless LC circuit with $\omega_0 = 2$ rad/s is driven at its own resonant frequency: $q^{\prime} = i$, $i^{\prime} = -4q + \cos 2t$, starting from $q(0) = 0$, $i(0) = 0$. Find $q(t)$ and $i(t)$ and describe the behavior.'
+    hints:
+      - >-
+        The eigenvalues of $A = \begin{pmatrix} 0 & 1 \\ -4 & 0 \end{pmatrix}$ are $\pm 2i$, the same frequency as the input: resonance, so expect terms like $t\sin 2t$.
+      - >-
+        Use $\mathbf{x}(t) = \int_0^t e^{A(t - s)}(0, \cos 2s)\,ds$ with the second column of $e^{A\tau}$, $\left(\frac12\sin 2\tau, \cos 2\tau\right)$.
+    steps:
+      - math: 'q(t) = \int_0^t \tfrac12\sin\left(2(t - s)\right)\cos 2s\,ds'
+        why: The first entry of $e^{A(t - s)}B$ times the input.
+      - math: '\sin(2t - 2s)\cos 2s = \tfrac12\left[\sin 2t + \sin(2t - 4s)\right]'
+        why: Product-to-sum. The first term does not depend on $s$, so it integrates to $t\sin 2t$; this is where the secular growth comes from.
+        check:
+          type: equal
+          lhs: 'sin(2*t - 2*s)*cos(2*s)'
+          rhs: '(sin(2*t) + sin(2*t - 4*s))/2'
+          vars: [t, s]
+      - math: 'q(t) = \frac14\left[t\sin 2t + \int_0^t \sin(2t - 4s)\,ds\right] = \frac{t\sin 2t}{4}'
+        why: The second integral is $\left[\frac14\cos(2t - 4s)\right]_0^t = \frac14\left(\cos(-2t) - \cos 2t\right) = 0$.
+        expr: 't*sin(2*t)/4'
+      - math: 'i(t) = q^{\prime}(t) = \frac{\sin 2t}{4} + \frac{t\cos 2t}{2}'
+        why: The first state equation says $i = q^{\prime}$. The amplitude grows linearly in $t$ without bound, since nothing dissipates energy.
+    answer: '$q = \frac14 t\sin 2t$, $i = \frac14\sin 2t + \frac12 t\cos 2t$: oscillations at 2 rad/s whose amplitude grows linearly (resonance)'
+    commonMistakes:
+      - >-
+        Guessing $\mathbf{a}\cos 2t + \mathbf{b}\sin 2t$: at resonance this has no solution.
+      - >-
+        Expecting the amplitude to level off; without resistance there is no steady state.
+    verify:
+      type: ode-system
+      var: t
+      funcs: [q, v]
+      odes: ["q' = v", "v' = -4*q + cos(2*t)"]
+      solution:
+        q: 't*sin(2*t)/4'
+        v: 'sin(2*t)/4 + t*cos(2*t)/2'
+      ics: {"q(0)": 0, "v(0)": 0}

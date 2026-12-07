@@ -1,0 +1,494 @@
+topic: diffeq.complex-eigenvalues
+problems:
+  - id: diffeq.complex-eigenvalues.p01
+    difficulty: 1
+    statement: 'Find the eigenvalues of $A = \begin{pmatrix} 1 & -2 \\ 2 & 1 \end{pmatrix}$, classify the origin of $\mathbf{x}^{\prime} = A\mathbf{x}$, and give the direction of rotation.'
+    hints:
+      - >-
+        Use $\lambda^2 - T\lambda + D = 0$ with $T = \operatorname{tr}A$ and $D = \det A$.
+      - >-
+        $T = 2$, $D = 1 + 4 = 5$. The real part of $\lambda$ decides stability; the lower-left entry decides the direction.
+    steps:
+      - math: '\lambda^2 - 2\lambda + 5 = 0\ \Rightarrow\ \lambda = \frac{2 \pm \sqrt{4 - 20}}{2} = 1 \pm 2i'
+        why: The discriminant $T^2 - 4D = -16$ is negative, so the eigenvalues are complex conjugates.
+        check:
+          type: eigen
+          matrix: [['1', '-2'], ['2', '1']]
+          eigenvalues: ['1 + 2*I', '1 - 2*I']
+      - math: '\alpha = 1 > 0\ \Rightarrow\ \text{unstable spiral}'
+        why: The envelope $e^{\alpha t} = e^{t}$ grows while the solution turns at $\beta = 2$ rad per unit time.
+        check:
+          type: classify
+          matrix: [['1', '-2'], ['2', '1']]
+          kind: unstable spiral
+      - math: 'A\begin{pmatrix} 1 \\ 0 \end{pmatrix} = \begin{pmatrix} 1 \\ 2 \end{pmatrix}:\ \text{counterclockwise}'
+        why: On the positive $x_1$-axis the velocity points upward ($c = 2 > 0$), so solutions turn counterclockwise.
+    answer: '$\lambda = 1 \pm 2i$; an unstable spiral, turning counterclockwise'
+    commonMistakes:
+      - >-
+        Using $\lambda^2 + T\lambda + D$ and getting $-1 \pm 2i$, which flips stable and unstable.
+      - >-
+        Trying to read the direction of rotation from the sign of $\beta$: the eigenvalues come in a conjugate pair, so they cannot tell you.
+    verify:
+      type: multi
+      parts:
+        - type: eigen
+          matrix: [['1', '-2'], ['2', '1']]
+          eigenvalues: ['1 + 2*I', '1 - 2*I']
+        - type: classify
+          matrix: [['1', '-2'], ['2', '1']]
+          kind: unstable spiral
+
+  - id: diffeq.complex-eigenvalues.p02
+    difficulty: 1
+    statement: 'Find the general solution of $\mathbf{x}^{\prime} = \begin{pmatrix} 0 & 1 \\ -9 & 0 \end{pmatrix}\mathbf{x}$ in real form.'
+    hints:
+      - >-
+        $T = 0$ and $D = 9$, so the eigenvalues are purely imaginary.
+      - >-
+        For $\lambda = 3i$ take $\mathbf{v} = (1,\ 3i)$ and split it into real and imaginary parts.
+    steps:
+      - math: '\lambda^2 + 9 = 0\ \Rightarrow\ \lambda = \pm 3i,\qquad \mathbf{v} = \begin{pmatrix} 1 \\ 3i \end{pmatrix} = \begin{pmatrix} 1 \\ 0 \end{pmatrix} + i\begin{pmatrix} 0 \\ 3 \end{pmatrix}'
+        why: The first row of $A - 3iI$ is $(-3i,\ 1)$, so $v_2 = 3i\,v_1$.
+        check:
+          type: eigen
+          matrix: [['0', '1'], ['-9', '0']]
+          eigenvalues: ['3*I', '-3*I']
+          eigenvectors:
+            - {value: '3*I', vector: ['1', '3*I']}
+      - math: '\mathbf{x}_1 = \begin{pmatrix} 1 \\ 0 \end{pmatrix}\cos 3t - \begin{pmatrix} 0 \\ 3 \end{pmatrix}\sin 3t,\qquad \mathbf{x}_2 = \begin{pmatrix} 1 \\ 0 \end{pmatrix}\sin 3t + \begin{pmatrix} 0 \\ 3 \end{pmatrix}\cos 3t'
+        why: With $\alpha = 0$, the real solutions are $\mathbf{a}\cos\beta t - \mathbf{b}\sin\beta t$ and $\mathbf{a}\sin\beta t + \mathbf{b}\cos\beta t$.
+      - math: '\mathbf{x} = c_1\begin{pmatrix} \cos 3t \\ -3\sin 3t \end{pmatrix} + c_2\begin{pmatrix} \sin 3t \\ 3\cos 3t \end{pmatrix}'
+        why: Superpose. The second component is the derivative of the first, as it must be for the system form of $x^{\prime\prime} + 9x = 0$.
+        expr: 'C1*cos(3*t) + C2*sin(3*t)'
+    answer: '$\mathbf{x} = c_1\begin{pmatrix} \cos 3t \\ -3\sin 3t \end{pmatrix} + c_2\begin{pmatrix} \sin 3t \\ 3\cos 3t \end{pmatrix}$'
+    commonMistakes:
+      - >-
+        Writing $\mathbf{x}_1 = \mathbf{a}\cos 3t + \mathbf{b}\sin 3t$ (wrong sign), which does not satisfy the system.
+      - >-
+        Using both $3i$ and $-3i$ and listing four solutions for a $2\times 2$ system.
+    verify:
+      type: ode-system
+      var: t
+      funcs: [x, y]
+      odes: ["x' = y", "y' = -9*x"]
+      solution:
+        x: 'C1*cos(3*t) + C2*sin(3*t)'
+        y: '-3*C1*sin(3*t) + 3*C2*cos(3*t)'
+
+  - id: diffeq.complex-eigenvalues.p03
+    difficulty: 1
+    statement: 'Classify the origin of $\mathbf{x}^{\prime} = \begin{pmatrix} -1 & 2 \\ -1 & -3 \end{pmatrix}\mathbf{x}$ and state the direction in which trajectories turn.'
+    hints:
+      - >-
+        Compute $T$, $D$ and $T^2 - 4D$.
+      - >-
+        $T = -4$, $D = 3 + 2 = 5$, $T^2 - 4D = -4$.
+    steps:
+      - math: '\lambda^2 + 4\lambda + 5 = 0\ \Rightarrow\ \lambda = -2 \pm i'
+        why: Complete the square, $(\lambda + 2)^2 = -1$.
+        check:
+          type: eigen
+          matrix: [['-1', '2'], ['-1', '-3']]
+          eigenvalues: ['-2 + I', '-2 - I']
+      - math: '\alpha = -2 < 0\ \Rightarrow\ \text{stable spiral}'
+        why: Negative real part means the spiral winds into the origin.
+      - math: 'A\begin{pmatrix} 1 \\ 0 \end{pmatrix} = \begin{pmatrix} -1 \\ -1 \end{pmatrix}:\ \text{clockwise}'
+        why: On the positive $x_1$-axis the velocity has a negative vertical component ($c = -1 < 0$).
+    answer: 'A stable spiral ($\lambda = -2 \pm i$), turning clockwise'
+    commonMistakes:
+      - >-
+        Calling it a stable node because the trace is negative: the negative discriminant makes it a spiral.
+    verify:
+      type: classify
+      matrix: [['-1', '2'], ['-1', '-3']]
+      kind: stable spiral
+
+  - id: diffeq.complex-eigenvalues.p04
+    difficulty: 2
+    statement: 'Solve $\mathbf{x}^{\prime} = \begin{pmatrix} 1 & -1 \\ 5 & -3 \end{pmatrix}\mathbf{x}$, $\mathbf{x}(0) = \begin{pmatrix} 1 \\ 2 \end{pmatrix}$.'
+    hints:
+      - >-
+        $T = -2$, $D = -3 + 5 = 2$: $\lambda = -1 \pm i$.
+      - >-
+        Use $\mathbf{x}(t) = e^{\alpha t}\left[\cos\beta t\,\mathbf{x}_0 + \frac{\sin\beta t}{\beta}(A - \alpha I)\mathbf{x}_0\right]$, or find $c_1, c_2$ from the complex eigenvector.
+    steps:
+      - math: '\lambda^2 + 2\lambda + 2 = 0\ \Rightarrow\ \lambda = -1 \pm i,\quad \alpha = -1,\ \beta = 1'
+        why: Trace and determinant give the characteristic polynomial directly.
+        check:
+          type: eigen
+          matrix: [['1', '-1'], ['5', '-3']]
+          eigenvalues: ['-1 + I', '-1 - I']
+      - math: '(A + I)\mathbf{x}_0 = \begin{pmatrix} 2 & -1 \\ 5 & -2 \end{pmatrix}\begin{pmatrix} 1 \\ 2 \end{pmatrix} = \begin{pmatrix} 0 \\ 1 \end{pmatrix}'
+        why: The shortcut needs $(A - \alpha I)\mathbf{x}_0$, which is $\mathbf{x}^{\prime}(0) - \alpha\mathbf{x}_0$.
+      - math: '\mathbf{x}(t) = e^{-t}\left[\cos t\begin{pmatrix} 1 \\ 2 \end{pmatrix} + \sin t\begin{pmatrix} 0 \\ 1 \end{pmatrix}\right] = e^{-t}\begin{pmatrix} \cos t \\ 2\cos t + \sin t \end{pmatrix}'
+        why: Assemble. At $t = 0$ it returns $(1, 2)$, which is a quick check.
+        expr: 'exp(-t)*cos(t)'
+    answer: '$x_1 = e^{-t}\cos t$, $x_2 = e^{-t}(2\cos t + \sin t)$'
+    commonMistakes:
+      - >-
+        Forgetting to divide by $\beta$ in the shortcut (harmless here since $\beta = 1$, fatal otherwise).
+      - >-
+        Using $A\mathbf{x}_0$ instead of $(A - \alpha I)\mathbf{x}_0$.
+    verify:
+      type: ode-system
+      var: t
+      funcs: [x, y]
+      odes: ["x' = x - y", "y' = 5*x - 3*y"]
+      solution:
+        x: 'exp(-t)*cos(t)'
+        y: 'exp(-t)*(2*cos(t) + sin(t))'
+      ics: {"x(0)": 1, "y(0)": 2}
+
+  - id: diffeq.complex-eigenvalues.p05
+    difficulty: 2
+    statement: 'Find the general solution of $\mathbf{x}^{\prime} = \begin{pmatrix} 3 & -2 \\ 4 & -1 \end{pmatrix}\mathbf{x}$ using a complex eigenvector.'
+    hints:
+      - >-
+        $T = 2$, $D = -3 + 8 = 5$, so $\lambda = 1 \pm 2i$.
+      - >-
+        For $\lambda = 1 + 2i$, the first row of $A - \lambda I$ is $(2 - 2i,\ -2)$, so $v_2 = (1 - i)v_1$.
+    steps:
+      - math: '\lambda = 1 + 2i:\ \mathbf{v} = \begin{pmatrix} 1 \\ 1 - i \end{pmatrix} = \underbrace{\begin{pmatrix} 1 \\ 1 \end{pmatrix}}_{\mathbf{a}} + i\underbrace{\begin{pmatrix} 0 \\ -1 \end{pmatrix}}_{\mathbf{b}}'
+        why: Take $v_1 = 1$ and read $v_2$ from the first row; split into real and imaginary parts.
+        check:
+          type: eigen
+          matrix: [['3', '-2'], ['4', '-1']]
+          eigenvalues: ['1 + 2*I', '1 - 2*I']
+          eigenvectors:
+            - {value: '1 + 2*I', vector: ['1', '1 - I']}
+      - math: '\mathbf{x}_1 = e^{t}\begin{pmatrix} \cos 2t \\ \cos 2t + \sin 2t \end{pmatrix},\qquad \mathbf{x}_2 = e^{t}\begin{pmatrix} \sin 2t \\ \sin 2t - \cos 2t \end{pmatrix}'
+        why: '$\mathbf{x}_1 = e^{t}(\mathbf{a}\cos 2t - \mathbf{b}\sin 2t)$ and $\mathbf{x}_2 = e^{t}(\mathbf{a}\sin 2t + \mathbf{b}\cos 2t)$; with $\mathbf{b} = (0, -1)$ the minus sign becomes a plus in the second component.'
+      - math: '\mathbf{x} = c_1\mathbf{x}_1 + c_2\mathbf{x}_2'
+        why: Two independent real solutions span all solutions of a $2\times 2$ system.
+        expr: 'exp(t)*(C1*cos(2*t) + C2*sin(2*t))'
+    answer: '$\mathbf{x} = c_1 e^{t}\begin{pmatrix} \cos 2t \\ \cos 2t + \sin 2t \end{pmatrix} + c_2 e^{t}\begin{pmatrix} \sin 2t \\ \sin 2t - \cos 2t \end{pmatrix}$'
+    commonMistakes:
+      - >-
+        Dropping the sign of $\mathbf{b} = (0, -1)$ when forming $-\mathbf{b}\sin 2t$.
+      - >-
+        Leaving the answer complex: the question asks for real solutions.
+    verify:
+      type: ode-system
+      var: t
+      funcs: [x, y]
+      odes: ["x' = 3*x - 2*y", "y' = 4*x - y"]
+      solution:
+        x: 'exp(t)*(C1*cos(2*t) + C2*sin(2*t))'
+        y: 'exp(t)*(C1*(cos(2*t) + sin(2*t)) + C2*(sin(2*t) - cos(2*t)))'
+
+  - id: diffeq.complex-eigenvalues.p06
+    difficulty: 2
+    statement: 'A series RLC circuit with $L = 1$ H, $R = 4\ \Omega$ and $C = \frac{1}{13}$ F has no source. At $t = 0$ the capacitor is uncharged and the current is $3$ A. (a) Write the system for $q$ and $i = q^{\prime}$ and solve it. (b) When does the charge first reach its maximum?'
+    hints:
+      - >-
+        Kirchhoff: $Li^{\prime} + Ri + q/C = 0$, so $q^{\prime} = i$ and $i^{\prime} = -13q - 4i$.
+      - >-
+        $\lambda = -2 \pm 3i$. The charge is maximal when $q^{\prime} = i = 0$.
+    steps:
+      - math: 'A = \begin{pmatrix} 0 & 1 \\ -13 & -4 \end{pmatrix},\quad \lambda^2 + 4\lambda + 13 = 0,\quad \lambda = -2 \pm 3i'
+        why: '$T = -4$, $D = 13$. Underdamped: the eigenvalues are the circuit poles.'
+        check:
+          type: eigen
+          matrix: [['0', '1'], ['-13', '-4']]
+          eigenvalues: ['-2 + 3*I', '-2 - 3*I']
+      - math: '(A + 2I)\begin{pmatrix} 0 \\ 3 \end{pmatrix} = \begin{pmatrix} 2 & 1 \\ -13 & -2 \end{pmatrix}\begin{pmatrix} 0 \\ 3 \end{pmatrix} = \begin{pmatrix} 3 \\ -6 \end{pmatrix}'
+        why: Prepare the IVP shortcut with $\alpha = -2$, $\beta = 3$.
+      - math: 'q = e^{-2t}\sin 3t,\qquad i = e^{-2t}(3\cos 3t - 2\sin 3t)'
+        why: '$\mathbf{x} = e^{-2t}\left[\cos 3t\,(0, 3) + \tfrac{\sin 3t}{3}(3, -6)\right]$.'
+        part: 0
+        expr: 'exp(-2*t)*sin(3*t)'
+      - math: 'i = 0:\ \tan 3t = \tfrac32\ \Rightarrow\ t = \tfrac13\arctan\tfrac32 \approx 0.328\ \text{s}'
+        why: The first positive solution gives the first maximum of $q$ (the current changes sign there from positive to negative).
+        check:
+          type: value
+          expr: '3*cos(atan(Rational(3, 2))) - 2*sin(atan(Rational(3, 2)))'
+          value: '0'
+    answer: '(a) $q = e^{-2t}\sin 3t$, $i = e^{-2t}(3\cos 3t - 2\sin 3t)$; (b) $t = \frac13\arctan\frac32 \approx 0.328$ s'
+    commonMistakes:
+      - >-
+        Answering $t = \pi/6$, where $\sin 3t$ peaks: the decaying envelope moves the maximum earlier.
+      - >-
+        Writing $i^{\prime} = -13q - 4i$ with the wrong sign on the resistor term.
+    verify:
+      type: multi
+      parts:
+        - type: ode-system
+          var: t
+          funcs: [q, v]
+          odes: ["q' = v", "v' = -13*q - 4*v"]
+          solution:
+            q: 'exp(-2*t)*sin(3*t)'
+            v: 'exp(-2*t)*(3*cos(3*t) - 2*sin(3*t))'
+          ics: {"q(0)": 0, "v(0)": 3}
+        - type: value
+          expr: 'atan(Rational(3, 2))/3'
+          value: '0.32760'
+          tol: 0.0001
+
+  - id: diffeq.complex-eigenvalues.p07
+    difficulty: 2
+    statement: 'For which real $k$ does $A = \begin{pmatrix} k & -1 \\ 2 & -1 \end{pmatrix}$ have non-real eigenvalues? For which $k$ is the origin of $\mathbf{x}^{\prime} = A\mathbf{x}$ a center?'
+    hints:
+      - >-
+        Non-real eigenvalues means $T^2 - 4D < 0$.
+      - >-
+        $T = k - 1$ and $D = -k + 2$. A center needs $T = 0$ with $D > 0$.
+    steps:
+      - math: '(k - 1)^2 < 4(2 - k)\iff k^2 + 2k - 7 < 0'
+        why: Expand and collect; this is the condition $T^2 < 4D$.
+      - math: '-1 - 2\sqrt2 < k < -1 + 2\sqrt2'
+        why: 'The roots of $k^2 + 2k - 7$ are $-1 \pm 2\sqrt2$ and the parabola opens upward.'
+        check:
+          type: solve
+          var: k
+          equation: 'k**2 + 2*k - 7 = 0'
+          solutions: ['-1 - 2*sqrt(2)', '-1 + 2*sqrt(2)']
+      - math: 'T = 0\iff k = 1,\quad D = 1 > 0:\ \lambda = \pm i,\ \text{center}'
+        why: '$k = 1$ lies inside the interval ($-1 + 2\sqrt2 \approx 1.83$), so the eigenvalues there are purely imaginary.'
+    answer: 'Non-real eigenvalues for $-1 - 2\sqrt2 < k < -1 + 2\sqrt2$; a center exactly when $k = 1$'
+    commonMistakes:
+      - >-
+        Setting $T = 0$ without checking $D > 0$: with $D < 0$ a zero trace gives a saddle.
+    verify:
+      type: multi
+      parts:
+        - type: inequality
+          var: k
+          lhs: '(k - 1)**2'
+          rel: '<'
+          rhs: '4*(2 - k)'
+          answer: 'Interval.open(-1 - 2*sqrt(2), -1 + 2*sqrt(2))'
+        - type: classify
+          matrix: [['1', '-1'], ['2', '-1']]
+          kind: center
+
+  - id: diffeq.complex-eigenvalues.p08
+    difficulty: 2
+    statement: 'For $\mathbf{x}^{\prime} = \begin{pmatrix} -1 & 4 \\ -4 & -1 \end{pmatrix}\mathbf{x}$: find the eigenvalues, the direction of rotation, the time for one revolution, and the factor by which the distance to the origin shrinks in one revolution.'
+    hints:
+      - >-
+        $\lambda = \alpha \pm i\beta$: one revolution takes $2\pi/\beta$; the envelope is $e^{\alpha t}$.
+      - >-
+        $T = -2$, $D = 17$, so $\lambda = -1 \pm 4i$.
+    steps:
+      - math: '\lambda = -1 \pm 4i'
+        why: '$(\lambda + 1)^2 = -16$.'
+        check:
+          type: eigen
+          matrix: [['-1', '4'], ['-4', '-1']]
+          eigenvalues: ['-1 + 4*I', '-1 - 4*I']
+      - math: 'c = -4 < 0:\ \text{clockwise};\qquad T_{\text{rev}} = \frac{2\pi}{4} = \frac{\pi}{2}'
+        why: The velocity at $(1, 0)$ is $(-1, -4)$, pointing down.
+        check:
+          type: classify
+          matrix: [['-1', '4'], ['-4', '-1']]
+          kind: stable spiral
+      - math: 'e^{\alpha T_{\text{rev}}} = e^{-\pi/2} \approx 0.208'
+        why: This matrix is $-I + 4J$ with $J$ a rotation generator, so $\lVert\mathbf{x}\rVert = e^{-t}\lVert\mathbf{x}_0\rVert$ exactly; after $\pi/2$ the radius is multiplied by $e^{-\pi/2}$.
+        part: 2
+        expr: 'exp(-pi/2)'
+    answer: '$\lambda = -1 \pm 4i$, clockwise, one revolution every $\pi/2$, radius shrinks by $e^{-\pi/2} \approx 0.208$ per revolution'
+    commonMistakes:
+      - >-
+        Taking the period to be $2\pi/\lvert\lambda\rvert = 2\pi/\sqrt{17}$ instead of $2\pi/\beta$.
+      - >-
+        Calling the rotation counterclockwise because the upper-right entry is positive.
+    verify:
+      type: multi
+      parts:
+        - type: eigen
+          matrix: [['-1', '4'], ['-4', '-1']]
+          eigenvalues: ['-1 + 4*I', '-1 - 4*I']
+        - type: classify
+          matrix: [['-1', '4'], ['-4', '-1']]
+          kind: stable spiral
+        - type: value
+          expr: 'exp(-pi/2)'
+          value: '0.20788'
+          tol: 0.0001
+
+  - id: diffeq.complex-eigenvalues.p09
+    difficulty: 3
+    statement: 'Solve $\mathbf{x}^{\prime} = \begin{pmatrix} 1 & 0 & 0 \\ 2 & 1 & -2 \\ 3 & 2 & 1 \end{pmatrix}\mathbf{x}$, $\mathbf{x}(0) = \begin{pmatrix} 2 \\ -2 \\ 3 \end{pmatrix}$.'
+    hints:
+      - >-
+        Expand $\det(A - \lambda I)$ along the first row: $(1 - \lambda)\left[(1 - \lambda)^2 + 4\right]$.
+      - >-
+        $\lambda = 1$ with $\mathbf{v} = (2, -3, 2)$; $\lambda = 1 + 2i$ with $\mathbf{v} = (0, i, 1)$.
+    steps:
+      - math: '\det(A - \lambda I) = (1 - \lambda)\left[(1 - \lambda)^2 + 4\right] = 0\ \Rightarrow\ \lambda = 1,\ 1 \pm 2i'
+        why: The first row has only one nonzero entry, so cofactor expansion along it is a single $2\times 2$ determinant.
+        check:
+          type: eigen
+          matrix: [['1', '0', '0'], ['2', '1', '-2'], ['3', '2', '1']]
+          eigenvalues: ['1', '1 + 2*I', '1 - 2*I']
+          eigenvectors:
+            - {value: '1', vector: ['2', '-3', '2']}
+            - {value: '1 + 2*I', vector: ['0', 'I', '1']}
+      - math: '\mathbf{v} = \begin{pmatrix} 0 \\ 0 \\ 1 \end{pmatrix} + i\begin{pmatrix} 0 \\ 1 \\ 0 \end{pmatrix}:\ \mathbf{x}_2 = e^{t}\begin{pmatrix} 0 \\ -\sin 2t \\ \cos 2t \end{pmatrix},\ \mathbf{x}_3 = e^{t}\begin{pmatrix} 0 \\ \cos 2t \\ \sin 2t \end{pmatrix}'
+        why: Real and imaginary parts of $\mathbf{v}e^{(1 + 2i)t}$.
+      - math: 'c_1\begin{pmatrix} 2 \\ -3 \\ 2 \end{pmatrix} + c_2\begin{pmatrix} 0 \\ 0 \\ 1 \end{pmatrix} + c_3\begin{pmatrix} 0 \\ 1 \\ 0 \end{pmatrix} = \begin{pmatrix} 2 \\ -2 \\ 3 \end{pmatrix}\ \Rightarrow\ c_1 = c_2 = c_3 = 1'
+        why: 'At $t = 0$ the three solutions are $(2, -3, 2)$, $\mathbf{a} = (0, 0, 1)$ and $\mathbf{b} = (0, 1, 0)$. The first component forces $c_1 = 1$.'
+      - math: '\mathbf{x}(t) = e^{t}\begin{pmatrix} 2 \\ -3 + \cos 2t - \sin 2t \\ 2 + \cos 2t + \sin 2t \end{pmatrix}'
+        why: Add the three pieces; at $t = 0$ this gives $(2, -2, 3)$.
+        expr: '2*exp(t)'
+    answer: '$\mathbf{x}(t) = e^{t}\big(2,\ -3 + \cos 2t - \sin 2t,\ 2 + \cos 2t + \sin 2t\big)$'
+    commonMistakes:
+      - >-
+        Matching the initial condition with $\mathbf{v}$ itself instead of with its real and imaginary parts.
+      - >-
+        Forgetting the real eigenvalue's mode, leaving only two solutions for a $3\times 3$ system.
+    verify:
+      type: ode-system
+      var: t
+      funcs: [x, y, z]
+      odes: ["x' = x", "y' = 2*x + y - 2*z", "z' = 3*x + 2*y + z"]
+      solution:
+        x: '2*exp(t)'
+        y: 'exp(t)*(-3 + cos(2*t) - sin(2*t))'
+        z: 'exp(t)*(2 + cos(2*t) + sin(2*t))'
+      ics: {"x(0)": 2, "y(0)": -2, "z(0)": 3}
+
+  - id: diffeq.complex-eigenvalues.p10
+    difficulty: 3
+    statement: 'A charged particle moves in a plane perpendicular to a uniform magnetic field and through a medium with linear drag. In suitable units its velocity obeys $v_x^{\prime} = -v_x + 2v_y$, $v_y^{\prime} = -2v_x - v_y$ with $\mathbf{v}(0) = (3, 0)$. (a) Find $\mathbf{v}(t)$. (b) How far does the particle travel in the $x$- and $y$-directions before it stops?'
+    hints:
+      - >-
+        $A = \begin{pmatrix} -1 & 2 \\ -2 & -1 \end{pmatrix}$ has $\lambda = -1 \pm 2i$. Use the IVP shortcut.
+      - >-
+        Total displacement is $\int_0^\infty \mathbf{v}(t)\,dt$. Use $\int_0^\infty e^{-t}\cos 2t\,dt = \frac15$ and $\int_0^\infty e^{-t}\sin 2t\,dt = \frac25$.
+    steps:
+      - math: '\lambda = -1 \pm 2i,\qquad (A + I)\mathbf{v}_0 = \begin{pmatrix} 0 & 2 \\ -2 & 0 \end{pmatrix}\begin{pmatrix} 3 \\ 0 \end{pmatrix} = \begin{pmatrix} 0 \\ -6 \end{pmatrix}'
+        why: The magnetic force rotates the velocity (the $\pm 2$ entries) while the drag shrinks it (the $-1$ on the diagonal).
+        check:
+          type: eigen
+          matrix: [['-1', '2'], ['-2', '-1']]
+          eigenvalues: ['-1 + 2*I', '-1 - 2*I']
+      - math: '\mathbf{v}(t) = e^{-t}\left[\cos 2t\begin{pmatrix} 3 \\ 0 \end{pmatrix} + \frac{\sin 2t}{2}\begin{pmatrix} 0 \\ -6 \end{pmatrix}\right] = 3e^{-t}\begin{pmatrix} \cos 2t \\ -\sin 2t \end{pmatrix}'
+        why: The speed is $3e^{-t}$ and the direction turns clockwise at 2 rad per unit time.
+        part: 0
+        expr: '3*exp(-t)*cos(2*t)'
+      - math: '\Delta x = \int_0^\infty 3e^{-t}\cos 2t\,dt = \frac35'
+        why: The Laplace transform of $\cos 2t$ at $s = 1$ is $\frac{1}{1 + 4}$.
+        part: 1
+        expr: 'Rational(3, 5)'
+      - math: '\Delta y = -\int_0^\infty 3e^{-t}\sin 2t\,dt = -\frac65'
+        why: The Laplace transform of $\sin 2t$ at $s = 1$ is $\frac{2}{1 + 4}$. The particle spirals clockwise into the point $\left(\frac35, -\frac65\right)$ relative to its start.
+        part: 2
+        expr: 'Rational(-6, 5)'
+    answer: '(a) $\mathbf{v} = 3e^{-t}(\cos 2t,\ -\sin 2t)$; (b) $\Delta x = \frac35$, $\Delta y = -\frac65$'
+    commonMistakes:
+      - >-
+        Thinking the particle comes back to where it started because the velocity rotates: the drag makes each loop smaller, so the loops do not close.
+      - >-
+        Integrating only up to one period instead of to infinity.
+    verify:
+      type: multi
+      parts:
+        - type: ode-system
+          var: t
+          funcs: [u, w]
+          odes: ["u' = -u + 2*w", "w' = -2*u - w"]
+          solution:
+            u: '3*exp(-t)*cos(2*t)'
+            w: '-3*exp(-t)*sin(2*t)'
+          ics: {"u(0)": 3, "w(0)": 0}
+        - type: improper
+          var: t
+          integrand: '3*exp(-t)*cos(2*t)'
+          lower: '0'
+          upper: 'oo'
+          value: '3/5'
+        - type: improper
+          var: t
+          integrand: '-3*exp(-t)*sin(2*t)'
+          lower: '0'
+          upper: 'oo'
+          value: '-6/5'
+
+  - id: diffeq.complex-eigenvalues.p11
+    difficulty: 3
+    statement: 'A real $2\times 2$ matrix $A$ has eigenvalue $2 + 3i$ with eigenvector $\begin{pmatrix} 1 \\ 1 + i \end{pmatrix}$. Find $A$, classify the origin of $\mathbf{x}^{\prime} = A\mathbf{x}$, and give the direction of rotation.'
+    hints:
+      - >-
+        Write $A = \begin{pmatrix} p & q \\ r & s \end{pmatrix}$ and expand $A\mathbf{v} = \lambda\mathbf{v}$; real and imaginary parts give four real equations.
+      - >-
+        $\lambda\mathbf{v} = \big(2 + 3i,\ (2 + 3i)(1 + i)\big) = (2 + 3i,\ -1 + 5i)$.
+    steps:
+      - math: '\lambda\mathbf{v} = \begin{pmatrix} 2 + 3i \\ -1 + 5i \end{pmatrix}'
+        why: '$(2 + 3i)(1 + i) = 2 + 2i + 3i + 3i^2 = -1 + 5i$.'
+      - math: 'p + q(1 + i) = 2 + 3i\ \Rightarrow\ q = 3,\ p = -1;\qquad r + s(1 + i) = -1 + 5i\ \Rightarrow\ s = 5,\ r = -6'
+        why: Since $p, q, r, s$ are real, match imaginary parts first, then real parts.
+        check:
+          type: eigen
+          matrix: [['-1', '3'], ['-6', '5']]
+          eigenvalues: ['2 + 3*I', '2 - 3*I']
+          eigenvectors:
+            - {value: '2 + 3*I', vector: ['1', '1 + I']}
+      - math: 'T = 4 = 2\alpha,\ D = 13 = \alpha^2 + \beta^2\ \Rightarrow\ \text{unstable spiral, clockwise}\ (c = -6 < 0)'
+        why: The trace and determinant match the eigenvalues $2 \pm 3i$, a good check. The positive real part makes the spiral unwind.
+    answer: '$A = \begin{pmatrix} -1 & 3 \\ -6 & 5 \end{pmatrix}$; an unstable spiral turning clockwise'
+    commonMistakes:
+      - >-
+        Treating $p, q, r, s$ as complex, which leaves the system underdetermined.
+      - >-
+        Computing $(2 + 3i)(1 + i)$ as $2 + 3i^2$ and losing the cross terms.
+    verify:
+      type: multi
+      parts:
+        - type: eigen
+          matrix: [['-1', '3'], ['-6', '5']]
+          eigenvalues: ['2 + 3*I', '2 - 3*I']
+          eigenvectors:
+            - {value: '2 + 3*I', vector: ['1', '1 + I']}
+        - type: classify
+          matrix: [['-1', '3'], ['-6', '5']]
+          kind: unstable spiral
+
+  - id: diffeq.complex-eigenvalues.p12
+    difficulty: 3
+    statement: 'Two unit masses on a line are joined to two walls and to each other by three identical springs with $k = 1$, giving $x_1^{\prime\prime} = -2x_1 + x_2$ and $x_2^{\prime\prime} = x_1 - 2x_2$. Mass 1 is pulled 1 unit to the right and both are released from rest with $x_2(0) = 0$. Write the system as a first-order system for $(x_1, x_2, v_1, v_2)$, find its eigenvalues, and find $x_1(t)$ and $x_2(t)$.'
+    hints:
+      - >-
+        In first-order form, $\mathbf{x}^{\prime} = \begin{pmatrix} 0 & I \\ K & 0 \end{pmatrix}\mathbf{x}$ with $K = \begin{pmatrix} -2 & 1 \\ 1 & -2 \end{pmatrix}$; its eigenvalues are $\pm\sqrt{\mu}$ for the eigenvalues $\mu$ of $K$.
+      - >-
+        $K$ has eigenvalues $-1$ (mode $(1, 1)$) and $-3$ (mode $(1, -1)$), so the frequencies are $1$ and $\sqrt3$.
+    steps:
+      - math: '\det(K - \mu I) = (\mu + 2)^2 - 1 = 0\ \Rightarrow\ \mu = -1,\ -3'
+        why: The modes are $(1, 1)$ (in phase, middle spring unstretched) and $(1, -1)$ (opposite, middle spring doubly stretched).
+        check:
+          type: eigen
+          matrix: [['-2', '1'], ['1', '-2']]
+          eigenvalues: ['-1', '-3']
+          eigenvectors:
+            - {value: '-1', vector: ['1', '1']}
+            - {value: '-3', vector: ['1', '-1']}
+      - math: '\lambda = \pm i,\ \pm\sqrt3\,i'
+        why: 'A solution $\mathbf{u}e^{\lambda t}$ of $\mathbf{x}^{\prime\prime} = K\mathbf{x}$ needs $\lambda^2 = \mu$. All four eigenvalues are imaginary: no damping, so two independent oscillations.'
+        check:
+          type: eigen
+          matrix: [['0', '0', '1', '0'], ['0', '0', '0', '1'], ['-2', '1', '0', '0'], ['1', '-2', '0', '0']]
+          eigenvalues: ['I', '-I', 'sqrt(3)*I', '-sqrt(3)*I']
+      - math: '\begin{pmatrix} x_1 \\ x_2 \end{pmatrix} = (a_1\cos t + b_1\sin t)\begin{pmatrix} 1 \\ 1 \end{pmatrix} + (a_2\cos\sqrt3 t + b_2\sin\sqrt3 t)\begin{pmatrix} 1 \\ -1 \end{pmatrix}'
+        why: Each complex pair contributes a cosine and a sine along its mode shape.
+      - math: 'a_1 + a_2 = 1,\ a_1 - a_2 = 0,\ b_1 = b_2 = 0\ \Rightarrow\ x_1 = \tfrac12(\cos t + \cos\sqrt3 t),\ x_2 = \tfrac12(\cos t - \cos\sqrt3 t)'
+        why: Starting from rest kills the sine terms; the initial displacement $(1, 0)$ is half of each mode.
+        expr: '(cos(t) + cos(sqrt(3)*t))/2'
+    answer: '$\lambda = \pm i, \pm\sqrt3\,i$; $x_1 = \frac12(\cos t + \cos\sqrt3 t)$, $x_2 = \frac12(\cos t - \cos\sqrt3 t)$'
+    commonMistakes:
+      - >-
+        Using the eigenvalues of $K$ as the frequencies: the frequencies are $\sqrt{-\mu} = 1$ and $\sqrt3$.
+      - >-
+        Expecting the motion to be periodic: $1$ and $\sqrt3$ are incommensurate, so the energy sloshes back and forth between the masses forever without exactly repeating.
+    verify:
+      type: ode-system
+      var: t
+      funcs: [x, y, u, w]
+      odes: ["x' = u", "y' = w", "u' = -2*x + y", "w' = x - 2*y"]
+      solution:
+        x: '(cos(t) + cos(sqrt(3)*t))/2'
+        y: '(cos(t) - cos(sqrt(3)*t))/2'
+        u: '(-sin(t) - sqrt(3)*sin(sqrt(3)*t))/2'
+        w: '(-sin(t) + sqrt(3)*sin(sqrt(3)*t))/2'
+      ics: {"x(0)": 1, "y(0)": 0, "u(0)": 0, "w(0)": 0}

@@ -1,9 +1,174 @@
 ---
 id: diffeq.forced-vibrations
 title: Forced vibrations, resonance and beats
-status: planned
+status: ready
 prerequisites:
   - diffeq.free-vibrations
   - diffeq.undetermined-coefficients
-estMinutes: 25
+estMinutes: 55
+description: Drive a spring–mass–damper with a sinusoidal force, split the motion into transient and steady state, and see where beats, pure resonance and practical resonance come from.
+flags: [important-ee]
+summary:
+  - label: Forced oscillator
+    tex: 'mx^{\prime\prime} + \gamma x^{\prime} + kx = F_0\cos\omega t,\qquad \omega_0 = \sqrt{k/m}'
+  - label: Undamped, from rest (beats)
+    tex: 'x = \frac{F_0}{m(\omega_0^2 - \omega^2)}(\cos\omega t - \cos\omega_0t) = \frac{2F_0\sin\frac{(\omega_0 - \omega)t}{2}}{m(\omega_0^2 - \omega^2)}\sin\frac{(\omega_0 + \omega)t}{2}'
+  - label: Pure resonance
+    tex: '\omega = \omega_0,\ \gamma = 0:\quad x_p = \frac{F_0}{2m\omega_0}\,t\sin\omega_0t'
+  - label: Damped steady state
+    tex: 'x_p = R\cos(\omega t - \delta),\quad R = \frac{F_0}{\sqrt{(k - m\omega^2)^2 + \gamma^2\omega^2}},\quad \tan\delta = \frac{\gamma\omega}{k - m\omega^2}'
+  - label: Practical resonance
+    tex: '\omega_r = \sqrt{\omega_0^2 - \frac{\gamma^2}{2m^2}}\ \ (\text{only if } \gamma^2 < 2km)'
+  - label: Quality factor
+    tex: 'Q = \frac{\sqrt{km}}{\gamma} = \frac{1}{2\zeta},\qquad R(\omega_0) = Q\,\frac{F_0}{k}'
 ---
+
+## Pushing on a spring
+
+Add an external force $F(t)$ to the spring–mass–damper and you get
+$$
+mx^{\prime\prime} + \gamma x^{\prime} + kx = F(t).
+$$
+The most important forcing is a sinusoid, $F(t) = F_0\cos\omega t$, for two reasons. Real drives are often sinusoidal: an unbalanced motor, a speaker coil, an AC source, waves on a hull. And by Fourier series (later in the course), every periodic force is a sum of sinusoids, so understanding the response to one frequency at a time is enough.
+
+Two frequencies now compete: the **natural frequency** $\omega_0 = \sqrt{k/m}$, set by the system, and the **drive frequency** $\omega$, set by whoever is pushing. Everything interesting happens when they are close.
+
+<DrivenOscillator gamma={0.25} omega={0.8} />
+
+## Undamped forcing: beats and resonance
+
+With $\gamma = 0$ and $\omega \ne \omega_0$, undetermined coefficients gives $x_p = \dfrac{F_0}{m(\omega_0^2 - \omega^2)}\cos\omega t$, so
+$$
+x = C_1\cos\omega_0t + C_2\sin\omega_0t + \frac{F_0}{m(\omega_0^2 - \omega^2)}\cos\omega t.
+$$
+Starting from rest ($x(0) = x^{\prime}(0) = 0$) forces $C_2 = 0$ and $C_1 = -\frac{F_0}{m(\omega_0^2 - \omega^2)}$. The identity $\cos A - \cos B = 2\sin\frac{B - A}{2}\sin\frac{A + B}{2}$ then turns the sum into a product:
+$$
+x = \underbrace{\frac{2F_0}{m(\omega_0^2 - \omega^2)}\sin\frac{(\omega_0 - \omega)t}{2}}_{\text{slow envelope}}\ \sin\frac{(\omega_0 + \omega)t}{2}.
+$$
+When $\omega \approx \omega_0$ this is a fast oscillation at the average frequency inside a slowly varying envelope: **beats**. The loudness peaks twice per envelope period, so the beat frequency you hear or see is $\lvert\omega_0 - \omega\rvert$ rad/s, that is $\lvert f_0 - f\rvert$ Hz.
+
+<Definition term="Pure resonance">
+When $\gamma = 0$ and $\omega = \omega_0$, the forcing $\cos\omega_0t$ already solves the homogeneous equation, so the modification rule applies and
+$$
+x_p = \frac{F_0}{2m\omega_0}\,t\sin\omega_0t.
+$$
+The amplitude grows linearly without bound. In a real system something gives way first: the spring stops obeying Hooke's law, or the structure breaks.
+</Definition>
+
+Beats and resonance are the same phenomenon seen from two sides: as $\omega \to \omega_0$, the beat envelope gets longer and taller, and in the limit the first half-period of the envelope becomes the straight-line growth $\frac{F_0}{2m\omega_0}t$.
+
+## Damped forcing: transient plus steady state
+
+With damping, the homogeneous solutions decay, so every solution is
+$$
+x = \underbrace{x_c(t)}_{\text{transient}\ \to\ 0} + \underbrace{R\cos(\omega t - \delta)}_{\text{steady state}}.
+$$
+The initial conditions only affect the transient. After a few time constants $2m/\gamma$ the motion is the steady state, at the **drive** frequency, whatever the starting point.
+
+<Theorem name="Steady-state amplitude and phase">
+For $mx^{\prime\prime} + \gamma x^{\prime} + kx = F_0\cos\omega t$ with $\gamma > 0$, the steady-state solution is $x_p = R\cos(\omega t - \delta)$ with
+$$
+R = \frac{F_0}{\sqrt{(k - m\omega^2)^2 + \gamma^2\omega^2}},\qquad \cos\delta = \frac{k - m\omega^2}{\sqrt{(k - m\omega^2)^2 + \gamma^2\omega^2}},\quad \sin\delta = \frac{\gamma\omega}{\sqrt{(k - m\omega^2)^2 + \gamma^2\omega^2}}.
+$$
+The phase lag $\delta$ lies in $[0, \pi]$: near $0$ for slow drives, exactly $\frac{\pi}{2}$ at $\omega = \omega_0$, and near $\pi$ for fast drives.
+</Theorem>
+
+The quickest derivation is complex: solve $mz^{\prime\prime} + \gamma z^{\prime} + kz = F_0e^{i\omega t}$ with $z = \frac{F_0}{p(i\omega)}e^{i\omega t}$, where $p(i\omega) = k - m\omega^2 + i\gamma\omega$. The modulus of $p(i\omega)$ gives $R$ and its argument gives $\delta$.
+
+The three regions of the phase response tell you what is resisting the drive. At low frequency the spring dominates and the mass follows the force. At high frequency inertia dominates and the mass moves opposite to the force. At $\omega_0$ the spring and inertia cancel and the damper alone sets the amplitude, $R = F_0/(\gamma\omega_0)$.
+
+<KeyIdea>Damping turns resonance from unbounded growth into a finite peak: the steady amplitude is $F_0/\lvert p(i\omega)\rvert$, largest where $\lvert p(i\omega)\rvert$ is smallest.</KeyIdea>
+
+### Practical resonance and Q
+
+Minimizing $(k - m\omega^2)^2 + \gamma^2\omega^2$ over $\omega$ (differentiate in $\omega^2$) gives
+$$
+\omega_r^2 = \frac{k}{m} - \frac{\gamma^2}{2m^2} = \omega_0^2\left(1 - 2\zeta^2\right).
+$$
+So a peak exists only if $\gamma^2 < 2km$ ($\zeta < 1/\sqrt2 \approx 0.707$); for heavier damping the amplitude simply falls from its static value $F_0/k$ as $\omega$ grows. The peak sits slightly **below** $\omega_0$, and its height is
+$$
+R_{\max} = \frac{F_0}{\gamma\,\omega_0\sqrt{1 - \gamma^2/(4km)}}.
+$$
+For light damping the amplification over the static deflection is about the **quality factor** $Q = \sqrt{km}/\gamma = 1/(2\zeta)$: a system with $Q = 50$ swings fifty times further when driven at resonance than when pushed slowly with the same force.
+
+## Worked examples
+
+<WorkedExample title="Beats">
+Solve $x^{\prime\prime} + 16x = 2\cos 3t$ from rest and describe the motion.
+
+<Solution>
+Here $\omega_0 = 4$ and $\omega = 3$. Try $x_p = A\cos 3t$: $-9A + 16A = 2$, so $A = \frac27$. Then $x = C_1\cos 4t + C_2\sin 4t + \frac27\cos 3t$, and $x(0) = 0$, $x^{\prime}(0) = 0$ give $C_1 = -\frac27$, $C_2 = 0$:
+$$
+x = \tfrac27(\cos 3t - \cos 4t) = \tfrac47\sin\tfrac{t}{2}\,\sin\tfrac{7t}{2}.
+$$
+A fast oscillation at $3.5$ rad/s sits inside the envelope $\pm\frac47\sin\frac t2$. The envelope returns to zero every $2\pi$ seconds, which is the beat period $2\pi/\lvert\omega_0 - \omega\rvert$.
+</Solution>
+</WorkedExample>
+
+<WorkedExample title="Pure resonance">
+Solve $x^{\prime\prime} + 9x = 6\cos 3t$ with $x(0) = 0$, $x^{\prime}(0) = 0$.
+
+<Solution>
+The roots are $\pm 3i$ and the drive is at $\omega = 3 = \omega_0$, so the guess must be multiplied by $t$: $x_p = t(A\cos 3t + B\sin 3t)$. Substituting, $x_p^{\prime\prime} + 9x_p = -6A\sin 3t + 6B\cos 3t = 6\cos 3t$, so $A = 0$, $B = 1$. The formula $\frac{F_0}{2m\omega_0} = \frac{6}{6} = 1$ agrees.
+
+$x = C_1\cos 3t + C_2\sin 3t + t\sin 3t$. Then $x(0) = C_1 = 0$ and $x^{\prime}(0) = 3C_2 = 0$:
+$$
+x(t) = t\sin 3t.
+$$
+The envelope $\pm t$ grows without bound.
+</Solution>
+</WorkedExample>
+
+<WorkedExample title="The resonance curve of a lightly damped system">
+For $x^{\prime\prime} + 0.5x^{\prime} + 4x = 2\cos\omega t$, find the practical resonance frequency, the peak amplitude, and compare it with the static response $F_0/k$.
+
+<Solution>
+Here $m = 1$, $\gamma = 0.5$, $k = 4$, so $\omega_0 = 2$ and $\gamma^2 = 0.25 < 2km = 8$: a peak exists.
+$$
+\omega_r = \sqrt{4 - \tfrac{0.25}{2}} = \sqrt{3.875} \approx 1.969\ \text{rad/s},
+$$
+slightly below $\omega_0$. The peak amplitude is
+$$
+R_{\max} = \frac{2}{0.5\cdot 2\sqrt{1 - 0.25/16}} \approx 2.016.
+$$
+The static response is $F_0/k = 0.5$, so the drive at resonance moves the mass about $4$ times further. That is $Q = \sqrt{4}/0.5 = 4$.
+</Solution>
+</WorkedExample>
+
+<WorkedExample title="A car on a washboard road (applied)">
+A car body of mass $1000$ kg rides on springs with total stiffness $k = 98\,000$ N/m (damping neglected). An unpaved road has ripples $10$ m apart, which push the suspension sinusoidally as the car drives over them. At what speed is the car in resonance?
+
+<Solution>
+The natural frequency is $\omega_0 = \sqrt{98\,000/1000} = \sqrt{98} \approx 9.90$ rad/s. At speed $v$ the car crosses ripples of wavelength $\lambda = 10$ m at the rate $v/\lambda$ per second, so the drive frequency is $\omega = 2\pi v/\lambda$. Resonance needs $\omega = \omega_0$:
+$$
+v = \frac{\omega_0\lambda}{2\pi} = \frac{9.90 \times 10}{2\pi} \approx 15.8\ \text{m/s} \approx 57\ \text{km/h}.
+$$
+Driving much slower or faster than this keeps the bounce small; that is why shock absorbers (damping) matter so much near this speed.
+</Solution>
+</WorkedExample>
+
+<Callout kind="ee" title="Why EE cares">
+- A radio tuner is a driven RLC circuit: of all the frequencies arriving at the antenna, only those near $\omega_0 = 1/\sqrt{LC}$ produce a large response. The quality factor $Q$ sets how narrow that window is (the selectivity), which is the subject of the next lesson.
+- The steady-state amplitude and phase **are** the magnitude and phase of a Bode plot, evaluated one frequency at a time. $R/F_0 = 1/\lvert p(i\omega)\rvert$ is the transfer function $H(s) = 1/p(s)$ at $s = i\omega$.
+- Beats are used deliberately: a heterodyne receiver and a guitar tuner both compare two nearby frequencies through their slow difference.
+- Resonance is also a hazard: a switching converter's input filter or a long PCB trace can ring when a harmonic of the switching frequency lands on its $\omega_0$.
+</Callout>
+
+<Callout kind="warning">
+- Using $\omega_0$ in the steady-state formula where $\omega$ belongs. The steady state oscillates at the **drive** frequency.
+- Assuming the amplitude peak is at $\omega_0$ for damped systems. It is at $\omega_r < \omega_0$, and it does not exist at all if $\gamma^2 \ge 2km$.
+- Applying the initial conditions to $x_p$ alone. They determine the transient, through $x_c + x_p$.
+- Forgetting the factor $t$ at pure resonance; $A\cos\omega_0t + B\sin\omega_0t$ cannot work as a guess there.
+- Taking $\delta = \arctan\frac{\gamma\omega}{k - m\omega^2}$ above $\omega_0$, where the denominator is negative; the true lag is then between $\frac{\pi}{2}$ and $\pi$.
+</Callout>
+
+<Callout kind="tip" title="Read resonance off the characteristic polynomial">
+You never need to redo undetermined coefficients for a sinusoidal drive. Evaluate the characteristic polynomial at $i\omega$: the steady amplitude is $F_0/\lvert p(i\omega)\rvert$ and the phase lag is $\arg p(i\omega)$. For $p(r) = r^2 + 0.5r + 4$ at $\omega = 2$, $p(2i) = -4 + i + 4 = i$, so $R = 2/1 = 2$ and $\delta = \frac{\pi}{2}$, in one line.
+</Callout>
+
+## Further reading
+
+- Paul Dawkins, [*Mechanical Vibrations*](https://tutorial.math.lamar.edu/Classes/DE/Vibrations.aspx), Paul's Online Notes: forced undamped and damped cases with full algebra.
+- Jiří Lebl, *Notes on Diffy Qs*, [§2.6 Forced oscillations and resonance](https://www.jirka.org/diffyqs/html/sec_forcedo.html): beats, practical resonance and the amplitude curve.
+- MIT OCW 18.03SC, [*Frequency Response and Practical Resonance*](https://www.ocw.mit.edu/courses/18-03sc-differential-equations-fall-2011/pages/unit-ii-second-order-constant-coefficient-linear-equations/frequency-response-and-practical-resonance): the gain and phase-lag point of view.
+- Boyce, DiPrima and Meade, *Elementary Differential Equations and Boundary Value Problems*, §3.8 (Forced periodic vibrations).

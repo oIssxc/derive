@@ -1,9 +1,131 @@
 ---
 id: diffeq.separable
 title: Separable equations
-status: planned
+status: ready
 prerequisites:
   - diffeq.solutions-ivps
   - calc2.separable-equations
-estMinutes: 25
+estMinutes: 45
+description: Solve y′ = g(t)h(y) by separating and integrating, keep track of the constant solutions that separation loses, and find where an explicit or implicit solution actually lives.
+summary:
+  - label: Separable form
+    tex: '\frac{dy}{dt} = g(t)\,h(y)'
+  - label: Separate and integrate
+    tex: '\int \frac{dy}{h(y)} = \int g(t)\,dt + C'
+  - label: Lost (equilibrium) solutions
+    tex: 'h(c) = 0 \ \Rightarrow\ y \equiv c'
+  - label: Implicit form, M dx + N dy = 0
+    tex: 'M(x) + N(y)\,\frac{dy}{dx} = 0 \ \Rightarrow\ \int M\,dx + \int N\,dy = C'
+  - label: Vertical tangents end the interval
+    tex: 'N(y) = 0 \text{ on the curve} \ \Rightarrow\ \text{interval endpoint}'
 ---
+
+## When the variables can be pulled apart
+
+An equation $y^{\prime} = f(t, y)$ is **separable** if the right side factors into a function of $t$ times a function of $y$:
+$$
+\frac{dy}{dt} = g(t)\,h(y).
+$$
+Then, wherever $h(y) \ne 0$, divide and integrate both sides with respect to $t$:
+$$
+\int \frac{1}{h(y(t))}\,y^{\prime}(t)\,dt = \int g(t)\,dt.
+$$
+The left side is a substitution integral in $y$, so this is just $\int \frac{dy}{h(y)} = \int g(t)\,dt + C$. "Multiplying by $dt$" is a mnemonic for exactly this chain-rule step, nothing more mysterious.
+
+Boyce and DiPrima write the same idea as $M(x) + N(y)\,y^{\prime} = 0$, or $M(x)\,dx + N(y)\,dy = 0$. If $H_1^{\prime} = M$ and $H_2^{\prime} = N$, then $\frac{d}{dx}\left[H_1(x) + H_2(y(x))\right] = M + N y^{\prime} = 0$, so
+$$
+H_1(x) + H_2(y) = C
+$$
+is an **implicit solution**. The initial condition fixes $C$.
+
+<Theorem name="Separation of variables">
+Let $g$ be continuous on an interval and $h$ continuous with $h(y_0) \ne 0$. Then the solution of $y^{\prime} = g(t)h(y)$, $y(t_0) = y_0$, satisfies
+$$
+\int_{y_0}^{y} \frac{ds}{h(s)} = \int_{t_0}^{t} g(u)\,du
+$$
+for as long as $h(y(t))$ stays nonzero. If $h(c) = 0$, the constant function $y \equiv c$ is also a solution (an **equilibrium**).
+</Theorem>
+
+## What separation can lose, and where the answer lives
+
+**Lost solutions.** Dividing by $h(y)$ assumes it is not zero. Each root $c$ of $h$ gives a constant solution $y \equiv c$, which the integrated formula often misses (sometimes it reappears as $C = 0$, often it doesn't). If a problem asks for *all* solutions, list them. If $h$ is not differentiable at $c$ (like $h = y^{1/3}$ at $0$), solutions can even leave the equilibrium, and uniqueness fails; that story is in the existence-uniqueness lesson.
+
+**Intervals of validity.** For a nonlinear equation the interval can't be read off the equation. Three things end it:
+1. the explicit formula blows up (vertical asymptote),
+2. a square root or logarithm in the formula runs out of real values, which on the implicit curve shows up as a **vertical tangent**, where $N(y) = 0$ and $y^{\prime}$ would be infinite,
+3. $g(t)$ itself stops being continuous.
+
+The interval is the **largest open interval containing $t_0$** where none of this happens.
+
+<KeyIdea>Separate, integrate, apply the initial condition, solve for $y$ if you can (picking the branch through the initial point), then ask two questions: which constant solutions did I divide away, and on what interval does my formula actually solve the equation?</KeyIdea>
+
+## Worked examples
+
+<WorkedExample title="A lost solution">
+Find all solutions of $y^{\prime} = -2t\,y^2$, then solve the IVP $y(0) = 1$.
+
+<Solution>
+For $y \ne 0$: $-\int y^{-2}\,dy = \int 2t\,dt$, so $\frac1y = t^2 + C$ and $y = \dfrac{1}{t^2 + C}$.
+
+The factor $h(y) = y^2$ vanishes at $y = 0$, and $y \equiv 0$ is a solution ($0 = 0$) that **no value of $C$ produces**. So the complete list is $y = \frac{1}{t^2 + C}$ together with $y \equiv 0$.
+
+With $y(0) = 1$, $C = 1$ and $y = \dfrac{1}{1 + t^2}$, valid for all $t$. With $y(0) = -1$ instead, $C = -1$ and $y = \frac{1}{t^2 - 1}$ lives only on $(-1, 1)$: same equation, very different interval.
+</Solution>
+</WorkedExample>
+
+<WorkedExample title="An implicit solution and its interval (Boyce–DiPrima)">
+Solve $\dfrac{dy}{dx} = \dfrac{x^2}{1 - y^2}$ and describe the solution through $(0, 0)$.
+
+<Solution>
+Rewrite as $-x^2\,dx + (1 - y^2)\,dy = 0$ and integrate each piece:
+$$
+-\frac{x^3}{3} + y - \frac{y^3}{3} = C \quad\Longleftrightarrow\quad 3y - y^3 - x^3 = c.
+$$
+Through $(0, 0)$, $c = 0$: $3y - y^3 = x^3$. This cubic can't be solved nicely for $y$, and it doesn't need to be. The solution curve continues until $1 - y^2 = 0$, i.e. $y = \pm 1$, where the tangent is vertical. On the curve, $y = 1$ gives $x^3 = 2$ and $y = -1$ gives $x^3 = -2$, so the solution through the origin is defined on $-\sqrt[3]{2} < x < \sqrt[3]{2}$.
+</Solution>
+</WorkedExample>
+
+<WorkedExample title="Applied: draining a tank (Torricelli's law)">
+Water leaves a cylindrical tank through a hole in the bottom. Torricelli's law gives $h^{\prime} = -k\sqrt h$ for the depth $h$. If $h(0) = H$, when is the tank empty?
+
+<Solution>
+Separate: $h^{-1/2}\,dh = -k\,dt$, so $2\sqrt h = -kt + C$, and $C = 2\sqrt H$:
+$$
+h(t) = \left(\sqrt H - \frac{k t}{2}\right)^2, \qquad 0 \le t \le \frac{2\sqrt H}{k}.
+$$
+The tank is empty at $T = \frac{2\sqrt H}{k}$, a **finite** time, unlike exponential decay. After $T$ the physical solution is $h \equiv 0$ (the lost equilibrium); the formula's parabola would wrongly refill the tank. Notice that running time backward is impossible to do uniquely: an empty tank could have emptied at any earlier time, because $\sqrt h$ is not differentiable at $0$.
+</Solution>
+</WorkedExample>
+
+<WorkedExample title="Applied: a seasonal population">
+A population grows at a rate that rises and falls with the seasons: $P^{\prime} = 0.3\,(\cos t)\,P$, $t$ in months scaled so a season is $2\pi$. Find $P(t)$ if $P(0) = 500$.
+
+<Solution>
+$\int \frac{dP}{P} = \int 0.3\cos t\,dt$ gives $\ln P = 0.3\sin t + C$, so $P = 500\,e^{0.3\sin t}$. The population oscillates between $500e^{-0.3} \approx 370$ and $500e^{0.3} \approx 675$ with no long-term growth, because the average of $\cos t$ is zero.
+</Solution>
+</WorkedExample>
+
+<Callout kind="ee" title="Separable equations on the bench">
+- **Discharging through a nonlinear element.** A capacitor discharging through a resistor whose current is $k v^2$ obeys $C v^{\prime} = -k v^2$: separable, giving $v = \frac{v_0}{1 + k v_0 t/C}$, a slow algebraic tail instead of an exponential.
+- **Thermal runaway and battery models**: heat generation that depends on temperature only gives $T^{\prime} = h(T)$, separable and solvable by one integral.
+- **Every first-order circuit with constant sources** ($v^{\prime} = (V_s - v)/\tau$) is separable as well as linear; separating is often the fastest way to get the exponential response.
+</Callout>
+
+<Callout kind="warning">
+- $y^{\prime} = t + y$ is **not** separable: a sum doesn't factor. Check $f(t, y) = g(t)h(y)$ before you separate.
+- Add the constant once, on one side. Writing $\ln\lvert y\rvert + C_1 = t + C_2$ is fine but pointless.
+- $\ln\lvert y\rvert = g + C$ gives $y = Ae^{g}$ where $A$ can be any real number (including $0$, which recovers the lost equilibrium). Don't restrict $A > 0$ unless the initial condition does.
+- When you take a square root, choose the sign from the initial condition: $y^2 = t^2 + 9$ with $y(0) = -3$ is $y = -\sqrt{t^2 + 9}$.
+- Always state the interval, and remember that it must contain $t_0$.
+</Callout>
+
+<Callout kind="tip" title="Use definite integrals to skip the constant">
+Writing $\int_{y_0}^{y} \frac{ds}{h(s)} = \int_{t_0}^{t} g(u)\,du$ builds the initial condition in from the start: no $C$ to solve for, and no chance of applying the condition before you've solved for $y$. It is also the only sensible form when an integral has no elementary antiderivative, such as $y^{\prime} = e^{-t^2}y$, whose solution is $y = y_0\exp\left(\int_0^t e^{-u^2}du\right)$.
+</Callout>
+
+## Further reading
+
+- Paul Dawkins, [*Separable Equations*](https://tutorial.math.lamar.edu/Classes/DE/Separable.aspx), Paul's Online Notes: many examples with intervals of validity.
+- University of Maryland MATH 246, [*First-Order Equations: Separable*](https://math.umd.edu/courses/math246/NODE/2223F/First-Anal-Sep.pdf): a careful recipe for intervals of definition from implicit solutions.
+- Boyce, DiPrima and Meade, *Elementary Differential Equations and Boundary Value Problems*, §2.2 Separable Equations.
+- Jiří Lebl, [*Notes on Diffy Qs*, §1.3 Separable equations](https://www.jirka.org/diffyqs/html/sepvars_section.html).

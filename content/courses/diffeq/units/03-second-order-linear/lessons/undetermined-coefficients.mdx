@@ -1,9 +1,172 @@
 ---
 id: diffeq.undetermined-coefficients
 title: Undetermined coefficients
-status: planned
+status: ready
 prerequisites:
   - diffeq.constant-coeff-complex
   - diffeq.constant-coeff-repeated
-estMinutes: 25
+estMinutes: 50
+description: Find a particular solution of a constant-coefficient equation by guessing its form from the forcing term, with the modification rule for overlaps and the exponential response shortcut.
+summary:
+  - label: General solution
+    tex: 'y = y_c + y_p,\quad y_c \text{ solves } ay^{\prime\prime} + by^{\prime} + cy = 0'
+  - label: Trial form
+    tex: 'g = P_n(t)e^{\alpha t}\cos\beta t \ \Rightarrow\ y_p = t^{s}e^{\alpha t}\left[A_n(t)\cos\beta t + B_n(t)\sin\beta t\right]'
+  - label: Modification rule
+    tex: 's = \text{multiplicity of } \alpha + i\beta \text{ as a root of } p(r)'
+  - label: Exponential response formula
+    tex: 'p(D)y = e^{at}:\quad y_p = \frac{e^{at}}{p(a)}\ \ (p(a)\ne 0),\qquad y_p = \frac{t\,e^{at}}{p^{\prime}(a)}\ \ (\text{simple root})'
+  - label: Superposition
+    tex: 'g = g_1 + g_2 \Rightarrow y_p = y_{p,1} + y_{p,2}'
 ---
+
+## Why guessing works
+
+To solve $ay^{\prime\prime} + by^{\prime} + cy = g(t)$ you need two things: the complementary solution $y_c$ (the general solution of the homogeneous equation, from the characteristic equation) and **one** particular solution $y_p$. Every solution is then
+$$
+y = y_c + y_p.
+$$
+Undetermined coefficients is a way to get $y_p$ with nothing but algebra, and it works whenever $g$ is built from polynomials, exponentials, sines and cosines. The reason is that these families are **closed under differentiation**: differentiate $t^2e^{3t}$ and you get more terms of the form (quadratic)$\cdot e^{3t}$; differentiate $\cos 2t$ and you get $\sin 2t$. So if you guess $y_p$ of the same family with unknown coefficients, the left side $ay_p^{\prime\prime} + by_p^{\prime} + cy_p$ lands in the same family, and matching coefficients gives a linear system for the unknowns.
+
+<KeyIdea>Guess a $y_p$ that looks like the forcing **and all of its derivatives**, with unknown coefficients. Then multiply by $t$ (or $t^2$) if any piece of the guess already solves the homogeneous equation.</KeyIdea>
+
+## The table
+
+<Definition term="Trial particular solution">
+For $g(t) = P_n(t)\,e^{\alpha t}\cos\beta t$ or $P_n(t)\,e^{\alpha t}\sin\beta t$, where $P_n$ is a polynomial of degree $n$, try
+$$
+y_p = t^{s}e^{\alpha t}\Big[(A_nt^n + \dots + A_0)\cos\beta t + (B_nt^n + \dots + B_0)\sin\beta t\Big],
+$$
+where $s$ is the number of times $\alpha + i\beta$ is a root of the characteristic polynomial $p(r) = ar^2 + br + c$ (so $s = 0$, $1$ or $2$).
+</Definition>
+
+| Forcing $g(t)$ | Trial $y_p$ (before the $t^s$ factor) |
+| --- | --- |
+| $5$ (constant) | $A$ |
+| $3t^2 - 1$ | $At^2 + Bt + C$ |
+| $4e^{-2t}$ | $Ae^{-2t}$ |
+| $\cos 3t$ or $\sin 3t$ | $A\cos 3t + B\sin 3t$ |
+| $te^{t}$ | $(At + B)e^{t}$ |
+| $e^{2t}\sin t$ | $e^{2t}(A\cos t + B\sin t)$ |
+| $t\cos 2t$ | $(At + B)\cos 2t + (Ct + D)\sin 2t$ |
+
+Two rules the table hides:
+
+1. **Always include both** $\cos\beta t$ and $\sin\beta t$, even if $g$ has only one of them. Differentiating swaps them, so both appear on the left side.
+2. **Always include the full polynomial**, every lower power down to the constant, even if $g = t^2$ has no $t$ or constant term.
+
+<Theorem name="Superposition for forcing terms">
+If $y_{p,1}$ solves $L[y] = g_1$ and $y_{p,2}$ solves $L[y] = g_2$ for the same linear operator $L[y] = ay^{\prime\prime} + by^{\prime} + cy$, then $y_{p,1} + y_{p,2}$ solves $L[y] = g_1 + g_2$.
+</Theorem>
+
+So split a forcing like $4t + 3e^{2t}$ into pieces and handle each with its own guess. Different pieces never need to share unknowns.
+
+## The modification rule
+
+Try $y^{\prime\prime} - y = e^{t}$ with $y_p = Ae^{t}$: the left side is $Ae^t - Ae^t = 0$, never $e^t$. The guess failed because $e^t$ is already a homogeneous solution; the operator kills it. The fix is to multiply by $t$: $y_p = Ate^{t}$ gives $y_p^{\prime\prime} - y_p = 2Ae^{t}$, so $A = \frac12$.
+
+If the root is double (as for $y^{\prime\prime} - 2y^{\prime} + y = e^t$, where $r = 1$ is a double root), $te^t$ is **also** homogeneous, and you multiply by $t^2$. In general multiply by $t^s$ with $s$ the multiplicity of $\alpha + i\beta$ as a characteristic root. Only multiply the piece of $g$ that overlaps; the other superposition pieces keep $s = 0$.
+
+<Callout kind="tip" title="The exponential response formula">
+Write the equation as $p(D)y = e^{at}$, where $p$ is the characteristic polynomial and $D = \frac{d}{dt}$. Since $p(D)e^{at} = p(a)e^{at}$, you can skip the algebra entirely:
+$$
+y_p = \frac{e^{at}}{p(a)}\ \text{ if } p(a) \ne 0,\qquad y_p = \frac{t\,e^{at}}{p^{\prime}(a)}\ \text{ if } a \text{ is a simple root},\qquad y_p = \frac{t^2e^{at}}{p^{\prime\prime}(a)}\ \text{ if double}.
+$$
+With $a = i\omega$ this handles sinusoids too: solve with $e^{i\omega t}$ and take the real part (for $\cos\omega t$) or imaginary part (for $\sin\omega t$). MIT 18.03 calls this the **exponential response formula**; it is the same computation as phasor analysis in circuits.
+</Callout>
+
+## Worked examples
+
+<WorkedExample title="A polynomial forcing">
+Find the general solution of $y^{\prime\prime} + 4y = 8t^2$.
+
+<Solution>
+**Homogeneous part.** $r^2 + 4 = 0$ gives $r = \pm 2i$, so $y_c = C_1\cos 2t + C_2\sin 2t$.
+
+**Guess.** $g$ is a quadratic, and $r = 0$ is not a root, so $y_p = At^2 + Bt + C$ (all three terms). Then $y_p^{\prime\prime} = 2A$ and
+$$
+2A + 4(At^2 + Bt + C) = 4At^2 + 4Bt + (2A + 4C) = 8t^2.
+$$
+Matching: $4A = 8$, $4B = 0$, $2A + 4C = 0$, so $A = 2$, $B = 0$, $C = -1$.
+$$
+y = C_1\cos 2t + C_2\sin 2t + 2t^2 - 1.
+$$
+Dropping the constant $C$ from the guess would have left the equation $2A = 0$ impossible to satisfy.
+</Solution>
+</WorkedExample>
+
+<WorkedExample title="An overlap with the homogeneous solution">
+Solve $y^{\prime\prime} - 3y^{\prime} + 2y = e^{t}$, $y(0) = 1$, $y^{\prime}(0) = 1$.
+
+<Solution>
+$p(r) = r^2 - 3r + 2 = (r - 1)(r - 2)$, so $y_c = C_1e^{t} + C_2e^{2t}$. The forcing $e^t$ matches the simple root $r = 1$, so $s = 1$ and $y_p = Ate^t$.
+
+Shortcut: by the exponential response formula $y_p = \frac{te^t}{p^{\prime}(1)} = \frac{te^t}{2(1) - 3} = -te^t$.
+
+General solution: $y = C_1e^t + C_2e^{2t} - te^t$, with $y^{\prime} = C_1e^t + 2C_2e^{2t} - e^t - te^t$.
+
+Initial conditions: $C_1 + C_2 = 1$ and $C_1 + 2C_2 - 1 = 1$, so $C_2 = 1$, $C_1 = 0$:
+$$
+y = e^{2t} - te^{t}.
+$$
+Note the order: apply the initial conditions to $y_c + y_p$, never to $y_c$ alone.
+</Solution>
+</WorkedExample>
+
+<WorkedExample title="A driven RLC circuit (applied)">
+A series circuit with $L = 1$ H, $R = 2$ $\Omega$, $C = \frac15$ F is driven by $E(t) = 10\cos t$ volts. The charge satisfies $q^{\prime\prime} + 2q^{\prime} + 5q = 10\cos t$. Find $q(t)$ if $q(0) = 0$ and the current $q^{\prime}(0) = 0$.
+
+<Solution>
+**Transient.** $r^2 + 2r + 5 = 0$ gives $r = -1 \pm 2i$: $q_c = e^{-t}(C_1\cos 2t + C_2\sin 2t)$.
+
+**Steady state.** $\pm i$ is not a root, so $q_p = A\cos t + B\sin t$. Substituting,
+$$
+(4A + 2B)\cos t + (4B - 2A)\sin t = 10\cos t,
+$$
+so $4A + 2B = 10$ and $A = 2B$, giving $B = 1$, $A = 2$: $q_p = 2\cos t + \sin t$.
+
+**Initial conditions.** $q(0) = C_1 + 2 = 0$ gives $C_1 = -2$. $q^{\prime}(0) = -C_1 + 2C_2 + 1 = 0$ gives $C_2 = -\frac32$.
+$$
+q(t) = 2\cos t + \sin t - e^{-t}\left(2\cos 2t + \tfrac32\sin 2t\right).
+$$
+After a few seconds only the steady state $2\cos t + \sin t = \sqrt5\cos(t - \arctan\frac12)$ is left: amplitude $\sqrt5$ coulombs, lagging the source by about $26.6°$.
+</Solution>
+</WorkedExample>
+
+<WorkedExample title="Exponential times sine, with overlap">
+Find a particular solution of $y^{\prime\prime} - 2y^{\prime} + 5y = e^{t}\sin 2t$.
+
+<Solution>
+$r^2 - 2r + 5 = 0$ gives $r = 1 \pm 2i$, and the forcing has $\alpha + i\beta = 1 + 2i$, a simple root, so $s = 1$. Use complex exponentials: solve $p(D)z = e^{(1+2i)t}$ and take the imaginary part. Since $p^{\prime}(r) = 2r - 2$, $p^{\prime}(1 + 2i) = 4i$, and
+$$
+z_p = \frac{te^{(1+2i)t}}{4i} = -\frac{i}{4}te^{t}(\cos 2t + i\sin 2t).
+$$
+Its imaginary part is $-\frac14te^{t}\cos 2t$, so
+$$
+y_p = -\tfrac14\,t\,e^{t}\cos 2t.
+$$
+The real-variable route (guess $te^t(A\cos 2t + B\sin 2t)$) gives the same answer after about a page of product-rule algebra.
+</Solution>
+</WorkedExample>
+
+<Callout kind="ee" title="Why EE cares">
+- The particular solution for a sinusoidal source **is** the AC steady state. When you later write $Z = R + j\omega L + \frac{1}{j\omega C}$ and divide phasors, you are running the exponential response formula with $a = j\omega$.
+- The homogeneous part is the **transient**, set by the circuit alone; the particular part is the **forced response**, set by the source. Datasheets for filters and amplifiers describe the forced response; switching and settling-time specs describe the transient.
+- The modification rule is the math of driving a lossless resonator at its own frequency: the response gains a factor $t$ and grows without bound.
+</Callout>
+
+<Callout kind="warning">
+- Guessing only $A\cos\omega t$ for a $\cos\omega t$ forcing. You need $A\cos\omega t + B\sin\omega t$ unless the equation has no first-derivative term and no overlap.
+- Leaving out lower powers in a polynomial guess ($At^2$ instead of $At^2 + Bt + C$).
+- Forgetting to check the guess against $y_c$. If a term of the guess is homogeneous, the coefficients come out inconsistent (like $0 = 1$): that is the signal to multiply by $t$.
+- Multiplying **every** superposition piece by $t$ when only one overlaps.
+- Applying initial conditions before adding $y_p$.
+- Trying this method on $g = \tan t$, $\frac1t$ or $\ln t$. Those families are not closed under differentiation; use variation of parameters.
+</Callout>
+
+## Further reading
+
+- Paul Dawkins, [*Undetermined Coefficients*](https://tutorial.math.lamar.edu/Classes/DE/UndeterminedCoefficients.aspx), Paul's Online Notes: many examples, including how to build guesses for sums.
+- Jiří Lebl, *Notes on Diffy Qs*, [§2.5 Nonhomogeneous equations](https://jirka.org/diffyqs/html/sec_nonhom.html): undetermined coefficients and variation of parameters side by side.
+- MIT OCW 18.03SC, [*Exponential Response Formula*](https://www.ocw.mit.edu/courses/18-03sc-differential-equations-fall-2011/pages/unit-ii-second-order-constant-coefficient-linear-equations/exponential-response): the operator shortcut used in the tip above.
+- Boyce, DiPrima and Meade, *Elementary Differential Equations and Boundary Value Problems*, §3.5 (Nonhomogeneous equations; method of undetermined coefficients).

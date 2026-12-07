@@ -1,9 +1,149 @@
 ---
 id: diffeq.modeling-mechanics
 title: "Modeling: falling bodies with drag"
-status: planned
+status: ready
 prerequisites:
   - diffeq.separable
   - diffeq.linear-integrating-factor
-estMinutes: 25
+  - diffeq.autonomous-equations
+estMinutes: 50
+description: Turn Newton's second law into first-order equations for velocity, solve them for linear and quadratic air resistance, find terminal velocity, and use the v dv/dx trick for escape velocity and maximum height.
+summary:
+  - label: Linear drag
+    tex: 'm v^{\prime} = mg - kv,\quad v = \tfrac{mg}{k}\left(1 - e^{-kt/m}\right)'
+  - label: Quadratic drag (falling)
+    tex: 'm v^{\prime} = mg - cv^{2},\quad v = v_T\tanh\!\left(\tfrac{g t}{v_T}\right),\ v_T = \sqrt{\tfrac{mg}{c}}'
+  - label: Position-dependent force
+    tex: 'v^{\prime} = v\,\frac{dv}{dx}'
+  - label: Escape velocity
+    tex: 'v_{\text{esc}} = \sqrt{2gR}\approx 11.2\ \text{km/s}'
+  - label: Rocket (constant burn rate)
+    tex: 'v = -u\ln\!\left(1 - \tfrac{\beta t}{m_0}\right) - gt'
 ---
+
+## From Newton's law to a first-order equation
+
+Newton's second law $m\,\dfrac{dv}{dt} = F$ is a first-order equation for the **velocity** whenever the force depends only on $t$ and $v$. Gravity is constant, $mg$; air resistance depends on speed. Once $v(t)$ is known, the position comes from one more integration, $x(t) = x_0 + \int_0^t v$.
+
+**Sign convention.** Pick a positive direction and stick to it. In this lesson "down is positive" for falling objects, so gravity is $+mg$ and drag (which always opposes motion) is $-kv$ or $-cv^{2}$ while the object moves down.
+
+### Linear drag (slow, small or viscous)
+
+For slow motion through a fluid (a dust grain, a sphere in oil) drag is proportional to speed:
+$$
+m v^{\prime} = mg - kv.
+$$
+This is linear and autonomous. Its equilibrium is the **terminal velocity** $v_T = \dfrac{mg}{k}$, which the phase line shows is stable, and the solution from rest is
+$$
+v(t) = v_T\left(1 - e^{-t/\tau}\right),\qquad \tau = \frac{m}{k}.
+$$
+This is the same curve as a charging capacitor.
+
+### Quadratic drag (fast, everyday objects)
+
+For a skydiver, a baseball or a car, drag is closer to $cv^{2}$ with $c = \tfrac12\rho C_d A$. Falling down:
+$$
+m v^{\prime} = mg - cv^{2},\qquad v_T = \sqrt{\frac{mg}{c}}.
+$$
+The equation is separable. With partial fractions (or $\int \frac{dv}{v_T^2 - v^2} = \frac{1}{v_T}\operatorname{artanh}\frac{v}{v_T}$),
+$$
+v(t) = v_T \tanh\!\left(\frac{g t}{v_T}\right)\quad\text{from rest},\qquad x(t) = \frac{v_T^{2}}{g}\ln\cosh\!\left(\frac{g t}{v_T}\right).
+$$
+
+<Theorem name="Direction matters for quadratic drag">
+Drag always opposes the velocity, so the force is $-c\,v\lvert v\rvert$. For upward motion (with up positive) the equation is $m v^{\prime} = -mg - cv^{2}$, **not** $-mg + cv^{2}$. Linear drag $-kv$ handles both directions automatically; quadratic drag does not, so a throw-up-and-fall-back problem must be split at the top.
+</Theorem>
+
+<SlopeField preset="linear" />
+
+## When the force depends on position: the $v\,dv/dx$ trick
+
+Gravity far from Earth's surface depends on distance $r$ from the center: $F = -\dfrac{mgR^{2}}{r^{2}}$ (it equals $-mg$ at the surface $r = R$). Now the force depends on position, not time. The chain rule rescues us:
+$$
+\frac{dv}{dt} = \frac{dv}{dr}\frac{dr}{dt} = v\,\frac{dv}{dr}.
+$$
+So $v\,\dfrac{dv}{dr} = -\dfrac{gR^{2}}{r^{2}}$, which is separable in $v$ and $r$:
+$$
+\frac{v^{2}}{2} - \frac{gR^{2}}{r} = \frac{v_0^{2}}{2} - gR.
+$$
+(This is conservation of energy.) A projectile never turns back, $v^{2} > 0$ for every $r$, exactly when $v_0^{2} \ge 2gR$.
+
+<KeyIdea>Velocity as a function of time: use $v^{\prime} = F(t, v)/m$. Velocity as a function of position (heights, distances, escape): use $v\,\frac{dv}{dx} = F(x, v)/m$, which removes time entirely.</KeyIdea>
+
+## Worked examples
+
+<WorkedExample title="Linear drag: a sphere settling">
+A $2$ kg object is dropped from rest. Air resistance is $0.4v$ newtons. Take $g = 9.8$ m/s². Find $v(t)$, the terminal velocity, and the time to reach $95\%$ of it.
+
+<Solution>
+$2v^{\prime} = 19.6 - 0.4v$, i.e. $v^{\prime} = 9.8 - 0.2v$. The terminal velocity is $v_T = 9.8/0.2 = 49$ m/s, and $\tau = m/k = 5$ s, so
+$$
+v(t) = 49\left(1 - e^{-t/5}\right).
+$$
+$95\%$ means $e^{-t/5} = 0.05$, so $t = 5\ln 20 \approx 15.0$ s, about three time constants.
+</Solution>
+</WorkedExample>
+
+<WorkedExample title="Applied: a skydiver with quadratic drag">
+An $80$ kg skydiver has drag coefficient $c = 0.25$ kg/m in a belly-down position. Find the terminal velocity and the speed after $5$ s of free fall.
+
+<Solution>
+$v_T = \sqrt{mg/c} = \sqrt{80 \cdot 9.8/0.25} = \sqrt{3136} = 56$ m/s (about $200$ km/h). From rest,
+$$
+v(t) = 56\tanh\!\left(\frac{9.8\,t}{56}\right) = 56\tanh(0.175t),\qquad v(5) = 56\tanh(0.875) \approx 39.4\ \text{m/s}.
+$$
+Without drag, $v(5)$ would be $49$ m/s; the drag already matters a lot after five seconds.
+</Solution>
+</WorkedExample>
+
+<WorkedExample title="Escape velocity">
+Find the minimum launch speed for a projectile (no air resistance) to escape Earth, with $R = 6.37 \times 10^{6}$ m and $g = 9.8$ m/s².
+
+<Solution>
+From the energy relation, $v^{2} = v_0^{2} - 2gR + \dfrac{2gR^{2}}{r}$. As $r \to \infty$ the last term vanishes, so the speed stays positive for all $r$ exactly when $v_0^{2} \ge 2gR$:
+$$
+v_{\text{esc}} = \sqrt{2gR} = \sqrt{2(9.8)(6.37\times10^{6})} \approx 1.12\times 10^{4}\ \text{m/s} \approx 11.2\ \text{km/s}.
+$$
+</Solution>
+</WorkedExample>
+
+<WorkedExample title="A rocket burning fuel">
+A rocket of initial mass $m_0$ burns fuel at a constant rate $\beta$ kg/s, ejecting it at speed $u$ relative to the rocket. Ignoring drag, the thrust is $u\beta$ and the mass is $m(t) = m_0 - \beta t$. Find $v(t)$ for a vertical launch from rest.
+
+<Solution>
+Newton's law for the rocket: $m(t)\,v^{\prime} = u\beta - m(t)g$, so
+$$
+v^{\prime} = \frac{u\beta}{m_0 - \beta t} - g.
+$$
+The right side depends only on $t$; integrate directly:
+$$
+v(t) = -u\ln\!\left(1 - \frac{\beta t}{m_0}\right) - gt = u\ln\frac{m_0}{m(t)} - gt.
+$$
+At burnout, with mass $m_f$, the drag-free rocket has gained $u\ln(m_0/m_f)$ minus the gravity loss $gt$: Tsiolkovsky's rocket equation. With $m_0 = 1000$ kg, $\beta = 10$ kg/s, $u = 2000$ m/s and a $50$ s burn: $v = 2000\ln 2 - 490 \approx 896$ m/s.
+</Solution>
+</WorkedExample>
+
+<Callout kind="ee" title="Why an EE cares">
+- The linear-drag equation $mv^{\prime} + kv = mg$ is **the same** as $L\,i^{\prime} + Ri = V$ for an RL circuit: mass ↔ inductance, damping ↔ resistance, gravity ↔ source voltage. Terminal velocity is the steady current $V/R$, and $m/k$ is the time constant $L/R$.
+- Motors are mechanical systems: a DC motor spinning up against viscous friction obeys $J\omega^{\prime} + b\omega = K_t i$, again first order, with a mechanical time constant $J/b$.
+- Quadratic drag is a **nonlinear resistor**. Linearizing $cv^{2}$ about the terminal velocity gives an effective damping $2cv_T$, the same small-signal idea used for diodes.
+</Callout>
+
+<Callout kind="warning">
+- Decide the positive direction first, then give every force its sign. "Drag = $-kv$" is right in both directions; "drag = $-cv^{2}$" is only right while $v > 0$.
+- A problem that goes up and then down with quadratic drag needs two different equations, one per leg.
+- Do not divide by $m$ on one side only, and keep units consistent (N, kg, m/s).
+- For a position question (how high? how far?) use $v\,dv/dx$; solving for $v(t)$ first and then integrating usually works but is much harder.
+- The rocket's mass changes, so $F = ma$ in its naive form does not apply to the whole system; use the thrust form $m v^{\prime} = u\beta - mg$.
+</Callout>
+
+<Callout kind="tip" title="Terminal velocity without solving anything">
+Terminal velocity is an equilibrium of the autonomous equation $v^{\prime} = f(v)$, so set the net force to zero: $mg = kv$ or $mg = cv^{2}$. It is stable because $f$ decreases through it. And for linear drag, the object reaches $63\%$, $95\%$ and $99\%$ of $v_T$ after $1$, $3$ and $4.6$ time constants $m/k$, the same rule of thumb engineers use for an RC circuit to "settle".
+</Callout>
+
+## Further reading
+
+- Paul Dawkins, [*Modeling with First Order Differential Equations*](https://tutorial.math.lamar.edu/Classes/DE/Modeling.aspx), Paul's Online Notes: falling objects, including the up-and-down problem with drag that changes form.
+- Jiří Lebl, [*Notes on Diffy Qs*, §1.6 Autonomous equations](https://www.jirka.org/diffyqs/html/auteq_section.html): terminal velocity seen as a stable equilibrium.
+- Boyce and DiPrima, *Elementary Differential Equations*, §2.3: falling bodies, escape velocity (Example 4) and exercises with quadratic drag.
+- MIT OCW 8.01SC, [*Classical Mechanics*](https://ocw.mit.edu/courses/8-01sc-classical-mechanics-fall-2016/): the physics of drag forces and rocket motion.

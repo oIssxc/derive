@@ -1,0 +1,516 @@
+topic: diffeq.integrating-factors-exact
+problems:
+  - id: diffeq.integrating-factors-exact.p01
+    difficulty: 1
+    statement: 'Find an integrating factor and solve $(3xy + y^2)\,dx + (x^2 + xy)\,dy = 0$.'
+    hints:
+      - >-
+        It is not exact: $M_y = 3x + 2y$, $N_x = 2x + y$. Try $\mu(x)$.
+      - >-
+        $\frac{M_y - N_x}{N} = \frac{x + y}{x(x + y)}$. Simplify.
+    steps:
+      - math: '\frac{M_y - N_x}{N} = \frac{x + y}{x^2 + xy} = \frac1x'
+        why: The ratio depends on $x$ alone, so a factor $\mu(x)$ exists.
+        check:
+          type: equal
+          lhs: '(Derivative(3*x*y + y**2, y) - Derivative(x**2 + x*y, x))/(x**2 + x*y)'
+          rhs: '1/x'
+          vars: [x, y]
+          domain: [0.5, 2]
+      - math: '\mu = e^{\int dx/x} = x'
+        why: Exponentiate the integral of the ratio (no constant needed).
+      - math: '(3x^2y + xy^2)\,dx + (x^3 + x^2y)\,dy = 0'
+        why: Multiply both $M$ and $N$ by $x$. Now $(\mu M)_y = 3x^2 + 2xy = (\mu N)_x$.
+        check:
+          type: equal
+          lhs: 'Derivative(3*x**2*y + x*y**2, y)'
+          rhs: 'Derivative(x**3 + x**2*y, x)'
+          vars: [x, y]
+      - math: 'x^3y + \tfrac12x^2y^2 = C'
+        why: $\int (3x^2y + xy^2)\,dx = x^3y + \frac12x^2y^2$, and its $y$-derivative is already $\mu N$, so $h = 0$.
+        expr: 'x**3*y + x**2*y**2/2'
+    answer: '$\mu = x$; $\;x^3y + \tfrac12x^2y^2 = C$'
+    commonMistakes:
+      - >-
+        Using $\frac{N_x - M_y}{N}$ and getting $\mu = 1/x$, which makes things worse.
+    verify:
+      type: ode-implicit
+      var: x
+      F: 'x**3*y + x**2*y**2/2'
+      M: '3*x*y + y**2'
+      N: 'x**2 + x*y'
+      domain: [0.5, 2]
+
+  - id: diffeq.integrating-factors-exact.p02
+    difficulty: 1
+    statement: 'Find an integrating factor depending on $y$ only and solve $y\,dx + (2x - ye^{y})\,dy = 0$.'
+    hints:
+      - >-
+        For $\mu(y)$, compute $\frac{N_x - M_y}{M}$.
+      - >-
+        It equals $\frac1y$, so $\mu = y$. You will need $\int y^2e^y\,dy$ by parts.
+    steps:
+      - math: '\frac{N_x - M_y}{M} = \frac{2 - 1}{y} = \frac1y \ \Rightarrow\ \mu = y'
+        why: The ratio is free of $x$; exponentiate $\int dy/y = \ln y$.
+        check:
+          type: equal
+          lhs: '(Derivative(2*x - y*exp(y), x) - Derivative(y, y))/y'
+          rhs: '1/y'
+          vars: [x, y]
+          domain: [0.5, 2]
+      - math: 'y^2\,dx + (2xy - y^2e^{y})\,dy = 0'
+        why: Multiply through by $y$; now $(\mu M)_y = 2y = (\mu N)_x$.
+      - math: 'F = xy^2 + h(y),\qquad h^{\prime}(y) = -y^2e^{y}'
+        why: Integrate $\mu M$ in $x$, then match with $\mu N$.
+      - math: 'h = -(y^2 - 2y + 2)e^{y}'
+        why: Integrate by parts twice.
+        check:
+          type: antiderivative
+          var: y
+          integrand: '-y**2*exp(y)'
+          answer: '-(y**2 - 2*y + 2)*exp(y)'
+      - math: 'xy^2 - (y^2 - 2y + 2)e^{y} = C'
+        why: The level curves of $F$.
+        expr: 'x*y**2 - (y**2 - 2*y + 2)*exp(y)'
+    answer: '$xy^2 - (y^2 - 2y + 2)e^{y} = C$'
+    commonMistakes:
+      - >-
+        Using $\frac{M_y - N_x}{M}$, which gives $\mu = 1/y$.
+      - >-
+        Sign slips in the repeated integration by parts.
+    verify:
+      type: ode-implicit
+      var: x
+      F: 'x*y**2 - (y**2 - 2*y + 2)*exp(y)'
+      M: 'y'
+      N: '2*x - y*exp(y)'
+
+  - id: diffeq.integrating-factors-exact.p03
+    difficulty: 1
+    statement: 'A capacitor charging through $R = 1\ \Omega$ with $C = 0.5$ F from a source $e^{-t}$ volts satisfies $q^{\prime} + 2q = e^{-t}$, $q(0) = 0$. Write it as $M\,dt + N\,dq = 0$, find an integrating factor $\mu(t)$, and solve.'
+    hints:
+      - >-
+        $M = 2q - e^{-t}$, $N = 1$. Compute $\frac{M_q - N_t}{N}$.
+      - >-
+        $\mu = e^{2t}$; the potential is $qe^{2t} - e^{t}$.
+    steps:
+      - math: '(2q - e^{-t})\,dt + dq = 0,\qquad \frac{M_q - N_t}{N} = 2'
+        why: The ratio is a constant, so certainly a function of $t$ alone.
+      - math: '\mu = e^{2t}:\quad (2qe^{2t} - e^{t})\,dt + e^{2t}\,dq = 0'
+        why: Now both crossed partials equal $2e^{2t}$. This is the linear-equation integrating factor $e^{\int p\,dt}$.
+        check:
+          type: equal
+          lhs: 'Derivative(2*q*exp(2*t) - exp(t), q)'
+          rhs: 'Derivative(exp(2*t), t)'
+          vars: [t, q]
+      - math: 'F = qe^{2t} - e^{t},\qquad F(0, 0) = -1'
+        why: Integrate $\mu N = e^{2t}$ in $q$, then match $\mu M$; evaluate at the initial point.
+        check:
+          type: ode-implicit
+          var: t
+          func: q
+          F: 'q*exp(2*t) - exp(t)'
+          M: '2*q - exp(-t)'
+          N: '1'
+          at: [0, 0]
+          C: -1
+      - math: 'q(t) = e^{-t} - e^{-2t}'
+        why: Solve $qe^{2t} - e^t = -1$ for $q$.
+        expr: 'exp(-t) - exp(-2*t)'
+    answer: '$q(t) = e^{-t} - e^{-2t}$ coulombs'
+    commonMistakes:
+      - >-
+        Writing $M = e^{-t} - 2q$ (moving terms to the wrong side) and then getting $\mu = e^{-2t}$.
+    verify:
+      type: ode
+      var: t
+      func: q
+      ode: "q' + 2*q = exp(-t)"
+      solution: 'exp(-t) - exp(-2*t)'
+      ics:
+        q(0): 0
+
+  - id: diffeq.integrating-factors-exact.p04
+    difficulty: 2
+    statement: 'A skydiver''s velocity obeys $v^{\prime} = 9.8 - 0.2v$ (m/s), $v(0) = 0$. Write the equation as $M\,dt + N\,dv = 0$, find an integrating factor, solve, and give the terminal velocity.'
+    hints:
+      - >-
+        $M = 0.2v - 9.8$, $N = 1$, and $\frac{M_v - N_t}{N} = 0.2$.
+      - >-
+        After multiplying by $e^{0.2t}$, the potential is $ve^{0.2t} - 49e^{0.2t}$.
+    steps:
+      - math: '(0.2v - 9.8)\,dt + dv = 0,\qquad \mu = e^{0.2t}'
+        why: The ratio $\frac{M_v - N_t}{N} = 0.2$ is constant.
+      - math: 'F = ve^{0.2t} - 49e^{0.2t}'
+        why: $\int e^{0.2t}\,dv = ve^{0.2t}$; matching $F_t = 0.2ve^{0.2t} - 9.8e^{0.2t}$ gives $h(t) = -49e^{0.2t}$.
+        check:
+          type: ode-implicit
+          var: t
+          func: v
+          F: 'v*exp(t/5) - 49*exp(t/5)'
+          M: 'v/5 - 49/5'
+          N: '1'
+      - math: 'F(0, 0) = -49 \;\Rightarrow\; v = 49 - 49e^{-0.2t}'
+        why: Solve $(v - 49)e^{0.2t} = -49$.
+        expr: '49 - 49*exp(-t/5)'
+      - math: 'v_\infty = \lim_{t\to\infty} v(t) = 49\ \text{m/s}'
+        why: The exponential dies out; this is also where $v^{\prime} = 0$.
+        check:
+          type: limit
+          var: t
+          expr: '49 - 49*exp(-t/5)'
+          to: oo
+          value: 49
+    answer: '$v(t) = 49\left(1 - e^{-0.2t}\right)$ m/s; terminal velocity $49$ m/s'
+    commonMistakes:
+      - >-
+        Taking $\mu = e^{-0.2t}$, which comes from a sign error in $M$.
+    verify:
+      type: ode
+      var: t
+      func: v
+      ode: "v' = 49/5 - v/5"
+      solution: '49 - 49*exp(-t/5)'
+      ics:
+        v(0): 0
+
+  - id: diffeq.integrating-factors-exact.p05
+    difficulty: 2
+    statement: 'Solve $(2y^2 + 3x)\,dx + 2xy\,dy = 0$, $y(1) = 1$, explicitly, and give the interval of definition.'
+    hints:
+      - >-
+        $\frac{M_y - N_x}{N} = \frac{4y - 2y}{2xy}$.
+      - >-
+        With $\mu = x$ the potential is $x^2y^2 + x^3$.
+    steps:
+      - math: '\frac{M_y - N_x}{N} = \frac{2y}{2xy} = \frac1x \ \Rightarrow\ \mu = x'
+        why: A function of $x$ alone.
+        check:
+          type: equal
+          lhs: '(Derivative(2*y**2 + 3*x, y) - Derivative(2*x*y, x))/(2*x*y)'
+          rhs: '1/x'
+          vars: [x, y]
+          domain: [0.5, 2]
+      - math: '(2xy^2 + 3x^2)\,dx + 2x^2y\,dy = 0,\qquad F = x^2y^2 + x^3'
+        why: Now exact; $\int (2xy^2 + 3x^2)\,dx = x^2y^2 + x^3$ already has $F_y = 2x^2y$.
+        check:
+          type: ode-implicit
+          var: x
+          F: 'x**2*y**2 + x**3'
+          M: '2*y**2 + 3*x'
+          N: '2*x*y'
+          domain: [0.5, 1.2]
+      - math: 'x^2y^2 + x^3 = 2 \;\Rightarrow\; y = \frac{\sqrt{2 - x^3}}{x}'
+        why: $F(1, 1) = 2$. Take the positive root because $y(1) = 1 > 0$.
+        expr: 'sqrt(2 - x**3)/x'
+      - math: '0 < x < \sqrt[3]{2}'
+        why: Need $2 - x^3 > 0$ and $x \ne 0$; the piece containing $x = 1$.
+    answer: '$y = \dfrac{\sqrt{2 - x^3}}{x}$ on $0 < x < \sqrt[3]{2}$'
+    commonMistakes:
+      - >-
+        Including $x < 0$: the solution through $x = 1$ cannot cross the blow-up at $x = 0$.
+    verify:
+      type: ode
+      var: x
+      func: y
+      ode: "(2*y**2 + 3*x) + 2*x*y*y' = 0"
+      solution: 'sqrt(2 - x**3)/x'
+      ics:
+        y(1): 1
+      domain: [0.3, 1.2]
+
+  - id: diffeq.integrating-factors-exact.p06
+    difficulty: 2
+    statement: 'Solve $e^{x}\,dx + (e^{x}\cot y + 2y\csc y)\,dy = 0$.'
+    hints:
+      - >-
+        $M_y = 0$, $N_x = e^x\cot y$. Which ratio is free of one variable?
+      - >-
+        $\frac{N_x - M_y}{M} = \cot y$, so $\mu = e^{\ln\sin y} = \sin y$.
+    steps:
+      - math: '\frac{N_x - M_y}{M} = \frac{e^{x}\cot y}{e^{x}} = \cot y'
+        why: Depends on $y$ only.
+        check:
+          type: equal
+          lhs: '(Derivative(exp(x)*cot(y) + 2*y*csc(y), x) - Derivative(exp(x), y))/exp(x)'
+          rhs: 'cot(y)'
+          vars: [x, y]
+          domain: [0.5, 2.5]
+      - math: '\mu = e^{\int\cot y\,dy} = \sin y'
+        why: $\int\cot y\,dy = \ln\lvert\sin y\rvert$.
+      - math: 'e^{x}\sin y\,dx + (e^{x}\cos y + 2y)\,dy = 0'
+        why: Multiply through ($\csc y\sin y = 1$). Crossed partials are both $e^x\cos y$.
+      - math: 'e^{x}\sin y + y^2 = C'
+        why: $\int e^x\sin y\,dx = e^x\sin y$; matching gives $h^{\prime} = 2y$.
+        expr: 'exp(x)*sin(y) + y**2'
+    answer: '$e^{x}\sin y + y^2 = C$'
+    commonMistakes:
+      - >-
+        Taking $\mu = \csc y$ (that is $1/\mu$), from the wrong sign in the ratio.
+    verify:
+      type: ode-implicit
+      var: x
+      F: 'exp(x)*sin(y) + y**2'
+      M: 'exp(x)'
+      N: 'exp(x)*cot(y) + 2*y*csc(y)'
+      domain: [0.3, 2.5]
+
+  - id: diffeq.integrating-factors-exact.p07
+    difficulty: 2
+    statement: 'Show that $\mu = xy$ is an integrating factor for $\left(3x + \dfrac6y\right)dx + \left(\dfrac{x^2}{y} + \dfrac{3y}{x}\right)dy = 0$, and solve the equation.'
+    hints:
+      - >-
+        Multiply $M$ and $N$ by $xy$ and test exactness of the result.
+      - >-
+        $(3x^2y + 6x)\,dx + (x^3 + 3y^2)\,dy = 0$.
+    steps:
+      - math: '\mu M = 3x^2y + 6x,\qquad \mu N = x^3 + 3y^2'
+        why: Distribute $xy$ over each term.
+      - math: '(\mu M)_y = 3x^2 = (\mu N)_x'
+        why: The multiplied equation is exact, so $\mu$ works.
+        check:
+          type: equal
+          lhs: 'Derivative(x*y*(3*x + 6/y), y)'
+          rhs: 'Derivative(x*y*(x**2/y + 3*y/x), x)'
+          vars: [x, y]
+          domain: [0.5, 2]
+      - math: 'F = x^3y + 3x^2 + h(y),\quad h^{\prime} = 3y^2'
+        why: Integrate $\mu M$ in $x$; compare $F_y = x^3 + h^{\prime}$ with $\mu N$.
+      - math: 'x^3y + 3x^2 + y^3 = C'
+        why: $h = y^3$.
+        expr: 'x**3*y + 3*x**2 + y**3'
+    answer: '$x^3y + 3x^2 + y^3 = C$'
+    commonMistakes:
+      - >-
+        Testing the original $M$ and $N$ again after multiplying, and concluding it is still not exact.
+    verify:
+      type: ode-implicit
+      var: x
+      F: 'x**3*y + 3*x**2 + y**3'
+      M: '3*x + 6/y'
+      N: 'x**2/y + 3*y/x'
+      domain: [0.5, 2]
+
+  - id: diffeq.integrating-factors-exact.p08
+    difficulty: 2
+    statement: 'A tank holds 10 L of pure water. Brine with 3 g/L of salt enters at 2 L/min and the well-mixed solution leaves at 1 L/min, so $Q^{\prime} = 6 - \dfrac{Q}{10 + t}$ (grams). Write this as $M\,dt + N\,dQ = 0$, find $\mu(t)$, and find $Q(t)$.'
+    hints:
+      - >-
+        $M = \frac{Q}{10 + t} - 6$, $N = 1$. Then $\frac{M_Q - N_t}{N} = \frac{1}{10 + t}$.
+      - >-
+        $\mu = 10 + t$, the volume. The potential is $(10 + t)Q - 3(10 + t)^2$.
+    steps:
+      - math: '\frac{M_Q - N_t}{N} = \frac{1}{10 + t} \ \Rightarrow\ \mu = 10 + t'
+        why: A function of $t$ alone; $e^{\ln(10 + t)} = 10 + t$.
+      - math: '(Q - 6(10 + t))\,dt + (10 + t)\,dQ = 0'
+        why: Multiply; now both crossed partials equal $1$.
+        check:
+          type: equal
+          lhs: 'Derivative(Q - 6*(10 + t), Q)'
+          rhs: 'Derivative(10 + t, t)'
+          vars: [t, Q]
+      - math: 'F = (10 + t)Q - 3(10 + t)^2,\qquad F(0, 0) = -300'
+        why: Integrate $\mu N$ in $Q$, fix the $t$ part, evaluate at the start.
+        check:
+          type: ode-implicit
+          var: t
+          func: Q
+          F: '(10 + t)*Q - 3*(10 + t)**2'
+          M: 'Q/(10 + t) - 6'
+          N: '1'
+          at: [0, 0]
+          C: -300
+      - math: 'Q(t) = 3(10 + t) - \frac{300}{10 + t}'
+        why: Solve for $Q$. Check $Q(0) = 30 - 30 = 0$.
+        expr: '3*(10 + t) - 300/(10 + t)'
+    answer: '$Q(t) = 3(10 + t) - \dfrac{300}{10 + t}$ grams'
+    commonMistakes:
+      - >-
+        Using a constant volume of 10 L in the outflow term; the volume grows by 1 L/min.
+    verify:
+      type: ode
+      var: t
+      func: Q
+      ode: "Q' = 6 - Q/(10 + t)"
+      solution: '3*(10 + t) - 300/(10 + t)'
+      ics:
+        Q(0): 0
+
+  - id: diffeq.integrating-factors-exact.p09
+    difficulty: 3
+    statement: 'Solve $(3x^2y + 2xy + y^3)\,dx + (x^2 + y^2)\,dy = 0$. (Boyce–DiPrima §2.6.)'
+    hints:
+      - >-
+        Compute $M_y - N_x$ and divide by $N$; something cancels.
+      - >-
+        The ratio is the constant $3$, so $\mu = e^{3x}$.
+    steps:
+      - math: 'M_y - N_x = 3x^2 + 2x + 3y^2 - 2x = 3(x^2 + y^2)'
+        why: The $2x$ terms cancel, leaving a multiple of $N$.
+        check:
+          type: equal
+          lhs: 'Derivative(3*x**2*y + 2*x*y + y**3, y) - Derivative(x**2 + y**2, x)'
+          rhs: '3*(x**2 + y**2)'
+          vars: [x, y]
+      - math: '\frac{M_y - N_x}{N} = 3 \ \Rightarrow\ \mu = e^{3x}'
+        why: A constant is a function of $x$ alone.
+      - math: 'F = \int e^{3x}(x^2 + y^2)\,dy = e^{3x}\left(x^2y + \tfrac13y^3\right) + g(x)'
+        why: Integrating $\mu N$ in $y$ avoids integration by parts.
+      - math: 'F_x = e^{3x}(3x^2y + 2xy + y^3) + g^{\prime} \Rightarrow g = 0'
+        why: Product rule; it already equals $\mu M$.
+        check:
+          type: ode-implicit
+          var: x
+          F: 'exp(3*x)*(x**2*y + y**3/3)'
+          M: '3*x**2*y + 2*x*y + y**3'
+          N: 'x**2 + y**2'
+      - math: 'e^{3x}\left(x^2y + \tfrac13y^3\right) = C'
+        why: The general solution.
+        expr: 'exp(3*x)*(x**2*y + y**3/3)'
+    answer: '$e^{3x}\left(x^2y + \tfrac13y^3\right) = C$'
+    commonMistakes:
+      - >-
+        Integrating $\mu M$ in $x$, which needs integration by parts twice and invites errors; integrate the simpler one.
+    verify:
+      type: ode-implicit
+      var: x
+      F: 'exp(3*x)*(x**2*y + y**3/3)'
+      M: '3*x**2*y + 2*x*y + y**3'
+      N: 'x**2 + y**2'
+
+  - id: diffeq.integrating-factors-exact.p10
+    difficulty: 3
+    statement: 'Find all solutions of $(y^2 + 2xy)\,dx - x^2\,dy = 0$. Watch for a solution the integrating factor loses.'
+    hints:
+      - >-
+        Try $\mu(y)$: compute $\frac{N_x - M_y}{M}$ and factor.
+      - >-
+        $\mu = y^{-2}$, undefined on $y = 0$. Check $y \equiv 0$ in the original equation.
+    steps:
+      - math: '\frac{N_x - M_y}{M} = \frac{-2x - 2y - 2x}{y(y + 2x)} = -\frac{2}{y}'
+        why: Factor $-2(2x + y)$ in the numerator and $y(y + 2x)$ in the denominator.
+        check:
+          type: equal
+          lhs: '(Derivative(-x**2, x) - Derivative(y**2 + 2*x*y, y))/(y**2 + 2*x*y)'
+          rhs: '-2/y'
+          vars: [x, y]
+          domain: [0.5, 2]
+      - math: '\mu = e^{-2\ln y} = y^{-2}:\quad \left(1 + \frac{2x}{y}\right)dx - \frac{x^2}{y^2}\,dy = 0'
+        why: Both crossed partials are now $-\frac{2x}{y^2}$.
+      - math: 'F = x + \frac{x^2}{y} = C'
+        why: $\int (1 + 2x/y)\,dx = x + x^2/y$, whose $y$-derivative is already $-x^2/y^2$.
+        check:
+          type: ode-implicit
+          var: x
+          F: 'x + x**2/y'
+          M: 'y**2 + 2*x*y'
+          N: '-x**2'
+          domain: [0.5, 2]
+      - math: 'y = \frac{x^2}{C - x}\quad\text{and}\quad y \equiv 0'
+        why: Solve for $y$. The multiplication by $1/y^2$ assumed $y \ne 0$, and $y \equiv 0$ does satisfy $(0 + 0) - x^2\cdot 0 = 0$.
+    answer: '$x + \dfrac{x^2}{y} = C$ (i.e. $y = \dfrac{x^2}{C - x}$), together with $y \equiv 0$'
+    commonMistakes:
+      - >-
+        Missing $y \equiv 0$: an integrating factor that is undefined on a curve can remove that curve from the solution set.
+    verify:
+      type: multi
+      parts:
+        - type: ode-implicit
+          var: x
+          F: 'x + x**2/y'
+          M: 'y**2 + 2*x*y'
+          N: '-x**2'
+          domain: [0.5, 2]
+        - type: ode
+          var: x
+          func: y
+          ode: "(y**2 + 2*x*y) - x**2*y' = 0"
+          solution: '0'
+
+  - id: diffeq.integrating-factors-exact.p11
+    difficulty: 3
+    statement: 'Solve $dx + \left(\dfrac{x}{y} - \sin y\right)dy = 0$ through the point $(x, y) = (0, \pi)$, and write $x$ explicitly as a function of $y$.'
+    hints:
+      - >-
+        $M = 1$, $N = \frac xy - \sin y$; the $\mu(y)$ ratio is $\frac{N_x - M_y}{M} = \frac1y$.
+      - >-
+        $\mu = y$ gives $y\,dx + (x - y\sin y)\,dy = 0$. Use $\int y\sin y\,dy = \sin y - y\cos y$.
+    steps:
+      - math: '\frac{N_x - M_y}{M} = \frac1y \ \Rightarrow\ \mu = y'
+        why: A function of $y$ alone.
+      - math: 'y\,dx + (x - y\sin y)\,dy = 0'
+        why: Multiply through; both crossed partials are $1$.
+      - math: 'F = xy + y\cos y - \sin y'
+        why: $\int y\,dx = xy$, then $h^{\prime}(y) = -y\sin y$, so $h = y\cos y - \sin y$ (by parts).
+        check:
+          type: antiderivative
+          var: y
+          integrand: '-y*sin(y)'
+          answer: 'y*cos(y) - sin(y)'
+      - math: 'F(0, \pi) = 0 + \pi\cos\pi - 0 = -\pi'
+        why: Evaluate the potential at the given point.
+        check:
+          type: ode-implicit
+          var: x
+          F: 'x*y + y*cos(y) - sin(y)'
+          M: '1'
+          N: 'x/y - sin(y)'
+          at: [0, 'pi']
+          C: '-pi'
+      - math: 'x = \frac{\sin y - y\cos y - \pi}{y}'
+        why: The level curve is linear in $x$, so solve for $x$ directly.
+    answer: '$xy + y\cos y - \sin y = -\pi$, i.e. $x = \dfrac{\sin y - y\cos y - \pi}{y}$'
+    commonMistakes:
+      - >-
+        Integrating $y\sin y$ as $-y\cos y$ only, forgetting the $+\sin y$ from parts.
+    verify:
+      type: ode-implicit
+      var: x
+      F: 'x*y + y*cos(y) - sin(y)'
+      M: '1'
+      N: 'x/y - sin(y)'
+      domain: [0.5, 3]
+      at: [0, 'pi']
+      C: '-pi'
+
+  - id: diffeq.integrating-factors-exact.p12
+    difficulty: 3
+    statement: 'Show that $(x + 2)\sin y\,dx + x\cos y\,dy = 0$ has an integrating factor $\mu(x)$, find it, and solve the equation.'
+    hints:
+      - >-
+        $\frac{M_y - N_x}{N} = \frac{(x + 2)\cos y - \cos y}{x\cos y}$.
+      - >-
+        The ratio is $1 + \frac1x$, so $\mu = e^{x + \ln x} = xe^{x}$.
+    steps:
+      - math: '\frac{M_y - N_x}{N} = \frac{(x + 1)\cos y}{x\cos y} = 1 + \frac1x'
+        why: The $\cos y$ cancels; what is left depends on $x$ only.
+        check:
+          type: equal
+          lhs: '(Derivative((x + 2)*sin(y), y) - Derivative(x*cos(y), x))/(x*cos(y))'
+          rhs: '1 + 1/x'
+          vars: [x, y]
+          domain: [0.3, 1.2]
+      - math: '\mu = e^{\int (1 + 1/x)\,dx} = e^{x + \ln x} = xe^{x}'
+        why: Exponentiate; $e^{\ln x} = x$ for $x > 0$.
+      - math: 'x(x + 2)e^{x}\sin y\,dx + x^2e^{x}\cos y\,dy = 0'
+        why: Multiply through; $(x^2e^x)^{\prime} = (x^2 + 2x)e^x$, so the crossed partials match.
+        check:
+          type: equal
+          lhs: 'Derivative(x*exp(x)*(x + 2)*sin(y), y)'
+          rhs: 'Derivative(x**2*exp(x)*cos(y), x)'
+          vars: [x, y]
+      - math: 'x^2e^{x}\sin y = C'
+        why: >-
+          Integrate $\mu N$ in $y$: $x^2e^x\sin y$, whose $x$-derivative is already $\mu M$.
+        expr: 'x**2*exp(x)*sin(y)'
+    answer: '$\mu = xe^{x}$; $\;x^2e^{x}\sin y = C$'
+    commonMistakes:
+      - >-
+        Stopping at $\mu = e^{x}$ by dropping the $\frac1x$ part of the ratio.
+    verify:
+      type: ode-implicit
+      var: x
+      F: 'x**2*exp(x)*sin(y)'
+      M: '(x + 2)*sin(y)'
+      N: 'x*cos(y)'
+      domain: [0.3, 1.2]

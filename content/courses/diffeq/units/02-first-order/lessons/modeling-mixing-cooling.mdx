@@ -1,8 +1,153 @@
 ---
 id: diffeq.modeling-mixing-cooling
 title: "Modeling: mixing tanks and Newton cooling"
-status: planned
+status: ready
 prerequisites:
   - diffeq.linear-integrating-factor
-estMinutes: 25
+  - diffeq.separable
+estMinutes: 45
+description: Build first-order models from a balance law (rate in minus rate out) for well-stirred tanks and for objects exchanging heat with their surroundings, and solve them as linear equations.
+summary:
+  - label: Balance law
+    tex: '\frac{dx}{dt} = (\text{rate in}) - (\text{rate out})'
+  - label: Mixing tank
+    tex: 'x^{\prime} = c_{\text{in}}\,r_{\text{in}} - \frac{x}{V(t)}\,r_{\text{out}},\quad V(t) = V_0 + (r_{\text{in}} - r_{\text{out}})t'
+  - label: Newton's law of cooling
+    tex: 'T^{\prime} = -k\,(T - A),\qquad T = A + (T_0 - A)e^{-kt}'
+  - label: Time constant
+    tex: '\tau = \frac{V}{r} \ \text{(tank)},\qquad \tau = \frac1k \ \text{(cooling)}'
+  - label: Finding k from two readings
+    tex: 'e^{-k\Delta t} = \frac{T_2 - A}{T_1 - A}'
 ---
+
+## One idea, two settings
+
+Almost every first-order model in this unit comes from a single sentence: **the rate of change of a stored quantity equals the rate it flows in minus the rate it flows out.** Salt in a tank, heat in a cup of coffee, charge on a capacitor, drug in a bloodstream, carbon dioxide in a room: each is a "tank" with flows in and out. This lesson builds the two classic examples carefully, because the habits you form here (units on every term, a clear statement of what is assumed) carry over to circuits and mechanics.
+
+## Mixing tanks
+
+A tank holds $V(t)$ liters of solution containing $x(t)$ kilograms of salt. Brine of concentration $c_{\text{in}}$ (kg/L) flows in at $r_{\text{in}}$ L/min, and the well-stirred mixture flows out at $r_{\text{out}}$ L/min.
+
+- **Rate in** $= c_{\text{in}}\,r_{\text{in}}$ (kg/L times L/min gives kg/min).
+- **Rate out** $=$ (concentration in the tank) $\times\, r_{\text{out}} = \dfrac{x}{V}\,r_{\text{out}}$. "Well-stirred" means the outflow has the tank's current concentration.
+- **Volume**: $V(t) = V_0 + (r_{\text{in}} - r_{\text{out}})\,t$.
+
+<Theorem name="Mixing-tank equation">
+$$
+\frac{dx}{dt} + \frac{r_{\text{out}}}{V_0 + (r_{\text{in}} - r_{\text{out}})t}\,x = c_{\text{in}}\,r_{\text{in}}
+$$
+This is linear in $x$. When the rates are equal, $V$ is constant and the equation is $x^{\prime} + \frac{r}{V}x = c_{\text{in}}r$: the salt approaches the equilibrium $x_\infty = c_{\text{in}}V$ (the tank ends at the inflow concentration) with time constant $\tau = V/r$.
+</Theorem>
+
+When the rates differ, the integrating factor is a power of $V(t)$: $\mu = \exp\int \frac{r_{\text{out}}}{V_0 + \Delta r\,t}\,dt = V(t)^{\,r_{\text{out}}/\Delta r}$ where $\Delta r = r_{\text{in}} - r_{\text{out}}$.
+
+<KeyIdea>Write every term in the same units (kg per minute, degrees per minute). If the units of "rate in" and "rate out" do not match, the model is wrong before you start solving.</KeyIdea>
+
+## Newton's law of cooling
+
+An object at temperature $T(t)$ sits in surroundings at temperature $A$ (the ambient temperature). Newton's law says it gains or loses heat at a rate proportional to the temperature difference:
+$$
+\frac{dT}{dt} = -k\,(T - A),\qquad k > 0.
+$$
+The sign is built in: if $T > A$, $T$ decreases; if $T < A$, it increases. With constant $A$ the equation is separable and linear, and
+$$
+T(t) = A + (T_0 - A)\,e^{-kt}.
+$$
+The difference $T - A$ decays exponentially, so it halves every $\frac{\ln 2}{k}$ and is down to $e^{-1} \approx 37\%$ after one time constant $\tau = \frac1k$.
+
+The constant $k$ depends on the object (mass, heat capacity, surface area, insulation), so it is almost never given: you find it from **two readings**. If the excess temperature is $T_1 - A$ at one time and $T_2 - A$ a time $\Delta t$ later, then $e^{-k\Delta t} = \frac{T_2 - A}{T_1 - A}$.
+
+When the ambient temperature changes with time, $A = A(t)$, the equation $T^{\prime} + kT = kA(t)$ is still linear, and the integrating factor $e^{kt}$ handles it. The solution then **lags** the surroundings, exactly like an RC low-pass filter.
+
+<SlopeField preset="cooling" />
+
+## Worked examples
+
+<WorkedExample title="Flushing a salt tank">
+A tank contains $200$ L of water in which $10$ kg of salt is dissolved. Brine containing $0.1$ kg/L enters at $4$ L/min, and the well-mixed solution leaves at $4$ L/min. Find $x(t)$ and the amount of salt after $50$ minutes.
+
+<Solution>
+Rate in $= 0.1 \cdot 4 = 0.4$ kg/min. Rate out $= \frac{x}{200}\cdot 4 = \frac{x}{50}$ kg/min. So
+$$
+x^{\prime} + \frac{x}{50} = 0.4,\qquad x(0) = 10.
+$$
+The equilibrium is $x_\infty = 0.4 \cdot 50 = 20$ kg (the inflow concentration $0.1$ kg/L times $200$ L). The solution is $x = 20 + Ce^{-t/50}$ and $x(0) = 10$ gives $C = -10$:
+$$
+x(t) = 20 - 10e^{-t/50},\qquad x(50) = 20 - 10e^{-1} \approx 16.3\ \text{kg}.
+$$
+After one time constant $\tau = V/r = 50$ min the tank has closed $63\%$ of the gap to its final value.
+</Solution>
+</WorkedExample>
+
+<WorkedExample title="A filling tank (unequal rates)">
+A $500$ L tank initially holds $100$ L of pure water. Brine with $0.5$ kg/L enters at $6$ L/min, and the mixture leaves at $4$ L/min. How much salt is in the tank when it starts to overflow?
+
+<Solution>
+The volume is $V = 100 + 2t$, so the tank is full at $t = 200$ min. The balance law gives
+$$
+x^{\prime} + \frac{4}{100 + 2t}\,x = 3,\qquad\text{i.e.}\qquad x^{\prime} + \frac{2}{50 + t}\,x = 3.
+$$
+Integrating factor: $\mu = e^{2\ln(50 + t)} = (50 + t)^2$. Then $\left[(50 + t)^2 x\right]^{\prime} = 3(50 + t)^2$, so
+$$
+(50 + t)^2 x = (50 + t)^3 + C.
+$$
+$x(0) = 0$ gives $C = -125\,000$, and
+$$
+x(t) = (50 + t) - \frac{125\,000}{(50 + t)^2},\qquad x(200) = 250 - \frac{125\,000}{62\,500} = 248\ \text{kg}.
+$$
+The tank holds $500$ L, so the concentration is $0.496$ kg/L, just under the inflow value $0.5$.
+</Solution>
+</WorkedExample>
+
+<WorkedExample title="Applied: estimating a time of death">
+A body is found at 2:00 am in a room kept at $60^\circ$F. Its temperature is $85^\circ$F; an hour later it is $80^\circ$F. Assuming normal body temperature $98.6^\circ$F at death and Newton's law, estimate the time of death.
+
+<Solution>
+Measure $t$ in hours from 2:00 am. The excess temperature is $T - 60 = 25e^{-kt}$. From the second reading, $20 = 25e^{-k}$, so $e^{-k} = 0.8$ and $k = \ln 1.25 \approx 0.223$ per hour.
+
+At death $T - 60 = 38.6$, so
+$$
+25\,(0.8)^{t} = 38.6 \;\Rightarrow\; t = \frac{\ln(38.6/25)}{\ln 0.8} \approx -1.95\ \text{h}.
+$$
+Death occurred about $1.95$ hours (1 h 57 min) before 2:00 am, around 12:03 am. Forensic investigators know the model is rough: a body first holds its temperature for a while (the "plateau") before Newtonian cooling sets in.
+</Solution>
+</WorkedExample>
+
+<WorkedExample title="Applied: a building in a daily temperature cycle">
+An unheated building has cooling constant $k = 0.25$ per hour. The outside temperature is $A(t) = 15 + 10\cos\!\left(\frac{\pi t}{12}\right)$ °C (peak at $t = 0$, noon). Find the building's steady temperature swing.
+
+<Solution>
+$T^{\prime} + kT = kA(t)$. The constant part gives $T = 15$. For the cosine, try $T_p = a\cos\omega t + b\sin\omega t$ with $\omega = \frac{\pi}{12} \approx 0.262$. Matching coefficients gives an oscillation of amplitude
+$$
+10\cdot\frac{k}{\sqrt{k^2 + \omega^2}} = 10\cdot\frac{0.25}{\sqrt{0.0625 + 0.0685}} \approx 6.9^\circ\text{C}
+$$
+lagging the outside by a phase $\arctan(\omega/k) \approx 0.81$ rad, which is $0.81/\omega \approx 3.1$ hours. The inside swings $15 \pm 6.9$ °C and peaks around 3 pm. The better the insulation (smaller $k$), the smaller the swing and the longer the lag.
+</Solution>
+</WorkedExample>
+
+<Callout kind="ee" title="Why an EE cares">
+A mixing tank, a cooling cup and an RC circuit are the same equation. $V/r$, $1/k$ and $RC$ all play the role of the **time constant** $\tau$, and "inflow concentration", "ambient temperature" and "source voltage" all play the role of the input. Thermal design is literally circuit design: engineers model a heat sink with a **thermal resistance** (°C/W) and **thermal capacitance** (J/°C), so a transistor's junction temperature obeys $C_{\text{th}}T^{\prime} = P - (T - A)/R_{\text{th}}$, the RC equation with power as current and temperature as voltage. The building example is a low-pass filter acting on the weather.
+</Callout>
+
+<Callout kind="warning">
+- The outflow carries the **tank's** concentration $x/V$, not the inflow concentration.
+- If the rates differ, $V$ depends on $t$: writing $x/V_0$ in the outflow term is the most common error. Also check whether the tank overflows or empties during the time asked about; the model stops there.
+- In Newton's law, $k > 0$ and the minus sign sit in the equation $T^{\prime} = -k(T - A)$. Writing $T^{\prime} = kT$ forgets the surroundings entirely.
+- Use Kelvin or Celsius or Fahrenheit consistently; Newton's law only involves differences, so any one of them works, but you cannot mix them.
+- Concentration is $x/V$, amount is $x$: answer the one that was asked.
+</Callout>
+
+<Callout kind="tip" title="Skip the integration with the equilibrium-plus-transient form">
+For any equation $y^{\prime} = -\frac{1}{\tau}(y - y_\infty)$ with constant $y_\infty$, the solution is always
+$$
+y(t) = y_\infty + (y_0 - y_\infty)\,e^{-t/\tau}.
+$$
+Identify the final value $y_\infty$ (set $y^{\prime} = 0$) and the time constant $\tau$ (one over the coefficient of $y$), and write the answer down. Tank, coffee and capacitor problems with constant inputs all collapse to this one line, and it is how working engineers solve them.
+</Callout>
+
+## Further reading
+
+- Paul Dawkins, [*Modeling with First Order Differential Equations*](https://tutorial.math.lamar.edu/Classes/DE/Modeling.aspx), Paul's Online Notes: mixing problems with unequal rates and an overflow.
+- Jiří Lebl, [*Notes on Diffy Qs*, §1.4 Linear equations and the integrating factor](https://www.jirka.org/diffyqs/html/linear_section.html): includes the classic salt-tank example.
+- MIT OCW 18.03SC, [*Unit I: First Order Differential Equations*](https://ocw.mit.edu/courses/18-03sc-differential-equations-fall-2011/pages/unit-i-first-order-differential-equations/): the "input-response" view of cooling and mixing models.
+- Boyce and DiPrima, *Elementary Differential Equations*, §2.3 Modeling with first order equations.

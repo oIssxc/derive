@@ -1,0 +1,509 @@
+topic: diffeq.matrix-exponential
+problems:
+  - id: diffeq.matrix-exponential.p01
+    difficulty: 1
+    statement: 'Compute $e^{At}$ for $A = \begin{pmatrix} 3 & 0 \\ 0 & -2 \end{pmatrix}$ and use it to solve $\mathbf{x}^{\prime} = A\mathbf{x}$, $\mathbf{x}(0) = (4, 1)$.'
+    hints:
+      - >-
+        For a diagonal matrix every power $A^k$ is diagonal with entries $3^k$ and $(-2)^k$.
+      - >-
+        Sum the series entry by entry on the diagonal, then multiply $e^{At}$ by $\mathbf{x}_0$.
+    steps:
+      - math: 'A^k = \begin{pmatrix} 3^k & 0 \\ 0 & (-2)^k \end{pmatrix}\ \Rightarrow\ e^{At} = \begin{pmatrix} \sum \frac{(3t)^k}{k!} & 0 \\ 0 & \sum \frac{(-2t)^k}{k!} \end{pmatrix}'
+        why: Powers of a diagonal matrix act on each diagonal entry separately, so the matrix series becomes two scalar exponential series.
+      - math: 'e^{At} = \begin{pmatrix} e^{3t} & 0 \\ 0 & e^{-2t} \end{pmatrix}'
+        why: Each diagonal series is the Maclaurin series of an ordinary exponential. This is the one case where exponentiating entry by entry is correct.
+        check:
+          type: matrix-exp
+          var: t
+          matrix: [['3', '0'], ['0', '-2']]
+          answer: [['exp(3*t)', '0'], ['0', 'exp(-2*t)']]
+      - math: '\mathbf{x}(t) = e^{At}\begin{pmatrix} 4 \\ 1 \end{pmatrix} = \begin{pmatrix} 4e^{3t} \\ e^{-2t} \end{pmatrix}'
+        why: The solution of the initial value problem is $e^{At}\mathbf{x}_0$.
+    answer: '$e^{At} = \begin{pmatrix} e^{3t} & 0 \\ 0 & e^{-2t} \end{pmatrix}$, $\mathbf{x} = (4e^{3t}, e^{-2t})$'
+    commonMistakes:
+      - >-
+        Writing $e^{0}= 1$ in the off-diagonal entries: the zero entries of $A$ stay $0$ in $e^{At}$, they do not become $1$.
+    verify:
+      type: multi
+      parts:
+        - type: matrix-exp
+          var: t
+          matrix: [['3', '0'], ['0', '-2']]
+          answer: [['exp(3*t)', '0'], ['0', 'exp(-2*t)']]
+        - type: ode-system
+          var: t
+          funcs: [x, y]
+          odes: ["x' = 3*x", "y' = -2*y"]
+          solution:
+            x: '4*exp(3*t)'
+            y: 'exp(-2*t)'
+          ics: {"x(0)": 4, "y(0)": 1}
+
+  - id: diffeq.matrix-exponential.p02
+    difficulty: 1
+    statement: 'Let $N = \begin{pmatrix} 0 & 1 \\ 0 & 0 \end{pmatrix}$. Compute $e^{Nt}$ from the power series and solve $\mathbf{x}^{\prime} = N\mathbf{x}$, $\mathbf{x}(0) = (2, -1)$.'
+    hints:
+      - >-
+        Compute $N^2$ first.
+      - >-
+        $N^2 = 0$, so every term after $Nt$ in the series vanishes.
+    steps:
+      - math: 'N^2 = \begin{pmatrix} 0 & 0 \\ 0 & 0 \end{pmatrix}'
+        why: $N$ is nilpotent. Every higher power is also zero.
+      - math: 'e^{Nt} = I + Nt = \begin{pmatrix} 1 & t \\ 0 & 1 \end{pmatrix}'
+        why: The infinite series stops after two terms, so it is a polynomial in $t$.
+        check:
+          type: matrix-exp
+          var: t
+          matrix: [['0', '1'], ['0', '0']]
+          answer: [['1', 't'], ['0', '1']]
+      - math: '\mathbf{x}(t) = \begin{pmatrix} 1 & t \\ 0 & 1 \end{pmatrix}\begin{pmatrix} 2 \\ -1 \end{pmatrix} = \begin{pmatrix} 2 - t \\ -1 \end{pmatrix}'
+        why: Multiply by the initial vector. As a check, the system is $x_1^{\prime} = x_2$, $x_2^{\prime} = 0$, which is uniform motion with constant velocity $-1$.
+    answer: '$e^{Nt} = \begin{pmatrix} 1 & t \\ 0 & 1 \end{pmatrix}$, $\mathbf{x} = (2 - t, -1)$'
+    commonMistakes:
+      - >-
+        Writing $e^{Nt} = \begin{pmatrix} 1 & e^{t} \\ 1 & 1 \end{pmatrix}$ by exponentiating each entry.
+    verify:
+      type: multi
+      parts:
+        - type: matrix-exp
+          var: t
+          matrix: [['0', '1'], ['0', '0']]
+          answer: [['1', 't'], ['0', '1']]
+        - type: ode-system
+          var: t
+          funcs: [x, y]
+          odes: ["x' = y", "y' = 0"]
+          solution:
+            x: '2 - t'
+            y: '-1'
+          ics: {"x(0)": 2, "y(0)": -1}
+
+  - id: diffeq.matrix-exponential.p03
+    difficulty: 1
+    statement: 'Show that $\Phi(t) = \begin{pmatrix} e^{t} & e^{3t} \\ -e^{t} & e^{3t} \end{pmatrix}$ is a fundamental matrix for $\mathbf{x}^{\prime} = \begin{pmatrix} 2 & 1 \\ 1 & 2 \end{pmatrix}\mathbf{x}$, and compute its Wronskian $\det\Phi(t)$. Check the result against Abel''s formula.'
+    hints:
+      - >-
+        Check each column separately: column 1 should satisfy $\mathbf{x}^{\prime} = A\mathbf{x}$, and so should column 2.
+      - >-
+        Abel says $\det\Phi(t) = \det\Phi(0)\,e^{(\operatorname{tr}A)t}$.
+    steps:
+      - math: 'A\begin{pmatrix} 1 \\ -1 \end{pmatrix} = \begin{pmatrix} 1 \\ -1 \end{pmatrix},\qquad A\begin{pmatrix} 1 \\ 1 \end{pmatrix} = 3\begin{pmatrix} 1 \\ 1 \end{pmatrix}'
+        why: Each column is an eigenvector times $e^{\lambda t}$, which is a solution exactly when $A\mathbf{v} = \lambda\mathbf{v}$.
+        check:
+          type: eigen
+          matrix: [['2', '1'], ['1', '2']]
+          eigenvalues: ['1', '3']
+          eigenvectors:
+            - {value: '1', vector: ['1', '-1']}
+            - {value: '3', vector: ['1', '1']}
+      - math: '\det\Phi(t) = e^{t}e^{3t} - (-e^{t})e^{3t} = 2e^{4t} \ne 0'
+        why: The determinant is never zero, so the columns are independent for every $t$ and $\Phi$ is fundamental.
+        check:
+          type: equal
+          lhs: 'exp(t)*exp(3*t) + exp(t)*exp(3*t)'
+          rhs: '2*exp(4*t)'
+      - math: '\det\Phi(0)\,e^{(\operatorname{tr}A)t} = 2e^{4t}'
+        why: $\operatorname{tr}A = 4$ and $\det\Phi(0) = 2$, so Abel's formula agrees.
+    answer: '$\Phi$ is fundamental; $\det\Phi(t) = 2e^{4t}$'
+    commonMistakes:
+      - >-
+        Concluding that $\Phi$ is fundamental from $\det\Phi(0) \ne 0$ alone without checking that the columns solve the system.
+    verify:
+      type: multi
+      parts:
+        - type: matrix-exp
+          var: t
+          matrix: [['2', '1'], ['1', '2']]
+          answer: [['exp(t)', 'exp(3*t)'], ['-exp(t)', 'exp(3*t)']]
+          fundamental: true
+        - type: equal
+          lhs: 'exp(t)*exp(3*t) + exp(t)*exp(3*t)'
+          rhs: '2*exp(4*t)'
+
+  - id: diffeq.matrix-exponential.p04
+    difficulty: 2
+    statement: 'Using the fundamental matrix $\Phi(t) = \begin{pmatrix} e^{t} & e^{3t} \\ -e^{t} & e^{3t} \end{pmatrix}$ of $\mathbf{x}^{\prime} = \begin{pmatrix} 2 & 1 \\ 1 & 2 \end{pmatrix}\mathbf{x}$, compute $e^{At}$.'
+    hints:
+      - >-
+        $e^{At} = \Phi(t)\Phi(0)^{-1}$.
+      - >-
+        $\Phi(0) = \begin{pmatrix} 1 & 1 \\ -1 & 1 \end{pmatrix}$; invert a $2\times 2$ by swapping the diagonal, negating the off-diagonal, and dividing by the determinant $2$.
+    steps:
+      - math: '\Phi(0)^{-1} = \frac{1}{2}\begin{pmatrix} 1 & -1 \\ 1 & 1 \end{pmatrix}'
+        why: The $2\times 2$ inverse formula, with $\det\Phi(0) = 2$.
+        check:
+          type: equal
+          lhs: '1*1 - 1*(-1)'
+          rhs: '2'
+      - math: 'e^{At} = \frac{1}{2}\begin{pmatrix} e^{t} + e^{3t} & -e^{t} + e^{3t} \\ -e^{t} + e^{3t} & e^{t} + e^{3t} \end{pmatrix}'
+        why: Multiply $\Phi(t)$ by $\Phi(0)^{-1}$. The result equals $I$ at $t = 0$, as it must.
+        check:
+          type: matrix-exp
+          var: t
+          matrix: [['2', '1'], ['1', '2']]
+          answer: [['(exp(t) + exp(3*t))/2', '(exp(3*t) - exp(t))/2'], ['(exp(3*t) - exp(t))/2', '(exp(t) + exp(3*t))/2']]
+    answer: '$e^{At} = \frac{1}{2}\begin{pmatrix} e^{t} + e^{3t} & e^{3t} - e^{t} \\ e^{3t} - e^{t} & e^{t} + e^{3t} \end{pmatrix}$'
+    commonMistakes:
+      - >-
+        Multiplying in the wrong order, $\Phi(0)^{-1}\Phi(t)$. For this symmetric example it happens to agree, but in general it does not.
+      - >-
+        Stopping at $\Phi(t)$: a fundamental matrix is $e^{At}$ only if it equals $I$ at $t = 0$.
+    verify:
+      type: matrix-exp
+      var: t
+      matrix: [['2', '1'], ['1', '2']]
+      answer: [['(exp(t) + exp(3*t))/2', '(exp(3*t) - exp(t))/2'], ['(exp(3*t) - exp(t))/2', '(exp(t) + exp(3*t))/2']]
+
+  - id: diffeq.matrix-exponential.p05
+    difficulty: 2
+    statement: 'Two 50 L tanks are in a cascade: pure water flows into tank 1 at 10 L/min, tank 1 drains into tank 2 at 10 L/min, and tank 2 drains at 10 L/min. With $x_1, x_2$ the kilograms of salt, $\mathbf{x}^{\prime} = A\mathbf{x}$ where $A = \begin{pmatrix} -\frac15 & 0 \\ \frac15 & -\frac15 \end{pmatrix}$. Compute $e^{At}$ by splitting $A = \lambda I + N$, then find the salt in each tank if initially $x_1(0) = 20$ kg and $x_2(0) = 5$ kg.'
+    hints:
+      - >-
+        The diagonal is constant: $A = -\frac15 I + N$ with $N = \begin{pmatrix} 0 & 0 \\ \frac15 & 0 \end{pmatrix}$.
+      - >-
+        $N^2 = 0$ and $-\frac15 I$ commutes with $N$, so $e^{At} = e^{-t/5}(I + Nt)$.
+    steps:
+      - math: 'A = -\tfrac15 I + N,\qquad N = \begin{pmatrix} 0 & 0 \\ \frac15 & 0 \end{pmatrix},\quad N^2 = 0'
+        why: A scalar matrix commutes with every matrix, so $e^{At} = e^{-t/5}e^{Nt}$ is allowed here.
+      - math: 'e^{At} = e^{-t/5}\begin{pmatrix} 1 & 0 \\ \frac{t}{5} & 1 \end{pmatrix}'
+        why: The series for $e^{Nt}$ stops at $I + Nt$.
+        check:
+          type: matrix-exp
+          var: t
+          matrix: [['-1/5', '0'], ['1/5', '-1/5']]
+          answer: [['exp(-t/5)', '0'], ['t*exp(-t/5)/5', 'exp(-t/5)']]
+      - math: '\mathbf{x}(t) = e^{-t/5}\begin{pmatrix} 20 \\ 4t + 5 \end{pmatrix}'
+        why: Multiply $e^{At}$ by $(20, 5)$. The second entry is $\frac{t}{5}\cdot 20 + 5$.
+    answer: '$x_1 = 20e^{-t/5}$ kg, $x_2 = (5 + 4t)e^{-t/5}$ kg'
+    commonMistakes:
+      - >-
+        Using the concentration (kg/L) instead of the rate constant: the coefficient is flow over volume, $10/50 = \frac15$ per minute.
+      - >-
+        Dropping the factor $t$: with equal time constants the second tank's response is $te^{-t/5}$, not a pure exponential.
+    verify:
+      type: multi
+      parts:
+        - type: matrix-exp
+          var: t
+          matrix: [['-1/5', '0'], ['1/5', '-1/5']]
+          answer: [['exp(-t/5)', '0'], ['t*exp(-t/5)/5', 'exp(-t/5)']]
+        - type: ode-system
+          var: t
+          funcs: [x, y]
+          odes: ["x' = -x/5", "y' = x/5 - y/5"]
+          solution:
+            x: '20*exp(-t/5)'
+            y: '(5 + 4*t)*exp(-t/5)'
+          ics: {"x(0)": 20, "y(0)": 5}
+
+  - id: diffeq.matrix-exponential.p06
+    difficulty: 2
+    statement: 'Compute $e^{At}$ for $A = \begin{pmatrix} 0 & 2 \\ -2 & 0 \end{pmatrix}$ by summing the series, and describe what $e^{At}$ does to a vector.'
+    hints:
+      - >-
+        Compute $A^2$: it is a multiple of $I$.
+      - >-
+        $A^2 = -4I$, so the even powers are multiples of $I$ and the odd powers are multiples of $A$. Collect them.
+    steps:
+      - math: 'A^2 = -4I,\quad A^{2k} = (-4)^kI,\quad A^{2k+1} = (-4)^kA'
+        why: Once $A^2$ is a scalar matrix, every power reduces to $I$ or $A$.
+        check:
+          type: equal
+          lhs: '0*0 + 2*(-2)'
+          rhs: '-4'
+      - math: 'e^{At} = \left(1 - \frac{(2t)^2}{2!} + \cdots\right)I + \frac12\left(2t - \frac{(2t)^3}{3!} + \cdots\right)A = \cos(2t)\,I + \frac{\sin 2t}{2}\,A'
+        why: The even part is the cosine series in $2t$, the odd part is the sine series divided by $2$.
+      - math: 'e^{At} = \begin{pmatrix} \cos 2t & \sin 2t \\ -\sin 2t & \cos 2t \end{pmatrix}'
+        why: This is a rotation matrix. It turns every vector clockwise by the angle $2t$ without changing its length, so every trajectory is a circle (a center).
+        check:
+          type: matrix-exp
+          var: t
+          matrix: [['0', '2'], ['-2', '0']]
+          answer: [['cos(2*t)', 'sin(2*t)'], ['-sin(2*t)', 'cos(2*t)']]
+    answer: '$e^{At} = \begin{pmatrix} \cos 2t & \sin 2t \\ -\sin 2t & \cos 2t \end{pmatrix}$, a clockwise rotation by angle $2t$'
+    commonMistakes:
+      - >-
+        Getting the sign of the sine entries backwards. Check with $t$ small: $e^{At} \approx I + At$, so the top-right entry must start like $+2t$.
+    verify:
+      type: matrix-exp
+      var: t
+      matrix: [['0', '2'], ['-2', '0']]
+      answer: [['cos(2*t)', 'sin(2*t)'], ['-sin(2*t)', 'cos(2*t)']]
+
+  - id: diffeq.matrix-exponential.p07
+    difficulty: 2
+    statement: 'Compute $e^{At}$ for $A = \begin{pmatrix} 1 & -1 \\ 1 & 1 \end{pmatrix}$ without finding eigenvectors, by writing $A = I + M$.'
+    hints:
+      - >-
+        $I$ commutes with $M$, so $e^{At} = e^{t}e^{Mt}$.
+      - >-
+        $M = \begin{pmatrix} 0 & -1 \\ 1 & 0 \end{pmatrix}$ has $M^2 = -I$, just like the imaginary unit.
+    steps:
+      - math: 'A = I + M,\quad M = \begin{pmatrix} 0 & -1 \\ 1 & 0 \end{pmatrix},\quad M^2 = -I'
+        why: $M = A - \frac{T}{2}I$ with $T = 2$. Its square is a scalar matrix, by Cayley-Hamilton.
+      - math: 'e^{Mt} = \cos t\,I + \sin t\,M'
+        why: The even powers of $M$ give the cosine series and the odd powers the sine series, as for $e^{it} = \cos t + i\sin t$.
+        check:
+          type: matrix-exp
+          var: t
+          matrix: [['0', '-1'], ['1', '0']]
+          answer: [['cos(t)', '-sin(t)'], ['sin(t)', 'cos(t)']]
+      - math: 'e^{At} = e^{t}\begin{pmatrix} \cos t & -\sin t \\ \sin t & \cos t \end{pmatrix}'
+        why: Multiply by $e^{t}$. Geometrically, a counterclockwise rotation at 1 rad/s combined with growth $e^{t}$, an unstable spiral.
+        check:
+          type: matrix-exp
+          var: t
+          matrix: [['1', '-1'], ['1', '1']]
+          answer: [['exp(t)*cos(t)', '-exp(t)*sin(t)'], ['exp(t)*sin(t)', 'exp(t)*cos(t)']]
+    answer: '$e^{At} = e^{t}\begin{pmatrix} \cos t & -\sin t \\ \sin t & \cos t \end{pmatrix}$'
+    commonMistakes:
+      - >-
+        Writing $e^{At} = e^{I t} + e^{Mt}$. Exponentials of commuting matrices multiply; they do not add.
+    verify:
+      type: matrix-exp
+      var: t
+      matrix: [['1', '-1'], ['1', '1']]
+      answer: [['exp(t)*cos(t)', '-exp(t)*sin(t)'], ['exp(t)*sin(t)', 'exp(t)*cos(t)']]
+
+  - id: diffeq.matrix-exponential.p08
+    difficulty: 2
+    statement: 'An LC circuit has $L = 0.25$ H and $C = 1$ F, so its charge and current satisfy $q^{\prime} = i$, $i^{\prime} = -4q$. Find the state transition matrix $e^{At}$, then $q(t)$ and $i(t)$ when $q(0) = 3$ C and $i(0) = 4$ A. What is the amplitude of the charge oscillation?'
+    hints:
+      - >-
+        $A = \begin{pmatrix} 0 & 1 \\ -4 & 0 \end{pmatrix}$ and $A^2 = -4I$.
+      - >-
+        $e^{At} = \cos(2t)\,I + \frac{\sin 2t}{2}A$. Then multiply by $(3, 4)$.
+    steps:
+      - math: 'A^2 = -4I\ \Rightarrow\ e^{At} = \cos 2t\,I + \frac{\sin 2t}{2}A = \begin{pmatrix} \cos 2t & \frac12\sin 2t \\ -2\sin 2t & \cos 2t \end{pmatrix}'
+        why: Separate even and odd powers in the series; $\omega = 1/\sqrt{LC} = 2$ rad/s.
+        check:
+          type: matrix-exp
+          var: t
+          matrix: [['0', '1'], ['-4', '0']]
+          answer: [['cos(2*t)', 'sin(2*t)/2'], ['-2*sin(2*t)', 'cos(2*t)']]
+      - math: '\begin{pmatrix} q \\ i \end{pmatrix} = e^{At}\begin{pmatrix} 3 \\ 4 \end{pmatrix} = \begin{pmatrix} 3\cos 2t + 2\sin 2t \\ -6\sin 2t + 4\cos 2t \end{pmatrix}'
+        why: Multiply the state transition matrix by the initial state.
+      - math: '\text{amplitude} = \sqrt{3^2 + 2^2} = \sqrt{13} \approx 3.61\ \text{C}'
+        why: A combination $a\cos\omega t + b\sin\omega t$ has amplitude $\sqrt{a^2 + b^2}$.
+        check:
+          type: value
+          expr: 'sqrt(3**2 + 2**2)'
+          value: 'sqrt(13)'
+    answer: '$q = 3\cos 2t + 2\sin 2t$, $i = 4\cos 2t - 6\sin 2t$; amplitude $\sqrt{13} \approx 3.61$ C'
+    commonMistakes:
+      - >-
+        Using $\frac{\sin 2t}{2}$ in the wrong corner. The top-right entry multiplies $i_0$, and $q$ picks up $\frac{i_0}{\omega}\sin\omega t$.
+      - >-
+        Giving the amplitude as $3$ (only the initial charge): the initial current adds energy too.
+    verify:
+      type: multi
+      parts:
+        - type: matrix-exp
+          var: t
+          matrix: [['0', '1'], ['-4', '0']]
+          answer: [['cos(2*t)', 'sin(2*t)/2'], ['-2*sin(2*t)', 'cos(2*t)']]
+        - type: ode-system
+          var: t
+          funcs: [q, v]
+          odes: ["q' = v", "v' = -4*q"]
+          solution:
+            q: '3*cos(2*t) + 2*sin(2*t)'
+            v: '4*cos(2*t) - 6*sin(2*t)'
+          ics: {"q(0)": 3, "v(0)": 4}
+        - type: value
+          expr: 'sqrt(13)'
+          value: '3.605551275'
+          tol: 1.0e-6
+
+  - id: diffeq.matrix-exponential.p09
+    difficulty: 3
+    statement: 'Compute $e^{At}$ for $A = \begin{pmatrix} 1 & 2 & 0 \\ 0 & 1 & 3 \\ 0 & 0 & 1 \end{pmatrix}$ and solve $\mathbf{x}^{\prime} = A\mathbf{x}$ with $\mathbf{x}(0) = (0, 0, 1)$.'
+    hints:
+      - >-
+        $A = I + N$ where $N$ is strictly upper triangular, so $N^3 = 0$.
+      - >-
+        $N^2$ has a single nonzero entry, $2\cdot 3 = 6$, in the top-right corner. Use $e^{At} = e^{t}\left(I + Nt + \frac{N^2t^2}{2}\right)$.
+    steps:
+      - math: 'N = \begin{pmatrix} 0 & 2 & 0 \\ 0 & 0 & 3 \\ 0 & 0 & 0 \end{pmatrix},\quad N^2 = \begin{pmatrix} 0 & 0 & 6 \\ 0 & 0 & 0 \\ 0 & 0 & 0 \end{pmatrix},\quad N^3 = 0'
+        why: Each multiplication by a strictly upper-triangular matrix pushes the nonzero entries one diagonal further up.
+        check:
+          type: equal
+          lhs: '2*3'
+          rhs: '6'
+      - math: 'e^{At} = e^{t}\begin{pmatrix} 1 & 2t & 3t^2 \\ 0 & 1 & 3t \\ 0 & 0 & 1 \end{pmatrix}'
+        why: $I$ commutes with $N$; the corner entry is $\frac{6t^2}{2} = 3t^2$.
+        check:
+          type: matrix-exp
+          var: t
+          matrix: [['1', '2', '0'], ['0', '1', '3'], ['0', '0', '1']]
+          answer: [['exp(t)', '2*t*exp(t)', '3*t**2*exp(t)'], ['0', 'exp(t)', '3*t*exp(t)'], ['0', '0', 'exp(t)']]
+      - math: '\mathbf{x}(t) = e^{At}\mathbf{e}_3 = e^{t}\begin{pmatrix} 3t^2 \\ 3t \\ 1 \end{pmatrix}'
+        why: Multiplying by $\mathbf{e}_3$ picks out the third column.
+    answer: '$e^{At} = e^{t}\begin{pmatrix} 1 & 2t & 3t^2 \\ 0 & 1 & 3t \\ 0 & 0 & 1 \end{pmatrix}$; $\mathbf{x} = e^{t}(3t^2, 3t, 1)$'
+    commonMistakes:
+      - >-
+        Forgetting the $\frac{1}{2!}$ on the $N^2$ term, which gives $6t^2$ instead of $3t^2$.
+      - >-
+        Stopping at $I + Nt$: here $N^2 \ne 0$.
+    verify:
+      type: multi
+      parts:
+        - type: matrix-exp
+          var: t
+          matrix: [['1', '2', '0'], ['0', '1', '3'], ['0', '0', '1']]
+          answer: [['exp(t)', '2*t*exp(t)', '3*t**2*exp(t)'], ['0', 'exp(t)', '3*t*exp(t)'], ['0', '0', 'exp(t)']]
+        - type: ode-system
+          var: t
+          funcs: [x, y, z]
+          odes: ["x' = x + 2*y", "y' = y + 3*z", "z' = z"]
+          solution:
+            x: '3*t**2*exp(t)'
+            y: '3*t*exp(t)'
+            z: 'exp(t)'
+          ics: {"x(0)": 0, "y(0)": 0, "z(0)": 1}
+
+  - id: diffeq.matrix-exponential.p10
+    difficulty: 3
+    statement: 'A series RLC circuit with $L = 1$ H, $R = 3\ \Omega$, $C = 0.5$ F has state $(q, i)$ with $q^{\prime} = i$, $i^{\prime} = -2q - 3i$. Compute its state transition matrix $e^{At}$, and find the current $i(t)$ when the capacitor starts charged to $q(0) = 1$ C with $i(0) = 0$.'
+    hints:
+      - >-
+        $A = \begin{pmatrix} 0 & 1 \\ -2 & -3 \end{pmatrix}$ has $\lambda = -1, -2$. You can diagonalize, or use the formula $e^{At} = \frac{e^{\lambda_1t}(A - \lambda_2I) - e^{\lambda_2t}(A - \lambda_1I)}{\lambda_1 - \lambda_2}$.
+      - >-
+        With $\lambda_1 = -1$, $\lambda_2 = -2$: $e^{At} = e^{-t}(A + 2I) - e^{-2t}(A + I)$.
+    steps:
+      - math: '\lambda^2 + 3\lambda + 2 = 0\ \Rightarrow\ \lambda = -1,\ -2'
+        why: >-
+          Trace $-3$, determinant $2$. Both negative: an overdamped circuit, a stable node.
+        check:
+          type: eigen
+          matrix: [['0', '1'], ['-2', '-3']]
+          eigenvalues: ['-1', '-2']
+      - math: 'e^{At} = e^{-t}\begin{pmatrix} 2 & 1 \\ -2 & -1 \end{pmatrix} - e^{-2t}\begin{pmatrix} 1 & 1 \\ -2 & -2 \end{pmatrix}'
+        why: The two-eigenvalue (Sylvester) formula. Each bracket is $A - \lambda I$ for the other eigenvalue, which kills that mode; at $t = 0$ the two matrices differ by exactly $I$.
+      - math: 'e^{At} = \begin{pmatrix} 2e^{-t} - e^{-2t} & e^{-t} - e^{-2t} \\ -2e^{-t} + 2e^{-2t} & -e^{-t} + 2e^{-2t} \end{pmatrix}'
+        why: Combine entry by entry.
+        check:
+          type: matrix-exp
+          var: t
+          matrix: [['0', '1'], ['-2', '-3']]
+          answer: [['2*exp(-t) - exp(-2*t)', 'exp(-t) - exp(-2*t)'], ['-2*exp(-t) + 2*exp(-2*t)', '-exp(-t) + 2*exp(-2*t)']]
+      - math: 'i(t) = -2e^{-t} + 2e^{-2t}'
+        why: With $\mathbf{x}_0 = (1, 0)$ the state is the first column, and $i$ is its second entry. The current is negative as the capacitor discharges, peaking in magnitude at $t = \ln 2$ s.
+    answer: '$e^{At} = \begin{pmatrix} 2e^{-t} - e^{-2t} & e^{-t} - e^{-2t} \\ -2e^{-t} + 2e^{-2t} & -e^{-t} + 2e^{-2t} \end{pmatrix}$, $i(t) = 2e^{-2t} - 2e^{-t}$ A'
+    commonMistakes:
+      - >-
+        Pairing each exponential with its own $A - \lambda I$: $e^{\lambda_1t}$ goes with $A - \lambda_2I$.
+      - >-
+        Reading $i$ from the first row: the state vector is $(q, i)$, so $i$ is the second component.
+    verify:
+      type: multi
+      parts:
+        - type: matrix-exp
+          var: t
+          matrix: [['0', '1'], ['-2', '-3']]
+          answer: [['2*exp(-t) - exp(-2*t)', 'exp(-t) - exp(-2*t)'], ['-2*exp(-t) + 2*exp(-2*t)', '-exp(-t) + 2*exp(-2*t)']]
+        - type: ode-system
+          var: t
+          funcs: [q, v]
+          odes: ["q' = v", "v' = -2*q - 3*v"]
+          solution:
+            q: '2*exp(-t) - exp(-2*t)'
+            v: '-2*exp(-t) + 2*exp(-2*t)'
+          ics: {"q(0)": 1, "v(0)": 0}
+
+  - id: diffeq.matrix-exponential.p11
+    difficulty: 3
+    statement: 'Compute $e^{At}$ for $A = \begin{pmatrix} 1 & 4 \\ 1 & 1 \end{pmatrix}$ in two ways: (a) with the shortcut $e^{At} = e^{Tt/2}\left[\cosh(\delta t)\,I + \frac{\sinh(\delta t)}{\delta}M\right]$, $M = A - \frac{T}{2}I$; (b) by checking the top-left entry against $\mathcal{L}^{-1}\left\{(sI - A)^{-1}\right\}$.'
+    hints:
+      - >-
+        $T = 2$, so $M = A - I = \begin{pmatrix} 0 & 4 \\ 1 & 0 \end{pmatrix}$ and $M^2 = 4I$: $\delta = 2$.
+      - >-
+        $(sI - A)^{-1} = \frac{1}{(s - 1)^2 - 4}\begin{pmatrix} s - 1 & 4 \\ 1 & s - 1 \end{pmatrix}$, and $\frac{s - a}{(s - a)^2 - b^2}$ is the transform of $e^{at}\cosh bt$.
+    steps:
+      - math: 'M = \begin{pmatrix} 0 & 4 \\ 1 & 0 \end{pmatrix},\quad M^2 = 4I,\quad \delta = 2'
+        why: Subtracting half the trace leaves a matrix whose square is a scalar matrix.
+        check:
+          type: equal
+          lhs: '4*1'
+          rhs: '2**2'
+      - math: 'e^{At} = e^{t}\begin{pmatrix} \cosh 2t & 2\sinh 2t \\ \frac12\sinh 2t & \cosh 2t \end{pmatrix}'
+        why: Plug into the shortcut with $T/2 = 1$, $\delta = 2$. In exponentials this is $\frac12(e^{3t} + e^{-t})$ on the diagonal; the eigenvalues are $3$ and $-1$.
+        check:
+          type: matrix-exp
+          var: t
+          matrix: [['1', '4'], ['1', '1']]
+          answer: [['exp(t)*cosh(2*t)', '2*exp(t)*sinh(2*t)'], ['exp(t)*sinh(2*t)/2', 'exp(t)*cosh(2*t)']]
+      - math: '\left[(sI - A)^{-1}\right]_{11} = \frac{s - 1}{(s - 1)^2 - 4}\ \longleftrightarrow\ e^{t}\cosh 2t'
+        why: The first shifting theorem applied to $\frac{s}{s^2 - 4} \leftrightarrow \cosh 2t$. The two methods agree.
+        check:
+          type: inverse-laplace
+          t: t
+          s: s
+          F: '(s - 1)/((s - 1)**2 - 4)'
+          f: 'exp(t)*cosh(2*t)'
+    answer: '$e^{At} = e^{t}\begin{pmatrix} \cosh 2t & 2\sinh 2t \\ \frac12\sinh 2t & \cosh 2t \end{pmatrix}$'
+    commonMistakes:
+      - >-
+        Using $\cos$ and $\sin$: $M^2 = +4I$ gives hyperbolic functions (real eigenvalues); only $M^2 = -\omega^2I$ gives trigonometric ones.
+      - >-
+        Forgetting to divide $\sinh(\delta t)$ by $\delta$, which doubles the off-diagonal entries.
+    verify:
+      type: multi
+      parts:
+        - type: matrix-exp
+          var: t
+          matrix: [['1', '4'], ['1', '1']]
+          answer: [['exp(t)*cosh(2*t)', '2*exp(t)*sinh(2*t)'], ['exp(t)*sinh(2*t)/2', 'exp(t)*cosh(2*t)']]
+        - type: inverse-laplace
+          t: t
+          s: s
+          F: '(s - 1)/((s - 1)**2 - 4)'
+          f: 'exp(t)*cosh(2*t)'
+
+  - id: diffeq.matrix-exponential.p12
+    difficulty: 3
+    statement: 'Suppose $e^{At} = \begin{pmatrix} e^{-t} & 0 \\ e^{t} - e^{-t} & e^{t} \end{pmatrix}$. (a) Find $A$. (b) Write down $e^{-At}$. (c) Solve $\mathbf{x}^{\prime} = A\mathbf{x}$ with the condition $\mathbf{x}(1) = (1, 0)$ given at $t = 1$.'
+    hints:
+      - >-
+        Differentiate: $\frac{d}{dt}e^{At} = Ae^{At}$, and at $t = 0$ this is just $A$.
+      - >-
+        $e^{-At}$ is $e^{At}$ with $t$ replaced by $-t$. For (c) use $\mathbf{x}(t) = e^{A(t - 1)}\mathbf{x}(1)$.
+    steps:
+      - math: 'A = \left.\frac{d}{dt}e^{At}\right|_{t=0} = \begin{pmatrix} -1 & 0 \\ 1 + 1 & 1 \end{pmatrix} = \begin{pmatrix} -1 & 0 \\ 2 & 1 \end{pmatrix}'
+        why: Differentiate each entry, then set $t = 0$. The derivative of $e^{t} - e^{-t}$ is $e^{t} + e^{-t}$, which is $2$ at $0$.
+        check:
+          type: matrix-exp
+          var: t
+          matrix: [['-1', '0'], ['2', '1']]
+          answer: [['exp(-t)', '0'], ['exp(t) - exp(-t)', 'exp(t)']]
+      - math: 'e^{-At} = \begin{pmatrix} e^{t} & 0 \\ e^{-t} - e^{t} & e^{-t} \end{pmatrix}'
+        why: $e^{-At} = e^{A(-t)}$ is the inverse of $e^{At}$; you can check that their product is $I$.
+      - math: '\mathbf{x}(t) = e^{A(t - 1)}\begin{pmatrix} 1 \\ 0 \end{pmatrix} = \begin{pmatrix} e^{-(t - 1)} \\ e^{t - 1} - e^{-(t - 1)} \end{pmatrix}'
+        why: The matrix exponential transports the state from time $1$ to time $t$, so its argument is the elapsed time $t - 1$.
+    answer: '(a) $A = \begin{pmatrix} -1 & 0 \\ 2 & 1 \end{pmatrix}$; (b) $e^{-At} = \begin{pmatrix} e^{t} & 0 \\ e^{-t} - e^{t} & e^{-t} \end{pmatrix}$; (c) $\mathbf{x} = \left(e^{1 - t},\ e^{t - 1} - e^{1 - t}\right)$'
+    commonMistakes:
+      - >-
+        Using $e^{At}\mathbf{x}(1)$ in part (c), which matches the condition at $t = 0$ instead of $t = 1$.
+      - >-
+        Inverting $e^{At}$ entry by entry ($1/e^{-t}$ and so on) instead of replacing $t$ by $-t$.
+    verify:
+      type: multi
+      parts:
+        - type: matrix-exp
+          var: t
+          matrix: [['-1', '0'], ['2', '1']]
+          answer: [['exp(-t)', '0'], ['exp(t) - exp(-t)', 'exp(t)']]
+        - type: matrix-exp
+          var: t
+          matrix: [['1', '0'], ['-2', '-1']]
+          answer: [['exp(t)', '0'], ['exp(-t) - exp(t)', 'exp(-t)']]
+        - type: ode-system
+          var: t
+          funcs: [x, y]
+          odes: ["x' = -x", "y' = 2*x + y"]
+          solution:
+            x: 'exp(1 - t)'
+            y: 'exp(t - 1) - exp(1 - t)'
+          ics: {"x(1)": 1, "y(1)": 0}

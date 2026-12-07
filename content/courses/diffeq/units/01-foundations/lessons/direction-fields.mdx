@@ -1,9 +1,113 @@
 ---
 id: diffeq.direction-fields
 title: Direction fields
-status: planned
+status: ready
 prerequisites:
   - diffeq.solutions-ivps
   - calc2.direction-fields
-estMinutes: 25
+estMinutes: 35
+description: Read the behavior of every solution of y′ = f(t, y) from a picture of slopes, using isoclines, nullclines, concavity, equilibria, fences and funnels, before solving anything.
+summary:
+  - label: Direction field
+    tex: '\text{at each }(t, y)\text{ draw a segment of slope } f(t, y)'
+  - label: Isocline of slope m
+    tex: 'f(t, y) = m'
+  - label: Nullcline (horizontal segments)
+    tex: 'f(t, y) = 0'
+  - label: Concavity along solutions
+    tex: 'y^{\prime\prime} = f_t + f_y\,f'
+  - label: Equilibrium (autonomous)
+    tex: 'y^{\prime} = f(y),\ f(c) = 0 \ \Rightarrow\ y \equiv c'
 ---
+
+## A picture of every solution at once
+
+The equation $y^{\prime} = f(t, y)$ is a rule that assigns a **slope** to every point of the $ty$-plane. If a solution curve passes through $(t, y)$, it must pass with slope $f(t, y)$. Draw a short segment with that slope at a grid of points and you have the **direction field** (or slope field). A solution is a curve that is tangent to the field everywhere: you can sketch it by "going with the flow", like a leaf on a stream.
+
+This matters because most differential equations **cannot be solved in closed form**. The field shows long-term behavior, equilibria, stability and blow-up without a formula, and it is the picture behind every numerical method you will meet.
+
+<SlopeField preset="logistic" showEuler />
+
+Switch presets above. In the logistic field, every solution starting above $0$ is pulled toward the same horizontal line; in the Riccati field, some solutions shoot off to infinity in finite time. Turn on Euler steps to see a numerical method literally walk along the segments.
+
+## Tools for drawing a field by hand
+
+<Definition term="Isocline and nullcline">
+For $y^{\prime} = f(t, y)$, the **isocline** of slope $m$ is the curve $f(t, y) = m$. Every segment on it has the same slope $m$. The isocline with $m = 0$ is the **nullcline**: there the segments are horizontal, so solutions have a local max, min or flat spot where they cross it.
+</Definition>
+
+Drawing a few isoclines (dashed) and putting identical segments along each is far faster than computing a grid. For $y^{\prime} = t - y$ the isoclines are the parallel lines $y = t - m$; for $y^{\prime} = t^2 + y^2$ they are circles of radius $\sqrt m$, so the field gets steeper as you move away from the origin.
+
+**Concavity is free.** Differentiate along a solution with the chain rule:
+$$
+y^{\prime\prime} = \frac{d}{dt}f\left(t, y(t)\right) = f_t + f_y\,y^{\prime} = f_t + f_y\,f.
+$$
+The curve $f_t + f_y f = 0$ separates regions where solutions are concave up from where they are concave down. Solutions cannot have inflection points anywhere else.
+
+<Theorem name="Solution curves do not cross">
+If $f$ and $\partial f/\partial y$ are continuous near a point, exactly one solution passes through it (the existence and uniqueness theorem, later in this unit). So in such a region **solution curves never cross or touch**. They can only approach each other asymptotically.
+</Theorem>
+
+**Autonomous fields.** When $f$ depends on $y$ only, $y^{\prime} = f(y)$, the isoclines are horizontal lines: shifting the picture left or right changes nothing. Every root $c$ of $f$ gives an **equilibrium solution** $y \equiv c$, and by the no-crossing rule other solutions are trapped between consecutive equilibria. The sign of $f$ between them tells you whether solutions rise or fall.
+
+## Fences and funnels
+
+A **lower fence** is a curve $y = \alpha(t)$ with $\alpha^{\prime}(t) < f(t, \alpha(t))$: the field points up through it, so a solution above it can never cross down. An **upper fence** $\beta$ has $\beta^{\prime}(t) > f(t, \beta(t))$. A lower fence below an upper fence that come together form a **funnel**: every solution that enters stays trapped, and if the fences converge, all those solutions converge to the same behavior. Reverse the inequalities and you get an **antifunnel**, which solutions leave, except (typically) one exceptional solution that stays inside forever.
+
+<KeyIdea>Before solving, ask the field four questions: where are the slopes zero (nullcline), where are solutions concave up or down ($f_t + f_y f$), which curves are fences, and what happens as $t \to \infty$. The answers often settle the question you were actually asked.</KeyIdea>
+
+## Worked examples
+
+<WorkedExample title="Isoclines and a straight-line solution">
+Sketch the field of $y^{\prime} = t - y$ and find the solution it suggests as $t \to \infty$.
+
+<Solution>
+Isoclines: $t - y = m$, the lines $y = t - m$, all of slope $1$. On the isocline $m = 1$, which is $y = t - 1$, the segments have slope $1$, the same as the line itself. So the line is tangent to the field everywhere: **it is a solution**. Check: $y = t - 1$ gives $y^{\prime} = 1$ and $t - y = 1$.
+
+Concavity: $y^{\prime\prime} = f_t + f_y f = 1 - (t - y) = y - t + 1$. Above the line $y = t - 1$, solutions are concave up and fall toward it; below, they are concave down and rise toward it. Since curves can't cross, every solution approaches $y = t - 1$. (The exact solution $y = t - 1 + Ce^{-t}$ confirms it.)
+</Solution>
+</WorkedExample>
+
+<WorkedExample title="Applied: the field of a cooling cup of coffee">
+Newton's law: $T^{\prime} = -0.1\,(T - 20)$, time in minutes. Describe the field and the fate of a $90°$C cup.
+
+<Solution>
+$f$ depends only on $T$, so the field is autonomous: every horizontal line is an isocline. The nullcline is $T = 20$, an equilibrium. Above it the slope is negative (at $T = 90$ it is $-7°$C per minute), below it positive. Every solution heads to $20°$C and none crosses the line $T = 20$. The cup approaches room temperature but never reaches it in finite time, exactly what $T = 20 + 70e^{-0.1t}$ says.
+</Solution>
+</WorkedExample>
+
+<WorkedExample title="A funnel for y′ = y² − t">
+The equation $y^{\prime} = y^2 - t$ has no elementary solution. Show that solutions near the lower branch of the nullcline $y = -\sqrt t$ get trapped there for large $t$.
+
+<Solution>
+The nullcline is $y^2 = t$, two branches $y = \pm\sqrt t$. Between them $f < 0$ (solutions fall); outside them $f > 0$.
+
+Check $\alpha(t) = -\sqrt t$: its slope is $\alpha^{\prime} = -\frac{1}{2\sqrt t}$, while the field there is $f = t - t = 0$. Since $\alpha^{\prime} < f$, the field points **above** the curve: $\alpha$ is a lower fence.
+
+Now try $\beta(t) = -\sqrt t + \frac{1}{2\sqrt t}$ for $t > 1$, slightly above. The field there is $f = \beta^2 - t = -1 + \frac{1}{4t}$, while $\beta^{\prime} = -\frac{1}{2\sqrt t} - \frac{1}{4t^{3/2}}$, which is greater than $f$ for $t > 1$. So $\beta$ is an upper fence. The two fences converge, forming a funnel: every solution that enters behaves like $-\sqrt t$ as $t \to \infty$. Near the upper branch $+\sqrt t$ the inequalities reverse and you get an antifunnel; solutions above it blow up and those below it fall into the funnel.
+</Solution>
+</WorkedExample>
+
+<Callout kind="ee" title="Why an engineer reads fields">
+- **Nonlinear circuits.** A capacitor charged through a diode or a saturating inductor gives an equation like $v^{\prime} = f(v)$ with no closed form. The field (or its 1-D version, the phase line) tells you where the voltage settles and whether that operating point is stable.
+- **Simulation sanity checks.** SPICE and MATLAB's `ode45` step along the field. If your simulated curve crosses an equilibrium line or cuts across segments, the step size or model is wrong.
+- **Control intuition.** A stable operating point is a funnel; an unstable one is an antifunnel. The same picture returns in two dimensions as the phase plane.
+</Callout>
+
+<Callout kind="warning">
+- Segments have slope $f(t, y)$ at the point $(t, y)$; don't swap the roles of $t$ and $y$ when evaluating.
+- An isocline is **not** a solution curve in general. It is one only if its own slope equals $m$ (as $y = t - 1$ does for $y^{\prime} = t - y$).
+- Where uniqueness holds, solution curves never cross. If your sketch has two curves crossing, one of them is drawn wrong.
+- A field tells you nothing about intervals where $f$ is undefined: there, solutions can stop.
+</Callout>
+
+<Callout kind="tip" title="Compute concavity, not more slopes">
+Students often fill a page with dozens of slope computations. Two curves do more work: the nullcline $f = 0$ and the inflection locus $f_t + f_y f = 0$. Together they cut the plane into regions where you know both whether solutions rise or fall and which way they bend, which pins down the sketch with almost no arithmetic.
+</Callout>
+
+## Further reading
+
+- MIT OCW 18.03SC, [*Differential Equations*, Unit I: First-order equations](https://ocw.mit.edu/courses/18-03sc-differential-equations-fall-2011/): direction fields, isoclines and integral curves, with a mathlet for drawing them.
+- Paul Dawkins, [*Direction Fields*](https://tutorial.math.lamar.edu/Classes/DE/DirectionFields.aspx), Paul's Online Notes.
+- Jiří Lebl, [*Notes on Diffy Qs*, §1.2 Slope fields](https://www.jirka.org/diffyqs/html/slopefields_section.html).
+- Hubbard and West, *Differential Equations: A Dynamical Systems Approach*, Part I, Ch. 1: the original treatment of fences, funnels and antifunnels.

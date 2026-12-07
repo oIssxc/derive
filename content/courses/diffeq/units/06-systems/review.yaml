@@ -1,0 +1,568 @@
+unit: diffeq.systems
+title: Systems of differential equations · mixed exam review
+problems:
+  - id: diffeq.systems.review.r01
+    topic: diffeq.linear-algebra-review
+    difficulty: 1
+    statement: 'Find the eigenvalues and eigenvectors of $A = \begin{pmatrix} 4 & -2 \\ 1 & 1 \end{pmatrix}$.'
+    hints:
+      - >-
+        For a $2\times 2$ matrix, $\lambda^2 - T\lambda + D = 0$ with $T$ the trace and $D$ the determinant.
+      - >-
+        $T = 5$, $D = 6$. For each root, find the null space of $A - \lambda I$.
+    steps:
+      - math: '\lambda^2 - 5\lambda + 6 = 0\ \Rightarrow\ \lambda = 2,\ 3'
+        why: The characteristic polynomial factors as $(\lambda - 2)(\lambda - 3)$.
+        check:
+          type: solve
+          var: r
+          equation: 'r**2 - 5*r + 6 = 0'
+          solutions: ['2', '3']
+      - math: 'A - 2I = \begin{pmatrix} 2 & -2 \\ 1 & -1 \end{pmatrix}\ \Rightarrow\ \mathbf{v}_1 = \begin{pmatrix} 1 \\ 1 \end{pmatrix}'
+        why: Both rows say $v_1 = v_2$.
+      - math: 'A - 3I = \begin{pmatrix} 1 & -2 \\ 1 & -2 \end{pmatrix}\ \Rightarrow\ \mathbf{v}_2 = \begin{pmatrix} 2 \\ 1 \end{pmatrix}'
+        why: Both rows say $v_1 = 2v_2$.
+    answer: '$\lambda = 2$ with $(1, 1)$; $\lambda = 3$ with $(2, 1)$'
+    commonMistakes:
+      - >-
+        Using $\lambda^2 + T\lambda + D$: the trace enters with a minus sign.
+    verify:
+      type: eigen
+      matrix: [['4', '-2'], ['1', '1']]
+      eigenvalues: ['2', '3']
+      eigenvectors:
+        - {value: '2', vector: ['1', '1']}
+        - {value: '3', vector: ['2', '1']}
+
+  - id: diffeq.systems.review.r02
+    topic: diffeq.higher-order-to-systems
+    difficulty: 1
+    statement: 'Write $y^{\prime\prime} + 4y^{\prime} + 3y = 0$, $y(0) = 1$, $y^{\prime}(0) = 0$ as a first-order system for $(y, v)$ with $v = y^{\prime}$, and solve it.'
+    hints:
+      - >-
+        $y^{\prime} = v$ and $v^{\prime} = y^{\prime\prime} = -3y - 4v$.
+      - >-
+        The companion matrix has eigenvalues equal to the characteristic roots, $-1$ and $-3$.
+    steps:
+      - math: '\begin{pmatrix} y \\ v \end{pmatrix}^{\prime} = \begin{pmatrix} 0 & 1 \\ -3 & -4 \end{pmatrix}\begin{pmatrix} y \\ v \end{pmatrix}'
+        why: The first row defines $v$; the second row is the original equation solved for $y^{\prime\prime}$.
+      - math: '\lambda^2 + 4\lambda + 3 = 0\ \Rightarrow\ \lambda = -1,\ -3'
+        why: The characteristic polynomial of a companion matrix is the characteristic polynomial of the original equation.
+        check:
+          type: eigen
+          matrix: [['0', '1'], ['-3', '-4']]
+          eigenvalues: ['-1', '-3']
+      - math: 'y = \tfrac32 e^{-t} - \tfrac12 e^{-3t},\qquad v = -\tfrac32 e^{-t} + \tfrac32 e^{-3t}'
+        why: 'From $y = c_1e^{-t} + c_2e^{-3t}$: $c_1 + c_2 = 1$ and $-c_1 - 3c_2 = 0$. Then $v = y^{\prime}$.'
+        expr: '3*exp(-t)/2 - exp(-3*t)/2'
+    answer: '$y^{\prime} = v$, $v^{\prime} = -3y - 4v$; $y = \tfrac32 e^{-t} - \tfrac12 e^{-3t}$, $v = -\tfrac32 e^{-t} + \tfrac32 e^{-3t}$'
+    commonMistakes:
+      - >-
+        Writing the bottom row as $(3, 4)$: the coefficients change sign when you solve for $y^{\prime\prime}$.
+    verify:
+      type: ode-system
+      var: t
+      funcs: [y, v]
+      odes: ["y' = v", "v' = -3*y - 4*v"]
+      solution:
+        y: '3*exp(-t)/2 - exp(-3*t)/2'
+        v: '-3*exp(-t)/2 + 3*exp(-3*t)/2'
+      ics: {"y(0)": 1, "v(0)": 0}
+
+  - id: diffeq.systems.review.r03
+    topic: diffeq.phase-plane
+    difficulty: 1
+    statement: 'Classify the origin of $\mathbf{x}^{\prime} = \begin{pmatrix} 1 & 3 \\ -2 & -4 \end{pmatrix}\mathbf{x}$ using only the trace and determinant.'
+    hints:
+      - >-
+        Check the sign of $D$ first, then the sign of $T$, then the sign of $T^2 - 4D$.
+      - >-
+        $T = -3$, $D = -4 + 6 = 2$.
+    steps:
+      - math: 'T = -3,\quad D = 2 > 0'
+        why: Positive determinant rules out a saddle; negative trace means stable.
+      - math: 'T^2 - 4D = 9 - 8 = 1 > 0'
+        why: A positive discriminant means two real eigenvalues ($-1$ and $-2$), so a node rather than a spiral.
+        check:
+          type: eigen
+          matrix: [['1', '3'], ['-2', '-4']]
+          eigenvalues: ['-1', '-2']
+    answer: 'A stable node'
+    commonMistakes:
+      - >-
+        Calling it a saddle because $A$ has a negative entry: only the sign of $\det A$ decides that.
+    verify:
+      type: classify
+      matrix: [['1', '3'], ['-2', '-4']]
+      kind: stable node
+
+  - id: diffeq.systems.review.r04
+    topic: diffeq.real-eigenvalues
+    difficulty: 1
+    statement: 'Find the general solution of $\mathbf{x}^{\prime} = \begin{pmatrix} 1 & 2 \\ 3 & 2 \end{pmatrix}\mathbf{x}$.'
+    hints:
+      - >-
+        $T = 3$, $D = -4$: the eigenvalues have opposite signs.
+      - >-
+        $\lambda = 4$ and $\lambda = -1$. Find an eigenvector for each.
+    steps:
+      - math: '\lambda^2 - 3\lambda - 4 = 0\ \Rightarrow\ \lambda = 4,\ -1'
+        why: Characteristic polynomial from trace and determinant.
+      - math: '\lambda = 4:\ \begin{pmatrix} -3 & 2 \\ 3 & -2 \end{pmatrix}\mathbf{v} = \mathbf{0},\ \mathbf{v} = \begin{pmatrix} 2 \\ 3 \end{pmatrix};\qquad \lambda = -1:\ \mathbf{v} = \begin{pmatrix} 1 \\ -1 \end{pmatrix}'
+        why: Read each eigenvector off one row of $A - \lambda I$.
+        check:
+          type: eigen
+          matrix: [['1', '2'], ['3', '2']]
+          eigenvalues: ['4', '-1']
+          eigenvectors:
+            - {value: '4', vector: ['2', '3']}
+            - {value: '-1', vector: ['1', '-1']}
+      - math: '\mathbf{x} = c_1\begin{pmatrix} 2 \\ 3 \end{pmatrix}e^{4t} + c_2\begin{pmatrix} 1 \\ -1 \end{pmatrix}e^{-t}'
+        why: Superpose the two straight-line solutions. The origin is a saddle.
+        expr: '2*C1*exp(4*t) + C2*exp(-t)'
+    answer: '$\mathbf{x} = c_1(2, 3)e^{4t} + c_2(1, -1)e^{-t}$'
+    commonMistakes:
+      - >-
+        Pairing each eigenvector with the other eigenvalue's exponential.
+    verify:
+      type: ode-system
+      var: t
+      funcs: [x, y]
+      odes: ["x' = x + 2*y", "y' = 3*x + 2*y"]
+      solution:
+        x: '2*C1*exp(4*t) + C2*exp(-t)'
+        y: '3*C1*exp(4*t) - C2*exp(-t)'
+
+  - id: diffeq.systems.review.r05
+    topic: diffeq.complex-eigenvalues
+    difficulty: 2
+    statement: 'Solve $\mathbf{x}^{\prime} = \begin{pmatrix} 1 & -5 \\ 1 & -3 \end{pmatrix}\mathbf{x}$, $\mathbf{x}(0) = \begin{pmatrix} 1 \\ 1 \end{pmatrix}$.'
+    hints:
+      - >-
+        $T = -2$, $D = 2$: $\lambda = -1 \pm i$. Find a complex eigenvector for $-1 + i$.
+      - >-
+        The second row of $A - (-1 + i)I$ is $(1, -2 - i)$, so $\mathbf{v} = (2 + i, 1)$. Take real and imaginary parts of $\mathbf{v}e^{(-1 + i)t}$.
+    steps:
+      - math: '\lambda = -1 \pm i,\qquad \mathbf{v} = \begin{pmatrix} 2 + i \\ 1 \end{pmatrix}'
+        why: Roots of $\lambda^2 + 2\lambda + 2$; the eigenvector comes from the second row, $v_1 = (2 + i)v_2$.
+        check:
+          type: eigen
+          matrix: [['1', '-5'], ['1', '-3']]
+          eigenvalues: ['-1 + I', '-1 - I']
+          eigenvectors:
+            - {value: '-1 + I', vector: ['2 + I', '1']}
+      - math: '\mathbf{x} = e^{-t}\left[c_1\begin{pmatrix} 2\cos t - \sin t \\ \cos t \end{pmatrix} + c_2\begin{pmatrix} \cos t + 2\sin t \\ \sin t \end{pmatrix}\right]'
+        why: Expand $e^{-t}(\cos t + i\sin t)(2 + i, 1)$ and keep the real and imaginary parts.
+      - math: 'c_1\begin{pmatrix} 2 \\ 1 \end{pmatrix} + c_2\begin{pmatrix} 1 \\ 0 \end{pmatrix} = \begin{pmatrix} 1 \\ 1 \end{pmatrix}\ \Rightarrow\ c_1 = 1,\ c_2 = -1'
+        why: Evaluate at $t = 0$.
+      - math: '\mathbf{x} = e^{-t}\begin{pmatrix} \cos t - 3\sin t \\ \cos t - \sin t \end{pmatrix}'
+        why: Combine. The origin is a stable spiral.
+        expr: 'exp(-t)*(cos(t) - 3*sin(t))'
+    answer: '$\mathbf{x} = e^{-t}\left(\cos t - 3\sin t,\ \cos t - \sin t\right)$'
+    commonMistakes:
+      - >-
+        Using the complex solution and its conjugate as the two real solutions: take the real and imaginary parts of one of them.
+    verify:
+      type: ode-system
+      var: t
+      funcs: [x, y]
+      odes: ["x' = x - 5*y", "y' = x - 3*y"]
+      solution:
+        x: 'exp(-t)*(cos(t) - 3*sin(t))'
+        y: 'exp(-t)*(cos(t) - sin(t))'
+      ics: {"x(0)": 1, "y(0)": 1}
+
+  - id: diffeq.systems.review.r06
+    topic: diffeq.repeated-eigenvalues
+    difficulty: 2
+    statement: 'Solve $\mathbf{x}^{\prime} = \begin{pmatrix} 3 & -1 \\ 1 & 1 \end{pmatrix}\mathbf{x}$, $\mathbf{x}(0) = \begin{pmatrix} 1 \\ 2 \end{pmatrix}$, and classify the origin.'
+    hints:
+      - >-
+        $T = 4$, $D = 4$: $T^2 = 4D$, so $\lambda = 2$ is double.
+      - >-
+        Since $(A - 2I)^2 = 0$, the solution is $e^{2t}\left[\mathbf{x}_0 + t(A - 2I)\mathbf{x}_0\right]$.
+    steps:
+      - math: '\lambda = 2\ \text{(double)},\quad A - 2I = \begin{pmatrix} 1 & -1 \\ 1 & -1 \end{pmatrix} \ne 0'
+        why: Only one eigenvector direction, $(1, 1)$, so the matrix is defective.
+        check:
+          type: eigen
+          matrix: [['3', '-1'], ['1', '1']]
+          eigenvalues: ['2', '2']
+          eigenvectors:
+            - {value: '2', vector: ['1', '1']}
+      - math: '(A - 2I)\mathbf{x}_0 = \begin{pmatrix} -1 \\ -1 \end{pmatrix}'
+        why: This is the coefficient of $t$; it is automatically an eigenvector.
+      - math: '\mathbf{x} = e^{2t}\begin{pmatrix} 1 - t \\ 2 - t \end{pmatrix}'
+        why: The series for $e^{(A - 2I)t}$ stops after two terms. The origin is an unstable degenerate node.
+        expr: 'exp(2*t)*(1 - t)'
+    answer: '$\mathbf{x} = e^{2t}(1 - t, 2 - t)$; an unstable degenerate node'
+    commonMistakes:
+      - >-
+        Writing the second solution as $t\mathbf{v}e^{2t}$ without the generalized eigenvector term.
+    verify:
+      type: multi
+      parts:
+        - type: ode-system
+          var: t
+          funcs: [x, y]
+          odes: ["x' = 3*x - y", "y' = x + y"]
+          solution:
+            x: 'exp(2*t)*(1 - t)'
+            y: 'exp(2*t)*(2 - t)'
+          ics: {"x(0)": 1, "y(0)": 2}
+        - type: classify
+          matrix: [['3', '-1'], ['1', '1']]
+          kind: unstable degenerate node
+
+  - id: diffeq.systems.review.r07
+    topic: diffeq.matrix-exponential
+    difficulty: 2
+    statement: 'Compute $e^{At}$ for $A = \begin{pmatrix} -1 & 4 \\ -1 & -1 \end{pmatrix}$.'
+    hints:
+      - >-
+        Split off half the trace: $A = -I + M$ with $M = \begin{pmatrix} 0 & 4 \\ -1 & 0 \end{pmatrix}$.
+      - >-
+        $M^2 = -4I$, so $e^{Mt} = \cos(2t)\,I + \frac{\sin 2t}{2}M$.
+    steps:
+      - math: 'M^2 = \begin{pmatrix} -4 & 0 \\ 0 & -4 \end{pmatrix}'
+        why: Cayley-Hamilton for a trace-zero matrix gives $M^2 = -(\det M)I$.
+        check:
+          type: equal
+          lhs: '4*(-1)'
+          rhs: '-4'
+      - math: 'e^{Mt} = \begin{pmatrix} \cos 2t & 2\sin 2t \\ -\frac12\sin 2t & \cos 2t \end{pmatrix}'
+        why: Even powers of $M$ give the cosine series, odd powers $\frac{\sin 2t}{2}M$.
+        check:
+          type: matrix-exp
+          var: t
+          matrix: [['0', '4'], ['-1', '0']]
+          answer: [['cos(2*t)', '2*sin(2*t)'], ['-sin(2*t)/2', 'cos(2*t)']]
+      - math: 'e^{At} = e^{-t}\begin{pmatrix} \cos 2t & 2\sin 2t \\ -\frac12\sin 2t & \cos 2t \end{pmatrix}'
+        why: $-I$ commutes with $M$, so $e^{At} = e^{-t}e^{Mt}$.
+    answer: '$e^{At} = e^{-t}\begin{pmatrix} \cos 2t & 2\sin 2t \\ -\frac12\sin 2t & \cos 2t \end{pmatrix}$'
+    commonMistakes:
+      - >-
+        Exponentiating each entry of $A$.
+      - >-
+        Putting $\frac12$ in the wrong corner: check that the derivative at $t = 0$ reproduces $A$.
+    verify:
+      type: matrix-exp
+      var: t
+      matrix: [['-1', '4'], ['-1', '-1']]
+      answer: [['exp(-t)*cos(2*t)', '2*exp(-t)*sin(2*t)'], ['-exp(-t)*sin(2*t)/2', 'exp(-t)*cos(2*t)']]
+
+  - id: diffeq.systems.review.r08
+    topic: diffeq.nonhomogeneous-systems
+    difficulty: 2
+    statement: 'Find the general solution of $\mathbf{x}^{\prime} = \begin{pmatrix} 2 & -1 \\ 3 & -2 \end{pmatrix}\mathbf{x} + \begin{pmatrix} 0 \\ e^{2t} \end{pmatrix}$.'
+    hints:
+      - >-
+        The eigenvalues are $\pm 1$, so $r = 2$ is not resonant: guess $\mathbf{a}e^{2t}$.
+      - >-
+        Solve $(2I - A)\mathbf{a} = (0, 1)$.
+    steps:
+      - math: '\lambda = 1:\ \begin{pmatrix} 1 \\ 1 \end{pmatrix},\qquad \lambda = -1:\ \begin{pmatrix} 1 \\ 3 \end{pmatrix}'
+        why: $T = 0$, $D = -1$; eigenvectors from the first row of $A - \lambda I$.
+        check:
+          type: eigen
+          matrix: [['2', '-1'], ['3', '-2']]
+          eigenvalues: ['1', '-1']
+          eigenvectors:
+            - {value: '1', vector: ['1', '1']}
+            - {value: '-1', vector: ['1', '3']}
+      - math: '\begin{pmatrix} 0 & 1 \\ -3 & 4 \end{pmatrix}\mathbf{a} = \begin{pmatrix} 0 \\ 1 \end{pmatrix}\ \Rightarrow\ \mathbf{a} = \begin{pmatrix} -\frac13 \\ 0 \end{pmatrix}'
+        why: The first row gives $a_2 = 0$, then $-3a_1 = 1$.
+      - math: '\mathbf{x} = c_1\begin{pmatrix} 1 \\ 1 \end{pmatrix}e^{t} + c_2\begin{pmatrix} 1 \\ 3 \end{pmatrix}e^{-t} - \frac13\begin{pmatrix} 1 \\ 0 \end{pmatrix}e^{2t}'
+        why: Complementary plus particular.
+        expr: 'C1*exp(t) + C2*exp(-t) - exp(2*t)/3'
+    answer: '$\mathbf{x} = c_1(1, 1)e^{t} + c_2(1, 3)e^{-t} - \frac13(1, 0)e^{2t}$'
+    commonMistakes:
+      - >-
+        Assuming the response appears only in the forced component $x_2$; here it is the other way round.
+    verify:
+      type: ode-system
+      var: t
+      funcs: [x, y]
+      odes: ["x' = 2*x - y", "y' = 3*x - 2*y + exp(2*t)"]
+      solution:
+        x: 'C1*exp(t) + C2*exp(-t) - exp(2*t)/3'
+        y: 'C1*exp(t) + 3*C2*exp(-t)'
+
+  - id: diffeq.systems.review.r09
+    topic: diffeq.phase-plane
+    difficulty: 2
+    statement: 'A series RLC circuit with $L = 1$ H and $C = 0.25$ F has state $(q, i)$ with $A = \begin{pmatrix} 0 & 1 \\ -4 & -R \end{pmatrix}$. Classify the origin for $R = 2$, $R = 4$ and $R = 5$ ohms, and name the kind of damping in each case.'
+    hints:
+      - >-
+        $T = -R$ and $D = 4$ for every $R$; only the discriminant $R^2 - 16$ changes.
+      - >-
+        $R^2 < 16$: complex eigenvalues; $R^2 = 16$: a double eigenvalue; $R^2 > 16$: two real ones.
+    steps:
+      - math: 'R = 2:\ T^2 - 4D = 4 - 16 < 0'
+        why: Complex eigenvalues with negative real part, a stable spiral (underdamped).
+        check:
+          type: classify
+          matrix: [['0', '1'], ['-4', '-2']]
+          kind: stable spiral
+      - math: 'R = 4:\ T^2 - 4D = 0,\ A \ne -2I'
+        why: A double eigenvalue $-2$ with one eigenvector, a stable degenerate node (critically damped).
+        check:
+          type: classify
+          matrix: [['0', '1'], ['-4', '-4']]
+          kind: stable degenerate node
+      - math: 'R = 5:\ T^2 - 4D = 9 > 0'
+        why: Two negative real eigenvalues, $-1$ and $-4$, a stable node (overdamped).
+        check:
+          type: classify
+          matrix: [['0', '1'], ['-4', '-5']]
+          kind: stable node
+    answer: '$R = 2$: stable spiral (underdamped); $R = 4$: stable degenerate node (critically damped); $R = 5$: stable node (overdamped)'
+    commonMistakes:
+      - >-
+        Calling the critically damped case a star: a star needs $A$ to be a multiple of $I$.
+    verify:
+      type: multi
+      parts:
+        - type: classify
+          matrix: [['0', '1'], ['-4', '-2']]
+          kind: stable spiral
+        - type: classify
+          matrix: [['0', '1'], ['-4', '-4']]
+          kind: stable degenerate node
+        - type: classify
+          matrix: [['0', '1'], ['-4', '-5']]
+          kind: stable node
+
+  - id: diffeq.systems.review.r10
+    topic: diffeq.higher-order-to-systems
+    difficulty: 2
+    statement: 'Two unit masses are connected to walls and to each other by three identical springs ($k = 1$), so $x_1^{\prime\prime} = -2x_1 + x_2$ and $x_2^{\prime\prime} = x_1 - 2x_2$. Write this as $\mathbf{x}^{\prime\prime} = K\mathbf{x}$, find the two normal-mode frequencies, and verify the in-phase mode $x_1 = x_2 = \cos t$.'
+    hints:
+      - >-
+        Try $\mathbf{x} = \mathbf{v}\cos\omega t$: then $-\omega^2\mathbf{v} = K\mathbf{v}$, so $-\omega^2$ is an eigenvalue of $K$.
+      - >-
+        $K = \begin{pmatrix} -2 & 1 \\ 1 & -2 \end{pmatrix}$ has eigenvalues $-1$ and $-3$.
+    steps:
+      - math: 'K = \begin{pmatrix} -2 & 1 \\ 1 & -2 \end{pmatrix}:\ \mu = -1\ \text{with}\ \begin{pmatrix} 1 \\ 1 \end{pmatrix},\quad \mu = -3\ \text{with}\ \begin{pmatrix} 1 \\ -1 \end{pmatrix}'
+        why: $T = -4$, $D = 3$, so $\mu^2 + 4\mu + 3 = 0$.
+        check:
+          type: eigen
+          matrix: [['-2', '1'], ['1', '-2']]
+          eigenvalues: ['-1', '-3']
+          eigenvectors:
+            - {value: '-1', vector: ['1', '1']}
+            - {value: '-3', vector: ['1', '-1']}
+      - math: '\omega_1 = 1,\qquad \omega_2 = \sqrt3'
+        why: $\omega = \sqrt{-\mu}$. In the slow mode the masses move together and the middle spring is never stretched; in the fast mode they move opposite.
+        check:
+          type: value
+          expr: 'sqrt(3)'
+          value: '1.7320508'
+          tol: 1.0e-6
+      - math: 'x_1 = x_2 = \cos t:\quad -\cos t = -2\cos t + \cos t\ \checkmark'
+        why: Substitute into either equation; the symmetric mode satisfies both.
+    answer: '$K = \begin{pmatrix} -2 & 1 \\ 1 & -2 \end{pmatrix}$; $\omega = 1$ (in phase) and $\omega = \sqrt3$ (opposite phase)'
+    commonMistakes:
+      - >-
+        Taking the frequencies to be the eigenvalues $1$ and $3$ themselves rather than their square roots.
+    verify:
+      type: multi
+      parts:
+        - type: eigen
+          matrix: [['-2', '1'], ['1', '-2']]
+          eigenvalues: ['-1', '-3']
+          eigenvectors:
+            - {value: '-1', vector: ['1', '1']}
+            - {value: '-3', vector: ['1', '-1']}
+        - type: ode-system
+          var: t
+          funcs: [x, y]
+          odes: ["xpp = -2*x + y", "ypp = x - 2*y"]
+          solution:
+            x: 'cos(t)'
+            y: 'cos(t)'
+
+  - id: diffeq.systems.review.r11
+    topic: diffeq.real-eigenvalues
+    difficulty: 3
+    statement: 'Two 100 L tanks exchange brine. Pure water enters tank 1 at 20 L/min; tank 1 pumps 20 L/min into tank 2 and drains 10 L/min; tank 2 pumps 10 L/min back into tank 1 and drains 10 L/min. Initially tank 1 has no salt and tank 2 has 60 kg. Find $x_1(t)$, $x_2(t)$ and the time at which tank 1 holds the most salt.'
+    hints:
+      - >-
+        $x_1^{\prime} = \frac{10}{100}x_2 - \frac{30}{100}x_1$ and $x_2^{\prime} = \frac{20}{100}x_1 - \frac{20}{100}x_2$.
+      - >-
+        The eigenvalues of $\frac1{10}\begin{pmatrix} -3 & 1 \\ 2 & -2 \end{pmatrix}$ are $-\frac1{10}$ and $-\frac25$.
+    steps:
+      - math: 'A = \begin{pmatrix} -\frac{3}{10} & \frac1{10} \\ \frac15 & -\frac15 \end{pmatrix}:\ \lambda = -\tfrac1{10}\ \begin{pmatrix} 1 \\ 2 \end{pmatrix},\quad \lambda = -\tfrac25\ \begin{pmatrix} 1 \\ -1 \end{pmatrix}'
+        why: Rate out of tank 1 is $(20 + 10)/100$ per minute; the returns are flow over the source tank's volume.
+        check:
+          type: eigen
+          matrix: [['-3/10', '1/10'], ['1/5', '-1/5']]
+          eigenvalues: ['-1/10', '-2/5']
+          eigenvectors:
+            - {value: '-1/10', vector: ['1', '2']}
+            - {value: '-2/5', vector: ['1', '-1']}
+      - math: 'c_1 + c_2 = 0,\ 2c_1 - c_2 = 60\ \Rightarrow\ c_1 = 20,\ c_2 = -20'
+        why: Match $\mathbf{x}(0) = (0, 60)$.
+      - math: 'x_1 = 20e^{-t/10} - 20e^{-2t/5},\qquad x_2 = 40e^{-t/10} + 20e^{-2t/5}'
+        why: Substitute the constants.
+        expr: '20*exp(-t/10) - 20*exp(-2*t/5)'
+      - math: 'x_1^{\prime} = -2e^{-t/10} + 8e^{-2t/5} = 0\ \Rightarrow\ e^{3t/10} = 4,\ t = \tfrac{10}{3}\ln 4 \approx 4.62\ \text{min}'
+        why: The salt in tank 1 rises while the fast mode dies out and then decays with the slow mode.
+        check:
+          type: solve
+          var: t
+          equation: '-2*exp(-t/10) + 8*exp(-2*t/5) = 0'
+          solutions: ['10*log(4)/3']
+    answer: '$x_1 = 20e^{-t/10} - 20e^{-2t/5}$, $x_2 = 40e^{-t/10} + 20e^{-2t/5}$ (kg); tank 1 peaks at $t = \frac{10}{3}\ln 4 \approx 4.62$ min'
+    commonMistakes:
+      - >-
+        Using only the drain rate for tank 1's loss: salt leaves through both the 20 L/min pump and the 10 L/min drain.
+    verify:
+      type: multi
+      parts:
+        - type: ode-system
+          var: t
+          funcs: [x, y]
+          odes: ["x' = -3*x/10 + y/10", "y' = x/5 - y/5"]
+          solution:
+            x: '20*exp(-t/10) - 20*exp(-2*t/5)'
+            y: '40*exp(-t/10) + 20*exp(-2*t/5)'
+          ics: {"x(0)": 0, "y(0)": 60}
+        - type: solve
+          var: t
+          equation: '-2*exp(-t/10) + 8*exp(-2*t/5) = 0'
+          solutions: ['10*log(4)/3']
+
+  - id: diffeq.systems.review.r12
+    topic: diffeq.complex-eigenvalues
+    difficulty: 3
+    statement: 'A series RLC circuit has $L = 1$ H, $R = 2\ \Omega$, $C = 0.2$ F, so $q^{\prime} = i$, $i^{\prime} = -5q - 2i$. The capacitor starts with $q(0) = 1$ C and $i(0) = 0$. Find $q(t)$ and $i(t)$, and the damped frequency and decay time constant.'
+    hints:
+      - >-
+        $T = -2$, $D = 5$: $\lambda = -1 \pm 2i$.
+      - >-
+        Write $q = e^{-t}(c_1\cos 2t + c_2\sin 2t)$, fit $q(0)$ and $q^{\prime}(0) = i(0)$, then $i = q^{\prime}$.
+    steps:
+      - math: '\lambda^2 + 2\lambda + 5 = 0\ \Rightarrow\ \lambda = -1 \pm 2i'
+        why: The eigenvalues of the state matrix are the natural frequencies of the circuit.
+        check:
+          type: eigen
+          matrix: [['0', '1'], ['-5', '-2']]
+          eigenvalues: ['-1 + 2*I', '-1 - 2*I']
+      - math: 'q(0) = c_1 = 1,\quad q^{\prime}(0) = -c_1 + 2c_2 = 0\ \Rightarrow\ c_2 = \tfrac12'
+        why: The first state equation says $i = q^{\prime}$, so $i(0) = 0$ is a condition on $q^{\prime}(0)$.
+      - math: 'q = e^{-t}\left(\cos 2t + \tfrac12\sin 2t\right),\qquad i = -\tfrac52 e^{-t}\sin 2t'
+        why: Differentiate $q$; the cosine terms cancel.
+        expr: 'exp(-t)*(cos(2*t) + sin(2*t)/2)'
+      - math: '\omega_d = 2\ \text{rad/s},\qquad \tau = 1\ \text{s}'
+        why: The imaginary part of $\lambda$ is the ringing frequency; the real part $-1$ gives the envelope $e^{-t/\tau}$.
+    answer: '$q = e^{-t}\left(\cos 2t + \frac12\sin 2t\right)$ C, $i = -\frac52 e^{-t}\sin 2t$ A; $\omega_d = 2$ rad/s, $\tau = 1$ s'
+    commonMistakes:
+      - >-
+        Setting $c_2 = 0$ because $i(0) = 0$: the derivative of $e^{-t}\cos 2t$ is not zero at $t = 0$.
+    verify:
+      type: ode-system
+      var: t
+      funcs: [q, v]
+      odes: ["q' = v", "v' = -5*q - 2*v"]
+      solution:
+        q: 'exp(-t)*(cos(2*t) + sin(2*t)/2)'
+        v: '-5*exp(-t)*sin(2*t)/2'
+      ics: {"q(0)": 1, "v(0)": 0}
+
+  - id: diffeq.systems.review.r13
+    topic: diffeq.nonhomogeneous-systems
+    difficulty: 3
+    statement: 'A drug dose is absorbed from the gut into the blood. With $x_1$ the amount in the gut and $x_2$ the amount in the blood (mg), and an input that itself decays, $x_1^{\prime} = -x_1 + e^{-t}$, $x_2^{\prime} = x_1 - x_2$ (time in hours), starting from $x_1(0) = x_2(0) = 0$. Find $x_1$, $x_2$ and the time at which the blood level peaks.'
+    hints:
+      - >-
+        The system is triangular. The first equation is resonant: the input $e^{-t}$ has the same rate as the equation itself.
+      - >-
+        $x_1 = te^{-t}$. Then $x_2^{\prime} + x_2 = te^{-t}$, solved with the integrating factor $e^{t}$.
+    steps:
+      - math: '(e^{t}x_1)^{\prime} = 1\ \Rightarrow\ x_1 = te^{-t}'
+        why: Integrating factor $e^{t}$; the constant is $0$ because $x_1(0) = 0$.
+        check:
+          type: ode
+          var: t
+          func: x
+          ode: "x' = -x + exp(-t)"
+          solution: 't*exp(-t)'
+          ics: {"x(0)": 0}
+      - math: '(e^{t}x_2)^{\prime} = t\ \Rightarrow\ x_2 = \tfrac12 t^2e^{-t}'
+        why: Same integrating factor; the resonance compounds, giving $t^2$.
+        check:
+          type: ode
+          var: t
+          func: y
+          ode: "y' + y = t*exp(-t)"
+          solution: 't**2*exp(-t)/2'
+          ics: {"y(0)": 0}
+      - math: 'x_2^{\prime} = \left(t - \tfrac12 t^2\right)e^{-t} = 0\ \Rightarrow\ t = 2\ \text{h}'
+        why: The blood level peaks when absorption equals elimination, $x_1 = x_2$.
+        check:
+          type: solve
+          var: t
+          equation: 't - t**2/2 = 0'
+          solutions: ['0', '2']
+    answer: '$x_1 = te^{-t}$, $x_2 = \frac12 t^2e^{-t}$; the blood level peaks at $t = 2$ h'
+    commonMistakes:
+      - >-
+        Guessing $x_{1,p} = ae^{-t}$, which is a homogeneous solution and cannot balance the input.
+      - >-
+        Reporting $t = 0$ as the peak: it is a minimum ($x_2 = 0$) where the derivative also vanishes.
+    verify:
+      type: ode-system
+      var: t
+      funcs: [x, y]
+      odes: ["x' = -x + exp(-t)", "y' = x - y"]
+      solution:
+        x: 't*exp(-t)'
+        y: 't**2*exp(-t)/2'
+      ics: {"x(0)": 0, "y(0)": 0}
+
+  - id: diffeq.systems.review.r14
+    topic: diffeq.matrix-exponential
+    difficulty: 3
+    statement: 'For $A = \begin{pmatrix} -2 & 1 \\ -1 & 0 \end{pmatrix}$: (a) compute $e^{At}$; (b) use it to solve $\mathbf{x}^{\prime} = A\mathbf{x} + \begin{pmatrix} 0 \\ e^{-t} \end{pmatrix}$, $\mathbf{x}(0) = \mathbf{0}$.'
+    hints:
+      - >-
+        $T = -2$, $D = 1$: $\lambda = -1$ is double, and $(A + I)^2 = 0$, so $e^{At} = e^{-t}\left[I + t(A + I)\right]$.
+      - >-
+        $\mathbf{x}(t) = \int_0^t e^{A(t - s)}(0, e^{-s})\,ds$. The exponentials combine to $e^{-t}$, leaving a polynomial integral.
+    steps:
+      - math: 'A + I = \begin{pmatrix} -1 & 1 \\ -1 & 1 \end{pmatrix},\quad (A + I)^2 = 0'
+        why: Cayley-Hamilton for a double eigenvalue.
+      - math: 'e^{At} = e^{-t}\begin{pmatrix} 1 - t & t \\ -t & 1 + t \end{pmatrix}'
+        why: The series for $e^{(A + I)t}$ stops after $I + (A + I)t$.
+        check:
+          type: matrix-exp
+          var: t
+          matrix: [['-2', '1'], ['-1', '0']]
+          answer: [['exp(-t)*(1 - t)', 't*exp(-t)'], ['-t*exp(-t)', 'exp(-t)*(1 + t)']]
+      - math: 'e^{A(t - s)}\begin{pmatrix} 0 \\ e^{-s} \end{pmatrix} = e^{-t}\begin{pmatrix} t - s \\ 1 + t - s \end{pmatrix}'
+        why: Second column of $e^{A(t - s)}$ times $e^{-s}$; $e^{-(t - s)}e^{-s} = e^{-t}$.
+      - math: '\mathbf{x}(t) = e^{-t}\int_0^t \begin{pmatrix} t - s \\ 1 + t - s \end{pmatrix}ds = e^{-t}\begin{pmatrix} \frac{t^2}{2} \\ t + \frac{t^2}{2} \end{pmatrix}'
+        why: $\int_0^t (t - s)\,ds = \frac{t^2}{2}$. The input is resonant with a double eigenvalue, hence the $t^2$.
+        expr: 't**2*exp(-t)/2'
+    answer: '(a) $e^{At} = e^{-t}\begin{pmatrix} 1 - t & t \\ -t & 1 + t \end{pmatrix}$; (b) $\mathbf{x} = e^{-t}\left(\frac{t^2}{2},\ t + \frac{t^2}{2}\right)$'
+    commonMistakes:
+      - >-
+        Writing $e^{A(t - s)} = e^{At} - e^{As}$; exponentials of commuting arguments multiply.
+      - >-
+        Guessing $\mathbf{a}e^{-t}$ or $(\mathbf{a}t + \mathbf{b})e^{-t}$: with a defective double eigenvalue the forced response needs $t^2$.
+    verify:
+      type: multi
+      parts:
+        - type: ode-system
+          var: t
+          funcs: [x, y]
+          odes: ["x' = -2*x + y", "y' = -x + exp(-t)"]
+          solution:
+            x: 't**2*exp(-t)/2'
+            y: 'exp(-t)*(t + t**2/2)'
+          ics: {"x(0)": 0, "y(0)": 0}
+        - type: matrix-exp
+          var: t
+          matrix: [['-2', '1'], ['-1', '0']]
+          answer: [['exp(-t)*(1 - t)', 't*exp(-t)'], ['-t*exp(-t)', 'exp(-t)*(1 + t)']]

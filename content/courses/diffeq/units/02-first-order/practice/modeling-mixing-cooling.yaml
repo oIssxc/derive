@@ -1,0 +1,477 @@
+topic: diffeq.modeling-mixing-cooling
+problems:
+  - id: diffeq.modeling-mixing-cooling.p01
+    difficulty: 1
+    statement: 'A $100$ L tank contains $10$ kg of dissolved salt. Pure water flows in at $5$ L/min and the well-mixed solution flows out at $5$ L/min. Find the amount of salt $x(t)$ in the tank.'
+    hints:
+      - >-
+        Rate in is $0$ (pure water). Rate out is the tank concentration $x/100$ times $5$ L/min.
+      - >-
+        $x^{\prime} = -\frac{x}{20}$ is exponential decay.
+    steps:
+      - math: '\frac{dx}{dt} = 0 - \frac{x}{100}\cdot 5 = -\frac{x}{20}'
+        why: Balance law in kg/min. The volume stays $100$ L because the rates are equal.
+      - math: 'x(t) = x(0)\,e^{-t/20} = 10e^{-t/20}'
+        why: Separable exponential decay with time constant $\tau = V/r = 20$ min.
+        expr: '10*exp(-t/20)'
+    answer: '$x(t) = 10e^{-t/20}$ kg'
+    commonMistakes:
+      - >-
+        Writing the outflow as $5x$ instead of $5 \cdot \frac{x}{100}$: the outflow carries a concentration, not the whole amount.
+    verify:
+      type: ode
+      var: t
+      func: x
+      ode: "x' = -x/20"
+      solution: '10*exp(-t/20)'
+      ics:
+        x(0): 10
+
+  - id: diffeq.modeling-mixing-cooling.p02
+    difficulty: 1
+    statement: 'A cup of coffee at $90^\circ$C is set in a $20^\circ$C room. It cools by Newton''s law with $k = 0.1$ per minute. Find $T(t)$ and the temperature after $10$ minutes.'
+    hints:
+      - >-
+        $T^{\prime} = -0.1(T - 20)$: the excess temperature $T - 20$ decays exponentially.
+      - >-
+        $T = 20 + (T_0 - 20)e^{-0.1t}$.
+    steps:
+      - math: 'T^{\prime} = -0.1\,(T - 20),\qquad T(0) = 90'
+        why: Newton's law with ambient $A = 20$.
+      - math: 'T(t) = 20 + 70e^{-0.1t}'
+        why: Equilibrium-plus-transient form, with initial excess $90 - 20 = 70$.
+        expr: '20 + 70*exp(-t/10)'
+      - math: 'T(10) = 20 + 70e^{-1} \approx 45.8^\circ\text{C}'
+        why: After one time constant ($1/k = 10$ min), $e^{-1} \approx 37\%$ of the excess remains.
+    answer: '$T(t) = 20 + 70e^{-0.1t}$; $T(10) \approx 45.8^\circ$C'
+    commonMistakes:
+      - >-
+        Writing $T = 90e^{-0.1t}$, which cools toward $0^\circ$C instead of room temperature.
+    verify:
+      type: ode
+      var: t
+      func: T
+      ode: "T' = -(T - 20)/10"
+      solution: '20 + 70*exp(-t/10)'
+      ics:
+        T(0): 90
+
+  - id: diffeq.modeling-mixing-cooling.p03
+    difficulty: 1
+    statement: 'A $200$ L tank initially holds pure water. Brine containing $0.2$ kg of salt per liter flows in at $4$ L/min, and the mixture leaves at $4$ L/min. Find $x(t)$ and the long-run amount of salt.'
+    hints:
+      - >-
+        Rate in $= 0.2 \cdot 4$; rate out $= \frac{x}{200}\cdot 4$.
+      - >-
+        The equation $x^{\prime} + \frac{x}{50} = 0.8$ has equilibrium $x_\infty = 40$.
+    steps:
+      - math: 'x^{\prime} = 0.8 - \frac{x}{50},\qquad x(0) = 0'
+        why: Both terms in kg/min.
+      - math: 'x_\infty = 0.8 \cdot 50 = 40\ \text{kg},\qquad \tau = 50\ \text{min}'
+        why: Set $x^{\prime} = 0$; the time constant is $V/r = 200/4$. Note $40$ kg in $200$ L is $0.2$ kg/L, the inflow concentration.
+      - math: 'x(t) = 40\left(1 - e^{-t/50}\right)'
+        why: $x = x_\infty + (x_0 - x_\infty)e^{-t/\tau}$ with $x_0 = 0$.
+        expr: '40*(1 - exp(-t/50))'
+    answer: '$x(t) = 40(1 - e^{-t/50})$ kg, approaching $40$ kg'
+    commonMistakes:
+      - >-
+        Giving the limit as $0.2$ (a concentration) when the question asks for the amount of salt.
+    verify:
+      type: ode
+      var: t
+      func: x
+      ode: "x' = 4/5 - x/50"
+      solution: '40*(1 - exp(-t/50))'
+      ics:
+        x(0): 0
+
+  - id: diffeq.modeling-mixing-cooling.p04
+    difficulty: 2
+    statement: 'A thermometer reading $70^\circ$F is taken outside, where the temperature is $10^\circ$F. After $1$ minute it reads $50^\circ$F. Find the reading after $3$ minutes, and when it will read $15^\circ$F.'
+    hints:
+      - >-
+        $T = 10 + 60e^{-kt}$. Use the one-minute reading to find $e^{-k}$ instead of $k$ itself.
+      - >-
+        $e^{-k} = \frac{40}{60} = \frac23$, so $T = 10 + 60\left(\frac23\right)^{t}$.
+    steps:
+      - math: 'T(t) = 10 + 60e^{-kt}'
+        why: Newton's law with $A = 10$ and initial excess $60$.
+      - math: '10 + 60e^{-k} = 50 \;\Rightarrow\; e^{-k} = \tfrac23,\quad T = 10 + 60\left(\tfrac23\right)^{t}'
+        why: Solve for $e^{-k}$ directly; $k = \ln\frac32 \approx 0.405$ per minute.
+        part: 0
+        expr: '10 + 60*(Rational(2, 3))**t'
+      - math: 'T(3) = 10 + 60\cdot\tfrac{8}{27} = \tfrac{250}{9} \approx 27.8^\circ\text{F}'
+        why: Each minute keeps two thirds of the excess.
+        part: 1
+        expr: '10 + 60*(Rational(2, 3))**3'
+      - math: '60\left(\tfrac23\right)^{t} = 5 \;\Rightarrow\; t = \frac{\ln 12}{\ln 1.5} \approx 6.13\ \text{min}'
+        why: Take logarithms of both sides.
+        part: 2
+        expr: 'log(12)/log(Rational(3, 2))'
+    answer: '$T(3) = \dfrac{250}{9} \approx 27.8^\circ$F; it reads $15^\circ$F after $\dfrac{\ln 12}{\ln 1.5} \approx 6.13$ min.'
+    commonMistakes:
+      - >-
+        Using $50 = 70e^{-k}$, which ignores the ambient temperature.
+      - >-
+        Assuming the temperature drops by $20^\circ$ each minute (linear instead of exponential).
+    verify:
+      type: multi
+      parts:
+        - type: ode
+          var: t
+          func: T
+          ode: "T' = -log(Rational(3, 2))*(T - 10)"
+          solution: '10 + 60*(Rational(2, 3))**t'
+          ics:
+            T(0): 70
+            T(1): 50
+        - type: value
+          expr: '10 + 60*(Rational(2, 3))**3'
+          value: '250/9'
+        - type: solve
+          var: t
+          equation: '10 + 60*(Rational(2, 3))**t = 15'
+          solutions: ['log(12)/log(Rational(3, 2))']
+
+  - id: diffeq.modeling-mixing-cooling.p05
+    difficulty: 2
+    statement: 'A body is discovered at 2:00 am in a room at $60^\circ$F. Its temperature is $85^\circ$F, and at 3:00 am it is $80^\circ$F. Assuming Newton''s law and a normal body temperature of $98.6^\circ$F, how many hours before 2:00 am did death occur?'
+    hints:
+      - >-
+        Let $t = 0$ at 2:00 am. Then $T - 60 = 25e^{-kt}$, and the 3:00 am reading gives $e^{-k}$.
+      - >-
+        Solve $25(0.8)^{t} = 38.6$; the answer is a negative $t$.
+    steps:
+      - math: 'T(t) - 60 = 25e^{-kt},\qquad 20 = 25e^{-k} \Rightarrow e^{-k} = 0.8'
+        why: Measure time from the first reading, so the initial excess is $85 - 60 = 25$.
+        check:
+          type: value
+          expr: 'log(Rational(5, 4))'
+          value: '0.2231435513'
+          tol: 1.0e-8
+      - math: '25(0.8)^{t} = 98.6 - 60 = 38.6'
+        why: At the moment of death, the excess was $38.6^\circ$F.
+      - math: 't = \frac{\ln(38.6/25)}{\ln 0.8} \approx -1.95'
+        why: Logarithms. Negative, as it must be, because death happened before the first reading.
+        expr: 'log(38.6/25)/log(0.8)'
+    answer: 'About $1.95$ hours before 2:00 am, around 12:03 am.'
+    commonMistakes:
+      - >-
+        Starting the clock at the time of death and using $T(0) = 85$, which mixes up the reference times.
+      - >-
+        Dropping the room temperature and fitting $T = 85e^{-kt}$.
+    verify:
+      type: solve
+      var: t
+      equation: '25*(Rational(4, 5))**t = Rational(386, 10)'
+      solutions: ['log(Rational(386, 250))/log(Rational(4, 5))']
+
+  - id: diffeq.modeling-mixing-cooling.p06
+    difficulty: 2
+    statement: 'A $100$ L tank initially contains $50$ L of pure water. Brine with $0.5$ kg/L flows in at $3$ L/min, and the mixture leaves at $2$ L/min. Find $x(t)$, and the concentration at the moment the tank overflows.'
+    hints:
+      - >-
+        The volume is $V = 50 + t$. The outflow term is $\frac{x}{50 + t}\cdot 2$.
+      - >-
+        The integrating factor is $(50 + t)^{2}$.
+    steps:
+      - math: 'x^{\prime} + \frac{2}{50 + t}\,x = 1.5,\qquad x(0) = 0'
+        why: Rate in $0.5 \cdot 3 = 1.5$ kg/min; the volume grows by $1$ L/min.
+      - math: '\mu = e^{\int \frac{2}{50 + t}dt} = (50 + t)^{2}'
+        why: For unequal rates the integrating factor is a power of the volume.
+        check:
+          type: equal
+          lhs: 'exp(2*log(50 + t))'
+          rhs: '(50 + t)**2'
+          vars: [t]
+          domain: [0, 50]
+      - math: '\left[(50 + t)^{2}x\right]^{\prime} = 1.5(50 + t)^{2} \;\Rightarrow\; (50 + t)^{2}x = 0.5(50 + t)^{3} + C'
+        why: Integrate both sides.
+      - math: 'x(t) = \frac{50 + t}{2} - \frac{62\,500}{(50 + t)^{2}}'
+        why: $x(0) = 0$ gives $C = -0.5 \cdot 125\,000 = -62\,500$.
+        part: 0
+        expr: '(50 + t)/2 - 62500/(50 + t)**2'
+      - math: 't = 50:\ x = 50 - 6.25 = 43.75\ \text{kg},\quad c = \frac{43.75}{100} = 0.4375\ \text{kg/L}'
+        why: The tank is full when $50 + t = 100$.
+        part: 1
+        expr: '(50 + 50)/2/100 - 62500/(50 + 50)**2/100'
+    answer: '$x(t) = \dfrac{50 + t}{2} - \dfrac{62\,500}{(50 + t)^{2}}$ kg; at overflow ($t = 50$) the concentration is $0.4375$ kg/L.'
+    commonMistakes:
+      - >-
+        Using the constant volume $50$ L in the outflow term.
+      - >-
+        Reporting $43.75$ (the amount) when the concentration was asked for.
+    verify:
+      type: multi
+      parts:
+        - type: ode
+          var: t
+          func: x
+          ode: "x' = 3/2 - 2*x/(50 + t)"
+          solution: '(50 + t)/2 - 62500/(50 + t)**2'
+          ics:
+            x(0): 0
+          domain: [0, 50]
+        - type: value
+          expr: '((50 + 50)/2 - 62500/(50 + 50)**2)/100'
+          value: '0.4375'
+
+  - id: diffeq.modeling-mixing-cooling.p07
+    difficulty: 2
+    statement: 'A $200\ \text{m}^3$ classroom is ventilated with outside air ($0.04\%$ CO$_2$) at $10\ \text{m}^3$/min, and the stale air leaves at the same rate. The occupants exhale $0.02\ \text{m}^3$ of CO$_2$ per minute. Initially the room air is at $0.04\%$. Find the volume of CO$_2$, $x(t)$, and when the concentration reaches $0.15\%$.'
+    hints:
+      - >-
+        Rate in has two sources: $10 \cdot 0.0004$ from ventilation and $0.02$ from people. Rate out is $\frac{x}{200}\cdot 10$.
+      - >-
+        $x^{\prime} = 0.024 - \frac{x}{20}$ with $x(0) = 0.0004 \cdot 200 = 0.08$.
+    steps:
+      - math: 'x^{\prime} = 0.004 + 0.02 - \frac{x}{20} = 0.024 - \frac{x}{20}'
+        why: Volumes of CO$_2$ per minute; the room volume is constant.
+      - math: 'x_\infty = 0.48\ \text{m}^3\ (0.24\%),\qquad x(t) = 0.48 - 0.4e^{-t/20}'
+        why: Equilibrium $0.024 \cdot 20$, time constant $200/10 = 20$ min, initial gap $0.08 - 0.48 = -0.4$.
+        part: 0
+        expr: '0.48 - 0.4*exp(-t/20)'
+      - math: '0.48 - 0.4e^{-t/20} = 0.3 \;\Rightarrow\; t = 20\ln\frac{20}{9} \approx 16.0\ \text{min}'
+        why: $0.15\%$ of $200\ \text{m}^3$ is $0.3\ \text{m}^3$. Then $e^{-t/20} = 0.45$.
+        part: 1
+        expr: '20*log(Rational(20, 9))'
+    answer: '$x(t) = 0.48 - 0.4e^{-t/20}$ m$^3$; $0.15\%$ after $20\ln(20/9) \approx 16$ min.'
+    commonMistakes:
+      - >-
+        Forgetting the CO$_2$ already in the incoming air.
+      - >-
+        Solving $x = 0.15$ instead of $x = 0.0015 \cdot 200 = 0.3$ (percent versus volume).
+    verify:
+      type: multi
+      parts:
+        - type: ode
+          var: t
+          func: x
+          ode: "x' = 0.024 - x/20"
+          solution: '0.48 - 0.4*exp(-t/20)'
+          ics:
+            x(0): 0.08
+        - type: solve
+          var: t
+          equation: '0.48 - 0.4*exp(-t/20) = 0.3'
+          solutions: ['20*log(Rational(20, 9))']
+
+  - id: diffeq.modeling-mixing-cooling.p08
+    difficulty: 2
+    statement: 'On a spring morning the outdoor temperature rises linearly, $A(t) = 10 + 2t$ °C ($t$ in hours). A shed with cooling constant $k = 0.5$ per hour starts at $10^\circ$C. Find $T(t)$ and the eventual lag $A(t) - T(t)$.'
+    hints:
+      - >-
+        $T^{\prime} + 0.5T = 0.5(10 + 2t)$ is linear with a polynomial input: try $T_p = a + bt$.
+      - >-
+        Matching coefficients gives $b = 2$, $a = 6$.
+    steps:
+      - math: 'T^{\prime} = -0.5\,(T - 10 - 2t)'
+        why: Newton's law with a time-varying ambient temperature.
+      - math: 'T_p = a + bt:\quad b = -0.5(a + bt - 10 - 2t) \Rightarrow b = 2,\ a = 6'
+        why: The $t$-terms give $0 = -0.5b + 1$; the constants give $b = -0.5a + 5$.
+        check:
+          type: ode
+          var: t
+          func: T
+          ode: "T' = -(T - 10 - 2*t)/2"
+          solution: '6 + 2*t'
+      - math: 'T(t) = 6 + 2t + 4e^{-t/2}'
+        why: Add the homogeneous solution $Ce^{-t/2}$; $T(0) = 10$ gives $C = 4$.
+        expr: '6 + 2*t + 4*exp(-t/2)'
+      - math: 'A - T = 4 - 4e^{-t/2} \to 4^\circ\text{C}'
+        why: The shed ends up a steady $4$ degrees behind, which is the warming rate times the time constant, $2 \cdot \frac{1}{0.5}$.
+    answer: '$T(t) = 6 + 2t + 4e^{-t/2}$; the lag approaches $4^\circ$C.'
+    commonMistakes:
+      - >-
+        Treating the ambient temperature as constant at $10$.
+      - >-
+        Applying the initial condition to $T_p$ alone before adding the homogeneous part.
+    verify:
+      type: ode
+      var: t
+      func: T
+      ode: "T' = -(T - 10 - 2*t)/2"
+      solution: '6 + 2*t + 4*exp(-t/2)'
+      ics:
+        T(0): 10
+
+  - id: diffeq.modeling-mixing-cooling.p09
+    difficulty: 3
+    statement: 'A $100$ L tank contains $20$ kg of salt. Pure water enters at $2$ L/min and the mixture leaves at $3$ L/min, so the tank is draining. Find $x(t)$ for $0 \le t < 100$ and the time when $2.5$ kg of salt remain.'
+    hints:
+      - >-
+        $V = 100 - t$, and the equation $x^{\prime} = -\frac{3x}{100 - t}$ is separable.
+      - >-
+        $\ln\lvert x\rvert = 3\ln(100 - t) + C$, so $x$ is proportional to $(100 - t)^{3}$.
+    steps:
+      - math: 'x^{\prime} = -\frac{3}{100 - t}\,x,\qquad x(0) = 20'
+        why: Rate in is $0$; the volume drops by $1$ L/min.
+      - math: '\int\frac{dx}{x} = \int -\frac{3\,dt}{100 - t} \;\Rightarrow\; \ln x = 3\ln(100 - t) + C'
+        why: Separate. Note $\frac{d}{dt}\ln(100 - t) = -\frac{1}{100 - t}$.
+      - math: 'x(t) = 20\left(\frac{100 - t}{100}\right)^{3}'
+        why: Exponentiate and use $x(0) = 20$.
+        part: 0
+        expr: '20*((100 - t)/100)**3'
+      - math: '\left(\frac{100 - t}{100}\right)^{3} = \frac18 \;\Rightarrow\; t = 50\ \text{min}'
+        why: $2.5/20 = 1/8$, whose cube root is $\frac12$.
+        part: 1
+        expr: '50'
+    answer: '$x(t) = 20\left(\dfrac{100 - t}{100}\right)^{3}$ kg; $2.5$ kg remain at $t = 50$ min.'
+    commonMistakes:
+      - >-
+        Using $V = 100$ throughout, which gives $x = 20e^{-0.03t}$.
+      - >-
+        Getting the exponent $2$ (the inflow rate) instead of $3$ (the outflow rate).
+    verify:
+      type: multi
+      parts:
+        - type: ode
+          var: t
+          func: x
+          ode: "x' = -3*x/(100 - t)"
+          solution: '20*((100 - t)/100)**3'
+          ics:
+            x(0): 20
+          domain: [0, 90]
+        - type: solve
+          var: t
+          equation: '20*((100 - t)/100)**3 = Rational(5, 2)'
+          solutions: ['50']
+
+  - id: diffeq.modeling-mixing-cooling.p10
+    difficulty: 3
+    statement: '$200$ mL of coffee at $90^\circ$C sits in a $20^\circ$C room and cools with $k = 0.1$ per minute. You will add $50$ mL of cream at $5^\circ$C, and mixing gives $T_{\text{mix}} = 0.8\,T + 1$. To have the coolest coffee at $t = 10$ min, should you add the cream right away or at $t = 10$? Assume $k$ is unchanged by the cream.'
+    hints:
+      - >-
+        Option A: mix first ($T_0 = 0.8 \cdot 90 + 1$), then cool for 10 minutes. Option B: cool for 10 minutes from $90$, then mix.
+      - >-
+        Use $T(10) = 20 + (T_0 - 20)e^{-1}$ in both cases.
+    steps:
+      - math: '\text{A: } T_0 = 73,\quad T(10) = 20 + 53e^{-1} \approx 39.50^\circ\text{C}'
+        why: Mix first, then cool from $73$.
+        part: 0
+        expr: '20 + 53*exp(-1)'
+      - math: '\text{B: } T(10) = 20 + 70e^{-1} \approx 45.75,\quad 0.8(45.75) + 1 \approx 37.60^\circ\text{C}'
+        why: Cool first, then mix.
+        part: 1
+        expr: '0.8*(20 + 70*exp(-1)) + 1'
+      - math: '\text{B} - \text{A} = -1.9^\circ\text{C}'
+        why: Waiting is better. Hotter coffee loses heat faster (the rate is proportional to $T - A$), so keep it hot while it cools and add the cream at the end.
+    answer: 'Add the cream later: about $37.6^\circ$C versus $39.5^\circ$C.'
+    commonMistakes:
+      - >-
+        Assuming the order cannot matter. Mixing is a linear operation, but the constant term in $0.8T + 1$ and the ambient offset make the two orders differ.
+    verify:
+      type: multi
+      parts:
+        - type: value
+          expr: '20 + (0.8*90 + 1 - 20)*exp(-1)'
+          value: '39.4977'
+          tol: 1.0e-3
+        - type: value
+          expr: '0.8*(20 + 70*exp(-1)) + 1'
+          value: '37.6014'
+          tol: 1.0e-3
+
+  - id: diffeq.modeling-mixing-cooling.p11
+    difficulty: 3
+    statement: 'Tank A holds $100$ L of water with $10$ kg of salt; tank B holds $100$ L of pure water. Pure water flows into A at $10$ L/min, the mixture from A flows into B at $10$ L/min, and B drains at $10$ L/min. Find the salt amounts $x(t)$ in A and $y(t)$ in B, and the maximum amount of salt in B.'
+    hints:
+      - >-
+        Tank A does not depend on B: $x^{\prime} = -\frac{x}{10}$.
+      - >-
+        Tank B: $y^{\prime} = \frac{x}{10} - \frac{y}{10} = e^{-t/10} - \frac{y}{10}$. The input has the same rate as the homogeneous solution, so expect a factor $t$.
+    steps:
+      - math: 'x^{\prime} = -\frac{x}{10} \;\Rightarrow\; x = 10e^{-t/10}'
+        why: Only pure water enters A.
+      - math: 'y^{\prime} + \frac{y}{10} = e^{-t/10}'
+        why: B receives A's outflow, $\frac{x}{100}\cdot 10$, and loses $\frac{y}{100}\cdot 10$.
+      - math: '\left(e^{t/10}y\right)^{\prime} = 1 \;\Rightarrow\; y = (t + C)e^{-t/10},\ \ y(0) = 0 \Rightarrow y = te^{-t/10}'
+        why: Integrating factor $e^{t/10}$; the right side becomes the constant $1$.
+        check:
+          type: ode
+          var: t
+          func: y
+          ode: "y' + y/10 = exp(-t/10)"
+          solution: 't*exp(-t/10)'
+          ics:
+            y(0): 0
+      - math: 'y^{\prime} = e^{-t/10}\left(1 - \frac{t}{10}\right) = 0 \Rightarrow t = 10,\quad y(10) = \frac{10}{e} \approx 3.68\ \text{kg}'
+        why: B fills with salt while A is rich, then drains; the maximum is at one time constant.
+        part: 1
+        expr: '10*exp(-1)'
+    answer: '$x = 10e^{-t/10}$, $y = te^{-t/10}$; B holds at most $10/e \approx 3.68$ kg (at $t = 10$ min).'
+    commonMistakes:
+      - >-
+        Trying $y_p = Ae^{-t/10}$, which solves the homogeneous equation; the resonant case needs the extra factor $t$.
+    verify:
+      type: multi
+      parts:
+        - type: ode-system
+          var: t
+          funcs: [x, y]
+          odes:
+            - "x' = -x/10"
+            - "y' = x/10 - y/10"
+          solution:
+            x: '10*exp(-t/10)'
+            y: 't*exp(-t/10)'
+          ics:
+            x(0): 10
+            y(0): 0
+        - type: value
+          expr: '10*exp(-1)'
+          value: '3.678794412'
+          tol: 1.0e-8
+
+  - id: diffeq.modeling-mixing-cooling.p12
+    difficulty: 3
+    statement: 'An unheated building obeys $T^{\prime} = -k\left(T - A(t)\right)$ with $A(t) = 15 + 10\cos\omega t$ °C, $\omega = \frac{\pi}{12}$ per hour (a 24-hour cycle), and $k = \frac{\pi}{12}$ per hour. Find the general solution, the amplitude of the steady indoor oscillation, and how many hours the indoor peak lags the outdoor peak.'
+    hints:
+      - >-
+        Try $T_p = 15 + a\cos\omega t + b\sin\omega t$ and match coefficients of $\cos$ and $\sin$.
+      - >-
+        Because $k = \omega$, you should get $a = b = 5$, so $T_p = 15 + 5\sqrt2\cos(\omega t - \frac{\pi}{4})$.
+    steps:
+      - math: 'T^{\prime} + kT = 15k + 10k\cos\omega t'
+        why: Linear with a sinusoidal input.
+      - math: '-a\omega + kb = 0,\quad b\omega + ka = 10k \;\Rightarrow\; a = b = 5'
+        why: Substitute $a\cos\omega t + b\sin\omega t$ and match the $\sin$ and $\cos$ coefficients, using $k = \omega$.
+        check:
+          type: ode
+          var: t
+          func: T
+          ode: "T' = -pi/12*(T - 15 - 10*cos(pi*t/12))"
+          solution: '15 + 5*cos(pi*t/12) + 5*sin(pi*t/12)'
+      - math: 'T = 15 + 5\cos\omega t + 5\sin\omega t + Ce^{-\pi t/12}'
+        why: Add the homogeneous solution; it dies out within a day or so.
+        part: 0
+        expr: '15 + 5*cos(pi*t/12) + 5*sin(pi*t/12) + C1*exp(-pi*t/12)'
+      - math: '5\cos\omega t + 5\sin\omega t = 5\sqrt{2}\cos\left(\omega t - \tfrac{\pi}{4}\right)'
+        why: Amplitude $\sqrt{a^2 + b^2} = 5\sqrt2 \approx 7.07$, phase $\arctan(b/a) = \frac{\pi}{4}$.
+        check:
+          type: equal
+          lhs: '5*cos(pi*t/12) + 5*sin(pi*t/12)'
+          rhs: '5*sqrt(2)*cos(pi*t/12 - pi/4)'
+          vars: [t]
+      - math: '\text{lag} = \frac{\pi/4}{\pi/12} = 3\ \text{hours}'
+        why: A phase lag $\varphi$ in a signal of angular frequency $\omega$ is a time delay $\varphi/\omega$.
+        part: 1
+        expr: '3'
+    answer: '$T = 15 + 5\cos\frac{\pi t}{12} + 5\sin\frac{\pi t}{12} + Ce^{-\pi t/12}$; amplitude $5\sqrt2 \approx 7.07^\circ$C; lag $3$ hours.'
+    commonMistakes:
+      - >-
+        Expecting the indoor swing to equal the outdoor swing of $10^\circ$C; the building filters it down by $k/\sqrt{k^2 + \omega^2}$.
+      - >-
+        Reporting the lag as $\frac{\pi}{4}$ hours: a phase in radians must be divided by $\omega$.
+    verify:
+      type: multi
+      parts:
+        - type: ode
+          var: t
+          func: T
+          ode: "T' = -pi/12*(T - 15 - 10*cos(pi*t/12))"
+          solution: '15 + 5*cos(pi*t/12) + 5*sin(pi*t/12) + C1*exp(-pi*t/12)'
+        - type: value
+          expr: 'atan(1)/(pi/12)'
+          value: '3'

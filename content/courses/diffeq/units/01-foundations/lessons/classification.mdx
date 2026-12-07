@@ -1,8 +1,140 @@
 ---
 id: diffeq.classification
 title: Classification of differential equations
-status: planned
+status: ready
 prerequisites:
   - calc2.de-modeling
-estMinutes: 25
+estMinutes: 35
+description: Sort a differential equation by type, order and linearity before solving it, because the classification decides which theorems and methods apply.
+summary:
+  - label: General nth-order ODE
+    tex: 'F\left(t, y, y^{\prime}, \dots, y^{(n)}\right) = 0'
+  - label: Linear nth-order ODE
+    tex: 'a_n(t)y^{(n)} + \dots + a_1(t)y^{\prime} + a_0(t)y = g(t)'
+  - label: Linearity test (superposition)
+    tex: 'L[c_1y_1 + c_2y_2] = c_1L[y_1] + c_2L[y_2]'
+  - label: Autonomous
+    tex: 'y^{\prime} = f(y)\quad(\text{no explicit } t)'
+  - label: Order n as a system
+    tex: 'x_1 = y,\ x_2 = y^{\prime},\ \dots,\ x_n = y^{(n-1)}'
 ---
+
+## Why classify first
+
+In Calc 2 every differential equation came with its method attached: "this one is separable", "use an integrating factor". In a real course, and in real engineering, nobody tells you. The first thing a working engineer does with a new equation is **classify it**, because the classification answers three questions at once:
+
+1. **Which methods can work?** Linear equations have a complete theory; nonlinear ones usually don't.
+2. **What does the answer look like?** An $n$th-order ODE has a general solution with $n$ arbitrary constants, so it needs $n$ initial conditions.
+3. **Which theorems apply?** Existence, uniqueness, superposition and the Laplace transform all depend on the type.
+
+## The four basic labels
+
+<Definition term="Ordinary vs partial differential equation">
+An **ordinary differential equation (ODE)** involves an unknown function of **one** independent variable and its ordinary derivatives, such as $y^{\prime\prime} + 4y = \cos t$. A **partial differential equation (PDE)** involves an unknown function of **two or more** variables and its partial derivatives, such as the heat equation $u_t = \alpha^2 u_{xx}$.
+</Definition>
+
+<Definition term="Order">
+The **order** of a differential equation is the order of the highest derivative that appears. The general $n$th-order ODE is $F\left(t, y, y^{\prime}, \dots, y^{(n)}\right) = 0$; when it can be solved for the top derivative, $y^{(n)} = f\left(t, y, \dots, y^{(n-1)}\right)$, it is in **normal form**.
+</Definition>
+
+Order is about the highest **derivative**, not the highest **power**: $\left(y^{\prime}\right)^3 + y = t$ is first order (and nonlinear).
+
+<Definition term="Linear ODE">
+An $n$th-order ODE is **linear** if it can be written
+$$a_n(t)y^{(n)} + a_{n-1}(t)y^{(n-1)} + \dots + a_1(t)y^{\prime} + a_0(t)y = g(t).$$
+The unknown $y$ and its derivatives appear only to the first power, are never multiplied together, and never sit inside another function. The coefficients $a_k(t)$ and the forcing $g(t)$ may be any functions of $t$. It is **homogeneous** if $g(t) \equiv 0$ and has **constant coefficients** if every $a_k$ is a constant.
+</Definition>
+
+<Definition term="Autonomous">
+An ODE is **autonomous** if the independent variable does not appear explicitly: $y^{\prime} = f(y)$, or $y^{\prime\prime} = f\left(y, y^{\prime}\right)$. The rules of the system don't change with time.
+</Definition>
+
+A quick way to spot nonlinearity: look for $y^2$, $yy^{\prime}$, $\sqrt{y}$, $\sin y$, $e^{y}$, $\left(y^{\prime}\right)^2$ or $\frac{1}{y}$. Note that $\sin t$, $e^{t}y$ and $t^2y^{\prime\prime}$ are all fine: functions of $t$ are allowed anywhere, as coefficients or forcing.
+
+## The real meaning of "linear"
+
+Write the left side as an operator, $L[y] = a_n y^{(n)} + \dots + a_0 y$. Because derivatives are linear,
+
+<Theorem name="Superposition">
+$L$ is a **linear operator**: $L[c_1y_1 + c_2y_2] = c_1L[y_1] + c_2L[y_2]$ for all functions $y_1, y_2$ and constants $c_1, c_2$. Consequently, if $y_1$ and $y_2$ solve the homogeneous equation $L[y] = 0$, so does every combination $c_1y_1 + c_2y_2$.
+</Theorem>
+
+This is the definition that matters. You can test any equation with it: replace $y$ by $2y$. If the equation is linear and homogeneous, $L[2y] = 2L[y]$. For $L[y] = y^{\prime} + y^2$ you get $L[2y] = 2y^{\prime} + 4y^2 \neq 2L[y]$, so it is nonlinear.
+
+<KeyIdea>Classify every equation on four axes before you touch it: **ODE or PDE**, **order**, **linear or nonlinear** (and if linear: homogeneous? constant coefficients?), **autonomous or not**. Linear means superposition works; that single property is why linear equations have a complete theory and nonlinear ones don't.</KeyIdea>
+
+## Systems, and why order n is really n first-order equations
+
+Several unknown functions coupled together form a **system**, like the predator–prey model $x^{\prime} = ax - bxy$, $y^{\prime} = -cy + dxy$. Every $n$th-order ODE can be rewritten as a first-order system of $n$ equations by naming the derivatives:
+$$x_1 = y,\quad x_2 = y^{\prime},\quad \dots,\quad x_n = y^{(n-1)} \quad\Rightarrow\quad x_1^{\prime} = x_2,\ \dots,\ x_n^{\prime} = f(t, x_1, \dots, x_n).$$
+This is how every numerical solver (MATLAB's `ode45`, SciPy's `solve_ivp`, SPICE) works internally: it only ever integrates first-order systems.
+
+## Worked examples
+
+<WorkedExample title="Classify a list">
+Classify each equation: (a) $t^2y^{\prime\prime} + ty^{\prime} + \left(t^2 - 4\right)y = 0$; (b) $y^{\prime} = y(1 - y)$; (c) $y^{\prime\prime\prime} + e^{t}y^{\prime} = \sin t$; (d) $u_{tt} = 9u_{xx}$; (e) $yy^{\prime\prime} + \left(y^{\prime}\right)^2 = 0$.
+
+<Solution>
+| Equation | Type | Order | Linear? | Notes |
+| --- | --- | --- | --- | --- |
+| (a) Bessel of order 2 | ODE | 2 | linear | homogeneous, variable coefficients, not autonomous |
+| (b) logistic | ODE | 1 | nonlinear ($y^2$ term) | autonomous |
+| (c) | ODE | 3 | linear | nonhomogeneous, variable coefficient $e^{t}$ |
+| (d) wave equation | PDE | 2 | linear | homogeneous, constant coefficients |
+| (e) | ODE | 2 | nonlinear (products $yy^{\prime\prime}$, $\left(y^{\prime}\right)^2$) | autonomous |
+
+In (a) the coefficients $t^2$, $t$ and $t^2 - 4$ are functions of $t$, which is allowed. In (e) the left side is exactly $\left(yy^{\prime}\right)^{\prime}$, so it can be integrated once even though it is nonlinear: classification tells you what theory applies, not whether you get lucky.
+</Solution>
+</WorkedExample>
+
+<WorkedExample title="A series RLC circuit and a pendulum">
+(a) Kirchhoff's voltage law for a series RLC circuit with source $E(t)$ gives $Lq^{\prime\prime} + Rq^{\prime} + \frac{1}{C}q = E(t)$ for the capacitor charge $q(t)$. Classify it. (b) Classify the pendulum equation $\theta^{\prime\prime} + \frac{g}{\ell}\sin\theta = 0$ and its small-angle version.
+
+<Solution>
+(a) Second-order, linear, constant coefficients ($L$, $R$, $C$ are component values), nonhomogeneous when $E \neq 0$. Because it is linear, the response to two sources applied together is the sum of the responses to each: superposition, the foundation of circuit analysis.
+
+(b) Second-order, autonomous, **nonlinear** because of $\sin\theta$. For small angles $\sin\theta \approx \theta$, giving $\theta^{\prime\prime} + \frac{g}{\ell}\theta = 0$: linear, homogeneous, constant coefficients, solved by $\theta = A\cos\omega t + B\sin\omega t$ with $\omega = \sqrt{g/\ell}$. Replacing a nonlinear equation by a linear one near an operating point is called **linearization**, and it is the same move as the small-signal model of a transistor.
+</Solution>
+</WorkedExample>
+
+<WorkedExample title="Checking a PDE solution">
+Show that $u(x, t) = e^{-4t}\sin 2x$ satisfies the heat equation $u_t = u_{xx}$, and classify the equation.
+
+<Solution>
+$u_t = -4e^{-4t}\sin 2x$ and $u_x = 2e^{-4t}\cos 2x$, so $u_{xx} = -4e^{-4t}\sin 2x = u_t$. The heat equation is a second-order (because of $u_{xx}$), linear, homogeneous PDE with constant coefficients. Its order is 2 even though only a first derivative in $t$ appears: order counts the highest derivative in **any** variable.
+</Solution>
+</WorkedExample>
+
+<WorkedExample title="A third-order equation as a first-order system">
+Rewrite $y^{\prime\prime\prime} - 2y^{\prime\prime} + y^{\prime} - 2y = 0$ as a first-order system.
+
+<Solution>
+Let $x_1 = y$, $x_2 = y^{\prime}$, $x_3 = y^{\prime\prime}$. Then
+$$x_1^{\prime} = x_2,\qquad x_2^{\prime} = x_3,\qquad x_3^{\prime} = 2x_3 - x_2 + 2x_1.$$
+The first two equations are just the definitions; the third is the original ODE solved for $y^{\prime\prime\prime}$. One third-order equation becomes three first-order ones, and the three initial conditions $y(0), y^{\prime}(0), y^{\prime\prime}(0)$ become $x_1(0), x_2(0), x_3(0)$.
+</Solution>
+</WorkedExample>
+
+<Callout kind="ee" title="Why an EE classifies before solving">
+- **Linear circuits** (R, L, C, ideal op-amps, linear dependent sources) always give linear constant-coefficient ODEs. That is what licenses superposition, Thévenin equivalents, phasors, Laplace transforms and transfer functions. None of those tools work on nonlinear equations.
+- **Nonlinear devices** break it: a diode obeys $i = I_s\left(e^{v/V_T} - 1\right)$, so a diode–capacitor circuit gives $Cv^{\prime} = -I_s\left(e^{v/V_T} - 1\right)$, nonlinear in $v$. Engineers linearize around a bias point (small-signal analysis) to get back to linear equations.
+- **PDEs** appear as soon as a quantity varies in space too: transmission lines (the telegrapher's equations), heat flow in a heatsink, and electromagnetic waves.
+</Callout>
+
+<Callout kind="warning">
+- Confusing **order** with **power**: $\left(y^{\prime\prime}\right)^2 + y = 0$ is second order (and nonlinear), not fourth order.
+- Calling $y^{\prime} + t^2 y = 0$ nonlinear because of $t^2$. Powers of the **independent** variable are fine; only powers and products of $y$ and its derivatives break linearity.
+- Missing hidden nonlinearities: $yy^{\prime}$, $\sqrt{y}$, $\lvert y \rvert$, $\frac{1}{y}$ and $\ln y$ all make an equation nonlinear.
+- The word **homogeneous** has two unrelated meanings in ODEs: $g(t) \equiv 0$ for linear equations (this lesson) and $y^{\prime} = F(y/t)$ for first-order equations (a later lesson). Context decides.
+</Callout>
+
+<Callout kind="tip" title="Order predicts the number of constants (and you can run it backwards)">
+An $n$th-order ODE normally has a general solution with $n$ independent arbitrary constants. Running this backwards is a classic exam question: to find the ODE of a family like $y = C_1e^{2t} + C_2e^{-t}$, differentiate as many times as there are constants and eliminate them. Two constants means a second-order equation, here $y^{\prime\prime} - y^{\prime} - 2y = 0$. Beware the exception: a nonlinear equation can have extra **singular solutions** not in the family. Clairaut's equation $y = ty^{\prime} + \left(y^{\prime}\right)^2$ has the line family $y = Ct + C^2$ and also the parabola $y = -t^2/4$, which is tangent to every one of those lines.
+</Callout>
+
+## Further reading
+
+- Paul Dawkins, [*Definitions*](https://tutorial.math.lamar.edu/Classes/DE/Definitions.aspx), Paul's Online Notes: order, linear vs nonlinear, and what counts as a solution.
+- Jiří Lebl, *Notes on Diffy Qs*, [§0.3 Classification of differential equations](https://math.libretexts.org/Bookshelves/Differential_Equations/Differential_Equations_for_Engineers_(Lebl)/0%3A_Introduction/0.3%3A_Classification_of_Differential_Equations): includes autonomous equations and systems, with exercises.
+- Boyce, DiPrima and Meade, *Elementary Differential Equations and Boundary Value Problems*, §1.3 *Classification of Differential Equations*.
+- MIT OpenCourseWare, [18.03SC Differential Equations](https://ocw.mit.edu/courses/18-03sc-differential-equations-fall-2011/): the first unit's notes on modeling and linearity.

@@ -1,0 +1,542 @@
+topic: diffeq.ordinary-points
+problems:
+  - id: diffeq.ordinary-points.p01
+    difficulty: 1
+    statement: 'Find the recurrence relation and the first six terms of the general power-series solution of $y^{\prime\prime} + y = 0$ about $x_0 = 0$. Write the answer through $x^5$ in terms of $a_0 = y(0)$ and $a_1 = y^{\prime}(0)$.'
+    hints:
+      - >-
+        Substitute $y = \sum a_n x^n$, differentiate term by term, and shift the index of $y^{\prime\prime}$ so both sums contain $x^n$.
+      - >-
+        After the shift, $y^{\prime\prime} = \sum_{n\ge0}(n + 2)(n + 1)a_{n+2}x^n$. Set the coefficient of $x^n$ to zero.
+    steps:
+      - math: 'y^{\prime\prime} = \sum_{n=2}^{\infty} n(n - 1)a_n x^{n-2} = \sum_{n=0}^{\infty}(n + 2)(n + 1)a_{n+2}x^{n}'
+        why: Differentiate twice term by term, then replace $n$ by $n + 2$ so the power is $x^n$, matching the sum for $y$.
+      - math: '(n + 2)(n + 1)a_{n+2} + a_n = 0 \;\Rightarrow\; a_{n+2} = -\frac{a_n}{(n + 2)(n + 1)}'
+        why: A power series is zero only if every coefficient is zero. This recurrence links every second coefficient, so evens follow $a_0$ and odds follow $a_1$.
+      - math: 'a_2 = -\frac{a_0}{2},\ a_4 = \frac{a_0}{24},\ a_3 = -\frac{a_1}{6},\ a_5 = \frac{a_1}{120}'
+        why: Apply the recurrence with $n = 0, 2$ (evens) and $n = 1, 3$ (odds).
+        check:
+          type: value
+          expr: '-(-Rational(1, 2))/(4*3)'
+          value: '1/24'
+      - math: 'y = a_0\left(1 - \frac{x^2}{2} + \frac{x^4}{24}\right) + a_1\left(x - \frac{x^3}{6} + \frac{x^5}{120}\right) + \cdots'
+        why: Group by $a_0$ and $a_1$. These are the Maclaurin series of $\cos x$ and $\sin x$, as they must be.
+        expr: 'a0*(1 - x**2/2 + x**4/24) + a1*(x - x**3/6 + x**5/120)'
+    answer: '$a_{n+2} = -\dfrac{a_n}{(n+2)(n+1)}$; $y = a_0\left(1 - \frac{x^2}{2} + \frac{x^4}{24}\right) + a_1\left(x - \frac{x^3}{6} + \frac{x^5}{120}\right) + \cdots$'
+    commonMistakes:
+      - >-
+        Forgetting to shift the index, then comparing $x^{n-2}$ with $x^n$ coefficients.
+      - >-
+        Writing $a_{n+2} = -a_n/(n + 2)$, dropping the factor $(n + 1)$ from the second derivative.
+    verify:
+      type: ode-series
+      var: x
+      func: y
+      ode: "y'' + y = 0"
+      x0: 0
+      order: 5
+      free: [a0, a1]
+      polynomial: 'a0*(1 - x**2/2 + x**4/24) + a1*(x - x**3/6 + x**5/120)'
+
+  - id: diffeq.ordinary-points.p02
+    difficulty: 1
+    statement: 'Solve $y^{\prime} - 2xy = 0$, $y(0) = 1$, by a power series about $0$ through $x^6$, and identify the closed form.'
+    hints:
+      - >-
+        Substitute $y = \sum a_n x^n$. The term $2xy$ raises every power by one, so shift indices to line up $x^n$.
+      - >-
+        The coefficient of $x^n$ gives $(n + 1)a_{n+1} = 2a_{n-1}$ for $n \ge 1$, and $a_1 = 0$ from $n = 0$.
+    steps:
+      - math: '\sum_{n=0}^{\infty}(n + 1)a_{n+1}x^n - \sum_{n=1}^{\infty}2a_{n-1}x^n = 0'
+        why: Both sums now carry $x^n$. The second starts at $n = 1$, so the $n = 0$ term must be handled alone.
+      - math: 'n = 0:\ a_1 = 0;\qquad a_{n+1} = \frac{2a_{n-1}}{n + 1}\ (n \ge 1)'
+        why: The constant term has nothing from $2xy$, so $a_1 = 0$, and then every odd coefficient is zero.
+      - math: 'a_2 = 1,\ a_4 = \tfrac12,\ a_6 = \tfrac16'
+        why: Start from $a_0 = y(0) = 1$ and use $a_{2k} = a_{2k-2}/k$.
+        check:
+          type: value
+          expr: '(Rational(1, 2))/3'
+          value: '1/6'
+      - math: 'y = 1 + x^2 + \frac{x^4}{2} + \frac{x^6}{6} + \cdots = e^{x^2}'
+        why: The coefficients are $1/k!$ on $x^{2k}$, the series of $e^{u}$ with $u = x^2$. Separation of variables confirms it.
+        expr: '1 + x**2 + x**4/2 + x**6/6'
+    answer: '$y = 1 + x^2 + \dfrac{x^4}{2} + \dfrac{x^6}{6} + \cdots = e^{x^2}$'
+    commonMistakes:
+      - >-
+        Lumping the $n = 0$ term into the general recurrence and missing that $a_1 = 0$.
+      - >-
+        Writing $a_4 = 1/4$ by dividing by $n$ instead of $n + 1$.
+    verify:
+      type: multi
+      parts:
+        - type: ode-series
+          var: x
+          func: y
+          ode: "y' - 2*x*y = 0"
+          x0: 0
+          order: 6
+          ics:
+            y(0): 1
+          polynomial: '1 + x**2 + x**4/2 + x**6/6'
+        - type: ode
+          var: x
+          func: y
+          ode: "y' - 2*x*y = 0"
+          solution: 'exp(x**2)'
+          ics:
+            y(0): 1
+
+  - id: diffeq.ordinary-points.p03
+    difficulty: 1
+    statement: 'For $(x^2 - 4)y^{\prime\prime} + xy^{\prime} + y = 0$, find the singular points, and give a guaranteed lower bound for the radius of convergence of a power-series solution about $x_0 = 0$.'
+    hints:
+      - >-
+        Divide by the leading coefficient: singular points are where $P(x) = x^2 - 4$ vanishes (and the quotients are not analytic).
+      - >-
+        The radius is at least the distance from $x_0$ to the nearest singular point.
+    steps:
+      - math: 'p(x) = \frac{x}{x^2 - 4},\quad q(x) = \frac{1}{x^2 - 4}'
+        why: Standard form $y^{\prime\prime} + p y^{\prime} + q y = 0$. A point is ordinary when $p$ and $q$ are analytic there.
+      - math: 'x^2 - 4 = 0 \;\Rightarrow\; x = \pm 2'
+        why: These are the only places $p$ or $q$ blow up; every other point is ordinary.
+        check:
+          type: solve
+          var: x
+          equation: 'x**2 - 4 = 0'
+          solutions: ['-2', '2']
+      - math: '\rho \ge \min(\lvert 0 - 2\rvert, \lvert 0 + 2\rvert) = 2'
+        why: The existence theorem guarantees convergence at least out to the nearest singularity of $p$ or $q$.
+    answer: 'Singular points $x = \pm 2$; radius of convergence about $0$ is at least $2$'
+    commonMistakes:
+      - >-
+        Looking for singular points where the coefficient of $y$ vanishes. Only the leading coefficient matters.
+      - >-
+        Thinking the series diverges beyond $2$: the theorem gives a lower bound only.
+    verify:
+      type: multi
+      parts:
+        - type: solve
+          var: x
+          equation: 'x**2 - 4 = 0'
+          solutions: ['-2', '2']
+        - type: value
+          expr: 'Min(Abs(0 - 2), Abs(0 + 2))'
+          value: 2
+
+  - id: diffeq.ordinary-points.p04
+    difficulty: 2
+    statement: 'A spring that stiffens linearly in time obeys $x^{\prime\prime} + t\,x = 0$ (scaled units), with $x(0) = 1$, $x^{\prime}(0) = 0$. Find the series solution through $t^6$ and use it to estimate $x(0.5)$.'
+    hints:
+      - >-
+        This is Airy's equation with a sign change. The $t\,x$ term shifts powers by $3$ relative to $x^{\prime\prime}$, so the recurrence links $a_{n+2}$ to $a_{n-1}$.
+      - >-
+        The $t^0$ coefficient gives $2a_2 = 0$. For $n \ge 1$, $(n + 2)(n + 1)a_{n+2} = -a_{n-1}$.
+    steps:
+      - math: '2a_2 + \sum_{n=1}^{\infty}\left[(n + 2)(n + 1)a_{n+2} + a_{n-1}\right]t^n = 0'
+        why: Shift $x^{\prime\prime}$ to $t^n$ and $t\,x = \sum a_{n-1}t^n$ (from $n = 1$). Pull out the lone $n = 0$ term.
+      - math: 'a_2 = 0,\quad a_{n+2} = -\frac{a_{n-1}}{(n + 2)(n + 1)}'
+        why: Each coefficient must vanish. The recurrence steps by 3, so the chains are $a_0, a_3, a_6, \dots$, $a_1, a_4, \dots$ and $a_2, a_5, \dots$
+      - math: 'a_3 = -\frac{1}{6},\quad a_6 = -\frac{a_3}{30} = \frac{1}{180},\quad a_1 = a_4 = a_2 = a_5 = 0'
+        why: Start from $a_0 = 1$, $a_1 = 0$; the chains through $a_1$ and $a_2$ vanish.
+        check:
+          type: value
+          expr: '-(-Rational(1, 6))/(6*5)'
+          value: '1/180'
+      - math: 'x(t) \approx 1 - \frac{t^3}{6} + \frac{t^6}{180}'
+        why: Collect the nonzero terms.
+        expr: '1 - t**3/6 + t**6/180'
+      - math: 'x(0.5) \approx 1 - 0.0208333 + 0.0000868 = 0.97925'
+        why: The series alternates with rapidly shrinking terms, so the error is below the next term, about $10^{-7}$.
+        check:
+          type: value
+          expr: '1 - 0.5**3/6 + 0.5**6/180'
+          value: 0.9792535
+          tol: 1.0e-6
+    answer: '$x(t) = 1 - \dfrac{t^3}{6} + \dfrac{t^6}{180} - \cdots$, so $x(0.5) \approx 0.97925$'
+    commonMistakes:
+      - >-
+        Assuming the recurrence steps by $2$ as for constant-coefficient equations; here it steps by $3$.
+      - >-
+        Forgetting the separate $n = 0$ equation, which forces $a_2 = 0$.
+    verify:
+      type: multi
+      parts:
+        - type: ode-series
+          var: t
+          func: x
+          ode: "x'' + t*x = 0"
+          x0: 0
+          order: 6
+          ics:
+            x(0): 1
+            x'(0): 0
+          polynomial: '1 - t**3/6 + t**6/180'
+        - type: value
+          expr: '1 - 0.5**3/6 + 0.5**6/180'
+          value: 0.9792535
+          tol: 1.0e-6
+
+  - id: diffeq.ordinary-points.p05
+    difficulty: 2
+    statement: 'Solve $y^{\prime\prime} - xy^{\prime} - y = 0$, $y(0) = 1$, $y^{\prime}(0) = 0$, by power series. Find the recurrence, the terms through $x^6$, and the closed form.'
+    hints:
+      - >-
+        $xy^{\prime} = \sum n a_n x^n$ needs no shift. Only $y^{\prime\prime}$ does.
+      - >-
+        The coefficient of $x^n$: $(n + 2)(n + 1)a_{n+2} - (n + 1)a_n = 0$. Cancel $n + 1$.
+    steps:
+      - math: '\sum_{n=0}^{\infty}\left[(n + 2)(n + 1)a_{n+2} - n a_n - a_n\right]x^n = 0'
+        why: All three sums now start at $n = 0$ with $x^n$ (the $n = 0$ term of $xy^{\prime}$ is zero anyway).
+      - math: 'a_{n+2} = \frac{a_n}{n + 2}'
+        why: The factor $n + 1$ cancels, giving a very clean two-step recurrence.
+      - math: 'a_2 = \tfrac12,\ a_4 = \tfrac18,\ a_6 = \tfrac{1}{48},\ a_{\text{odd}} = 0'
+        why: From $a_0 = 1$ and $a_1 = 0$. In general $a_{2k} = \frac{1}{2^k k!}$.
+        check:
+          type: value
+          expr: '1/(2**3*factorial(3))'
+          value: '1/48'
+      - math: 'y = 1 + \frac{x^2}{2} + \frac{x^4}{8} + \frac{x^6}{48} + \cdots = \sum_{k=0}^{\infty}\frac{(x^2/2)^k}{k!} = e^{x^2/2}'
+        why: Recognize the exponential series in $u = x^2/2$.
+        expr: '1 + x**2/2 + x**4/8 + x**6/48'
+    answer: '$a_{n+2} = \dfrac{a_n}{n+2}$; $y = 1 + \frac{x^2}{2} + \frac{x^4}{8} + \frac{x^6}{48} + \cdots = e^{x^2/2}$'
+    commonMistakes:
+      - >-
+        Shifting the $xy^{\prime}$ sum along with $y^{\prime\prime}$, which misaligns the powers.
+      - >-
+        Not recognizing $\frac{1}{2^k k!}$ as the coefficients of $e^{x^2/2}$.
+    verify:
+      type: multi
+      parts:
+        - type: ode-series
+          var: x
+          func: y
+          ode: "y'' - x*y' - y = 0"
+          x0: 0
+          order: 6
+          ics:
+            y(0): 1
+            y'(0): 0
+          polynomial: '1 + x**2/2 + x**4/8 + x**6/48'
+        - type: ode
+          var: x
+          func: y
+          ode: "y'' - x*y' - y = 0"
+          solution: 'exp(x**2/2)'
+          ics:
+            y(0): 1
+            y'(0): 0
+
+  - id: diffeq.ordinary-points.p06
+    difficulty: 2
+    statement: 'Without solving, find a lower bound for the radius of convergence of a series solution of $(x^2 + 2x + 5)y^{\prime\prime} + xy^{\prime} - y = 0$ about $x_0 = 1$.'
+    hints:
+      - >-
+        The leading coefficient has no real zeros, but it has complex ones. Those count.
+      - >-
+        Complete the square: $x^2 + 2x + 5 = (x + 1)^2 + 4$.
+    steps:
+      - math: 'x^2 + 2x + 5 = 0 \;\Rightarrow\; x = -1 \pm 2i'
+        why: The singular points of the equation are the complex zeros of $P(x)$.
+        check:
+          type: solve
+          var: x
+          equation: 'x**2 + 2*x + 5 = 0'
+          domain: complex
+          solutions: ['-1 + 2*I', '-1 - 2*I']
+      - math: '\lvert 1 - (-1 \pm 2i)\rvert = \lvert 2 \mp 2i\rvert = \sqrt{8} = 2\sqrt2'
+        why: Distance in the complex plane from $x_0 = 1$ to each singular point.
+      - math: '\rho \ge 2\sqrt2 \approx 2.83'
+        why: Fuchs's theorem guarantees convergence in the largest disk that avoids every singularity, real or complex.
+        check:
+          type: value
+          expr: 'sqrt(8)'
+          value: '2*sqrt(2)'
+    answer: '$\rho \ge 2\sqrt2$'
+    commonMistakes:
+      - >-
+        Concluding the radius is infinite because $P(x)$ has no real zeros.
+      - >-
+        Measuring distance from $0$ instead of from the expansion point $x_0 = 1$.
+    verify:
+      type: value
+      expr: 'Abs(1 - (-1 + 2*I))'
+      value: '2*sqrt(2)'
+
+  - id: diffeq.ordinary-points.p07
+    difficulty: 2
+    statement: 'Find the series solution of $y^{\prime\prime} + xy = 0$, $y(1) = 1$, $y^{\prime}(1) = 0$, about $x_0 = 1$, through $(x - 1)^4$.'
+    hints:
+      - >-
+        Expand about the initial point: let $s = x - 1$, so $x = 1 + s$ and the equation becomes $y^{\prime\prime} + (1 + s)y = 0$.
+      - >-
+        With $y = \sum a_n s^n$, $a_0 = 1$, $a_1 = 0$. Match the coefficients of $s^0$, $s^1$, $s^2$.
+    steps:
+      - math: 'y^{\prime\prime} + (1 + s)\,y = 0,\qquad s = x - 1'
+        why: Centering at $x_0 = 1$ uses the initial data directly and keeps the series accurate near $x = 1$.
+      - math: 's^0:\ 2a_2 + a_0 = 0 \Rightarrow a_2 = -\tfrac12'
+        why: Constant term of $y^{\prime\prime}$ is $2a_2$; of $(1 + s)y$ it is $a_0$.
+      - math: 's^1:\ 6a_3 + a_1 + a_0 = 0 \Rightarrow a_3 = -\tfrac16'
+        why: The $s\,y$ term contributes $a_0$ to the $s^1$ coefficient.
+      - math: 's^2:\ 12a_4 + a_2 + a_1 = 0 \Rightarrow a_4 = \tfrac{1}{24}'
+        why: Plug in $a_2 = -\tfrac12$, $a_1 = 0$.
+      - math: 'y = 1 - \frac{(x - 1)^2}{2} - \frac{(x - 1)^3}{6} + \frac{(x - 1)^4}{24} + \cdots'
+        why: Replace $s$ by $x - 1$.
+        expr: '1 - (x - 1)**2/2 - (x - 1)**3/6 + (x - 1)**4/24'
+    answer: '$y = 1 - \dfrac{(x-1)^2}{2} - \dfrac{(x-1)^3}{6} + \dfrac{(x-1)^4}{24} + \cdots$'
+    commonMistakes:
+      - >-
+        Expanding about $0$ and then trying to impose conditions at $x = 1$.
+      - >-
+        Forgetting that $x = 1 + s$, not $s$, multiplies $y$.
+    verify:
+      type: ode-series
+      var: x
+      func: y
+      ode: "y'' + x*y = 0"
+      x0: 1
+      order: 4
+      ics:
+        y(1): 1
+        y'(1): 0
+      polynomial: '1 - (x - 1)**2/2 - (x - 1)**3/6 + (x - 1)**4/24'
+
+  - id: diffeq.ordinary-points.p08
+    difficulty: 2
+    statement: 'An aging spring loses stiffness: $x^{\prime\prime} + e^{-t}x = 0$, $x(0) = 1$, $x^{\prime}(0) = 0$. Find the series solution through $t^5$.'
+    hints:
+      - >-
+        Multiply the series $e^{-t} = 1 - t + \frac{t^2}{2} - \frac{t^3}{6} + \cdots$ by $x = \sum a_n t^n$ (a Cauchy product), then match coefficients.
+      - >-
+        Alternatively, differentiate the equation repeatedly at $t = 0$: $x^{\prime\prime}(0) = -x(0)$, $x^{\prime\prime\prime} = e^{-t}x - e^{-t}x^{\prime}$, and so on.
+    steps:
+      - math: 'e^{-t}x = a_0 + (a_1 - a_0)t + \left(a_2 - a_1 + \tfrac{a_0}{2}\right)t^2 + \left(a_3 - a_2 + \tfrac{a_1}{2} - \tfrac{a_0}{6}\right)t^3 + \cdots'
+        why: Cauchy product, collecting each power of $t$.
+      - math: '2a_2 = -a_0,\quad 6a_3 = -(a_1 - a_0),\quad 12a_4 = -\left(a_2 - a_1 + \tfrac{a_0}{2}\right)'
+        why: Match with $x^{\prime\prime} = 2a_2 + 6a_3t + 12a_4t^2 + 20a_5t^3 + \cdots$, moved to one side.
+      - math: 'a_2 = -\tfrac12,\ a_3 = \tfrac16,\ a_4 = 0'
+        why: Use $a_0 = 1$, $a_1 = 0$. The $t^2$ terms cancel exactly.
+      - math: '20a_5 = -\left(a_3 - a_2 + \tfrac{a_1}{2} - \tfrac{a_0}{6}\right) = -\tfrac12 \Rightarrow a_5 = -\tfrac{1}{40}'
+        why: The $t^3$ coefficient.
+        check:
+          type: value
+          expr: '-(Rational(1, 6) + Rational(1, 2) - Rational(1, 6))/20'
+          value: '-1/40'
+      - math: 'x(t) = 1 - \frac{t^2}{2} + \frac{t^3}{6} - \frac{t^5}{40} + \cdots'
+        why: Compared with $\cos t = 1 - \frac{t^2}{2} + \frac{t^4}{24}$, the weakening spring lets the mass lag behind.
+        expr: '1 - t**2/2 + t**3/6 - t**5/40'
+    answer: '$x(t) = 1 - \dfrac{t^2}{2} + \dfrac{t^3}{6} - \dfrac{t^5}{40} + \cdots$'
+    commonMistakes:
+      - >-
+        Multiplying series term by term ($a_n$ times the $n$-th term of $e^{-t}$) instead of forming the Cauchy product.
+      - >-
+        Treating $e^{-t}$ as constant near $0$ and getting plain $\cos t$.
+    verify:
+      type: ode-series
+      var: t
+      func: x
+      ode: "x'' + exp(-t)*x = 0"
+      x0: 0
+      order: 5
+      ics:
+        x(0): 1
+        x'(0): 0
+      polynomial: '1 - t**2/2 + t**3/6 - t**5/40'
+
+  - id: diffeq.ordinary-points.p09
+    difficulty: 2
+    statement: 'Hermite''s equation $y^{\prime\prime} - 2xy^{\prime} + 2\lambda y = 0$ appears in the quantum harmonic oscillator. Show that for $\lambda = 3$ the solution with $y(0) = 0$, $y^{\prime}(0) = 1$ is a polynomial, and find it.'
+    hints:
+      - >-
+        Derive the recurrence: the coefficient of $x^n$ is $(n + 2)(n + 1)a_{n+2} - 2n a_n + 2\lambda a_n$.
+      - >-
+        $a_{n+2} = \frac{2(n - \lambda)}{(n + 2)(n + 1)}a_n$. Which coefficient becomes zero when $n = \lambda = 3$?
+    steps:
+      - math: 'a_{n+2} = \frac{2(n - \lambda)}{(n + 2)(n + 1)}\,a_n'
+        why: Collect the $x^n$ coefficients; $xy^{\prime}$ needs no shift.
+      - math: 'a_0 = 0 \Rightarrow a_2 = a_4 = \cdots = 0'
+        why: The even chain starts from $y(0) = 0$.
+      - math: 'a_3 = \frac{2(1 - 3)}{6}a_1 = -\frac23,\qquad a_5 = \frac{2(3 - 3)}{20}a_3 = 0'
+        why: The factor $n - \lambda$ is zero at $n = 3$, so the odd chain terminates.
+        check:
+          type: value
+          expr: '2*(1 - 3)/(3*2)'
+          value: '-2/3'
+      - math: 'y = x - \frac{2}{3}x^3'
+        why: A polynomial solution. Up to a constant it is the Hermite polynomial $H_3(x) = 8x^3 - 12x = -12\left(x - \tfrac23 x^3\right)$.
+        expr: 'x - 2*x**3/3'
+    answer: '$y = x - \dfrac{2}{3}x^3$ (a multiple of $H_3$)'
+    commonMistakes:
+      - >-
+        Sign error in $-2xy^{\prime}$, giving $n + \lambda$ instead of $n - \lambda$, which never terminates.
+      - >-
+        Expecting the even chain to terminate too; it is zero here only because $a_0 = 0$.
+    verify:
+      type: multi
+      parts:
+        - type: ode
+          var: x
+          func: y
+          ode: "y'' - 2*x*y' + 6*y = 0"
+          solution: 'x - 2*x**3/3'
+          ics:
+            y(0): 0
+            y'(0): 1
+        - type: ode-series
+          var: x
+          func: y
+          ode: "y'' - 2*x*y' + 6*y = 0"
+          x0: 0
+          order: 7
+          ics:
+            y(0): 0
+            y'(0): 1
+          polynomial: 'x - 2*x**3/3'
+
+  - id: diffeq.ordinary-points.p10
+    difficulty: 3
+    statement: 'Chebyshev''s equation $(1 - x^2)y^{\prime\prime} - xy^{\prime} + \alpha^2 y = 0$ produces the polynomials behind Chebyshev filters. For $\alpha = 2$, find the recurrence and the solution with $y(0) = 1$, $y^{\prime}(0) = 0$. On what interval is the series guaranteed to converge for other initial data?'
+    hints:
+      - >-
+        Expand $(1 - x^2)y^{\prime\prime} = y^{\prime\prime} - x^2y^{\prime\prime}$. The $x^2y^{\prime\prime}$ and $xy^{\prime}$ sums need no shift.
+      - >-
+        The coefficient of $x^n$: $(n + 2)(n + 1)a_{n+2} - n(n - 1)a_n - n a_n + \alpha^2 a_n$, so $a_{n+2} = \frac{n^2 - \alpha^2}{(n + 2)(n + 1)}a_n$.
+    steps:
+      - math: '(n + 2)(n + 1)a_{n+2} - \left[n(n - 1) + n - \alpha^2\right]a_n = 0'
+        why: Collect the $x^n$ terms from all four sums.
+      - math: 'a_{n+2} = \frac{n^2 - \alpha^2}{(n + 2)(n + 1)}\,a_n = \frac{(n - 2)(n + 2)}{(n + 2)(n + 1)}a_n'
+        why: With $\alpha = 2$, $n(n - 1) + n = n^2$, and the factor $n - 2$ kills the even chain after $a_2$.
+      - math: 'a_2 = \frac{-4}{2}a_0 = -2,\quad a_4 = 0,\quad a_{\text{odd}} = 0'
+        why: From $a_0 = 1$, $a_1 = 0$.
+        check:
+          type: value
+          expr: '(0**2 - 4)/(2*1)'
+          value: -2
+      - math: 'y = 1 - 2x^2 = -T_2(x)'
+        why: The Chebyshev polynomial $T_2(x) = 2x^2 - 1 = \cos(2\arccos x)$ up to sign.
+        expr: '1 - 2*x**2'
+      - math: '\rho \ge 1:\ \text{converges on } -1 < x < 1'
+        why: The singular points are $x = \pm1$, distance $1$ from the center. The polynomial solution converges everywhere, but the second (odd) solution in general only on $(-1, 1)$.
+    answer: '$y = 1 - 2x^2$ $(= -T_2)$; other solutions are guaranteed on $(-1, 1)$'
+    commonMistakes:
+      - >-
+        Forgetting the $-x^2y^{\prime\prime}$ piece and getting $a_{n+2} = (n - \alpha^2)a_n/\ldots$
+      - >-
+        Thinking every solution is a polynomial: only one chain terminates.
+    verify:
+      type: multi
+      parts:
+        - type: ode
+          var: x
+          func: y
+          ode: "(1 - x**2)*y'' - x*y' + 4*y = 0"
+          solution: '1 - 2*x**2'
+          ics:
+            y(0): 1
+            y'(0): 0
+        - type: solve
+          var: x
+          equation: '1 - x**2 = 0'
+          solutions: ['-1', '1']
+
+  - id: diffeq.ordinary-points.p11
+    difficulty: 3
+    statement: 'Solve $y^{\prime\prime} + xy^{\prime} + y = 0$, $y(0) = 1$, $y^{\prime}(0) = 0$, by power series. Find the general even coefficient and a closed form for $y$.'
+    hints:
+      - >-
+        The recurrence is $(n + 2)(n + 1)a_{n+2} + (n + 1)a_n = 0$. Cancel $n + 1$.
+      - >-
+        $a_{n+2} = -\frac{a_n}{n + 2}$, so $a_{2k} = \frac{(-1)^k}{2\cdot4\cdots(2k)} = \frac{(-1)^k}{2^k k!}$.
+    steps:
+      - math: '\sum_{n=0}^{\infty}\left[(n + 2)(n + 1)a_{n+2} + (n + 1)a_n\right]x^n = 0'
+        why: $xy^{\prime} + y = \sum (n + 1)a_n x^n$, a neat combination (it is $(xy)^{\prime}$).
+      - math: 'a_{n+2} = -\frac{a_n}{n + 2}'
+        why: Divide by $n + 1 \ne 0$.
+      - math: 'a_{2k} = \frac{(-1)^k}{2^k\,k!},\quad a_{2k+1} = 0'
+        why: Unwind the product $(-1)^k/(2\cdot 4\cdots 2k)$ and note $2\cdot4\cdots2k = 2^k k!$.
+        check:
+          type: value
+          expr: '(-1)**3/(2**3*factorial(3))'
+          value: '-1/48'
+      - math: 'y = \sum_{k=0}^{\infty}\frac{(-x^2/2)^k}{k!} = e^{-x^2/2}'
+        why: The exponential series in $u = -x^2/2$. Check directly that $y^{\prime\prime} + xy^{\prime} + y = 0$.
+        expr: 'exp(-x**2/2)'
+    answer: '$a_{2k} = \dfrac{(-1)^k}{2^k k!}$, $a_{\text{odd}} = 0$, so $y = e^{-x^2/2}$'
+    commonMistakes:
+      - >-
+        Writing $2\cdot4\cdots(2k) = (2k)!$; it is $2^k k!$.
+      - >-
+        Missing the alternating sign carried from the recurrence.
+    verify:
+      type: multi
+      parts:
+        - type: ode
+          var: x
+          func: y
+          ode: "y'' + x*y' + y = 0"
+          solution: 'exp(-x**2/2)'
+          ics:
+            y(0): 1
+            y'(0): 0
+        - type: ode-series
+          var: x
+          func: y
+          ode: "y'' + x*y' + y = 0"
+          x0: 0
+          order: 6
+          ics:
+            y(0): 1
+            y'(0): 0
+          polynomial: '1 - x**2/2 + x**4/8 - x**6/48'
+
+  - id: diffeq.ordinary-points.p12
+    difficulty: 3
+    statement: 'For $y^{\prime\prime} + xy^{\prime} + 2y = 0$ with $y(0) = 1$, $y^{\prime}(0) = 0$: find the recurrence, the series through $x^6$, and the coefficient $a_8$. What is the radius of convergence?'
+    hints:
+      - >-
+        Coefficient of $x^n$: $(n + 2)(n + 1)a_{n+2} + n a_n + 2a_n = 0$.
+      - >-
+        $n + 2$ cancels: $a_{n+2} = -\frac{a_n}{n + 1}$. Then $a_{2k} = \frac{(-1)^k}{1\cdot3\cdot5\cdots(2k - 1)}$.
+    steps:
+      - math: '(n + 2)(n + 1)a_{n+2} + (n + 2)a_n = 0 \Rightarrow a_{n+2} = -\frac{a_n}{n + 1}'
+        why: Collect $x^n$ terms; the common factor $n + 2$ cancels.
+      - math: 'a_2 = -1,\ a_4 = \tfrac13,\ a_6 = -\tfrac{1}{15}'
+        why: Apply with $n = 0, 2, 4$ starting from $a_0 = 1$; odd coefficients vanish since $a_1 = 0$.
+      - math: 'y = 1 - x^2 + \frac{x^4}{3} - \frac{x^6}{15} + \cdots'
+        why: Collect the terms through $x^6$.
+        expr: '1 - x**2 + x**4/3 - x**6/15'
+      - math: 'a_8 = -\frac{a_6}{7} = \frac{1}{105}'
+        why: The odd-number product $1\cdot3\cdot5\cdot7 = 105$.
+        check:
+          type: value
+          expr: '-(-Rational(1, 15))/7'
+          value: '1/105'
+      - math: '\left\lvert\frac{a_{2k+2}x^{2k+2}}{a_{2k}x^{2k}}\right\rvert = \frac{x^2}{2k + 1} \to 0 \;\Rightarrow\; \rho = \infty'
+        why: Ratio test on the nonzero terms. This agrees with the theorem, since the coefficients are polynomials with no singular points.
+        check:
+          type: limit
+          var: k
+          expr: '2/(2*k + 1)'
+          to: oo
+          value: 0
+    answer: '$a_{n+2} = -\dfrac{a_n}{n+1}$; $y = 1 - x^2 + \frac{x^4}{3} - \frac{x^6}{15} + \cdots$; $a_8 = \frac{1}{105}$; $\rho = \infty$'
+    commonMistakes:
+      - >-
+        Cancelling $n + 1$ instead of $n + 2$ and getting $a_{n+2} = -a_n/(n + 2)$.
+      - >-
+        Concluding a finite radius because the coefficients shrink slowly; they shrink faster than any geometric sequence.
+    verify:
+      type: multi
+      parts:
+        - type: ode-series
+          var: x
+          func: y
+          ode: "y'' + x*y' + 2*y = 0"
+          x0: 0
+          order: 6
+          ics:
+            y(0): 1
+            y'(0): 0
+          polynomial: '1 - x**2 + x**4/3 - x**6/15'
+        - type: value
+          expr: '-(-Rational(1, 15))/7'
+          value: '1/105'

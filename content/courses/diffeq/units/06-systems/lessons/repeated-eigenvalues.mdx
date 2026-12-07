@@ -1,8 +1,135 @@
 ---
 id: diffeq.repeated-eigenvalues
 title: Systems with repeated eigenvalues
-status: planned
+status: ready
 prerequisites:
   - diffeq.real-eigenvalues
-estMinutes: 25
+estMinutes: 45
+description: When A has a repeated eigenvalue but too few eigenvectors, the missing solution of x' = Ax is (tv + w)e^(λt) with a generalized eigenvector w.
+summary:
+  - label: Complete case (A = λI, 2×2)
+    tex: '\mathbf{x} = e^{\lambda t}\mathbf{x}_0\quad\text{(star: every direction is an eigenvector)}'
+  - label: Generalized eigenvector
+    tex: '(A - \lambda I)\mathbf{v} = \mathbf{0},\qquad (A - \lambda I)\mathbf{w} = \mathbf{v}'
+  - label: Defective case, general solution
+    tex: '\mathbf{x} = c_1\mathbf{v}e^{\lambda t} + c_2\left(t\mathbf{v} + \mathbf{w}\right)e^{\lambda t}'
+  - label: IVP shortcut (2×2, double λ)
+    tex: '\mathbf{x}(t) = e^{\lambda t}\left[\mathbf{x}_0 + t\,(A - \lambda I)\mathbf{x}_0\right]'
+  - label: Repeated-root test
+    tex: 'T^2 = 4D\ \Rightarrow\ \lambda = T/2\ \text{(double)}'
 ---
+
+## The idea: the boundary between node and spiral
+
+The discriminant $T^2 - 4D$ decides whether a $2\times 2$ system has two real eigenvalues (a node or saddle) or a complex pair (a spiral). Right on the boundary $T^2 = 4D$ there is a single double eigenvalue $\lambda = T/2$. Two very different things can happen there:
+
+- **Complete (enough eigenvectors).** In two dimensions this happens only for $A = \lambda I$. Then $\mathbf{x}^{\prime} = \lambda\mathbf{x}$ in every direction: every vector is an eigenvector and every trajectory is a straight ray. The origin is a **star** (proper node).
+- **Defective (too few eigenvectors).** Every other $2\times 2$ matrix with a double eigenvalue has only one eigenvector direction. There is just one straight-line solution, and we need a second solution from somewhere. The origin is a **degenerate (improper) node**: it looks like a node that is trying to become a spiral, with every trajectory turning to become tangent to the single eigenvector line.
+
+In the widget, choose the Degenerate preset. Only one eigenvector line appears, and the trajectories all bend to meet the origin along it. Nudge $c$ slightly up or down and the matrix splits into a node or a spiral.
+
+<LinearPhasePortrait preset="degenerate" />
+
+## Where the second solution comes from
+
+For a double root $r$ of a second-order equation, the second solution was $te^{rt}$. The same factor of $t$ appears here, but $t\mathbf{v}e^{\lambda t}$ alone is not a solution: substituting gives $\mathbf{v}e^{\lambda t} + \lambda t\mathbf{v}e^{\lambda t}$ on the left and $\lambda t\mathbf{v}e^{\lambda t}$ on the right. The leftover $\mathbf{v}e^{\lambda t}$ is fixed by adding a correction vector: try $\mathbf{x} = (t\mathbf{v} + \mathbf{w})e^{\lambda t}$. Then
+$$
+\mathbf{x}^{\prime} = \mathbf{v}e^{\lambda t} + \lambda(t\mathbf{v} + \mathbf{w})e^{\lambda t},\qquad A\mathbf{x} = (t\lambda\mathbf{v} + A\mathbf{w})e^{\lambda t},
+$$
+and these agree exactly when $A\mathbf{w} = \mathbf{v} + \lambda\mathbf{w}$, that is, $(A - \lambda I)\mathbf{w} = \mathbf{v}$.
+
+<Definition term="Generalized eigenvector">
+If $\lambda$ is an eigenvalue of $A$ with eigenvector $\mathbf{v}$, a vector $\mathbf{w}$ with $(A - \lambda I)\mathbf{w} = \mathbf{v}$ is a **generalized eigenvector** (of rank 2). It satisfies $(A - \lambda I)^2\mathbf{w} = \mathbf{0}$ but $(A - \lambda I)\mathbf{w} \ne \mathbf{0}$.
+</Definition>
+
+<Theorem name="Double eigenvalue with one eigenvector">
+If $\lambda$ is an eigenvalue of algebraic multiplicity 2 of $A$ with only one independent eigenvector $\mathbf{v}$, and $(A - \lambda I)\mathbf{w} = \mathbf{v}$, then
+$$
+\mathbf{x}_1 = \mathbf{v}e^{\lambda t},\qquad \mathbf{x}_2 = (t\mathbf{v} + \mathbf{w})e^{\lambda t}
+$$
+are linearly independent solutions of $\mathbf{x}^{\prime} = A\mathbf{x}$. For a $2\times 2$ system, $\mathbf{x} = c_1\mathbf{x}_1 + c_2\mathbf{x}_2$ is the general solution. For a triple eigenvalue with one eigenvector, the third solution is $\left(\tfrac{t^2}{2}\mathbf{v} + t\mathbf{w} + \mathbf{u}\right)e^{\lambda t}$ with $(A - \lambda I)\mathbf{u} = \mathbf{w}$.
+</Theorem>
+
+The equation $(A - \lambda I)\mathbf{w} = \mathbf{v}$ has a singular coefficient matrix, so it has infinitely many solutions (any multiple of $\mathbf{v}$ can be added to $\mathbf{w}$). Any one of them works; different choices just reshuffle $c_1$.
+
+<KeyIdea>A repeated eigenvalue without enough eigenvectors produces a factor of t: the missing straight-line solution is replaced by (tv + w)e^(λt), and every trajectory ends up tangent to the one eigenvector line.</KeyIdea>
+
+## Worked examples
+
+<WorkedExample title="A degenerate node, step by step">
+Find the general solution of $\mathbf{x}^{\prime} = \begin{pmatrix} 1 & -1 \\ 1 & 3 \end{pmatrix}\mathbf{x}$.
+
+<Solution>
+$T = 4$, $D = 3 + 1 = 4$, so $T^2 - 4D = 0$ and $\lambda = 2$ is double. Then
+$$
+A - 2I = \begin{pmatrix} -1 & -1 \\ 1 & 1 \end{pmatrix},
+$$
+whose null space is spanned by $\mathbf{v} = (1, -1)$: only one eigenvector. Solve $(A - 2I)\mathbf{w} = \mathbf{v}$: the first row says $-w_1 - w_2 = 1$; take $\mathbf{w} = (-1, 0)$ (the second row, $w_1 + w_2 = -1$, agrees). So
+$$
+\mathbf{x} = c_1\begin{pmatrix} 1 \\ -1 \end{pmatrix}e^{2t} + c_2\left[t\begin{pmatrix} 1 \\ -1 \end{pmatrix} + \begin{pmatrix} -1 \\ 0 \end{pmatrix}\right]e^{2t}.
+$$
+The origin is an unstable degenerate node: everything leaves, and for large $|t|$ the $t\mathbf{v}$ term dominates, so trajectories run nearly parallel to $(1, -1)$ (in opposite directions for $t \to \pm\infty$).
+</Solution>
+</WorkedExample>
+
+<WorkedExample title="Critically damped RLC circuit">
+A series RLC circuit has $L = 1$ H, $R = 2\ \Omega$, $C = 1$ F. Write it as a system for $(q, i)$ and find $q$ and $i$ if $q(0) = 1$ C and $i(0) = 0$.
+
+<Solution>
+$q^{\prime} = i$ and $Li^{\prime} = -Ri - q/C$ give $A = \begin{pmatrix} 0 & 1 \\ -1 & -2 \end{pmatrix}$, with $T = -2$, $D = 1$: $\lambda = -1$ double. Here $R^2 = 4L/C$, the critical-damping condition. Using the shortcut (the tip below), with $A + I = \begin{pmatrix} 1 & 1 \\ -1 & -1 \end{pmatrix}$ and $(A + I)\mathbf{x}_0 = (1, -1)$:
+$$
+\begin{pmatrix} q \\ i \end{pmatrix} = e^{-t}\left[\begin{pmatrix} 1 \\ 0 \end{pmatrix} + t\begin{pmatrix} 1 \\ -1 \end{pmatrix}\right] = \begin{pmatrix} (1 + t)e^{-t} \\ -te^{-t} \end{pmatrix}.
+$$
+The charge decays without ever changing sign: critical damping is the fastest return to zero without overshoot. Compare $q = (1 + t)e^{-t}$ with the scalar method for $q^{\prime\prime} + 2q^{\prime} + q = 0$: same answer, double root $-1$.
+</Solution>
+</WorkedExample>
+
+<WorkedExample title="Two equal tanks in a cascade">
+Two tanks each hold 100 L. Fresh water enters tank 1 at 10 L/min, tank 1 drains into tank 2 at 10 L/min, and tank 2 drains at 10 L/min. Initially tank 1 holds 50 kg of salt and tank 2 none. Find the salt $x_2(t)$ in tank 2 and its maximum.
+
+<Solution>
+$x_1^{\prime} = -\frac{1}{10}x_1$ and $x_2^{\prime} = \frac{1}{10}x_1 - \frac{1}{10}x_2$, so $A = \begin{pmatrix} -\frac1{10} & 0 \\ \frac1{10} & -\frac1{10} \end{pmatrix}$: triangular with $\lambda = -\frac1{10}$ twice, and $A - \lambda I = \begin{pmatrix} 0 & 0 \\ \frac1{10} & 0 \end{pmatrix} \ne 0$, so it is defective. The shortcut with $\mathbf{x}_0 = (50, 0)$: $(A - \lambda I)\mathbf{x}_0 = (0, 5)$, so
+$$
+x_1 = 50e^{-t/10},\qquad x_2 = 5te^{-t/10}.
+$$
+$x_2^{\prime} = 5e^{-t/10}\left(1 - \frac{t}{10}\right) = 0$ at $t = 10$ min, where $x_2 = 50e^{-1} \approx 18.4$ kg.
+
+With unequal volumes the two eigenvalues differ and $x_2$ is a difference of exponentials. When the time constants coincide, that difference collapses to $te^{-t/\tau}$: the limit of $\frac{e^{-at} - e^{-bt}}{b - a}$ as $b \to a$.
+</Solution>
+</WorkedExample>
+
+<WorkedExample title="A star: the complete case">
+Solve $\mathbf{x}^{\prime} = \begin{pmatrix} -3 & 0 \\ 0 & -3 \end{pmatrix}\mathbf{x}$, $\mathbf{x}(0) = (2, 5)$, and describe the phase portrait.
+
+<Solution>
+The equations decouple: $x_1 = 2e^{-3t}$, $x_2 = 5e^{-3t}$. Every nonzero vector is an eigenvector for $\lambda = -3$, so every trajectory is a straight ray into the origin, all at the same exponential rate: a **stable star**. Here the repeated eigenvalue causes no factor of $t$, because there are two independent eigenvectors.
+</Solution>
+</WorkedExample>
+
+<Callout kind="ee" title="Why an EE cares: critical damping and repeated poles">
+- **Critical damping is a double pole.** A second-order system with $\zeta = 1$ has a repeated real pole, and its impulse response is $te^{-t/\tau}$. That is the fastest non-oscillating settling, which is why meter movements, relay contacts and many control loops are designed near critical damping.
+- **Cascaded identical stages.** $n$ identical buffered RC stages have an $n$-fold pole, impulse response $\propto t^{n-1}e^{-t/\tau}$: the shape behind shaping amplifiers in radiation detectors (CR–RC$^n$ shaping).
+- **Repeated poles are fragile.** Component tolerances split them into two close real poles or a lightly complex pair. That is the degenerate node sitting on the boundary between node and spiral.
+</Callout>
+
+<Callout kind="warning">
+- **Writing $\mathbf{x}_2 = t\mathbf{v}e^{\lambda t}$** with no $\mathbf{w}$: it does not satisfy the system.
+- **Solving $(A - \lambda I)\mathbf{w} = \mathbf{0}$** (that just gives $\mathbf{v}$ again) instead of $(A - \lambda I)\mathbf{w} = \mathbf{v}$.
+- **Looking for a generalized eigenvector when $A = \lambda I$.** In the complete case there are two eigenvectors and no $t$ appears.
+- **Using a $\mathbf{w}$ that does not match the chosen $\mathbf{v}$.** If you rescale $\mathbf{v}$, rescale $\mathbf{w}$ by the same factor.
+</Callout>
+
+<Callout kind="tip" title="Work backward: pick w first">
+For a $2\times 2$ matrix with a double eigenvalue, Cayley–Hamilton gives $(A - \lambda I)^2 = 0$. So pick **any** vector $\mathbf{w}$ that is not an eigenvector (usually $(1, 0)$ or $(0, 1)$) and set $\mathbf{v} = (A - \lambda I)\mathbf{w}$; it is automatically an eigenvector, and $\mathbf{w}$ is automatically a generalized eigenvector. No singular system to solve. The same fact gives the one-line IVP solution
+$$
+\mathbf{x}(t) = e^{\lambda t}\left[\mathbf{x}_0 + t\,(A - \lambda I)\mathbf{x}_0\right],
+$$
+which is $e^{At}\mathbf{x}_0$ because the power series of $e^{(A - \lambda I)t}$ stops after two terms.
+</Callout>
+
+## Further reading
+
+- Paul Dawkins, [*Repeated Eigenvalues*](https://tutorial.math.lamar.edu/Classes/DE/RepeatedEigenvalues.aspx), Paul's Online Notes.
+- Jiří Lebl, *Notes on Diffy Qs*, [§3.7 Repeated eigenvalues](https://jirka.org/diffyqs/html/sec_multeigen.html), including the triple-eigenvalue case.
+- William Trench, *Elementary Differential Equations*, [§10.5 Constant coefficient homogeneous systems II](https://ecampusontario.pressbooks.pub/diffeq/chapter/6-8-constant-coefficient-homogeneous-systems-repeated-eigenvalues/) (open textbook adaptation).
+- Boyce and DiPrima, *Elementary Differential Equations*, §7.8 (repeated eigenvalues).

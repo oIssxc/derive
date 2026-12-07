@@ -1,9 +1,147 @@
 ---
 id: diffeq.frobenius
 title: Regular singular points and the Frobenius method
-status: planned
+status: ready
 prerequisites:
   - diffeq.ordinary-points
   - diffeq.cauchy-euler
-estMinutes: 25
+estMinutes: 55
+description: Near a regular singular point, multiply the power series by x to the r, solve the indicial equation for r, and handle the three root cases (distinct, equal, differing by an integer).
+summary:
+  - label: Regular singular point at 0
+    tex: 'x\,p(x) \text{ and } x^2 q(x) \text{ analytic at } 0,\quad p_0 = \lim_{x\to0} x\,p(x),\ q_0 = \lim_{x\to0} x^2 q(x)'
+  - label: Frobenius ansatz
+    tex: 'y = x^{r}\sum_{n=0}^{\infty} a_n x^{n},\quad a_0 \ne 0'
+  - label: Indicial equation
+    tex: 'r(r - 1) + p_0 r + q_0 = 0'
+  - label: Equal roots
+    tex: 'y_2 = y_1\ln x + x^{r_1}\sum_{n\ge1} b_n x^{n}'
+  - label: Roots differing by an integer N
+    tex: 'y_2 = c\,y_1\ln x + x^{r_2}\sum_{n\ge0} b_n x^{n}\quad(c \text{ may be } 0)'
 ---
+
+## When the ordinary-point method breaks
+
+Try a power series on $2xy^{\prime\prime} + y^{\prime} + y = 0$ about $0$. The coefficient of $y^{\prime\prime}$ vanishes at $x = 0$, the recurrence forces $a_1 = -a_0$, $a_2 = \dots$, and you only ever find **one** free constant. The second solution, $\sin\sqrt{2x}$, behaves like $\sqrt{2x}$ near $0$: it is not a power series at all. Singular points are exactly where solutions can have fractional powers, logarithms, or blow up.
+
+Frobenius' idea is to borrow the shape of the solutions of the Cauchy–Euler equation $x^2y^{\prime\prime} + p_0xy^{\prime} + q_0y = 0$, which are powers $x^r$, and **multiply a power series by $x^r$**. The equation then decides both $r$ and the coefficients.
+
+<Definition term="Regular singular point">
+Write the equation as $y^{\prime\prime} + p(x)y^{\prime} + q(x)y = 0$. A singular point $x_0$ is **regular** if $(x - x_0)p(x)$ and $(x - x_0)^2q(x)$ are both analytic at $x_0$, so $p$ blows up no worse than $1/(x - x_0)$ and $q$ no worse than $1/(x - x_0)^2$. Otherwise it is **irregular**.
+</Definition>
+
+For a rational coefficient this is a quick test: compute the two limits
+$$
+p_0 = \lim_{x\to x_0}(x - x_0)p(x),\qquad q_0 = \lim_{x\to x_0}(x - x_0)^2q(x).
+$$
+If both are finite, the point is regular singular. Near it the equation looks like the Cauchy–Euler equation with constants $p_0$ and $q_0$, and that is where the indicial equation comes from.
+
+## The method
+
+Take $x_0 = 0$ (shift otherwise) and substitute
+$$
+y = \sum_{n=0}^{\infty} a_n x^{n+r},\quad y^{\prime} = \sum (n + r)a_nx^{n+r-1},\quad y^{\prime\prime} = \sum (n + r)(n + r - 1)a_nx^{n+r-2},
+$$
+with $a_0 \ne 0$ (that is what makes $r$ the true leading power). The lowest power of $x$ gives the **indicial equation**
+$$
+F(r) = r(r - 1) + p_0r + q_0 = 0,
+$$
+and the higher powers give a recurrence of the form $F(n + r)\,a_n = (\text{combination of } a_{n-1}, a_{n-2}, \dots)$.
+
+<Theorem name="Frobenius">
+Let $0$ be a regular singular point, and let $r_1 \ge r_2$ be the real roots of the indicial equation. Then for $0 < x < \rho$ ($\rho$ = distance to the nearest other singular point) there is a solution $y_1 = x^{r_1}\sum a_nx^n$, $a_0 = 1$, and a second, independent solution:
+
+1. If $r_1 - r_2$ is **not an integer**: $y_2 = x^{r_2}\sum b_nx^n$.
+2. If $r_1 = r_2$: $y_2 = y_1\ln x + x^{r_1}\sum_{n\ge1} b_nx^n$.
+3. If $r_1 - r_2 = N$, a positive integer: $y_2 = c\,y_1\ln x + x^{r_2}\sum b_nx^n$, where the constant $c$ may turn out to be zero.
+</Theorem>
+
+The reason for the cases is visible in the recurrence. To build the series for $r_2$ you divide by $F(n + r_2)$, and $F(n + r_2) = 0$ exactly when $n + r_2 = r_1$, that is, at $n = N$. If the right side of the recurrence also vanishes there, you got lucky: $b_N$ is free and no logarithm is needed. If not, the series method fails at step $N$ and a $\ln x$ term is forced.
+
+<KeyIdea>Near a regular singular point, the solution is a power series times $x^r$; the leading power $r$ comes from the Cauchy–Euler part of the equation (the indicial equation), and logarithms can appear only when the two roots differ by an integer.</KeyIdea>
+
+<Callout kind="tip" title="Do the small-root series first when the roots differ by an integer">
+If $r_1 - r_2 = N$ is a positive integer, try the **smaller** root first. Either the recurrence breaks at $n = N$ (then you know a logarithm is needed and you fall back to $y_1$ from $r_1$), or it does not, and then the single series for $r_2$ already contains **both** solutions: $b_0$ and $b_N$ are both free. Trying $r_1$ first always works but never tells you whether the log is there.
+</Callout>
+
+## Worked examples
+
+<WorkedExample title="Roots that do not differ by an integer">
+Solve $2xy^{\prime\prime} + y^{\prime} + y = 0$ near $0$.
+
+<Solution>
+In standard form $p = \frac{1}{2x}$, $q = \frac{1}{2x}$, so $p_0 = \frac12$ and $q_0 = \lim x^2\cdot\frac{1}{2x} = 0$. The indicial equation is $r(r - 1) + \frac12 r = 0$, so $r = 0$ or $r = \frac12$, which do not differ by an integer.
+
+Substituting $y = \sum a_nx^{n+r}$, the terms $2xy^{\prime\prime} + y^{\prime}$ carry $x^{n+r-1}$ and $y$ carries $x^{n+r}$. Shifting the latter,
+$$
+(n + r)(2n + 2r - 1)a_n = -a_{n-1}\quad(n \ge 1).
+$$
+For $r = 0$: $a_n = -\frac{a_{n-1}}{n(2n - 1)}$, giving $1 - x + \frac{x^2}{6} - \frac{x^3}{90} + \cdots$. For $r = \frac12$: $a_n = -\frac{a_{n-1}}{n(2n + 1)}$, giving $x^{1/2}\left(1 - \frac{x}{3} + \frac{x^2}{30} - \cdots\right)$. These are $\cos\sqrt{2x}$ and $\frac{1}{\sqrt2}\sin\sqrt{2x}$:
+$$
+y = C_1\cos\sqrt{2x} + C_2\sin\sqrt{2x},\qquad x > 0.
+$$
+</Solution>
+</WorkedExample>
+
+<WorkedExample title="Integer difference, but no logarithm">
+Solve $xy^{\prime\prime} + 2y^{\prime} + xy = 0$.
+
+<Solution>
+$p_0 = 2$, $q_0 = \lim x^2\cdot 1 = 0$, so $r(r - 1) + 2r = r(r + 1) = 0$: $r = 0, -1$, differing by $N = 1$. Following the tip, start with $r = -1$. The recurrence is
+$$
+(n + r)(n + r + 1)a_n = -a_{n-2}.
+$$
+With $r = -1$, at $n = 1$ the left side is $0\cdot a_1$ and the right side is $0$ (there is no $a_{-1}$). So $0 = 0$: $a_1$ is **free**, and no logarithm appears. Then $a_n = -\frac{a_{n-2}}{n(n - 1)}$ gives
+$$
+y = a_0x^{-1}\left(1 - \frac{x^2}{2!} + \frac{x^4}{4!} - \cdots\right) + a_1x^{-1}\left(x - \frac{x^3}{3!} + \cdots\right) = \frac{a_0\cos x + a_1\sin x}{x}.
+$$
+One series produced both solutions. (Substituting $y = u/x$ turns the equation into $u^{\prime\prime} + u = 0$, which confirms it.)
+</Solution>
+</WorkedExample>
+
+<WorkedExample title="A hanging chain (equal roots)">
+A uniform chain hangs from a hook and swings in small oscillations. Measuring $x$ upward from the free end, the mode shape $u(x)$ at frequency $\omega$ satisfies $xu^{\prime\prime} + u^{\prime} + \lambda u = 0$ with $\lambda = \omega^2/g$ (Daniel Bernoulli, 1732). Find the solution that stays finite at the free end.
+
+<Solution>
+$p_0 = 1$, $q_0 = \lim x^2\cdot\frac{\lambda}{x} = 0$, so $r^2 = 0$: a double root $r = 0$. The recurrence is $n^2a_n = -\lambda a_{n-1}$, so
+$$
+u_1 = \sum_{n=0}^{\infty}\frac{(-\lambda x)^n}{(n!)^2} = 1 - \lambda x + \frac{\lambda^2x^2}{4} - \cdots = J_0\!\left(2\sqrt{\lambda x}\right).
+$$
+The second solution contains $u_1\ln x$, which is unbounded at the free end $x = 0$, so physics rules it out: $u = C\,J_0(2\sqrt{\lambda x})$. The hook at $x = \ell$ forces $u(\ell) = 0$, so $2\sqrt{\lambda\ell}$ must be a zero of $J_0$ ($2.405, 5.520, \dots$). The lowest one gives $\omega = 1.2025\sqrt{g/\ell}$, a frequency you can check with a bead chain and a stopwatch.
+</Solution>
+</WorkedExample>
+
+<WorkedExample title="When the logarithm is forced">
+Show that $xy^{\prime\prime} - y = 0$ needs a logarithm in its second solution.
+
+<Solution>
+$p_0 = 0$, $q_0 = \lim x^2\cdot(-\frac1x) = 0$: $r(r - 1) = 0$, so $r = 1, 0$ with $N = 1$. The recurrence is $(n + r)(n + r - 1)a_n = a_{n-1}$.
+
+Try the smaller root $r = 0$: at $n = 1$ it reads $0\cdot a_1 = a_0$, impossible since $a_0 \ne 0$. The log is forced. The larger root works: $a_n = \frac{a_{n-1}}{n(n + 1)}$, so
+$$
+y_1 = \sum_{n=0}^{\infty}\frac{x^{n+1}}{n!\,(n + 1)!} = x + \frac{x^2}{2} + \frac{x^3}{12} + \cdots,
+$$
+and $y_2 = y_1\ln x + \left(1 + b_1x + \cdots\right)$ for suitable $b_n$ (reduction of order or the derivative-in-$r$ trick produces them).
+</Solution>
+</WorkedExample>
+
+<Callout kind="ee" title="Why an EE cares">
+- **Anything round.** Separating variables in cylindrical coordinates (a coaxial cable, a circular waveguide, skin effect in a round wire, a drum-shaped loudspeaker cone) gives Bessel's equation, whose regular singular point sits on the axis. Frobenius is how the Bessel functions are built, and the "bounded at the axis" condition you will use again and again is the rule "discard the solution with $\ln r$ or $r^{-n}$".
+- **Behaviour near a singularity is often the whole story.** The indicial exponent tells you how a field or current density blows up near a sharp edge or wire, without solving the full problem.
+- **Laguerre polynomials** (Problem 12) are the terminating Frobenius series behind the hydrogen atom, which is why semiconductor physics courses lean on this method.
+</Callout>
+
+<Callout kind="warning">
+- Test regularity on $p = Q/P$ and $q = R/P$ **after dividing** by the leading coefficient, not on $Q$ and $R$ themselves.
+- Keep $a_0 \ne 0$. The indicial equation comes from the lowest power, and dividing it by $a_0$ is the whole point.
+- When the roots differ by an integer, check the recurrence at $n = N$ before declaring a logarithm. Often (Bessel of half-integer order, Example 2) the right side vanishes and no log appears.
+- Frobenius series are valid for $x > 0$; for $x < 0$ replace $x^r$ by $\lvert x\rvert^r$.
+- Do not forget the complex case: complex indicial roots $\alpha \pm i\beta$ give $x^\alpha\cos(\beta\ln x)$ and $x^\alpha\sin(\beta\ln x)$ times series, exactly as for Cauchy–Euler.
+</Callout>
+
+## Further reading
+
+- Jiří Lebl, [*Notes on Diffy Qs*, §7.3 Singular points and the method of Frobenius](https://www.jirka.org/diffyqs/html/frobenius_section.html): a short, clear account with the Bessel example.
+- W. F. Trench, [*The Method of Frobenius III*](https://math.libretexts.org/Bookshelves/Differential_Equations/Elementary_Differential_Equations_with_Boundary_Value_Problems_(Trench)/07%3A_Series_Solutions_of_Linear_Second_Order_Equations/7.08%3A_The_Method_of_Frobenius_III), LibreTexts: the integer-difference case worked in full, including when the log term vanishes.
+- [Frobenius method](https://en.wikipedia.org/wiki/Frobenius_method), Wikipedia: the derivative-with-respect-to-$r$ trick for the second solution.
+- Boyce and DiPrima, *Elementary Differential Equations and Boundary Value Problems*, §§5.4–5.7.

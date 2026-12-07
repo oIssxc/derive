@@ -1,0 +1,521 @@
+topic: diffeq.separable
+problems:
+  - id: diffeq.separable.p01
+    difficulty: 1
+    statement: 'Solve $y^{\prime} = 3t^2 y$ with $y(0) = 2$.'
+    hints:
+      - >-
+        The right side is $g(t)h(y)$ with $g = 3t^2$ and $h = y$. Divide by $y$ and integrate.
+      - >-
+        $\int \frac{dy}{y} = \int 3t^2\,dt$ gives $\ln\lvert y\rvert = t^3 + C$.
+    steps:
+      - math: '\int \frac{dy}{y} = \int 3t^2\,dt \;\Rightarrow\; \ln\lvert y\rvert = t^3 + C'
+        why: Separate (valid where $y \ne 0$) and integrate both sides; one constant is enough.
+      - math: 'y = Ae^{t^3}'
+        why: Exponentiate; $A = \pm e^{C}$, and $A = 0$ recovers the equilibrium $y \equiv 0$ that division removed.
+        check:
+          type: ode
+          var: t
+          func: y
+          ode: "y' = 3*t**2*y"
+          solution: 'C1*exp(t**3)'
+      - math: 'y(0) = A = 2 \;\Rightarrow\; y = 2e^{t^3}'
+        why: The initial condition fixes $A$; the solution exists for all $t$.
+        expr: '2*exp(t**3)'
+    answer: '$y = 2e^{t^3}$'
+    commonMistakes:
+      - >-
+        Writing $y = e^{t^3} + 2$: the constant of integration multiplies after exponentiating, it does not add.
+    verify:
+      type: ode
+      var: t
+      func: y
+      ode: "y' = 3*t**2*y"
+      solution: '2*exp(t**3)'
+      ics:
+        y(0): 2
+      domain: [-1, 1]
+
+  - id: diffeq.separable.p02
+    difficulty: 1
+    statement: 'Solve $y^{\prime} = \dfrac{t}{y}$ with $y(0) = -3$, and give the interval of validity.'
+    hints:
+      - >-
+        $y\,dy = t\,dt$.
+      - >-
+        After integrating, $y^2 = t^2 + C$. Pick the square-root branch that passes through $y = -3$.
+    steps:
+      - math: '\int y\,dy = \int t\,dt \;\Rightarrow\; y^2 = t^2 + C'
+        why: Multiply both sides by $y$ and integrate; constants absorbed into one $C$.
+      - math: 'C = 9 \;\Rightarrow\; y^2 = t^2 + 9'
+        why: Substitute $t = 0$, $y = -3$.
+      - math: 'y = -\sqrt{t^2 + 9},\quad -\infty < t < \infty'
+        why: The negative root matches $y(0) = -3$. Since $t^2 + 9 > 0$, $y$ never reaches $0$ (where the equation is undefined), so the solution lives on all of $\mathbb{R}$.
+        expr: '-sqrt(t**2 + 9)'
+    answer: '$y = -\sqrt{t^2 + 9}$ for all $t$'
+    commonMistakes:
+      - >-
+        Taking the positive root, which does not pass through $(0, -3)$.
+      - >-
+        Writing $y = -\sqrt{t^2} - 3 = -\lvert t\rvert - 3$ by splitting the root.
+    verify:
+      type: ode
+      var: t
+      func: y
+      ode: "y' = t/y"
+      solution: '-sqrt(t**2 + 9)'
+      ics:
+        y(0): -3
+      domain: [-3, 3]
+
+  - id: diffeq.separable.p03
+    difficulty: 1
+    statement: 'Solve $y^{\prime} = e^{t - y}$ with $y(0) = \ln 2$.'
+    hints:
+      - >-
+        Use $e^{t - y} = e^{t}e^{-y}$ to see that the equation is separable.
+      - >-
+        $e^{y}\,dy = e^{t}\,dt$.
+    steps:
+      - math: 'e^{y}\,dy = e^{t}\,dt \;\Rightarrow\; e^{y} = e^{t} + C'
+        why: Split the exponential, multiply by $e^{y}$, and integrate.
+      - math: 'e^{\ln 2} = 1 + C \;\Rightarrow\; C = 1'
+        why: Apply the initial condition before solving for $y$; it is easier here.
+      - math: 'y = \ln\left(e^{t} + 1\right)'
+        why: Take logarithms. The argument is always positive, so the solution exists for every $t$.
+        expr: 'log(exp(t) + 1)'
+    answer: '$y = \ln\left(e^{t} + 1\right)$'
+    commonMistakes:
+      - >-
+        Integrating $e^{-y}$ on the wrong side, giving $-e^{-y} = e^t + C$.
+      - >-
+        Taking logs term by term: $\ln(e^t + 1) \ne t + 1$.
+    verify:
+      type: ode
+      var: t
+      func: y
+      ode: "y' = exp(t - y)"
+      solution: 'log(exp(t) + 1)'
+      ics:
+        y(0): log(2)
+      domain: [-2, 2]
+
+  - id: diffeq.separable.p04
+    difficulty: 2
+    statement: 'Solve $y^{\prime} = 1 + y^2$ with $y(0) = 1$ and find the interval of validity. (The right side is smooth everywhere, yet the solution blows up.)'
+    hints:
+      - >-
+        $\int \frac{dy}{1 + y^2} = \arctan y$.
+      - >-
+        $\arctan y = t + \frac{\pi}{4}$. The tangent blows up when its argument reaches $\pm\frac{\pi}{2}$.
+    steps:
+      - math: '\arctan y = t + C,\quad C = \arctan 1 = \frac{\pi}{4}'
+        why: Separate and integrate; apply $y(0) = 1$.
+      - math: 'y = \tan\left(t + \frac{\pi}{4}\right)'
+        why: Take the tangent of both sides.
+        expr: 'tan(t + pi/4)'
+      - math: '-\frac{\pi}{2} < t + \frac{\pi}{4} < \frac{\pi}{2} \;\Rightarrow\; -\frac{3\pi}{4} < t < \frac{\pi}{4}'
+        why: The solution is the branch of tangent containing $t = 0$, between consecutive vertical asymptotes. The right endpoint $\frac{\pi}{4} \approx 0.785$ is the blow-up time.
+        check:
+          type: value
+          expr: 'pi/2 - pi/4'
+          value: 'pi/4'
+    answer: '$y = \tan\left(t + \frac{\pi}{4}\right)$ on $-\frac{3\pi}{4} < t < \frac{\pi}{4}$'
+    commonMistakes:
+      - >-
+        Claiming the solution exists for all $t$ because $1 + y^2$ is continuous; nonlinear equations can blow up in finite time.
+      - >-
+        Writing $y = \tan t + 1$ (adding the constant outside the tangent).
+    verify:
+      type: multi
+      parts:
+        - type: ode
+          var: t
+          func: y
+          ode: "y' = 1 + y**2"
+          solution: 'tan(t + pi/4)'
+          ics:
+            y(0): 1
+          domain: [-2, 0.7]
+        - type: value
+          expr: 'pi/2 - pi/4'
+          value: 'pi/4'
+
+  - id: diffeq.separable.p05
+    difficulty: 2
+    statement: 'Solve $\dfrac{dy}{dx} = \dfrac{3x^2 + 4x + 2}{2(y - 1)}$ with $y(0) = -1$. Give the implicit solution, the explicit solution, and its interval of validity.'
+    hints:
+      - >-
+        $2(y - 1)\,dy = (3x^2 + 4x + 2)\,dx$; integrate both sides.
+      - >-
+        $y^2 - 2y = x^3 + 2x^2 + 2x + 3$. Complete the square (or use the quadratic formula) for $y$.
+      - >-
+        Factor $x^3 + 2x^2 + 2x + 4 = (x + 2)(x^2 + 2)$ to see where the root is real and nonzero.
+    steps:
+      - math: 'y^2 - 2y = x^3 + 2x^2 + 2x + C'
+        why: Integrate each side of the separated equation.
+      - math: 'C = (-1)^2 - 2(-1) = 3'
+        why: Substitute $x = 0$, $y = -1$.
+        check:
+          type: ode-implicit
+          var: x
+          F: 'y**2 - 2*y - x**3 - 2*x**2 - 2*x'
+          rhs: '(3*x**2 + 4*x + 2)/(2*(y - 1))'
+          at: [0, -1]
+          C: 3
+      - math: '(y - 1)^2 = x^3 + 2x^2 + 2x + 4 \;\Rightarrow\; y = 1 - \sqrt{x^3 + 2x^2 + 2x + 4}'
+        why: Add $1$ to complete the square. The minus sign is needed so that $y(0) = 1 - 2 = -1$.
+        check:
+          type: ode
+          var: x
+          func: y
+          ode: "y' = (3*x**2 + 4*x + 2)/(2*(y - 1))"
+          solution: '1 - sqrt(x**3 + 2*x**2 + 2*x + 4)'
+          ics:
+            y(0): -1
+          domain: [-1.5, 2]
+      - math: '(x + 2)(x^2 + 2) > 0 \iff x > -2'
+        why: The root must be positive (at $x = -2$ we would get $y = 1$, a vertical tangent where the equation is undefined). The interval is $-2 < x < \infty$.
+        check:
+          type: solve
+          var: x
+          equation: 'x**3 + 2*x**2 + 2*x + 4 = 0'
+          solutions: ['-2']
+    answer: '$y^2 - 2y = x^3 + 2x^2 + 2x + 3$; $y = 1 - \sqrt{x^3 + 2x^2 + 2x + 4}$ on $x > -2$'
+    commonMistakes:
+      - >-
+        Choosing the $+$ root, which passes through $(0, 3)$ instead of $(0, -1)$.
+      - >-
+        Including $x = -2$ in the interval; there $y = 1$ and $y^{\prime}$ is undefined.
+    verify:
+      type: multi
+      parts:
+        - type: ode-implicit
+          var: x
+          F: 'y**2 - 2*y - x**3 - 2*x**2 - 2*x'
+          rhs: '(3*x**2 + 4*x + 2)/(2*(y - 1))'
+          at: [0, -1]
+          C: 3
+        - type: ode
+          var: x
+          func: y
+          ode: "y' = (3*x**2 + 4*x + 2)/(2*(y - 1))"
+          solution: '1 - sqrt(x**3 + 2*x**2 + 2*x + 4)'
+          ics:
+            y(0): -1
+          domain: [-1.5, 2]
+
+  - id: diffeq.separable.p06
+    difficulty: 2
+    statement: 'Find all solutions of $y^{\prime} = 2t(y^2 - 1)$, then solve the IVP $y(0) = 0$.'
+    hints:
+      - >-
+        The constant solutions come from $y^2 - 1 = 0$.
+      - >-
+        For the others, use partial fractions: $\frac{1}{y^2 - 1} = \frac12\left(\frac{1}{y - 1} - \frac{1}{y + 1}\right)$.
+    steps:
+      - math: 'y \equiv 1,\quad y \equiv -1'
+        why: These make both sides zero; dividing by $y^2 - 1$ would lose them.
+        check:
+          type: ode
+          var: t
+          func: y
+          ode: "y' = 2*t*(y**2 - 1)"
+          solution: '1'
+      - math: '\frac12\ln\left\lvert\frac{y - 1}{y + 1}\right\rvert = t^2 + C'
+        why: Integrate the partial fractions on the left and $2t$ on the right.
+        check:
+          type: partial-fractions
+          var: y
+          expr: '1/(y**2 - 1)'
+          answer: '1/(2*(y - 1)) - 1/(2*(y + 1))'
+      - math: '\frac{y - 1}{y + 1} = Ae^{2t^2},\quad A = -1 \text{ from } y(0) = 0'
+        why: Exponentiate (absorbing the sign into $A$) and substitute $t = 0$, $y = 0$.
+      - math: 'y = \frac{1 - e^{2t^2}}{1 + e^{2t^2}} = -\tanh\left(t^2\right)'
+        why: Solve $y - 1 = -e^{2t^2}(y + 1)$ for $y$. The solution stays between the equilibria $\pm 1$ for all $t$, as it must.
+        expr: '-tanh(t**2)'
+    answer: '$y \equiv \pm 1$, $\dfrac{y - 1}{y + 1} = Ae^{2t^2}$; the IVP gives $y = -\tanh(t^2)$.'
+    commonMistakes:
+      - >-
+        Forgetting the equilibria $y = \pm 1$ when asked for all solutions ($y = 1$ is $A = 0$, but $y = -1$ is not in the family).
+      - >-
+        Integrating $\frac{1}{y^2 - 1}$ as $\arctan y$; that is $\frac{1}{y^2 + 1}$.
+    verify:
+      type: ode
+      var: t
+      func: y
+      ode: "y' = 2*t*(y**2 - 1)"
+      solution: '-tanh(t**2)'
+      ics:
+        y(0): 0
+      domain: [-2, 2]
+
+  - id: diffeq.separable.p07
+    difficulty: 2
+    statement: 'A cylindrical tank drains through a hole in its base. The depth (in m, $t$ in minutes) obeys $h^{\prime} = -0.2\sqrt h$ with $h(0) = 16$. Find $h(t)$ and the time when the tank is empty.'
+    hints:
+      - >-
+        Separate: $h^{-1/2}\,dh = -0.2\,dt$.
+      - >-
+        $2\sqrt h = -0.2t + C$ with $C = 2\sqrt{16} = 8$.
+    steps:
+      - math: '2\sqrt h = -0.2t + 8 \;\Rightarrow\; \sqrt h = 4 - 0.1t'
+        why: Integrate $h^{-1/2}$ to $2h^{1/2}$ and apply $h(0) = 16$.
+      - math: 'h = (4 - 0.1t)^2'
+        why: Square both sides. This formula is valid only while $4 - 0.1t \ge 0$, because $\sqrt h$ is nonnegative.
+        expr: '(4 - t/10)**2'
+      - math: '4 - 0.1t = 0 \;\Rightarrow\; T = 40 \text{ min}'
+        why: The tank empties in finite time. For $t > 40$ the physical solution is $h \equiv 0$; the parabola would wrongly rise again.
+        check:
+          type: solve
+          var: t
+          equation: '4 - t/10 = 0'
+          solutions: ['40']
+    answer: '$h = (4 - 0.1t)^2$ for $0 \le t \le 40$; empty at $t = 40$ min (then $h \equiv 0$).'
+    commonMistakes:
+      - >-
+        Using the formula past $t = 40$, where it no longer solves the equation ($\sqrt h \ne 4 - 0.1t$ once that is negative).
+      - >-
+        Expecting exponential decay; Torricelli drainage ends in finite time.
+    verify:
+      type: multi
+      parts:
+        - type: ode
+          var: t
+          func: h
+          ode: "h' = -0.2*sqrt(h)"
+          solution: '(4 - t/10)**2'
+          ics:
+            h(0): 16
+          domain: [0, 35]
+        - type: solve
+          var: t
+          equation: '4 - t/10 = 0'
+          solutions: ['40']
+
+  - id: diffeq.separable.p08
+    difficulty: 2
+    statement: 'A population with a seasonal growth rate obeys $P^{\prime} = (0.1 + 0.2\cos t)P$, $P(0) = 1000$, with $t$ scaled so one year is $2\pi$. Find $P(t)$ and the population after one year.'
+    hints:
+      - >-
+        $\frac{dP}{P} = (0.1 + 0.2\cos t)\,dt$.
+      - >-
+        $\ln P = 0.1t + 0.2\sin t + C$.
+    steps:
+      - math: '\ln P = 0.1t + 0.2\sin t + C'
+        why: Separate and integrate; $P > 0$ so no absolute value is needed.
+      - math: 'P = 1000\,e^{0.1t + 0.2\sin t}'
+        why: Exponentiate; $P(0) = e^{C} = 1000$.
+        expr: '1000*exp(t/10 + sin(t)/5)'
+      - math: 'P(2\pi) = 1000\,e^{0.2\pi} \approx 1874'
+        why: Over a full year $\sin$ returns to $0$, so the seasonal term cancels and only the average rate $0.1$ counts.
+        check:
+          type: value
+          expr: '1000*exp(2*pi/10)'
+          value: '1874.4'
+          tol: 0.1
+    answer: '$P = 1000\,e^{0.1t + 0.2\sin t}$; $P(2\pi) = 1000e^{0.2\pi} \approx 1874$.'
+    commonMistakes:
+      - >-
+        Integrating $\cos t$ to $-\sin t$.
+      - >-
+        Thinking the oscillating term changes the yearly growth factor; it averages out.
+    verify:
+      type: ode
+      var: t
+      func: P
+      ode: "P' = (0.1 + 0.2*cos(t))*P"
+      solution: '1000*exp(t/10 + sin(t)/5)'
+      ics:
+        P(0): 1000
+      domain: [0, 7]
+
+  - id: diffeq.separable.p09
+    difficulty: 3
+    statement: 'Solve $y^{\prime} = t\,y^3$ with $y(0) = 1$. Find the interval of validity and list any solution of the equation that the separation method misses.'
+    hints:
+      - >-
+        $y^{-3}\,dy = t\,dt$ gives $-\frac{1}{2y^2} = \frac{t^2}{2} + C$.
+      - >-
+        Solve for $y^2$, then take the positive root to match $y(0) = 1$.
+    steps:
+      - math: '-\frac{1}{2y^2} = \frac{t^2}{2} - \frac12'
+        why: Integrate and use $y(0) = 1$ to get $C = -\frac12$.
+      - math: 'y^2 = \frac{1}{1 - t^2} \;\Rightarrow\; y = \frac{1}{\sqrt{1 - t^2}}'
+        why: Multiply through by $-2y^2$ and rearrange; positive root because $y(0) > 0$.
+        expr: '1/sqrt(1 - t**2)'
+      - math: '-1 < t < 1'
+        why: The solution blows up at $t = \pm 1$; the interval is the one containing $t_0 = 0$.
+      - math: 'y \equiv 0'
+        why: Dividing by $y^3$ assumed $y \ne 0$. The zero function solves $0 = 0$ and is not in the family for any $C$.
+        check:
+          type: ode
+          var: t
+          func: y
+          ode: "y' = t*y**3"
+          solution: '0'
+    answer: '$y = \dfrac{1}{\sqrt{1 - t^2}}$ on $(-1, 1)$; the separation misses $y \equiv 0$.'
+    commonMistakes:
+      - >-
+        Integrating $y^{-3}$ as $\frac{y^{-4}}{-4}$.
+      - >-
+        Giving the interval as all $t$ with $t^2 \ne 1$; a solution lives on one connected interval.
+    verify:
+      type: ode
+      var: t
+      func: y
+      ode: "y' = t*y**3"
+      solution: '1/sqrt(1 - t**2)'
+      ics:
+        y(0): 1
+      domain: [-0.9, 0.9]
+
+  - id: diffeq.separable.p10
+    difficulty: 3
+    statement: 'Solve $y^{\prime} = \dfrac{1 + 3t^2}{3y^2 - 6y}$ with $y(0) = 1$ implicitly, and find the interval of validity by locating the vertical tangents of the solution curve.'
+    hints:
+      - >-
+        $(3y^2 - 6y)\,dy = (1 + 3t^2)\,dt$ integrates to $y^3 - 3y^2 = t + t^3 + C$.
+      - >-
+        Vertical tangents occur where $3y^2 - 6y = 0$, i.e. $y = 0$ or $y = 2$. Find the matching $t$ values on your curve.
+    steps:
+      - math: 'y^3 - 3y^2 = t + t^3 - 2'
+        why: Integrate; at $(0, 1)$, $1 - 3 = C$.
+        check:
+          type: ode-implicit
+          var: t
+          F: 'y**3 - 3*y**2 - t - t**3'
+          rhs: '(1 + 3*t**2)/(3*y**2 - 6*y)'
+          at: [0, 1]
+          C: -2
+      - math: 'y = 0:\quad t^3 + t - 2 = 0 \;\Rightarrow\; t = 1'
+        why: Substitute $y = 0$ into the implicit solution. $t^3 + t - 2 = (t - 1)(t^2 + t + 2)$ has the single real root $1$.
+        check:
+          type: solve
+          var: t
+          equation: 't**3 + t - 2 = 0'
+          solutions: ['1']
+      - math: 'y = 2:\quad t^3 + t + 2 = 0 \;\Rightarrow\; t = -1'
+        why: Substitute $y = 2$; $8 - 12 = -4$. Factor $(t + 1)(t^2 - t + 2)$.
+        check:
+          type: solve
+          var: t
+          equation: 't**3 + t + 2 = 0'
+          solutions: ['-1']
+      - math: '-1 < t < 1'
+        why: Starting from $y = 1$, the curve reaches a vertical tangent ($y^{\prime}$ infinite) at $t = 1$ going right and at $t = -1$ going left; the solution can't be continued past them as a function.
+    answer: '$y^3 - 3y^2 = t^3 + t - 2$, valid for $-1 < t < 1$.'
+    commonMistakes:
+      - >-
+        Looking for where $1 + 3t^2 = 0$; the numerator never vanishes. Trouble comes from the denominator.
+      - >-
+        Forgetting to translate the bad $y$ values into $t$ values using the solution curve.
+    verify:
+      type: multi
+      parts:
+        - type: ode-implicit
+          var: t
+          F: 'y**3 - 3*y**2 - t - t**3'
+          rhs: '(1 + 3*t**2)/(3*y**2 - 6*y)'
+          at: [0, 1]
+          C: -2
+        - type: solve
+          var: t
+          equation: 't**3 + t - 2 = 0'
+          solutions: ['1']
+        - type: solve
+          var: t
+          equation: 't**3 + t + 2 = 0'
+          solutions: ['-1']
+
+  - id: diffeq.separable.p11
+    difficulty: 3
+    statement: 'Tumor growth is often modeled by the Gompertz equation $N^{\prime} = rN\ln\dfrac{K}{N}$. With $r = 0.5$ per week, $K = 1000$ (million cells) and $N(0) = 10$, find $N(t)$ and the time at which the tumor reaches half of $K$.'
+    hints:
+      - >-
+        Separable: $\frac{dN}{N\ln(K/N)} = r\,dt$. Substitute $u = \ln(N/K)$, so $du = \frac{dN}{N}$ and $\ln(K/N) = -u$.
+      - >-
+        You get $u^{\prime} = -ru$, so $u = u_0 e^{-rt}$ with $u_0 = \ln(10/1000) = \ln 0.01$.
+    steps:
+      - math: 'u = \ln\frac{N}{K}:\quad u^{\prime} = \frac{N^{\prime}}{N} = -0.5\,u'
+        why: The substitution turns the separable integral into exponential decay of $u$.
+        check:
+          type: ode
+          var: t
+          func: u
+          ode: "u' = -0.5*u"
+          solution: 'log(Rational(1, 100))*exp(-t/2)'
+      - math: 'N = 1000\exp\left(e^{-0.5t}\ln 0.01\right)'
+        why: Undo $u = \ln(N/K)$. As $t \to \infty$, $u \to 0$ so $N \to K$.
+        expr: '1000*exp(log(Rational(1, 100))*exp(-t/2))'
+      - math: '\ln 0.5 = e^{-0.5t}\ln 0.01 \;\Rightarrow\; t = 2\ln\frac{\ln 0.01}{\ln 0.5} \approx 3.79 \text{ weeks}'
+        why: Set $N = 500$, take logs, and solve for $t$.
+        check:
+          type: value
+          expr: '2*log(log(Rational(1, 100))/log(Rational(1, 2)))'
+          value: '3.7874'
+          tol: 0.001
+    answer: '$N = 1000\exp\left(e^{-0.5t}\ln 0.01\right)$; $N = 500$ at $t = 2\ln\dfrac{\ln 0.01}{\ln 0.5} \approx 3.79$ weeks.'
+    commonMistakes:
+      - >-
+        Treating $\ln(K/N)$ as constant and getting exponential growth.
+      - >-
+        Sign error: $\ln(K/N) = -\ln(N/K)$.
+    verify:
+      type: ode
+      var: t
+      func: N
+      ode: "N' = 0.5*N*log(1000/N)"
+      solution: '1000*exp(log(Rational(1, 100))*exp(-t/2))'
+      ics:
+        N(0): 10
+      domain: [0, 10]
+
+  - id: diffeq.separable.p12
+    difficulty: 3
+    statement: 'Solve $y^{\prime} = x\sqrt{1 - y^2}$ with $y(0) = 0$. On what interval does the formula you find solve the equation? Name the constant solutions, and explain why the solution is not unique once it reaches one of them.'
+    hints:
+      - >-
+        $\frac{dy}{\sqrt{1 - y^2}} = x\,dx$ integrates to $\arcsin y = \frac{x^2}{2} + C$.
+      - >-
+        $\sqrt{1 - y^2} = \lvert\cos(x^2/2)\rvert$, which equals $\cos(x^2/2)$ only while $\frac{x^2}{2} \le \frac{\pi}{2}$.
+    steps:
+      - math: '\arcsin y = \frac{x^2}{2} \;\Rightarrow\; y = \sin\frac{x^2}{2}'
+        why: Separate, integrate, and use $y(0) = 0$ to get $C = 0$.
+        expr: 'sin(x**2/2)'
+      - math: '\lvert x\rvert \le \sqrt{\pi}'
+        why: The arcsine has range $[-\frac{\pi}{2}, \frac{\pi}{2}]$, so $\frac{x^2}{2} \le \frac{\pi}{2}$. Beyond that, $\sin(x^2/2)$ starts decreasing while the equation forces $y^{\prime} = x\sqrt{1-y^2} \ge 0$ for $x > 0$.
+        check:
+          type: value
+          expr: 'sqrt(2*(pi/2))'
+          value: 'sqrt(pi)'
+      - math: 'y \equiv 1,\quad y \equiv -1'
+        why: Roots of $\sqrt{1 - y^2}$ are equilibria.
+        check:
+          type: ode
+          var: x
+          func: y
+          ode: "y' = x*sqrt(1 - y**2)"
+          solution: '1'
+      - math: 'y = \begin{cases}\sin(x^2/2) & \lvert x\rvert \le \sqrt\pi\\ 1 & \lvert x\rvert > \sqrt\pi\end{cases}'
+        why: At $x = \sqrt\pi$ the curve reaches $y = 1$ with zero slope and can stay there. Because $\sqrt{1 - y^2}$ is not differentiable at $y = 1$, uniqueness fails there and the solution could also leave $y = 1$ later.
+    answer: '$y = \sin(x^2/2)$ for $\lvert x\rvert \le \sqrt\pi$; equilibria $y \equiv \pm 1$; the solution continues as $y \equiv 1$ (non-uniquely) beyond $\lvert x\rvert = \sqrt\pi$.'
+    commonMistakes:
+      - >-
+        Claiming $y = \sin(x^2/2)$ solves the equation for all $x$; it fails once $\cos(x^2/2) < 0$.
+      - >-
+        Missing the constant solutions $y = \pm 1$.
+    verify:
+      type: multi
+      parts:
+        - type: ode
+          var: x
+          func: y
+          ode: "y' = x*sqrt(1 - y**2)"
+          solution: 'sin(x**2/2)'
+          ics:
+            y(0): 0
+          domain: [-1.7, 1.7]
+        - type: value
+          expr: 'sqrt(2*(pi/2))'
+          value: 'sqrt(pi)'

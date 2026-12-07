@@ -1,8 +1,150 @@
 ---
 id: diffeq.bessel-legendre
 title: Bessel and Legendre equations
-status: planned
+status: ready
 prerequisites:
   - diffeq.frobenius
-estMinutes: 25
+estMinutes: 55
+description: The two most important equations solved by series, Bessel's (round geometries, FM radio) and Legendre's (spheres, multipoles), and the special functions they define.
+summary:
+  - label: Bessel's equation of order nu
+    tex: 'x^2y^{\prime\prime} + xy^{\prime} + (x^2 - \nu^2)y = 0,\quad y = C_1J_\nu(x) + C_2Y_\nu(x)'
+  - label: Bessel function of the first kind
+    tex: 'J_\nu(x) = \sum_{m=0}^{\infty}\frac{(-1)^m}{m!\,\Gamma(m + \nu + 1)}\left(\frac{x}{2}\right)^{2m+\nu}'
+  - label: Scaled (parametric) form
+    tex: 'x^2y^{\prime\prime} + xy^{\prime} + (\lambda^2x^2 - \nu^2)y = 0 \;\Rightarrow\; y = C_1J_\nu(\lambda x) + C_2Y_\nu(\lambda x)'
+  - label: Legendre's equation
+    tex: '(1 - x^2)y^{\prime\prime} - 2xy^{\prime} + n(n + 1)y = 0,\quad y = P_n(x)\ \text{bounded on } [-1, 1]'
+  - label: Rodrigues' formula
+    tex: 'P_n(x) = \frac{1}{2^n n!}\frac{d^n}{dx^n}(x^2 - 1)^n'
+  - label: Orthogonality
+    tex: '\int_{-1}^{1}P_m(x)P_n(x)\,dx = \frac{2}{2n + 1}\,\delta_{mn}'
 ---
+
+## Two equations that earned names
+
+Separate variables in Laplace's, the heat or the wave equation in **cylindrical** coordinates and the radial part is Bessel's equation. Do it in **spherical** coordinates and the polar-angle part, with $x = \cos\theta$, is Legendre's equation. Their solutions are the sines and cosines of round geometry: they oscillate, they have zeros you look up in tables, and they are orthogonal, so you can expand other functions in them just like a Fourier series.
+
+Both are solved with the tools of this unit. Bessel's equation has a **regular singular point** at $0$ (Frobenius). Legendre's equation has an **ordinary point** at $0$ (plain power series) and regular singular points at $\pm1$.
+
+## Bessel's equation
+
+$$
+x^2y^{\prime\prime} + xy^{\prime} + (x^2 - \nu^2)y = 0,\qquad \nu \ge 0.
+$$
+Here $p_0 = 1$, $q_0 = -\nu^2$, so the indicial equation is $r^2 - \nu^2 = 0$ and $r = \pm\nu$. The Frobenius recurrence $\left[(n + \nu)^2 - \nu^2\right]a_n = -a_{n-2}$ kills the odd terms and, normalized with a Gamma function, gives
+
+<Definition term="Bessel function of the first kind">
+$$
+J_\nu(x) = \sum_{m=0}^{\infty}\frac{(-1)^m}{m!\,\Gamma(m + \nu + 1)}\left(\frac{x}{2}\right)^{2m+\nu}.
+$$
+In particular $J_0(x) = 1 - \frac{x^2}{4} + \frac{x^4}{64} - \frac{x^6}{2304} + \cdots$ and $J_1(x) = \frac{x}{2} - \frac{x^3}{16} + \cdots$.
+</Definition>
+
+The second solution depends on the root difference $2\nu$:
+
+- $\nu$ **not an integer**: $J_{-\nu}$ (the same series with $-\nu$) is independent of $J_\nu$, so $y = C_1J_\nu + C_2J_{-\nu}$. Half-integers are the lucky integer-difference case: no logarithm.
+- $\nu = n$ **an integer**: $J_{-n} = (-1)^nJ_n$, not new. The second solution $Y_n$ (Bessel function of the second kind) contains $J_n\ln x$ and blows up at $x = 0$. Always write $y = C_1J_\nu + C_2Y_\nu$; it works for every $\nu$.
+
+<Theorem name="Useful Bessel identities">
+$$
+\frac{d}{dx}\left[x^\nu J_\nu(x)\right] = x^\nu J_{\nu-1}(x),\qquad \frac{d}{dx}\left[x^{-\nu}J_\nu(x)\right] = -x^{-\nu}J_{\nu+1}(x),
+$$
+so $J_0^{\prime} = -J_1$ and $\int xJ_0(x)\,dx = xJ_1(x) + C$. Also $J_{\nu-1} + J_{\nu+1} = \frac{2\nu}{x}J_\nu$, and $J_{1/2}(x) = \sqrt{\frac{2}{\pi x}}\sin x$, $J_{-1/2}(x) = \sqrt{\frac{2}{\pi x}}\cos x$.
+</Theorem>
+
+Each $J_\nu$ oscillates like a decaying cosine, $J_\nu(x) \approx \sqrt{\frac{2}{\pi x}}\cos\left(x - \frac{\nu\pi}{2} - \frac{\pi}{4}\right)$ for large $x$, with infinitely many zeros. The zeros of $J_0$ are $2.4048,\ 5.5201,\ 8.6537,\dots$; they are **not** equally spaced at first, which is why a drum does not sound like a guitar string.
+
+The workhorse in applications is the **scaled form** $x^2y^{\prime\prime} + xy^{\prime} + (\lambda^2x^2 - \nu^2)y = 0$, solved by $J_\nu(\lambda x)$ and $Y_\nu(\lambda x)$ (substitute $s = \lambda x$). With a minus sign, $x^2y^{\prime\prime} + xy^{\prime} - (x^2 + \nu^2)y = 0$, you get the **modified** Bessel functions $I_\nu$ (growing, no zeros) and $K_\nu$.
+
+## Legendre's equation
+
+$$
+(1 - x^2)y^{\prime\prime} - 2xy^{\prime} + n(n + 1)y = 0.
+$$
+At the ordinary point $0$ the series recurrence is
+$$
+a_{k+2} = \frac{(k - n)(k + n + 1)}{(k + 2)(k + 1)}\,a_k.
+$$
+When $n$ is a non-negative integer the factor $k - n$ vanishes at $k = n$ and one chain **terminates**: a polynomial. Scaled so that $P_n(1) = 1$, these are the **Legendre polynomials**
+$$
+P_0 = 1,\quad P_1 = x,\quad P_2 = \tfrac12(3x^2 - 1),\quad P_3 = \tfrac12(5x^3 - 3x),\quad P_4 = \tfrac18(35x^4 - 30x^2 + 3).
+$$
+The other chain is an infinite series that diverges logarithmically at $x = \pm1$ (the north and south poles of a sphere). Demanding a solution that is finite at both poles is exactly what forces $n$ to be an integer.
+
+Three ways to produce $P_n$ without solving the recurrence: **Rodrigues' formula** $P_n = \frac{1}{2^nn!}\frac{d^n}{dx^n}(x^2 - 1)^n$; **Bonnet's recursion** $(n + 1)P_{n+1} = (2n + 1)xP_n - nP_{n-1}$; and the **generating function** $\frac{1}{\sqrt{1 - 2xt + t^2}} = \sum_{n\ge0}P_n(x)t^n$.
+
+<KeyIdea>Bessel functions are the vibration and diffusion modes of circles and cylinders; Legendre polynomials are those of spheres. Both are orthogonal families, so physical problems in those shapes are solved by expanding in them, exactly as a Fourier series expands in sines and cosines.</KeyIdea>
+
+<Callout kind="tip" title="The Bessel null method">
+Engineers calibrate FM transmitters without any instrument more precise than a spectrum analyzer: raise the modulation level until the **carrier line disappears**. That happens exactly when $J_0(\beta) = 0$, at $\beta = 2.4048$, so the frequency deviation is $2.4048 \times f_m$, known to four digits. The second null, $\beta = 5.5201$, gives a second check point.
+</Callout>
+
+## Worked examples
+
+<WorkedExample title="Half-integer order is elementary">
+Show that $J_{1/2}(x) = \sqrt{\frac{2}{\pi x}}\sin x$.
+
+<Solution>
+With $\nu = \frac12$, $\Gamma\left(m + \frac32\right) = \frac{(2m + 1)!}{4^m m!}\cdot\frac{\sqrt\pi}{2}$. Substituting into the series,
+$$
+J_{1/2}(x) = \sum_{m\ge0}\frac{(-1)^m\,4^m m!\cdot 2}{m!\,(2m + 1)!\sqrt\pi}\cdot\frac{x^{2m+1/2}}{2^{2m+1/2}} = \sqrt{\frac{2}{\pi x}}\sum_{m\ge0}\frac{(-1)^mx^{2m+1}}{(2m + 1)!} = \sqrt{\frac{2}{\pi x}}\sin x.
+$$
+The substitution $y = u/\sqrt x$ turns Bessel's equation of order $\frac12$ into $u^{\prime\prime} + u = 0$, which explains why. These spherical Bessel functions describe radiation from antennas and spherical waves in general.
+</Solution>
+</WorkedExample>
+
+<WorkedExample title="Scaled Bessel equation">
+Solve $x^2y^{\prime\prime} + xy^{\prime} + (9x^2 - 4)y = 0$ for $x > 0$, and find the solution bounded at $0$ with $y(1) = 0$ allowed only for certain scalings.
+
+<Solution>
+This is the scaled form with $\lambda = 3$, $\nu = 2$: $y = C_1J_2(3x) + C_2Y_2(3x)$. Boundedness at $0$ removes $Y_2$, leaving $y = C_1J_2(3x)$. In a boundary value problem $x^2y^{\prime\prime} + xy^{\prime} + (\lambda^2x^2 - 4)y = 0$, $y(1) = 0$, the condition becomes $J_2(\lambda) = 0$: the allowed $\lambda$ are the zeros of $J_2$ ($5.1356, 8.4172, \dots$). Eigenvalues as zeros of a Bessel function is the pattern for every round-domain PDE.
+</Solution>
+</WorkedExample>
+
+<WorkedExample title="Legendre polynomials three ways">
+Find $P_2$ from the recurrence, from Rodrigues' formula, and from Bonnet's recursion.
+
+<Solution>
+**Recurrence**, $n = 2$: take the even chain, $a_2 = \frac{(0 - 2)(0 + 3)}{2}a_0 = -3a_0$, and $a_4 = 0$. So $y = a_0(1 - 3x^2)$; $P_2(1) = 1$ needs $a_0 = -\frac12$: $P_2 = \frac12(3x^2 - 1)$.
+
+**Rodrigues**: $\frac{1}{8}\frac{d^2}{dx^2}(x^4 - 2x^2 + 1) = \frac18(12x^2 - 4) = \frac12(3x^2 - 1)$.
+
+**Bonnet** with $n = 1$: $2P_2 = 3x\cdot x - 1\cdot1$, so $P_2 = \frac12(3x^2 - 1)$. All three agree.
+</Solution>
+</WorkedExample>
+
+<WorkedExample title="FM radio spectrum">
+An FM signal $\cos\left(\omega_ct + \beta\sin\omega_mt\right)$ expands as $\sum_{n=-\infty}^{\infty}J_n(\beta)\cos\left((\omega_c + n\omega_m)t\right)$. For $\beta = 1$, what fraction of the power is in the carrier and the first pair of sidebands?
+
+<Solution>
+Power in each line is proportional to $J_n(\beta)^2$, and the total is $\sum J_n^2 = 1$. With $J_0(1) = 0.7652$ and $J_{\pm1}(1) = \pm0.4401$:
+$$
+J_0^2 + 2J_1^2 = 0.5855 + 0.3874 = 0.973.
+$$
+So $97\%$ of the power sits within $\pm f_m$ of the carrier. Carson's rule, bandwidth $\approx 2(\beta + 1)f_m$, is a rule of thumb for where the $J_n(\beta)$ become negligible.
+</Solution>
+</WorkedExample>
+
+<Callout kind="ee" title="Why an EE cares">
+- **FM and phase modulation.** Sideband amplitudes are $J_n(\beta)$; the carrier nulls calibrate transmitters (tip above).
+- **Skin effect.** The current density in a round wire at high frequency solves a Bessel equation with complex argument, which is why resistance rises like $\sqrt f$.
+- **Waveguides and coax modes.** Cutoff frequencies of circular waveguides are zeros of $J_n$ or $J_n^{\prime}$; the dominant $TE_{11}$ mode uses the first zero of $J_1^{\prime}$, $1.8412$.
+- **Multipoles.** The generating function says $\frac{1}{\lvert\mathbf r - \mathbf r^{\prime}\rvert} = \sum \frac{r^{\prime n}}{r^{n+1}}P_n(\cos\theta)$: the monopole, dipole, quadrupole terms of electrostatics are the Legendre polynomials.
+- **Bessel filters.** The analog filter with maximally flat group delay (no ringing on pulses) has a denominator built from Bessel polynomials, e.g. $s^2 + 3s + 3$ for second order.
+</Callout>
+
+<Callout kind="warning">
+- $J_{-n}$ is **not** a second solution when $n$ is an integer; use $Y_n$.
+- In $J_\nu(\lambda x)$, the eigenvalue condition is on $\lambda a$ (a zero of $J_\nu$), not on $\lambda$ alone.
+- Bessel zeros are not multiples of $\pi$. Only asymptotically do they space out by about $\pi$.
+- Normalization matters: $P_n(1) = 1$ for Legendre; the recurrence alone leaves an arbitrary multiple.
+- Legendre's equation is singular at $x = \pm1$, so the guaranteed radius of a series about $0$ is $1$.
+</Callout>
+
+## Further reading
+
+- Jiří Lebl, [*Notes on Diffy Qs*, §7.3 (Bessel functions)](https://www.jirka.org/diffyqs/html/frobenius_section.html): the Frobenius derivation of $J_\nu$.
+- Ching-Li Chai, [*Bessel and Legendre equations*](https://www.math.upenn.edu/~chai/241f19/241notes/bessel_legendre_v1c.pdf), University of Pennsylvania Math 241 notes: compact derivations and identities.
+- University of Manchester, [*Properties of Legendre polynomials*](https://oer.physics.manchester.ac.uk/PDEs/Notes/Notes/Notesse43.xht): Rodrigues, generating function and orthogonality.
+- Boyce and DiPrima, *Elementary Differential Equations and Boundary Value Problems*, §5.7 (Bessel) and Problems in §5.3 (Legendre).

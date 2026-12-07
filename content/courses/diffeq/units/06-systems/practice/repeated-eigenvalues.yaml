@@ -1,0 +1,483 @@
+topic: diffeq.repeated-eigenvalues
+problems:
+  - id: diffeq.repeated-eigenvalues.p01
+    difficulty: 1
+    statement: 'Show that $A = \begin{pmatrix} 5 & -1 \\ 4 & 1 \end{pmatrix}$ has a repeated eigenvalue, find all its eigenvectors, and classify the origin of $\mathbf{x}^{\prime} = A\mathbf{x}$.'
+    hints:
+      - >-
+        A repeated eigenvalue happens exactly when $T^2 = 4D$.
+      - >-
+        $T = 6$, $D = 5 + 4 = 9$. Row-reduce $A - 3I$.
+    steps:
+      - math: 'T^2 - 4D = 36 - 36 = 0\ \Rightarrow\ \lambda = \tfrac{T}{2} = 3\ \text{(double)}'
+        why: The characteristic polynomial is $(\lambda - 3)^2$.
+      - math: 'A - 3I = \begin{pmatrix} 2 & -1 \\ 4 & -2 \end{pmatrix}\ \Rightarrow\ \mathbf{v} = \begin{pmatrix} 1 \\ 2 \end{pmatrix}'
+        why: Both rows say $v_2 = 2v_1$; the null space is one line, so $A$ is defective.
+        check:
+          type: eigen
+          matrix: [['5', '-1'], ['4', '1']]
+          eigenvalues: ['3', '3']
+          eigenvectors:
+            - {value: '3', vector: ['1', '2']}
+      - math: '\text{one eigenvector, }\lambda = 3 > 0:\ \text{unstable degenerate node}'
+        why: A double eigenvalue with a single eigenvector line gives a degenerate (improper) node; the positive eigenvalue makes it unstable.
+    answer: '$\lambda = 3$ (double); eigenvectors are the multiples of $(1, 2)$ only; an unstable degenerate node'
+    commonMistakes:
+      - >-
+        Calling it a star: a star needs every vector to be an eigenvector, which happens only for $A = 3I$.
+    verify:
+      type: multi
+      parts:
+        - type: eigen
+          matrix: [['5', '-1'], ['4', '1']]
+          eigenvalues: ['3', '3']
+          eigenvectors:
+            - {value: '3', vector: ['1', '2']}
+        - type: classify
+          matrix: [['5', '-1'], ['4', '1']]
+          kind: unstable degenerate node
+
+  - id: diffeq.repeated-eigenvalues.p02
+    difficulty: 1
+    statement: 'Solve $\mathbf{x}^{\prime} = \begin{pmatrix} 2 & 0 \\ 0 & 2 \end{pmatrix}\mathbf{x}$, $\mathbf{x}(0) = \begin{pmatrix} 1 \\ -3 \end{pmatrix}$, and classify the origin.'
+    hints:
+      - >-
+        The two equations are uncoupled.
+      - >-
+        Every nonzero vector is an eigenvector for $\lambda = 2$.
+    steps:
+      - math: 'x_1^{\prime} = 2x_1,\ x_2^{\prime} = 2x_2\ \Rightarrow\ x_1 = e^{2t},\ x_2 = -3e^{2t}'
+        why: Each component is a separate exponential-growth equation.
+        expr: 'exp(2*t)'
+      - math: '\text{unstable star}'
+        why: All trajectories are rays leaving the origin at the same rate, because $A = 2I$ has two independent eigenvectors.
+        check:
+          type: classify
+          matrix: [['2', '0'], ['0', '2']]
+          kind: unstable star
+    answer: '$\mathbf{x} = e^{2t}(1, -3)$; an unstable star'
+    commonMistakes:
+      - >-
+        Adding a $t e^{2t}$ term: a factor of $t$ appears only when eigenvectors are missing.
+    verify:
+      type: multi
+      parts:
+        - type: ode-system
+          var: t
+          funcs: [x, y]
+          odes: ["x' = 2*x", "y' = 2*y"]
+          solution:
+            x: 'exp(2*t)'
+            y: '-3*exp(2*t)'
+          ics: {"x(0)": 1, "y(0)": -3}
+        - type: classify
+          matrix: [['2', '0'], ['0', '2']]
+          kind: unstable star
+
+  - id: diffeq.repeated-eigenvalues.p03
+    difficulty: 1
+    statement: 'Find the general solution of $\mathbf{x}^{\prime} = \begin{pmatrix} -2 & 1 \\ 0 & -2 \end{pmatrix}\mathbf{x}$ using a generalized eigenvector.'
+    hints:
+      - >-
+        The matrix is triangular: $\lambda = -2$ twice. $A + 2I = \begin{pmatrix} 0 & 1 \\ 0 & 0 \end{pmatrix}$.
+      - >-
+        Eigenvector $\mathbf{v} = (1, 0)$. Solve $(A + 2I)\mathbf{w} = \mathbf{v}$.
+    steps:
+      - math: '(A + 2I)\mathbf{v} = \mathbf{0}:\ \mathbf{v} = \begin{pmatrix} 1 \\ 0 \end{pmatrix}'
+        why: The only row condition is $v_2 = 0$.
+        check:
+          type: eigen
+          matrix: [['-2', '1'], ['0', '-2']]
+          eigenvalues: ['-2', '-2']
+          eigenvectors:
+            - {value: '-2', vector: ['1', '0']}
+      - math: '(A + 2I)\mathbf{w} = \mathbf{v}:\ w_2 = 1\ \Rightarrow\ \mathbf{w} = \begin{pmatrix} 0 \\ 1 \end{pmatrix}'
+        why: The first row reads $w_2 = 1$; $w_1$ is free, so take $w_1 = 0$.
+      - math: '\mathbf{x} = c_1\begin{pmatrix} 1 \\ 0 \end{pmatrix}e^{-2t} + c_2\left[t\begin{pmatrix} 1 \\ 0 \end{pmatrix} + \begin{pmatrix} 0 \\ 1 \end{pmatrix}\right]e^{-2t}'
+        why: 'The second solution is $(t\mathbf{v} + \mathbf{w})e^{\lambda t}$. Componentwise: $x_1 = (c_1 + c_2 t)e^{-2t}$, $x_2 = c_2 e^{-2t}$.'
+        expr: '(C1 + C2*t)*exp(-2*t)'
+    answer: '$x_1 = (c_1 + c_2 t)e^{-2t}$, $x_2 = c_2 e^{-2t}$'
+    commonMistakes:
+      - >-
+        Using $\mathbf{x}_2 = t\mathbf{v}e^{-2t}$ alone, which fails the first equation.
+    verify:
+      type: ode-system
+      var: t
+      funcs: [x, y]
+      odes: ["x' = -2*x + y", "y' = -2*y"]
+      solution:
+        x: '(C1 + C2*t)*exp(-2*t)'
+        y: 'C2*exp(-2*t)'
+
+  - id: diffeq.repeated-eigenvalues.p04
+    difficulty: 2
+    statement: 'Find the general solution of $\mathbf{x}^{\prime} = \begin{pmatrix} 7 & 1 \\ -4 & 3 \end{pmatrix}\mathbf{x}$.'
+    hints:
+      - >-
+        $T = 10$, $D = 21 + 4 = 25$: $\lambda = 5$ is a double eigenvalue.
+      - >-
+        $A - 5I = \begin{pmatrix} 2 & 1 \\ -4 & -2 \end{pmatrix}$ gives $\mathbf{v} = (1, -2)$; then solve $2w_1 + w_2 = 1$.
+    steps:
+      - math: '\lambda = 5,\quad \mathbf{v} = \begin{pmatrix} 1 \\ -2 \end{pmatrix}'
+        why: '$T^2 - 4D = 0$; the null space of $A - 5I$ is the line $v_2 = -2v_1$.'
+        check:
+          type: eigen
+          matrix: [['7', '1'], ['-4', '3']]
+          eigenvalues: ['5', '5']
+          eigenvectors:
+            - {value: '5', vector: ['1', '-2']}
+      - math: '\mathbf{w} = \begin{pmatrix} 0 \\ 1 \end{pmatrix}:\ (A - 5I)\mathbf{w} = \begin{pmatrix} 1 \\ -2 \end{pmatrix} = \mathbf{v}'
+        why: Any $\mathbf{w}$ with $2w_1 + w_2 = 1$ works; $(0, 1)$ is the simplest.
+      - math: '\mathbf{x} = c_1\begin{pmatrix} 1 \\ -2 \end{pmatrix}e^{5t} + c_2\left[t\begin{pmatrix} 1 \\ -2 \end{pmatrix} + \begin{pmatrix} 0 \\ 1 \end{pmatrix}\right]e^{5t}'
+        why: 'Componentwise $x_1 = (c_1 + c_2 t)e^{5t}$ and $x_2 = (-2c_1 - 2c_2 t + c_2)e^{5t}$.'
+        expr: '(C1 + C2*t)*exp(5*t)'
+    answer: '$\mathbf{x} = c_1\begin{pmatrix} 1 \\ -2 \end{pmatrix}e^{5t} + c_2\left[t\begin{pmatrix} 1 \\ -2 \end{pmatrix} + \begin{pmatrix} 0 \\ 1 \end{pmatrix}\right]e^{5t}$'
+    commonMistakes:
+      - >-
+        Solving $(A - 5I)\mathbf{w} = \mathbf{0}$ and getting $\mathbf{v}$ back, which gives a dependent second solution.
+      - >-
+        Forgetting the $e^{5t}$ on the $\mathbf{w}$ term.
+    verify:
+      type: ode-system
+      var: t
+      funcs: [x, y]
+      odes: ["x' = 7*x + y", "y' = -4*x + 3*y"]
+      solution:
+        x: '(C1 + C2*t)*exp(5*t)'
+        y: '(-2*C1 - 2*C2*t + C2)*exp(5*t)'
+
+  - id: diffeq.repeated-eigenvalues.p05
+    difficulty: 2
+    statement: 'Solve $\mathbf{x}^{\prime} = \begin{pmatrix} -3 & 1 \\ -1 & -1 \end{pmatrix}\mathbf{x}$, $\mathbf{x}(0) = \begin{pmatrix} 2 \\ 1 \end{pmatrix}$.'
+    hints:
+      - >-
+        $T = -4$, $D = 3 + 1 = 4$: $\lambda = -2$ double.
+      - >-
+        Use $\mathbf{x}(t) = e^{\lambda t}\left[\mathbf{x}_0 + t(A - \lambda I)\mathbf{x}_0\right]$.
+    steps:
+      - math: '\lambda = -2,\qquad A + 2I = \begin{pmatrix} -1 & 1 \\ -1 & 1 \end{pmatrix}'
+        why: The repeated root is $T/2$. Since $A + 2I \ne 0$, the matrix is defective and a $t$ term appears.
+        check:
+          type: eigen
+          matrix: [['-3', '1'], ['-1', '-1']]
+          eigenvalues: ['-2', '-2']
+      - math: '(A + 2I)\mathbf{x}_0 = \begin{pmatrix} -1 \\ -1 \end{pmatrix}'
+        why: Note this is an eigenvector, as it must be, because $(A + 2I)^2 = 0$.
+      - math: '\mathbf{x}(t) = e^{-2t}\left[\begin{pmatrix} 2 \\ 1 \end{pmatrix} + t\begin{pmatrix} -1 \\ -1 \end{pmatrix}\right] = e^{-2t}\begin{pmatrix} 2 - t \\ 1 - t \end{pmatrix}'
+        why: The shortcut is $e^{At}\mathbf{x}_0$ with a power series that stops after two terms.
+        expr: '(2 - t)*exp(-2*t)'
+    answer: '$x_1 = (2 - t)e^{-2t}$, $x_2 = (1 - t)e^{-2t}$'
+    commonMistakes:
+      - >-
+        Using $A\mathbf{x}_0$ instead of $(A - \lambda I)\mathbf{x}_0$ in the shortcut.
+    verify:
+      type: ode-system
+      var: t
+      funcs: [x, y]
+      odes: ["x' = -3*x + y", "y' = -x - y"]
+      solution:
+        x: '(2 - t)*exp(-2*t)'
+        y: '(1 - t)*exp(-2*t)'
+      ics: {"x(0)": 2, "y(0)": 1}
+
+  - id: diffeq.repeated-eigenvalues.p06
+    difficulty: 2
+    statement: 'A 1 kg mass on a spring with $k = 4$ N/m and damping $c = 4$ N·s/m starts at equilibrium and is struck so that $v(0) = 3$ m/s. Write the motion as a system for position $x$ and velocity $v$, solve it, and find the maximum displacement.'
+    hints:
+      - >-
+        $x^{\prime} = v$, $v^{\prime} = -4x - 4v$. Here $c^2 = 4mk$: critical damping.
+      - >-
+        $\lambda = -2$ double. Use the shortcut with $\mathbf{x}_0 = (0, 3)$.
+    steps:
+      - math: 'A = \begin{pmatrix} 0 & 1 \\ -4 & -4 \end{pmatrix},\quad \lambda = -2\ \text{(double)},\quad (A + 2I)\mathbf{x}_0 = \begin{pmatrix} 2 & 1 \\ -4 & -2 \end{pmatrix}\begin{pmatrix} 0 \\ 3 \end{pmatrix} = \begin{pmatrix} 3 \\ -6 \end{pmatrix}'
+        why: '$T = -4$ and $D = 4$, so $T^2 = 4D$.'
+        check:
+          type: eigen
+          matrix: [['0', '1'], ['-4', '-4']]
+          eigenvalues: ['-2', '-2']
+      - math: 'x = 3te^{-2t},\qquad v = (3 - 6t)e^{-2t}'
+        why: '$\mathbf{x} = e^{-2t}\left[(0, 3) + t(3, -6)\right]$.'
+        part: 0
+        expr: '3*t*exp(-2*t)'
+      - math: 'v = 0 \text{ at } t = \tfrac12:\ x_{\max} = \tfrac32 e^{-1} \approx 0.552\ \text{m}'
+        why: The velocity vanishes once, at the turning point; after that the mass creeps back without overshooting.
+        part: 1
+        expr: '3*exp(-1)/2'
+    answer: '$x = 3te^{-2t}$, $v = (3 - 6t)e^{-2t}$; maximum displacement $\frac{3}{2e} \approx 0.552$ m at $t = \frac12$ s'
+    commonMistakes:
+      - >-
+        Taking the maximum where $x^{\prime\prime} = 0$ (that is the inflection point) instead of where $v = 0$.
+    verify:
+      type: multi
+      parts:
+        - type: ode-system
+          var: t
+          funcs: [x, v]
+          odes: ["x' = v", "v' = -4*x - 4*v"]
+          solution:
+            x: '3*t*exp(-2*t)'
+            v: '(3 - 6*t)*exp(-2*t)'
+          ics: {"x(0)": 0, "v(0)": 3}
+        - type: value
+          expr: '3*(1/2)*exp(-2*(1/2))'
+          value: '3*exp(-1)/2'
+
+  - id: diffeq.repeated-eigenvalues.p07
+    difficulty: 2
+    statement: 'For which values of $k$ does $A = \begin{pmatrix} k & 2 \\ -2 & 1 \end{pmatrix}$ have a repeated eigenvalue? Classify the origin of $\mathbf{x}^{\prime} = A\mathbf{x}$ for each such $k$.'
+    hints:
+      - >-
+        Set $T^2 = 4D$ with $T = k + 1$ and $D = k + 4$.
+      - >-
+        $k^2 - 2k - 15 = 0$. The off-diagonal entries are nonzero, so $A \ne \lambda I$.
+    steps:
+      - math: '(k + 1)^2 = 4(k + 4)\iff k^2 - 2k - 15 = 0\iff k = 5\ \text{or}\ k = -3'
+        why: Repeated eigenvalue means zero discriminant.
+        check:
+          type: solve
+          var: k
+          equation: '(k + 1)**2 = 4*(k + 4)'
+          solutions: ['5', '-3']
+      - math: 'k = 5:\ \lambda = 3,\ \text{unstable degenerate node}'
+        why: '$\lambda = T/2 = 3 > 0$, and $A$ is not a multiple of $I$, so there is only one eigenvector.'
+        check:
+          type: classify
+          matrix: [['5', '2'], ['-2', '1']]
+          kind: unstable degenerate node
+      - math: 'k = -3:\ \lambda = -1,\ \text{stable degenerate node}'
+        why: '$\lambda = T/2 = -1 < 0$.'
+        check:
+          type: classify
+          matrix: [['-3', '2'], ['-2', '1']]
+          kind: stable degenerate node
+    answer: '$k = 5$ ($\lambda = 3$, unstable degenerate node) and $k = -3$ ($\lambda = -1$, stable degenerate node)'
+    commonMistakes:
+      - >-
+        Setting $D = 0$ instead of $T^2 - 4D = 0$.
+    verify:
+      type: multi
+      parts:
+        - type: solve
+          var: k
+          equation: '(k + 1)**2 = 4*(k + 4)'
+          solutions: ['5', '-3']
+        - type: classify
+          matrix: [['5', '2'], ['-2', '1']]
+          kind: unstable degenerate node
+        - type: classify
+          matrix: [['-3', '2'], ['-2', '1']]
+          kind: stable degenerate node
+
+  - id: diffeq.repeated-eigenvalues.p08
+    difficulty: 2
+    statement: 'Two 50 L tanks are connected in series: fresh water enters tank 1 at 5 L/min, flows into tank 2 at 5 L/min, and leaves tank 2 at 5 L/min. Initially tank 1 holds 20 kg of salt and tank 2 holds 10 kg. Find the salt in each tank and the time when tank 2 holds the most salt.'
+    hints:
+      - >-
+        Each tank loses $\frac{5}{50} = \frac1{10}$ of its salt per minute: $x_1^{\prime} = -\frac{x_1}{10}$, $x_2^{\prime} = \frac{x_1}{10} - \frac{x_2}{10}$.
+      - >-
+        $\lambda = -\frac1{10}$ twice, defective. Use $\mathbf{x} = e^{\lambda t}\left[\mathbf{x}_0 + t(A - \lambda I)\mathbf{x}_0\right]$.
+    steps:
+      - math: 'A = \begin{pmatrix} -\frac1{10} & 0 \\ \frac1{10} & -\frac1{10} \end{pmatrix},\qquad \left(A + \tfrac1{10}I\right)\mathbf{x}_0 = \begin{pmatrix} 0 & 0 \\ \frac1{10} & 0 \end{pmatrix}\begin{pmatrix} 20 \\ 10 \end{pmatrix} = \begin{pmatrix} 0 \\ 2 \end{pmatrix}'
+        why: Equal volumes and flows make the two time constants identical, hence the double eigenvalue.
+        check:
+          type: eigen
+          matrix: [['-1/10', '0'], ['1/10', '-1/10']]
+          eigenvalues: ['-1/10', '-1/10']
+          eigenvectors:
+            - {value: '-1/10', vector: ['0', '1']}
+      - math: 'x_1 = 20e^{-t/10},\qquad x_2 = (10 + 2t)e^{-t/10}'
+        why: Assemble the shortcut.
+        part: 0
+        expr: '20*exp(-t/10)'
+      - math: 'x_2^{\prime} = e^{-t/10}\left(1 - \tfrac{t}{5}\right) = 0\ \Rightarrow\ t = 5\ \text{min},\quad x_2(5) = 20e^{-1/2} \approx 12.1\ \text{kg}'
+        why: Tank 2 keeps gaining salt while tank 1 delivers it faster than tank 2 drains.
+        part: 1
+        expr: '5'
+    answer: '$x_1 = 20e^{-t/10}$, $x_2 = (10 + 2t)e^{-t/10}$; tank 2 peaks at $t = 5$ min with about $12.1$ kg'
+    commonMistakes:
+      - >-
+        Dividing by the volume of the receiving tank in the inflow term: the concentration flowing out of tank 1 is $x_1/50$.
+      - >-
+        Treating the problem with two distinct eigenvalues and getting a $0/0$ formula.
+    verify:
+      type: multi
+      parts:
+        - type: ode-system
+          var: t
+          funcs: [x, y]
+          odes: ["x' = -x/10", "y' = x/10 - y/10"]
+          solution:
+            x: '20*exp(-t/10)'
+            y: '(10 + 2*t)*exp(-t/10)'
+          ics: {"x(0)": 20, "y(0)": 10}
+        - type: solve
+          var: t
+          equation: '1 - t/5 = 0'
+          solutions: ['5']
+
+  - id: diffeq.repeated-eigenvalues.p09
+    difficulty: 3
+    statement: 'Three identical tanks are in a cascade with time constant 1 hour each, so the salt amounts satisfy $x_1^{\prime} = -x_1$, $x_2^{\prime} = x_1 - x_2$, $x_3^{\prime} = x_2 - x_3$. Tank 1 starts with 1 kg of salt and the others with none. Find $x_3(t)$ using a chain of generalized eigenvectors, and find when $x_3$ is largest.'
+    hints:
+      - >-
+        $\lambda = -1$ is a triple eigenvalue, and $N = A + I$ has $N^3 = 0$. Start from the chain $\mathbf{u} \to \mathbf{w} = N\mathbf{u} \to \mathbf{v} = N\mathbf{w}$.
+      - >-
+        Take $\mathbf{u} = (1, 0, 0)$: then $\mathbf{w} = (0, 1, 0)$ and $\mathbf{v} = (0, 0, 1)$. The third solution is $\left(\tfrac{t^2}{2}\mathbf{v} + t\mathbf{w} + \mathbf{u}\right)e^{-t}$.
+    steps:
+      - math: 'N = A + I = \begin{pmatrix} 0 & 0 & 0 \\ 1 & 0 & 0 \\ 0 & 1 & 0 \end{pmatrix},\qquad N\mathbf{u} = \mathbf{w},\ N\mathbf{w} = \mathbf{v},\ N\mathbf{v} = \mathbf{0}'
+        why: '$N$ shifts each component down one slot, so $(1, 0, 0) \to (0, 1, 0) \to (0, 0, 1) \to \mathbf{0}$. Only $\mathbf{v}$ is a true eigenvector.'
+        check:
+          type: eigen
+          matrix: [['-1', '0', '0'], ['1', '-1', '0'], ['0', '1', '-1']]
+          eigenvalues: ['-1', '-1', '-1']
+          eigenvectors:
+            - {value: '-1', vector: ['0', '0', '1']}
+      - math: '\mathbf{x}(t) = \left(\mathbf{u} + t\mathbf{w} + \tfrac{t^2}{2}\mathbf{v}\right)e^{-t} = \begin{pmatrix} e^{-t} \\ te^{-t} \\ \tfrac{t^2}{2}e^{-t} \end{pmatrix}'
+        why: 'The initial vector is exactly $\mathbf{u}$, so the solution is the top-of-chain solution alone.'
+        expr: 'exp(-t)'
+      - math: 'x_3^{\prime} = \left(t - \tfrac{t^2}{2}\right)e^{-t} = 0\ \Rightarrow\ t = 2\ \text{h},\quad x_3(2) = 2e^{-2} \approx 0.271\ \text{kg}'
+        why: Each extra stage in the cascade adds a power of $t$ and delays the peak by one time constant.
+        check:
+          type: solve
+          var: t
+          equation: 't - t**2/2 = 0'
+          solutions: ['0', '2']
+    answer: '$x_3 = \frac{t^2}{2}e^{-t}$ (with $x_1 = e^{-t}$, $x_2 = te^{-t}$); maximum at $t = 2$ h, about $0.271$ kg'
+    commonMistakes:
+      - >-
+        Stopping the chain at $t\mathbf{v} + \mathbf{w}$ and missing the $\frac{t^2}{2}$ term.
+      - >-
+        Forgetting the factor $\frac12$: differentiate $\frac{t^2}{2}e^{-t}$ to see it is needed.
+    verify:
+      type: ode-system
+      var: t
+      funcs: [x, y, z]
+      odes: ["x' = -x", "y' = x - y", "z' = y - z"]
+      solution:
+        x: 'exp(-t)'
+        y: 't*exp(-t)'
+        z: 't**2*exp(-t)/2'
+      ics: {"x(0)": 1, "y(0)": 0, "z(0)": 0}
+
+  - id: diffeq.repeated-eigenvalues.p10
+    difficulty: 3
+    statement: 'Find the general solution of $\mathbf{x}^{\prime} = \begin{pmatrix} 2 & 0 & 0 \\ 0 & 2 & 0 \\ 1 & 0 & 3 \end{pmatrix}\mathbf{x}$. Does a factor of $t$ appear?'
+    hints:
+      - >-
+        The eigenvalues are $2, 2, 3$. Count the eigenvectors for $\lambda = 2$ before reaching for generalized eigenvectors.
+      - >-
+        $A - 2I$ has only one nonzero row, $(1, 0, 1)$, so its null space is two-dimensional.
+    steps:
+      - math: '\lambda = 2:\ \begin{pmatrix} 1 \\ 0 \\ -1 \end{pmatrix},\ \begin{pmatrix} 0 \\ 1 \\ 0 \end{pmatrix};\qquad \lambda = 3:\ \begin{pmatrix} 0 \\ 0 \\ 1 \end{pmatrix}'
+        why: 'For $\lambda = 2$ the condition is $v_1 + v_3 = 0$ with $v_2$ free: two independent eigenvectors, so $\lambda = 2$ is complete.'
+        check:
+          type: eigen
+          matrix: [['2', '0', '0'], ['0', '2', '0'], ['1', '0', '3']]
+          eigenvalues: ['2', '2', '3']
+          eigenvectors:
+            - {value: '2', vector: ['1', '0', '-1']}
+            - {value: '2', vector: ['0', '1', '0']}
+            - {value: '3', vector: ['0', '0', '1']}
+      - math: '\mathbf{x} = c_1\begin{pmatrix} 1 \\ 0 \\ -1 \end{pmatrix}e^{2t} + c_2\begin{pmatrix} 0 \\ 1 \\ 0 \end{pmatrix}e^{2t} + c_3\begin{pmatrix} 0 \\ 0 \\ 1 \end{pmatrix}e^{3t}'
+        why: Three independent eigenvectors give three independent straight-line solutions; no $t$ is needed.
+        expr: 'C1*exp(2*t)'
+    answer: '$\mathbf{x} = c_1(1, 0, -1)e^{2t} + c_2(0, 1, 0)e^{2t} + c_3(0, 0, 1)e^{3t}$; no factor of $t$, because $\lambda = 2$ has two eigenvectors'
+    commonMistakes:
+      - >-
+        Assuming every repeated eigenvalue needs a generalized eigenvector: check the dimension of the null space first.
+    verify:
+      type: ode-system
+      var: t
+      funcs: [x, y, z]
+      odes: ["x' = 2*x", "y' = 2*y", "z' = x + 3*z"]
+      solution:
+        x: 'C1*exp(2*t)'
+        y: 'C2*exp(2*t)'
+        z: '-C1*exp(2*t) + C3*exp(3*t)'
+
+  - id: diffeq.repeated-eigenvalues.p11
+    difficulty: 3
+    statement: 'Solve $\mathbf{x}^{\prime} = \begin{pmatrix} 4 & -4 \\ 1 & 0 \end{pmatrix}\mathbf{x}$ with $\mathbf{x}(1) = \begin{pmatrix} 1 \\ 0 \end{pmatrix}$ (the condition is given at $t = 1$).'
+    hints:
+      - >-
+        $T = 4$, $D = 4$: $\lambda = 2$ double, defective.
+      - >-
+        The system is autonomous, so shift time: $\mathbf{x}(t) = e^{2(t - 1)}\left[\mathbf{x}_1 + (t - 1)(A - 2I)\mathbf{x}_1\right]$.
+    steps:
+      - math: '\lambda = 2,\qquad A - 2I = \begin{pmatrix} 2 & -4 \\ 1 & -2 \end{pmatrix}'
+        why: '$T^2 - 4D = 0$ and $A \ne 2I$.'
+        check:
+          type: eigen
+          matrix: [['4', '-4'], ['1', '0']]
+          eigenvalues: ['2', '2']
+          eigenvectors:
+            - {value: '2', vector: ['2', '1']}
+      - math: '(A - 2I)\begin{pmatrix} 1 \\ 0 \end{pmatrix} = \begin{pmatrix} 2 \\ 1 \end{pmatrix}'
+        why: The result is the eigenvector, as expected.
+      - math: '\mathbf{x}(t) = e^{2(t - 1)}\begin{pmatrix} 1 + 2(t - 1) \\ t - 1 \end{pmatrix} = e^{2(t - 1)}\begin{pmatrix} 2t - 1 \\ t - 1 \end{pmatrix}'
+        why: Replacing $t$ by $t - 1$ in a solution of an autonomous system gives another solution, now matching the data at $t = 1$.
+        expr: '(2*t - 1)*exp(2*(t - 1))'
+    answer: '$x_1 = (2t - 1)e^{2(t - 1)}$, $x_2 = (t - 1)e^{2(t - 1)}$'
+    commonMistakes:
+      - >-
+        Using $e^{2t}$ and $t$ instead of $e^{2(t - 1)}$ and $t - 1$, which matches the data at $t = 0$, not $t = 1$.
+    verify:
+      type: ode-system
+      var: t
+      funcs: [x, y]
+      odes: ["x' = 4*x - 4*y", "y' = x"]
+      solution:
+        x: '(2*t - 1)*exp(2*(t - 1))'
+        y: '(t - 1)*exp(2*(t - 1))'
+      ics: {"x(1)": 1, "y(1)": 0}
+
+  - id: diffeq.repeated-eigenvalues.p12
+    difficulty: 3
+    statement: 'A series RLC circuit has $L = 0.5$ H and $C = 0.02$ F. (a) Find the resistance $R$ that makes it critically damped. (b) With that $R$, $q(0) = 0.1$ C and $i(0) = 0$, find $q(t)$ and $i(t)$. (c) Find the largest magnitude of the current.'
+    hints:
+      - >-
+        Critical damping: $R^2 = 4L/C$, equivalently a repeated eigenvalue of $\begin{pmatrix} 0 & 1 \\ -\frac{1}{LC} & -\frac{R}{L} \end{pmatrix}$.
+      - >-
+        $R = 10\ \Omega$ gives $A = \begin{pmatrix} 0 & 1 \\ -100 & -20 \end{pmatrix}$ with $\lambda = -10$ double.
+    steps:
+      - math: 'R^2 = \frac{4L}{C} = \frac{2}{0.02} = 100\ \Rightarrow\ R = 10\ \Omega'
+        why: '$T^2 - 4D = (R/L)^2 - 4/(LC)$ must vanish.'
+        part: 0
+        expr: '10'
+      - math: 'A + 10I = \begin{pmatrix} 10 & 1 \\ -100 & -10 \end{pmatrix},\quad (A + 10I)\begin{pmatrix} 0.1 \\ 0 \end{pmatrix} = \begin{pmatrix} 1 \\ -10 \end{pmatrix}'
+        why: Prepare the shortcut with $\lambda = -10$.
+        check:
+          type: eigen
+          matrix: [['0', '1'], ['-100', '-20']]
+          eigenvalues: ['-10', '-10']
+      - math: 'q = (0.1 + t)e^{-10t},\qquad i = -10te^{-10t}'
+        why: '$\mathbf{x} = e^{-10t}\left[(0.1, 0) + t(1, -10)\right]$. Check: $q^{\prime} = e^{-10t} - 10(0.1 + t)e^{-10t} = -10te^{-10t}$.'
+        part: 1
+        expr: '(1/10 + t)*exp(-10*t)'
+      - math: 'i^{\prime} = -10(1 - 10t)e^{-10t} = 0\ \Rightarrow\ t = 0.1\ \text{s},\quad \lvert i\rvert_{\max} = e^{-1} \approx 0.368\ \text{A}'
+        why: The current has a single extremum, after which it decays without changing sign.
+        part: 2
+        expr: '10*(1/10)*exp(-1)'
+    answer: '(a) $R = 10\ \Omega$; (b) $q = (0.1 + t)e^{-10t}$, $i = -10te^{-10t}$; (c) $\lvert i\rvert_{\max} = e^{-1} \approx 0.368$ A at $t = 0.1$ s'
+    commonMistakes:
+      - >-
+        Using $R^2 = 4LC$ (multiplying instead of dividing by $C$).
+      - >-
+        Applying the shortcut with $A\mathbf{x}_0$ in place of $(A - \lambda I)\mathbf{x}_0$.
+    verify:
+      type: multi
+      parts:
+        - type: value
+          expr: 'sqrt(4*Rational(1, 2)/Rational(1, 50))'
+          value: '10'
+        - type: ode-system
+          var: t
+          funcs: [q, v]
+          odes: ["q' = v", "v' = -100*q - 20*v"]
+          solution:
+            q: '(1/10 + t)*exp(-10*t)'
+            v: '-10*t*exp(-10*t)'
+          ics: {"q(0)": 1/10, "v(0)": 0}
+        - type: value
+          expr: '10*(1/10)*exp(-10*(1/10))'
+          value: 'exp(-1)'

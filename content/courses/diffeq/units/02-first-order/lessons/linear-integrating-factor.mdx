@@ -1,9 +1,136 @@
 ---
 id: diffeq.linear-integrating-factor
 title: Linear equations and integrating factors
-status: planned
+status: ready
 prerequisites:
   - diffeq.separable
   - calc2.linear-first-order
-estMinutes: 25
+estMinutes: 50
+description: Solve every first-order linear equation y′ + p(t)y = g(t) with an integrating factor, know in advance the interval where the solution lives, and handle piecewise inputs and integrals with no elementary antiderivative.
+summary:
+  - label: Standard form
+    tex: 'y^{\prime} + p(t)\,y = g(t)'
+  - label: Integrating factor
+    tex: '\mu(t) = \exp\left(\int p(t)\,dt\right),\quad (\mu y)^{\prime} = \mu g'
+  - label: General solution
+    tex: 'y = \frac{1}{\mu(t)}\left[\int \mu(t)g(t)\,dt + C\right]'
+  - label: Definite-integral (IVP) form
+    tex: 'y(t) = y_0\,e^{-\int_{t_0}^{t}p} + \int_{t_0}^{t} e^{-\int_{s}^{t}p}\,g(s)\,ds'
+  - label: Existence interval (linear)
+    tex: 'p, g \text{ continuous on } I \ni t_0 \Rightarrow \text{unique solution on all of } I'
 ---
+
+## The one first-order equation you can always solve
+
+A first-order equation is **linear** if it can be written as
+$$
+a_1(t)\,y^{\prime} + a_0(t)\,y = b(t) \qquad\Longrightarrow\qquad y^{\prime} + p(t)\,y = g(t)
+$$
+after dividing by $a_1$ (the **standard form**). Linear means $y$ and $y^{\prime}$ appear to the first power, never multiplied together or inside another function. You met the method in Calculus 2; this lesson adds what a Diff Eq course demands: the existence theorem, the definite-integral form of the answer, piecewise inputs, and recognizing linear equations in disguise.
+
+### Why the integrating factor works
+
+Multiply by an unknown $\mu(t) > 0$ and ask that the left side be a product-rule derivative:
+$$
+\mu y^{\prime} + \mu p\,y \overset{?}{=} (\mu y)^{\prime} = \mu y^{\prime} + \mu^{\prime} y \quad\Longleftrightarrow\quad \mu^{\prime} = p\,\mu.
+$$
+That separable equation gives $\mu = e^{\int p\,dt}$. Any antiderivative works; the constant would only rescale $\mu$, which cancels.
+
+<Theorem name="Solution of the linear equation">
+If $p$ and $g$ are continuous on an open interval $I$, then every solution of $y^{\prime} + p(t)y = g(t)$ on $I$ is
+$$
+y = \frac{1}{\mu(t)}\left[\int \mu(t)\,g(t)\,dt + C\right], \qquad \mu = e^{\int p\,dt}.
+$$
+</Theorem>
+
+<Theorem name="Existence and uniqueness for linear equations (Boyce–DiPrima 2.4.1)">
+If $p$ and $g$ are continuous on an open interval $I$ containing $t_0$, then for every $y_0$ the IVP $y^{\prime} + p(t)y = g(t)$, $y(t_0) = y_0$, has exactly one solution, and it exists on **all of $I$**.
+</Theorem>
+
+This is special to linear equations: you find the interval **before solving**, from the discontinuities of $p$ and $g$ in standard form, and the solution cannot blow up inside it. Nonlinear equations give no such guarantee.
+
+### The definite-integral form
+
+Using definite integrals from $t_0$ builds the initial condition in:
+$$
+y(t) = \underbrace{y_0\,e^{-\int_{t_0}^{t} p(r)\,dr}}_{\text{response to the initial state}} + \underbrace{\int_{t_0}^{t} e^{-\int_{s}^{t}p(r)\,dr}\,g(s)\,ds}_{\text{response to the input}}.
+$$
+Read the second term as a sum: the input at each earlier time $s$ contributes $g(s)\,ds$, which then decays by the factor $e^{-\int_s^t p}$. For constant $p = 1/\tau$ the weight is $e^{-(t - s)/\tau}$, the circuit's **impulse response**. This form also works when $\int \mu g$ has no elementary antiderivative.
+
+<KeyIdea>Standard form, $\mu = e^{\int p}$, $(\mu y)^{\prime} = \mu g$, integrate, divide by $\mu$. The answer is always "initial state decaying" plus "input filtered by the system", and the solution lives on the whole interval where $p$ and $g$ are continuous.</KeyIdea>
+
+## Worked examples
+
+<WorkedExample title="A variable coefficient (Boyce–DiPrima)">
+Solve $t\,y^{\prime} + 2y = 4t^2$, $y(1) = 2$, and state the interval of validity.
+
+<Solution>
+Standard form: $y^{\prime} + \frac{2}{t}y = 4t$, so $p = \frac2t$ is discontinuous at $t = 0$. Since $t_0 = 1 > 0$, the interval is $(0, \infty)$.
+
+$\mu = e^{2\ln t} = t^2$, and $(t^2 y)^{\prime} = 4t^3$, so $t^2 y = t^4 + C$ and $y = t^2 + \frac{C}{t^2}$. From $y(1) = 2$, $C = 1$:
+$$
+y = t^2 + \frac{1}{t^2}, \qquad t > 0.
+$$
+Every solution except $y = t^2$ (the case $C = 0$) blows up at $t = 0$, exactly where the theorem stopped promising anything.
+</Solution>
+</WorkedExample>
+
+<WorkedExample title="Finding the interval without solving">
+Find the largest interval on which the solution of $(t - 3)y^{\prime} + (\ln t)\,y = 2t$, $y(1) = 2$, is guaranteed to exist.
+
+<Solution>
+Standard form: $y^{\prime} + \frac{\ln t}{t - 3}y = \frac{2t}{t - 3}$. Here $p$ needs $t > 0$ (for $\ln t$) and $t \ne 3$; $g$ needs $t \ne 3$. The intervals of continuity are $(0, 3)$ and $(3, \infty)$; the one containing $t_0 = 1$ is $(0, 3)$. With $y(5) = 2$ instead, the answer would be $(3, \infty)$.
+</Solution>
+</WorkedExample>
+
+<WorkedExample title="Applied: a heater that switches off">
+A small room's temperature excess over the outdoors obeys $y^{\prime} + 2y = g(t)$ (hours), where the heater supplies $g = 1$ for $0 \le t < 1$ and $g = 0$ afterward. If $y(0) = 0$, find $y(t)$.
+
+<Solution>
+Solve on each piece and glue them so that $y$ is **continuous** (the theorem allows $g$ to jump, but $y$ cannot).
+
+On $[0, 1)$: $(e^{2t}y)^{\prime} = e^{2t}$ gives $y = \frac12 + Ce^{-2t}$, and $y(0) = 0$ gives $y = \frac12\left(1 - e^{-2t}\right)$. At $t = 1$, $y(1) = \frac12(1 - e^{-2})$.
+
+On $t \ge 1$: $y^{\prime} + 2y = 0$ gives $y = Ke^{-2t}$; matching $y(1)$ gives $K = \frac12(e^2 - 1)$:
+$$
+y(t) = \begin{cases}\tfrac12\left(1 - e^{-2t}\right), & 0 \le t < 1,\\[2pt] \tfrac12\left(e^{2} - 1\right)e^{-2t}, & t \ge 1.\end{cases}
+$$
+The graph has a corner at $t = 1$: $y$ is continuous, $y^{\prime}$ jumps by $-1$, the size of the jump in $g$. The Laplace-transform unit will do this in one line with a step function.
+</Solution>
+</WorkedExample>
+
+<WorkedExample title="Linear in the other variable">
+Solve $\dfrac{dy}{dx} = \dfrac{1}{x + y^2}$.
+
+<Solution>
+In $y(x)$ this is hopeless, but flip it: $\dfrac{dx}{dy} = x + y^2$, i.e. $\dfrac{dx}{dy} - x = y^2$, linear in $x(y)$. With $\mu = e^{-y}$: $(e^{-y}x)^{\prime} = y^2e^{-y}$, and two integrations by parts give
+$$
+x = Ce^{y} - y^2 - 2y - 2.
+$$
+</Solution>
+</WorkedExample>
+
+<Callout kind="ee" title="Linear first-order equations are linear circuits">
+- Every **RC or RL circuit** with one storage element is $y^{\prime} + \frac1\tau y = g(t)$. The definite-integral form is literally the convolution of the input with the impulse response $\frac1\tau e^{-t/\tau}$, which becomes the backbone of signals and systems.
+- **Time-varying elements** (a thermistor whose resistance drifts, a capacitor whose value depends on a slowly changing bias) give a non-constant $p(t)$. The integrating factor still works; nothing else in your toolbox does.
+- **Superposition**: the "initial state" and "input" terms add. That is the zero-input plus zero-state decomposition you'll use in every circuits course.
+</Callout>
+
+<Callout kind="warning">
+- Read $p$ and $g$ only **after** dividing by the coefficient of $y^{\prime}$. For $t y^{\prime} + 2y = 4t^2$, $p = \frac2t$, not $2$.
+- $e^{\int p}$ with $\int \frac{2}{t}dt = 2\ln\lvert t\rvert$ gives $\mu = t^2$; don't stop at $\mu = 2\ln t$.
+- The $+C$ goes in before you divide by $\mu$: $y = \frac{1}{\mu}\left(\int\mu g + C\right)$, so the constant becomes $\frac{C}{\mu}$.
+- For piecewise inputs, the solution must be **continuous** at the switch time. Restarting each piece with the original initial condition is a common error.
+- The interval of validity is the interval of continuity of $p$ and $g$ **containing $t_0$**, not the union of all of them.
+</Callout>
+
+<Callout kind="tip" title="Two shortcuts">
+First, for constant $p = a$ and an input of the form $e^{kt}$, polynomial, or sine, you can skip the integration: guess the steady state $y_p$ (same form as the input) and add $Ce^{-at}$. That is the method of undetermined coefficients, in miniature. Second, when $\int \mu g$ has no elementary antiderivative, don't panic: write the answer with a definite integral from $t_0$ (as in $y = e^{-t^2}\int_0^t e^{s^2}ds$); it is a perfectly good formula that a computer can evaluate.
+</Callout>
+
+## Further reading
+
+- Paul Dawkins, [*Linear Differential Equations*](https://tutorial.math.lamar.edu/Classes/DE/Linear.aspx), Paul's Online Notes.
+- University of Maryland MATH 246, [*First-Order Equations: Linear*](https://math.umd.edu/courses/math246/NODE/2223F/First-Anal-Lin.pdf): the definite-integral solution formula and intervals of definition.
+- Boyce, DiPrima and Meade, *Elementary Differential Equations and Boundary Value Problems*, §2.1 and §2.4 (Theorem 2.4.1).
+- Jiří Lebl, [*Notes on Diffy Qs*, §1.4 Linear equations and the integrating factor](https://www.jirka.org/diffyqs/html/intfactor_section.html).

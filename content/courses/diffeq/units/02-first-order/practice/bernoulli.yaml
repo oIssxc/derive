@@ -1,0 +1,549 @@
+topic: diffeq.bernoulli
+problems:
+  - id: diffeq.bernoulli.p01
+    difficulty: 1
+    statement: 'Solve $y^{\prime} = 2y - y^2$ with $y(0) = 1$ by treating it as a Bernoulli equation.'
+    hints:
+      - >-
+        Write it as $y^{\prime} - 2y = -y^2$: Bernoulli with $n = 2$, so use $v = y^{1-n} = 1/y$.
+      - >-
+        $v^{\prime} = -y^{-2}y^{\prime}$. Substitute $y^{\prime} = 2y - y^2$ to get $v^{\prime} = -2v + 1$.
+    steps:
+      - math: 'y^{\prime} - 2y = -y^{2},\qquad n = 2,\quad v = y^{-1}'
+        why: Standard Bernoulli form with $p = -2$, $q = -1$, $n = 2$. The substitution is $v = y^{1-n}$.
+      - math: 'v^{\prime} = -y^{-2}y^{\prime} = -\frac{2}{y} + 1 \;\Rightarrow\; v^{\prime} + 2v = 1'
+        why: Chain rule, then replace $y^{\prime}$ using the equation. Every term is now first degree in $v$, so it is linear.
+        check:
+          type: ode
+          var: t
+          func: v
+          ode: "v' + 2*v = 1"
+          solution: '1/2 + C1*exp(-2*t)'
+      - math: 'v = \tfrac12 + Ce^{-2t},\qquad v(0) = \frac{1}{y(0)} = 1 \Rightarrow C = \tfrac12'
+        why: The integrating factor $e^{2t}$ gives $(e^{2t}v)^{\prime} = e^{2t}$. Convert the initial condition to $v$ before using it.
+      - math: 'y = \frac{1}{v} = \frac{2}{1 + e^{-2t}}'
+        why: Undo the substitution and simplify by multiplying top and bottom by 2.
+        expr: '2/(1 + exp(-2*t))'
+    answer: '$y = \dfrac{2}{1 + e^{-2t}}$'
+    commonMistakes:
+      - >-
+        Using $v = y^2$ or $v = y^{n-1} = y$ instead of $v = y^{1-n} = 1/y$.
+      - >-
+        Applying $y(0) = 1$ to the formula for $v$ without converting (here it happens to match, but in general $v(0) = 1/y(0)$).
+    verify:
+      type: ode
+      var: t
+      func: y
+      ode: "y' = 2*y - y**2"
+      solution: '2/(1 + exp(-2*t))'
+      ics:
+        y(0): 1
+      domain: [-1, 2]
+
+  - id: diffeq.bernoulli.p02
+    difficulty: 1
+    statement: 'Solve $y^{\prime} + y = t\,y^2$ with $y(0) = \frac12$.'
+    hints:
+      - >-
+        $n = 2$, so $v = 1/y$ and the factor $1 - n = -1$ multiplies both $p$ and $q$.
+      - >-
+        The linear equation is $v^{\prime} - v = -t$; use $\mu = e^{-t}$ and integrate $-te^{-t}$ by parts.
+    steps:
+      - math: 'v = y^{-1}:\qquad v^{\prime} - v = -t'
+        why: $v^{\prime} + (1-n)p\,v = (1-n)q$ with $p = 1$, $q = t$, $1 - n = -1$.
+        check:
+          type: ode
+          var: t
+          func: v
+          ode: "v' - v = -t"
+          solution: 't + 1 + C1*exp(t)'
+      - math: '\left(e^{-t}v\right)^{\prime} = -te^{-t} \;\Rightarrow\; e^{-t}v = (t + 1)e^{-t} + C'
+        why: Integrating factor $e^{-t}$, then integration by parts with $u = t$, $dv = -e^{-t}dt$.
+        check:
+          type: antiderivative
+          var: t
+          integrand: '-t*exp(-t)'
+          answer: '(t + 1)*exp(-t)'
+      - math: 'v = t + 1 + Ce^{t},\qquad v(0) = 2 \Rightarrow C = 1'
+        why: $v(0) = 1/y(0) = 2$.
+      - math: 'y = \frac{1}{t + 1 + e^{t}}'
+        why: Invert $v$.
+        expr: '1/(t + 1 + exp(t))'
+    answer: '$y = \dfrac{1}{t + 1 + e^{t}}$'
+    commonMistakes:
+      - >-
+        Writing $v^{\prime} + v = t$ by forgetting the factor $1 - n = -1$ on both terms.
+      - >-
+        Using $v(0) = \frac12$ instead of $v(0) = 1/y(0) = 2$.
+    verify:
+      type: ode
+      var: t
+      func: y
+      ode: "y' + y = t*y**2"
+      solution: '1/(t + 1 + exp(t))'
+      ics:
+        y(0): '1/2'
+      domain: [-0.5, 2]
+
+  - id: diffeq.bernoulli.p03
+    difficulty: 1
+    statement: 'Solve $y^{\prime} + \dfrac{1}{t}y = y^2$ for $t > 0$ with $y(1) = 1$. On what interval containing $t = 1$ is the solution defined?'
+    hints:
+      - >-
+        $n = 2$, $v = 1/y$. The linear equation is $v^{\prime} - \frac{1}{t}v = -1$.
+      - >-
+        The integrating factor is $\mu = e^{-\ln t} = \frac1t$, so $\left(\frac vt\right)^{\prime} = -\frac1t$.
+    steps:
+      - math: 'v = \frac1y:\qquad v^{\prime} - \frac1t v = -1'
+        why: $1 - n = -1$ multiplies $p = \frac1t$ and $q = 1$.
+        check:
+          type: ode
+          var: t
+          func: v
+          ode: "v' - v/t = -1"
+          solution: 't*(C1 - log(t))'
+          domain: [0.5, 2]
+      - math: '\left(\frac{v}{t}\right)^{\prime} = -\frac{1}{t} \;\Rightarrow\; v = t\,(C - \ln t)'
+        why: Multiply by $\mu = 1/t$; the left side is the derivative of $v/t$. Integrate and multiply by $t$.
+      - math: 'v(1) = 1 \Rightarrow C = 1,\qquad y = \frac{1}{t\,(1 - \ln t)}'
+        why: $v(1) = 1/y(1) = 1$.
+        expr: '1/(t*(1 - log(t)))'
+      - math: '1 - \ln t = 0 \iff t = e'
+        why: The denominator vanishes at $t = e$ and $t = 0$, so the solution through $t = 1$ lives on $(0, e)$.
+        check:
+          type: solve
+          var: t
+          equation: '1 - log(t) = 0'
+          solutions: ['E']
+    answer: '$y = \dfrac{1}{t(1 - \ln t)}$, defined on $0 < t < e$'
+    commonMistakes:
+      - >-
+        Taking $\mu = t$ (the sign of $p$ changed when you multiplied by $1 - n = -1$).
+      - >-
+        Claiming the solution exists for all $t > 0$ because the linear equation for $v$ does.
+    verify:
+      type: ode
+      var: t
+      func: y
+      ode: "y' + y/t = y**2"
+      solution: '1/(t*(1 - log(t)))'
+      ics:
+        y(1): 1
+      domain: [0.3, 2.5]
+
+  - id: diffeq.bernoulli.p04
+    difficulty: 2
+    statement: 'Solve $y^{\prime} = y - y^{3}$ with $y(0) = \frac12$.'
+    hints:
+      - >-
+        $n = 3$, so $v = y^{1-3} = y^{-2}$ and $1 - n = -2$.
+      - >-
+        $v^{\prime} = -2y^{-3}y^{\prime} = -2y^{-2} + 2 = -2v + 2$.
+    steps:
+      - math: 'y^{\prime} - y = -y^{3},\qquad v = y^{-2}'
+        why: Bernoulli with $p = -1$, $q = -1$, $n = 3$.
+      - math: 'v^{\prime} + 2v = 2'
+        why: $v^{\prime} + (1-n)p\,v = (1-n)q$ with $1 - n = -2$ gives $v^{\prime} + 2v = 2$.
+        check:
+          type: ode
+          var: t
+          func: v
+          ode: "v' + 2*v = 2"
+          solution: '1 + C1*exp(-2*t)'
+      - math: 'v = 1 + Ce^{-2t},\qquad v(0) = \left(\tfrac12\right)^{-2} = 4 \Rightarrow C = 3'
+        why: Solve the linear equation (integrating factor $e^{2t}$) and convert the initial condition.
+      - math: 'y = v^{-1/2} = \frac{1}{\sqrt{1 + 3e^{-2t}}}'
+        why: Take the positive root because $y(0) > 0$.
+        expr: '1/sqrt(1 + 3*exp(-2*t))'
+    answer: '$y = \dfrac{1}{\sqrt{1 + 3e^{-2t}}}$'
+    commonMistakes:
+      - >-
+        Taking $v = y^{2}$ instead of $y^{-2}$.
+      - >-
+        Choosing the negative square root, which does not meet $y(0) = \frac12$.
+    verify:
+      type: ode
+      var: t
+      func: y
+      ode: "y' = y - y**3"
+      solution: '1/sqrt(1 + 3*exp(-2*t))'
+      ics:
+        y(0): '1/2'
+      domain: [-0.5, 2]
+
+  - id: diffeq.bernoulli.p05
+    difficulty: 2
+    statement: 'Solve $y^{\prime} + y = \sqrt{y}$ with $y(0) = 4$, and find $\lim_{t\to\infty} y(t)$.'
+    hints:
+      - >-
+        $n = \frac12$, so $v = y^{1/2}$ and $1 - n = \frac12$.
+      - >-
+        The linear equation is $v^{\prime} + \frac12 v = \frac12$.
+    steps:
+      - math: 'v = \sqrt{y}:\qquad v^{\prime} + \tfrac12 v = \tfrac12'
+        why: Both $p = 1$ and $q = 1$ get multiplied by $1 - n = \frac12$.
+        check:
+          type: ode
+          var: t
+          func: v
+          ode: "v' + v/2 = 1/2"
+          solution: '1 + C1*exp(-t/2)'
+      - math: 'v = 1 + Ce^{-t/2},\qquad v(0) = \sqrt4 = 2 \Rightarrow C = 1'
+        why: The equilibrium of the $v$ equation is $v = 1$; the integrating factor is $e^{t/2}$.
+      - math: 'y = v^{2} = \left(1 + e^{-t/2}\right)^{2}'
+        why: Undo $v = \sqrt y$.
+        expr: '(1 + exp(-t/2))**2'
+      - math: '\lim_{t\to\infty} y = 1'
+        why: The exponential dies, leaving $y \to 1$, the nonzero equilibrium of $y^{\prime} = \sqrt y - y$.
+    answer: '$y = \left(1 + e^{-t/2}\right)^2$, and $y \to 1$'
+    commonMistakes:
+      - >-
+        Using $v = y^{-1/2}$ (that would be $v = y^{n}$ with the wrong sign).
+      - >-
+        Forgetting to multiply $q = 1$ by $\frac12$ and getting $v \to 2$.
+    verify:
+      type: multi
+      parts:
+        - type: ode
+          var: t
+          func: y
+          ode: "y' + y = sqrt(y)"
+          solution: '(1 + exp(-t/2))**2'
+          ics:
+            y(0): 4
+          domain: [0, 3]
+        - type: limit
+          var: t
+          expr: '(1 + exp(-t/2))**2'
+          to: oo
+          value: 1
+
+  - id: diffeq.bernoulli.p06
+    difficulty: 2
+    statement: 'Solve $y^{\prime} - y = e^{t}y^{2}$ with $y(0) = 1$, and find where the solution blows up for $t > 0$.'
+    hints:
+      - >-
+        $v = 1/y$ gives $v^{\prime} + v = -e^{t}$.
+      - >-
+        $\left(e^{t}v\right)^{\prime} = -e^{2t}$, so $e^t v = -\frac12 e^{2t} + C$.
+    steps:
+      - math: 'v = y^{-1}:\qquad v^{\prime} + v = -e^{t}'
+        why: $n = 2$, $p = -1$, $q = e^t$; multiply both by $1 - n = -1$.
+        check:
+          type: ode
+          var: t
+          func: v
+          ode: "v' + v = -exp(t)"
+          solution: '-exp(t)/2 + C1*exp(-t)'
+      - math: 'v = -\tfrac12 e^{t} + Ce^{-t},\qquad v(0) = 1 \Rightarrow C = \tfrac32'
+        why: Integrating factor $e^{t}$, then $v(0) = 1/y(0) = 1$.
+      - math: 'y = \frac{1}{\tfrac32 e^{-t} - \tfrac12 e^{t}} = \frac{2}{3e^{-t} - e^{t}}'
+        why: Invert and clear the fractions.
+        expr: '2/(3*exp(-t) - exp(t))'
+      - math: '3e^{-t} = e^{t} \iff e^{2t} = 3 \iff t = \tfrac12\ln 3'
+        why: The denominator hits zero there, so $y \to \infty$ as $t \to \frac12 \ln 3 \approx 0.549$.
+        check:
+          type: solve
+          var: t
+          equation: '3*exp(-t) - exp(t) = 0'
+          solutions: ['log(3)/2']
+    answer: '$y = \dfrac{2}{3e^{-t} - e^{t}}$, which blows up at $t = \tfrac12\ln 3$'
+    commonMistakes:
+      - >-
+        Getting $v^{\prime} - v = e^t$ by forgetting the factor $-1$.
+      - >-
+        Not noticing the blow-up: the formula for $y$ is meaningless past $t = \frac12\ln 3$.
+    verify:
+      type: multi
+      parts:
+        - type: ode
+          var: t
+          func: y
+          ode: "y' - y = exp(t)*y**2"
+          solution: '2/(3*exp(-t) - exp(t))'
+          ics:
+            y(0): 1
+          domain: [-1, 0.5]
+        - type: solve
+          var: t
+          equation: '3*exp(-t) - exp(t) = 0'
+          solutions: ['log(3)/2']
+
+  - id: diffeq.bernoulli.p07
+    difficulty: 2
+    statement: 'A $1\text{ F}$ capacitor charged to $1\text{ V}$ discharges at $t = 0$ into a $1\,\Omega$ resistor in parallel with a nonlinear element that draws a current $v^{3}$ (amperes, with $v$ in volts). KCL gives $v^{\prime} = -v - v^{3}$. Find $v(t)$.'
+    hints:
+      - >-
+        $v^{\prime} + v = -v^{3}$ is Bernoulli with $n = 3$. Use $w = v^{-2}$.
+      - >-
+        $w^{\prime} = -2v^{-3}v^{\prime} = 2v^{-2} + 2 = 2w + 2$.
+    steps:
+      - math: 'v^{\prime} + v = -v^{3},\qquad w = v^{-2}'
+        why: $p = 1$, $q = -1$, $n = 3$, $1 - n = -2$.
+      - math: 'w^{\prime} - 2w = 2'
+        why: $w^{\prime} + (1-n)p\,w = (1-n)q$ gives $w^{\prime} - 2w = 2$.
+        check:
+          type: ode
+          var: t
+          func: w
+          ode: "w' - 2*w = 2"
+          solution: '-1 + C1*exp(2*t)'
+      - math: 'w = -1 + Ce^{2t},\qquad w(0) = 1 \Rightarrow C = 2'
+        why: Integrating factor $e^{-2t}$; $w(0) = v(0)^{-2} = 1$.
+      - math: 'v = \frac{1}{\sqrt{2e^{2t} - 1}}'
+        why: Take the positive root because the capacitor starts at $+1$ V.
+        expr: '1/sqrt(2*exp(2*t) - 1)'
+    answer: '$v(t) = \dfrac{1}{\sqrt{2e^{2t} - 1}}$ volts'
+    commonMistakes:
+      - >-
+        Treating the nonlinear term as a small correction and answering $e^{-t}$ (that is the linear resistor alone).
+      - >-
+        Using $w = v^{2}$, which leaves a nonlinear equation.
+    verify:
+      type: ode
+      var: t
+      func: v
+      ode: "v' = -v - v**3"
+      solution: '1/sqrt(2*exp(2*t) - 1)'
+      ics:
+        v(0): 1
+      domain: [0, 3]
+
+  - id: diffeq.bernoulli.p08
+    difficulty: 2
+    statement: 'A fish population obeys $P^{\prime} = 0.5P - 0.001P^{2}$ ($t$ in years) with $P(0) = 100$. Solve it as a Bernoulli equation, and find when the population reaches $400$.'
+    hints:
+      - >-
+        $v = 1/P$ turns it into $v^{\prime} + 0.5v = 0.001$.
+      - >-
+        $v = 0.002 + Ce^{-0.5t}$ with $v(0) = 0.01$.
+    steps:
+      - math: 'v = \frac1P:\qquad v^{\prime} + \tfrac12 v = \tfrac{1}{1000}'
+        why: $P^{\prime} - 0.5P = -0.001P^2$ has $n = 2$; multiply $p = -0.5$ and $q = -0.001$ by $1 - n = -1$.
+        check:
+          type: ode
+          var: t
+          func: v
+          ode: "v' + v/2 = 1/1000"
+          solution: '1/500 + C1*exp(-t/2)'
+      - math: 'v = \tfrac{1}{500} + \tfrac{4}{500}e^{-t/2}'
+        why: The equilibrium is $v = 0.002$; $v(0) = 0.01$ gives $C = 0.008$.
+      - math: 'P = \frac{500}{1 + 4e^{-t/2}}'
+        why: Invert and multiply top and bottom by $500$. The carrying capacity is $500$.
+        expr: '500/(1 + 4*exp(-t/2))'
+      - math: '1 + 4e^{-t/2} = \tfrac54 \Rightarrow e^{-t/2} = \tfrac1{16} \Rightarrow t = 2\ln 16 = 8\ln 2'
+        why: Set $P = 400$ and solve. $t \approx 5.55$ years.
+        check:
+          type: solve
+          var: t
+          equation: '500/(1 + 4*exp(-t/2)) = 400'
+          solutions: ['8*log(2)']
+    answer: '$P = \dfrac{500}{1 + 4e^{-t/2}}$; $P = 400$ at $t = 8\ln 2 \approx 5.55$ years'
+    commonMistakes:
+      - >-
+        Writing $v^{\prime} - 0.5v = -0.001$ (sign of the factor $1 - n$).
+      - >-
+        Applying $P(0) = 100$ directly to $v$ instead of $v(0) = 0.01$.
+    verify:
+      type: multi
+      parts:
+        - type: ode
+          var: t
+          func: P
+          ode: "P' = P/2 - P**2/1000"
+          solution: '500/(1 + 4*exp(-t/2))'
+          ics:
+            P(0): 100
+          domain: [0, 10]
+        - type: solve
+          var: t
+          equation: '500/(1 + 4*exp(-t/2)) = 400'
+          solutions: ['8*log(2)']
+
+  - id: diffeq.bernoulli.p09
+    difficulty: 3
+    statement: 'Solve $t^{2}y^{\prime} + 2ty - y^{3} = 0$ for $t > 0$ with $y(1) = 1$.'
+    hints:
+      - >-
+        Divide by $t^2$: $y^{\prime} + \frac{2}{t}y = \frac{1}{t^{2}}y^{3}$, Bernoulli with $n = 3$.
+      - >-
+        With $v = y^{-2}$: $v^{\prime} - \frac{4}{t}v = -\frac{2}{t^{2}}$, and $\mu = t^{-4}$.
+    steps:
+      - math: 'y^{\prime} + \frac{2}{t}y = \frac{1}{t^{2}}\,y^{3},\qquad v = y^{-2}'
+        why: Standard form first, then read $n = 3$.
+      - math: 'v^{\prime} - \frac{4}{t}v = -\frac{2}{t^{2}}'
+        why: Multiply $p = \frac2t$ and $q = \frac{1}{t^2}$ by $1 - n = -2$.
+        check:
+          type: ode
+          var: t
+          func: v
+          ode: "v' - 4*v/t = -2/t**2"
+          solution: '2/(5*t) + C1*t**4'
+          domain: [0.5, 2]
+      - math: '\left(t^{-4}v\right)^{\prime} = -2t^{-6} \;\Rightarrow\; t^{-4}v = \tfrac25 t^{-5} + C'
+        why: $\mu = e^{\int -4/t\,dt} = t^{-4}$; integrate the power.
+        check:
+          type: antiderivative
+          var: t
+          integrand: '-2*t**(-6)'
+          answer: '2/(5*t**5)'
+      - math: 'v = \frac{2}{5t} + Ct^{4},\qquad v(1) = 1 \Rightarrow C = \tfrac35'
+        why: Multiply by $t^4$; $v(1) = y(1)^{-2} = 1$.
+      - math: 'y = v^{-1/2} = \sqrt{\frac{5t}{2 + 3t^{5}}}'
+        why: $v = \frac{2 + 3t^5}{5t}$; positive root since $y(1) = 1 > 0$.
+        expr: 'sqrt(5*t/(2 + 3*t**5))'
+    answer: '$y = \sqrt{\dfrac{5t}{2 + 3t^{5}}}$'
+    commonMistakes:
+      - >-
+        Reading $p$ and $q$ before dividing by $t^2$.
+      - >-
+        Using $\mu = t^{4}$: the coefficient of $v$ is $-\frac4t$, so $\mu = t^{-4}$.
+    verify:
+      type: ode
+      var: t
+      func: y
+      ode: "t**2*y' + 2*t*y - y**3 = 0"
+      solution: 'sqrt(5*t/(2 + 3*t**5))'
+      ics:
+        y(1): 1
+      domain: [0.3, 3]
+
+  - id: diffeq.bernoulli.p10
+    difficulty: 3
+    statement: 'The von Bertalanffy growth law for the mass $W$ (kg) of an animal is $W^{\prime} = 6W^{2/3} - 3W$ ($t$ in years). With $W(0) = 1$, find $W(t)$ and the limiting mass.'
+    hints:
+      - >-
+        $n = \frac23$, so $v = W^{1/3}$ and $1 - n = \frac13$.
+      - >-
+        $v^{\prime} + v = 2$.
+    steps:
+      - math: 'W^{\prime} + 3W = 6W^{2/3},\qquad v = W^{1/3}'
+        why: Bernoulli with $p = 3$, $q = 6$, $n = \frac23$.
+      - math: 'v^{\prime} + v = 2'
+        why: Multiply $p$ and $q$ by $1 - n = \frac13$. Physically $v$ is proportional to the length of the animal.
+        check:
+          type: ode
+          var: t
+          func: v
+          ode: "v' + v = 2"
+          solution: '2 + C1*exp(-t)'
+      - math: 'v = 2 - e^{-t}'
+        why: $v(0) = W(0)^{1/3} = 1$ gives $C = -1$.
+      - math: 'W = v^{3} = \left(2 - e^{-t}\right)^{3}'
+        why: Cube to undo the substitution.
+        expr: '(2 - exp(-t))**3'
+      - math: '\lim_{t\to\infty}W = 2^{3} = 8\text{ kg}'
+        why: The exponential dies; the limiting mass is $(q/p)^{3} = (6/3)^3$.
+    answer: '$W = \left(2 - e^{-t}\right)^{3}$; the mass approaches $8$ kg'
+    commonMistakes:
+      - >-
+        Using $v = W^{2/3}$ or $v = W^{-1/3}$; the exponent is $1 - n = \frac13$.
+      - >-
+        Forgetting the factor $\frac13$ on $q$, giving a limiting mass of $6^3$.
+    verify:
+      type: multi
+      parts:
+        - type: ode
+          var: t
+          func: W
+          ode: "W' = 6*W**(2/3) - 3*W"
+          solution: '(2 - exp(-t))**3'
+          ics:
+            W(0): 1
+          domain: [0, 4]
+        - type: limit
+          var: t
+          expr: '(2 - exp(-t))**3'
+          to: oo
+          value: 8
+
+  - id: diffeq.bernoulli.p11
+    difficulty: 3
+    statement: 'Solve $\dfrac{dy}{dx} = \dfrac{1}{x^{2}e^{y} - x}$ with $x = 1$ when $y = 0$, by treating $x$ as a function of $y$.'
+    hints:
+      - >-
+        Flip the derivative: $\frac{dx}{dy} = x^{2}e^{y} - x$, that is $x^{\prime} + x = e^{y}x^{2}$ with $^{\prime} = \frac{d}{dy}$.
+      - >-
+        Bernoulli in $x$ with $n = 2$: put $w = 1/x$ to get $w^{\prime} - w = -e^{y}$.
+    steps:
+      - math: '\frac{dx}{dy} + x = e^{y}x^{2}'
+        why: $\frac{dx}{dy} = 1\big/\frac{dy}{dx}$. In $y(x)$ the equation is hopeless; in $x(y)$ it is Bernoulli.
+      - math: 'w = \frac1x:\qquad \frac{dw}{dy} - w = -e^{y}'
+        why: $n = 2$; multiply $p = 1$ and $q = e^{y}$ by $1 - n = -1$.
+        check:
+          type: ode
+          var: y
+          func: w
+          ode: "w' - w = -exp(y)"
+          solution: '(C1 - y)*exp(y)'
+      - math: '\left(e^{-y}w\right)^{\prime} = -1 \;\Rightarrow\; w = (C - y)e^{y}'
+        why: Integrating factor $e^{-y}$.
+      - math: 'w(0) = 1 \Rightarrow C = 1,\qquad x = \frac{e^{-y}}{1 - y}'
+        why: $w = 1/x = 1$ at $y = 0$; invert $w$.
+        expr: 'exp(-y)/(1 - y)'
+    answer: '$x = \dfrac{e^{-y}}{1 - y}$ (equivalently $x(1 - y)e^{y} = 1$)'
+    commonMistakes:
+      - >-
+        Trying to force a substitution in $y(x)$ instead of swapping the roles of the variables.
+      - >-
+        Forgetting that after the swap, the derivative is with respect to $y$, so the integrating factor is $e^{-y}$.
+    verify:
+      type: ode
+      var: y
+      func: x
+      ode: "x' + x = x**2*exp(y)"
+      solution: 'exp(-y)/(1 - y)'
+      ics:
+        x(0): 1
+      domain: [-1, 0.8]
+
+  - id: diffeq.bernoulli.p12
+    difficulty: 3
+    statement: 'Solve $y^{\prime} = 2y + 3y^{2}$ with $y(0) = 1$, and find the largest interval $(-\infty, T)$ on which the solution exists.'
+    hints:
+      - >-
+        $v = 1/y$ gives $v^{\prime} + 2v = -3$.
+      - >-
+        $v = -\frac32 + Ce^{-2t}$; the solution blows up where $v = 0$.
+    steps:
+      - math: 'v = y^{-1}:\qquad v^{\prime} + 2v = -3'
+        why: $y^{\prime} - 2y = 3y^2$, $n = 2$; multiply $p = -2$, $q = 3$ by $-1$.
+        check:
+          type: ode
+          var: t
+          func: v
+          ode: "v' + 2*v = -3"
+          solution: '-3/2 + C1*exp(-2*t)'
+      - math: 'v = -\tfrac32 + \tfrac52 e^{-2t}'
+        why: $v(0) = 1$ gives $C = \frac52$.
+      - math: 'y = \frac{2}{5e^{-2t} - 3}'
+        why: Invert and multiply top and bottom by $2$.
+        expr: '2/(5*exp(-2*t) - 3)'
+      - math: '5e^{-2t} = 3 \iff T = \tfrac12\ln\tfrac53 \approx 0.255'
+        why: The denominator is positive for $t < T$ and vanishes at $T$, where $y \to +\infty$.
+        check:
+          type: solve
+          var: t
+          equation: '5*exp(-2*t) - 3 = 0'
+          solutions: ['log(5/3)/2']
+    answer: '$y = \dfrac{2}{5e^{-2t} - 3}$ on $\left(-\infty, \tfrac12\ln\tfrac53\right)$'
+    commonMistakes:
+      - >-
+        Concluding the solution exists for all $t$ because $v$ does.
+      - >-
+        Sign errors when multiplying by $1 - n = -1$, which put the blow-up at negative $t$.
+    verify:
+      type: multi
+      parts:
+        - type: ode
+          var: t
+          func: y
+          ode: "y' = 2*y + 3*y**2"
+          solution: '2/(5*exp(-2*t) - 3)'
+          ics:
+            y(0): 1
+          domain: [-1, 0.2]
+        - type: solve
+          var: t
+          equation: '5*exp(-2*t) - 3 = 0'
+          solutions: ['log(5/3)/2']

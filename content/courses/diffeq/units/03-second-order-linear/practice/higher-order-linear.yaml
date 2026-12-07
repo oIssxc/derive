@@ -1,0 +1,499 @@
+topic: diffeq.higher-order-linear
+problems:
+  - id: diffeq.higher-order-linear.p01
+    difficulty: 1
+    statement: 'Find the general solution of $y^{\prime\prime\prime} - y^{\prime} = 0$.'
+    hints:
+      - >-
+        Write the characteristic polynomial and factor out the common power of $r$.
+      - >-
+        $r^3 - r = r(r - 1)(r + 1)$. The root $r = 0$ gives the constant solution $e^{0t} = 1$.
+    steps:
+      - math: 'r^3 - r = r(r^2 - 1) = r(r - 1)(r + 1) = 0'
+        why: Substituting $y = e^{rt}$ turns each derivative into a factor of $r$; then factor out $r$ first.
+        check:
+          type: solve
+          var: r
+          equation: 'r**3 - r = 0'
+          solutions: ['0', '1', '-1']
+      - math: 'r = 0 \to 1,\qquad r = 1 \to e^{t},\qquad r = -1 \to e^{-t}'
+        why: Three distinct real roots give three exponentials, and $e^{0\cdot t}$ is the constant $1$.
+      - math: 'y = C_1 + C_2e^{t} + C_3e^{-t}'
+        why: A third-order equation needs exactly three independent solutions and three constants.
+        expr: 'C1 + C2*exp(t) + C3*exp(-t)'
+    answer: '$y = C_1 + C_2e^{t} + C_3e^{-t}$'
+    commonMistakes:
+      - >-
+        Dividing the equation by $r$ and losing the root $r = 0$, which leaves only two solutions.
+      - >-
+        Writing the solution for $r = 0$ as $0$ instead of the constant $1$.
+    verify:
+      type: ode
+      var: t
+      func: y
+      ode: "y''' - y' = 0"
+      solution: 'C1 + C2*exp(t) + C3*exp(-t)'
+
+  - id: diffeq.higher-order-linear.p02
+    difficulty: 1
+    statement: 'Find the general solution of $y^{\prime\prime\prime} - 6y^{\prime\prime} + 11y^{\prime} - 6y = 0$.'
+    hints:
+      - >-
+        The coefficients of $r^3 - 6r^2 + 11r - 6$ add up to $0$, so $r = 1$ is a root.
+      - >-
+        Divide by $r - 1$ (synthetic division) and factor the quadratic that is left.
+    steps:
+      - math: 'p(1) = 1 - 6 + 11 - 6 = 0 \;\Rightarrow\; r - 1 \text{ is a factor}'
+        why: $p(1)$ is the sum of the coefficients, the quickest root test there is. The rational root test says any rational root divides $6$.
+      - math: 'r^3 - 6r^2 + 11r - 6 = (r - 1)(r^2 - 5r + 6) = (r - 1)(r - 2)(r - 3)'
+        why: Synthetic division by $1$ gives the coefficients $1, -5, 6$ of the quotient, which factors over the integers.
+        check:
+          type: solve
+          var: r
+          equation: 'r**3 - 6*r**2 + 11*r - 6 = 0'
+          solutions: ['1', '2', '3']
+      - math: 'y = C_1e^{t} + C_2e^{2t} + C_3e^{3t}'
+        why: Three distinct real roots. As a check, they add to $6 = -a_2/a_3$ and multiply to $6 = -a_0/a_3$.
+        expr: 'C1*exp(t) + C2*exp(2*t) + C3*exp(3*t)'
+    answer: '$y = C_1e^{t} + C_2e^{2t} + C_3e^{3t}$'
+    commonMistakes:
+      - >-
+        An arithmetic slip in synthetic division. Check with the sum and product of the roots.
+      - >-
+        Stopping after finding one root and writing only $C_1e^{t}$.
+    verify:
+      type: ode
+      var: t
+      func: y
+      ode: "y''' - 6*y'' + 11*y' - 6*y = 0"
+      solution: 'C1*exp(t) + C2*exp(2*t) + C3*exp(3*t)'
+
+  - id: diffeq.higher-order-linear.p03
+    difficulty: 1
+    statement: 'Find the general solution of $y^{(4)} - 16y = 0$.'
+    hints:
+      - >-
+        $r^4 - 16$ is a difference of squares, in $r^2$.
+      - >-
+        $r^4 - 16 = (r^2 - 4)(r^2 + 4)$. One factor gives real roots, the other a purely imaginary pair.
+    steps:
+      - math: 'r^4 - 16 = (r^2 - 4)(r^2 + 4) = (r - 2)(r + 2)(r^2 + 4)'
+        why: Treat $r^4 - 16$ as $(r^2)^2 - 4^2$.
+      - math: 'r = 2,\ -2,\ \pm 2i'
+        why: Four roots for a fourth-degree polynomial; do not forget the complex pair from $r^2 + 4 = 0$.
+        check:
+          type: solve
+          var: r
+          equation: 'r**4 - 16 = 0'
+          solutions: ['2', '-2', '2*I', '-2*I']
+          domain: complex
+      - math: 'y = C_1e^{2t} + C_2e^{-2t} + C_3\cos 2t + C_4\sin 2t'
+        why: The real roots give exponentials; $0 \pm 2i$ gives $\cos 2t$ and $\sin 2t$.
+        expr: 'C1*exp(2*t) + C2*exp(-2*t) + C3*cos(2*t) + C4*sin(2*t)'
+    answer: '$y = C_1e^{2t} + C_2e^{-2t} + C_3\cos 2t + C_4\sin 2t$'
+    commonMistakes:
+      - >-
+        Taking only the real fourth roots $\pm 2$ and ending up with two constants for a fourth-order equation.
+      - >-
+        Confusing this with $y^{(4)} + 16y = 0$, whose roots are $\pm\sqrt2 \pm i\sqrt2$.
+    verify:
+      type: ode-system
+      var: t
+      funcs: [y, w]
+      odes:
+        - "y'' = w"
+        - "w'' - 16*y = 0"
+      solution:
+        y: 'C1*exp(2*t) + C2*exp(-2*t) + C3*cos(2*t) + C4*sin(2*t)'
+        w: '4*C1*exp(2*t) + 4*C2*exp(-2*t) - 4*C3*cos(2*t) - 4*C4*sin(2*t)'
+
+  - id: diffeq.higher-order-linear.p04
+    difficulty: 2
+    statement: 'Find the general solution of $y^{\prime\prime\prime} + 3y^{\prime\prime} + 3y^{\prime} + y = 0$.'
+    hints:
+      - >-
+        The coefficients $1, 3, 3, 1$ are a row of Pascal's triangle.
+      - >-
+        $r^3 + 3r^2 + 3r + 1 = (r + 1)^3$: a triple root. Multiply by $1$, $t$, $t^2$.
+    steps:
+      - math: 'r^3 + 3r^2 + 3r + 1 = (r + 1)^3 = 0'
+        why: The binomial theorem, $(r + 1)^3 = r^3 + 3r^2 + 3r + 1$.
+        check:
+          type: equal
+          lhs: 'r**3 + 3*r**2 + 3*r + 1'
+          rhs: '(r + 1)**3'
+      - math: 'r = -1 \text{ with multiplicity } 3 \;\Rightarrow\; e^{-t},\ te^{-t},\ t^2e^{-t}'
+        why: A root of multiplicity $m$ contributes $e^{rt}$ times $1, t, \dots, t^{m-1}$.
+      - math: 'y = (C_1 + C_2t + C_3t^2)e^{-t}'
+        why: Three independent solutions for a third-order equation.
+        expr: '(C1 + C2*t + C3*t**2)*exp(-t)'
+    answer: '$y = (C_1 + C_2t + C_3t^2)e^{-t}$'
+    commonMistakes:
+      - >-
+        Writing $C_1e^{-t} + C_2e^{-t} + C_3e^{-t}$, which is really only one solution.
+      - >-
+        Stopping at $te^{-t}$ and forgetting $t^2e^{-t}$ for the third copy of the root.
+    verify:
+      type: ode
+      var: t
+      func: y
+      ode: "y''' + 3*y'' + 3*y' + y = 0"
+      solution: '(C1 + C2*t + C3*t**2)*exp(-t)'
+
+  - id: diffeq.higher-order-linear.p05
+    difficulty: 2
+    statement: 'Find the general solution of $y^{(4)} + 2y^{\prime\prime} + y = 0$.'
+    hints:
+      - >-
+        The characteristic polynomial is a perfect square in $r^2$.
+      - >-
+        $r^4 + 2r^2 + 1 = (r^2 + 1)^2$, so $\pm i$ are double roots. Each of $\cos t$ and $\sin t$ gets a partner multiplied by $t$.
+    steps:
+      - math: 'r^4 + 2r^2 + 1 = (r^2 + 1)^2 = 0'
+        why: It is $u^2 + 2u + 1 = (u + 1)^2$ with $u = r^2$.
+        check:
+          type: solve
+          var: r
+          equation: 'r**4 + 2*r**2 + 1 = 0'
+          solutions: ['I', '-I']
+          domain: complex
+      - math: 'r = \pm i \text{ each with multiplicity } 2'
+        why: Repeated complex roots first appear at order four. Multiplicity 2 means $k = 0, 1$ powers of $t$.
+      - math: 'y = (C_1 + C_2t)\cos t + (C_3 + C_4t)\sin t'
+        why: Both $\cos t$ and $\sin t$ get the extra factor $t$, giving four independent solutions.
+        expr: '(C1 + C2*t)*cos(t) + (C3 + C4*t)*sin(t)'
+    answer: '$y = (C_1 + C_2t)\cos t + (C_3 + C_4t)\sin t$'
+    commonMistakes:
+      - >-
+        Writing $C_1\cos t + C_2\sin t + C_3\cos t + C_4\sin t$; the repeated pair must be multiplied by $t$.
+      - >-
+        Multiplying only $\cos t$ by $t$ and not $\sin t$.
+    verify:
+      type: ode-system
+      var: t
+      funcs: [y, w]
+      odes:
+        - "y'' = w"
+        - "w'' + 2*w + y = 0"
+      solution:
+        y: '(C1 + C2*t)*cos(t) + (C3 + C4*t)*sin(t)'
+        w: '-C1*cos(t) - C2*t*cos(t) - 2*C2*sin(t) - C3*sin(t) - C4*t*sin(t) + 2*C4*cos(t)'
+
+  - id: diffeq.higher-order-linear.p06
+    difficulty: 2
+    statement: 'Solve $y^{\prime\prime\prime} - y^{\prime\prime} + y^{\prime} - y = 0$ with $y(0) = 2$, $y^{\prime}(0) = 1$, $y^{\prime\prime}(0) = 0$.'
+    hints:
+      - >-
+        Factor by grouping: $r^2(r - 1) + (r - 1)$.
+      - >-
+        The roots are $1$ and $\pm i$, so $y = C_1e^{t} + C_2\cos t + C_3\sin t$. Write $y$, $y^{\prime}$ and $y^{\prime\prime}$ at $t = 0$.
+    steps:
+      - math: 'r^3 - r^2 + r - 1 = r^2(r - 1) + (r - 1) = (r - 1)(r^2 + 1)'
+        why: Grouping works because the first two and the last two terms share the factor $r - 1$.
+        check:
+          type: solve
+          var: r
+          equation: 'r**3 - r**2 + r - 1 = 0'
+          solutions: ['1', 'I', '-I']
+          domain: complex
+      - math: 'y = C_1e^{t} + C_2\cos t + C_3\sin t'
+        why: One real root and one purely imaginary pair.
+      - math: 'C_1 + C_2 = 2,\qquad C_1 + C_3 = 1,\qquad C_1 - C_2 = 0'
+        why: At $t = 0$, $y^{\prime} = C_1e^t - C_2\sin t + C_3\cos t$ becomes $C_1 + C_3$, and $y^{\prime\prime} = C_1e^t - C_2\cos t - C_3\sin t$ becomes $C_1 - C_2$.
+      - math: 'C_1 = 1,\ C_2 = 1,\ C_3 = 0 \;\Rightarrow\; y = e^{t} + \cos t'
+        why: Adding the first and third equations gives $2C_1 = 2$.
+        expr: 'exp(t) + cos(t)'
+    answer: '$y = e^{t} + \cos t$'
+    commonMistakes:
+      - >-
+        Sign errors differentiating cosine twice: $(\cos t)^{\prime\prime} = -\cos t$.
+      - >-
+        Using only two initial conditions; a third-order problem needs all three to fix three constants.
+    verify:
+      type: ode
+      var: t
+      func: y
+      ode: "y''' - y'' + y' - y = 0"
+      solution: 'exp(t) + cos(t)'
+      ics:
+        "y(0)": 2
+        "y'(0)": 1
+        "y''(0)": 0
+
+  - id: diffeq.higher-order-linear.p07
+    difficulty: 2
+    statement: 'Compute the Wronskian $W(e^{t}, e^{-t}, e^{2t})$ and decide whether these functions form a fundamental set for $y^{\prime\prime\prime} - 2y^{\prime\prime} - y^{\prime} + 2y = 0$.'
+    hints:
+      - >-
+        The $3 \times 3$ Wronskian has rows $y$, $y^{\prime}$, $y^{\prime\prime}$.
+      - >-
+        Factor $e^{t}$, $e^{-t}$ and $e^{2t}$ out of the three columns; what is left is a determinant of numbers.
+    steps:
+      - math: 'W = \begin{vmatrix} e^{t} & e^{-t} & e^{2t} \\ e^{t} & -e^{-t} & 2e^{2t} \\ e^{t} & e^{-t} & 4e^{2t} \end{vmatrix}'
+        why: Each column is one function and its first two derivatives.
+      - math: 'W = e^{t}e^{-t}e^{2t}\begin{vmatrix} 1 & 1 & 1 \\ 1 & -1 & 2 \\ 1 & 1 & 4 \end{vmatrix} = e^{2t}\,(-6)'
+        why: A common factor of a column comes out of a determinant. The numeric determinant by cofactors along row 1 is $1(-4 - 2) - 1(4 - 2) + 1(1 + 1) = -6$.
+        check:
+          type: value
+          expr: 'Matrix([[1, 1, 1], [1, -1, 2], [1, 1, 4]]).det()'
+          value: '-6'
+      - math: 'W = -6e^{2t} \ne 0 \;\Rightarrow\; \text{fundamental set}'
+        why: The roots of $r^3 - 2r^2 - r + 2$ are $1, -1, 2$, so all three functions solve the equation, and a nonzero Wronskian makes them independent. Abel agrees, since $W = Ce^{-\int(-2)\,dt} = Ce^{2t}$.
+        expr: '-6*exp(2*t)'
+    answer: '$W = -6e^{2t}$, never zero, so the three functions form a fundamental set.'
+    commonMistakes:
+      - >-
+        Using rows $y, y^{\prime}, y^{\prime\prime\prime}$ or skipping the second derivative row.
+      - >-
+        Concluding independence without checking that each function actually solves the equation.
+    verify:
+      type: equal
+      lhs: 'Matrix([[exp(t), exp(-t), exp(2*t)], [exp(t), -exp(-t), 2*exp(2*t)], [exp(t), exp(-t), 4*exp(2*t)]]).det()'
+      rhs: '-6*exp(2*t)'
+
+  - id: diffeq.higher-order-linear.p08
+    difficulty: 2
+    statement: 'Find the general solution of $y^{\prime\prime\prime} - y^{\prime} = 2t$.'
+    hints:
+      - >-
+        $y_c$ comes from $r(r - 1)(r + 1) = 0$. Note that $r = 0$ is a root.
+      - >-
+        The forcing $2t$ is a polynomial, which corresponds to the exponent $0$. Since $0$ is a simple root, multiply the usual guess $At + B$ by $t$.
+      - >-
+        With $y_p = At^2 + Bt$: $y_p^{\prime\prime\prime} = 0$ and $y_p^{\prime} = 2At + B$.
+    steps:
+      - math: 'y_c = C_1 + C_2e^{t} + C_3e^{-t}'
+        why: $r^3 - r = r(r - 1)(r + 1)$.
+      - math: 'y_p = t(At + B) = At^2 + Bt'
+        why: The plain guess $At + B$ contains the constant $B$, which already solves the homogeneous equation. $r = 0$ has multiplicity $1$, so $s = 1$.
+      - math: '0 - (2At + B) = 2t \;\Rightarrow\; A = -1,\ B = 0'
+        why: Match the coefficients of $t$ and of $1$.
+        check:
+          type: ode
+          var: t
+          func: y
+          ode: "y''' - y' = 2*t"
+          solution: '-t**2'
+      - math: 'y = C_1 + C_2e^{t} + C_3e^{-t} - t^2'
+        why: $y = y_c + y_p$.
+        expr: 'C1 + C2*exp(t) + C3*exp(-t) - t**2'
+    answer: '$y = C_1 + C_2e^{t} + C_3e^{-t} - t^2$'
+    commonMistakes:
+      - >-
+        Guessing $y_p = At + B$: substituting gives $-A = 2t$, which no constant $A$ can satisfy, because the operator kills the constant $B$.
+      - >-
+        Forgetting that $r = 0$ is a characteristic root at all because there is no $y$ term.
+    verify:
+      type: ode
+      var: t
+      func: y
+      ode: "y''' - y' = 2*t"
+      solution: 'C1 + C2*exp(t) + C3*exp(-t) - t**2'
+
+  - id: diffeq.higher-order-linear.p09
+    difficulty: 3
+    statement: 'A third-order Butterworth low-pass filter with cutoff $1$ rad/s (time in normalized units) has output voltage satisfying $v^{\prime\prime\prime} + 2v^{\prime\prime} + 2v^{\prime} + v = 1$ when a $1$ V step is applied at $t = 0$ to the initially relaxed filter: $v(0) = v^{\prime}(0) = v^{\prime\prime}(0) = 0$. Find the step response $v(t)$.'
+    hints:
+      - >-
+        Factor $r^3 + 2r^2 + 2r + 1$; try $r = -1$.
+      - >-
+        $r^3 + 2r^2 + 2r + 1 = (r + 1)(r^2 + r + 1)$, giving $r = -1$ and $r = -\frac12 \pm \frac{\sqrt3}{2}i$. A constant forcing gets $v_p = 1$.
+      - >-
+        Solve for three constants with $v(0) = v^{\prime}(0) = v^{\prime\prime}(0) = 0$.
+    steps:
+      - math: 'r^3 + 2r^2 + 2r + 1 = (r + 1)(r^2 + r + 1)'
+        why: $p(-1) = -1 + 2 - 2 + 1 = 0$, then synthetic division gives the quadratic.
+        check:
+          type: solve
+          var: r
+          equation: 'r**3 + 2*r**2 + 2*r + 1 = 0'
+          solutions: ['-1', '-1/2 + sqrt(3)*I/2', '-1/2 - sqrt(3)*I/2']
+          domain: complex
+      - math: 'v = 1 + C_1e^{-t} + e^{-t/2}\left(C_2\cos\tfrac{\sqrt3}{2}t + C_3\sin\tfrac{\sqrt3}{2}t\right)'
+        why: The constant $v_p = 1$ (since $p(0) = 1$) is the DC steady state, and the poles give the transient.
+        check:
+          type: ode
+          var: t
+          func: v
+          ode: "v''' + 2*v'' + 2*v' + v = 1"
+          solution: '1'
+      - math: '1 + C_1 + C_2 = 0,\quad -C_1 - \tfrac12C_2 + \tfrac{\sqrt3}{2}C_3 = 0,\quad C_1 - \tfrac12C_2 - \tfrac{\sqrt3}{2}C_3 = 0'
+        why: Differentiate twice and set $t = 0$. For the damped cosine/sine pair, use $\alpha = -\frac12$, $\beta = \frac{\sqrt3}{2}$, so its second derivative at $0$ is $(\alpha^2 - \beta^2)C_2 + 2\alpha\beta C_3$.
+      - math: 'C_1 = -1,\ C_2 = 0,\ C_3 = -\tfrac{2}{\sqrt3}'
+        why: Adding the last two equations gives $C_2 = 0$; then $C_1 = -1$ from the first, and the second gives $\frac{\sqrt3}{2}C_3 = C_1 = -1$.
+      - math: 'v(t) = 1 - e^{-t} - \tfrac{2}{\sqrt3}e^{-t/2}\sin\tfrac{\sqrt3}{2}t'
+        why: The output rises from $0$ to the DC gain $1$ with a small overshoot from the complex pole pair.
+        expr: '1 - exp(-t) - 2/sqrt(3)*exp(-t/2)*sin(sqrt(3)*t/2)'
+    answer: '$v(t) = 1 - e^{-t} - \dfrac{2}{\sqrt3}e^{-t/2}\sin\dfrac{\sqrt3}{2}t$'
+    commonMistakes:
+      - >-
+        Applying the initial conditions to the transient alone, which forces every constant to be $0$.
+      - >-
+        Errors in the second derivative of $e^{\alpha t}\sin\beta t$; it is $e^{\alpha t}[(\alpha^2 - \beta^2)\sin\beta t + 2\alpha\beta\cos\beta t]$.
+    verify:
+      type: ode
+      var: t
+      func: v
+      ode: "v''' + 2*v'' + 2*v' + v = 1"
+      solution: '1 - exp(-t) - 2/sqrt(3)*exp(-t/2)*sin(sqrt(3)*t/2)'
+      ics:
+        "v(0)": 0
+        "v'(0)": 0
+        "v''(0)": 0
+
+  - id: diffeq.higher-order-linear.p10
+    difficulty: 3
+    statement: 'A simply supported beam of length $L = 1$ under a uniform load satisfies $y^{(4)} = 24$ (units chosen so that $w/EI = 24$), with $y(0) = y^{\prime\prime}(0) = 0$ and $y(1) = y^{\prime\prime}(1) = 0$ (zero deflection and zero bending moment at both supports). Find the deflection $y(x)$ and its value at the midpoint.'
+    hints:
+      - >-
+        The characteristic root $0$ has multiplicity 4, so $y_c$ is a cubic. For the constant forcing multiply by $x^4$, or simply integrate four times.
+      - >-
+        $y = x^4 + C_3x^3 + C_2x^2 + C_1x + C_0$. Apply the two conditions at $x = 0$ first.
+      - >-
+        $y^{\prime\prime} = 12x^2 + 6C_3x + 2C_2$.
+    steps:
+      - math: 'y = x^4 + C_3x^3 + C_2x^2 + C_1x + C_0'
+        why: $y_p = Ax^4$ with $24A = 24$, plus the homogeneous cubic from $r^4 = 0$.
+      - math: 'y(0) = C_0 = 0,\qquad y^{\prime\prime}(0) = 2C_2 = 0'
+        why: The conditions at the left support remove the constant and the $x^2$ term.
+      - math: 'y^{\prime\prime}(1) = 12 + 6C_3 = 0 \Rightarrow C_3 = -2,\qquad y(1) = 1 - 2 + C_1 = 0 \Rightarrow C_1 = 1'
+        why: Use the moment condition first because it involves only $C_3$.
+      - math: 'y = x^4 - 2x^3 + x,\qquad y\left(\tfrac12\right) = \tfrac{5}{16}'
+        why: The midpoint value is $\frac{1}{16} - \frac14 + \frac12 = \frac{5}{16}$, which in physical units is the classic $\frac{5wL^4}{384EI}$.
+        expr: 'x**4 - 2*x**3 + x'
+    answer: '$y = x^4 - 2x^3 + x$, with midpoint deflection $y(\tfrac12) = \tfrac{5}{16}$.'
+    commonMistakes:
+      - >-
+        Treating this like an initial value problem and expecting four conditions at $x = 0$; a beam gives two conditions at each end.
+      - >-
+        Forgetting the constant forcing overlaps the quadruple root $0$, so a constant or low-degree guess fails.
+    verify:
+      type: multi
+      parts:
+        - type: ode-system
+          var: x
+          funcs: [y, m]
+          odes:
+            - "y'' = m"
+            - "m'' = 24"
+          solution:
+            y: 'x**4 - 2*x**3 + x'
+            m: '12*x**2 - 12*x'
+          ics:
+            "y(0)": 0
+            "m(0)": 0
+            "y(1)": 0
+            "m(1)": 0
+        - type: value
+          expr: '(1/2)**4 - 2*(1/2)**3 + 1/2'
+          value: '5/16'
+
+  - id: diffeq.higher-order-linear.p11
+    difficulty: 3
+    statement: 'Find the general solution of $y^{(4)} - y = 4e^{t}$.'
+    hints:
+      - >-
+        $r^4 - 1 = (r^2 - 1)(r^2 + 1)$, so $r = 1$ is a simple root and the forcing $e^{t}$ overlaps it.
+      - >-
+        Use $y_p = Ate^{t}$, or the exponential response formula $y_p = \dfrac{4te^{t}}{p^{\prime}(1)}$ with $p^{\prime}(r) = 4r^3$.
+    steps:
+      - math: 'r^4 - 1 = (r - 1)(r + 1)(r^2 + 1) \;\Rightarrow\; y_c = C_1e^{t} + C_2e^{-t} + C_3\cos t + C_4\sin t'
+        why: Difference of squares twice; the roots are $\pm 1$ and $\pm i$.
+        check:
+          type: solve
+          var: r
+          equation: 'r**4 - 1 = 0'
+          solutions: ['1', '-1', 'I', '-I']
+          domain: complex
+      - math: 'y_p = \frac{4te^{t}}{p^{\prime}(1)} = \frac{4te^{t}}{4} = te^{t}'
+        why: Because $1$ is a simple root, $p(1) = 0$ and the formula uses $p^{\prime}(1) = 4$ instead. By hand, $(Ate^t)^{(4)} = A(t + 4)e^t$, so $4A = 4$.
+        check:
+          type: ode-system
+          var: t
+          funcs: [y, w]
+          odes:
+            - "y'' = w"
+            - "w'' - y = 4*exp(t)"
+          solution:
+            y: 't*exp(t)'
+            w: '(t + 2)*exp(t)'
+      - math: 'y = C_1e^{t} + C_2e^{-t} + C_3\cos t + C_4\sin t + te^{t}'
+        why: $y = y_c + y_p$, four constants for order four.
+        expr: 'C1*exp(t) + C2*exp(-t) + C3*cos(t) + C4*sin(t) + t*exp(t)'
+    answer: '$y = C_1e^{t} + C_2e^{-t} + C_3\cos t + C_4\sin t + te^{t}$'
+    commonMistakes:
+      - >-
+        Guessing $Ae^{t}$, which gives $0 = 4e^{t}$.
+      - >-
+        Computing the fourth derivative of $te^{t}$ as $te^{t}$; it is $(t + 4)e^{t}$.
+    verify:
+      type: ode-system
+      var: t
+      funcs: [y, w]
+      odes:
+        - "y'' = w"
+        - "w'' - y = 4*exp(t)"
+      solution:
+        y: 'C1*exp(t) + C2*exp(-t) + C3*cos(t) + C4*sin(t) + t*exp(t)'
+        w: 'C1*exp(t) + C2*exp(-t) - C3*cos(t) - C4*sin(t) + t*exp(t) + 2*exp(t)'
+
+  - id: diffeq.higher-order-linear.p12
+    difficulty: 3
+    statement: 'Two unit masses on a frictionless track are joined to the walls and to each other by three identical springs ($k = 1$). Their displacements satisfy $u^{\prime\prime} = -2u + v$ and $v^{\prime\prime} = u - 2v$. Eliminate $v$ to get a fourth-order equation for $u$, and solve it when $u(0) = 1$, $v(0) = 0$ and both masses start at rest.'
+    hints:
+      - >-
+        Solve the first equation for $v = u^{\prime\prime} + 2u$ and substitute into the second.
+      - >-
+        You should get $u^{(4)} + 4u^{\prime\prime} + 3u = 0$, with $r^4 + 4r^2 + 3 = (r^2 + 1)(r^2 + 3)$.
+      - >-
+        The initial values of $u^{\prime\prime}$ and $u^{\prime\prime\prime}$ come from the original equations: $u^{\prime\prime}(0) = -2u(0) + v(0)$.
+    steps:
+      - math: 'v = u^{\prime\prime} + 2u \;\Rightarrow\; u^{(4)} + 2u^{\prime\prime} = u - 2(u^{\prime\prime} + 2u) \;\Rightarrow\; u^{(4)} + 4u^{\prime\prime} + 3u = 0'
+        why: Differentiating $v$ twice gives $v^{\prime\prime} = u^{(4)} + 2u^{\prime\prime}$; this is how coupled second-order systems become one higher-order equation.
+      - math: '(r^2 + 1)(r^2 + 3) = 0 \;\Rightarrow\; u = A_1\cos t + B_1\sin t + A_2\cos\sqrt3\,t + B_2\sin\sqrt3\,t'
+        why: The two frequencies $1$ and $\sqrt3$ are the normal-mode frequencies of the pair of masses.
+        check:
+          type: solve
+          var: r
+          equation: 'r**4 + 4*r**2 + 3 = 0'
+          solutions: ['I', '-I', 'sqrt(3)*I', '-sqrt(3)*I']
+          domain: complex
+      - math: 'u(0) = 1,\ u^{\prime}(0) = 0,\ u^{\prime\prime}(0) = -2,\ u^{\prime\prime\prime}(0) = 0'
+        why: $u^{\prime\prime}(0) = -2(1) + 0$, and $u^{\prime\prime\prime}(0) = -2u^{\prime}(0) + v^{\prime}(0) = 0$.
+      - math: 'A_1 + A_2 = 1,\ \ -A_1 - 3A_2 = -2 \;\Rightarrow\; A_1 = A_2 = \tfrac12,\quad B_1 = B_2 = 0'
+        why: The odd-derivative conditions are $B_1 + \sqrt3B_2 = 0$ and $-B_1 - 3\sqrt3B_2 = 0$, which force both $B$ to be $0$.
+      - math: 'u = \tfrac12(\cos t + \cos\sqrt3\,t),\qquad v = u^{\prime\prime} + 2u = \tfrac12(\cos t - \cos\sqrt3\,t)'
+        why: The motion is an equal mix of the in-phase mode (frequency $1$) and the out-of-phase mode (frequency $\sqrt3$).
+        expr: '(cos(t) + cos(sqrt(3)*t))/2'
+    answer: '$u(t) = \tfrac12(\cos t + \cos\sqrt3\,t)$ (and $v(t) = \tfrac12(\cos t - \cos\sqrt3\,t)$), from $u^{(4)} + 4u^{\prime\prime} + 3u = 0$.'
+    commonMistakes:
+      - >-
+        Using $u^{\prime\prime}(0) = 0$ because the masses start at rest; rest means zero velocity, not zero acceleration.
+      - >-
+        Solving $r^4 + 4r^2 + 3 = 0$ as $r^2 = 1, 3$ (sign error) and getting exponentials instead of oscillations.
+    verify:
+      type: multi
+      parts:
+        - type: ode-system
+          var: t
+          funcs: [u, v]
+          odes:
+            - "u'' = -2*u + v"
+            - "v'' = u - 2*v"
+          solution:
+            u: '(cos(t) + cos(sqrt(3)*t))/2'
+            v: '(cos(t) - cos(sqrt(3)*t))/2'
+          ics:
+            "u(0)": 1
+            "v(0)": 0
+            "u'(0)": 0
+            "v'(0)": 0
+        - type: ode-system
+          var: t
+          funcs: [u, w]
+          odes:
+            - "u'' = w"
+            - "w'' + 4*w + 3*u = 0"
+          solution:
+            u: '(cos(t) + cos(sqrt(3)*t))/2'
+            w: '-(cos(t) + 3*cos(sqrt(3)*t))/2'

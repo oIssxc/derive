@@ -1,9 +1,182 @@
 ---
 id: diffeq.fourier-series
 title: Fourier series
-status: planned
+status: ready
 prerequisites:
   - calc2.ibp
   - calc2.trig-integrals
-estMinutes: 25
+estMinutes: 50
+description: Write any reasonable periodic function as a sum of sines and cosines, compute the coefficients with the Euler–Fourier formulas, and know exactly what the series converges to, including the Gibbs overshoot at jumps and Parseval's power count.
+flags: [important-ee]
+summary:
+  - label: Fourier series (period 2L)
+    tex: 'f(x) \sim \frac{a_0}{2} + \sum_{n=1}^{\infty}\left(a_n\cos\frac{n\pi x}{L} + b_n\sin\frac{n\pi x}{L}\right)'
+  - label: Euler–Fourier formulas
+    tex: 'a_n = \frac1L\int_{-L}^{L} f(x)\cos\frac{n\pi x}{L}\,dx,\qquad b_n = \frac1L\int_{-L}^{L} f(x)\sin\frac{n\pi x}{L}\,dx'
+  - label: Convergence at a jump
+    tex: 'S_N(x_0) \to \tfrac12\left[f(x_0^-) + f(x_0^+)\right]'
+  - label: Parseval
+    tex: '\frac1L\int_{-L}^{L} f^2\,dx = \frac{a_0^2}{2} + \sum_{n=1}^{\infty}\left(a_n^2 + b_n^2\right)'
+  - label: Square wave (period 2π, ±1)
+    tex: '\frac4\pi\left(\sin x + \frac{\sin 3x}{3} + \frac{\sin 5x}{5} + \cdots\right)'
 ---
+
+## Building a wave out of harmonics
+
+A Taylor series rebuilds a function from its behavior at one point using powers of $x$. A **Fourier series** rebuilds a *periodic* function from its behavior over a whole period using sines and cosines whose frequencies are whole-number multiples of a fundamental: the **harmonics**. That is exactly how an EE thinks about a signal: a square wave out of a clock is a $1\ \text{kHz}$ sine plus a $3\ \text{kHz}$ sine one third as big, plus a $5\ \text{kHz}$ sine one fifth as big, and so on.
+
+Drag $N$ below and watch the sum lock onto the wave. Notice two things you will see again in the theory: at a jump the partial sums pass through the **midpoint**, and next to a jump they **overshoot** by about $9\%$ of the jump no matter how many terms you take.
+
+<FourierSeriesBuilder wave="square" n={5} />
+
+## Orthogonality: why the coefficients are easy to find
+
+A function is **periodic with period $T$** if $f(x + T) = f(x)$ for all $x$. The functions $\cos\frac{n\pi x}{L}$ and $\sin\frac{n\pi x}{L}$ all have period $2L$, and they behave like perpendicular vectors under the "dot product" $\int_{-L}^{L} fg\,dx$.
+
+<Theorem name="Orthogonality relations">
+For whole numbers $m, n \ge 1$,
+$$
+\int_{-L}^{L}\cos\frac{m\pi x}{L}\cos\frac{n\pi x}{L}\,dx = \int_{-L}^{L}\sin\frac{m\pi x}{L}\sin\frac{n\pi x}{L}\,dx = \begin{cases} L, & m = n\\ 0, & m \ne n\end{cases},\qquad \int_{-L}^{L}\cos\frac{m\pi x}{L}\sin\frac{n\pi x}{L}\,dx = 0.
+$$
+</Theorem>
+
+(Each one is a product-to-sum identity followed by integrating a cosine over whole periods.) Now suppose $f = \frac{a_0}{2} + \sum\left(a_n\cos\frac{n\pi x}{L} + b_n\sin\frac{n\pi x}{L}\right)$. Multiply both sides by $\cos\frac{m\pi x}{L}$ and integrate over a period: every term dies except the $n = m$ cosine, which contributes $a_mL$. That is the whole derivation.
+
+<Definition term="Fourier series (Euler–Fourier formulas)">
+If $f$ has period $2L$ and is integrable on $[-L, L]$, its Fourier series is
+$$
+f(x) \sim \frac{a_0}{2} + \sum_{n=1}^{\infty}\left(a_n\cos\frac{n\pi x}{L} + b_n\sin\frac{n\pi x}{L}\right),
+$$
+$$
+a_n = \frac1L\int_{-L}^{L} f(x)\cos\frac{n\pi x}{L}\,dx\ (n \ge 0),\qquad b_n = \frac1L\int_{-L}^{L} f(x)\sin\frac{n\pi x}{L}\,dx\ (n \ge 1).
+$$
+Any interval of length $2L$ works, for example $[0, 2L]$. The constant term $\frac{a_0}{2}$ is the **average value** of $f$ (the DC component).
+</Definition>
+
+Writing $\frac{a_0}{2}$ (instead of $a_0$) lets one formula cover every $n \ge 0$. This is the Boyce–DiPrima convention, used in every problem in this unit.
+
+## What the series converges to
+
+<Theorem name="Fourier convergence theorem">
+Suppose $f$ and $f^{\prime}$ are piecewise continuous on $[-L, L]$ and $f$ is extended to have period $2L$. Then the Fourier series converges at every $x$, and
+$$
+\frac{a_0}{2} + \sum_{n=1}^{\infty}\left(a_n\cos\frac{n\pi x}{L} + b_n\sin\frac{n\pi x}{L}\right) = \frac{f(x^-) + f(x^+)}{2}.
+$$
+Where $f$ is continuous this is just $f(x)$. At a jump it is the **average of the two one-sided limits**, whatever value $f$ itself was given there.
+</Theorem>
+
+Watch the endpoints: $x = \pm L$ is a jump of the *periodic extension* whenever $f(-L^+) \ne f(L^-)$, even if the formula for $f$ looks perfectly smooth on the interval. The series for $f(x) = x$ on $(-\pi, \pi)$ converges to $0$ at $x = \pi$.
+
+**Gibbs phenomenon.** Convergence near a jump is not uniform. The partial sums $S_N$ overshoot each jump by about $8.95\%$ of the jump's size, and as $N$ grows the overshoot moves closer to the jump but does not shrink. For the $\pm1$ square wave the peak tends to $\frac2\pi\operatorname{Si}(\pi) \approx 1.179$. The series still converges at every individual point; the bump just gets narrower.
+
+**How fast the coefficients decay tells you how smooth $f$ is.** A jump in $f$ gives coefficients of size $\frac1n$; a kink (jump in $f^{\prime}$) with $f$ continuous gives $\frac{1}{n^2}$; smoother functions decay faster still. The square wave needs many terms, the triangle wave hardly any.
+
+## Parseval's identity: counting energy
+
+Multiply the series by $f$ itself and integrate; orthogonality kills every cross term.
+
+<Theorem name="Parseval's identity">
+If $f$ is square-integrable with Fourier coefficients $a_n, b_n$ on $[-L, L]$, then
+$$
+\frac1L\int_{-L}^{L} [f(x)]^2\,dx = \frac{a_0^2}{2} + \sum_{n=1}^{\infty}\left(a_n^2 + b_n^2\right).
+$$
+</Theorem>
+
+Divide by $2$ and the left side is the **mean square** of $f$, the square of its RMS value. So the power of a signal is the DC power $\left(\frac{a_0}{2}\right)^2$ plus $\frac12\left(a_n^2 + b_n^2\right)$ for each harmonic: each harmonic contributes the power of a sine of amplitude $c_n = \sqrt{a_n^2 + b_n^2}$, namely $\frac{c_n^2}{2}$.
+
+<KeyIdea>The Fourier coefficients are projections onto orthogonal sines and cosines. Orthogonality gives the formulas, the convergence theorem says the series converges to $f$ except at jumps (where it gives the midpoint, with a 9% Gibbs overshoot nearby), and Parseval says the energy splits harmonic by harmonic.</KeyIdea>
+
+## Worked examples
+
+<WorkedExample title="The square wave">
+Find the Fourier series of the period-$2\pi$ function $f(x) = -1$ on $(-\pi, 0)$, $f(x) = 1$ on $(0, \pi)$.
+
+<Solution>
+Here $L = \pi$. The function is odd, so $f(x)\cos nx$ is odd and $a_n = 0$ for all $n$ (including $a_0$). For $b_n$, the integrand $f(x)\sin nx$ is even:
+$$
+b_n = \frac1\pi\int_{-\pi}^{\pi} f(x)\sin nx\,dx = \frac2\pi\int_0^{\pi}\sin nx\,dx = \frac{2}{n\pi}\left(1 - \cos n\pi\right) = \frac{2\left(1 - (-1)^n\right)}{n\pi}.
+$$
+So $b_n = \frac{4}{n\pi}$ for odd $n$ and $0$ for even $n$:
+$$
+f(x) \sim \frac4\pi\left(\sin x + \frac{\sin 3x}{3} + \frac{\sin 5x}{5} + \cdots\right).
+$$
+At $x = 0$ every term is $0$, which is the midpoint of $-1$ and $1$, as the convergence theorem promises. At $x = \frac\pi2$ the series reads $\frac4\pi\left(1 - \frac13 + \frac15 - \cdots\right) = 1$, which proves Leibniz's formula $1 - \frac13 + \frac15 - \cdots = \frac\pi4$.
+</Solution>
+</WorkedExample>
+
+<WorkedExample title="Parseval proves 1 + 1/4 + 1/9 + ... = π²/6">
+Find the Fourier series of $f(x) = x$ on $(-\pi, \pi)$ (extended with period $2\pi$), then apply Parseval's identity.
+
+<Solution>
+$f$ is odd, so $a_n = 0$. By parts with $u = x$, $dv = \sin nx\,dx$:
+$$
+b_n = \frac2\pi\int_0^{\pi} x\sin nx\,dx = \frac2\pi\left[-\frac{x\cos nx}{n}\right]_0^{\pi} + \frac2\pi\int_0^{\pi}\frac{\cos nx}{n}\,dx = -\frac{2\cos n\pi}{n} = \frac{2(-1)^{n+1}}{n}.
+$$
+So $x \sim 2\left(\sin x - \frac{\sin 2x}{2} + \frac{\sin 3x}{3} - \cdots\right)$ on $(-\pi, \pi)$. Parseval:
+$$
+\frac1\pi\int_{-\pi}^{\pi} x^2\,dx = \frac{2\pi^2}{3} = \sum_{n=1}^{\infty}\frac{4}{n^2} \quad\Longrightarrow\quad \sum_{n=1}^{\infty}\frac{1}{n^2} = \frac{\pi^2}{6}.
+$$
+This is the Basel problem, which Euler first solved in 1734 by a much harder route.
+</Solution>
+</WorkedExample>
+
+<WorkedExample title="A period that is not 2π">
+Find the Fourier series of $f(x) = 0$ on $(-2, 0)$, $f(x) = x$ on $(0, 2)$, with period $4$.
+
+<Solution>
+Now $L = 2$, so the harmonics are $\cos\frac{n\pi x}{2}$ and $\sin\frac{n\pi x}{2}$, and only $(0, 2)$ contributes:
+$$
+a_0 = \frac12\int_0^2 x\,dx = 1,\qquad a_n = \frac12\int_0^2 x\cos\frac{n\pi x}{2}\,dx = \frac{2\left((-1)^n - 1\right)}{n^2\pi^2},\qquad b_n = \frac12\int_0^2 x\sin\frac{n\pi x}{2}\,dx = \frac{2(-1)^{n+1}}{n\pi}.
+$$
+(Both by parts; $\sin n\pi = 0$ and $\cos n\pi = (-1)^n$.) So
+$$
+f(x) \sim \frac12 - \frac{4}{\pi^2}\sum_{n\ \text{odd}}\frac{1}{n^2}\cos\frac{n\pi x}{2} + \frac2\pi\sum_{n=1}^{\infty}\frac{(-1)^{n+1}}{n}\sin\frac{n\pi x}{2}.
+$$
+The DC term $\frac12$ is the average of $f$ over a period (a triangle of area $2$ spread over length $4$). At $x = 2$ the extension jumps from $2$ down to $0$, so the series converges to $1$ there.
+</Solution>
+</WorkedExample>
+
+<WorkedExample title="Harmonics, RMS and THD of a square-wave inverter">
+A cheap inverter outputs a $\pm 120\ \text{V}$ square wave at $60\ \text{Hz}$. Find the amplitudes of the 1st, 3rd and 5th harmonics, the RMS voltage, and the total harmonic distortion $\text{THD} = \dfrac{\sqrt{\sum_{n \ge 2} V_n^2}}{V_1}$.
+
+<Solution>
+Scale the square wave above by $120$ and replace $x$ by $\omega t$ with $\omega = 2\pi\cdot60$:
+$$
+v(t) = \frac{480}{\pi}\left(\sin\omega t + \frac{\sin 3\omega t}{3} + \frac{\sin 5\omega t}{5} + \cdots\right).
+$$
+Amplitudes: $V_1 = \frac{480}{\pi} \approx 152.8\ \text{V}$ at $60\ \text{Hz}$, $V_3 \approx 50.9\ \text{V}$ at $180\ \text{Hz}$, $V_5 \approx 30.6\ \text{V}$ at $300\ \text{Hz}$. The RMS of a $\pm120$ square wave is $120\ \text{V}$ (its square is constant). Parseval splits that power: the fundamental carries $\frac{V_1^2/2}{120^2} = \frac{8}{\pi^2} \approx 81.1\%$ of it. The rest is harmonics, so
+$$
+\text{THD} = \sqrt{\frac{120^2 - V_1^2/2}{V_1^2/2}} = \sqrt{\frac{\pi^2}{8} - 1} \approx 48.3\%.
+$$
+No infinite sum was needed: Parseval turned "all the harmonics" into "total minus fundamental".
+</Solution>
+</WorkedExample>
+
+<Callout kind="ee" title="Why an EE cares">
+- **Spectra.** A Fourier series is the line spectrum of a periodic signal: $c_n = \sqrt{a_n^2 + b_n^2}$ at frequency $nf_0$. Spectrum analyzers display exactly these numbers.
+- **Filtering and linear circuits.** A linear circuit treats each harmonic separately (superposition), multiplying it by $H(jn\omega_0)$. That is why an LC filter turns a square-wave inverter's output into a decent sine: it passes $V_1$ and attenuates $V_3, V_5, \dots$.
+- **Power and THD.** Parseval is the statement that RMS powers add across harmonics. THD, power factor with distorted currents, and "how much of this PWM signal is useful" are all Parseval computations.
+- **Ringing on scopes.** The Gibbs overshoot is what you see when a band-limited system (finite bandwidth means finite $N$) reproduces a sharp edge.
+</Callout>
+
+<Callout kind="warning">
+- Use the right $L$: it is **half** the period. A period-$4$ function has $L = 2$, harmonics $\frac{n\pi x}{2}$, and $\frac1L = \frac12$ in front.
+- The constant term is $\frac{a_0}{2}$, not $a_0$. Compute $a_0$ separately: the general $a_n$ formula often has $n$ in a denominator.
+- $\cos n\pi = (-1)^n$ and $\sin n\pi = 0$ for whole $n$; forgetting this leaves answers unsimplified, and using it for non-integer arguments is wrong.
+- At a jump the series gives the midpoint, not $f(x_0)$. Check the endpoints $\pm L$ of the periodic extension too.
+- The Gibbs overshoot does not vanish as $N \to \infty$; do not conclude the series fails to converge.
+</Callout>
+
+<Callout kind="tip" title="Shortcuts that save integrals">
+- **Use symmetry first.** Odd $f$: all $a_n = 0$. Even $f$: all $b_n = 0$. (The next lesson builds on this.)
+- **Differentiate a known series.** The triangle wave is an antiderivative of a square wave, so its coefficients are the square wave's divided by $n$ (times a constant), with sine and cosine swapped. Termwise integration of a Fourier series is always allowed; termwise differentiation needs $f$ continuous with a piecewise smooth derivative.
+- **Tabular integration** for $x^k\cos nx$ or $x^k\sin nx$: the boundary terms usually reduce to $(-1)^n$ factors immediately.
+- **Sanity check with $a_0/2$**: it must equal the average of $f$, which you can often read off a graph.
+</Callout>
+
+## Further reading
+
+- Paul Dawkins, [*Fourier Series*](https://tutorial.math.lamar.edu/Classes/DE/FourierSeries.aspx) and [*Convergence of Fourier Series*](https://tutorial.math.lamar.edu/Classes/DE/ConvergenceFourierSeries.aspx), Paul's Online Notes.
+- Jiří Lebl, *Notes on Diffy Qs*, [§4.2 The trigonometric series](https://jirka.org/diffyqs/html/ts_section.html) and [§4.3 More on the Fourier series](https://jirka.org/diffyqs/html/moreonfourier_section.html): convergence, Gibbs and termwise differentiation.
+- MIT OCW ES.1803, [*The Gibbs phenomenon*](https://live.ocw.mit.edu/courses/es-1803-differential-equations-spring-2024/mites_1803_s24_gibbs_phenom.pdf): a short note computing the 9% overshoot.
+- Boyce and DiPrima, §10.2–10.4 (Fourier series, the convergence theorem, even and odd functions).

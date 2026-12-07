@@ -1,10 +1,164 @@
 ---
 id: diffeq.higher-order-linear
 title: Higher-order linear equations
-status: planned
+status: ready
 prerequisites:
   - diffeq.constant-coeff-complex
   - diffeq.constant-coeff-repeated
   - diffeq.wronskian
-estMinutes: 25
+estMinutes: 45
+description: Extend everything from second order to order n, so that an nth-order constant-coefficient equation is solved by factoring a degree-n characteristic polynomial and reading off one solution per root, counted with multiplicity.
+summary:
+  - label: nth-order linear equation
+    tex: 'y^{(n)} + p_{n-1}(t)y^{(n-1)} + \dots + p_1(t)y^{\prime} + p_0(t)y = g(t)'
+  - label: Characteristic polynomial
+    tex: 'a_ny^{(n)} + \dots + a_0y = 0 \;\Rightarrow\; p(r) = a_nr^n + \dots + a_1r + a_0 = 0'
+  - label: Real root r of multiplicity m
+    tex: 'e^{rt},\ te^{rt},\ \dots,\ t^{m-1}e^{rt}'
+  - label: Complex pair alpha ± i beta of multiplicity m
+    tex: 't^{k}e^{\alpha t}\cos\beta t,\ \ t^{k}e^{\alpha t}\sin\beta t,\quad k = 0, \dots, m - 1'
+  - label: n x n Wronskian
+    tex: 'W = \det\left[y_j^{(i)}\right]_{i = 0..n-1,\ j = 1..n} \ne 0 \iff \text{fundamental set}'
+  - label: Abel (order n)
+    tex: 'W(t) = W(t_0)\exp\!\left(-\int_{t_0}^{t} p_{n-1}(s)\,ds\right)'
 ---
+
+## Nothing new, just more of it
+
+Every idea from second order carries over to order $n$ with the number 2 replaced by $n$. An $n$th-order linear equation in standard form is
+$$
+y^{(n)} + p_{n-1}(t)y^{(n-1)} + \dots + p_1(t)y^{\prime} + p_0(t)y = g(t).
+$$
+It needs **$n$ initial conditions** $y(t_0), y^{\prime}(t_0), \dots, y^{(n-1)}(t_0)$, its homogeneous version has **$n$ independent solutions**, and the general solution of the nonhomogeneous equation is still $y = y_c + y_p$.
+
+Why do you need order higher than two? Two reasons dominate engineering. First, physical laws sometimes come out fourth order directly: the Euler–Bernoulli beam equation $EI\,y^{(4)} = w(x)$. Second, and more often for an EE, **connecting second-order pieces makes higher-order systems**: a third-order Butterworth filter, two coupled LC tanks, a motor with an inductive winding driving an inertia with a flexible shaft. Eliminating the extra variables from a system of first- and second-order equations leaves one equation of higher order.
+
+<KeyIdea>An nth-order constant-coefficient equation is solved by its characteristic polynomial of degree n: every root, counted with multiplicity, contributes exactly one solution, so you always get n of them.</KeyIdea>
+
+<Theorem name="Existence, uniqueness and structure (order n)">
+If $p_0, \dots, p_{n-1}$ and $g$ are continuous on an open interval $I$ containing $t_0$, then for any numbers $k_0, \dots, k_{n-1}$ the problem with $y^{(j)}(t_0) = k_j$ has exactly one solution on all of $I$. The homogeneous equation has $n$ solutions $y_1, \dots, y_n$ with nonzero Wronskian
+$$
+W(y_1, \dots, y_n) = \begin{vmatrix} y_1 & y_2 & \cdots & y_n \\ y_1^{\prime} & y_2^{\prime} & \cdots & y_n^{\prime} \\ \vdots & & & \vdots \\ y_1^{(n-1)} & y_2^{(n-1)} & \cdots & y_n^{(n-1)} \end{vmatrix},
+$$
+and every solution is $C_1y_1 + \dots + C_ny_n$. By Abel's theorem $W(t) = W(t_0)e^{-\int_{t_0}^t p_{n-1}}$, so $W$ is either never zero or always zero on $I$.
+</Theorem>
+
+## Constant coefficients: one solution per root
+
+For $a_ny^{(n)} + \dots + a_1y^{\prime} + a_0y = 0$, try $y = e^{rt}$. Every derivative pulls down a factor $r$, so
+$$
+p(r) = a_nr^n + a_{n-1}r^{n-1} + \dots + a_1r + a_0 = 0.
+$$
+By the fundamental theorem of algebra $p$ has exactly $n$ complex roots counted with multiplicity, and the rules you already know for second order extend root by root.
+
+<Definition term="Solutions from the roots of p(r)">
+- A real root $r$ of multiplicity $m$ gives $e^{rt}, te^{rt}, \dots, t^{m-1}e^{rt}$.
+- A complex pair $\alpha \pm i\beta$ of multiplicity $m$ gives the $2m$ functions $t^ke^{\alpha t}\cos\beta t$ and $t^ke^{\alpha t}\sin\beta t$ for $k = 0, 1, \dots, m - 1$.
+
+Together these are $n$ functions, and they form a fundamental set.
+</Definition>
+
+Repeated **complex** roots are the genuinely new case: they need degree at least 4. For example $(r^2 + 1)^2 = 0$, from $y^{(4)} + 2y^{\prime\prime} + y = 0$, gives $\cos t, \sin t, t\cos t, t\sin t$. That is the resonance growth pattern, and it is no coincidence: you will see in forced vibrations that driving $y^{\prime\prime} + y$ at its own frequency produces exactly $t\sin t$.
+
+### Finding the roots by hand
+
+Second order had the quadratic formula. For cubics and quartics you factor, and the toolkit is small:
+
+1. **Pull out powers of $r$.** $r^3 - 4r = r(r - 2)(r + 2)$. A factor $r^k$ means the solutions $1, t, \dots, t^{k-1}$.
+2. **Rational root test.** If $p$ has integer coefficients, every rational root is $\pm\frac{\text{divisor of } a_0}{\text{divisor of } a_n}$. Try them, and divide out each root you find by synthetic division.
+3. **Grouping.** $r^3 + r^2 + 4r + 4 = r^2(r + 1) + 4(r + 1) = (r + 1)(r^2 + 4)$.
+4. **Quadratic in $r^2$.** $r^4 - 5r^2 + 4 = (r^2 - 1)(r^2 - 4)$.
+5. **Roots of $r^n = c$.** Write $c$ in polar form and use the $n$ evenly spaced $n$th roots. For $r^4 = -16$: $r = 2e^{i(\pi/4 + k\pi/2)} = \pm\sqrt2 \pm i\sqrt2$.
+
+<Callout kind="tip" title="Check the factorization with two free tests">
+Before solving for constants, test your factorization cheaply. The sum of the roots (with multiplicity) must equal $-a_{n-1}/a_n$, and their product must equal $(-1)^na_0/a_n$. For $r^3 - 3r^2 + 4 = (r + 1)(r - 2)^2$: the roots $-1, 2, 2$ add to $3$ and multiply to $-4 = (-1)^3\cdot 4$. A dropped sign in synthetic division almost always breaks one of these. Also, $p(1)$ is the sum of all coefficients: if it is $0$, then $r = 1$ is a root.
+</Callout>
+
+### Nonhomogeneous equations
+
+Undetermined coefficients works unchanged: guess a $y_p$ shaped like the forcing and all its derivatives, then multiply by $t^s$ where $s$ is the multiplicity of the forcing's exponent as a root of $p$. Now $s$ can be 3 or more. For example, $y^{\prime\prime\prime} = 6$ has $p(r) = r^3$ with $r = 0$ triple, so the constant forcing needs $y_p = At^3$ (and $A = 1$). The exponential response formula also generalizes: $p(D)y = e^{at}$ has $y_p = \dfrac{t^se^{at}}{p^{(s)}(a)}$ with $s$ the multiplicity of $a$.
+
+## Worked examples
+
+<WorkedExample title="A cubic with a rational root">
+Find the general solution of $y^{\prime\prime\prime} - 2y^{\prime\prime} - y^{\prime} + 2y = 0$.
+
+<Solution>
+The characteristic polynomial is $p(r) = r^3 - 2r^2 - r + 2$. The coefficients add to $1 - 2 - 1 + 2 = 0$, so $r = 1$ is a root. Grouping instead:
+$$
+p(r) = r^2(r - 2) - (r - 2) = (r - 2)(r^2 - 1) = (r - 2)(r - 1)(r + 1).
+$$
+Three distinct real roots $2, 1, -1$ (sum $2 = -a_2/a_3$, as it should be):
+$$
+y = C_1e^{2t} + C_2e^{t} + C_3e^{-t}.
+$$
+</Solution>
+</WorkedExample>
+
+<WorkedExample title="An initial value problem with a repeated root">
+Solve $y^{\prime\prime\prime} - 3y^{\prime\prime} + 4y = 0$ with $y(0) = 0$, $y^{\prime}(0) = 0$, $y^{\prime\prime}(0) = 9$.
+
+<Solution>
+$p(r) = r^3 - 3r^2 + 4$. Try $r = -1$: $-1 - 3 + 4 = 0$. Dividing by $r + 1$ leaves $r^2 - 4r + 4 = (r - 2)^2$, so the roots are $-1$ and $2$ (double):
+$$
+y = C_1e^{-t} + (C_2 + C_3t)e^{2t}.
+$$
+Differentiate twice: $y^{\prime} = -C_1e^{-t} + (2C_2 + C_3 + 2C_3t)e^{2t}$ and $y^{\prime\prime} = C_1e^{-t} + (4C_2 + 4C_3 + 4C_3t)e^{2t}$. At $t = 0$:
+$$
+C_1 + C_2 = 0,\qquad -C_1 + 2C_2 + C_3 = 0,\qquad C_1 + 4C_2 + 4C_3 = 9.
+$$
+From the first, $C_2 = -C_1$; the second gives $C_3 = 3C_1$; the third gives $C_1 - 4C_1 + 12C_1 = 9C_1 = 9$. So $C_1 = 1$, $C_2 = -1$, $C_3 = 3$:
+$$
+y = e^{-t} + (3t - 1)e^{2t}.
+$$
+</Solution>
+</WorkedExample>
+
+<WorkedExample title="A fourth-order equation with complex roots">
+Find the general solution of $y^{(4)} + 16y = 0$.
+
+<Solution>
+$r^4 = -16 = 16e^{i\pi}$, so $r = 2e^{i(\pi + 2k\pi)/4}$ for $k = 0, 1, 2, 3$, which are $2e^{\pm i\pi/4}$ and $2e^{\pm 3i\pi/4}$, that is $\sqrt2 \pm i\sqrt2$ and $-\sqrt2 \pm i\sqrt2$. Each conjugate pair gives a cosine and a sine:
+$$
+y = e^{\sqrt2\,t}\left(C_1\cos\sqrt2\,t + C_2\sin\sqrt2\,t\right) + e^{-\sqrt2\,t}\left(C_3\cos\sqrt2\,t + C_4\sin\sqrt2\,t\right).
+$$
+A common error is to write $r^2 = \pm 4i$ and stop, or to conclude $r = \pm 2i$ (those solve $r^4 = 16$, not $r^4 = -16$).
+</Solution>
+</WorkedExample>
+
+<WorkedExample title="A cantilever beam (applied)">
+A uniform beam of length $L$ is clamped at $x = 0$ and free at $x = L$, and carries a uniform load $w$ (force per length). The deflection satisfies $EI\,y^{(4)} = w$ with $y(0) = y^{\prime}(0) = 0$ (clamped) and $y^{\prime\prime}(L) = y^{\prime\prime\prime}(L) = 0$ (no bending moment, no shear at the free end). Find $y(x)$ and the tip deflection.
+
+<Solution>
+Here $p(r) = EI\,r^4$ has $r = 0$ with multiplicity 4, so $y_c = C_0 + C_1x + C_2x^2 + C_3x^3$, and the constant forcing needs $s = 4$: $y_p = \frac{w}{24EI}x^4$. (Or just integrate four times.) The clamped end kills $C_0$ and $C_1$. Then
+$$
+y^{\prime\prime} = 2C_2 + 6C_3x + \tfrac{w}{2EI}x^2,\qquad y^{\prime\prime\prime} = 6C_3 + \tfrac{w}{EI}x.
+$$
+$y^{\prime\prime\prime}(L) = 0$ gives $C_3 = -\frac{wL}{6EI}$, and $y^{\prime\prime}(L) = 0$ then gives $C_2 = \frac{wL^2}{4EI}$. So
+$$
+y(x) = \frac{w}{24EI}\left(x^4 - 4Lx^3 + 6L^2x^2\right),\qquad y(L) = \frac{wL^4}{8EI}.
+$$
+That $\frac{wL^4}{8EI}$ is the standard tip-deflection formula from any statics table. Note that this is a **boundary value problem**: two conditions at each end instead of four at one point.
+</Solution>
+</WorkedExample>
+
+<Callout kind="ee" title="Why EE cares">
+- The order of a circuit is the number of independent energy-storage elements (capacitors and inductors). A third-order filter has a cubic characteristic polynomial, and its roots are the **poles** you will place on the $s$-plane in a signals course. The third-order Butterworth low-pass with cutoff 1 rad/s has $p(s) = s^3 + 2s^2 + 2s + 1 = (s + 1)(s^2 + s + 1)$: one real pole and one complex pair.
+- A system is stable exactly when **every** root of $p$ has negative real part. With a cubic you cannot just glance at the signs: $r^3 + r^2 + r + 6$ has all positive coefficients, yet it equals $(r + 2)(r^2 - r + 3)$ and has an unstable complex pair. The Routh–Hurwitz test (for a cubic $r^3 + a_2r^2 + a_1r + a_0$: all $a_i > 0$ **and** $a_2a_1 > a_0$) settles it without factoring.
+- Repeated poles give $t^ke^{rt}$ terms, which is why a critically damped cascade of identical stages has a slow, sluggish tail.
+</Callout>
+
+<Callout kind="warning">
+- Listing fewer than $n$ solutions. Count: an equation of order $n$ always needs exactly $n$ constants.
+- Forgetting the $t$ factors on a repeated root, or using $t$ on only one of the pair $e^{\alpha t}\cos\beta t$, $e^{\alpha t}\sin\beta t$ for a repeated complex root (both get it).
+- Treating $r^4 + 16 = 0$ as $r = \pm 2i$, or $r^4 - 16 = 0$ as only $r = \pm 2$ (it also has $\pm 2i$).
+- Using too small a power of $t$ in undetermined coefficients when the forcing matches a root of multiplicity 3 or more.
+- Assuming that positive coefficients mean stability. That is only guaranteed up to order 2.
+</Callout>
+
+## Further reading
+
+- Paul Dawkins, [*Homogeneous Differential Equations* (higher order)](https://tutorial.math.lamar.edu/Classes/DE/HOHomogeneousDE.aspx), Paul's Online Notes: examples with repeated complex roots and fourth roots of negative numbers.
+- Jiří Lebl, *Notes on Diffy Qs*, [§2.3 Higher order linear ODEs](https://www.jirka.org/diffyqs/html/sec_hol.html): the order-$n$ theory and the constant-coefficient recipe.
+- MIT OCW 18.03SC, [*Unit II: Second Order Constant Coefficient Linear Equations*](https://ocw.mit.edu/courses/18-03sc-differential-equations-fall-2011/pages/unit-ii-second-order-constant-coefficient-linear-equations/): the operator viewpoint $p(D)$ that makes order $n$ no harder than order 2.
+- Boyce, DiPrima and Meade, *Elementary Differential Equations and Boundary Value Problems*, Chapter 4 (Higher order linear equations), §4.1–4.3.

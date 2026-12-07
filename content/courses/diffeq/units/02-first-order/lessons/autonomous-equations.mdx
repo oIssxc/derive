@@ -1,9 +1,155 @@
 ---
 id: diffeq.autonomous-equations
 title: Autonomous equations, phase lines and stability
-status: planned
+status: ready
 prerequisites:
   - diffeq.separable
+  - diffeq.direction-fields
   - calc1.first-derivative-test
-estMinutes: 25
+estMinutes: 45
+description: Read the long-term behavior of y′ = f(y) straight from the graph of f, classify equilibria as stable, unstable or semistable, and watch equilibria appear and vanish as a parameter changes.
+summary:
+  - label: Autonomous equation
+    tex: 'y^{\prime} = f(y)\quad(\text{no explicit } t)'
+  - label: Equilibria
+    tex: 'f(c) = 0 \;\Rightarrow\; y(t) \equiv c'
+  - label: Linearization test
+    tex: 'f^{\prime}(c) < 0 \Rightarrow \text{stable},\quad f^{\prime}(c) > 0 \Rightarrow \text{unstable}'
+  - label: Concavity of solutions
+    tex: 'y^{\prime\prime} = f^{\prime}(y)\,f(y)'
+  - label: Logistic with harvesting
+    tex: 'P^{\prime} = rP\left(1 - \tfrac{P}{K}\right) - H,\quad H_{c} = \tfrac{rK}{4}'
 ---
+
+## Behavior without a formula
+
+Many equations are too hard to solve, and many that can be solved give formulas that hide what matters: *where does the solution go?* For an **autonomous** equation the answer is available with no integration at all.
+
+<Definition term="Autonomous equation">
+A first-order equation $y^{\prime} = f(y)$ whose right side depends on $y$ only, not on the independent variable $t$. The slope field is the same along every horizontal line, so shifting a solution in time gives another solution: if $y(t)$ solves it, so does $y(t - t_0)$.
+</Definition>
+
+Because the slope depends only on the height $y$, all the information sits on a single vertical line: at each height, is $y$ increasing ($f(y) > 0$), decreasing ($f(y) < 0$), or stuck ($f(y) = 0$)? Drawing that line with arrows is the **phase line**.
+
+<Definition term="Equilibrium solution">
+A number $c$ with $f(c) = 0$. The constant function $y(t) \equiv c$ is then a solution, called an equilibrium (or critical point, or steady state).
+</Definition>
+
+### Three facts that make the phase line work
+
+When $f$ and $f^{\prime}$ are continuous, the existence and uniqueness theorem applies everywhere, and:
+
+1. **Solutions cannot cross an equilibrium** (two solutions would pass through the same point), so a solution starting between two equilibria stays between them.
+2. **Solutions are monotone**: between equilibria $f$ has one sign, so $y$ only rises or only falls.
+3. **A bounded monotone solution must approach an equilibrium** as $t \to \infty$ (and as $t \to -\infty$).
+
+So every solution either tends to an equilibrium or runs off to $\pm\infty$ (possibly in finite time). Drawing the graph of $f$ against $y$ and marking where it is above or below the axis tells you everything.
+
+<PhaseLine preset="harvest" />
+
+In the left panel the horizontal axis is $y$ and the curve is $f(y)$; arrows on the axis point right where $f > 0$ (solutions rise) and left where $f < 0$. The right panel shows actual solution curves $y(t)$. Drag the harvest rate past $2.5$ and watch the two equilibria collide and vanish.
+
+## Classifying equilibria
+
+<Definition term="Stable, unstable, semistable">
+An equilibrium $c$ is **asymptotically stable** (a sink, an attractor) if solutions starting close to $c$ on both sides approach $c$; **unstable** (a source, a repeller) if solutions on both sides move away; **semistable** (a node) if they approach from one side and leave on the other.
+</Definition>
+
+On the phase line, read the sign of $f$ just to the left and right of $c$:
+
+| sign of $f$ left of $c$ | sign of $f$ right of $c$ | arrows | type |
+| --- | --- | --- | --- |
+| $+$ | $-$ | $\to c \leftarrow$ | stable |
+| $-$ | $+$ | $\leftarrow c \to$ | unstable |
+| same sign | same sign | both the same way | semistable |
+
+<Theorem name="Linearization (derivative) test">
+Let $f(c) = 0$ and $f$ be differentiable at $c$. If $f^{\prime}(c) < 0$, $c$ is asymptotically stable; if $f^{\prime}(c) > 0$, $c$ is unstable. If $f^{\prime}(c) = 0$ the test says nothing: use the signs of $f$.
+</Theorem>
+
+The reason: near $c$, $f(y) \approx f^{\prime}(c)(y - c)$, so the deviation $u = y - c$ obeys $u^{\prime} \approx f^{\prime}(c)\,u$, whose solutions $u_0 e^{f^{\prime}(c)t}$ decay exactly when $f^{\prime}(c) < 0$. The number $-1/f^{\prime}(c)$ is the **time constant** of the return to a stable equilibrium.
+
+<KeyIdea>Graph $f(y)$. Its zeros are the equilibria. Where the graph crosses the axis going **down**, the equilibrium is stable; going **up**, unstable; touching without crossing, semistable.</KeyIdea>
+
+### Bifurcations
+
+When $f$ depends on a parameter, equilibria can merge, appear or vanish as the parameter crosses a critical value: a **bifurcation**. The two you will meet most:
+
+- **Saddle-node**: $y^{\prime} = a - y^2$. For $a > 0$ there are two equilibria $\pm\sqrt a$ (stable and unstable); at $a = 0$ they merge into one semistable point; for $a < 0$ there are none.
+- **Pitchfork**: $y^{\prime} = ay - y^3$. For $a \le 0$ the origin is the only equilibrium (stable); for $a > 0$ it turns unstable and two stable equilibria $\pm\sqrt a$ branch off.
+
+Plotting the equilibria against the parameter gives a **bifurcation diagram**: solid curves for stable branches, dashed for unstable.
+
+## Worked examples
+
+<WorkedExample title="Reading a phase line">
+Find and classify the equilibria of $y^{\prime} = y^{2}(y - 2)(y + 1)$, and describe the solution with $y(0) = 1$.
+
+<Solution>
+Equilibria: $y = -1, 0, 2$. Test points:
+
+- $y = -2$: $(4)(-4)(-1) = 16 > 0$; $y = -\tfrac12$: $(\tfrac14)(-\tfrac52)(\tfrac12) < 0$; $y = 1$: $(1)(-1)(2) < 0$; $y = 3$: $(9)(1)(4) > 0$.
+
+So $-1$ has $+$ on the left, $-$ on the right: **stable**. At $0$ the sign is $-$ on both sides: **semistable** (the factor $y^2$ does not change sign). At $2$: $-$ then $+$, **unstable**.
+
+The solution with $y(0) = 1$ lies in $(0, 2)$, where $f < 0$, so it decreases toward $0$. It approaches $0$ as $t \to \infty$ (slowly, because $f^{\prime}(0) = 0$) and approaches $2$ as $t \to -\infty$.
+</Solution>
+</WorkedExample>
+
+<WorkedExample title="Applied: a fishery with constant harvesting">
+A fish population (in thousands) follows the logistic law $P^{\prime} = 0.5P\left(1 - \frac{P}{10}\right)$ when left alone. A fleet removes $H$ thousand fish per year. Find the equilibria for $H = 0.8$, and find the largest harvest the population can sustain.
+
+<Solution>
+With $H = 0.8$: $0.5P - 0.05P^2 - 0.8 = 0$, i.e. $P^2 - 10P + 16 = 0$, so $P = 2$ or $P = 8$. The graph of $f$ is a downward parabola, so it crosses the axis going up at $P = 2$ (**unstable**) and going down at $P = 8$ (**stable**). A stock above $2$ thousand recovers to $8$ thousand; a stock that falls below $2$ thousand collapses to extinction, even though harvesting is "only" $0.8$.
+
+In general $P^{\prime} = rP(1 - P/K) - H$ has equilibria where $rP - \frac{r}{K}P^2 = H$. The left side is a downward parabola with maximum $\frac{rK}{4}$ at $P = \frac K2$. So equilibria exist only for $H \le \frac{rK}{4} = \frac{0.5 \cdot 10}{4} = 1.25$ thousand fish per year: the **maximum sustainable yield**, reached with the stock held at $K/2 = 5$ thousand. Past it the two equilibria have collided (a saddle-node bifurcation) and every population is fished out in finite time.
+</Solution>
+</WorkedExample>
+
+<WorkedExample title="Concavity without solving">
+For the logistic equation $y^{\prime} = y(4 - y)$, find where solutions have inflection points.
+
+<Solution>
+Differentiate along a solution with the chain rule: $y^{\prime\prime} = f^{\prime}(y)\,y^{\prime} = f^{\prime}(y)f(y) = (4 - 2y)\,y(4 - y)$.
+
+For $0 < y < 2$, both factors are positive: concave up. For $2 < y < 4$: $f > 0$ but $f^{\prime} < 0$, concave down. So every solution starting in $(0, 2)$ has its inflection point exactly when it crosses $y = 2 = K/2$, where the growth rate $y^{\prime}$ is largest. For $y > 4$, $f < 0$ and $f^{\prime} < 0$, so $y^{\prime\prime} > 0$: these solutions decrease toward $4$, concave up.
+</Solution>
+</WorkedExample>
+
+<WorkedExample title="A bifurcation diagram">
+For $y^{\prime} = ay - y^3$, find the equilibria and their stability as functions of $a$.
+
+<Solution>
+$f(y) = y(a - y^2)$, so $y = 0$ always, and $y = \pm\sqrt a$ when $a > 0$. With $f^{\prime}(y) = a - 3y^2$:
+
+- $f^{\prime}(0) = a$: stable for $a < 0$, unstable for $a > 0$. At $a = 0$ the test fails, but $f = -y^3$ changes sign from $+$ to $-$, so $0$ is stable.
+- $f^{\prime}(\pm\sqrt a) = a - 3a = -2a < 0$: both are stable for $a > 0$.
+
+The diagram is a pitchfork: one stable branch $y = 0$ for $a < 0$ that splits at $a = 0$ into an unstable middle branch and two stable outer branches $y = \pm\sqrt a$. Choose the Pitchfork model in the widget to see it happen.
+</Solution>
+</WorkedExample>
+
+<Callout kind="ee" title="Why an engineer cares">
+- **Operating points.** A nonlinear circuit (a diode, a transistor bias network, a tunnel diode in a relaxation oscillator) settles to an equilibrium of its state equation. Whether the bias point is stable is exactly the sign of $f^{\prime}(c)$, and $-1/f^{\prime}(c)$ is the small-signal time constant.
+- **Linearization** is how every small-signal model is built: replace $f$ by its tangent line at the operating point, and you get a linear RC-type equation.
+- **Bifurcations** are why a comparator with hysteresis (a Schmitt trigger) has two stable states, and why thermal runaway in a power transistor appears suddenly when the ambient temperature crosses a threshold.
+</Callout>
+
+<Callout kind="warning">
+- An equilibrium is a **constant solution** $y \equiv c$, found from $f(c) = 0$, not from $y^{\prime\prime} = 0$ or by setting $t = 0$.
+- Stability is about $f$ near $c$, not about whether $c$ is positive or negative.
+- $f^{\prime}(c) = 0$ does **not** mean semistable: $y^{\prime} = -y^{3}$ has $f^{\prime}(0) = 0$ and a stable origin. Fall back on the signs of $f$.
+- A semistable equilibrium is not "stable from one side and fine": a small push the wrong way sends the solution off, so in practice it is treated as unstable.
+- Do not divide by $y$ (or any factor) when solving $f(c) = 0$; you lose the equilibrium $c = 0$.
+</Callout>
+
+<Callout kind="tip" title="Read inflection points from the graph of f">
+Since $y^{\prime\prime} = f^{\prime}(y)f(y)$, solutions change concavity exactly at the heights where $f$ has a maximum or minimum. For the logistic equation that is $K/2$; for harvesting it is still $K/2$, which is also where the maximum sustainable yield is taken. Sketch $f$, mark its turning points with horizontal lines on your $(t, y)$ sketch, and the solution curves draw themselves.
+</Callout>
+
+## Further reading
+
+- Jiří Lebl, [*Notes on Diffy Qs*, §1.6 Autonomous equations](https://www.jirka.org/diffyqs/html/auteq_section.html): phase diagrams, the logistic equation and harvesting.
+- Paul Dawkins, [*Equilibrium Solutions*](https://tutorial.math.lamar.edu/Classes/DE/EquilibriumSolutions.aspx), Paul's Online Notes.
+- MIT OCW 18.03SC, [*Autonomous equations and the phase line*](https://ocw.mit.edu/courses/18-03sc-differential-equations-fall-2011/pages/unit-i-first-order-differential-equations/): video lecture and problem sets on stability and bifurcation.
+- Boyce and DiPrima, *Elementary Differential Equations*, §2.5 Autonomous equations and population dynamics.

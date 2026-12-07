@@ -1,9 +1,148 @@
 ---
 id: diffeq.reduction-of-order
 title: Reduction of order
-status: planned
+status: ready
 prerequisites:
   - diffeq.constant-coeff-repeated
   - diffeq.wronskian
-estMinutes: 25
+  - diffeq.abels-theorem
+  - diffeq.linear-integrating-factor
+estMinutes: 35
+description: When one solution of a second-order linear equation is known, substituting y = v y1 turns the equation into a first-order one for v', which yields a second solution (and handles forcing too).
+summary:
+  - label: Substitution
+    tex: 'y = v(t)\,y_1(t)'
+  - label: Reduced equation (w = v')
+    tex: 'y_1w^{\prime} + (2y_1^{\prime} + py_1)w = g'
+  - label: Second-solution formula
+    tex: 'y_2 = y_1\int\frac{e^{-\int p\,dt}}{y_1^{2}}\,dt'
+  - label: Repeated root
+    tex: 'y_1 = e^{rt} \Rightarrow v^{\prime\prime} = 0 \Rightarrow y_2 = te^{rt}'
+  - label: Independence is automatic
+    tex: 'W(y_1, vy_1) = y_1^{2}v^{\prime} \ne 0'
 ---
+
+## One solution is half the battle
+
+Most second-order linear equations with variable coefficients cannot be solved by a recipe. But often one solution is easy to find: by inspection ($y = t$, $y = e^t$), from a power-law guess, from physics, or from a table of special functions. **Reduction of order** turns that one solution into the general solution.
+
+The idea, due to d'Alembert, is the same trick that produced $te^{rt}$ for a repeated root. Constant multiples $Cy_1$ are already solutions, so look for a second solution of the form
+$$
+y = v(t)\,y_1(t)
+$$
+with a **variable** multiplier $v$.
+
+## The computation
+
+Let $y_1$ solve $y^{\prime\prime} + p(t)y^{\prime} + q(t)y = 0$. With $y = vy_1$,
+$$
+y^{\prime} = v^{\prime}y_1 + vy_1^{\prime},\qquad y^{\prime\prime} = v^{\prime\prime}y_1 + 2v^{\prime}y_1^{\prime} + vy_1^{\prime\prime}.
+$$
+Substitute into $y^{\prime\prime} + py^{\prime} + qy = g$ and group by $v$, $v^{\prime}$, $v^{\prime\prime}$:
+$$
+v\underbrace{\left(y_1^{\prime\prime} + py_1^{\prime} + qy_1\right)}_{=\,0} + v^{\prime}\left(2y_1^{\prime} + py_1\right) + v^{\prime\prime}y_1 = g.
+$$
+The $v$ terms vanish **because $y_1$ is a solution**. What is left has no undifferentiated $v$, so $w = v^{\prime}$ satisfies a first-order linear equation:
+$$
+y_1w^{\prime} + \left(2y_1^{\prime} + py_1\right)w = g.
+$$
+
+<Theorem name="Reduction of order">
+If $y_1$ is a solution of $y^{\prime\prime} + p(t)y^{\prime} + q(t)y = 0$ that is nonzero on an interval $I$ where $p$ is continuous, then
+$$
+y_2 = y_1\int\frac{e^{-\int p(t)\,dt}}{y_1^{2}}\,dt
+$$
+is a second solution, and $y_1$, $y_2$ form a fundamental set on $I$.
+</Theorem>
+
+For $g = 0$ the reduced equation is separable: $\frac{w^{\prime}}{w} = -\frac{2y_1^{\prime}}{y_1} - p$, so $w = \frac{Ce^{-\int p}}{y_1^2}$, which is the formula. Independence is automatic: $W(y_1, vy_1) = y_1^2v^{\prime} = Ce^{-\int p} \ne 0$. That is Abel's theorem again; the two lessons are two views of one fact.
+
+<KeyIdea>Write $y = vy_1$. Because $y_1$ already solves the equation, every term with $v$ itself cancels, leaving a first-order equation for $v^{\prime}$. Solve it, integrate once more, multiply by $y_1$.</KeyIdea>
+
+### Two ways to run it
+
+- **The formula** $y_2 = y_1\int\frac{e^{-\int p}}{y_1^2}\,dt$ is fastest for homogeneous problems. It needs standard form.
+- **The substitution** (actually plugging in $vy_1$) is more robust: it works directly on the original equation, it shows the cancellation (a built-in check that $y_1$ really is a solution), and it handles a right side $g$ in the same pass.
+
+## Worked examples
+
+<WorkedExample title="Where te^(rt) comes from">
+Show that $y_1 = e^{-3t}$ leads to $y_2 = te^{-3t}$ for $y^{\prime\prime} + 6y^{\prime} + 9y = 0$.
+
+<Solution>
+With $y = ve^{-3t}$: $2y_1^{\prime} + py_1 = -6e^{-3t} + 6e^{-3t} = 0$. The reduced equation is just
+$$
+e^{-3t}v^{\prime\prime} = 0 \;\Rightarrow\; v = C_1 + C_2t.
+$$
+So $y = (C_1 + C_2t)e^{-3t}$: the full general solution in one step. The middle coefficient vanishes for **every** repeated root, because $2r + p = 0$ exactly when $r = -\frac p2$ is a double root.
+</Solution>
+</WorkedExample>
+
+<WorkedExample title="A Cauchy–Euler equation with a double root">
+Given $y_1 = t^2$, solve $t^2y^{\prime\prime} - 3ty^{\prime} + 4y = 0$ for $t > 0$.
+
+<Solution>
+Standard form: $p = -\frac3t$, so $e^{-\int p} = e^{3\ln t} = t^3$. Then
+$$
+y_2 = t^2\int\frac{t^3}{t^4}\,dt = t^2\int\frac{dt}{t} = t^2\ln t.
+$$
+General solution: $y = C_1t^2 + C_2t^2\ln t$. The $\ln t$ plays the role that $t$ plays for constant coefficients; the Cauchy–Euler lesson explains why.
+</Solution>
+</WorkedExample>
+
+<WorkedExample title="Spherical waves from an antenna (applied)">
+The radial part of a time-harmonic wave around a point source (acoustics, or one field component of a small antenna) satisfies
+$$
+u^{\prime\prime} + \frac{2}{r}u^{\prime} + k^2u = 0,\qquad r > 0.
+$$
+Check that $u_1 = \frac{\sin kr}{r}$ is a solution and find a second.
+
+<Solution>
+$ru_1 = \sin kr$, and the equation is equivalent to $(ru)^{\prime\prime} + k^2(ru) = 0$, so $u_1$ works. Now $p = \frac2r$, $e^{-\int p} = r^{-2}$, and
+$$
+u_2 = \frac{\sin kr}{r}\int\frac{r^{-2}}{\sin^2kr/r^2}\,dr = \frac{\sin kr}{r}\int\csc^2kr\,dr = \frac{\sin kr}{r}\cdot\left(-\frac{\cot kr}{k}\right) = -\frac{\cos kr}{kr}.
+$$
+Drop the constant: $u_2 = \frac{\cos kr}{r}$. Combining, $\frac{e^{\pm ikr}}{r}$ are the outgoing and incoming spherical waves: amplitude falling like $\frac1r$, which is why received power from an isotropic radiator falls like $\frac{1}{r^2}$.
+</Solution>
+</WorkedExample>
+
+<WorkedExample title="Forcing, in the same pass">
+Solve $t^2y^{\prime\prime} - 3ty^{\prime} + 4y = t^2$ for $t > 0$ using $y_1 = t^2$.
+
+<Solution>
+Standard form: $g = 1$. With $y = vt^2$ the reduced equation is $t^2w^{\prime} + (4t - 3t)w = 1$, i.e. $t^2w^{\prime} + tw = 1$, or $(tw)^{\prime} = \frac1t$. So
+$$
+tw = \ln t + C_1,\qquad v^{\prime} = w = \frac{\ln t}{t} + \frac{C_1}{t},\qquad v = \tfrac12(\ln t)^2 + C_1\ln t + C_2.
+$$
+Hence $y = t^2\left(\tfrac12(\ln t)^2 + C_1\ln t + C_2\right)$: the particular solution and the second homogeneous solution came out together.
+</Solution>
+</WorkedExample>
+
+<Callout kind="ee" title="Why EE cares">
+- **Critical damping.** A series RLC circuit with $R = 2\sqrt{L/C}$ has a double natural frequency, and reduction of order is the reason the second mode is $te^{-\alpha t}$. Critical damping is the fastest non-overshooting response, the target for many relay, meter and servo designs.
+- **Special functions.** Bessel functions (waveguides, coax, skin effect in round wires), Legendre functions (antenna patterns, potentials near spheres) and spherical Bessel functions (spherical waves) all come in pairs. Tables often give one closed form; reduction of order produces the partner.
+- **Transmission lines with tapered impedance** lead to variable-coefficient equations where a single exact solution is known for special tapers; reduction of order gives the other.
+</Callout>
+
+<Callout kind="warning">
+- **Not using standard form in the formula.** $p$ is the coefficient of $y^{\prime}$ after dividing by the coefficient of $y^{\prime\prime}$.
+- **Forgetting to multiply by $y_1$ at the end.** The integral gives $v$, not $y_2$.
+- **Keeping the constant of integration in $v$ and then calling the result "a second solution"**: $v = \int w + C$ gives $y_2 + Cy_1$, which is fine for a general solution but not a new, independent function.
+- **Using a $y_1$ that is not actually a solution.** The $v$ terms then fail to cancel; if your reduced equation still contains $v$, recheck $y_1$.
+</Callout>
+
+<Callout kind="tip" title="A shortcut for guessing y₁">
+Before reaching for reduction of order you need one solution. Quick tests (with $P y^{\prime\prime} + Q y^{\prime} + R y = 0$):
+- $y = e^t$ works if $P + Q + R = 0$; $y = e^{-t}$ works if $P - Q + R = 0$.
+- $y = t$ works if $Q + tR = 0$.
+- $y = e^{mt}$ works if $m^2P + mQ + R = 0$ holds identically in $t$.
+
+For example, $ty^{\prime\prime} - (t + 1)y^{\prime} + y = 0$ has $P + Q + R = t - t - 1 + 1 = 0$, so $e^t$ is a solution.
+</Callout>
+
+## Further reading
+
+- Paul Dawkins, [*Reduction of Order*](https://tutorial.math.lamar.edu/Classes/DE/ReductionofOrder.aspx), Paul's Online Notes: the substitution done in full on several examples.
+- William Trench, [*Elementary Differential Equations*, §5.6 Reduction of Order](https://math.libretexts.org/Bookshelves/Differential_Equations/Book%3A_Elementary_Differential_Equations_with_Boundary_Values_Problems_(Trench)/05%3A_Linear_Second_Order_Equations/5.06%3A_Reduction_of_Order), LibreTexts: includes the nonhomogeneous version.
+- Jiří Lebl, *Notes on Diffy Qs*, [§2.1 Second-order linear ODEs](https://www.jirka.org/diffyqs/html/solinear_section.html): reduction of order appears in the exercises.
+- Boyce, DiPrima and Meade, *Elementary Differential Equations and Boundary Value Problems*, §3.4 (repeated roots; reduction of order).

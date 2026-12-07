@@ -1,9 +1,174 @@
 ---
 id: diffeq.nonhomogeneous-systems
 title: Nonhomogeneous linear systems
-status: planned
+status: ready
 prerequisites:
   - diffeq.matrix-exponential
   - diffeq.variation-of-parameters
-estMinutes: 25
+estMinutes: 50
+description: Solve forced systems x' = Ax + g(t) by undetermined coefficients, diagonalization or variation of parameters, and read the result as the zero-input plus zero-state response of a state-space model.
+flags: [important-ee]
+summary:
+  - label: Structure
+    tex: '\mathbf{x} = \mathbf{x}_c + \mathbf{x}_p = \Phi(t)\mathbf{c} + \mathbf{x}_p'
+  - label: Constant forcing (A invertible)
+    tex: '\mathbf{x}^{\prime} = A\mathbf{x} + \mathbf{b}\ \Rightarrow\ \mathbf{x}_p = -A^{-1}\mathbf{b}'
+  - label: Exponential forcing (r not an eigenvalue)
+    tex: '\mathbf{g} = \mathbf{u}e^{rt}:\ \mathbf{x}_p = \mathbf{a}e^{rt},\ (rI - A)\mathbf{a} = \mathbf{u}'
+  - label: Resonant guess (r an eigenvalue)
+    tex: '\mathbf{x}_p = (\mathbf{a}t + \mathbf{b})e^{rt}'
+  - label: Variation of parameters
+    tex: '\mathbf{x}(t) = e^{At}\mathbf{x}_0 + \int_0^t e^{A(t - s)}\mathbf{g}(s)\,ds'
+  - label: State space and transfer function
+    tex: '\mathbf{x}^{\prime} = A\mathbf{x} + B\mathbf{u},\ y = C\mathbf{x} + Du:\quad H(s) = C(sI - A)^{-1}B + D'
 ---
+
+## The idea: same recipe, vector unknowns
+
+A forced system
+$$
+\mathbf{x}^{\prime} = A\mathbf{x} + \mathbf{g}(t)
+$$
+is what you get whenever a circuit has a source, a tank has an inflow, or a structure has an applied force. The structure is exactly the one you know from second-order equations: if $\mathbf{x}_p$ is any one solution, then $\mathbf{x} - \mathbf{x}_p$ solves the homogeneous system, so
+$$
+\mathbf{x} = \underbrace{c_1\mathbf{x}_1 + \cdots + c_n\mathbf{x}_n}_{\mathbf{x}_c} + \mathbf{x}_p.
+$$
+For a constant input this has a clean picture. The particular solution is a new equilibrium $\mathbf{x}_p = -A^{-1}\mathbf{b}$, and $\mathbf{x} - \mathbf{x}_p$ obeys $\mathbf{x}^{\prime} = A\mathbf{x}$. So the phase portrait is the familiar homogeneous one, **slid over** so its center sits at $\mathbf{x}_p$. Picture the spiral below with its origin moved to the DC operating point of the circuit.
+
+<LinearPhasePortrait preset="spiral" />
+
+## Method 1: undetermined coefficients
+
+Guess $\mathbf{x}_p$ with the same shape as $\mathbf{g}$, but with **vector** coefficients, and match terms.
+
+| Forcing $\mathbf{g}(t)$ | Guess for $\mathbf{x}_p$ | Equations for the coefficients |
+| --- | --- | --- |
+| constant $\mathbf{b}$ | $\mathbf{a}$ | $A\mathbf{a} = -\mathbf{b}$ |
+| $\mathbf{u}e^{rt}$ | $\mathbf{a}e^{rt}$ | $(rI - A)\mathbf{a} = \mathbf{u}$ |
+| $\mathbf{u}t + \mathbf{w}$ | $\mathbf{a}t + \mathbf{b}$ | $A\mathbf{a} = -\mathbf{u}$, $A\mathbf{b} = \mathbf{a} - \mathbf{w}$ |
+| $\mathbf{u}\cos\omega t + \mathbf{w}\sin\omega t$ | $\mathbf{a}\cos\omega t + \mathbf{b}\sin\omega t$ | $\omega\mathbf{b} = A\mathbf{a} + \mathbf{u}$, $-\omega\mathbf{a} = A\mathbf{b} + \mathbf{w}$ |
+
+<Theorem name="The resonant case">
+If $r$ is an eigenvalue of $A$, then $rI - A$ is singular and the guess $\mathbf{a}e^{rt}$ generally fails. Use
+$$
+\mathbf{x}_p = (\mathbf{a}t + \mathbf{b})e^{rt},\qquad (A - rI)\mathbf{a} = \mathbf{0},\qquad (A - rI)\mathbf{b} = \mathbf{a} - \mathbf{u}.
+$$
+So $\mathbf{a}$ is an eigenvector for $r$, scaled so that $\mathbf{a} - \mathbf{u}$ lies in the range of $A - rI$. Unlike the scalar case, you need **both** $\mathbf{a}t$ and $\mathbf{b}$: the guess $\mathbf{a}te^{rt}$ alone almost never works.
+</Theorem>
+
+## Method 2: diagonalize and decouple
+
+If $A = PDP^{-1}$, substitute $\mathbf{x} = P\mathbf{y}$. Then $\mathbf{y}^{\prime} = D\mathbf{y} + P^{-1}\mathbf{g}$, which is $n$ separate first-order linear equations $y_k^{\prime} = \lambda_k y_k + h_k(t)$, each solvable with an integrating factor. Map back with $\mathbf{x} = P\mathbf{y}$. In engineering this is **modal analysis**: each $y_k$ is one natural mode, driven by its share $h_k$ of the input.
+
+## Method 3: variation of parameters
+
+Replace the constants in $\mathbf{x}_c = \Phi(t)\mathbf{c}$ by functions: $\mathbf{x}_p = \Phi(t)\mathbf{u}(t)$. Substituting, the terms $\Phi^{\prime}\mathbf{u} = A\Phi\mathbf{u}$ cancel and what is left is $\Phi\mathbf{u}^{\prime} = \mathbf{g}$.
+
+<Theorem name="Variation of parameters for systems">
+If $\Phi$ is a fundamental matrix of $\mathbf{x}^{\prime} = A\mathbf{x}$, then
+$$
+\mathbf{x}_p(t) = \Phi(t)\int \Phi(t)^{-1}\mathbf{g}(t)\,dt.
+$$
+With $\Phi = e^{At}$ and $\mathbf{x}(0) = \mathbf{x}_0$, the complete solution is
+$$
+\mathbf{x}(t) = \underbrace{e^{At}\mathbf{x}_0}_{\text{zero-input response}} + \underbrace{\int_0^t e^{A(t - s)}\mathbf{g}(s)\,ds}_{\text{zero-state response}}.
+$$
+</Theorem>
+
+This works for **any** continuous $\mathbf{g}$ (such as $\sec t$ or $\ln t$), and it is valid for variable-coefficient systems too if $\Phi$ is known. The integral is a convolution: each instant of input $\mathbf{g}(s)$ is propagated forward by the state transition matrix for the remaining time $t - s$.
+
+## State-space models
+
+Engineers write a linear circuit or plant as
+$$
+\mathbf{x}^{\prime} = A\mathbf{x} + B\mathbf{u}(t),\qquad y = C\mathbf{x} + D\mathbf{u},
+$$
+where $\mathbf{x}$ holds the capacitor voltages and inductor currents (the energy-storage variables), $\mathbf{u}$ the sources, and $y$ the measured output. Taking Laplace transforms with zero initial state gives $\mathbf{X} = (sI - A)^{-1}B\,U$ and the **transfer function**
+$$
+H(s) = \frac{Y(s)}{U(s)} = C(sI - A)^{-1}B + D.
+$$
+Its poles are the eigenvalues of $A$. The impulse response is $h(t) = Ce^{At}B$ (plus $D\delta(t)$), and the zero-state response is the convolution $y = h * u$, the same integral as above.
+
+<KeyIdea>Forced response = natural modes (homogeneous solution) + one particular solution; with e^(At) this splits into the zero-input response e^(At)x0 and the convolution of e^(A(t − s)) with the input.</KeyIdea>
+
+## Worked examples
+
+<WorkedExample title="A constant input moves the equilibrium">
+Solve $\mathbf{x}^{\prime} = \begin{pmatrix} -2 & 1 \\ 1 & -2 \end{pmatrix}\mathbf{x} + \begin{pmatrix} 3 \\ 0 \end{pmatrix}$.
+
+<Solution>
+The eigenvalues are $-1$ (eigenvector $(1, 1)$) and $-3$ (eigenvector $(1, -1)$). For a constant input guess a constant: $A\mathbf{a} = -(3, 0)$, i.e. $-2a_1 + a_2 = -3$, $a_1 - 2a_2 = 0$, so $\mathbf{a} = (2, 1)$. Then
+$$
+\mathbf{x} = c_1\begin{pmatrix} 1 \\ 1 \end{pmatrix}e^{-t} + c_2\begin{pmatrix} 1 \\ -1 \end{pmatrix}e^{-3t} + \begin{pmatrix} 2 \\ 1 \end{pmatrix}.
+$$
+Both eigenvalues are negative, so every solution approaches the new equilibrium $(2, 1)$: a stable node centered at $(2, 1)$ instead of the origin.
+</Solution>
+</WorkedExample>
+
+<WorkedExample title="Exponential forcing, not resonant">
+Find a particular solution of $\mathbf{x}^{\prime} = \begin{pmatrix} 1 & 1 \\ 4 & 1 \end{pmatrix}\mathbf{x} + \begin{pmatrix} 0 \\ e^{t} \end{pmatrix}$.
+
+<Solution>
+The eigenvalues are $1 \pm 2 = 3, -1$, so $r = 1$ is not one of them. Guess $\mathbf{x}_p = \mathbf{a}e^{t}$; then $(I - A)\mathbf{a} = (0, 1)$:
+$$
+\begin{pmatrix} 0 & -1 \\ -4 & 0 \end{pmatrix}\mathbf{a} = \begin{pmatrix} 0 \\ 1 \end{pmatrix}\ \Rightarrow\ \mathbf{a} = \begin{pmatrix} -\frac14 \\ 0 \end{pmatrix},\qquad \mathbf{x}_p = \begin{pmatrix} -\frac14 e^{t} \\ 0 \end{pmatrix}.
+$$
+Notice that the forcing acts only on $x_2$, yet the particular solution lives entirely in $x_1$. In a coupled system, inputs and responses do not line up component by component.
+</Solution>
+</WorkedExample>
+
+<WorkedExample title="Decoupling a resonant system">
+Solve $\mathbf{x}^{\prime} = \begin{pmatrix} -2 & 1 \\ 1 & -2 \end{pmatrix}\mathbf{x} + \begin{pmatrix} 2e^{-t} \\ 3t \end{pmatrix}$ by diagonalization.
+
+<Solution>
+With $P = \begin{pmatrix} 1 & 1 \\ 1 & -1 \end{pmatrix}$ (eigenvalues $-1, -3$) and $P^{-1} = \frac12\begin{pmatrix} 1 & 1 \\ 1 & -1 \end{pmatrix}$, set $\mathbf{x} = P\mathbf{y}$:
+$$
+y_1^{\prime} = -y_1 + e^{-t} + \tfrac32 t,\qquad y_2^{\prime} = -3y_2 + e^{-t} - \tfrac32 t.
+$$
+The first equation is resonant ($e^{-t}$ matches its own rate $-1$): $y_1 = c_1e^{-t} + te^{-t} + \tfrac32 t - \tfrac32$. The second is not: $y_2 = c_2e^{-3t} + \tfrac12 e^{-t} - \tfrac12 t + \tfrac16$. Then $\mathbf{x} = P\mathbf{y}$:
+$$
+\mathbf{x} = c_1\begin{pmatrix} 1 \\ 1 \end{pmatrix}e^{-t} + c_2\begin{pmatrix} 1 \\ -1 \end{pmatrix}e^{-3t} + \begin{pmatrix} 1 \\ 1 \end{pmatrix}te^{-t} + \frac12\begin{pmatrix} 1 \\ -1 \end{pmatrix}e^{-t} + \begin{pmatrix} 1 \\ 2 \end{pmatrix}t - \frac13\begin{pmatrix} 4 \\ 5 \end{pmatrix}.
+$$
+Undetermined coefficients would need the guess $(\mathbf{a}t + \mathbf{b})e^{-t} + \mathbf{c}t + \mathbf{d}$: eight unknowns. Decoupling handled the resonance one scalar equation at a time.
+</Solution>
+</WorkedExample>
+
+<WorkedExample title="Step response of an RLC circuit in state-space form">
+A series RLC circuit with $L = 1$ H, $R = 2\ \Omega$, $C = 0.5$ F is switched onto a 1 V battery at $t = 0$ with no initial charge or current. With state $(q, i)$, $q^{\prime} = i$ and $i^{\prime} = 1 - 2q - 2i$. Find $q(t)$ and $i(t)$.
+
+<Solution>
+In state-space form $A = \begin{pmatrix} 0 & 1 \\ -2 & -2 \end{pmatrix}$, $B = (0, 1)$, $u = 1$. The constant input gives the DC state $\mathbf{x}_p = -A^{-1}B = (\tfrac12, 0)$: the capacitor ends at $q = CV = 0.5$ C with no current. The eigenvalues are $-1 \pm i$, so
+$$
+\begin{pmatrix} q \\ i \end{pmatrix} = \begin{pmatrix} \frac12 \\ 0 \end{pmatrix} + e^{-t}\left[c_1\begin{pmatrix} \cos t \\ -\cos t - \sin t \end{pmatrix} + c_2\begin{pmatrix} \sin t \\ \cos t - \sin t \end{pmatrix}\right].
+$$
+The initial state $(0, 0)$ gives $q(0) = \frac12 + c_1 = 0$ and $i(0) = -c_1 + c_2 = 0$, so $c_1 = c_2 = -\frac12$. Apply the constants to the **full** solution, particular part included:
+$$
+q(t) = \frac12 - \frac12e^{-t}(\cos t + \sin t),\qquad i(t) = e^{-t}\sin t.
+$$
+The charge overshoots $0.5$ C slightly (underdamped, $\zeta = 1/\sqrt2$) and settles with time constant 1 s.
+</Solution>
+</WorkedExample>
+
+<Callout kind="ee" title="Why an EE cares: every linear circuit is x' = Ax + Bu">
+- **State variables are energy stores.** Pick one capacitor voltage per capacitor and one inductor current per inductor; KCL and KVL then give $\mathbf{x}^{\prime} = A\mathbf{x} + B\mathbf{u}$ directly. This is how SPICE, MATLAB's `ss` and every modern control course represent a circuit.
+- **Zero-input plus zero-state.** The formula $e^{At}\mathbf{x}_0 + \int_0^t e^{A(t - s)}B\mathbf{u}(s)\,ds$ is the time-domain version of "initial-condition response plus transfer function times input".
+- **DC operating point.** For a constant source, $\mathbf{x}_{ss} = -A^{-1}B\mathbf{u}$ is what you would get by opening capacitors and shorting inductors. It exists exactly when $0$ is not an eigenvalue of $A$.
+</Callout>
+
+<Callout kind="warning">
+- **Scalar habits in the resonant case.** For systems the resonant guess is $(\mathbf{a}t + \mathbf{b})e^{rt}$, not $\mathbf{a}te^{rt}$.
+- **Guessing only the forced components.** If $\mathbf{g} = (0, e^{t})$, the guess still needs a nonzero first component: use a full vector $\mathbf{a}$.
+- **Forgetting to apply initial conditions to the full solution.** The constants $c_k$ come from $\mathbf{x}_c(0) + \mathbf{x}_p(0) = \mathbf{x}_0$, not from $\mathbf{x}_c(0) = \mathbf{x}_0$.
+- **Using $e^{At}e^{-As}$ for a variable-coefficient system.** The convolution form $e^{A(t - s)}$ needs constant $A$; in general use $\Phi(t)\Phi(s)^{-1}$.
+</Callout>
+
+<Callout kind="tip" title="Triangular systems: back-substitute">
+If $A$ is triangular (cascaded tanks, buffered RC stages, a radioactive decay chain), you do not need eigenvectors or any matrix method. Solve the last equation that involves only one unknown, substitute into the next, and work your way through with scalar integrating factors. Each stage is a first-order linear equation whose forcing is the output of the stage before it.
+</Callout>
+
+## Further reading
+
+- Paul Dawkins, [*Nonhomogeneous Systems*](https://tutorial.math.lamar.edu/classes/de/nonhomogeneoussystems.aspx), Paul's Online Notes.
+- Jiří Lebl, *Notes on Diffy Qs*, [§3.9 Nonhomogeneous systems](https://www.jirka.org/diffyqs/html/nonhomogsys_section.html), including the eigenvector decomposition method.
+- Grant Gustafson, [*Systems: exponential matrix and variation of parameters*](https://www.math.utah.edu/~gustafso/s2015/2280/systemsExponentialVariationParameters.pdf) (University of Utah).
+- Boyce and DiPrima, *Elementary Differential Equations*, §7.9 (nonhomogeneous linear systems).

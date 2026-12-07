@@ -1,0 +1,468 @@
+topic: diffeq.higher-order-to-systems
+problems:
+  - id: diffeq.higher-order-to-systems.p01
+    difficulty: 1
+    statement: 'Write $y^{\prime\prime} + 5y^{\prime} + 6y = 0$ as a first-order system $\mathbf{x}^{\prime} = A\mathbf{x}$ and give its general solution.'
+    hints:
+      - >-
+        Use the state variables $x_1 = y$ and $x_2 = y^{\prime}$.
+      - >-
+        $x_1^{\prime} = x_2$ by definition, and $x_2^{\prime} = y^{\prime\prime} = -6x_1 - 5x_2$ from the equation.
+    steps:
+      - math: 'x_1 = y,\quad x_2 = y^{\prime}'
+        why: One state variable per initial condition the equation needs.
+      - math: 'x_1^{\prime} = x_2,\qquad x_2^{\prime} = -6x_1 - 5x_2,\qquad A = \begin{pmatrix} 0 & 1 \\ -6 & -5 \end{pmatrix}'
+        why: The first equation is the definition of $x_2$; the second solves the ODE for $y^{\prime\prime}$.
+        check:
+          type: eigen
+          matrix: [['0', '1'], ['-6', '-5']]
+          eigenvalues: ['-2', '-3']
+      - math: 'x_1 = C_1 e^{-2t} + C_2 e^{-3t},\qquad x_2 = x_1^{\prime} = -2C_1 e^{-2t} - 3C_2 e^{-3t}'
+        why: The characteristic roots of $r^2 + 5r + 6$ are $-2$ and $-3$ (also the eigenvalues of $A$). The second component is the derivative of the first, no new constants.
+        expr: 'C1*exp(-2*t) + C2*exp(-3*t)'
+    answer: '$\mathbf{x}^{\prime} = \begin{pmatrix} 0 & 1 \\ -6 & -5 \end{pmatrix}\mathbf{x}$, with $x_1 = C_1 e^{-2t} + C_2 e^{-3t}$, $x_2 = -2C_1 e^{-2t} - 3C_2 e^{-3t}$'
+    commonMistakes:
+      - >-
+        Writing the last row as $(6, 5)$: moving the terms to the right side changes their signs.
+      - >-
+        Giving $x_2$ its own new constants $C_3, C_4$; it is determined by $x_1$.
+    verify:
+      type: ode-system
+      var: t
+      funcs: [x1, x2]
+      odes: ["x1' = x2", "x2' = -6*x1 - 5*x2"]
+      solution:
+        x1: 'C1*exp(-2*t) + C2*exp(-3*t)'
+        x2: '-2*C1*exp(-2*t) - 3*C2*exp(-3*t)'
+
+  - id: diffeq.higher-order-to-systems.p02
+    difficulty: 1
+    statement: 'Convert $y^{\prime\prime} + 4y = 0$, $y(0) = 1$, $y^{\prime}(0) = -2$ to a first-order initial value problem, and solve it.'
+    hints:
+      - >-
+        Let $x_1 = y$, $x_2 = y^{\prime}$. The two scalar initial conditions become one vector initial condition.
+      - >-
+        The general solution is $y = C_1\cos 2t + C_2\sin 2t$; fit $C_1$ and $C_2$ to $\mathbf{x}(0) = (1, -2)$.
+    steps:
+      - math: '\mathbf{x}^{\prime} = \begin{pmatrix} 0 & 1 \\ -4 & 0 \end{pmatrix}\mathbf{x},\qquad \mathbf{x}(0) = \begin{pmatrix} 1 \\ -2 \end{pmatrix}'
+        why: The missing $y^{\prime}$ term puts a $0$ in the lower-right slot. The initial vector lists $y(0)$ then $y^{\prime}(0)$, in the order of the state variables.
+        check:
+          type: eigen
+          matrix: [['0', '1'], ['-4', '0']]
+          eigenvalues: ['2*I', '-2*I']
+      - math: 'x_1 = C_1\cos 2t + C_2\sin 2t,\quad x_1(0) = C_1 = 1,\quad x_2(0) = 2C_2 = -2'
+        why: The eigenvalues $\pm 2i$ give cosines and sines of $2t$. Then $x_2 = x_1^{\prime}$ fixes $C_2 = -1$.
+      - math: 'x_1 = \cos 2t - \sin 2t,\qquad x_2 = -2\sin 2t - 2\cos 2t'
+        why: Substitute the constants. Check that $x_2(0) = -2$.
+        expr: 'cos(2*t) - sin(2*t)'
+    answer: '$x_1 = \cos 2t - \sin 2t$, $x_2 = -2\sin 2t - 2\cos 2t$'
+    commonMistakes:
+      - >-
+        Putting the $-4$ in the upper-right corner instead of the lower-left.
+      - >-
+        Applying $y^{\prime}(0) = -2$ to $x_1$ instead of to $x_2$.
+    verify:
+      type: ode-system
+      var: t
+      funcs: [x1, x2]
+      odes: ["x1' = x2", "x2' = -4*x1"]
+      solution:
+        x1: 'cos(2*t) - sin(2*t)'
+        x2: '-2*sin(2*t) - 2*cos(2*t)'
+      ics: {"x1(0)": 1, "x2(0)": -2}
+
+  - id: diffeq.higher-order-to-systems.p03
+    difficulty: 1
+    statement: 'Write $y^{\prime\prime\prime} - 6y^{\prime\prime} + 11y^{\prime} - 6y = 0$ as a system $\mathbf{x}^{\prime} = A\mathbf{x}$. Find the eigenvalues of $A$ and an eigenvector for each.'
+    hints:
+      - >-
+        Three state variables: $x_1 = y$, $x_2 = y^{\prime}$, $x_3 = y^{\prime\prime}$. The last row holds the negated coefficients.
+      - >-
+        The characteristic polynomial of the companion matrix is $\lambda^3 - 6\lambda^2 + 11\lambda - 6$. Try $\lambda = 1$.
+      - >-
+        For a companion matrix, $(1, \lambda, \lambda^2)$ is an eigenvector.
+    steps:
+      - math: 'A = \begin{pmatrix} 0 & 1 & 0 \\ 0 & 0 & 1 \\ 6 & -11 & 6 \end{pmatrix}'
+        why: Solve for $y^{\prime\prime\prime} = 6y - 11y^{\prime} + 6y^{\prime\prime}$; those coefficients form the last row in the order $x_1, x_2, x_3$.
+      - math: '\det(\lambda I - A) = \lambda^3 - 6\lambda^2 + 11\lambda - 6 = (\lambda - 1)(\lambda - 2)(\lambda - 3)'
+        why: The companion matrix always reproduces the characteristic polynomial of the equation. $\lambda = 1$ is a root (the coefficients sum to 0), then factor the quadratic.
+        check:
+          type: equal
+          lhs: '(Matrix([[lam, 0, 0], [0, lam, 0], [0, 0, lam]]) - Matrix([[0, 1, 0], [0, 0, 1], [6, -11, 6]])).det()'
+          rhs: '(lam - 1)*(lam - 2)*(lam - 3)'
+      - math: '\mathbf{v}_1 = \begin{pmatrix} 1 \\ 1 \\ 1 \end{pmatrix},\quad \mathbf{v}_2 = \begin{pmatrix} 1 \\ 2 \\ 4 \end{pmatrix},\quad \mathbf{v}_3 = \begin{pmatrix} 1 \\ 3 \\ 9 \end{pmatrix}'
+        why: The state of $y = e^{\lambda t}$ is $(1, \lambda, \lambda^2)e^{\lambda t}$, so $(1, \lambda, \lambda^2)$ is an eigenvector.
+    answer: 'Eigenvalues $1, 2, 3$ with eigenvectors $(1, 1, 1)$, $(1, 2, 4)$, $(1, 3, 9)$'
+    commonMistakes:
+      - >-
+        Forgetting to negate: the last row is $(6, -11, 6)$, not $(-6, 11, -6)$.
+      - >-
+        Placing the 1s on the diagonal instead of the superdiagonal.
+    verify:
+      type: eigen
+      matrix: [['0', '1', '0'], ['0', '0', '1'], ['6', '-11', '6']]
+      eigenvalues: ['1', '2', '3']
+      eigenvectors:
+        - {value: '1', vector: ['1', '1', '1']}
+        - {value: '2', vector: ['1', '2', '4']}
+        - {value: '3', vector: ['1', '3', '9']}
+
+  - id: diffeq.higher-order-to-systems.p04
+    difficulty: 2
+    statement: 'Solve $x^{\prime} = x + 2y$, $y^{\prime} = 3x + 2y$, $x(0) = 1$, $y(0) = 0$ by eliminating $y$.'
+    hints:
+      - >-
+        Solve the first equation for $y$, differentiate, and substitute into the second.
+      - >-
+        You should get $x^{\prime\prime} - 3x^{\prime} - 4x = 0$ (trace $3$, determinant $-4$).
+      - >-
+        After finding $x$, get $y$ from $y = \frac12(x^{\prime} - x)$, with no new constants.
+    steps:
+      - math: 'y = \tfrac12(x^{\prime} - x)\ \Rightarrow\ \tfrac12(x^{\prime\prime} - x^{\prime}) = 3x + (x^{\prime} - x)'
+        why: Substitute $y$ and $y^{\prime}$ into the second equation.
+      - math: 'x^{\prime\prime} - 3x^{\prime} - 4x = 0,\qquad r = 4,\ -1'
+        why: Multiply by 2 and collect. The coefficients are $-T$ and $D$ of the matrix, as they must be.
+        check:
+          type: ode
+          var: t
+          func: x
+          ode: "x'' - 3*x' - 4*x = 0"
+          solution: 'C1*exp(4*t) + C2*exp(-t)'
+      - math: 'x = C_1 e^{4t} + C_2 e^{-t},\qquad y = \tfrac32 C_1 e^{4t} - C_2 e^{-t}'
+        why: Use $y = \frac12(x^{\prime} - x)$.
+      - math: 'C_1 + C_2 = 1,\ \ \tfrac32 C_1 - C_2 = 0\ \Rightarrow\ C_1 = \tfrac25,\ C_2 = \tfrac35'
+        why: Apply $x(0) = 1$ and $y(0) = 0$. Adding the equations gives $\frac52 C_1 = 1$.
+        expr: '2*exp(4*t)/5 + 3*exp(-t)/5'
+    answer: '$x = \frac25 e^{4t} + \frac35 e^{-t}$, $y = \frac35 e^{4t} - \frac35 e^{-t}$'
+    commonMistakes:
+      - >-
+        Solving the second-order equation for $y$ too and introducing four constants: then the system is not satisfied for most choices.
+      - >-
+        Using $x^{\prime}(0) = 0$ as an initial condition; in fact $x^{\prime}(0) = x(0) + 2y(0) = 1$.
+    verify:
+      type: ode-system
+      var: t
+      funcs: [x, y]
+      odes: ["x' = x + 2*y", "y' = 3*x + 2*y"]
+      solution:
+        x: '2*exp(4*t)/5 + 3*exp(-t)/5'
+        y: '3*exp(4*t)/5 - 3*exp(-t)/5'
+      ics: {"x(0)": 1, "y(0)": 0}
+
+  - id: diffeq.higher-order-to-systems.p05
+    difficulty: 2
+    statement: 'A $2$ kg mass on a spring ($k = 4$ N/m) with damping $c = 6$ N·s/m starts at rest at equilibrium. At $t = 0$ a constant force of $10$ N is switched on. Write the motion as a first-order system in position $x$ and velocity $v$, and solve it.'
+    hints:
+      - >-
+        Newton: $2x^{\prime\prime} + 6x^{\prime} + 4x = 10$. Divide by the mass first.
+      - >-
+        The system is $x^{\prime} = v$, $v^{\prime} = -2x - 3v + 5$. Its equilibrium (where both derivatives vanish) is $x = \frac52$, $v = 0$.
+      - >-
+        Write $x = \frac52 + C_1 e^{-t} + C_2 e^{-2t}$ and use $x(0) = 0$, $v(0) = 0$.
+    steps:
+      - math: 'x^{\prime} = v,\qquad v^{\prime} = -2x - 3v + 5'
+        why: Divide $2x^{\prime\prime} + 6x^{\prime} + 4x = 10$ by $m = 2$ and solve for $x^{\prime\prime} = v^{\prime}$. The constant force appears as a forcing vector $(0, 5)$.
+      - math: '\lambda^2 + 3\lambda + 2 = 0\ \Rightarrow\ \lambda = -1,\ -2'
+        why: >-
+          Trace $-3$, determinant $2$. Both negative real: overdamped, no oscillation.
+        check:
+          type: eigen
+          matrix: [['0', '1'], ['-2', '-3']]
+          eigenvalues: ['-1', '-2']
+      - math: 'x = \tfrac52 + C_1 e^{-t} + C_2 e^{-2t},\quad \tfrac52 + C_1 + C_2 = 0,\quad -C_1 - 2C_2 = 0'
+        why: The new rest position $\frac{10}{4}$ m is a particular solution. The initial conditions give $C_2 = \frac52$, $C_1 = -5$.
+        expr: '5/2 - 5*exp(-t) + 5*exp(-2*t)/2'
+      - math: 'v = x^{\prime} = 5e^{-t} - 5e^{-2t}'
+        why: Differentiate; check $v(0) = 0$.
+    answer: '$x = \frac52 - 5e^{-t} + \frac52 e^{-2t}$ m, $v = 5e^{-t} - 5e^{-2t}$ m/s'
+    commonMistakes:
+      - >-
+        Forgetting to divide the force by the mass: the forcing term is $5$, not $10$.
+      - >-
+        Leaving out the particular solution and fitting $C_1 e^{-t} + C_2 e^{-2t}$ alone to the initial data.
+    verify:
+      type: ode-system
+      var: t
+      funcs: [x, v]
+      odes: ["x' = v", "v' = -2*x - 3*v + 5"]
+      solution:
+        x: '5/2 - 5*exp(-t) + 5*exp(-2*t)/2'
+        v: '5*exp(-t) - 5*exp(-2*t)'
+      ics: {"x(0)": 0, "v(0)": 0}
+
+  - id: diffeq.higher-order-to-systems.p06
+    difficulty: 2
+    statement: 'A series RLC circuit has $L = 1$ H, $R = 4\ \Omega$, $C = \frac13$ F and no source. The capacitor starts at $v_C(0) = 2$ V with no current, $i(0) = 0$. Write the state equations for $v_C$ and the inductor current $i$, and solve them.'
+    hints:
+      - >-
+        Capacitor: $C v_C^{\prime} = i$. Inductor (KVL around the loop): $L i^{\prime} = -R i - v_C$.
+      - >-
+        The matrix is $\begin{pmatrix} 0 & 3 \\ -1 & -4 \end{pmatrix}$ with eigenvalues $-1$ and $-3$.
+      - >-
+        Solve for $v_C$ by elimination ($v_C^{\prime\prime} + 4v_C^{\prime} + 3v_C = 0$), then $i = \frac13 v_C^{\prime}$.
+    steps:
+      - math: 'v_C^{\prime} = 3i,\qquad i^{\prime} = -v_C - 4i'
+        why: Divide $C v_C^{\prime} = i$ by $C = \frac13$, and $L i^{\prime} = -Ri - v_C$ by $L = 1$.
+        check:
+          type: eigen
+          matrix: [['0', '3'], ['-1', '-4']]
+          eigenvalues: ['-1', '-3']
+      - math: 'v_C = A e^{-t} + B e^{-3t},\quad v_C(0) = A + B = 2,\quad v_C^{\prime}(0) = 3i(0) = 0'
+        why: The second condition on $v_C$ comes from the first state equation, not from guessing.
+      - math: '-A - 3B = 0\ \Rightarrow\ A = 3,\ B = -1'
+        why: Solve the two linear equations.
+        expr: '3*exp(-t) - exp(-3*t)'
+      - math: 'i = \tfrac13 v_C^{\prime} = -e^{-t} + e^{-3t}'
+        why: >-
+          Differentiate $v_C$ and divide by 3. The current is negative: the capacitor discharges.
+    answer: '$v_C = 3e^{-t} - e^{-3t}$ V, $i = -e^{-t} + e^{-3t}$ A'
+    commonMistakes:
+      - >-
+        Writing $v_C^{\prime} = \frac13 i$: the capacitor law is $i = C v_C^{\prime}$, so $v_C^{\prime} = i/C = 3i$.
+      - >-
+        Sign error in KVL: the capacitor voltage opposes the current, $L i^{\prime} = -Ri - v_C$.
+    verify:
+      type: ode-system
+      var: t
+      funcs: [v, w]
+      odes: ["v' = 3*w", "w' = -v - 4*w"]
+      solution:
+        v: '3*exp(-t) - exp(-3*t)'
+        w: '-exp(-t) + exp(-3*t)'
+      ics: {"v(0)": 2, "w(0)": 0}
+
+  - id: diffeq.higher-order-to-systems.p07
+    difficulty: 2
+    statement: 'Write the undamped pendulum $\theta^{\prime\prime} + 4\sin\theta = 0$ as a first-order system in $\theta$ and $\omega = \theta^{\prime}$. Then divide the two equations to get $d\omega/d\theta$ and find the conserved quantity (the energy) whose level curves are the trajectories.'
+    hints:
+      - >-
+        $\theta^{\prime} = \omega$, $\omega^{\prime} = -4\sin\theta$. The system is nonlinear, so there is no matrix, but the conversion works the same way.
+      - >-
+        $\dfrac{d\omega}{d\theta} = \dfrac{\omega^{\prime}}{\theta^{\prime}} = \dfrac{-4\sin\theta}{\omega}$ is separable.
+    steps:
+      - math: '\theta^{\prime} = \omega,\qquad \omega^{\prime} = -4\sin\theta'
+        why: State variables are the angle and the angular velocity.
+      - math: '\frac{d\omega}{d\theta} = -\frac{4\sin\theta}{\omega}\ \Rightarrow\ \omega\,d\omega = -4\sin\theta\,d\theta'
+        why: Along a trajectory, the chain rule gives $d\omega/d\theta = \omega^{\prime}/\theta^{\prime}$. Separate.
+      - math: '\tfrac12\omega^2 - 4\cos\theta = E'
+        why: Integrate both sides. Kinetic plus potential energy (per unit $mL^2$) is constant along each trajectory.
+        expr: 'y**2/2 - 4*cos(x)'
+    answer: '$\theta^{\prime} = \omega$, $\omega^{\prime} = -4\sin\theta$; trajectories are $\frac12\omega^2 - 4\cos\theta = E$'
+    commonMistakes:
+      - >-
+        Replacing $\sin\theta$ by $\theta$ here: that is a linearization, valid only for small swings, and not what was asked.
+      - >-
+        Sign error giving $\frac12\omega^2 + 4\cos\theta$: the integral of $-4\sin\theta$ is $+4\cos\theta$ on the right side, which becomes $-4\cos\theta$ when moved left.
+    verify:
+      type: ode-implicit
+      var: x
+      func: y
+      F: 'y**2/2 - 4*cos(x)'
+      rhs: '-4*sin(x)/y'
+      domain: {x: [-3, 3], y: [0.5, 3]}
+
+  - id: diffeq.higher-order-to-systems.p08
+    difficulty: 2
+    statement: 'An undamped spring–mass system $x^{\prime\prime} + x = \cos 2t$ starts at rest at equilibrium. Write it in state-space form $\mathbf{x}^{\prime} = A\mathbf{x} + B u(t)$ and solve for position and velocity.'
+    hints:
+      - >-
+        State $(x, v)$ with $v = x^{\prime}$; the input $u(t) = \cos 2t$ enters only the velocity equation, so $B = (0, 1)$.
+      - >-
+        Try a particular solution $x_p = K\cos 2t$; the homogeneous part is $C_1\cos t + C_2\sin t$.
+    steps:
+      - math: '\begin{pmatrix} x \\ v \end{pmatrix}^{\prime} = \begin{pmatrix} 0 & 1 \\ -1 & 0 \end{pmatrix}\begin{pmatrix} x \\ v \end{pmatrix} + \begin{pmatrix} 0 \\ 1 \end{pmatrix}\cos 2t'
+        why: State-space form, with input matrix $B$ selecting which equation the force drives.
+      - math: 'x_p = K\cos 2t:\ (-4K + K)\cos 2t = \cos 2t\ \Rightarrow\ K = -\tfrac13'
+        why: The forcing frequency $2$ differs from the natural frequency $1$, so no resonance factor $t$ is needed.
+        check:
+          type: ode
+          var: t
+          func: x
+          ode: "x'' + x = cos(2*t)"
+          solution: '-cos(2*t)/3'
+      - math: 'x = C_1\cos t + C_2\sin t - \tfrac13\cos 2t,\quad x(0) = 0 \Rightarrow C_1 = \tfrac13,\quad v(0) = C_2 = 0'
+        why: Fit the initial state $(0, 0)$.
+        expr: '(cos(t) - cos(2*t))/3'
+      - math: 'v = x^{\prime} = \tfrac13\left(-\sin t + 2\sin 2t\right)'
+        why: The velocity is the second state variable.
+    answer: '$x = \frac13(\cos t - \cos 2t)$, $v = \frac13(2\sin 2t - \sin t)$'
+    commonMistakes:
+      - >-
+        Putting the input in the first equation, $x^{\prime} = v + \cos 2t$: a force changes acceleration, not position directly.
+      - >-
+        Forgetting the homogeneous part, so the solution does not start at rest.
+    verify:
+      type: ode-system
+      var: t
+      funcs: [x, v]
+      odes: ["x' = v", "v' = -x + cos(2*t)"]
+      solution:
+        x: '(cos(t) - cos(2*t))/3'
+        v: '(-sin(t) + 2*sin(2*t))/3'
+      ics: {"x(0)": 0, "v(0)": 0}
+
+  - id: diffeq.higher-order-to-systems.p09
+    difficulty: 3
+    statement: 'Solve $x^{\prime} = -x + y$, $y^{\prime} = -4x - y$, $x(0) = 1$, $y(0) = 1$ by reducing to a second-order equation for $x$.'
+    hints:
+      - >-
+        $y = x^{\prime} + x$. Substitute into the second equation.
+      - >-
+        You get $x^{\prime\prime} + 2x^{\prime} + 5x = 0$, with roots $-1 \pm 2i$.
+      - >-
+        The second condition for $x$ is $x^{\prime}(0) = -x(0) + y(0) = 0$.
+    steps:
+      - math: 'y = x^{\prime} + x,\quad y^{\prime} = x^{\prime\prime} + x^{\prime} = -4x - (x^{\prime} + x)'
+        why: Eliminate $y$ using the first equation.
+      - math: 'x^{\prime\prime} + 2x^{\prime} + 5x = 0,\qquad r = -1 \pm 2i'
+        why: Collect terms; $T = -2$, $D = 1 + 4 = 5$.
+        check:
+          type: eigen
+          matrix: [['-1', '1'], ['-4', '-1']]
+          eigenvalues: ['-1 + 2*I', '-1 - 2*I']
+      - math: 'x = e^{-t}(C_1\cos 2t + C_2\sin 2t),\quad C_1 = 1,\quad -C_1 + 2C_2 = x^{\prime}(0) = 0'
+        why: '$x(0) = 1$ gives $C_1 = 1$; the first equation at $t = 0$ gives $x^{\prime}(0) = -1 + 1 = 0$, so $C_2 = \frac12$.'
+        expr: 'exp(-t)*(cos(2*t) + sin(2*t)/2)'
+      - math: 'y = x^{\prime} + x = e^{-t}(\cos 2t - 2\sin 2t)'
+        why: 'Differentiate: $x^{\prime} = -\frac52 e^{-t}\sin 2t$, then add $x$.'
+    answer: '$x = e^{-t}\left(\cos 2t + \frac12\sin 2t\right)$, $y = e^{-t}(\cos 2t - 2\sin 2t)$'
+    commonMistakes:
+      - >-
+        Using $x^{\prime}(0) = 1$ (copying $y(0)$) instead of computing it from the system.
+      - >-
+        Sign slip in $y^{\prime} = -4x - y$ after substituting $y = x^{\prime} + x$: the $-y$ contributes $-x^{\prime} - x$.
+    verify:
+      type: ode-system
+      var: t
+      funcs: [x, y]
+      odes: ["x' = -x + y", "y' = -4*x - y"]
+      solution:
+        x: 'exp(-t)*(cos(2*t) + sin(2*t)/2)'
+        y: 'exp(-t)*(cos(2*t) - 2*sin(2*t))'
+      ics: {"x(0)": 1, "y(0)": 1}
+
+  - id: diffeq.higher-order-to-systems.p10
+    difficulty: 3
+    statement: 'Two loops each contain a $1$ H inductor. Loop 1 has its own $1\ \Omega$ resistor, loop 2 has its own $1\ \Omega$ resistor, and they share a $2\ \Omega$ resistor. KVL gives $i_1^{\prime} = -3i_1 + 2i_2$, $i_2^{\prime} = 2i_1 - 3i_2$. With $i_1(0) = 1$ A and $i_2(0) = 0$, find both mesh currents.'
+    hints:
+      - >-
+        Eliminate: from the first equation $i_2 = \frac12(i_1^{\prime} + 3i_1)$.
+      - >-
+        $i_1^{\prime\prime} + 6i_1^{\prime} + 5i_1 = 0$, roots $-1$ and $-5$.
+      - >-
+        $i_1^{\prime}(0) = -3(1) + 2(0) = -3$.
+    steps:
+      - math: 'i_1^{\prime\prime} + 6i_1^{\prime} + 5i_1 = 0'
+        why: Trace $-6$, determinant $9 - 4 = 5$. Equivalently, substitute $i_2 = \frac12(i_1^{\prime} + 3i_1)$ into the second equation.
+        check:
+          type: eigen
+          matrix: [['-3', '2'], ['2', '-3']]
+          eigenvalues: ['-1', '-5']
+          eigenvectors:
+            - {value: '-1', vector: ['1', '1']}
+            - {value: '-5', vector: ['1', '-1']}
+      - math: 'i_1 = a e^{-t} + b e^{-5t},\quad a + b = 1,\quad -a - 5b = -3'
+        why: Apply $i_1(0) = 1$ and $i_1^{\prime}(0) = -3$. Subtracting gives $b = \frac12$, $a = \frac12$.
+        expr: '(exp(-t) + exp(-5*t))/2'
+      - math: 'i_2 = \tfrac12(i_1^{\prime} + 3i_1) = \tfrac12\left(e^{-t} - e^{-5t}\right)'
+        why: 'Compute $i_1^{\prime} + 3i_1 = \left(-\frac12 + \frac32\right)e^{-t} + \left(-\frac52 + \frac32\right)e^{-5t}$.'
+      - math: '\text{slow mode } (1, 1)e^{-t},\qquad \text{fast mode } (1, -1)e^{-5t}'
+        why: In the slow mode the currents are equal and the shared resistor carries no current; in the fast mode they oppose and the shared resistor dissipates heavily.
+    answer: '$i_1 = \frac12\left(e^{-t} + e^{-5t}\right)$ A, $i_2 = \frac12\left(e^{-t} - e^{-5t}\right)$ A'
+    commonMistakes:
+      - >-
+        Applying $i_2(0) = 0$ as $i_1^{\prime}(0) = 0$; the derivative comes from the first state equation.
+      - >-
+        Forgetting that current induced in loop 2 starts at zero and rises before decaying: $i_2$ is not a pure exponential.
+    verify:
+      type: ode-system
+      var: t
+      funcs: [p, q]
+      odes: ["p' = -3*p + 2*q", "q' = 2*p - 3*q"]
+      solution:
+        p: '(exp(-t) + exp(-5*t))/2'
+        q: '(exp(-t) - exp(-5*t))/2'
+      ics: {"p(0)": 1, "q(0)": 0}
+
+  - id: diffeq.higher-order-to-systems.p11
+    difficulty: 3
+    statement: 'Write $y^{\prime\prime\prime} + 3y^{\prime\prime} + 3y^{\prime} + y = 0$, $y(0) = 1$, $y^{\prime}(0) = 0$, $y^{\prime\prime}(0) = 0$ as a $3\times 3$ system, find the eigenvalues of its matrix, and solve.'
+    hints:
+      - >-
+        The characteristic polynomial is $(\lambda + 1)^3$.
+      - >-
+        A triple root $-1$ gives $y = e^{-t}(c_0 + c_1 t + c_2 t^2)$.
+      - >-
+        The companion matrix has only one eigenvector, $(1, -1, 1)$; the system is defective, which is why powers of $t$ appear.
+    steps:
+      - math: 'A = \begin{pmatrix} 0 & 1 & 0 \\ 0 & 0 & 1 \\ -1 & -3 & -3 \end{pmatrix},\qquad \mathbf{x}(0) = \begin{pmatrix} 1 \\ 0 \\ 0 \end{pmatrix}'
+        why: Negated coefficients in the last row, initial data stacked in order.
+        check:
+          type: eigen
+          matrix: [['0', '1', '0'], ['0', '0', '1'], ['-1', '-3', '-3']]
+          eigenvalues: ['-1', '-1', '-1']
+          eigenvectors:
+            - {value: '-1', vector: ['1', '-1', '1']}
+      - math: 'y = e^{-t}(c_0 + c_1 t + c_2 t^2),\quad c_0 = 1,\quad -c_0 + c_1 = 0,\quad c_0 - 2c_1 + 2c_2 = 0'
+        why: Repeated-root solutions from Unit 3. Evaluate $y$, $y^{\prime}$, $y^{\prime\prime}$ at $0$ (product rule), which gives $c_1 = 1$, $c_2 = \frac12$.
+        expr: 'exp(-t)*(1 + t + t**2/2)'
+      - math: 'x_2 = y^{\prime} = -\tfrac12 t^2 e^{-t},\qquad x_3 = y^{\prime\prime} = \left(\tfrac12 t^2 - t\right)e^{-t}'
+        why: The other state variables are the derivatives; most terms cancel.
+    answer: '$y = x_1 = e^{-t}\left(1 + t + \frac12 t^2\right)$, $x_2 = -\frac12 t^2 e^{-t}$, $x_3 = \left(\frac12 t^2 - t\right)e^{-t}$'
+    commonMistakes:
+      - >-
+        Using $e^{-t}, e^{-t}, e^{-t}$ as three solutions: they are the same function. A repeated root needs factors $t$ and $t^2$.
+      - >-
+        Errors in $y^{\prime\prime}(0)$: differentiate $e^{-t}p(t)$ as $e^{-t}(p^{\prime\prime} - 2p^{\prime} + p)$.
+    verify:
+      type: ode-system
+      var: t
+      funcs: [x1, x2, x3]
+      odes: ["x1' = x2", "x2' = x3", "x3' = -x1 - 3*x2 - 3*x3"]
+      solution:
+        x1: 'exp(-t)*(1 + t + t**2/2)'
+        x2: '-t**2*exp(-t)/2'
+        x3: '(t**2/2 - t)*exp(-t)'
+      ics: {"x1(0)": 1, "x2(0)": 0, "x3(0)": 0}
+
+  - id: diffeq.higher-order-to-systems.p12
+    difficulty: 3
+    statement: 'Two $1$ kg carts are joined wall–spring–cart–spring–cart–spring–wall with all springs $k = 1$ N/m, so $x_1^{\prime\prime} = -2x_1 + x_2$ and $x_2^{\prime\prime} = x_1 - 2x_2$. Write this as a first-order system in $\mathbf{u} = (x_1, x_1^{\prime}, x_2, x_2^{\prime})$, find its eigenvalues, and find the motion when $x_1(0) = 1$, $x_2(0) = 0$ and both start at rest.'
+    hints:
+      - >-
+        Four state variables; the rows for $x_1^{\prime}$ and $x_2^{\prime}$ are definitional.
+      - >-
+        Look at $s = x_1 + x_2$ and $d = x_1 - x_2$: they decouple into $s^{\prime\prime} = -s$ and $d^{\prime\prime} = -3d$.
+      - >-
+        $s(0) = d(0) = 1$, both at rest, so $s = \cos t$ and $d = \cos\sqrt3\,t$.
+    steps:
+      - math: '\mathbf{u}^{\prime} = \begin{pmatrix} 0 & 1 & 0 & 0 \\ -2 & 0 & 1 & 0 \\ 0 & 0 & 0 & 1 \\ 1 & 0 & -2 & 0 \end{pmatrix}\mathbf{u}'
+        why: Rows 1 and 3 say position derivatives are velocities; rows 2 and 4 are Newton's law for each cart.
+        check:
+          type: eigen
+          matrix: [['0', '1', '0', '0'], ['-2', '0', '1', '0'], ['0', '0', '0', '1'], ['1', '0', '-2', '0']]
+          eigenvalues: ['I', '-I', 'sqrt(3)*I', '-sqrt(3)*I']
+      - math: 's = x_1 + x_2:\ s^{\prime\prime} = -s,\qquad d = x_1 - x_2:\ d^{\prime\prime} = -3d'
+        why: Adding and subtracting the equations separates the two normal modes (frequencies $1$ and $\sqrt3$ rad/s).
+      - math: 's = \cos t,\qquad d = \cos\sqrt3\,t'
+        why: Both start at $1$ with zero velocity.
+      - math: 'x_1 = \tfrac12\left(\cos t + \cos\sqrt3\,t\right),\qquad x_2 = \tfrac12\left(\cos t - \cos\sqrt3\,t\right)'
+        why: Recover $x_1 = \frac12(s + d)$ and $x_2 = \frac12(s - d)$. The energy sloshes between the carts because the two frequencies beat.
+        expr: '(cos(t) + cos(sqrt(3)*t))/2'
+    answer: '$x_1 = \frac12(\cos t + \cos\sqrt3\,t)$, $x_2 = \frac12(\cos t - \cos\sqrt3\,t)$; eigenvalues $\pm i,\ \pm i\sqrt3$'
+    commonMistakes:
+      - >-
+        Using only two state variables: each second-order equation needs both position and velocity.
+      - >-
+        Writing $x_1^{\prime\prime} = -x_1 + x_2$, forgetting that the middle spring also pulls on cart 1 when it moves.
+    verify:
+      type: ode-system
+      var: t
+      funcs: [x1, v1, x2, v2]
+      odes: ["x1' = v1", "v1' = -2*x1 + x2", "x2' = v2", "v2' = x1 - 2*x2"]
+      solution:
+        x1: '(cos(t) + cos(sqrt(3)*t))/2'
+        v1: '(-sin(t) - sqrt(3)*sin(sqrt(3)*t))/2'
+        x2: '(cos(t) - cos(sqrt(3)*t))/2'
+        v2: '(-sin(t) + sqrt(3)*sin(sqrt(3)*t))/2'
+      ics: {"x1(0)": 1, "v1(0)": 0, "x2(0)": 0, "v2(0)": 0}

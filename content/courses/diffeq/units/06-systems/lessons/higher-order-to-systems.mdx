@@ -1,9 +1,163 @@
 ---
 id: diffeq.higher-order-to-systems
 title: Converting higher-order equations to systems
-status: planned
+status: ready
 prerequisites:
   - diffeq.linear-algebra-review
   - diffeq.constant-coeff-real
-estMinutes: 25
+estMinutes: 40
+description: Rewrite any nth-order equation as a first-order system in state variables, translate initial conditions, go back the other way by elimination, and write circuits and mechanical systems in state-space form.
+summary:
+  - label: State variables for an nth-order equation
+    tex: 'x_1 = y,\ x_2 = y^{\prime},\ \dots,\ x_n = y^{(n-1)}'
+  - label: Companion matrix (second order)
+    tex: 'y^{\prime\prime} + p\,y^{\prime} + q\,y = g \iff \mathbf{x}^{\prime} = \begin{pmatrix} 0 & 1 \\ -q & -p \end{pmatrix}\mathbf{x} + \begin{pmatrix} 0 \\ g \end{pmatrix}'
+  - label: Initial conditions carry over
+    tex: '\mathbf{x}(t_0) = \big(y(t_0),\ y^{\prime}(t_0),\ \dots,\ y^{(n-1)}(t_0)\big)'
+  - label: State-space form
+    tex: '\mathbf{x}^{\prime} = A\mathbf{x} + B\,u(t),\qquad y = C\mathbf{x}'
+  - label: Eigenvalues of the companion matrix
+    tex: '\det(\lambda I - A) = \lambda^n + a_{n-1}\lambda^{n-1} + \dots + a_0'
 ---
+
+## The idea: the state is what you need to know
+
+To predict where a mass on a spring will be, knowing its position now is not enough: you also need its velocity. Position and velocity together are the **state**. Once you know the state, the equation of motion tells you how *both* numbers change, one derivative at a time.
+
+That observation turns every higher-order equation into a **first-order system**. For $m x^{\prime\prime} + c x^{\prime} + k x = F(t)$, name the two state variables $x_1 = x$ and $x_2 = x^{\prime}$. Then
+$$
+x_1^{\prime} = x_2,\qquad x_2^{\prime} = \frac{1}{m}\big(F(t) - k x_1 - c x_2\big).
+$$
+The first equation is a *definition* (the derivative of position is velocity); the second is the *physics*. In matrix form,
+$$
+\begin{pmatrix} x_1 \\ x_2 \end{pmatrix}^{\prime} = \begin{pmatrix} 0 & 1 \\ -k/m & -c/m \end{pmatrix}\begin{pmatrix} x_1 \\ x_2 \end{pmatrix} + \begin{pmatrix} 0 \\ F(t)/m \end{pmatrix}.
+$$
+
+Why bother? Three reasons. Every numerical solver (Euler, Runge–Kutta, MATLAB's `ode45`, SciPy's `solve_ivp`) accepts only first-order systems. Every theorem in this unit (eigenvalue solutions, the phase plane, the matrix exponential) is stated for $\mathbf{x}^{\prime} = A\mathbf{x}$. And engineers describe real systems this way: the state-space models of control theory are exactly these systems.
+
+## The general recipe
+
+<Definition term="State variables, companion matrix">
+For the $n$th-order linear equation
+$$
+y^{(n)} + a_{n-1}(t)\,y^{(n-1)} + \dots + a_1(t)\,y^{\prime} + a_0(t)\,y = g(t),
+$$
+set $x_1 = y,\ x_2 = y^{\prime},\ \dots,\ x_n = y^{(n-1)}$. Then
+$$
+x_1^{\prime} = x_2,\quad x_2^{\prime} = x_3,\quad \dots,\quad x_{n-1}^{\prime} = x_n,\quad x_n^{\prime} = g - a_0 x_1 - a_1 x_2 - \dots - a_{n-1} x_n.
+$$
+The coefficient matrix, with $1$s on the superdiagonal and the negated coefficients along the last row, is the **companion matrix** of the equation.
+</Definition>
+
+Before you start, **divide by the leading coefficient**: the recipe needs $y^{(n)}$ alone.
+
+<Theorem name="Equivalence of the equation and the system">
+$y(t)$ solves the $n$th-order equation with $y(t_0) = y_0,\ \dots,\ y^{(n-1)}(t_0) = y_{n-1}$ if and only if $\mathbf{x} = (y, y^{\prime}, \dots, y^{(n-1)})$ solves the first-order system with $\mathbf{x}(t_0) = (y_0, \dots, y_{n-1})$. In particular the $n$ initial conditions of the equation become **one vector** initial condition.
+</Theorem>
+
+The recipe also works for nonlinear equations. The pendulum $\theta^{\prime\prime} + \frac{g}{L}\sin\theta = 0$ becomes $\theta^{\prime} = \omega,\ \omega^{\prime} = -\frac{g}{L}\sin\theta$; it just has no matrix.
+
+And it works for **several** coupled higher-order equations: each second-order unknown contributes two state variables. Two masses connected by springs, each obeying $m_j x_j^{\prime\prime} = (\text{forces})$, become a system of four first-order equations.
+
+<KeyIdea>A system needs as many state variables as the total order of its equations: one per derivative you must know at $t_0$. In a circuit that is one per capacitor and one per inductor.</KeyIdea>
+
+## Going back: elimination
+
+A $2\times 2$ constant-coefficient system can be turned into **one** second-order equation, which you already know how to solve. From
+$$
+x^{\prime} = a x + b y,\qquad y^{\prime} = c x + d y \qquad (b \ne 0),
+$$
+solve the first equation for $y = (x^{\prime} - a x)/b$, differentiate it, and substitute into the second. After simplifying,
+$$
+x^{\prime\prime} - (a + d)\,x^{\prime} + (ad - bc)\,x = 0,\qquad\text{that is,}\qquad x^{\prime\prime} - T x^{\prime} + D x = 0.
+$$
+The characteristic equation $r^2 - Tr + D = 0$ is the characteristic polynomial of $A$. So the roots you found in Unit 3 and the eigenvalues you will use next are **the same numbers**. Once $x$ is known, $y$ comes from $y = (x^{\prime} - a x)/b$ with no new constants.
+
+## Worked examples
+
+<WorkedExample title="A third-order equation with an initial condition">
+Write $2y^{\prime\prime\prime} - 4y^{\prime\prime} + 6y = 2\cos t$, $y(0) = 1$, $y^{\prime}(0) = 0$, $y^{\prime\prime}(0) = -3$ as a first-order system.
+
+<Solution>
+Divide by 2: $y^{\prime\prime\prime} = 2y^{\prime\prime} - 3y + \cos t$. With $x_1 = y$, $x_2 = y^{\prime}$, $x_3 = y^{\prime\prime}$:
+$$
+\begin{pmatrix} x_1 \\ x_2 \\ x_3 \end{pmatrix}^{\prime} = \begin{pmatrix} 0 & 1 & 0 \\ 0 & 0 & 1 \\ -3 & 0 & 2 \end{pmatrix}\begin{pmatrix} x_1 \\ x_2 \\ x_3 \end{pmatrix} + \begin{pmatrix} 0 \\ 0 \\ \cos t \end{pmatrix},\qquad \mathbf{x}(0) = \begin{pmatrix} 1 \\ 0 \\ -3 \end{pmatrix}.
+$$
+The missing $y^{\prime}$ term gives a $0$ in the last row; do not shift the other entries over to fill the gap.
+</Solution>
+</WorkedExample>
+
+<WorkedExample title="Series RLC circuit in state variables">
+A series circuit has $L = 1$ H, $R = 4\ \Omega$, $C = \frac13$ F and a source $v_s(t)$. Write it as a first-order system using the capacitor voltage $v_C$ and the inductor current $i$.
+
+<Solution>
+The two energy-storage elements give the two state equations directly:
+$$
+C\,v_C^{\prime} = i,\qquad L\,i^{\prime} = v_s - R\,i - v_C \quad(\text{KVL around the loop}).
+$$
+With the numbers,
+$$
+\begin{pmatrix} v_C \\ i \end{pmatrix}^{\prime} = \begin{pmatrix} 0 & 3 \\ -1 & -4 \end{pmatrix}\begin{pmatrix} v_C \\ i \end{pmatrix} + \begin{pmatrix} 0 \\ 1 \end{pmatrix} v_s(t).
+$$
+This is state-space form $\mathbf{x}^{\prime} = A\mathbf{x} + B u$. Here $T = -4$ and $D = 3$, so the natural frequencies are the roots of $\lambda^2 + 4\lambda + 3 = 0$: $\lambda = -1, -3$, an overdamped circuit. Eliminating $i = \frac13 v_C^{\prime}$ gives the familiar $v_C^{\prime\prime} + 4v_C^{\prime} + 3v_C = 3v_s$.
+
+Notice that we never wrote a second-order equation first: in circuit work you go straight from the components to the system.
+</Solution>
+</WorkedExample>
+
+<WorkedExample title="Solving a system by elimination">
+Solve $x^{\prime} = x + 2y$, $y^{\prime} = 3x + 2y$ with $x(0) = 1$, $y(0) = 0$.
+
+<Solution>
+$T = 3$ and $D = 2 - 6 = -4$, so $x^{\prime\prime} - 3x^{\prime} - 4x = 0$ with roots $r = 4, -1$:
+$$
+x = C_1 e^{4t} + C_2 e^{-t}.
+$$
+Then $y = \frac12(x^{\prime} - x) = \frac12\left(3C_1 e^{4t} - 2C_2 e^{-t}\right)$. The conditions give $C_1 + C_2 = 1$ and $\frac32 C_1 - C_2 = 0$, so $C_1 = \frac25$, $C_2 = \frac35$:
+$$
+x = \tfrac25 e^{4t} + \tfrac35 e^{-t},\qquad y = \tfrac35 e^{4t} - \tfrac35 e^{-t}.
+$$
+Notice $y(0) = 0$ was used on $y$ itself, not turned into a condition on $x^{\prime}$ by guesswork: $x^{\prime}(0) = x(0) + 2y(0) = 1$ follows from the first equation.
+</Solution>
+</WorkedExample>
+
+<WorkedExample title="Two carts and three springs">
+Two carts of mass $1$ kg sit between two walls, joined wall–spring–cart–spring–cart–spring–wall, every spring with $k = 1$ N/m. Write the motion as a first-order system.
+
+<Solution>
+With displacements $x_1, x_2$ measured from equilibrium, Newton's law for each cart gives
+$$
+x_1^{\prime\prime} = -x_1 + (x_2 - x_1) = -2x_1 + x_2,\qquad x_2^{\prime\prime} = -(x_2 - x_1) - x_2 = x_1 - 2x_2.
+$$
+Two second-order equations need four state variables, $\mathbf{u} = (x_1, x_1^{\prime}, x_2, x_2^{\prime})$:
+$$
+\mathbf{u}^{\prime} = \begin{pmatrix} 0 & 1 & 0 & 0 \\ -2 & 0 & 1 & 0 \\ 0 & 0 & 0 & 1 \\ 1 & 0 & -2 & 0 \end{pmatrix}\mathbf{u}.
+$$
+Its eigenvalues are $\pm i$ and $\pm i\sqrt3$: the two **normal modes**, carts swinging together at $1$ rad/s and against each other at $\sqrt3$ rad/s. (You can also keep the second-order form $\mathbf{x}^{\prime\prime} = K\mathbf{x}$ and find the eigenvalues $-1, -3$ of the $2\times 2$ matrix $K$; its square roots give the same frequencies.)
+</Solution>
+</WorkedExample>
+
+<Callout kind="ee" title="Why an EE cares: state space">
+- **State variables are capacitor voltages and inductor currents.** They are exactly the quantities that cannot jump (they store energy), so they are the natural initial conditions. A circuit with $n$ independent storage elements is an $n$-dimensional system.
+- **Control theory is written in this form.** $\mathbf{x}^{\prime} = A\mathbf{x} + B u$, $y = C\mathbf{x} + D u$ is the standard model in every controls course, in MATLAB (`ss(A,B,C,D)`) and in SPICE's internal formulation.
+- **Poles are eigenvalues.** The transfer function's denominator is $\det(sI - A)$. A companion matrix is the *controllable canonical form*, the bridge between a transfer function and a state-space model.
+</Callout>
+
+<Callout kind="warning">
+- **Not dividing by the leading coefficient** first. In $2y^{\prime\prime} + 6y^{\prime} + 4y = 0$ the last row is $(-2, -3)$, not $(-4, -6)$.
+- **Skipping a missing term.** If the equation has no $y^{\prime}$ term, its slot in the last row is $0$; the entries do not shift.
+- **Forgetting the definitional equations** $x_1^{\prime} = x_2$, $x_2^{\prime} = x_3$, …: they are half the system.
+- **Mismatched initial conditions.** $\mathbf{x}(0)$ lists $y(0), y^{\prime}(0), \dots$ in the same order as the state variables.
+- **Too few state variables** for coupled equations: two second-order equations need four first-order ones.
+</Callout>
+
+<Callout kind="tip" title="Read the eigenvectors off a companion matrix">
+For a companion matrix, every eigenvalue $\lambda$ has eigenvector $(1, \lambda, \lambda^2, \dots, \lambda^{n-1})$. That is no accident: the solution $y = e^{\lambda t}$ has state $(e^{\lambda t}, \lambda e^{\lambda t}, \lambda^2 e^{\lambda t}, \dots)$. So once you know the roots of the characteristic equation, the eigenvectors cost nothing.
+</Callout>
+
+## Further reading
+
+- Jiří Lebl, *Notes on Diffy Qs*, [§3.1 Introduction to systems of ODEs](https://jirka.org/diffyqs/html/sec_introtosys.html): conversion to first order, elimination, and the closed tank example.
+- Paul Dawkins, [*Systems of Differential Equations*](https://tutorial.math.lamar.edu/Classes/DE/SystemsDE.aspx), Paul's Online Notes: converting $n$th-order IVPs and systems of higher-order equations, with several examples.
+- Boyce and DiPrima, *Elementary Differential Equations*, §7.1 (introduction to systems, including the spring–mass and RLC examples).
+- University of Waterloo CS 370, [*Conversion to a first-order system*](https://cs.uwaterloo.ca/~kogeddes/cs370/materials/ODEs/ODE_Systems.html): why numerical solvers need this form.

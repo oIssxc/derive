@@ -1,0 +1,512 @@
+topic: diffeq.bessel-legendre
+problems:
+  - id: diffeq.bessel-legendre.p01
+    difficulty: 1
+    statement: 'Identify the order $\nu$ and write the general solution of $x^2y^{\prime\prime} + xy^{\prime} + \left(x^2 - \tfrac94\right)y = 0$ for $x > 0$.'
+    hints:
+      - >-
+        Compare with $x^2y^{\prime\prime} + xy^{\prime} + (x^2 - \nu^2)y = 0$.
+      - >-
+        $\nu = \frac32$ is not an integer, so $J_{-\nu}$ is a valid second solution.
+    steps:
+      - math: '\nu^2 = \tfrac94 \;\Rightarrow\; \nu = \tfrac32'
+        why: Match the constant term with $\nu^2$; take $\nu \ge 0$.
+        check:
+          type: solve
+          var: nu
+          equation: 'nu**2 = 9/4'
+          solutions: ['3/2', '-3/2']
+      - math: 'r = \pm\tfrac32,\quad r_1 - r_2 = 3'
+        why: The indicial roots differ by an integer, but for half-integer orders the recurrence skips the troublesome odd index, so no logarithm.
+      - math: 'y = C_1J_{3/2}(x) + C_2J_{-3/2}(x)'
+        why: For non-integer $\nu$ the two first-kind functions are independent ($Y_{3/2}$ would also do).
+        expr: 'C1*besselj(Rational(3, 2), x) + C2*besselj(-Rational(3, 2), x)'
+    answer: '$\nu = \tfrac32$; $y = C_1J_{3/2}(x) + C_2J_{-3/2}(x)$'
+    commonMistakes:
+      - >-
+        Taking $\nu = \frac94$ (forgetting the square).
+      - >-
+        Using $Y_\nu$ is fine, but writing $C_1J_{3/2} + C_2J_{3/2}$ (one function twice) is not a general solution.
+    verify:
+      type: ode
+      var: x
+      func: y
+      ode: "x**2*y'' + x*y' + (x**2 - Rational(9, 4))*y = 0"
+      solution: 'C1*besselj(Rational(3, 2), x) + C2*besselj(-Rational(3, 2), x)'
+
+  - id: diffeq.bessel-legendre.p02
+    difficulty: 1
+    statement: 'Use Rodrigues'' formula $P_n(x) = \dfrac{1}{2^nn!}\dfrac{d^n}{dx^n}(x^2 - 1)^n$ to compute $P_2(x)$, and check that $P_2(1) = 1$.'
+    hints:
+      - >-
+        Expand $(x^2 - 1)^2$ before differentiating twice.
+      - >-
+        $2^2\cdot2! = 8$.
+    steps:
+      - math: '(x^2 - 1)^2 = x^4 - 2x^2 + 1'
+        why: Expanding first makes the derivatives routine.
+      - math: '\frac{d^2}{dx^2}\left(x^4 - 2x^2 + 1\right) = 12x^2 - 4'
+        why: Differentiate twice term by term.
+        check:
+          type: derivative
+          var: x
+          f: 'x**4 - 2*x**2 + 1'
+          order: 2
+          answer: '12*x**2 - 4'
+      - math: 'P_2(x) = \frac{12x^2 - 4}{8} = \frac{3x^2 - 1}{2},\qquad P_2(1) = 1'
+        why: Divide by $2^nn! = 8$. The normalization $P_n(1) = 1$ holds.
+        expr: '(3*x**2 - 1)/2'
+    answer: '$P_2(x) = \dfrac{3x^2 - 1}{2}$'
+    commonMistakes:
+      - >-
+        Dividing by $2^n$ only and forgetting the $n!$.
+      - >-
+        Differentiating $n + 1$ times, which gives a constant.
+    verify:
+      type: equal
+      lhs: '(3*x**2 - 1)/2'
+      rhs: 'legendre(2, x)'
+      domain: [-1, 1]
+
+  - id: diffeq.bessel-legendre.p03
+    difficulty: 1
+    statement: 'Find the general solution of $x^2y^{\prime\prime} + xy^{\prime} + (16x^2 - 1)y = 0$, $x > 0$, and the solution that is bounded as $x \to 0^{+}$.'
+    hints:
+      - >-
+        This is the scaled Bessel equation $x^2y^{\prime\prime} + xy^{\prime} + (\lambda^2x^2 - \nu^2)y = 0$.
+      - >-
+        $\lambda = 4$, $\nu = 1$. Since $\nu$ is an integer, the second solution is $Y_1$, which is unbounded at $0$.
+    steps:
+      - math: '\lambda^2 = 16,\ \nu^2 = 1 \;\Rightarrow\; \lambda = 4,\ \nu = 1'
+        why: Match coefficients with the scaled form.
+      - math: 'y = C_1J_1(4x) + C_2Y_1(4x)'
+        why: The substitution $s = 4x$ turns the equation into Bessel's equation of order $1$ in $s$.
+        expr: 'C1*besselj(1, 4*x) + C2*bessely(1, 4*x)'
+      - math: 'y_{\text{bounded}} = C_1J_1(4x)'
+        why: $Y_1(s) \sim -\frac{2}{\pi s}$ as $s \to 0^{+}$, so $C_2 = 0$.
+    answer: '$y = C_1J_1(4x) + C_2Y_1(4x)$; bounded: $y = C_1J_1(4x)$'
+    commonMistakes:
+      - >-
+        Writing $J_1(16x)$ or $J_{16}(x)$: the $16$ is $\lambda^2$, not $\lambda$ or $\nu$.
+      - >-
+        Using $J_{-1}$ as the second solution; $J_{-1} = -J_1$.
+    verify:
+      type: ode
+      var: x
+      func: y
+      ode: "x**2*y'' + x*y' + (16*x**2 - 1)*y = 0"
+      solution: 'C1*besselj(1, 4*x) + C2*bessely(1, 4*x)'
+
+  - id: diffeq.bessel-legendre.p04
+    difficulty: 2
+    statement: 'Starting from the series $J_\nu(x) = \sum_{m\ge0}\dfrac{(-1)^m}{m!\,\Gamma(m + \nu + 1)}\left(\dfrac{x}{2}\right)^{2m+\nu}$, show that $J_{1/2}(x) = \sqrt{\dfrac{2}{\pi x}}\sin x$.'
+    hints:
+      - >-
+        You need $\Gamma\left(m + \frac32\right)$. Use $\Gamma\left(\frac32\right) = \frac{\sqrt\pi}{2}$ and $\Gamma(z + 1) = z\Gamma(z)$.
+      - >-
+        $\Gamma\left(m + \frac32\right) = \frac{(2m + 1)!\sqrt\pi}{4^m m!\cdot2}$. Then compare with the sine series.
+    steps:
+      - math: '\Gamma\left(\tfrac32\right) = \tfrac{\sqrt\pi}{2},\qquad \Gamma\left(m + \tfrac32\right) = \frac{(2m + 1)!}{4^m\,m!}\cdot\frac{\sqrt\pi}{2}'
+        why: Repeated use of $\Gamma(z + 1) = z\Gamma(z)$; the product of odd numbers $3\cdot5\cdots(2m + 1)$ equals $\frac{(2m + 1)!}{2^m m!}$.
+        check:
+          type: value
+          expr: 'gamma(Rational(7, 2))'
+          value: 'factorial(5)/(4**2*factorial(2))*sqrt(pi)/2'
+      - math: 'J_{1/2}(x) = \sum_{m\ge0}\frac{(-1)^m\,4^m m!\cdot2}{m!\,(2m + 1)!\sqrt\pi}\cdot\frac{x^{2m+1/2}}{2^{2m+1/2}}'
+        why: Substitute the Gamma value; the $4^m$ cancels $2^{2m}$.
+      - math: '= \sqrt{\frac{2}{\pi x}}\sum_{m\ge0}\frac{(-1)^mx^{2m+1}}{(2m + 1)!} = \sqrt{\frac{2}{\pi x}}\sin x'
+        why: Pull out $\frac{2}{\sqrt{2\pi}}x^{-1/2} = \sqrt{\frac{2}{\pi x}}$; what remains is the Maclaurin series of $\sin x$.
+        check:
+          type: ode
+          var: x
+          func: y
+          ode: "x**2*y'' + x*y' + (x**2 - Rational(1, 4))*y = 0"
+          solution: 'sqrt(2/(pi*x))*sin(x)'
+    answer: '$J_{1/2}(x) = \sqrt{\dfrac{2}{\pi x}}\sin x$'
+    commonMistakes:
+      - >-
+        Using $\Gamma\left(m + \frac32\right) = \left(m + \frac12\right)!$ as if it were an integer factorial.
+      - >-
+        Losing the $2^{1/2}$ from $(x/2)^{1/2}$, which changes the constant in front.
+    verify:
+      type: equal
+      lhs: 'besselj(Rational(1, 2), x)'
+      rhs: 'sqrt(2/(pi*x))*sin(x)'
+      domain: [0.2, 5]
+
+  - id: diffeq.bessel-legendre.p05
+    difficulty: 2
+    statement: 'For Legendre''s equation with $n = 3$, $(1 - x^2)y^{\prime\prime} - 2xy^{\prime} + 12y = 0$, use the series recurrence $a_{k+2} = \dfrac{(k - n)(k + n + 1)}{(k + 2)(k + 1)}a_k$ to find the polynomial solution, normalized so that $y(1) = 1$.'
+    hints:
+      - >-
+        The chain that terminates has the same parity as $n = 3$: the odd chain. Set $a_0 = 0$.
+      - >-
+        $a_3 = \frac{(1 - 3)(1 + 4)}{3\cdot2}a_1 = -\frac53a_1$, and $a_5 = 0$.
+    steps:
+      - math: 'a_3 = \frac{(1 - 3)(1 + 3 + 1)}{3\cdot 2}a_1 = -\frac{5}{3}a_1,\qquad a_5 = \frac{(3 - 3)(\cdots)}{\cdots}a_3 = 0'
+        why: The factor $(k - n)$ vanishes at $k = 3$, so the odd chain stops.
+        check:
+          type: value
+          expr: '(1 - 3)*(1 + 3 + 1)/(3*2)'
+          value: '-5/3'
+      - math: 'y = a_1\left(x - \tfrac53x^3\right)'
+        why: The polynomial solution, up to a constant multiple.
+      - math: 'y(1) = -\tfrac23a_1 = 1 \;\Rightarrow\; a_1 = -\tfrac32'
+        why: Normalize to match the standard $P_3(1) = 1$.
+      - math: 'P_3(x) = -\tfrac32x + \tfrac52x^3 = \frac{5x^3 - 3x}{2}'
+        why: Multiply out.
+        expr: '(5*x**3 - 3*x)/2'
+    answer: '$P_3(x) = \dfrac{5x^3 - 3x}{2}$'
+    commonMistakes:
+      - >-
+        Running the even chain, which never terminates for odd $n$.
+      - >-
+        Stopping before normalizing, which leaves $x - \frac53x^3$ (a correct solution, but not $P_3$).
+    verify:
+      type: multi
+      parts:
+        - type: ode
+          var: x
+          func: y
+          ode: "(1 - x**2)*y'' - 2*x*y' + 12*y = 0"
+          solution: '(5*x**3 - 3*x)/2'
+          ics:
+            y(1): 1
+        - type: equal
+          lhs: '(5*x**3 - 3*x)/2'
+          rhs: 'legendre(3, x)'
+          domain: [-1, 1]
+
+  - id: diffeq.bessel-legendre.p06
+    difficulty: 2
+    statement: 'Use Bonnet''s recursion $(n + 1)P_{n+1}(x) = (2n + 1)xP_n(x) - nP_{n-1}(x)$ with $P_2 = \frac12(3x^2 - 1)$ and $P_3 = \frac12(5x^3 - 3x)$ to find $P_4(x)$, and verify $P_4(1) = 1$.'
+    hints:
+      - >-
+        Take $n = 3$: $4P_4 = 7xP_3 - 3P_2$.
+      - >-
+        $7xP_3 = \frac{35x^4 - 21x^2}{2}$ and $3P_2 = \frac{9x^2 - 3}{2}$.
+    steps:
+      - math: '4P_4 = 7x\cdot\tfrac12(5x^3 - 3x) - 3\cdot\tfrac12(3x^2 - 1)'
+        why: Bonnet's recursion with $n = 3$.
+      - math: '4P_4 = \tfrac12\left(35x^4 - 30x^2 + 3\right)'
+        why: >-
+          Collect: $-21x^2 - 9x^2 = -30x^2$, and the constant is $+3$.
+        check:
+          type: equal
+          lhs: '7*x*(5*x**3 - 3*x)/2 - 3*(3*x**2 - 1)/2'
+          rhs: '(35*x**4 - 30*x**2 + 3)/2'
+      - math: 'P_4(x) = \frac{35x^4 - 30x^2 + 3}{8},\qquad P_4(1) = \frac{8}{8} = 1'
+        why: Divide by $4$. The normalization check catches arithmetic slips.
+        expr: '(35*x**4 - 30*x**2 + 3)/8'
+    answer: '$P_4(x) = \dfrac{35x^4 - 30x^2 + 3}{8}$'
+    commonMistakes:
+      - >-
+        Using $n = 4$ in the recursion, which produces $P_5$.
+      - >-
+        Sign error on the $-nP_{n-1}$ term, giving $-12x^2$ instead of $-30x^2$.
+    verify:
+      type: equal
+      lhs: '(35*x**4 - 30*x**2 + 3)/8'
+      rhs: 'legendre(4, x)'
+      domain: [-1, 1]
+
+  - id: diffeq.bessel-legendre.p07
+    difficulty: 2
+    statement: 'Verify the orthogonality relations by direct integration: compute $\displaystyle\int_{-1}^{1}P_1(x)P_3(x)\,dx$ and $\displaystyle\int_{-1}^{1}P_2(x)^2\,dx$, and compare with $\frac{2}{2n + 1}\delta_{mn}$.'
+    hints:
+      - >-
+        $P_1P_3 = \frac12(5x^4 - 3x^2)$ is even; integrate on $[0, 1]$ and double.
+      - >-
+        $P_2^2 = \frac14(9x^4 - 6x^2 + 1)$.
+    steps:
+      - math: '\int_{-1}^{1}\tfrac12(5x^4 - 3x^2)\,dx = \left[\tfrac12(x^5 - x^3)\right]_{-1}^{1} = 0'
+        why: Antiderivative $\frac12(x^5 - x^3)$, which is $0$ at both ends.
+        check:
+          type: definite
+          var: x
+          integrand: 'x*(5*x**3 - 3*x)/2'
+          lower: -1
+          upper: 1
+          value: 0
+      - math: '\int_{-1}^{1}\tfrac14(9x^4 - 6x^2 + 1)\,dx = \tfrac14\left(\tfrac{18}{5} - 4 + 2\right) = \tfrac25'
+        why: Integrate each power over the symmetric interval, $\int_{-1}^{1}x^{2k}dx = \frac{2}{2k + 1}$.
+        check:
+          type: definite
+          var: x
+          integrand: '(3*x**2 - 1)**2/4'
+          lower: -1
+          upper: 1
+          value: '2/5'
+      - math: '\frac{2}{2\cdot2 + 1} = \frac25\ \checkmark'
+        why: Matches the norm formula with $n = 2$.
+    answer: '$\int P_1P_3\,dx = 0$ and $\int P_2^2\,dx = \tfrac25$, as predicted'
+    commonMistakes:
+      - >-
+        Expecting $\int P_n^2 = 1$: Legendre polynomials are normalized by $P_n(1) = 1$, not by unit norm.
+      - >-
+        Integrating over $[0, 1]$ only, which gives $\frac15$.
+    verify:
+      type: multi
+      parts:
+        - type: definite
+          var: x
+          integrand: 'legendre(1, x)*legendre(3, x)'
+          lower: -1
+          upper: 1
+          value: 0
+        - type: definite
+          var: x
+          integrand: 'legendre(2, x)**2'
+          lower: -1
+          upper: 1
+          value: '2/5'
+
+  - id: diffeq.bessel-legendre.p08
+    difficulty: 2
+    statement: 'A tone at $f_m = 3$ kHz frequency-modulates a carrier with modulation index $\beta = 1$. The spectrum is $\sum_n J_n(\beta)\cos\left((\omega_c + n\omega_m)t\right)$ and the power in each line is proportional to $J_n(\beta)^2$, with $\sum_n J_n^2 = 1$. Using $J_0(1) = 0.7652$ and $J_1(1) = 0.4401$, find the fraction of power in the carrier plus the first pair of sidebands, and the Carson-rule bandwidth $2(\beta + 1)f_m$.'
+    hints:
+      - >-
+        $J_{-1} = -J_1$, so the two first sidebands carry the same power.
+      - >-
+        Fraction $= J_0^2 + 2J_1^2$.
+    steps:
+      - math: 'J_0(1)^2 = 0.5855,\qquad J_1(1)^2 = 0.1937'
+        why: Square the amplitudes.
+        check:
+          type: value
+          expr: 'besselj(0, 1)**2'
+          value: 0.5855
+          tol: 1.0e-4
+      - math: 'J_0^2 + 2J_1^2 = 0.5855 + 0.3874 = 0.973'
+        why: The carrier plus the lines at $\omega_c \pm \omega_m$.
+        check:
+          type: value
+          expr: 'besselj(0, 1)**2 + 2*besselj(1, 1)**2'
+          value: 0.9729
+          tol: 1.0e-4
+      - math: 'B \approx 2(1 + 1)(3\ \text{kHz}) = 12\ \text{kHz}'
+        why: Carson's rule includes the second sidebands too, capturing about $99.7\%$ of the power here.
+    answer: 'About $97.3\%$ of the power; Carson bandwidth $12$ kHz'
+    commonMistakes:
+      - >-
+        Adding amplitudes instead of squared amplitudes.
+      - >-
+        Counting only one first sideband.
+    verify:
+      type: multi
+      parts:
+        - type: value
+          expr: 'besselj(0, 1)**2 + 2*besselj(1, 1)**2'
+          value: 0.9729
+          tol: 1.0e-4
+        - type: value
+          expr: '2*(1 + 1)*3'
+          value: 12
+
+  - id: diffeq.bessel-legendre.p09
+    difficulty: 3
+    statement: 'Show from the series that $\dfrac{d}{dx}\left[xJ_1(x)\right] = xJ_0(x)$. Then evaluate $\displaystyle\int_0^{a}rJ_0(kr)\,dr$ (the net flux through a disk of radius $a$ of a field whose radial profile is $J_0(kr)$, as in the fundamental mode of a circular waveguide or drum) in terms of $J_1$, and give its value when $ka = 2.4048$.'
+    hints:
+      - >-
+        Differentiate $xJ_1(x) = \sum \frac{(-1)^m}{m!(m + 1)!}\frac{x^{2m+2}}{2^{2m+1}}$ term by term.
+      - >-
+        With $s = kr$, $\int_0^a rJ_0(kr)\,dr = \frac{1}{k^2}\int_0^{ka}sJ_0(s)\,ds = \frac{a}{k}J_1(ka)$.
+    steps:
+      - math: '\frac{d}{dx}\left[xJ_1\right] = \sum_{m\ge0}\frac{(-1)^m(2m + 2)}{m!(m + 1)!}\frac{x^{2m+1}}{2^{2m+1}} = x\sum_{m\ge0}\frac{(-1)^m}{(m!)^2}\left(\frac x2\right)^{2m} = xJ_0(x)'
+        why: $\frac{2m + 2}{(m + 1)!\,2^{2m+1}} = \frac{1}{m!\,2^{2m}}$. This is the case $\nu = 1$ of $(x^\nu J_\nu)^{\prime} = x^\nu J_{\nu-1}$.
+        check:
+          type: derivative
+          var: x
+          f: 'x*besselj(1, x)'
+          answer: 'x*besselj(0, x)'
+          domain: [0.2, 5]
+      - math: '\int_0^{a}rJ_0(kr)\,dr = \frac{1}{k^2}\int_0^{ka}sJ_0(s)\,ds = \frac{1}{k^2}\,ka\,J_1(ka) = \frac{a}{k}J_1(ka)'
+        why: Substitute $s = kr$, then use the antiderivative $sJ_1(s)$; it is $0$ at $s = 0$.
+        check:
+          type: antiderivative
+          var: s
+          integrand: 's*besselj(0, s)'
+          answer: 's*besselj(1, s)'
+      - math: 'ka = 2.4048:\quad \int_0^{a}rJ_0(kr)\,dr = \frac{a^2}{2.4048}J_1(2.4048) = 0.2159\,a^2'
+        why: $J_1(2.4048) = 0.5191$, so the coefficient is $0.5191/2.4048$. The profile is zero at the rim, the fundamental drum or waveguide mode.
+        check:
+          type: value
+          expr: 'besselj(1, 2.4048)/2.4048'
+          value: 0.21586
+          tol: 1.0e-4
+    answer: '$\int_0^a rJ_0(kr)\,dr = \dfrac{a}{k}J_1(ka) \approx 0.2159\,a^2$ when $ka = 2.4048$'
+    commonMistakes:
+      - >-
+        Forgetting the Jacobian when substituting $s = kr$: $r\,dr = s\,ds/k^2$.
+      - >-
+        Writing $\int J_0 = J_1$; it is $\int xJ_0 = xJ_1$ (and $\int J_1 = -J_0$).
+    verify:
+      type: multi
+      parts:
+        - type: antiderivative
+          var: x
+          integrand: 'x*besselj(0, x)'
+          answer: 'x*besselj(1, x)'
+        - type: definite
+          var: r
+          integrand: 'r*besselj(0, 2.4048*r)'
+          lower: 0
+          upper: 1
+          value: 0.21586
+          tol: 1.0e-4
+
+  - id: diffeq.bessel-legendre.p10
+    difficulty: 3
+    statement: 'Find the first three nonzero terms of the Fourier–Legendre expansion $\lvert x\rvert = \sum c_nP_n(x)$ on $[-1, 1]$, where $c_n = \dfrac{2n + 1}{2}\displaystyle\int_{-1}^{1}f(x)P_n(x)\,dx$.'
+    hints:
+      - >-
+        $\lvert x\rvert$ is even, so only even $n$ appear, and each integral is twice the integral over $[0, 1]$.
+      - >-
+        You need $P_0 = 1$, $P_2 = \frac12(3x^2 - 1)$, $P_4 = \frac18(35x^4 - 30x^2 + 3)$.
+    steps:
+      - math: 'c_0 = \tfrac12\cdot2\int_0^1x\,dx = \tfrac12'
+        why: The mean value of $\lvert x\rvert$ on $[-1, 1]$.
+        check:
+          type: definite
+          var: x
+          integrand: 'Abs(x)/2'
+          lower: -1
+          upper: 1
+          value: '1/2'
+      - math: 'c_2 = \tfrac52\cdot2\int_0^1x\cdot\tfrac12(3x^2 - 1)\,dx = 5\left(\tfrac38 - \tfrac14\right) = \tfrac58'
+        why: $\int_0^1\frac12(3x^3 - x)\,dx = \frac38 - \frac14 = \frac18$.
+        check:
+          type: definite
+          var: x
+          integrand: '5*Abs(x)*legendre(2, x)/2'
+          lower: -1
+          upper: 1
+          value: '5/8'
+      - math: 'c_4 = \tfrac92\cdot2\int_0^1x\cdot\tfrac18(35x^4 - 30x^2 + 3)\,dx = \tfrac98\left(\tfrac{35}{6} - \tfrac{30}{4} + \tfrac32\right) = -\tfrac{3}{16}'
+        why: The bracket is $\frac{35}{6} - 6 = -\frac16$.
+        check:
+          type: definite
+          var: x
+          integrand: '9*Abs(x)*legendre(4, x)/2'
+          lower: -1
+          upper: 1
+          value: '-3/16'
+      - math: '\lvert x\rvert \approx \tfrac12P_0(x) + \tfrac58P_2(x) - \tfrac{3}{16}P_4(x)'
+        why: The odd coefficients vanish by symmetry. At $x = 0$ this gives $0.5 - 0.3125 - 0.0703 = 0.117$, converging slowly because of the corner.
+    answer: '$\lvert x\rvert \approx \tfrac12P_0 + \tfrac58P_2 - \tfrac{3}{16}P_4 + \cdots$'
+    commonMistakes:
+      - >-
+        Forgetting the factor $\frac{2n + 1}{2}$ (the reciprocal of $\int P_n^2$).
+      - >-
+        Integrating $xP_n$ over $[-1, 1]$ instead of $\lvert x\rvert P_n$, which gives zero for even $n$.
+    verify:
+      type: multi
+      parts:
+        - type: definite
+          var: x
+          integrand: 'Abs(x)/2'
+          lower: -1
+          upper: 1
+          value: '1/2'
+        - type: definite
+          var: x
+          integrand: '5*Abs(x)*legendre(2, x)/2'
+          lower: -1
+          upper: 1
+          value: '5/8'
+        - type: definite
+          var: x
+          integrand: '9*Abs(x)*legendre(4, x)/2'
+          lower: -1
+          upper: 1
+          value: '-3/16'
+
+  - id: diffeq.bessel-legendre.p11
+    difficulty: 3
+    statement: 'A circular drumhead of radius $a = 0.5$ m with wave speed $c = 100$ m/s vibrates in radially symmetric modes $u = R(r)\cos(\omega t)$, where $r^2R^{\prime\prime} + rR^{\prime} + \lambda^2r^2R = 0$ with $\lambda = \omega/c$, $R$ bounded at $r = 0$ and $R(a) = 0$. Find $R$, the fundamental frequency in Hz, and the ratio of the second to the first frequency (zeros of $J_0$: $2.4048$, $5.5201$).'
+    hints:
+      - >-
+        Scaled Bessel equation with $\nu = 0$: $R = C_1J_0(\lambda r) + C_2Y_0(\lambda r)$. Boundedness removes $Y_0$.
+      - >-
+        $R(a) = 0$ means $\lambda a$ is a zero of $J_0$. Then $f = \frac{\omega}{2\pi} = \frac{c\lambda}{2\pi}$.
+    steps:
+      - math: 'R = C_1J_0(\lambda r)'
+        why: $Y_0$ has a logarithmic singularity at the center of the drum.
+        check:
+          type: ode
+          var: r
+          func: R
+          ode: "r**2*R'' + r*R' + lam**2*r**2*R = 0"
+          solution: 'besselj(0, lam*r)'
+      - math: '\lambda_1a = 2.4048 \;\Rightarrow\; \lambda_1 = 4.8096\ \text{m}^{-1}'
+        why: The rim is fixed.
+      - math: 'f_1 = \frac{c\lambda_1}{2\pi} = \frac{100 \cdot 4.8096}{2\pi} \approx 76.5\ \text{Hz}'
+        why: $\omega = c\lambda$.
+        check:
+          type: value
+          expr: '100*2.4048/(0.5*2*pi)'
+          value: 76.55
+          tol: 0.01
+      - math: '\frac{f_2}{f_1} = \frac{5.5201}{2.4048} \approx 2.295'
+        why: >-
+          Not an integer: drum overtones are not harmonics, unlike a string's $1 : 2 : 3$.
+        check:
+          type: value
+          expr: '5.5201/2.4048'
+          value: 2.2954
+          tol: 1.0e-4
+    answer: '$R = C_1J_0(\lambda r)$ with $\lambda a = 2.4048$; $f_1 \approx 76.5$ Hz; $f_2/f_1 \approx 2.295$'
+    commonMistakes:
+      - >-
+        Using $\lambda = 2.4048$ without dividing by the radius.
+      - >-
+        Forgetting the $2\pi$ when converting $\omega$ to Hz.
+    verify:
+      type: multi
+      parts:
+        - type: ode
+          var: r
+          func: R
+          ode: "r**2*R'' + r*R' + lam**2*r**2*R = 0"
+          solution: 'besselj(0, lam*r)'
+          ics:
+            R(0): 1
+        - type: value
+          expr: '100*2.4048/(0.5*2*pi)'
+          value: 76.55
+          tol: 0.01
+        - type: value
+          expr: '5.5201/2.4048'
+          value: 2.2954
+          tol: 1.0e-4
+
+  - id: diffeq.bessel-legendre.p12
+    difficulty: 3
+    statement: 'Show that the substitution $y = \sqrt{x}\,u(s)$, $s = \frac23x^{3/2}$ transforms $y^{\prime\prime} + xy = 0$ into Bessel''s equation of order $\frac13$, and write the general solution for $x > 0$.'
+    hints:
+      - >-
+        Equations of the form $y^{\prime\prime} + x^{m}y = 0$ reduce to Bessel's equation with $\nu = \frac{1}{m + 2}$ via $y = \sqrt{x}\,u$, $s = \frac{2}{m + 2}x^{(m+2)/2}$.
+      - >-
+        With $ds/dx = x^{1/2}$, compute $y^{\prime}$ and $y^{\prime\prime}$ by the chain rule, then multiply through by $s^2/x^{5/2}$.
+    steps:
+      - math: '\frac{ds}{dx} = x^{1/2},\quad y^{\prime} = \tfrac12x^{-1/2}u + x\,u_s,\quad y^{\prime\prime} = -\tfrac14x^{-3/2}u + \tfrac32u_s + x^{3/2}u_{ss}'
+        why: Chain rule on $y = x^{1/2}u(s(x))$.
+      - math: 'y^{\prime\prime} + xy = x^{3/2}u_{ss} + \tfrac32u_s + \left(x^{3/2} - \tfrac14x^{-3/2}\right)u = 0'
+        why: Add $xy = x^{3/2}u$.
+      - math: 's^2u_{ss} + su_s + \left(s^2 - \tfrac19\right)u = 0'
+        why: Multiply by $\frac{s^2}{x^{3/2}} = \frac49x^{3/2}$ and use $s = \frac23x^{3/2}$, so $\frac32\cdot\frac49x^{3/2} = \frac23x^{3/2} = s$ and $\frac14x^{-3/2}\cdot\frac49x^{3/2} = \frac19$. Bessel of order $\nu = \frac13$.
+      - math: 'y = \sqrt{x}\left[C_1J_{1/3}\!\left(\tfrac23x^{3/2}\right) + C_2J_{-1/3}\!\left(\tfrac23x^{3/2}\right)\right]'
+        why: $\nu = \frac13$ is not an integer, so $J_{\pm1/3}$ are independent. These combinations are the Airy functions.
+        expr: 'sqrt(x)*(C1*besselj(Rational(1, 3), 2*x**Rational(3, 2)/3) + C2*besselj(-Rational(1, 3), 2*x**Rational(3, 2)/3))'
+    answer: '$y = \sqrt{x}\left[C_1J_{1/3}\left(\tfrac23x^{3/2}\right) + C_2J_{-1/3}\left(\tfrac23x^{3/2}\right)\right]$'
+    commonMistakes:
+      - >-
+        Forgetting the $\sqrt{x}$ factor in front.
+      - >-
+        Getting $\nu = \frac23$ from the exponent of $s$ instead of from the constant term $\frac19 = \nu^2$.
+    verify:
+      type: ode
+      var: x
+      func: y
+      ode: "y'' + x*y = 0"
+      solution: 'sqrt(x)*(C1*besselj(Rational(1, 3), 2*x**Rational(3, 2)/3) + C2*besselj(-Rational(1, 3), 2*x**Rational(3, 2)/3))'

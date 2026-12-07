@@ -1,8 +1,122 @@
 ---
 id: diffeq.constant-coeff-repeated
 title: "Constant coefficients: repeated roots"
-status: planned
+status: ready
 prerequisites:
   - diffeq.constant-coeff-real
-estMinutes: 25
+estMinutes: 35
+description: When b² = 4ac the characteristic equation has one double root r, and the missing second solution is t e^{rt}; this is critical damping, the fastest return to rest without overshoot.
+flags: [important-ee]
+summary:
+  - label: Double root
+    tex: 'b^2 = 4ac:\quad r = -\frac{b}{2a}\ \text{(twice)}'
+  - label: General solution
+    tex: 'y = (C_1 + C_2t)\,e^{rt}'
+  - label: Initial conditions at 0
+    tex: 'C_1 = y(0),\qquad C_2 = y^{\prime}(0) - r\,y(0)'
+  - label: Critical damping (series RLC)
+    tex: 'R = 2\sqrt{L/C},\quad q = (C_1 + C_2t)e^{-t/\sqrt{LC}}'
+  - label: Peak of t e^{-kt}
+    tex: 't e^{-kt}\ \text{is largest at } t = \tfrac1k,\ \text{value } \tfrac{1}{ke}'
 ---
+
+## One root is one solution short
+
+For $y^{\prime\prime} + 4y^{\prime} + 4y = 0$ the characteristic equation is $r^2 + 4r + 4 = (r + 2)^2 = 0$: the discriminant is zero and the only root is $r = -2$. So $e^{-2t}$ is a solution, but a second-order equation needs **two** independent solutions to match two initial conditions. $C_1e^{-2t} + C_2e^{-2t}$ is just $(C_1 + C_2)e^{-2t}$, one constant in disguise.
+
+Where is the second solution? Two routes lead to the same answer.
+
+**Route 1: let the roots merge.** Take the nearby equation whose roots are $r$ and $r + h$. Then $\dfrac{e^{(r + h)t} - e^{rt}}{h}$ is a solution (a combination of two solutions). As $h \to 0$ this difference quotient becomes the derivative of $e^{rt}$ **with respect to $r$**:
+$$
+\lim_{h\to 0}\frac{e^{(r + h)t} - e^{rt}}{h} = \frac{\partial}{\partial r}e^{rt} = t\,e^{rt}.
+$$
+
+**Route 2: vary the constant.** Look for $y = v(t)e^{rt}$. Substituting into $ay^{\prime\prime} + by^{\prime} + cy = 0$ and using $ar^2 + br + c = 0$ **and** $2ar + b = 0$ (true at a double root) leaves only $av^{\prime\prime}e^{rt} = 0$. So $v^{\prime\prime} = 0$, $v = C_1 + C_2t$. This is the method of reduction of order, which gets its own lesson.
+
+<Theorem name="Repeated root">
+If $ar^2 + br + c = 0$ has a double root $r = -\frac{b}{2a}$ (that is, $b^2 = 4ac$), then $e^{rt}$ and $te^{rt}$ are independent solutions of $ay^{\prime\prime} + by^{\prime} + cy = 0$, and the general solution is
+$$y = (C_1 + C_2t)\,e^{rt}.$$
+</Theorem>
+
+Check it directly for $r = -2$: if $y = te^{-2t}$ then $y^{\prime} = (1 - 2t)e^{-2t}$, $y^{\prime\prime} = (-4 + 4t)e^{-2t}$, and $y^{\prime\prime} + 4y^{\prime} + 4y = (-4 + 4t + 4 - 8t + 4t)e^{-2t} = 0$.
+
+<KeyIdea>A double root $r$ contributes $e^{rt}$ **and** $te^{rt}$. The factor $t$ is the price of two roots landing on the same spot.</KeyIdea>
+
+## Critical damping
+
+For a damped oscillator $mx^{\prime\prime} + \gamma x^{\prime} + kx = 0$, the double root happens exactly when $\gamma^2 = 4mk$: the boundary between overdamped (two real roots) and underdamped (complex roots). This is **critical damping**. The solution $(C_1 + C_2t)e^{rt}$ can cross zero at most once (the linear factor has one zero), so there is no oscillation, and among all non-oscillating systems with the same $m$ and $k$ it returns to rest the fastest.
+
+Open the explorer with the critical preset. The two roots sit on top of each other. Nudge $b$ up and they split along the real axis (overdamped); nudge it down and they split vertically into a complex pair (underdamped).
+
+<CharRoots a={1} b={2} c={1} />
+
+The polynomial factor matters at the start: $te^{-kt}$ first **rises**, peaks at $t = \frac1k$, and only then decays. That is why a critically damped system kicked from rest moves away from equilibrium before returning.
+
+## Worked examples
+
+<WorkedExample title="The full recipe">
+Solve $y^{\prime\prime} - 6y^{\prime} + 9y = 0$ with $y(0) = 2$, $y^{\prime}(0) = 1$.
+
+<Solution>
+$r^2 - 6r + 9 = (r - 3)^2 = 0$, so $r = 3$ twice and $y = (C_1 + C_2t)e^{3t}$. Then
+$$y^{\prime} = \big(C_2 + 3C_1 + 3C_2t\big)e^{3t}.$$
+At $t = 0$: $C_1 = 2$ and $3C_1 + C_2 = 1$, so $C_2 = -5$:
+$$y = (2 - 5t)e^{3t}.$$
+The summary shortcut gives the same: $C_2 = y^{\prime}(0) - r\,y(0) = 1 - 6 = -5$. The solution crosses zero once, at $t = 0.4$, and then runs off to $-\infty$.
+</Solution>
+</WorkedExample>
+
+<WorkedExample title="A leading coefficient that is not 1">
+Find the general solution of $9y^{\prime\prime} + 12y^{\prime} + 4y = 0$.
+
+<Solution>
+$9r^2 + 12r + 4 = (3r + 2)^2$, a perfect square, so $r = -\frac23$ (double):
+$$y = (C_1 + C_2t)e^{-2t/3}.$$
+Spot perfect squares by checking $b^2 = 4ac$: $144 = 4\cdot 9\cdot 4$.
+</Solution>
+</WorkedExample>
+
+<WorkedExample title="A critically damped RLC circuit">
+A series RLC circuit has $L = 1$ H and $C = 0.04$ F. (a) Which resistance makes it critically damped? (b) With that $R$, the capacitor starts with $q(0) = 0$ and current $q^{\prime}(0) = 2$ A. Find $q(t)$ and the largest charge.
+
+<Solution>
+(a) $Lr^2 + Rr + \frac1C = r^2 + Rr + 25$ has a double root when $R^2 = 4\cdot 25 = 100$, so $R = 10\ \Omega$ (the formula $R = 2\sqrt{L/C} = 2\sqrt{25}$).
+
+(b) $(r + 5)^2 = 0$, $q = (C_1 + C_2t)e^{-5t}$, $C_1 = 0$, $C_2 = 2 - (-5)(0) = 2$:
+$$q(t) = 2te^{-5t}.$$
+The current $q^{\prime} = 2(1 - 5t)e^{-5t}$ is zero at $t = 0.2$ s, so the peak charge is $q(0.2) = 0.4e^{-1} \approx 0.147$ C. After that the capacitor drains without ever reversing polarity.
+</Solution>
+</WorkedExample>
+
+<WorkedExample title="A door closer">
+A door closer is modeled by $\theta^{\prime\prime} + 2\omega\theta^{\prime} + \omega^2\theta = 0$ with $\omega = 2$ s⁻¹: critically damped by design. The door is opened to $\theta(0) = 1.5$ rad and let go from rest. When is it within $0.01$ rad of closed?
+
+<Solution>
+$r = -2$ (double), $C_1 = 1.5$, $C_2 = 0 - (-2)(1.5) = 3$, so $\theta = (1.5 + 3t)e^{-2t}$, which is positive and decreasing for $t > 0$: the door never slams past closed. Solving $(1.5 + 3t)e^{-2t} = 0.01$ numerically gives $t \approx 3.55$ s. With slightly less damping the door would swing past zero and bang; with more, it would creep shut more slowly.
+</Solution>
+</WorkedExample>
+
+<Callout kind="ee" title="Why an EE cares: the fastest step without overshoot">
+- A second-order system with damping ratio $\zeta = 1$ is critically damped: the step response rises as fast as possible **without overshoot**. Measurement circuits, analog meter movements and some control loops are tuned near $\zeta = 1$ (or slightly below, around $0.7$, when a little overshoot is acceptable).
+- In circuit symbols the condition is $R = 2\sqrt{L/C}$ for a series RLC and $R = \frac12\sqrt{L/C}$ for a parallel RLC.
+- In the $s$-domain a double pole at $s = -a$ produces the time function $te^{-at}$, exactly the extra solution here: $\mathcal{L}\{te^{-at}\} = \frac{1}{(s + a)^2}$.
+- Real components never hit $b^2 = 4ac$ exactly. Critical damping is the dividing line; what you observe is "barely overdamped" or "barely ringing".
+</Callout>
+
+<Callout kind="warning">
+- Don't write $C_1e^{rt} + C_2e^{rt}$: that is one solution, not two. The second must be $te^{rt}$.
+- Differentiate $te^{rt}$ with the **product rule**: $(te^{rt})^{\prime} = (1 + rt)e^{rt}$. So $y^{\prime}(0) = rC_1 + C_2$, not $C_2$ alone.
+- The extra $t$ multiplies only the repeated root's exponential. If the root is repeated in a higher-order equation (say three times), you need $e^{rt}$, $te^{rt}$ and $t^2e^{rt}$.
+- Check $b^2 = 4ac$ including the leading coefficient: $4y^{\prime\prime} + 4y^{\prime} + y = 0$ is a double root ($16 = 16$).
+</Callout>
+
+<Callout kind="tip" title="The derivative-in-r trick">
+Whenever a formula has a "collision" (a double root, or resonance later in the unit), differentiate the generic answer with respect to the colliding parameter. The limit of $\frac{e^{r_2t} - e^{r_1t}}{r_2 - r_1}$ as $r_2 \to r_1$ is $te^{r_1t}$, and the same trick explains why resonant forcing produces $t\sin\omega t$. It also shows that the critically damped solution is the smooth limit of the overdamped one, which you can watch in the explorer.
+</Callout>
+
+## Further reading
+
+- Paul Dawkins, [*Repeated Roots*](https://tutorial.math.lamar.edu/Classes/DE/RepeatedRoots.aspx), Paul's Online Notes: the reduction-of-order derivation and several initial value problems.
+- LibreTexts, [*3.4: Repeated Roots and Reduction of Order*](https://math.libretexts.org/Bookshelves/Analysis/Supplemental_Modules_(Analysis)/Ordinary_Differential_Equations/3%3A_Second_Order_Linear_Differential_Equations/3.4%3A_Repeated_Roots_and_Reduction_of_Order): a parallel treatment following Boyce–DiPrima.
+- Jiří Lebl, [*Notes on Diffy Qs*](https://www.jirka.org/diffyqs/), §2.2 (repeated roots) and §2.4 (critical damping).
+- Boyce and DiPrima, *Elementary Differential Equations*, §3.4 "Repeated roots; reduction of order".

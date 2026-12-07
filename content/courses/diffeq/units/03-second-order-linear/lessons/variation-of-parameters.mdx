@@ -1,9 +1,156 @@
 ---
 id: diffeq.variation-of-parameters
 title: Variation of parameters
-status: planned
+status: ready
 prerequisites:
   - diffeq.wronskian
   - diffeq.undetermined-coefficients
-estMinutes: 25
+estMinutes: 50
+description: Build a particular solution for any forcing term, and any linear equation whose homogeneous solutions you know, by letting the constants in y_c vary; the integral form is the impulse response of the system.
+summary:
+  - label: Standard form
+    tex: 'y^{\prime\prime} + p(t)y^{\prime} + q(t)y = g(t)'
+  - label: Ansatz and the two conditions
+    tex: 'y_p = u_1y_1 + u_2y_2,\quad u_1^{\prime}y_1 + u_2^{\prime}y_2 = 0,\quad u_1^{\prime}y_1^{\prime} + u_2^{\prime}y_2^{\prime} = g'
+  - label: Formula
+    tex: 'y_p = -y_1\int\frac{y_2\,g}{W}\,dt + y_2\int\frac{y_1\,g}{W}\,dt,\quad W = y_1y_2^{\prime} - y_1^{\prime}y_2'
+  - label: Zero-state response (Green's function)
+    tex: 'y(t) = \int_{t_0}^{t}\frac{y_1(s)y_2(t) - y_1(t)y_2(s)}{W(s)}\,g(s)\,ds'
+  - label: Example kernel
+    tex: 'y^{\prime\prime} + \omega^2y = g:\quad y = \frac{1}{\omega}\int_0^t\sin\omega(t - s)\,g(s)\,ds'
 ---
+
+## When guessing runs out
+
+Undetermined coefficients needs a forcing term whose derivatives stay in a finite family. For $y^{\prime\prime} + y = \tan t$ or $y^{\prime\prime} - 2y^{\prime} + y = \frac{e^t}{t}$ there is no finite family to guess from, and for equations with non-constant coefficients the method doesn't apply at all.
+
+Variation of parameters, due to Lagrange, has neither limitation. If you know two independent homogeneous solutions $y_1$, $y_2$ (from the characteristic equation, Cauchy–Euler, reduction of order, or because the problem hands them to you), it produces $y_p$ by integration alone.
+
+## The idea
+
+The complementary solution $C_1y_1 + C_2y_2$ cannot produce a nonzero right side while $C_1$ and $C_2$ are constants. So let them **vary**:
+$$
+y_p = u_1(t)\,y_1(t) + u_2(t)\,y_2(t).
+$$
+Two unknown functions and one equation leave room for one extra condition. Choose it to keep second derivatives of $u_1$, $u_2$ out of the picture:
+$$
+u_1^{\prime}y_1 + u_2^{\prime}y_2 = 0.
+$$
+Then $y_p^{\prime} = u_1y_1^{\prime} + u_2y_2^{\prime}$, and substituting into $y^{\prime\prime} + py^{\prime} + qy = g$ (everything multiplying $u_1$ and $u_2$ cancels, because $y_1$, $y_2$ are homogeneous solutions) leaves
+$$
+u_1^{\prime}y_1^{\prime} + u_2^{\prime}y_2^{\prime} = g.
+$$
+
+<Theorem name="Variation of parameters">
+Let $y_1$, $y_2$ be a fundamental set for $y^{\prime\prime} + p(t)y^{\prime} + q(t)y = 0$ on an interval where $p$, $q$, $g$ are continuous, with Wronskian $W = y_1y_2^{\prime} - y_1^{\prime}y_2 \ne 0$. Then
+$$
+u_1^{\prime} = -\frac{y_2\,g}{W},\qquad u_2^{\prime} = \frac{y_1\,g}{W},
+$$
+and $y_p = u_1y_1 + u_2y_2$ is a particular solution of $y^{\prime\prime} + p(t)y^{\prime} + q(t)y = g(t)$.
+</Theorem>
+
+The two conditions are a $2\times2$ linear system whose matrix has determinant $W$; Cramer's rule gives the formulas. This is exactly why the Wronskian must be nonzero.
+
+<KeyIdea>Put the equation in standard form (leading coefficient $1$), write down $y_1$, $y_2$ and $W$, then integrate $u_1^{\prime} = -\frac{y_2g}{W}$ and $u_2^{\prime} = \frac{y_1g}{W}$. No guessing, any $g$, any linear equation with known homogeneous solutions.</KeyIdea>
+
+## The integral form: the system's impulse response
+
+Fix the lower limit of both integrals at $t_0$ instead of using indefinite integrals. Combining them gives
+$$
+y_p(t) = \int_{t_0}^{t}G(t, s)\,g(s)\,ds,\qquad G(t, s) = \frac{y_1(s)y_2(t) - y_1(t)y_2(s)}{W(s)}.
+$$
+This $y_p$ satisfies $y_p(t_0) = 0$ and $y_p^{\prime}(t_0) = 0$: it is the response of a system that starts **at rest**. $G(t, s)$ is the response at time $t$ to a unit impulse delivered at time $s$, the **Green's function** (or impulse response) of the operator. For $y^{\prime\prime} + \omega^2y = g$, with $y_1 = \cos\omega t$, $y_2 = \sin\omega t$, $W = \omega$,
+$$
+G(t, s) = \frac{\sin\omega(t - s)}{\omega},\qquad y(t) = \frac{1}{\omega}\int_0^t\sin\omega(t - s)\,g(s)\,ds.
+$$
+That integral is a **convolution**, and it reappears in the Laplace transform unit as $Y(s) = H(s)G(s)$.
+
+## Worked examples
+
+<WorkedExample title="A forcing that undetermined coefficients can't handle">
+Find a particular solution of $y^{\prime\prime} + y = \tan t$ on $-\frac\pi2 < t < \frac\pi2$.
+
+<Solution>
+$y_1 = \cos t$, $y_2 = \sin t$, $W = \cos^2t + \sin^2t = 1$.
+$$
+u_1^{\prime} = -\sin t\tan t = -\frac{\sin^2t}{\cos t} = \cos t - \sec t,\qquad u_2^{\prime} = \cos t\tan t = \sin t.
+$$
+Integrate (no constants needed): $u_1 = \sin t - \ln\lvert\sec t + \tan t\rvert$, $u_2 = -\cos t$. Then
+$$
+y_p = \cos t\left(\sin t - \ln\lvert\sec t + \tan t\rvert\right) - \sin t\cos t = -\cos t\,\ln\lvert\sec t + \tan t\rvert.
+$$
+The $\sin t\cos t$ terms cancel, which is common: pieces of $u_1y_1 + u_2y_2$ that are homogeneous solutions can be absorbed into $y_c$ anyway.
+</Solution>
+</WorkedExample>
+
+<WorkedExample title="A repeated root with a nonstandard forcing">
+Solve $y^{\prime\prime} - 2y^{\prime} + y = \dfrac{e^{t}}{t}$ for $t > 0$.
+
+<Solution>
+$(r - 1)^2 = 0$ gives $y_1 = e^t$, $y_2 = te^t$, and $W = e^t(e^t + te^t) - e^t\cdot te^t = e^{2t}$.
+$$
+u_1^{\prime} = -\frac{te^t\cdot e^t/t}{e^{2t}} = -1,\qquad u_2^{\prime} = \frac{e^t\cdot e^t/t}{e^{2t}} = \frac1t.
+$$
+So $u_1 = -t$, $u_2 = \ln t$ and $y_p = -te^t + te^t\ln t$. The $-te^t$ is homogeneous, so
+$$
+y = (C_1 + C_2t)e^{t} + te^{t}\ln t.
+$$
+</Solution>
+</WorkedExample>
+
+<WorkedExample title="A spring pushed by a decaying force (applied)">
+A unit mass on a spring with $k = 1$ N/m starts at rest at equilibrium. At $t = 0$ a force $f(t) = e^{-t}$ N begins to act. Find $x(t)$ using the Green's function.
+
+<Solution>
+Here $\omega = 1$, so the zero-state response is
+$$
+x(t) = \int_0^t\sin(t - s)\,e^{-s}\,ds.
+$$
+Expand $\sin(t - s) = \sin t\cos s - \cos t\sin s$ and use $\int_0^te^{-s}\cos s\,ds = \frac{1 + e^{-t}(\sin t - \cos t)}{2}$ and $\int_0^te^{-s}\sin s\,ds = \frac{1 - e^{-t}(\sin t + \cos t)}{2}$:
+$$
+x(t) = \frac{e^{-t} + \sin t - \cos t}{2}.
+$$
+Check: $x(0) = 0$, $x^{\prime}(0) = \frac{-1 + 1}{2} = 0$, and $x^{\prime\prime} + x = e^{-t}$. After the push fades, the spring keeps oscillating with amplitude $\frac{\sqrt2}{2}$: with no damping, nothing removes the energy the force put in.
+</Solution>
+</WorkedExample>
+
+<WorkedExample title="Variable coefficients">
+Given that $y_1 = t$ and $y_2 = t^2$ solve $t^2y^{\prime\prime} - 2ty^{\prime} + 2y = 0$ for $t > 0$, solve $t^2y^{\prime\prime} - 2ty^{\prime} + 2y = t^3$.
+
+<Solution>
+**Standard form first**: divide by $t^2$, so $g(t) = t$ (not $t^3$). $W = t\cdot 2t - 1\cdot t^2 = t^2$.
+$$
+u_1^{\prime} = -\frac{t^2\cdot t}{t^2} = -t,\qquad u_2^{\prime} = \frac{t\cdot t}{t^2} = 1.
+$$
+So $u_1 = -\frac{t^2}{2}$, $u_2 = t$, and $y_p = -\frac{t^3}{2} + t^3 = \frac{t^3}{2}$:
+$$
+y = C_1t + C_2t^2 + \tfrac12t^3.
+$$
+</Solution>
+</WorkedExample>
+
+<Callout kind="ee" title="Why EE cares">
+- The integral form is the **zero-state response** of a linear time-invariant system: output $=$ input convolved with the impulse response. For an LC tank with $\omega_0 = \frac{1}{\sqrt{LC}}$ the impulse response is $\frac{\sin\omega_0t}{\omega_0}$; for an RLC circuit it is a decaying sinusoid.
+- Real inputs are rarely pure sines or polynomials: pulses, ramps that saturate, exponential charging curves, measured data. The convolution integral handles all of them, and it is what a simulator evaluates numerically.
+- Total response $=$ zero-input response (the $C_1y_1 + C_2y_2$ fitted to the initial state) $+$ zero-state response (the Green's-function integral). Signals and systems courses use exactly this split.
+</Callout>
+
+<Callout kind="warning">
+- Not dividing by the leading coefficient first. The $g$ in the formulas is the right side of the **standard form**; for $t^2y^{\prime\prime} + \dots = t^3$ it is $t$.
+- Swapping the signs: the minus sign goes with $u_1^{\prime} = -\frac{y_2g}{W}$, the one that has $y_2$ on top.
+- Computing $W$ with the wrong order. $W = y_1y_2^{\prime} - y_1^{\prime}y_2$; reversing it flips the sign of $y_p$.
+- Adding constants of integration and then also adding $C_1y_1 + C_2y_2$. Either is fine; both double-count.
+- Using this on a problem where undetermined coefficients is simpler, then getting lost in integrals like $\int t^2e^{t}\sin t\,dt$. Choose the method that fits.
+</Callout>
+
+<Callout kind="tip" title="Two shortcuts that save time">
+- **Pick the fundamental set to simplify the integrals.** For $y^{\prime\prime} - y = g$, $y_1 = e^t$, $y_2 = e^{-t}$ gives $W = -2$; the kernel is $G(t, s) = \sinh(t - s)$, so $y_p = \int_0^t\sinh(t - s)g(s)\,ds$. One integral instead of two.
+- **For an initial value problem, use the definite-integral form with $t_0$ at the initial time.** Then $y_p(t_0) = y_p^{\prime}(t_0) = 0$, and the initial conditions only have to be fitted with $C_1y_1 + C_2y_2$.
+</Callout>
+
+## Further reading
+
+- Paul Dawkins, [*Variation of Parameters*](https://tutorial.math.lamar.edu/Classes/DE/VariationofParameters.aspx), Paul's Online Notes: the derivation and several examples with trigonometric forcing.
+- Jiří Lebl, *Notes on Diffy Qs*, [§2.5 Nonhomogeneous equations](https://jirka.org/diffyqs/html/sec_nonhom.html): variation of parameters after undetermined coefficients.
+- University of Maryland MATH 246 notes, [*Variation of parameters and Green functions*](https://math.umd.edu/~petersd/246/var_param.pdf): the integral (Green's function) form and why it gives the zero-state solution.
+- Boyce, DiPrima and Meade, *Elementary Differential Equations and Boundary Value Problems*, §3.6 (Variation of parameters).

@@ -1,0 +1,549 @@
+topic: diffeq.variation-of-parameters
+problems:
+  - id: diffeq.variation-of-parameters.p01
+    difficulty: 1
+    statement: 'Use variation of parameters to find the general solution of $y^{\prime\prime} + y = \sec t$ on $-\frac{\pi}{2} < t < \frac{\pi}{2}$.'
+    hints:
+      - >-
+        Undetermined coefficients cannot guess for $\sec t$. Take $y_1 = \cos t$, $y_2 = \sin t$ and compute $W$.
+      - >-
+        $W = 1$, so $u_1^{\prime} = -\sin t\sec t = -\tan t$ and $u_2^{\prime} = \cos t\sec t = 1$.
+    steps:
+      - math: 'y_1 = \cos t,\quad y_2 = \sin t,\quad W = \cos t\cdot\cos t - (-\sin t)\sin t = 1'
+        why: The characteristic roots are $\pm i$. The Wronskian $y_1y_2^{\prime} - y_1^{\prime}y_2$ is the denominator in both formulas.
+        check:
+          type: equal
+          lhs: 'cos(t)*Derivative(sin(t), t) - Derivative(cos(t), t)*sin(t)'
+          rhs: '1'
+      - math: 'u_1^{\prime} = -\frac{y_2g}{W} = -\tan t,\qquad u_2^{\prime} = \frac{y_1g}{W} = 1'
+        why: The equation is already in standard form, so $g = \sec t$.
+      - math: 'u_1 = \ln(\cos t),\qquad u_2 = t'
+        why: $\int\tan t\,dt = -\ln\lvert\cos t\rvert$, and $\cos t > 0$ on this interval, so no absolute value is needed.
+        check:
+          type: antiderivative
+          var: t
+          integrand: '-tan(t)'
+          answer: 'log(cos(t))'
+      - math: 'y_p = u_1y_1 + u_2y_2 = \cos t\,\ln(\cos t) + t\sin t'
+        why: Assemble the particular solution; check it in the equation if time allows.
+        check:
+          type: ode
+          var: t
+          func: y
+          ode: "y'' + y = sec(t)"
+          solution: 'cos(t)*log(cos(t)) + t*sin(t)'
+      - math: 'y = C_1\cos t + C_2\sin t + \cos t\,\ln(\cos t) + t\sin t'
+        why: Add the complementary solution.
+        expr: 'C1*cos(t) + C2*sin(t) + cos(t)*log(cos(t)) + t*sin(t)'
+    answer: '$y = C_1\cos t + C_2\sin t + \cos t\,\ln(\cos t) + t\sin t$'
+    commonMistakes:
+      - >-
+        Getting the sign of $u_1^{\prime}$ wrong: the minus sign belongs to the formula with $y_2$ on top.
+      - >-
+        Integrating $\tan t$ to $\ln\lvert\cos t\rvert$ (it is $-\ln\lvert\cos t\rvert$).
+    verify:
+      type: ode
+      var: t
+      func: y
+      ode: "y'' + y = sec(t)"
+      solution: 'C1*cos(t) + C2*sin(t) + cos(t)*log(cos(t)) + t*sin(t)'
+
+  - id: diffeq.variation-of-parameters.p02
+    difficulty: 1
+    statement: 'Find the general solution of $y^{\prime\prime} - 2y^{\prime} + y = \dfrac{e^{t}}{t^{2}}$ for $t > 0$.'
+    hints:
+      - >-
+        The characteristic root $r = 1$ is double, so $y_1 = e^t$, $y_2 = te^t$.
+      - >-
+        $W = e^{2t}$. Then $u_1^{\prime} = -\frac{te^t\cdot e^t/t^2}{e^{2t}}$ and $u_2^{\prime} = \frac{e^t\cdot e^t/t^2}{e^{2t}}$.
+    steps:
+      - math: 'y_1 = e^{t},\quad y_2 = te^{t},\quad W = e^{t}(e^{t} + te^{t}) - e^{t}\cdot te^{t} = e^{2t}'
+        why: A repeated root $r$ gives $e^{rt}$ and $te^{rt}$.
+        check:
+          type: equal
+          lhs: 'exp(t)*Derivative(t*exp(t), t) - exp(t)*t*exp(t)'
+          rhs: 'exp(2*t)'
+      - math: 'u_1^{\prime} = -\frac{1}{t},\qquad u_2^{\prime} = \frac{1}{t^{2}}'
+        why: All the exponentials cancel, which is typical when the forcing contains $e^{rt}$ with $r$ a characteristic root.
+      - math: 'u_1 = -\ln t,\qquad u_2 = -\frac{1}{t}'
+        why: Integrate; constants of integration are not needed because $y_c$ supplies them.
+      - math: 'y_p = -e^{t}\ln t - e^{t}'
+        why: $u_1y_1 + u_2y_2 = -e^t\ln t + te^t\left(-\frac1t\right)$. The $-e^t$ is a homogeneous solution and can be absorbed into $C_1e^t$.
+        check:
+          type: ode
+          var: t
+          func: y
+          ode: "y'' - 2*y' + y = exp(t)/t**2"
+          solution: '-exp(t)*log(t)'
+      - math: 'y = (C_1 + C_2t)e^{t} - e^{t}\ln t'
+        why: General solution $= y_c + y_p$.
+        expr: '(C1 + C2*t)*exp(t) - exp(t)*log(t)'
+    answer: '$y = (C_1 + C_2t)e^{t} - e^{t}\ln t$'
+    commonMistakes:
+      - >-
+        Computing $W$ with $y_2^{\prime} = e^t$ instead of $e^t + te^t$ (product rule).
+      - >-
+        Trying undetermined coefficients: $e^t/t^2$ has infinitely many independent derivatives.
+    verify:
+      type: ode
+      var: t
+      func: y
+      ode: "y'' - 2*y' + y = exp(t)/t**2"
+      solution: '(C1 + C2*t)*exp(t) - exp(t)*log(t)'
+
+  - id: diffeq.variation-of-parameters.p03
+    difficulty: 1
+    statement: 'Find the general solution of $y^{\prime\prime} + y = \csc t$ on $0 < t < \pi$.'
+    hints:
+      - >-
+        Same fundamental set as for $\sec t$: $y_1 = \cos t$, $y_2 = \sin t$, $W = 1$.
+      - >-
+        $u_1^{\prime} = -\sin t\csc t = -1$ and $u_2^{\prime} = \cos t\csc t = \cot t$.
+    steps:
+      - math: 'u_1^{\prime} = -1,\qquad u_2^{\prime} = \cot t'
+        why: Apply $u_1^{\prime} = -\frac{y_2g}{W}$, $u_2^{\prime} = \frac{y_1g}{W}$ with $g = \csc t$ and $W = 1$.
+      - math: 'u_1 = -t,\qquad u_2 = \ln(\sin t)'
+        why: $\int\cot t\,dt = \ln\lvert\sin t\rvert$, and $\sin t > 0$ on $(0, \pi)$.
+        check:
+          type: antiderivative
+          var: t
+          integrand: 'cot(t)'
+          answer: 'log(sin(t))'
+      - math: 'y_p = -t\cos t + \sin t\,\ln(\sin t)'
+        why: $y_p = u_1y_1 + u_2y_2$.
+        check:
+          type: ode
+          var: t
+          func: y
+          ode: "y'' + y = csc(t)"
+          solution: '-t*cos(t) + sin(t)*log(sin(t))'
+      - math: 'y = C_1\cos t + C_2\sin t - t\cos t + \sin t\,\ln(\sin t)'
+        why: Add $y_c$.
+        expr: 'C1*cos(t) + C2*sin(t) - t*cos(t) + sin(t)*log(sin(t))'
+    answer: '$y = C_1\cos t + C_2\sin t - t\cos t + \sin t\,\ln(\sin t)$'
+    commonMistakes:
+      - >-
+        Writing $u_2 = -\ln\lvert\sin t\rvert$: the antiderivative of $\cot t$ has a plus sign.
+      - >-
+        Forgetting the interval: $\csc t$ is undefined at $0$ and $\pi$, so the solution lives on $(0, \pi)$.
+    verify:
+      type: ode
+      var: t
+      func: y
+      ode: "y'' + y = csc(t)"
+      solution: 'C1*cos(t) + C2*sin(t) - t*cos(t) + sin(t)*log(sin(t))'
+
+  - id: diffeq.variation-of-parameters.p04
+    difficulty: 2
+    statement: 'Find a particular solution of $y^{\prime\prime} + 4y = \sec 2t$ on $-\frac{\pi}{4} < t < \frac{\pi}{4}$, then write the general solution.'
+    hints:
+      - >-
+        $y_1 = \cos 2t$, $y_2 = \sin 2t$. The Wronskian is not $1$ this time.
+      - >-
+        $W = 2$, so $u_1^{\prime} = -\frac{\sin 2t\sec 2t}{2} = -\frac12\tan 2t$ and $u_2^{\prime} = \frac12$.
+    steps:
+      - math: 'W = \cos 2t\cdot 2\cos 2t - (-2\sin 2t)\sin 2t = 2'
+        why: The chain rule puts a factor $2$ in each derivative. Forgetting it is the classic slip here.
+        check:
+          type: equal
+          lhs: 'cos(2*t)*Derivative(sin(2*t), t) - Derivative(cos(2*t), t)*sin(2*t)'
+          rhs: '2'
+      - math: 'u_1^{\prime} = -\tfrac12\tan 2t,\qquad u_2^{\prime} = \tfrac12'
+        why: Divide by $W = 2$ in both formulas.
+      - math: 'u_1 = \tfrac14\ln(\cos 2t),\qquad u_2 = \tfrac12t'
+        why: $\int\tan 2t\,dt = -\frac12\ln\lvert\cos 2t\rvert$; $\cos 2t > 0$ on the interval.
+        check:
+          type: antiderivative
+          var: t
+          integrand: '-tan(2*t)/2'
+          answer: 'log(cos(2*t))/4'
+      - math: 'y_p = \tfrac14\cos 2t\,\ln(\cos 2t) + \tfrac12t\sin 2t'
+        why: Assemble $u_1y_1 + u_2y_2$.
+        check:
+          type: ode
+          var: t
+          func: y
+          ode: "y'' + 4*y = sec(2*t)"
+          solution: 'cos(2*t)*log(cos(2*t))/4 + t*sin(2*t)/2'
+      - math: 'y = C_1\cos 2t + C_2\sin 2t + \tfrac14\cos 2t\,\ln(\cos 2t) + \tfrac12t\sin 2t'
+        why: General solution.
+        expr: 'C1*cos(2*t) + C2*sin(2*t) + cos(2*t)*log(cos(2*t))/4 + t*sin(2*t)/2'
+    answer: '$y = C_1\cos 2t + C_2\sin 2t + \tfrac14\cos 2t\,\ln(\cos 2t) + \tfrac12t\sin 2t$'
+    commonMistakes:
+      - >-
+        Using $W = 1$ by analogy with $y^{\prime\prime} + y = \sec t$; here $W = 2$.
+      - >-
+        Integrating $\tan 2t$ without the factor $\frac12$ from the chain rule.
+    verify:
+      type: ode
+      var: t
+      func: y
+      ode: "y'' + 4*y = sec(2*t)"
+      solution: 'C1*cos(2*t) + C2*sin(2*t) + cos(2*t)*log(cos(2*t))/4 + t*sin(2*t)/2'
+
+  - id: diffeq.variation-of-parameters.p05
+    difficulty: 2
+    statement: 'Find the general solution of $y^{\prime\prime} - 3y^{\prime} + 2y = \dfrac{e^{3t}}{1 + e^{t}}$.'
+    hints:
+      - >-
+        $y_1 = e^t$, $y_2 = e^{2t}$, $W = e^{3t}$.
+      - >-
+        $u_2^{\prime} = \frac{e^t}{1 + e^t}$ integrates directly. For $u_1^{\prime} = -\frac{e^{2t}}{1 + e^t}$, substitute $w = e^t$ and divide: $\frac{w}{1 + w} = 1 - \frac{1}{1 + w}$.
+    steps:
+      - math: 'y_1 = e^{t},\ y_2 = e^{2t},\quad W = e^{t}\cdot 2e^{2t} - e^{t}\cdot e^{2t} = e^{3t}'
+        why: $r^2 - 3r + 2 = (r - 1)(r - 2)$.
+        check:
+          type: equal
+          lhs: 'exp(t)*Derivative(exp(2*t), t) - Derivative(exp(t), t)*exp(2*t)'
+          rhs: 'exp(3*t)'
+      - math: 'u_1^{\prime} = -\frac{e^{2t}}{1 + e^{t}},\qquad u_2^{\prime} = \frac{e^{t}}{1 + e^{t}}'
+        why: $u_1^{\prime} = -\frac{e^{2t}\cdot e^{3t}/(1 + e^t)}{e^{3t}}$ and $u_2^{\prime} = \frac{e^t\cdot e^{3t}/(1 + e^t)}{e^{3t}}$.
+      - math: 'u_1 = -e^{t} + \ln(1 + e^{t}),\qquad u_2 = \ln(1 + e^{t})'
+        why: With $w = e^t$, $dw = e^t\,dt$, $\int\frac{e^{2t}}{1 + e^t}dt = \int\frac{w}{1 + w}dw = w - \ln(1 + w)$.
+        check:
+          type: antiderivative
+          var: t
+          integrand: '-exp(2*t)/(1 + exp(t))'
+          answer: '-exp(t) + log(1 + exp(t))'
+      - math: 'y_p = -e^{2t} + (e^{t} + e^{2t})\ln(1 + e^{t})'
+        why: $u_1y_1 + u_2y_2$. The $-e^{2t}$ is homogeneous and can be dropped.
+        check:
+          type: ode
+          var: t
+          func: y
+          ode: "y'' - 3*y' + 2*y = exp(3*t)/(1 + exp(t))"
+          solution: '(exp(t) + exp(2*t))*log(1 + exp(t))'
+      - math: 'y = C_1e^{t} + C_2e^{2t} + (e^{t} + e^{2t})\ln(1 + e^{t})'
+        why: General solution.
+        expr: 'C1*exp(t) + C2*exp(2*t) + (exp(t) + exp(2*t))*log(1 + exp(t))'
+    answer: '$y = C_1e^{t} + C_2e^{2t} + (e^{t} + e^{2t})\ln(1 + e^{t})$'
+    commonMistakes:
+      - >-
+        Treating $\int\frac{e^{2t}}{1 + e^t}dt$ as $\ln(1 + e^t)$; that is the integral of $\frac{e^t}{1 + e^t}$ only.
+      - >-
+        Forgetting that $W$ here is $e^{3t}$, not $1$: everything must be divided by it.
+    verify:
+      type: ode
+      var: t
+      func: y
+      ode: "y'' - 3*y' + 2*y = exp(3*t)/(1 + exp(t))"
+      solution: 'C1*exp(t) + C2*exp(2*t) + (exp(t) + exp(2*t))*log(1 + exp(t))'
+
+  - id: diffeq.variation-of-parameters.p06
+    difficulty: 2
+    statement: 'The functions $y_1 = t^{2}$ and $y_2 = t^{3}$ solve $t^{2}y^{\prime\prime} - 4ty^{\prime} + 6y = 0$ for $t > 0$. Find the general solution of $t^{2}y^{\prime\prime} - 4ty^{\prime} + 6y = t^{3}$.'
+    hints:
+      - >-
+        Divide by $t^2$ first. The forcing in standard form is $g = t$, not $t^3$.
+      - >-
+        $W = t^2\cdot 3t^2 - 2t\cdot t^3 = t^4$, so $u_1^{\prime} = -\frac{t^3\cdot t}{t^4} = -1$ and $u_2^{\prime} = \frac{t^2\cdot t}{t^4} = \frac1t$.
+    steps:
+      - math: 'y^{\prime\prime} - \frac{4}{t}y^{\prime} + \frac{6}{t^{2}}y = t'
+        why: The formulas assume a leading coefficient of $1$.
+      - math: 'W = t^{2}\cdot 3t^{2} - 2t\cdot t^{3} = t^{4}'
+        why: $W = y_1y_2^{\prime} - y_1^{\prime}y_2$; it is nonzero for $t > 0$, so the pair is a fundamental set there.
+        check:
+          type: equal
+          lhs: 't**2*Derivative(t**3, t) - Derivative(t**2, t)*t**3'
+          rhs: 't**4'
+      - math: 'u_1^{\prime} = -1,\ u_2^{\prime} = \frac{1}{t} \;\Rightarrow\; u_1 = -t,\ u_2 = \ln t'
+        why: Integrate each; $t > 0$ so $\ln t$ needs no absolute value.
+      - math: 'y_p = -t^{3} + t^{3}\ln t'
+        why: $u_1y_1 + u_2y_2$. The $-t^3$ is a multiple of $y_2$, so it can be dropped.
+        check:
+          type: ode
+          var: t
+          func: y
+          ode: "t**2*y'' - 4*t*y' + 6*y = t**3"
+          solution: 't**3*log(t)'
+      - math: 'y = C_1t^{2} + C_2t^{3} + t^{3}\ln t'
+        why: General solution on $t > 0$.
+        expr: 'C1*t**2 + C2*t**3 + t**3*log(t)'
+    answer: '$y = C_1t^{2} + C_2t^{3} + t^{3}\ln t$'
+    commonMistakes:
+      - >-
+        Using $g = t^3$ without dividing by $t^2$, which gives $y_p = t^5$-type terms that do not satisfy the equation.
+      - >-
+        Trying $y_p = At^3$: it is a homogeneous solution, which is exactly why a logarithm appears.
+    verify:
+      type: ode
+      var: t
+      func: y
+      ode: "t**2*y'' - 4*t*y' + 6*y = t**3"
+      solution: 'C1*t**2 + C2*t**3 + t**3*log(t)'
+
+  - id: diffeq.variation-of-parameters.p07
+    difficulty: 2
+    statement: 'An LC circuit with $L = 1$ H and $C = \frac14$ F is at rest ($q(0) = 0$, $i(0) = q^{\prime}(0) = 0$) when a ramp source $E(t) = 4t$ V is switched on. The charge satisfies $q^{\prime\prime} + 4q = 4t$. Find $q(t)$ from the Green''s-function (convolution) form of variation of parameters.'
+    hints:
+      - >-
+        For $y^{\prime\prime} + \omega^2y = g$ starting at rest, $y(t) = \frac{1}{\omega}\int_0^t\sin\omega(t - s)\,g(s)\,ds$.
+      - >-
+        With $\omega = 2$: $q(t) = \frac12\int_0^t\sin 2(t - s)\cdot 4s\,ds = 2\int_0^t s\sin 2(t - s)\,ds$. Integrate by parts in $s$.
+    steps:
+      - math: 'q(t) = \frac{1}{2}\int_0^{t}\sin 2(t - s)\,4s\,ds'
+        why: The kernel $\frac{\sin\omega(t - s)}{\omega}$ comes from $y_1 = \cos 2t$, $y_2 = \sin 2t$, $W = 2$. The definite integral starting at $0$ automatically gives zero initial charge and current.
+      - math: '\int_0^{t}s\sin 2(t - s)\,ds = \left[\frac{s\cos 2(t - s)}{2}\right]_0^{t} - \int_0^{t}\frac{\cos 2(t - s)}{2}\,ds = \frac{t}{2} - \frac{\sin 2t}{4}'
+        why: By parts with $u = s$, $dv = \sin 2(t - s)\,ds$, so $v = \frac{\cos 2(t - s)}{2}$.
+        check:
+          type: equal
+          lhs: 'Integral(s*sin(2*(t - s)), (s, 0, t))'
+          rhs: 't/2 - sin(2*t)/4'
+      - math: 'q(t) = 2\left(\frac{t}{2} - \frac{\sin 2t}{4}\right) = t - \tfrac12\sin 2t'
+        why: Multiply by $2$. Check $q(0) = 0$ and $q^{\prime}(0) = 1 - \cos 0 = 0$.
+        expr: 't - sin(2*t)/2'
+    answer: '$q(t) = t - \tfrac12\sin 2t$ C'
+    commonMistakes:
+      - >-
+        Using the kernel $\sin\omega(t - s)$ without the factor $\frac1\omega$.
+      - >-
+        Adding $C_1\cos 2t + C_2\sin 2t$ and then refitting: the zero-state integral already meets the rest conditions.
+    verify:
+      type: ode
+      var: t
+      func: q
+      ode: "q'' + 4*q = 4*t"
+      solution: 't - sin(2*t)/2'
+      ics:
+        q(0): 0
+        q'(0): 0
+
+  - id: diffeq.variation-of-parameters.p08
+    difficulty: 2
+    statement: 'Find the general solution of $y^{\prime\prime} + 2y^{\prime} + y = e^{-t}\ln t$ for $t > 0$.'
+    hints:
+      - >-
+        $y_1 = e^{-t}$, $y_2 = te^{-t}$, $W = e^{-2t}$.
+      - >-
+        $u_1^{\prime} = -t\ln t$ and $u_2^{\prime} = \ln t$. Both integrate by parts.
+    steps:
+      - math: 'W = e^{-t}(e^{-t} - te^{-t}) - (-e^{-t})te^{-t} = e^{-2t}'
+        why: Double root $r = -1$.
+        check:
+          type: equal
+          lhs: 'exp(-t)*Derivative(t*exp(-t), t) - Derivative(exp(-t), t)*t*exp(-t)'
+          rhs: 'exp(-2*t)'
+      - math: 'u_1^{\prime} = -t\ln t,\qquad u_2^{\prime} = \ln t'
+        why: The exponentials cancel against $W$.
+      - math: 'u_1 = -\frac{t^{2}}{2}\ln t + \frac{t^{2}}{4},\qquad u_2 = t\ln t - t'
+        why: By parts with $u = \ln t$ in each.
+        check:
+          type: antiderivative
+          var: t
+          integrand: '-t*log(t)'
+          answer: '-t**2*log(t)/2 + t**2/4'
+      - math: 'y_p = e^{-t}\left(-\frac{t^{2}}{2}\ln t + \frac{t^{2}}{4} + t^{2}\ln t - t^{2}\right) = \frac{t^{2}}{2}e^{-t}\left(\ln t - \frac32\right)'
+        why: $u_1y_1 + u_2y_2$, then collect.
+        check:
+          type: ode
+          var: t
+          func: y
+          ode: "y'' + 2*y' + y = exp(-t)*log(t)"
+          solution: 't**2*exp(-t)*(log(t) - Rational(3, 2))/2'
+      - math: 'y = (C_1 + C_2t)e^{-t} + \frac{t^{2}}{2}e^{-t}\left(\ln t - \frac32\right)'
+        why: General solution.
+        expr: '(C1 + C2*t)*exp(-t) + t**2*exp(-t)*(log(t) - Rational(3, 2))/2'
+    answer: '$y = (C_1 + C_2t)e^{-t} + \frac{t^{2}}{2}e^{-t}\left(\ln t - \frac32\right)$'
+    commonMistakes:
+      - >-
+        Dropping the $\frac{t^2}{4}$ from $\int t\ln t\,dt$: the by-parts correction matters.
+      - >-
+        Thinking the $t^2e^{-t}$ terms are homogeneous; only $e^{-t}$ and $te^{-t}$ are.
+    verify:
+      type: ode
+      var: t
+      func: y
+      ode: "y'' + 2*y' + y = exp(-t)*log(t)"
+      solution: '(C1 + C2*t)*exp(-t) + t**2*exp(-t)*(log(t) - Rational(3, 2))/2'
+
+  - id: diffeq.variation-of-parameters.p09
+    difficulty: 3
+    statement: 'Given that $y_1 = e^{t}$ and $y_2 = t$ solve $(1 - t)y^{\prime\prime} + ty^{\prime} - y = 0$ on $0 < t < 1$, find the general solution of $(1 - t)y^{\prime\prime} + ty^{\prime} - y = 2(t - 1)^{2}e^{-t}$.'
+    hints:
+      - >-
+        Standard form: divide by $1 - t$. Then $g = \frac{2(t - 1)^2e^{-t}}{1 - t} = 2(1 - t)e^{-t}$.
+      - >-
+        $W = e^t\cdot 1 - e^t\cdot t = (1 - t)e^t$, and the factor $1 - t$ cancels in both $u_1^{\prime}$ and $u_2^{\prime}$.
+      - >-
+        $u_1^{\prime} = -2te^{-2t}$ and $u_2^{\prime} = 2e^{-t}$.
+    steps:
+      - math: 'g(t) = \frac{2(t - 1)^{2}e^{-t}}{1 - t} = 2(1 - t)e^{-t}'
+        why: The variation-of-parameters formulas only hold for leading coefficient $1$.
+        check:
+          type: equal
+          lhs: '2*(t - 1)**2*exp(-t)/(1 - t)'
+          rhs: '2*(1 - t)*exp(-t)'
+      - math: 'W = e^{t}\cdot 1 - e^{t}\cdot t = (1 - t)e^{t}'
+        why: Nonzero on $0 < t < 1$, so the pair is a fundamental set there.
+        check:
+          type: equal
+          lhs: 'exp(t)*Derivative(t, t) - Derivative(exp(t), t)*t'
+          rhs: '(1 - t)*exp(t)'
+      - math: 'u_1^{\prime} = -\frac{t\cdot 2(1 - t)e^{-t}}{(1 - t)e^{t}} = -2te^{-2t},\qquad u_2^{\prime} = \frac{e^{t}\cdot 2(1 - t)e^{-t}}{(1 - t)e^{t}} = 2e^{-t}'
+        why: Apply the formulas; cancel $1 - t$.
+      - math: 'u_1 = te^{-2t} + \tfrac12e^{-2t},\qquad u_2 = -2e^{-t}'
+        why: By parts, $\int te^{-2t}dt = -\frac{t}{2}e^{-2t} - \frac14e^{-2t}$; multiply by $-2$.
+        check:
+          type: antiderivative
+          var: t
+          integrand: '-2*t*exp(-2*t)'
+          answer: 't*exp(-2*t) + exp(-2*t)/2'
+      - math: 'y_p = e^{t}\left(te^{-2t} + \tfrac12e^{-2t}\right) - 2te^{-t} = \left(\tfrac12 - t\right)e^{-t}'
+        why: Assemble $u_1y_1 + u_2y_2$ and simplify.
+        check:
+          type: ode
+          var: t
+          func: y
+          ode: "(1 - t)*y'' + t*y' - y = 2*(t - 1)**2*exp(-t)"
+          solution: '(Rational(1, 2) - t)*exp(-t)'
+      - math: 'y = C_1e^{t} + C_2t + \left(\tfrac12 - t\right)e^{-t}'
+        why: General solution on $(0, 1)$.
+        expr: 'C1*exp(t) + C2*t + (Rational(1, 2) - t)*exp(-t)'
+    answer: '$y = C_1e^{t} + C_2t + \left(\tfrac12 - t\right)e^{-t}$'
+    commonMistakes:
+      - >-
+        Keeping $g = 2(t - 1)^2e^{-t}$ (not dividing by $1 - t$), which leaves a stray factor of $1 - t$.
+      - >-
+        A sign slip in $(t - 1)^2/(1 - t) = 1 - t$ (it is not $t - 1$).
+    verify:
+      type: ode
+      var: t
+      func: y
+      ode: "(1 - t)*y'' + t*y' - y = 2*(t - 1)**2*exp(-t)"
+      solution: 'C1*exp(t) + C2*t + (Rational(1, 2) - t)*exp(-t)'
+
+  - id: diffeq.variation-of-parameters.p10
+    difficulty: 3
+    statement: 'Solve the initial value problem $y^{\prime\prime} + 9y = 9\sec^{2}3t$, $y(0) = 0$, $y^{\prime}(0) = 0$, on $-\frac{\pi}{6} < t < \frac{\pi}{6}$.'
+    hints:
+      - >-
+        $y_1 = \cos 3t$, $y_2 = \sin 3t$, $W = 3$.
+      - >-
+        $u_1^{\prime} = -3\frac{\sin 3t}{\cos^2 3t}$, which is $-\frac{d}{dt}\sec 3t$. $u_2^{\prime} = 3\sec 3t$.
+      - >-
+        Find $y_p$, then fit $C_1$, $C_2$ to the initial conditions using the full $y_c + y_p$.
+    steps:
+      - math: 'u_1^{\prime} = -\frac{\sin 3t\cdot 9\sec^{2}3t}{3} = -3\sec 3t\tan 3t,\qquad u_2^{\prime} = \frac{\cos 3t\cdot 9\sec^{2}3t}{3} = 3\sec 3t'
+        why: Formulas with $W = 3$.
+      - math: 'u_1 = -\sec 3t,\qquad u_2 = \ln(\sec 3t + \tan 3t)'
+        why: $\frac{d}{dt}\sec 3t = 3\sec 3t\tan 3t$, and $\int\sec 3t\,dt = \frac13\ln\lvert\sec 3t + \tan 3t\rvert$.
+        check:
+          type: antiderivative
+          var: t
+          integrand: '3/cos(3*t)'
+          answer: 'log(1/cos(3*t) + tan(3*t))'
+      - math: 'y_p = -\sec 3t\cos 3t + \sin 3t\,\ln(\sec 3t + \tan 3t) = -1 + \sin 3t\,\ln(\sec 3t + \tan 3t)'
+        why: $\sec 3t\cos 3t = 1$.
+        check:
+          type: ode
+          var: t
+          func: y
+          ode: "y'' + 9*y = 9/cos(3*t)**2"
+          solution: '-1 + sin(3*t)*log(1/cos(3*t) + tan(3*t))'
+      - math: 'y(0) = C_1 - 1 = 0,\qquad y^{\prime}(0) = 3C_2 + 0 = 0 \;\Rightarrow\; C_1 = 1,\ C_2 = 0'
+        why: $y_p(0) = -1$ and $y_p^{\prime}(0) = 3\cos 0\cdot\ln 1 + \sin 0\cdot(\dots) = 0$.
+      - math: 'y = \cos 3t - 1 + \sin 3t\,\ln(\sec 3t + \tan 3t)'
+        why: Substitute the constants.
+        expr: 'cos(3*t) - 1 + sin(3*t)*log(1/cos(3*t) + tan(3*t))'
+    answer: '$y = \cos 3t - 1 + \sin 3t\,\ln(\sec 3t + \tan 3t)$'
+    commonMistakes:
+      - >-
+        Fitting the initial conditions to $y_c$ alone, which ignores $y_p(0) = -1$.
+      - >-
+        Losing the factor $3$ from $W$ or from the chain rule in $\int\sec 3t\,dt$.
+    verify:
+      type: ode
+      var: t
+      func: y
+      ode: "y'' + 9*y = 9/cos(3*t)**2"
+      solution: 'cos(3*t) - 1 + sin(3*t)*log(1/cos(3*t) + tan(3*t))'
+      ics:
+        y(0): 0
+        y'(0): 0
+
+  - id: diffeq.variation-of-parameters.p11
+    difficulty: 3
+    statement: 'A critically damped series RLC circuit has $L = 1$ H, $R = 2\ \Omega$, $C = 1$ F, so $q^{\prime\prime} + 2q^{\prime} + q = E(t)$. It starts at rest ($q(0) = 0$, $q^{\prime}(0) = 0$) and is driven by the pulse-like source $E(t) = \dfrac{e^{-t}}{1 + t^{2}}$ V. Find $q(t)$.'
+    hints:
+      - >-
+        $q_1 = e^{-t}$, $q_2 = te^{-t}$, $W = e^{-2t}$.
+      - >-
+        $u_1^{\prime} = -\frac{t}{1 + t^2}$ and $u_2^{\prime} = \frac{1}{1 + t^2}$. Take antiderivatives that vanish at $t = 0$.
+      - >-
+        With $u_1(0) = u_2(0) = 0$ the particular solution is already the zero-state response.
+    steps:
+      - math: 'u_1^{\prime} = -\frac{te^{-t}\cdot e^{-t}/(1 + t^{2})}{e^{-2t}} = -\frac{t}{1 + t^{2}},\qquad u_2^{\prime} = \frac{1}{1 + t^{2}}'
+        why: Variation of parameters with the repeated-root fundamental set.
+      - math: 'u_1 = -\tfrac12\ln(1 + t^{2}),\qquad u_2 = \arctan t'
+        why: Both vanish at $t = 0$; this is the definite-integral (Green's function) choice $\int_0^t$.
+        check:
+          type: antiderivative
+          var: t
+          integrand: '-t/(1 + t**2)'
+          answer: '-log(1 + t**2)/2'
+      - math: 'q(t) = e^{-t}\left(t\arctan t - \tfrac12\ln(1 + t^{2})\right)'
+        why: $u_1q_1 + u_2q_2$. Check $q(0) = 0$. Also $q^{\prime} = u_1q_1^{\prime} + u_2q_2^{\prime}$ (the extra condition $u_1^{\prime}q_1 + u_2^{\prime}q_2 = 0$), which is $0$ at $t = 0$.
+        expr: 'exp(-t)*(t*atan(t) - log(1 + t**2)/2)'
+    answer: '$q(t) = e^{-t}\left(t\arctan t - \tfrac12\ln(1 + t^{2})\right)$ C'
+    commonMistakes:
+      - >-
+        Adding arbitrary constants to $u_1$, $u_2$ and then forgetting to fit them to the rest conditions.
+      - >-
+        Trying undetermined coefficients on $\frac{e^{-t}}{1 + t^2}$, which has no finite family of derivatives.
+    verify:
+      type: ode
+      var: t
+      func: q
+      ode: "q'' + 2*q' + q = exp(-t)/(1 + t**2)"
+      solution: 'exp(-t)*(t*atan(t) - log(1 + t**2)/2)'
+      ics:
+        q(0): 0
+        q'(0): 0
+
+  - id: diffeq.variation-of-parameters.p12
+    difficulty: 3
+    statement: 'An overdamped series RLC circuit with $L = 1$ H, $R = 3\ \Omega$, $C = \frac12$ F is driven by a source that switches off smoothly, $E(t) = \dfrac{1}{1 + e^{t}}$ V. The charge satisfies $q^{\prime\prime} + 3q^{\prime} + 2q = \dfrac{1}{1 + e^{t}}$. Find the general solution and its behavior as $t \to \infty$.'
+    hints:
+      - >-
+        $q_1 = e^{-t}$, $q_2 = e^{-2t}$, and $W = e^{-t}(-2e^{-2t}) - (-e^{-t})e^{-2t} = -e^{-3t}$. Watch the sign.
+      - >-
+        $u_1^{\prime} = \frac{e^t}{1 + e^t}$ and $u_2^{\prime} = -\frac{e^{2t}}{1 + e^t}$.
+    steps:
+      - math: 'W = e^{-t}(-2e^{-2t}) + e^{-t}e^{-2t} = -e^{-3t}'
+        why: A negative Wronskian is fine; it just flips signs in the formulas.
+        check:
+          type: equal
+          lhs: 'exp(-t)*Derivative(exp(-2*t), t) - Derivative(exp(-t), t)*exp(-2*t)'
+          rhs: '-exp(-3*t)'
+      - math: 'u_1^{\prime} = -\frac{e^{-2t}g}{-e^{-3t}} = \frac{e^{t}}{1 + e^{t}},\qquad u_2^{\prime} = \frac{e^{-t}g}{-e^{-3t}} = -\frac{e^{2t}}{1 + e^{t}}'
+        why: Two minus signs cancel in $u_1^{\prime}$; one survives in $u_2^{\prime}$.
+      - math: 'u_1 = \ln(1 + e^{t}),\qquad u_2 = -e^{t} + \ln(1 + e^{t})'
+        why: Substitute $w = e^t$; $\int\frac{w}{1 + w}dw = w - \ln(1 + w)$.
+        check:
+          type: antiderivative
+          var: t
+          integrand: '-exp(2*t)/(1 + exp(t))'
+          answer: '-exp(t) + log(1 + exp(t))'
+      - math: 'q_p = e^{-t}\ln(1 + e^{t}) - e^{-t} + e^{-2t}\ln(1 + e^{t})'
+        why: $u_1q_1 + u_2q_2$; the $-e^{-t}$ is homogeneous and can be dropped.
+        check:
+          type: ode
+          var: t
+          func: q
+          ode: "q'' + 3*q' + 2*q = 1/(1 + exp(t))"
+          solution: '(exp(-t) + exp(-2*t))*log(1 + exp(t))'
+      - math: 'q = C_1e^{-t} + C_2e^{-2t} + (e^{-t} + e^{-2t})\ln(1 + e^{t})'
+        why: For large $t$, $\ln(1 + e^t) \approx t$, so $q \approx te^{-t} \to 0$. The charge dies out with the source, as it must in a passive overdamped circuit.
+        expr: 'C1*exp(-t) + C2*exp(-2*t) + (exp(-t) + exp(-2*t))*log(1 + exp(t))'
+    answer: '$q = C_1e^{-t} + C_2e^{-2t} + (e^{-t} + e^{-2t})\ln(1 + e^{t})$; $q \to 0$ as $t \to \infty$'
+    commonMistakes:
+      - >-
+        Writing $W = e^{-3t}$ (wrong order in $y_1y_2^{\prime} - y_1^{\prime}y_2$), which flips the sign of $q_p$.
+      - >-
+        Concluding that $q_p$ grows because of $\ln(1 + e^t)$; the exponential factor wins.
+    verify:
+      type: ode
+      var: t
+      func: q
+      ode: "q'' + 3*q' + 2*q = 1/(1 + exp(t))"
+      solution: 'C1*exp(-t) + C2*exp(-2*t) + (exp(-t) + exp(-2*t))*log(1 + exp(t))'

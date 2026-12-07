@@ -1,0 +1,496 @@
+topic: diffeq.real-eigenvalues
+problems:
+  - id: diffeq.real-eigenvalues.p01
+    difficulty: 1
+    statement: 'Find the general solution of $\mathbf{x}^{\prime} = \begin{pmatrix} 2 & -1 \\ 3 & -2 \end{pmatrix}\mathbf{x}$.'
+    hints:
+      - >-
+        Find the eigenvalues from $\lambda^2 - T\lambda + D = 0$.
+      - >-
+        $T = 0$, $D = -4 + 3 = -1$, so $\lambda = \pm 1$. Use $\mathbf{v} = (b,\ \lambda - a) = (-1,\ \lambda - 2)$ or any multiple.
+    steps:
+      - math: '\lambda^2 - 1 = 0\ \Rightarrow\ \lambda_1 = 1,\ \lambda_2 = -1'
+        why: Trace $0$ and determinant $-1$; a negative determinant already tells you this is a saddle.
+        check:
+          type: eigen
+          matrix: [['2', '-1'], ['3', '-2']]
+          eigenvalues: ['1', '-1']
+          eigenvectors:
+            - {value: '1', vector: ['1', '1']}
+            - {value: '-1', vector: ['1', '3']}
+      - math: '\lambda = 1:\ \mathbf{v}_1 = \begin{pmatrix} 1 \\ 1 \end{pmatrix},\qquad \lambda = -1:\ \mathbf{v}_2 = \begin{pmatrix} 1 \\ 3 \end{pmatrix}'
+        why: 'For $\lambda = 1$, $A - I$ has first row $(1, -1)$, so $v_1 = v_2$. For $\lambda = -1$, $A + I$ has first row $(3, -1)$, so $v_2 = 3v_1$.'
+      - math: '\mathbf{x} = c_1\begin{pmatrix} 1 \\ 1 \end{pmatrix}e^{t} + c_2\begin{pmatrix} 1 \\ 3 \end{pmatrix}e^{-t}'
+        why: Superpose the two straight-line solutions.
+        expr: 'C1*exp(t) + C2*exp(-t)'
+    answer: '$\mathbf{x} = c_1\begin{pmatrix} 1 \\ 1 \end{pmatrix}e^{t} + c_2\begin{pmatrix} 1 \\ 3 \end{pmatrix}e^{-t}$'
+    commonMistakes:
+      - >-
+        Swapping the eigenvectors, attaching $(1, 3)$ to $e^{t}$.
+      - >-
+        Using the characteristic polynomial $\lambda^2 + T\lambda + D$ (wrong sign on the trace).
+    verify:
+      type: ode-system
+      var: t
+      funcs: [x, y]
+      odes: ["x' = 2*x - y", "y' = 3*x - 2*y"]
+      solution:
+        x: 'C1*exp(t) + C2*exp(-t)'
+        y: 'C1*exp(t) + 3*C2*exp(-t)'
+
+  - id: diffeq.real-eigenvalues.p02
+    difficulty: 1
+    statement: 'Solve $\mathbf{x}^{\prime} = \begin{pmatrix} 1 & 2 \\ 2 & 1 \end{pmatrix}\mathbf{x}$, $\mathbf{x}(0) = \begin{pmatrix} 3 \\ 1 \end{pmatrix}$.'
+    hints:
+      - >-
+        $T = 2$, $D = -3$: eigenvalues $3$ and $-1$.
+      - >-
+        Eigenvectors $(1, 1)$ and $(1, -1)$. Solve $c_1(1, 1) + c_2(1, -1) = (3, 1)$.
+    steps:
+      - math: '\lambda_1 = 3,\ \mathbf{v}_1 = \begin{pmatrix} 1 \\ 1 \end{pmatrix};\qquad \lambda_2 = -1,\ \mathbf{v}_2 = \begin{pmatrix} 1 \\ -1 \end{pmatrix}'
+        why: The matrix is symmetric, so the eigenvectors are perpendicular; sum and difference directions are the natural guesses.
+        check:
+          type: eigen
+          matrix: [['1', '2'], ['2', '1']]
+          eigenvalues: ['3', '-1']
+          eigenvectors:
+            - {value: '3', vector: ['1', '1']}
+            - {value: '-1', vector: ['1', '-1']}
+      - math: 'c_1 + c_2 = 3,\quad c_1 - c_2 = 1\ \Rightarrow\ c_1 = 2,\ c_2 = 1'
+        why: At $t = 0$ every exponential is 1, so the initial vector is $c_1\mathbf{v}_1 + c_2\mathbf{v}_2$.
+      - math: 'x_1 = 2e^{3t} + e^{-t},\qquad x_2 = 2e^{3t} - e^{-t}'
+        why: Substitute the constants into the general solution.
+        expr: '2*exp(3*t) + exp(-t)'
+    answer: '$x_1 = 2e^{3t} + e^{-t}$, $x_2 = 2e^{3t} - e^{-t}$'
+    commonMistakes:
+      - >-
+        Setting $c_1 = 3$, $c_2 = 1$ by copying the initial vector: the constants are coordinates in the eigenvector basis, not the original one.
+    verify:
+      type: ode-system
+      var: t
+      funcs: [x, y]
+      odes: ["x' = x + 2*y", "y' = 2*x + y"]
+      solution:
+        x: '2*exp(3*t) + exp(-t)'
+        y: '2*exp(3*t) - exp(-t)'
+      ics: {"x(0)": 3, "y(0)": 1}
+
+  - id: diffeq.real-eigenvalues.p03
+    difficulty: 1
+    statement: 'Find the eigenvalues of $A = \begin{pmatrix} -3 & 1 \\ 2 & -2 \end{pmatrix}$ and classify the origin of $\mathbf{x}^{\prime} = A\mathbf{x}$ (saddle, stable node or unstable node).'
+    hints:
+      - >-
+        $T = -5$ and $D = 6 - 2 = 4$.
+      - >-
+        Both eigenvalues have the sign of $T$ when $D > 0$ and $T^2 - 4D > 0$.
+    steps:
+      - math: '\lambda^2 + 5\lambda + 4 = (\lambda + 1)(\lambda + 4) = 0'
+        why: '$\lambda^2 - T\lambda + D$ with $T = -5$, $D = 4$.'
+        check:
+          type: eigen
+          matrix: [['-3', '1'], ['2', '-2']]
+          eigenvalues: ['-1', '-4']
+      - math: '\lambda_1 = -1,\ \lambda_2 = -4 < 0'
+        why: >-
+          Two real eigenvalues of the same (negative) sign: every mode decays, so the origin is a stable node.
+    answer: '$\lambda = -1, -4$; the origin is a stable node'
+    commonMistakes:
+      - >-
+        Calling it a saddle because some entries of $A$ are positive: only the signs of the eigenvalues matter.
+    verify:
+      type: multi
+      parts:
+        - type: eigen
+          matrix: [['-3', '1'], ['2', '-2']]
+          eigenvalues: ['-1', '-4']
+        - type: classify
+          matrix: [['-3', '1'], ['2', '-2']]
+          kind: stable node
+
+  - id: diffeq.real-eigenvalues.p04
+    difficulty: 2
+    statement: 'Solve $\mathbf{x}^{\prime} = \begin{pmatrix} -4 & 2 \\ 1 & -3 \end{pmatrix}\mathbf{x}$, $\mathbf{x}(0) = \begin{pmatrix} 1 \\ 4 \end{pmatrix}$, and say along which line the solution approaches the origin.'
+    hints:
+      - >-
+        Eigenvalues $-2$ and $-5$.
+      - >-
+        Eigenvectors $(1, 1)$ for $-2$ and $(-2, 1)$ for $-5$.
+      - >-
+        The slower mode (the eigenvalue closer to 0) dominates for large $t$.
+    steps:
+      - math: '\lambda^2 + 7\lambda + 10 = 0,\quad \lambda = -2,\ -5'
+        why: '$T = -7$, $D = 10$.'
+        check:
+          type: eigen
+          matrix: [['-4', '2'], ['1', '-3']]
+          eigenvalues: ['-2', '-5']
+          eigenvectors:
+            - {value: '-2', vector: ['1', '1']}
+            - {value: '-5', vector: ['-2', '1']}
+      - math: 'c_1\begin{pmatrix} 1 \\ 1 \end{pmatrix} + c_2\begin{pmatrix} -2 \\ 1 \end{pmatrix} = \begin{pmatrix} 1 \\ 4 \end{pmatrix}\ \Rightarrow\ c_2 = 1,\ c_1 = 3'
+        why: Subtract the equations $c_1 - 2c_2 = 1$ and $c_1 + c_2 = 4$ to get $3c_2 = 3$.
+      - math: 'x_1 = 3e^{-2t} - 2e^{-5t},\qquad x_2 = 3e^{-2t} + e^{-5t}'
+        why: Assemble the solution.
+        expr: '3*exp(-2*t) - 2*exp(-5*t)'
+      - math: '\mathbf{x}(t) \approx 3\begin{pmatrix} 1 \\ 1 \end{pmatrix}e^{-2t}\quad (t \text{ large})'
+        why: The $e^{-5t}$ mode dies first, so the solution enters the origin tangent to the slow eigenvector, the line $x_2 = x_1$.
+    answer: '$x_1 = 3e^{-2t} - 2e^{-5t}$, $x_2 = 3e^{-2t} + e^{-5t}$; it approaches the origin along the line $x_2 = x_1$'
+    commonMistakes:
+      - >-
+        Saying the solution approaches along the fast eigenvector: the fast mode is the first to disappear.
+    verify:
+      type: ode-system
+      var: t
+      funcs: [x, y]
+      odes: ["x' = -4*x + 2*y", "y' = x - 3*y"]
+      solution:
+        x: '3*exp(-2*t) - 2*exp(-5*t)'
+        y: '3*exp(-2*t) + exp(-5*t)'
+      ics: {"x(0)": 1, "y(0)": 4}
+
+  - id: diffeq.real-eigenvalues.p05
+    difficulty: 2
+    statement: 'Tank 1 (50 L) initially holds 10 kg of salt; tank 2 (100 L) holds fresh water. Fresh water enters tank 1 at 10 L/min, mixture flows from tank 1 to tank 2 at 10 L/min, and leaves tank 2 at 10 L/min. Find the salt $x_2(t)$ in tank 2, and its maximum value.'
+    hints:
+      - >-
+        $x_1^{\prime} = -\frac{10}{50}x_1$, $x_2^{\prime} = \frac{10}{50}x_1 - \frac{10}{100}x_2$.
+      - >-
+        The matrix is lower triangular: its eigenvalues are the diagonal entries $-\frac15$ and $-\frac1{10}$.
+      - >-
+        Set $x_2^{\prime} = 0$ to find when the maximum occurs.
+    steps:
+      - math: 'A = \begin{pmatrix} -\frac15 & 0 \\ \frac15 & -\frac1{10} \end{pmatrix},\quad \mathbf{x}(0) = \begin{pmatrix} 10 \\ 0 \end{pmatrix}'
+        why: Rate out of a tank is flow rate times concentration $x_i/V_i$; what leaves tank 1 enters tank 2.
+        check:
+          type: eigen
+          matrix: [['-1/5', '0'], ['1/5', '-1/10']]
+          eigenvalues: ['-1/5', '-1/10']
+          eigenvectors:
+            - {value: '-1/5', vector: ['1', '-2']}
+            - {value: '-1/10', vector: ['0', '1']}
+      - math: '\mathbf{x} = c_1\begin{pmatrix} 1 \\ -2 \end{pmatrix}e^{-t/5} + c_2\begin{pmatrix} 0 \\ 1 \end{pmatrix}e^{-t/10},\quad c_1 = 10,\ c_2 = 20'
+        why: 'For $-\frac15$: $(A + \frac15 I)$ has second row $(\frac15, \frac1{10})$, so $v_2 = -2v_1$. Then $c_1 = 10$ and $-2c_1 + c_2 = 0$.'
+      - math: 'x_1 = 10e^{-t/5},\qquad x_2 = 20\left(e^{-t/10} - e^{-t/5}\right)'
+        why: The salt in tank 2 is a difference of exponentials, rising from 0 and then draining away.
+        part: 0
+        expr: '10*exp(-t/5)'
+      - math: 'x_2^{\prime} = 0 \iff e^{t/10} = 2,\ t = 10\ln 2,\quad x_2 = 20\left(\tfrac12 - \tfrac14\right) = 5'
+        why: '$x_2^{\prime} = -2e^{-t/10} + 4e^{-t/5} = 0$ gives $e^{-t/10} = \frac12$.'
+        part: 1
+        expr: '20*(exp(-log(2)) - exp(-2*log(2)))'
+    answer: '$x_2 = 20\left(e^{-t/10} - e^{-t/5}\right)$ kg, maximal at $t = 10\ln 2 \approx 6.93$ min with $5$ kg'
+    commonMistakes:
+      - >-
+        Dividing by the wrong volume: the flow into tank 2 carries tank 1's concentration $x_1/50$.
+      - >-
+        Giving the time of the maximum but not the amount (or the reverse).
+    verify:
+      type: multi
+      parts:
+        - type: ode-system
+          var: t
+          funcs: [x, y]
+          odes: ["x' = -x/5", "y' = x/5 - y/10"]
+          solution:
+            x: '10*exp(-t/5)'
+            y: '20*(exp(-t/10) - exp(-t/5))'
+          ics: {"x(0)": 10, "y(0)": 0}
+        - type: value
+          expr: '20*(exp(-log(2)) - exp(-2*log(2)))'
+          value: '5'
+
+  - id: diffeq.real-eigenvalues.p06
+    difficulty: 2
+    statement: 'Solve $\mathbf{x}^{\prime} = \begin{pmatrix} -1 & 0 & 0 \\ 1 & -2 & 0 \\ 0 & 2 & -3 \end{pmatrix}\mathbf{x}$, $\mathbf{x}(0) = \begin{pmatrix} 1 \\ 0 \\ 0 \end{pmatrix}$.'
+    hints:
+      - >-
+        The matrix is triangular: the eigenvalues are $-1, -2, -3$.
+      - >-
+        Eigenvectors $(1, 1, 1)$, $(0, 1, 2)$ and $(0, 0, 1)$.
+      - >-
+        Solve $c_1(1, 1, 1) + c_2(0, 1, 2) + c_3(0, 0, 1) = (1, 0, 0)$ from the top down.
+    steps:
+      - math: '\lambda = -1, -2, -3;\quad \mathbf{v}_1 = \begin{pmatrix} 1 \\ 1 \\ 1 \end{pmatrix},\ \mathbf{v}_2 = \begin{pmatrix} 0 \\ 1 \\ 2 \end{pmatrix},\ \mathbf{v}_3 = \begin{pmatrix} 0 \\ 0 \\ 1 \end{pmatrix}'
+        why: 'Triangular matrices have their eigenvalues on the diagonal. For $\lambda = -2$, the first component must be $0$ and row 3 gives $2v_2 - v_3 = 0$.'
+        check:
+          type: eigen
+          matrix: [['-1', '0', '0'], ['1', '-2', '0'], ['0', '2', '-3']]
+          eigenvalues: ['-1', '-2', '-3']
+          eigenvectors:
+            - {value: '-1', vector: ['1', '1', '1']}
+            - {value: '-2', vector: ['0', '1', '2']}
+            - {value: '-3', vector: ['0', '0', '1']}
+      - math: 'c_1 = 1,\quad c_1 + c_2 = 0,\quad c_1 + 2c_2 + c_3 = 0\ \Rightarrow\ c_2 = -1,\ c_3 = 1'
+        why: The eigenvector matrix is triangular too, so forward substitution solves it.
+      - math: 'x_1 = e^{-t},\quad x_2 = e^{-t} - e^{-2t},\quad x_3 = e^{-t} - 2e^{-2t} + e^{-3t}'
+        why: Read each component of $c_1\mathbf{v}_1e^{-t} + c_2\mathbf{v}_2e^{-2t} + c_3\mathbf{v}_3e^{-3t}$.
+        expr: 'exp(-t)'
+    answer: '$x_1 = e^{-t}$, $x_2 = e^{-t} - e^{-2t}$, $x_3 = e^{-t} - 2e^{-2t} + e^{-3t}$'
+    commonMistakes:
+      - >-
+        Expanding $\det(A - \lambda I)$ by hand and making an arithmetic error, when the diagonal gives the eigenvalues directly.
+    verify:
+      type: ode-system
+      var: t
+      funcs: [x, y, z]
+      odes: ["x' = -x", "y' = x - 2*y", "z' = 2*y - 3*z"]
+      solution:
+        x: 'exp(-t)'
+        y: 'exp(-t) - exp(-2*t)'
+        z: 'exp(-t) - 2*exp(-2*t) + exp(-3*t)'
+      ics: {"x(0)": 1, "y(0)": 0, "z(0)": 0}
+
+  - id: diffeq.real-eigenvalues.p07
+    difficulty: 2
+    statement: 'Tank 1 (100 L) and tank 2 (50 L) exchange fluid: 10 L/min is pumped from each tank into the other, and nothing enters or leaves the pair. Tank 2 initially holds 15 kg of salt and tank 1 none. Find $x_1(t)$, $x_2(t)$ and the long-run amounts.'
+    hints:
+      - >-
+        $x_1^{\prime} = -\frac{10}{100}x_1 + \frac{10}{50}x_2$, $x_2^{\prime} = \frac{10}{100}x_1 - \frac{10}{50}x_2$.
+      - >-
+        $\det A = 0$, so one eigenvalue is $0$; the other equals the trace, $-\frac{3}{10}$.
+    steps:
+      - math: 'A = \begin{pmatrix} -\frac1{10} & \frac15 \\ \frac1{10} & -\frac15 \end{pmatrix},\quad \lambda = 0,\ -\tfrac{3}{10}'
+        why: The columns sum to zero (salt is conserved), which forces $\det A = 0$.
+        check:
+          type: eigen
+          matrix: [['-1/10', '1/5'], ['1/10', '-1/5']]
+          eigenvalues: ['0', '-3/10']
+          eigenvectors:
+            - {value: '0', vector: ['2', '1']}
+            - {value: '-3/10', vector: ['1', '-1']}
+      - math: '\mathbf{x} = c_1\begin{pmatrix} 2 \\ 1 \end{pmatrix} + c_2\begin{pmatrix} 1 \\ -1 \end{pmatrix}e^{-3t/10}'
+        why: The zero eigenvalue gives a constant mode, an equilibrium.
+      - math: '2c_1 + c_2 = 0,\ c_1 - c_2 = 15\ \Rightarrow\ c_1 = 5,\ c_2 = -10'
+        why: Match $\mathbf{x}(0) = (0, 15)$.
+      - math: 'x_1 = 10 - 10e^{-3t/10},\quad x_2 = 5 + 10e^{-3t/10}\ \to\ (10, 5)'
+        why: In the long run the concentrations are equal, $10/100 = 5/50 = 0.1$ kg/L, as mixing demands.
+        expr: '10 - 10*exp(-3*t/10)'
+    answer: '$x_1 = 10 - 10e^{-3t/10}$ kg, $x_2 = 5 + 10e^{-3t/10}$ kg, tending to $10$ kg and $5$ kg'
+    commonMistakes:
+      - >-
+        Expecting equal amounts in the long run: it is the concentrations that equalize, and the tanks have different volumes.
+      - >-
+        Treating $\lambda = 0$ as an error. A zero eigenvalue is a conserved quantity and a line of equilibria.
+    verify:
+      type: ode-system
+      var: t
+      funcs: [x, y]
+      odes: ["x' = -x/10 + y/5", "y' = x/10 - y/5"]
+      solution:
+        x: '10 - 10*exp(-3*t/10)'
+        y: '5 + 10*exp(-3*t/10)'
+      ics: {"x(0)": 0, "y(0)": 15}
+
+  - id: diffeq.real-eigenvalues.p08
+    difficulty: 2
+    statement: 'For $\mathbf{x}^{\prime} = \begin{pmatrix} 1 & 1 \\ 4 & 1 \end{pmatrix}\mathbf{x}$, find the value of $k$ for which the solution with $\mathbf{x}(0) = (1, k)$ tends to the origin as $t \to \infty$, and give that solution.'
+    hints:
+      - >-
+        The eigenvalues are $3$ and $-1$: a saddle. Only solutions with no $e^{3t}$ component decay.
+      - >-
+        So $\mathbf{x}(0)$ must lie on the eigenvector line of $\lambda = -1$.
+    steps:
+      - math: '\lambda = 3:\ \begin{pmatrix} 1 \\ 2 \end{pmatrix},\qquad \lambda = -1:\ \begin{pmatrix} 1 \\ -2 \end{pmatrix}'
+        why: Eigenvectors $(1,\ \lambda - 1)$.
+        check:
+          type: eigen
+          matrix: [['1', '1'], ['4', '1']]
+          eigenvalues: ['3', '-1']
+          eigenvectors:
+            - {value: '3', vector: ['1', '2']}
+            - {value: '-1', vector: ['1', '-2']}
+      - math: 'c_1 = 0 \iff (1, k) \parallel (1, -2) \iff k = -2'
+        why: The coefficient of the growing mode must vanish exactly. This line is the stable manifold of the saddle.
+        part: 1
+        expr: '-2'
+      - math: '\mathbf{x} = \begin{pmatrix} 1 \\ -2 \end{pmatrix}e^{-t}'
+        why: A pure straight-line solution, sliding into the origin.
+        part: 0
+        expr: 'exp(-t)'
+    answer: '$k = -2$, giving $\mathbf{x} = (1, -2)e^{-t}$'
+    commonMistakes:
+      - >-
+        Answering "no such $k$" because the origin is unstable: a saddle still has one line of solutions that come in.
+    verify:
+      type: multi
+      parts:
+        - type: ode-system
+          var: t
+          funcs: [x, y]
+          odes: ["x' = x + y", "y' = 4*x + y"]
+          solution:
+            x: 'exp(-t)'
+            y: '-2*exp(-t)'
+          ics: {"x(0)": 1, "y(0)": -2}
+        - type: value
+          expr: '-2'
+          value: '-2'
+
+  - id: diffeq.real-eigenvalues.p09
+    difficulty: 3
+    statement: 'Find the general solution of $\mathbf{x}^{\prime} = \begin{pmatrix} 3 & -2 & 0 \\ -1 & 3 & -2 \\ 0 & -1 & 3 \end{pmatrix}\mathbf{x}$.'
+    hints:
+      - >-
+        Expand $\det(A - \lambda I)$ along the first row and factor out $(3 - \lambda)$.
+      - >-
+        $\det(A - \lambda I) = (3 - \lambda)\left[(3 - \lambda)^2 - 4\right]$, so $\lambda = 1, 3, 5$.
+      - >-
+        Row-reduce $A - \lambda I$ for each eigenvalue.
+    steps:
+      - math: '\det(A - \lambda I) = (3 - \lambda)\left[(3 - \lambda)^2 - 2\right] - (-2)(-1)(3 - \lambda) = (3 - \lambda)\left[(3 - \lambda)^2 - 4\right]'
+        why: Cofactor expansion along row 1; both terms share the factor $3 - \lambda$.
+        check:
+          type: equal
+          lhs: 'Matrix([[3 - lam, -2, 0], [-1, 3 - lam, -2], [0, -1, 3 - lam]]).det()'
+          rhs: '(3 - lam)*((3 - lam)**2 - 4)'
+      - math: '\lambda = 1:\ \begin{pmatrix} 2 \\ 2 \\ 1 \end{pmatrix},\quad \lambda = 3:\ \begin{pmatrix} -2 \\ 0 \\ 1 \end{pmatrix},\quad \lambda = 5:\ \begin{pmatrix} 2 \\ -2 \\ 1 \end{pmatrix}'
+        why: '$(3 - \lambda)^2 = 4$ gives $\lambda = 1, 5$. For $\lambda = 3$ the first row of $A - 3I$ is $(0, -2, 0)$, so $v_2 = 0$ and then $v_1 = -2v_3$.'
+        check:
+          type: eigen
+          matrix: [['3', '-2', '0'], ['-1', '3', '-2'], ['0', '-1', '3']]
+          eigenvalues: ['1', '3', '5']
+          eigenvectors:
+            - {value: '1', vector: ['2', '2', '1']}
+            - {value: '3', vector: ['-2', '0', '1']}
+            - {value: '5', vector: ['2', '-2', '1']}
+      - math: '\mathbf{x} = c_1\begin{pmatrix} 2 \\ 2 \\ 1 \end{pmatrix}e^{t} + c_2\begin{pmatrix} -2 \\ 0 \\ 1 \end{pmatrix}e^{3t} + c_3\begin{pmatrix} 2 \\ -2 \\ 1 \end{pmatrix}e^{5t}'
+        why: Three distinct eigenvalues give three independent modes.
+        expr: '2*C1*exp(t) - 2*C2*exp(3*t) + 2*C3*exp(5*t)'
+    answer: '$\mathbf{x} = c_1(2, 2, 1)e^{t} + c_2(-2, 0, 1)e^{3t} + c_3(2, -2, 1)e^{5t}$'
+    commonMistakes:
+      - >-
+        Multiplying out the cubic instead of factoring $(3 - \lambda)$: the factored form gives the roots immediately.
+      - >-
+        Sign errors in the middle cofactor term of the $3\times 3$ expansion.
+    verify:
+      type: ode-system
+      var: t
+      funcs: [x, y, z]
+      odes: ["x' = 3*x - 2*y", "y' = -x + 3*y - 2*z", "z' = -y + 3*z"]
+      solution:
+        x: '2*C1*exp(t) - 2*C2*exp(3*t) + 2*C3*exp(5*t)'
+        y: '2*C1*exp(t) - 2*C3*exp(5*t)'
+        z: 'C1*exp(t) + C2*exp(3*t) + C3*exp(5*t)'
+
+  - id: diffeq.real-eigenvalues.p10
+    difficulty: 3
+    statement: 'A two-stage RC ladder (input shorted) has node voltages obeying $v_1^{\prime} = -2v_1 + v_2$, $v_2^{\prime} = \frac32 v_1 - \frac32 v_2$ (time in seconds). The capacitors start charged to $v_1(0) = 5$ V and $v_2(0) = 0$ V. Find $v_1(t)$, $v_2(t)$, and the two time constants.'
+    hints:
+      - >-
+        $T = -\frac72$, $D = 3 - \frac32 = \frac32$. Multiply the characteristic equation by 2.
+      - >-
+        $2\lambda^2 + 7\lambda + 3 = (2\lambda + 1)(\lambda + 3)$, so $\lambda = -\frac12, -3$.
+      - >-
+        Eigenvectors $(1,\ \lambda + 2)$: $(2, 3)$ and $(1, -1)$.
+    steps:
+      - math: '\lambda^2 + \tfrac72\lambda + \tfrac32 = 0\ \Rightarrow\ \lambda_1 = -\tfrac12,\ \lambda_2 = -3'
+        why: Both negative and real; the ladder discharges without ringing, as passive RC circuits always do.
+        check:
+          type: eigen
+          matrix: [['-2', '1'], ['3/2', '-3/2']]
+          eigenvalues: ['-1/2', '-3']
+          eigenvectors:
+            - {value: '-1/2', vector: ['2', '3']}
+            - {value: '-3', vector: ['1', '-1']}
+      - math: 'c_1\begin{pmatrix} 2 \\ 3 \end{pmatrix} + c_2\begin{pmatrix} 1 \\ -1 \end{pmatrix} = \begin{pmatrix} 5 \\ 0 \end{pmatrix}\ \Rightarrow\ c_1 = 1,\ c_2 = 3'
+        why: Add the two equations to get $5c_1 = 5$.
+      - math: 'v_1 = 2e^{-t/2} + 3e^{-3t},\qquad v_2 = 3e^{-t/2} - 3e^{-3t}'
+        why: Assemble. $v_2$ starts at $0$, rises as charge flows from $C_1$, then decays.
+        expr: '2*exp(-t/2) + 3*exp(-3*t)'
+      - math: '\tau_1 = 2\ \text{s},\qquad \tau_2 = \tfrac13\ \text{s}'
+        why: Each time constant is $-1/\lambda$. The slow one (2 s) governs how long the ladder takes to discharge.
+    answer: '$v_1 = 2e^{-t/2} + 3e^{-3t}$ V, $v_2 = 3e^{-t/2} - 3e^{-3t}$ V; time constants $2$ s and $\frac13$ s'
+    commonMistakes:
+      - >-
+        Computing the time constants as $R_iC_i$ of each stage separately: coupling shifts them, and only the eigenvalues give the true ones.
+      - >-
+        Using $\tau = -\lambda$ instead of $\tau = -1/\lambda$.
+    verify:
+      type: ode-system
+      var: t
+      funcs: [v, w]
+      odes: ["v' = -2*v + w", "w' = 3*v/2 - 3*w/2"]
+      solution:
+        v: '2*exp(-t/2) + 3*exp(-3*t)'
+        w: '3*exp(-t/2) - 3*exp(-3*t)'
+      ics: {"v(0)": 5, "w(0)": 0}
+
+  - id: diffeq.real-eigenvalues.p11
+    difficulty: 3
+    statement: 'Find the $2\times 2$ matrix $A$ for which $\mathbf{x}^{\prime} = A\mathbf{x}$ has the straight-line solutions $(1, 1)e^{t}$ and $(1, -1)e^{-2t}$.'
+    hints:
+      - >-
+        The solutions tell you the eigenpairs: $\lambda = 1$ with $(1, 1)$ and $\lambda = -2$ with $(1, -1)$.
+      - >-
+        $AV = VD$ with $V = \begin{pmatrix} 1 & 1 \\ 1 & -1 \end{pmatrix}$, $D = \operatorname{diag}(1, -2)$, so $A = VDV^{-1}$.
+    steps:
+      - math: 'A\begin{pmatrix} 1 \\ 1 \end{pmatrix} = \begin{pmatrix} 1 \\ 1 \end{pmatrix},\qquad A\begin{pmatrix} 1 \\ -1 \end{pmatrix} = \begin{pmatrix} -2 \\ 2 \end{pmatrix}'
+        why: Substituting $\mathbf{v}e^{\lambda t}$ into the system gives $A\mathbf{v} = \lambda\mathbf{v}$.
+      - math: 'V^{-1} = \tfrac12\begin{pmatrix} 1 & 1 \\ 1 & -1 \end{pmatrix},\qquad A = VDV^{-1} = \begin{pmatrix} -\frac12 & \frac32 \\ \frac32 & -\frac12 \end{pmatrix}'
+        why: Put the eigenvectors as columns of $V$; then $AV = VD$. Check with the trace ($-1 = 1 + (-2)$) and determinant ($\frac14 - \frac94 = -2$).
+        check:
+          type: value
+          expr: '(Matrix([[1, 1], [1, -1]])*Matrix([[1, 0], [0, -2]])*Matrix([[1, 1], [1, -1]]).inv() - Matrix([[-1/2, 3/2], [3/2, -1/2]])).norm()'
+          value: '0'
+    answer: '$A = \begin{pmatrix} -\frac12 & \frac32 \\ \frac32 & -\frac12 \end{pmatrix}$'
+    commonMistakes:
+      - >-
+        Computing $V^{-1}DV$ instead of $VDV^{-1}$.
+      - >-
+        Putting the eigenvectors in the rows of $V$ instead of the columns.
+    verify:
+      type: eigen
+      matrix: [['-1/2', '3/2'], ['3/2', '-1/2']]
+      eigenvalues: ['1', '-2']
+      eigenvectors:
+        - {value: '1', vector: ['1', '1']}
+        - {value: '-2', vector: ['1', '-1']}
+
+  - id: diffeq.real-eigenvalues.p12
+    difficulty: 3
+    statement: 'Solve $\mathbf{x}^{\prime} = \begin{pmatrix} -3 & 1 \\ 2 & -2 \end{pmatrix}\mathbf{x}$, $\mathbf{x}(0) = \begin{pmatrix} 3 \\ 0 \end{pmatrix}$, and compute $\displaystyle\lim_{t\to\infty} \frac{x_2(t)}{x_1(t)}$. Interpret the limit.'
+    hints:
+      - >-
+        Eigenvalues $-1$ and $-4$ with eigenvectors $(1, 2)$ and $(1, -1)$.
+      - >-
+        Divide numerator and denominator by the slowest-decaying exponential.
+    steps:
+      - math: '\lambda = -1:\ \begin{pmatrix} 1 \\ 2 \end{pmatrix},\qquad \lambda = -4:\ \begin{pmatrix} 1 \\ -1 \end{pmatrix}'
+        why: Eigenvectors $(1,\ \lambda + 3)$.
+        check:
+          type: eigen
+          matrix: [['-3', '1'], ['2', '-2']]
+          eigenvalues: ['-1', '-4']
+          eigenvectors:
+            - {value: '-1', vector: ['1', '2']}
+            - {value: '-4', vector: ['1', '-1']}
+      - math: 'c_1 + c_2 = 3,\ 2c_1 - c_2 = 0\ \Rightarrow\ c_1 = 1,\ c_2 = 2'
+        why: Match the initial vector.
+      - math: 'x_1 = e^{-t} + 2e^{-4t},\qquad x_2 = 2e^{-t} - 2e^{-4t}'
+        why: Assemble the two modes.
+        part: 0
+        expr: 'exp(-t) + 2*exp(-4*t)'
+      - math: '\frac{x_2}{x_1} = \frac{2 - 2e^{-3t}}{1 + 2e^{-3t}} \to 2'
+        why: Divide by $e^{-t}$. The ratio tends to the slope of the slow eigenvector $(1, 2)$, so the solution enters the origin tangent to the line $x_2 = 2x_1$.
+        part: 1
+        expr: '2'
+    answer: '$x_1 = e^{-t} + 2e^{-4t}$, $x_2 = 2e^{-t} - 2e^{-4t}$; the ratio tends to $2$, the slope of the slow eigenvector'
+    commonMistakes:
+      - >-
+        Concluding the limit is $0/0$ and undefined: compare rates, not values.
+    verify:
+      type: multi
+      parts:
+        - type: ode-system
+          var: t
+          funcs: [x, y]
+          odes: ["x' = -3*x + y", "y' = 2*x - 2*y"]
+          solution:
+            x: 'exp(-t) + 2*exp(-4*t)'
+            y: '2*exp(-t) - 2*exp(-4*t)'
+          ics: {"x(0)": 3, "y(0)": 0}
+        - type: limit
+          var: t
+          expr: '(2*exp(-t) - 2*exp(-4*t))/(exp(-t) + 2*exp(-4*t))'
+          to: 'oo'
+          value: '2'

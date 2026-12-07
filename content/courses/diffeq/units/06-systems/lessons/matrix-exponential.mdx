@@ -1,9 +1,156 @@
 ---
 id: diffeq.matrix-exponential
 title: Fundamental matrices and the matrix exponential
-status: planned
+status: ready
 prerequisites:
   - diffeq.phase-plane
+  - diffeq.repeated-eigenvalues
   - calc2.taylor-maclaurin
-estMinutes: 25
+estMinutes: 45
+description: Package all solutions of x' = Ax into one matrix, the matrix exponential e^(At), which solves every initial value problem at once as x(t) = e^(At)x0.
+flags: [important-ee]
+summary:
+  - label: Fundamental matrix
+    tex: '\Phi^{\prime} = A\Phi,\quad \det\Phi(t) \ne 0,\quad \mathbf{x} = \Phi(t)\,\mathbf{c}'
+  - label: Matrix exponential
+    tex: 'e^{At} = I + At + \frac{(At)^2}{2!} + \frac{(At)^3}{3!} + \cdots'
+  - label: IVP solution
+    tex: '\mathbf{x}(t) = e^{A(t - t_0)}\mathbf{x}_0 = \Phi(t)\Phi(t_0)^{-1}\mathbf{x}_0'
+  - label: From any fundamental matrix
+    tex: 'e^{At} = \Phi(t)\,\Phi(0)^{-1}'
+  - label: Diagonalizable A
+    tex: 'A = PDP^{-1}\ \Rightarrow\ e^{At} = P\,e^{Dt}P^{-1}'
+  - label: 2×2 shortcut (M = A − (T/2)I, M² = δ²I)
+    tex: 'e^{At} = e^{Tt/2}\left[\cosh(\delta t)\,I + \frac{\sinh(\delta t)}{\delta}\,M\right]'
 ---
+
+## The idea: one matrix that solves every initial value problem
+
+For the scalar equation $x^{\prime} = ax$ the solution is $x = e^{at}x_0$: one function, $e^{at}$, carries every initial value forward in time. For a system $\mathbf{x}^{\prime} = A\mathbf{x}$ we want the same thing: a matrix $M(t)$ such that $\mathbf{x}(t) = M(t)\,\mathbf{x}_0$ for **every** starting vector $\mathbf{x}_0$. Since the solution is linear in $\mathbf{x}_0$, such a matrix must exist, and its columns are easy to describe: column $j$ is the solution that starts at the $j$th standard basis vector $\mathbf{e}_j$. That matrix is the **matrix exponential** $e^{At}$.
+
+In the widget below, drag the starting point to $(1, 0)$ and then to $(0, 1)$. The two trajectories you see are the two columns of $e^{At}$; every other trajectory is a combination of them, with the coordinates of the starting point as weights.
+
+<LinearPhasePortrait preset="spiral" />
+
+## Fundamental matrices
+
+<Definition term="Fundamental matrix">
+If $\mathbf{x}_1, \dots, \mathbf{x}_n$ are $n$ linearly independent solutions of $\mathbf{x}^{\prime} = A\mathbf{x}$, the matrix $\Phi(t) = \begin{pmatrix} \mathbf{x}_1 & \cdots & \mathbf{x}_n \end{pmatrix}$ with those solutions as columns is a **fundamental matrix**. It satisfies $\Phi^{\prime} = A\Phi$ and $\det\Phi(t) \ne 0$ for all $t$.
+</Definition>
+
+Every solution is $\mathbf{x} = c_1\mathbf{x}_1 + \cdots + c_n\mathbf{x}_n = \Phi(t)\mathbf{c}$. To match $\mathbf{x}(t_0) = \mathbf{x}_0$, solve $\Phi(t_0)\mathbf{c} = \mathbf{x}_0$, so
+$$
+\mathbf{x}(t) = \Phi(t)\,\Phi(t_0)^{-1}\mathbf{x}_0.
+$$
+The determinant $\det\Phi(t)$ is the Wronskian of the solutions. By **Abel's formula** it obeys $W^{\prime} = (\operatorname{tr}A)\,W$, so $W(t) = W(0)\,e^{(\operatorname{tr}A)t}$: it is either never zero or always zero, which is why checking independence at a single $t$ is enough.
+
+A fundamental matrix is not unique (any choice of eigenvector scaling gives another one), but $\Phi(t)\Phi(0)^{-1}$ is the same for all of them: it is the unique fundamental matrix that equals $I$ at $t = 0$.
+
+## The matrix exponential
+
+<Definition term="Matrix exponential">
+For a square matrix $A$,
+$$
+e^{At} = \sum_{k=0}^{\infty}\frac{(At)^k}{k!} = I + At + \frac{A^2t^2}{2!} + \frac{A^3t^3}{3!} + \cdots
+$$
+The series converges for every $A$ and every $t$.
+</Definition>
+
+<Theorem name="Properties of e^(At)">
+1. $\dfrac{d}{dt}e^{At} = Ae^{At}$ and $e^{A\cdot 0} = I$, so $e^{At}$ is the fundamental matrix that starts at $I$, and $\mathbf{x}(t) = e^{At}\mathbf{x}_0$ solves $\mathbf{x}^{\prime} = A\mathbf{x}$, $\mathbf{x}(0) = \mathbf{x}_0$.
+2. $e^{At} = \Phi(t)\Phi(0)^{-1}$ for any fundamental matrix $\Phi$.
+3. $e^{A(t + s)} = e^{At}e^{As}$ and $\left(e^{At}\right)^{-1} = e^{-At}$.
+4. $e^{(A + B)t} = e^{At}e^{Bt}$ **if** $AB = BA$ (and usually not otherwise).
+5. $\det e^{At} = e^{(\operatorname{tr}A)t}$.
+</Theorem>
+
+Differentiating the series term by term gives property 1: $\frac{d}{dt}\frac{A^kt^k}{k!} = A\cdot\frac{A^{k-1}t^{k-1}}{(k-1)!}$, so the derivative is $A$ times the same series.
+
+### Three ways to compute it
+
+- **Diagonalizable $A$.** If $A = PDP^{-1}$ with $D = \operatorname{diag}(\lambda_1, \dots, \lambda_n)$, then $A^k = PD^kP^{-1}$ and the series gives $e^{At} = P\,\operatorname{diag}\!\left(e^{\lambda_1t}, \dots, e^{\lambda_nt}\right)P^{-1}$. This is property 2 with the eigenvector solutions as $\Phi$.
+- **$A = \lambda I + N$ with $N$ nilpotent.** $\lambda I$ commutes with everything, so $e^{At} = e^{\lambda t}e^{Nt}$, and the series for $e^{Nt}$ **stops**: if $N^2 = 0$ then $e^{Nt} = I + Nt$; if $N^3 = 0$, add $N^2t^2/2$. This is where the factor $t$ of repeated eigenvalues comes from.
+- **Laplace transform.** Transforming $\mathbf{x}^{\prime} = A\mathbf{x}$ gives $(sI - A)\mathbf{X} = \mathbf{x}_0$, so $e^{At} = \mathcal{L}^{-1}\left\{(sI - A)^{-1}\right\}$, entry by entry.
+
+<KeyIdea>e^(At) is the matrix whose columns are the solutions starting at the standard basis vectors; multiply it by x0 and you have solved the initial value problem.</KeyIdea>
+
+## Worked examples
+
+<WorkedExample title="Diagonalize, exponentiate, undo">
+Compute $e^{At}$ for $A = \begin{pmatrix} 1 & 2 \\ 2 & 1 \end{pmatrix}$ and solve $\mathbf{x}^{\prime} = A\mathbf{x}$, $\mathbf{x}(0) = (1, 0)$.
+
+<Solution>
+$T = 2$, $D = -3$, so $\lambda^2 - 2\lambda - 3 = 0$ and $\lambda = 3, -1$ with eigenvectors $(1, 1)$ and $(1, -1)$. With $P = \begin{pmatrix} 1 & 1 \\ 1 & -1 \end{pmatrix}$, $P^{-1} = \frac12\begin{pmatrix} 1 & 1 \\ 1 & -1 \end{pmatrix}$:
+$$
+e^{At} = P\begin{pmatrix} e^{3t} & 0 \\ 0 & e^{-t} \end{pmatrix}P^{-1} = \frac12\begin{pmatrix} e^{3t} + e^{-t} & e^{3t} - e^{-t} \\ e^{3t} - e^{-t} & e^{3t} + e^{-t} \end{pmatrix}.
+$$
+Check: at $t = 0$ this is $I$. The solution from $(1, 0)$ is the first column: $x_1 = \frac12(e^{3t} + e^{-t})$, $x_2 = \frac12(e^{3t} - e^{-t})$.
+</Solution>
+</WorkedExample>
+
+<WorkedExample title="A nilpotent part: the series stops">
+Compute $e^{At}$ for $A = \begin{pmatrix} 2 & 1 & 0 \\ 0 & 2 & 1 \\ 0 & 0 & 2 \end{pmatrix}$.
+
+<Solution>
+Write $A = 2I + N$ with $N = \begin{pmatrix} 0 & 1 & 0 \\ 0 & 0 & 1 \\ 0 & 0 & 0 \end{pmatrix}$. Then $N^2 = \begin{pmatrix} 0 & 0 & 1 \\ 0 & 0 & 0 \\ 0 & 0 & 0 \end{pmatrix}$ and $N^3 = 0$. Since $2I$ and $N$ commute,
+$$
+e^{At} = e^{2t}\left(I + Nt + \frac{N^2t^2}{2}\right) = e^{2t}\begin{pmatrix} 1 & t & t^2/2 \\ 0 & 1 & t \\ 0 & 0 & 1 \end{pmatrix}.
+$$
+No eigenvectors, no generalized eigenvectors: the triple eigenvalue and its powers of $t$ fall straight out of the finite series.
+</Solution>
+</WorkedExample>
+
+<WorkedExample title="The state transition matrix of an LC circuit">
+An LC circuit with $L = 0.25$ H and $C = 1$ F has charge $q$ and current $i = q^{\prime}$ with $q^{\prime} = i$, $i^{\prime} = -q/(LC) = -4q$. Find $e^{At}$ and the state at time $t$ starting from $q(0) = q_0$, $i(0) = i_0$.
+
+<Solution>
+$A = \begin{pmatrix} 0 & 1 \\ -4 & 0 \end{pmatrix}$ and $A^2 = -4I$. Splitting the series into even and odd powers,
+$$
+e^{At} = \left(1 - \frac{(2t)^2}{2!} + \cdots\right)I + \frac{1}{2}\left(2t - \frac{(2t)^3}{3!} + \cdots\right)A = \cos(2t)\,I + \frac{\sin 2t}{2}A,
+$$
+that is,
+$$
+e^{At} = \begin{pmatrix} \cos 2t & \tfrac12\sin 2t \\ -2\sin 2t & \cos 2t \end{pmatrix},\qquad \begin{pmatrix} q \\ i \end{pmatrix} = \begin{pmatrix} q_0\cos 2t + \tfrac{i_0}{2}\sin 2t \\ -2q_0\sin 2t + i_0\cos 2t \end{pmatrix}.
+$$
+Its determinant is $\cos^2 2t + \sin^2 2t = 1 = e^{(\operatorname{tr}A)t}$: a lossless circuit preserves phase-plane area.
+</Solution>
+</WorkedExample>
+
+<WorkedExample title="From a fundamental matrix to e^(At)">
+The vectors $\mathbf{x}_1 = (e^{t}, -e^{t})$ and $\mathbf{x}_2 = (e^{3t}, e^{3t})$ solve $\mathbf{x}^{\prime} = \begin{pmatrix} 2 & 1 \\ 1 & 2 \end{pmatrix}\mathbf{x}$. Find $e^{At}$.
+
+<Solution>
+$\Phi(t) = \begin{pmatrix} e^t & e^{3t} \\ -e^t & e^{3t} \end{pmatrix}$, $\Phi(0) = \begin{pmatrix} 1 & 1 \\ -1 & 1 \end{pmatrix}$, $\Phi(0)^{-1} = \frac12\begin{pmatrix} 1 & -1 \\ 1 & 1 \end{pmatrix}$. Multiply:
+$$
+e^{At} = \Phi(t)\Phi(0)^{-1} = \frac12\begin{pmatrix} e^{t} + e^{3t} & e^{3t} - e^{t} \\ e^{3t} - e^{t} & e^{t} + e^{3t} \end{pmatrix}.
+$$
+</Solution>
+</WorkedExample>
+
+<Callout kind="ee" title="Why an EE cares: the state transition matrix">
+- In state-space form $\mathbf{x}^{\prime} = A\mathbf{x} + B\mathbf{u}$, the matrix $e^{At}$ is called the **state transition matrix** $\Phi(t)$. It moves the state of an unforced circuit from any time to any later time, and it reappears in the forced solution (next lesson).
+- **Digital control and simulation.** Sampling every $T$ seconds turns the system into $\mathbf{x}[k + 1] = e^{AT}\mathbf{x}[k]$. MATLAB's `c2d` and SPICE-style exact integrators compute exactly this matrix (MATLAB's `expm` uses scaling and squaring with a Padé approximation, not the raw series).
+- **Poles.** The eigenvalues of $A$ are the poles of $(sI - A)^{-1}$, and $e^{At}$ is its inverse Laplace transform. Every entry of $e^{At}$ is a combination of the circuit's natural modes.
+</Callout>
+
+<Callout kind="warning">
+- **Exponentiating entry by entry.** $e^{At}$ is **not** the matrix of $e^{a_{ij}t}$ (that works only for diagonal matrices).
+- **Assuming $e^{(A + B)t} = e^{At}e^{Bt}$.** It needs $AB = BA$. Splitting $A = \lambda I + N$ is safe because $\lambda I$ commutes with everything.
+- **Forgetting $\Phi(0)^{-1}$.** A fundamental matrix built from eigenvectors is not $e^{At}$ unless it equals $I$ at $t = 0$.
+- **Starting at the wrong time.** For $\mathbf{x}(t_0) = \mathbf{x}_0$ use $e^{A(t - t_0)}\mathbf{x}_0$, not $e^{At}\mathbf{x}_0$.
+</Callout>
+
+<Callout kind="tip" title="The 2×2 shortcut that skips eigenvectors">
+For a $2\times 2$ matrix with trace $T$ and determinant $D$, set $M = A - \frac{T}{2}I$. Cayley–Hamilton gives $M^2 = \delta^2 I$ with $\delta^2 = \frac{T^2}{4} - D$. The series of $e^{Mt}$ then splits into even and odd powers, and
+$$
+e^{At} = e^{Tt/2}\left[\cosh(\delta t)\,I + \frac{\sinh(\delta t)}{\delta}M\right].
+$$
+If $\delta^2 < 0$, write $\delta = i\omega$: $\cosh \to \cos(\omega t)$ and $\frac{\sinh(\delta t)}{\delta} \to \frac{\sin(\omega t)}{\omega}$. If $\delta = 0$, it is $e^{Tt/2}(I + tM)$. One formula covers nodes, spirals and the repeated case, with no eigenvectors at all.
+</Callout>
+
+## Further reading
+
+- Jiří Lebl, *Notes on Diffy Qs*, [§3.8 Matrix exponentials](https://www.jirka.org/diffyqs/html/sec_matexp.html).
+- MIT OCW 18.03, [*Matrix exponentials*](https://www.ocw.mit.edu/courses/18-03-differential-equations-spring-2010/dcf90eeeca416fd5d0d90e0fdb62caef_MIT18_03S10_c36.pdf) (Spring 2010, lecture 36 notes).
+- Grant Gustafson, [*Systems: exponential matrix and variation of parameters*](https://www.math.utah.edu/~gustafso/s2015/2280/systemsExponentialVariationParameters.pdf) (University of Utah), including Putzer's method.
+- Boyce and DiPrima, *Elementary Differential Equations*, §7.7 (fundamental matrices).

@@ -80,4 +80,10 @@ export const WIDGETS = {
   PoleZeroExplorer: lazyWidget('PoleZeroExplorer', () => import('./PoleZeroExplorer')),
   SurfacePlot: lazyWidget('SurfacePlot', () => import('./SurfacePlot')),
   VectorField2D: lazyWidget('VectorField2D', () => import('./VectorField2D')),
+  CharRoots: lazyWidget('CharRoots', () => import('./CharRoots')),
+  DrivenOscillator: lazyWidget('DrivenOscillator', () => import('./DrivenOscillator')),
+  FourierSeriesBuilder: lazyWidget('FourierSeriesBuilder', () => import('./FourierSeriesBuilder')),
+  LinearPhasePortrait: lazyWidget('LinearPhasePortrait', () => import('./LinearPhasePortrait')),
+  NonlinearPhasePortrait: lazyWidget('NonlinearPhasePortrait', () => import('./NonlinearPhasePortrait')),
+  PhaseLine: lazyWidget('PhaseLine', () => import('./PhaseLine')),
 };

@@ -1,0 +1,480 @@
+topic: diffeq.modeling-mechanics
+problems:
+  - id: diffeq.modeling-mechanics.p01
+    difficulty: 1
+    statement: 'A $2$ kg object is dropped from rest and experiences air resistance $0.4v$ N (down is positive, $g = 9.8$ m/s²). Find $v(t)$ and the terminal velocity.'
+    hints:
+      - >-
+        Newton: $2v^{\prime} = 2(9.8) - 0.4v$. Divide by the mass.
+      - >-
+        $v^{\prime} = 9.8 - 0.2v$ has equilibrium $v_T = 49$ and time constant $5$ s.
+    steps:
+      - math: '2v^{\prime} = 19.6 - 0.4v \;\Rightarrow\; v^{\prime} = 9.8 - 0.2v'
+        why: Gravity down ($+mg$), drag up ($-kv$) with down positive.
+      - math: 'v_T = \frac{mg}{k} = \frac{19.6}{0.4} = 49\ \text{m/s}'
+        why: Set $v^{\prime} = 0$. The equilibrium is stable since $f(v) = 9.8 - 0.2v$ decreases.
+        check:
+          type: solve
+          var: v
+          equation: '9.8 - 0.2*v = 0'
+          solutions: ['49']
+      - math: 'v(t) = 49\left(1 - e^{-0.2t}\right)'
+        why: Equilibrium plus transient with $v(0) = 0$.
+        expr: '49*(1 - exp(-t/5))'
+    answer: '$v(t) = 49(1 - e^{-0.2t})$ m/s; $v_T = 49$ m/s'
+    commonMistakes:
+      - >-
+        Forgetting to divide the drag by the mass, giving $v^{\prime} = 9.8 - 0.4v$.
+    verify:
+      type: ode
+      var: t
+      func: v
+      ode: "v' = 9.8 - v/5"
+      solution: '49*(1 - exp(-t/5))'
+      ics:
+        v(0): 0
+
+  - id: diffeq.modeling-mechanics.p02
+    difficulty: 1
+    statement: 'An $80$ kg skydiver falls with quadratic drag $cv^{2}$, $c = 0.25$ kg/m. Find the terminal velocity. With the parachute open, $c = 20$ kg/m; what is the new terminal velocity?'
+    hints:
+      - >-
+        At terminal velocity the net force is zero: $mg = cv^{2}$.
+      - >-
+        $v_T = \sqrt{mg/c}$.
+    steps:
+      - math: 'mg = cv_T^{2} \;\Rightarrow\; v_T = \sqrt{\frac{mg}{c}}'
+        why: Terminal velocity is the equilibrium of $mv^{\prime} = mg - cv^{2}$.
+      - math: 'v_T = \sqrt{\frac{80(9.8)}{0.25}} = \sqrt{3136} = 56\ \text{m/s}'
+        why: Free fall, belly down.
+        part: 0
+        expr: 'sqrt(80*9.8/0.25)'
+      - math: 'v_T = \sqrt{\frac{784}{20}} = \sqrt{39.2} \approx 6.26\ \text{m/s}'
+        why: Multiplying $c$ by $80$ divides $v_T$ by $\sqrt{80} \approx 8.9$.
+        part: 1
+        expr: 'sqrt(80*9.8/20)'
+    answer: '$56$ m/s in free fall; $\sqrt{39.2} \approx 6.26$ m/s under the parachute.'
+    commonMistakes:
+      - >-
+        Using $v_T = mg/c$ (the linear-drag formula) with a quadratic drag coefficient.
+    verify:
+      type: multi
+      parts:
+        - type: value
+          expr: 'sqrt(80*9.8/0.25)'
+          value: '56'
+        - type: stability
+          var: v
+          f: '9.8 - 20*v**2/80'
+          all: false
+          equilibria:
+            - value: 'sqrt(39.2)'
+              kind: stable
+
+  - id: diffeq.modeling-mechanics.p03
+    difficulty: 1
+    statement: 'A boat moving at $10$ m/s cuts its engine. Water resistance gives $v^{\prime} = -0.2v$. Find $v(t)$ and the total distance the boat glides.'
+    hints:
+      - >-
+        Exponential decay for $v$, then integrate $v$ from $0$ to $\infty$.
+      - >-
+        $\int_0^\infty 10e^{-0.2t}\,dt = \frac{10}{0.2}$.
+    steps:
+      - math: 'v(t) = 10e^{-0.2t}'
+        why: Separable; the speed decays with time constant $5$ s.
+        part: 0
+        expr: '10*exp(-t/5)'
+      - math: 'x_\infty = \int_0^\infty 10e^{-0.2t}\,dt = \frac{10}{0.2} = 50\ \text{m}'
+        why: Distance is the integral of velocity. The boat never quite stops, but the distance converges.
+        part: 1
+        expr: '50'
+    answer: '$v = 10e^{-0.2t}$ m/s; it glides $50$ m in total.'
+    commonMistakes:
+      - >-
+        Concluding the distance is infinite because the boat never stops.
+    verify:
+      type: multi
+      parts:
+        - type: ode
+          var: t
+          func: v
+          ode: "v' = -v/5"
+          solution: '10*exp(-t/5)'
+          ics:
+            v(0): 10
+        - type: improper
+          var: t
+          integrand: '10*exp(-t/5)'
+          lower: 0
+          upper: oo
+          value: '50'
+
+  - id: diffeq.modeling-mechanics.p04
+    difficulty: 2
+    statement: 'For the object of the first problem, $v^{\prime} = 9.8 - 0.2v$, $v(0) = 0$, find the distance fallen $x(t)$, and how far it falls in the first $10$ s.'
+    hints:
+      - >-
+        Integrate $v(t) = 49(1 - e^{-0.2t})$ with $x(0) = 0$.
+      - >-
+        $\int_0^t e^{-0.2s}\,ds = 5(1 - e^{-0.2t})$.
+    steps:
+      - math: 'x(t) = \int_0^t 49\left(1 - e^{-0.2s}\right)ds'
+        why: Position is the integral of velocity.
+      - math: 'x(t) = 49t - 245\left(1 - e^{-0.2t}\right)'
+        why: $49 \cdot 5 = 245$.
+        part: 0
+        expr: '49*t - 245*(1 - exp(-t/5))'
+      - math: 'x(10) = 490 - 245(1 - e^{-2}) \approx 278.2\ \text{m}'
+        why: >-
+          Compare with $\frac12 g t^{2} = 490$ m without drag. Eventually $x \approx 49t - 245$: the object falls at $v_T$ but $245$ m "behind" a body that started at $v_T$.
+        part: 1
+        expr: '490 - 245*(1 - exp(-2))'
+    answer: '$x(t) = 49t - 245(1 - e^{-0.2t})$ m; $x(10) \approx 278.2$ m.'
+    commonMistakes:
+      - >-
+        Using $x = \frac12 g t^{2}$, which ignores drag.
+      - >-
+        Dropping the constant of integration so that $x(0) \ne 0$.
+    verify:
+      type: multi
+      parts:
+        - type: ode
+          var: t
+          func: x
+          ode: "x'' = 9.8 - x'/5"
+          solution: '49*t - 245*(1 - exp(-t/5))'
+          ics:
+            x(0): 0
+            x'(0): 0
+        - type: definite
+          var: t
+          integrand: '49*(1 - exp(-t/5))'
+          lower: 0
+          upper: 10
+          value: '490 - 245*(1 - exp(-2))'
+
+  - id: diffeq.modeling-mechanics.p05
+    difficulty: 2
+    statement: 'A small object falls from rest with $v^{\prime} = 9.8 - 0.2v^{2}$ (down positive). Find the terminal velocity and $v(t)$.'
+    hints:
+      - >-
+        $v_T^{2} = 9.8/0.2 = 49$. Write the equation as $v^{\prime} = 0.2(49 - v^{2})$ and separate.
+      - >-
+        $\int \frac{dv}{49 - v^{2}} = \frac17\operatorname{artanh}\frac v7$.
+    steps:
+      - math: 'v_T = \sqrt{49} = 7\ \text{m/s}'
+        why: Equilibrium of $f(v) = 9.8 - 0.2v^{2}$ with $v > 0$.
+        check:
+          type: stability
+          var: v
+          f: '9.8 - 0.2*v**2'
+          equilibria:
+            - value: '7'
+              kind: stable
+            - value: '-7'
+              kind: unstable
+      - math: '\int\frac{dv}{49 - v^{2}} = 0.2\,t \;\Rightarrow\; \frac17\operatorname{artanh}\frac{v}{7} = 0.2t'
+        why: Separate; the constant is $0$ because $v(0) = 0$.
+        check:
+          type: antiderivative
+          var: v
+          integrand: '1/(49 - v**2)'
+          answer: 'atanh(v/7)/7'
+          domain: [0, 6]
+      - math: 'v(t) = 7\tanh(1.4t)'
+        why: Multiply by $7$ and apply $\tanh$. Note $1.4 = g/v_T$.
+        expr: '7*tanh(7*t/5)'
+    answer: '$v_T = 7$ m/s; $v(t) = 7\tanh(1.4t)$'
+    commonMistakes:
+      - >-
+        Getting $\tan$ instead of $\tanh$: $\int\frac{dv}{a^2 + v^2}$ gives arctangent, but here the sign is a difference.
+    verify:
+      type: ode
+      var: t
+      func: v
+      ode: "v' = 9.8 - v**2/5"
+      solution: '7*tanh(7*t/5)'
+      ics:
+        v(0): 0
+
+  - id: diffeq.modeling-mechanics.p06
+    difficulty: 2
+    statement: 'A ball is thrown straight up at $20$ m/s. With linear drag, $v^{\prime} = -9.8 - 0.2v$ (up positive). Find $v(t)$ and the time it reaches the top. Compare with no drag.'
+    hints:
+      - >-
+        Equilibrium $v = -49$; the solution is $-49 + Ce^{-0.2t}$.
+      - >-
+        At the top $v = 0$.
+    steps:
+      - math: 'v(t) = -49 + 69e^{-0.2t}'
+        why: Equilibrium $-49$ (terminal velocity downward), $v(0) = 20$ gives $C = 69$. Linear drag $-0.2v$ has the right sign both going up and coming down.
+        part: 0
+        expr: '-49 + 69*exp(-t/5)'
+      - math: '69e^{-0.2t} = 49 \;\Rightarrow\; t = 5\ln\frac{69}{49} \approx 1.71\ \text{s}'
+        why: Set $v = 0$ and take logarithms.
+        part: 1
+        expr: '5*log(Rational(69, 49))'
+      - math: 't_{\text{no drag}} = \frac{20}{9.8} \approx 2.04\ \text{s}'
+        why: Drag adds to gravity on the way up, so the ball stops sooner.
+    answer: '$v(t) = -49 + 69e^{-0.2t}$; top at $t = 5\ln(69/49) \approx 1.71$ s (vs. $2.04$ s without drag).'
+    commonMistakes:
+      - >-
+        Writing $v^{\prime} = -9.8 + 0.2v$, which makes drag push the ball upward.
+    verify:
+      type: multi
+      parts:
+        - type: ode
+          var: t
+          func: v
+          ode: "v' = -9.8 - v/5"
+          solution: '-49 + 69*exp(-t/5)'
+          ics:
+            v(0): 20
+        - type: solve
+          var: t
+          equation: '-49 + 69*exp(-t/5) = 0'
+          solutions: ['5*log(Rational(69, 49))']
+
+  - id: diffeq.modeling-mechanics.p07
+    difficulty: 2
+    statement: 'Ignoring air resistance, a projectile fired straight up from Earth''s surface obeys $v\,\dfrac{dv}{dr} = -\dfrac{gR^{2}}{r^{2}}$, where $r$ is the distance from Earth''s center. Find the conserved relation between $v$ and $r$, and the escape velocity for $R = 6.37\times10^{6}$ m, $g = 9.8$ m/s².'
+    hints:
+      - >-
+        Separate: $v\,dv = -gR^{2}r^{-2}\,dr$.
+      - >-
+        The projectile escapes if $v^{2}$ stays positive as $r \to \infty$.
+    steps:
+      - math: '\frac{v^{2}}{2} - \frac{gR^{2}}{r} = C'
+        why: Integrate both sides; this is energy per unit mass (kinetic plus potential).
+        check:
+          type: ode-implicit
+          var: r
+          func: v
+          F: 'v**2/2 - g*R**2/r'
+          rhs: '-g*R**2/(r**2*v)'
+      - math: 'v^{2} = v_0^{2} - 2gR + \frac{2gR^{2}}{r}'
+        why: Evaluate $C$ at $r = R$, $v = v_0$.
+      - math: 'v_0^{2} \ge 2gR \;\Rightarrow\; v_{\text{esc}} = \sqrt{2gR} \approx 1.12\times10^{4}\ \text{m/s}'
+        why: As $r \to \infty$ the last term vanishes, so $v^{2} > 0$ for all $r$ iff $v_0^{2} \ge 2gR$.
+        expr: 'sqrt(2*9.8*6.37e6)'
+    answer: '$\frac{v^{2}}{2} - \frac{gR^{2}}{r} = \frac{v_0^{2}}{2} - gR$; $v_{\text{esc}} = \sqrt{2gR} \approx 11.2$ km/s'
+    commonMistakes:
+      - >-
+        Using constant gravity, which predicts that every projectile falls back.
+    verify:
+      type: value
+      expr: 'sqrt(2*9.8*6.37e6)'
+      value: '11173.72'
+      tol: 0.01
+
+  - id: diffeq.modeling-mechanics.p08
+    difficulty: 2
+    statement: 'A motorboat coasting at $20$ m/s with its engine off is slowed by quadratic water drag, $v^{\prime} = -0.01v^{2}$. Find $v(t)$ and $x(t)$, and when it has glided $100$ m. Does it glide a finite distance?'
+    hints:
+      - >-
+        Separate: $-\frac{dv}{v^{2}} = 0.01\,dt$ gives $\frac1v = \frac1{20} + 0.01t$.
+      - >-
+        Integrate $v$ to get $x$; it involves a logarithm.
+    steps:
+      - math: '\frac{1}{v} = \frac{1}{20} + 0.01t \;\Rightarrow\; v = \frac{20}{1 + 0.2t}'
+        why: Separable; the initial condition sets the constant.
+        check:
+          type: ode
+          var: t
+          func: v
+          ode: "v' = -v**2/100"
+          solution: '20/(1 + t/5)'
+          ics:
+            v(0): 20
+      - math: 'x(t) = \int_0^t\frac{20\,ds}{1 + 0.2s} = 100\ln(1 + 0.2t)'
+        why: $\int\frac{20}{1 + 0.2s}ds = 100\ln(1 + 0.2s)$.
+        part: 0
+        expr: '100*log(1 + t/5)'
+      - math: '100\ln(1 + 0.2t) = 100 \;\Rightarrow\; t = 5(e - 1) \approx 8.59\ \text{s}'
+        why: Solve $\ln(1 + 0.2t) = 1$.
+        part: 1
+        expr: '5*(E - 1)'
+      - math: 'x(t) \to \infty\ \text{as}\ t \to \infty'
+        why: Unlike linear drag, quadratic drag weakens so fast at low speed that the boat, in this model, glides an unbounded distance (slowly). Real boats stop because of other effects.
+    answer: '$v = \dfrac{20}{1 + 0.2t}$, $x = 100\ln(1 + 0.2t)$; $100$ m at $t = 5(e - 1) \approx 8.6$ s; the distance is unbounded.'
+    commonMistakes:
+      - >-
+        Assuming the distance converges as it does with linear drag.
+    verify:
+      type: multi
+      parts:
+        - type: ode
+          var: t
+          func: x
+          ode: "x'' = -(x')**2/100"
+          solution: '100*log(1 + t/5)'
+          ics:
+            x(0): 0
+            x'(0): 20
+        - type: solve
+          var: t
+          equation: '100*log(1 + t/5) = 100'
+          solutions: ['5*(E - 1)']
+
+  - id: diffeq.modeling-mechanics.p09
+    difficulty: 3
+    statement: 'A ball is thrown upward at $7$ m/s and experiences quadratic drag, so on the way up $v^{\prime} = -9.8 - 0.2v^{2}$ (up positive). Use $v^{\prime} = v\,\dfrac{dv}{dx}$ to find $v$ as a function of height $x$, and the maximum height.'
+    hints:
+      - >-
+        $v\,\frac{dv}{dx} = -(9.8 + 0.2v^{2})$, so $\frac{v\,dv}{9.8 + 0.2v^{2}} = -dx$.
+      - >-
+        $\int\frac{v\,dv}{9.8 + 0.2v^{2}} = 2.5\ln(9.8 + 0.2v^{2})$.
+    steps:
+      - math: 'v\frac{dv}{dx} = -(9.8 + 0.2v^{2})'
+        why: Chain rule $\frac{dv}{dt} = \frac{dv}{dx}\frac{dx}{dt}$. Drag points down on the way up.
+      - math: '2.5\ln(9.8 + 0.2v^{2}) = -x + C,\quad C = 2.5\ln 19.6'
+        why: Separate and integrate; at $x = 0$, $v = 7$ so $9.8 + 0.2(49) = 19.6$.
+        check:
+          type: antiderivative
+          var: v
+          integrand: 'v/(9.8 + 0.2*v**2)'
+          answer: '2.5*log(9.8 + 0.2*v**2)'
+          domain: [0, 7]
+      - math: 'v^{2} = 98e^{-0.4x} - 49'
+        why: >-
+          Exponentiate: $9.8 + 0.2v^{2} = 19.6e^{-0.4x}$, then solve for $v^{2}$.
+        part: 0
+        expr: 'sqrt(98*exp(-2*x/5) - 49)'
+      - math: 'v = 0:\ e^{-0.4x} = \tfrac12 \;\Rightarrow\; x_{\max} = 2.5\ln 2 \approx 1.73\ \text{m}'
+        why: The top is where $v = 0$. Without drag it would be $\frac{49}{19.6} = 2.5$ m.
+        part: 1
+        expr: '5*log(2)/2'
+    answer: '$v^{2} = 98e^{-0.4x} - 49$; maximum height $2.5\ln 2 \approx 1.73$ m.'
+    commonMistakes:
+      - >-
+        Using $-9.8 + 0.2v^{2}$ on the way up (drag must oppose the upward motion).
+      - >-
+        Solving for $v(t)$ first; it works, but $v\,dv/dx$ gets the height directly.
+    verify:
+      type: multi
+      parts:
+        - type: ode
+          var: x
+          func: v
+          ode: "v*v' = -9.8 - v**2/5"
+          solution: 'sqrt(98*exp(-2*x/5) - 49)'
+          ics:
+            v(0): 7
+          domain: [0, 1.5]
+        - type: solve
+          var: x
+          equation: '98*exp(-2*x/5) - 49 = 0'
+          solutions: ['5*log(2)/2']
+
+  - id: diffeq.modeling-mechanics.p10
+    difficulty: 3
+    statement: 'A rocket with initial mass $1000$ kg (half of it fuel) burns $10$ kg of fuel per second, with exhaust speed $u = 2000$ m/s relative to the rocket. Launched vertically from rest, ignoring drag, it obeys $m(t)v^{\prime} = u\beta - m(t)g$ with $m(t) = 1000 - 10t$. Find $v(t)$ and the burnout velocity.'
+    hints:
+      - >-
+        Divide by $m(t)$: $v^{\prime} = \frac{20\,000}{1000 - 10t} - 9.8$. The right side depends only on $t$.
+      - >-
+        $\int\frac{20\,000}{1000 - 10t}dt = -2000\ln(1000 - 10t)$. Burnout is when the $500$ kg of fuel is gone.
+    steps:
+      - math: 'v^{\prime} = \frac{2000}{100 - t} - 9.8'
+        why: Thrust $u\beta = 2000 \cdot 10 = 20\,000$ N divided by the current mass.
+      - math: 'v(t) = -2000\ln\left(1 - \frac{t}{100}\right) - 9.8t'
+        why: Integrate from $0$ with $v(0) = 0$.
+        part: 0
+        expr: '-2000*log(1 - t/100) - 9.8*t'
+      - math: 't_b = \frac{500}{10} = 50\ \text{s}'
+        why: Burnout time.
+      - math: 'v(50) = 2000\ln 2 - 490 \approx 896\ \text{m/s}'
+        why: $1 - \frac{50}{100} = \frac12$; the rocket equation $u\ln(m_0/m_f)$ minus the gravity loss $g t_b$.
+        part: 1
+        expr: '2000*log(2) - 490'
+    answer: '$v(t) = -2000\ln(1 - t/100) - 9.8t$; burnout velocity $2000\ln 2 - 490 \approx 896$ m/s.'
+    commonMistakes:
+      - >-
+        Treating the mass as constant, which gives the thrust a constant acceleration of $20$ m/s².
+      - >-
+        Forgetting the gravity loss $gt$.
+    verify:
+      type: multi
+      parts:
+        - type: ode
+          var: t
+          func: v
+          ode: "v' = 2000/(100 - t) - 9.8"
+          solution: '-2000*log(1 - t/100) - 9.8*t'
+          ics:
+            v(0): 0
+          domain: [0, 50]
+        - type: value
+          expr: '2000*log(2) - 490'
+          value: '896.2943611'
+          tol: 1.0e-6
+
+  - id: diffeq.modeling-mechanics.p11
+    difficulty: 3
+    statement: 'The $80$ kg skydiver with $c = 0.25$ kg/m ($v_T = 56$ m/s) falls from rest: $v = 56\tanh(0.175t)$. How long until she reaches $90\%$ of terminal velocity, and how far has she fallen by then? Use $x(t) = \frac{v_T^{2}}{g}\ln\cosh\frac{gt}{v_T}$.'
+    hints:
+      - >-
+        Solve $\tanh(0.175t) = 0.9$ with $\operatorname{artanh}$.
+      - >-
+        At that moment $\cosh = \frac{1}{\sqrt{1 - \tanh^{2}}} = \frac{1}{\sqrt{0.19}}$.
+    steps:
+      - math: 'v = 56\tanh(0.175t)\ \text{solves}\ 80v^{\prime} = 784 - 0.25v^{2}'
+        why: $g/v_T = 9.8/56 = 0.175$.
+        check:
+          type: ode
+          var: t
+          func: v
+          ode: "80*v' = 784 - v**2/4"
+          solution: '56*tanh(0.175*t)'
+          ics:
+            v(0): 0
+      - math: 't = \frac{\operatorname{artanh}0.9}{0.175} \approx 8.41\ \text{s}'
+        why: $\operatorname{artanh}0.9 = \frac12\ln 19 \approx 1.472$.
+        part: 0
+        expr: 'atanh(0.9)/0.175'
+      - math: 'x = 320\ln\frac{1}{\sqrt{0.19}} = 160\ln\frac{1}{0.19} \approx 265.7\ \text{m}'
+        why: $v_T^{2}/g = 3136/9.8 = 320$, and $\cosh u = 1/\sqrt{1 - \tanh^{2}u}$.
+        part: 1
+        expr: '160*log(1/0.19)'
+    answer: 'About $8.41$ s, after falling about $266$ m.'
+    commonMistakes:
+      - >-
+        Assuming she reaches $90\%$ of $v_T$ after a fixed number of "time constants" as with linear drag; the tanh curve has its own timescale $v_T/g$.
+    verify:
+      type: multi
+      parts:
+        - type: solve
+          var: t
+          equation: '56*tanh(0.175*t) = 0.9*56'
+          solutions: ['atanh(0.9)/0.175']
+        - type: value
+          expr: '(56**2/9.8)*log(cosh(atanh(0.9)))'
+          value: '160*log(1/0.19)'
+
+  - id: diffeq.modeling-mechanics.p12
+    difficulty: 3
+    statement: 'A projectile is fired straight up from Earth''s surface at $v_0 = 8000$ m/s (no air resistance; $R = 6.37\times10^{6}$ m, $g = 9.8$ m/s²). Using $v^{2} = v_0^{2} - 2gR + \frac{2gR^{2}}{r}$, find the maximum altitude above the surface. Compare with the constant-gravity prediction $v_0^{2}/(2g)$.'
+    hints:
+      - >-
+        At the top $v = 0$; solve for $r_{\max}$.
+      - >-
+        $\frac{1}{r_{\max}} = \frac1R - \frac{v_0^{2}}{2gR^{2}}$, so $r_{\max} = \frac{R}{1 - v_0^{2}/(2gR)}$.
+    steps:
+      - math: '0 = v_0^{2} - 2gR + \frac{2gR^{2}}{r_{\max}}'
+        why: The highest point is where the velocity vanishes.
+      - math: 'r_{\max} = \frac{R}{1 - \frac{v_0^{2}}{2gR}},\qquad \frac{v_0^{2}}{2gR} = \frac{6.4\times10^{7}}{1.2485\times10^{8}} \approx 0.5126'
+        why: Solve for $r_{\max}$; the ratio $v_0^{2}/v_{\text{esc}}^{2}$ must be below $1$ for a finite maximum.
+      - math: 'h = r_{\max} - R \approx 6.70\times10^{6}\ \text{m}'
+        why: Altitude above the surface (about one Earth radius).
+        expr: '6.37e6/(1 - 8000**2/(2*9.8*6.37e6)) - 6.37e6'
+      - math: '\frac{v_0^{2}}{2g} \approx 3.27\times10^{6}\ \text{m}'
+        why: Constant gravity underestimates by half, because gravity weakens with height.
+    answer: 'About $6.70\times10^{6}$ m ($6700$ km), versus $3.27\times10^{6}$ m with constant gravity.'
+    commonMistakes:
+      - >-
+        Forgetting to subtract $R$: $r_{\max}$ is measured from Earth's center.
+    verify:
+      type: value
+      expr: '6.37e6/(1 - 8000**2/(2*9.8*6.37e6)) - 6.37e6'
+      value: '6.6995e6'
+      tol: 1000

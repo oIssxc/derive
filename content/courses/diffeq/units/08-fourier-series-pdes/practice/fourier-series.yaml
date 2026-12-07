@@ -1,0 +1,647 @@
+topic: diffeq.fourier-series
+problems:
+  - id: diffeq.fourier-series.p01
+    difficulty: 1
+    statement: 'Find the Fourier series of the period-$2\pi$ function $f(x) = 0$ for $-\pi < x < 0$ and $f(x) = 1$ for $0 < x < \pi$.'
+    hints:
+      - >-
+        $L = \pi$. Use the Euler–Fourier formulas; only the interval $(0, \pi)$ contributes because $f = 0$ on the other half.
+      - >-
+        Compute $a_0$ separately: $a_0 = \frac1\pi\int_0^\pi 1\,dx$.
+      - >-
+        $b_n = \frac1\pi\int_0^\pi\sin nx\,dx = \frac{1 - \cos n\pi}{n\pi}$.
+    steps:
+      - math: 'a_0 = \frac1\pi\int_0^{\pi}dx = 1'
+        why: The constant term $\frac{a_0}{2} = \frac12$ is the average value of $f$, which is on half the time.
+        check:
+          type: definite
+          var: x
+          integrand: '1/pi'
+          lower: 0
+          upper: pi
+          value: 1
+      - math: 'a_n = \frac1\pi\int_0^{\pi}\cos nx\,dx = \frac{\sin n\pi}{n\pi} = 0'
+        why: $\sin n\pi = 0$ for every whole number $n$.
+        check:
+          type: fourier
+          var: x
+          f: 'Piecewise((0, x < 0), (1, True))'
+          L: pi
+          an: '0'
+      - math: 'b_n = \frac1\pi\int_0^{\pi}\sin nx\,dx = \frac{1 - (-1)^n}{n\pi}'
+        why: Integrate, then use $\cos n\pi = (-1)^n$. This is $\frac{2}{n\pi}$ for odd $n$ and $0$ for even $n$.
+        check:
+          type: definite
+          var: x
+          integrand: 'sin(3*x)/pi'
+          lower: 0
+          upper: pi
+          value: '2/(3*pi)'
+      - math: 'f(x) \sim \frac12 + \frac2\pi\left(\sin x + \frac{\sin 3x}{3} + \frac{\sin 5x}{5} + \cdots\right)'
+        why: Assemble $\frac{a_0}{2} + \sum b_n\sin nx$.
+    answer: '$f(x) \sim \dfrac12 + \dfrac{2}{\pi}\displaystyle\sum_{n\ \text{odd}}\dfrac{\sin nx}{n}$, that is $a_0 = 1$, $a_n = 0$, $b_n = \dfrac{1 - (-1)^n}{n\pi}$'
+    commonMistakes:
+      - >-
+        Writing the constant term as $a_0 = 1$ instead of $\frac{a_0}{2} = \frac12$.
+      - >-
+        Integrating over $(-\pi, \pi)$ with $f = 1$ everywhere, which loses the zero half.
+    verify:
+      type: fourier
+      var: x
+      f: 'Piecewise((0, x < 0), (1, True))'
+      L: pi
+      a0: '1'
+      an: '0'
+      bn: '(1 - (-1)**n)/(n*pi)'
+
+  - id: diffeq.fourier-series.p02
+    difficulty: 1
+    statement: 'Find the Fourier series of $f(x) = x$ on $(-\pi, \pi)$, extended with period $2\pi$ (a sawtooth wave).'
+    hints:
+      - >-
+        $f$ is odd, so every $a_n$ is $0$; only sine terms remain.
+      - >-
+        $b_n = \frac2\pi\int_0^\pi x\sin nx\,dx$. Use integration by parts with $u = x$.
+    steps:
+      - math: 'a_n = 0\ (n \ge 0)'
+        why: $x\cos nx$ is odd, and an odd function integrates to $0$ over $(-\pi, \pi)$.
+        check:
+          type: fourier
+          var: x
+          f: 'x'
+          L: pi
+          a0: '0'
+          an: '0'
+      - math: 'b_n = \frac2\pi\left[-\frac{x\cos nx}{n}\right]_0^{\pi} + \frac{2}{n\pi}\int_0^{\pi}\cos nx\,dx = -\frac{2\cos n\pi}{n}'
+        why: By parts with $u = x$, $dv = \sin nx\,dx$; the remaining integral is $\frac{\sin n\pi}{n} = 0$.
+        check:
+          type: definite
+          var: x
+          integrand: '2*x*sin(2*x)/pi'
+          lower: 0
+          upper: pi
+          value: '-1'
+      - math: 'b_n = \frac{2(-1)^{n+1}}{n},\qquad x \sim 2\left(\sin x - \frac{\sin 2x}{2} + \frac{\sin 3x}{3} - \cdots\right)'
+        why: $-\cos n\pi = (-1)^{n+1}$. The signs alternate, starting positive.
+    answer: '$x \sim 2\displaystyle\sum_{n=1}^{\infty}\dfrac{(-1)^{n+1}}{n}\sin nx$'
+    commonMistakes:
+      - >-
+        Dropping the factor $2$ from symmetry: $\frac1\pi\int_{-\pi}^{\pi} = \frac2\pi\int_0^\pi$ for an even integrand.
+      - >-
+        Getting the sign of $(-1)^{n+1}$ backwards; check that $b_1 = 2 > 0$, since $x$ and $\sin x$ have the same sign on $(-\pi, \pi)$.
+    verify:
+      type: fourier
+      var: x
+      f: 'x'
+      L: pi
+      a0: '0'
+      an: '0'
+      bn: '2*(-1)**(n + 1)/n'
+
+  - id: diffeq.fourier-series.p03
+    difficulty: 1
+    statement: 'Let $f(x) = -1$ for $-1 < x < 0$ and $f(x) = x^2$ for $0 < x < 1$, extended with period $2$. To what value does its Fourier series converge at (a) $x = 0$, (b) $x = \frac12$, (c) $x = 1$?'
+    hints:
+      - >-
+        Fourier convergence theorem: at a point of continuity the series gives $f(x)$; at a jump it gives the average of the left and right limits.
+      - >-
+        For $x = 1$, look at the periodic extension: the left limit comes from $x^2$ as $x \to 1^-$, the right limit from the value just after $-1$.
+    steps:
+      - math: 'x = 0:\ \frac{f(0^-) + f(0^+)}{2} = \frac{-1 + 0}{2} = -\frac12'
+        why: A jump from $-1$ to $0$; the series gives the midpoint.
+        check:
+          type: value
+          expr: '(-1 + 0)/2'
+          value: '-1/2'
+      - math: 'x = \tfrac12:\ f\left(\tfrac12\right) = \tfrac14'
+        why: $f$ is continuous there, so the series converges to $f$.
+      - math: 'x = 1:\ \frac{f(1^-) + f(-1^+)}{2} = \frac{1 + (-1)}{2} = 0'
+        why: In the extension, just after $x = 1$ looks like just after $x = -1$, where $f = -1$.
+    answer: '(a) $-\tfrac12$, (b) $\tfrac14$, (c) $0$'
+    commonMistakes:
+      - >-
+        Answering $f(1) = 1$ at the endpoint: the periodic extension jumps there.
+      - >-
+        Thinking the series cannot converge at a jump at all.
+    verify:
+      type: multi
+      parts:
+        - type: value
+          expr: '(-1 + 0)/2'
+          value: '-1/2'
+        - type: value
+          expr: '(1/2)**2'
+          value: '1/4'
+        - type: value
+          expr: '(1**2 + (-1))/2'
+          value: '0'
+
+  - id: diffeq.fourier-series.p04
+    difficulty: 2
+    statement: 'Find the Fourier series of $f(x) = x^2$ on $[-\pi, \pi]$, extended with period $2\pi$. Then evaluate it at $x = \pi$ to find $\displaystyle\sum_{n=1}^{\infty}\frac{1}{n^2}$.'
+    hints:
+      - >-
+        $f$ is even, so $b_n = 0$. Compute $a_0$ separately, then $a_n$ by parts twice (tabular integration is quickest).
+      - >-
+        The extension is continuous at $x = \pi$ ($f(\pi^-) = f(-\pi^+) = \pi^2$), so the series equals $\pi^2$ there; and $\cos n\pi = (-1)^n$.
+    steps:
+      - math: 'a_0 = \frac2\pi\int_0^{\pi}x^2\,dx = \frac{2\pi^2}{3}'
+        why: Even integrand, so double the half-interval integral.
+        check:
+          type: fourier
+          var: x
+          f: 'x**2'
+          L: pi
+          a0: '2*pi**2/3'
+      - math: 'a_n = \frac2\pi\left[\frac{x^2\sin nx}{n} + \frac{2x\cos nx}{n^2} - \frac{2\sin nx}{n^3}\right]_0^{\pi} = \frac{4(-1)^n}{n^2}'
+        why: Tabular integration; only the middle term survives at $x = \pi$.
+        check:
+          type: definite
+          var: x
+          integrand: '2*x**2*cos(3*x)/pi'
+          lower: 0
+          upper: pi
+          value: '-4/9'
+      - math: 'x^2 \sim \frac{\pi^2}{3} + 4\sum_{n=1}^{\infty}\frac{(-1)^n}{n^2}\cos nx'
+        why: Assemble the series; there are no sine terms.
+      - math: '\pi^2 = \frac{\pi^2}{3} + 4\sum_{n=1}^{\infty}\frac{(-1)^n(-1)^n}{n^2} \;\Rightarrow\; \sum_{n=1}^{\infty}\frac{1}{n^2} = \frac{\pi^2}{6}'
+        why: At $x = \pi$, $\cos n\pi = (-1)^n$ and $(-1)^{2n} = 1$.
+        check:
+          type: series-sum
+          term: '1/n**2'
+          index: n
+          start: 1
+          value: 'pi**2/6'
+    answer: '$x^2 \sim \dfrac{\pi^2}{3} + 4\displaystyle\sum_{n=1}^{\infty}\dfrac{(-1)^n}{n^2}\cos nx$, and $\displaystyle\sum\dfrac{1}{n^2} = \dfrac{\pi^2}{6}$'
+    commonMistakes:
+      - >-
+        Using $a_0 = \frac{\pi^2}{3}$ as the constant term and then halving it again; the constant term is $\frac{a_0}{2} = \frac{\pi^2}{3}$.
+      - >-
+        Evaluating at a jump: here there is none, because $x^2$ takes the same value at $\pm\pi$.
+    verify:
+      type: multi
+      parts:
+        - type: fourier
+          var: x
+          f: 'x**2'
+          L: pi
+          a0: '2*pi**2/3'
+          an: '4*(-1)**n/n**2'
+          bn: '0'
+        - type: series-sum
+          term: '1/n**2'
+          index: n
+          start: 1
+          value: 'pi**2/6'
+
+  - id: diffeq.fourier-series.p05
+    difficulty: 2
+    statement: 'A digital pulse train is $1$ for $0 < t < \frac12$ and $0$ for $\frac12 < t < 2$, repeating with period $2$ (duty cycle $25\%$). Find its Fourier coefficients $a_0$, $a_n$, $b_n$.'
+    hints:
+      - >-
+        Period $2$ means $L = 1$, and you may integrate over any full period, here $[0, 2]$.
+      - >-
+        The signal is $0$ after $t = \frac12$, so every integral runs over $[0, \frac12]$ only.
+      - >-
+        Leave $\sin\frac{n\pi}{2}$ and $\cos\frac{n\pi}{2}$ in the answer; they cycle through $1, 0, -1, 0$.
+    steps:
+      - math: 'a_0 = \frac11\int_0^{1/2}1\,dt = \frac12'
+        why: The DC level $\frac{a_0}{2} = \frac14$ equals the duty cycle times the height.
+        check:
+          type: fourier
+          var: t
+          f: 'Piecewise((1, t < 1/2), (0, True))'
+          L: 1
+          start: 0
+          a0: '1/2'
+      - math: 'a_n = \int_0^{1/2}\cos n\pi t\,dt = \frac{\sin(n\pi/2)}{n\pi}'
+        why: Antiderivative $\frac{\sin n\pi t}{n\pi}$, evaluated at $t = \frac12$.
+        check:
+          type: definite
+          var: t
+          integrand: 'cos(pi*t)'
+          lower: 0
+          upper: '1/2'
+          value: '1/pi'
+      - math: 'b_n = \int_0^{1/2}\sin n\pi t\,dt = \frac{1 - \cos(n\pi/2)}{n\pi}'
+        why: Antiderivative $-\frac{\cos n\pi t}{n\pi}$.
+        check:
+          type: definite
+          var: t
+          integrand: 'sin(2*pi*t)'
+          lower: 0
+          upper: '1/2'
+          value: '1/pi'
+    answer: '$a_0 = \dfrac12$, $a_n = \dfrac{\sin(n\pi/2)}{n\pi}$, $b_n = \dfrac{1 - \cos(n\pi/2)}{n\pi}$'
+    commonMistakes:
+      - >-
+        Taking $L = 2$ (the whole period) instead of $L = 1$ (half the period).
+      - >-
+        Integrating over $[-1, 1]$ but forgetting that the signal there is $0$ on $(-1, 0)$ and $1$ only on $(0, \frac12)$; using $[0, 2]$ avoids this.
+    verify:
+      type: fourier
+      var: t
+      f: 'Piecewise((1, t < 1/2), (0, True))'
+      L: 1
+      start: 0
+      a0: '1/2'
+      an: 'sin(n*pi/2)/(n*pi)'
+      bn: '(1 - cos(n*pi/2))/(n*pi)'
+
+  - id: diffeq.fourier-series.p06
+    difficulty: 2
+    statement: 'Find the Fourier coefficients of $f(x) = e^{x}$ on $(-\pi, \pi)$, extended with period $2\pi$.'
+    hints:
+      - >-
+        No symmetry to help. Use $\int e^{x}\cos nx\,dx = \frac{e^{x}(\cos nx + n\sin nx)}{1 + n^2}$ and $\int e^{x}\sin nx\,dx = \frac{e^{x}(\sin nx - n\cos nx)}{1 + n^2}$ (by parts twice).
+      - >-
+        At $x = \pm\pi$, $\sin nx = 0$ and $\cos nx = (-1)^n$, and $e^{\pi} - e^{-\pi} = 2\sinh\pi$.
+    steps:
+      - math: 'a_0 = \frac1\pi\int_{-\pi}^{\pi}e^{x}\,dx = \frac{e^{\pi} - e^{-\pi}}{\pi} = \frac{2\sinh\pi}{\pi}'
+        why: Direct integration.
+        check:
+          type: fourier
+          var: x
+          f: 'exp(x)'
+          L: pi
+          a0: '2*sinh(pi)/pi'
+      - math: 'a_n = \frac1\pi\left[\frac{e^{x}(\cos nx + n\sin nx)}{1 + n^2}\right]_{-\pi}^{\pi} = \frac{2(-1)^n\sinh\pi}{\pi(1 + n^2)}'
+        why: The sine terms vanish at $\pm\pi$; the cosines give $(-1)^n(e^\pi - e^{-\pi})$.
+        check:
+          type: antiderivative
+          var: x
+          integrand: 'exp(x)*cos(2*x)'
+          answer: 'exp(x)*(cos(2*x) + 2*sin(2*x))/5'
+      - math: 'b_n = \frac1\pi\left[\frac{e^{x}(\sin nx - n\cos nx)}{1 + n^2}\right]_{-\pi}^{\pi} = \frac{2n(-1)^{n+1}\sinh\pi}{\pi(1 + n^2)}'
+        why: Now only the $-n\cos nx$ term survives.
+        check:
+          type: fourier
+          var: x
+          f: 'exp(x)'
+          L: pi
+          bn: '2*n*(-1)**(n + 1)*sinh(pi)/(pi*(1 + n**2))'
+    answer: '$a_0 = \dfrac{2\sinh\pi}{\pi}$, $a_n = \dfrac{2(-1)^n\sinh\pi}{\pi(1 + n^2)}$, $b_n = \dfrac{2n(-1)^{n+1}\sinh\pi}{\pi(1 + n^2)}$'
+    commonMistakes:
+      - >-
+        Treating $e^x$ as even or odd; it is neither, so both $a_n$ and $b_n$ are needed.
+      - >-
+        Sign error in the repeated integration by parts; differentiate your antiderivative to check it.
+    verify:
+      type: fourier
+      var: x
+      f: 'exp(x)'
+      L: pi
+      a0: '2*sinh(pi)/pi'
+      an: '2*(-1)**n*sinh(pi)/(pi*(1 + n**2))'
+      bn: '2*n*(-1)**(n + 1)*sinh(pi)/(pi*(1 + n**2))'
+
+  - id: diffeq.fourier-series.p07
+    difficulty: 2
+    statement: 'The $\pm1$ square wave of period $2\pi$ has series $\dfrac4\pi\displaystyle\sum_{n\ \text{odd}}\dfrac{\sin nx}{n}$. Use Parseval''s identity to find $1 + \dfrac19 + \dfrac1{25} + \cdots = \displaystyle\sum_{k=1}^{\infty}\frac{1}{(2k - 1)^2}$.'
+    hints:
+      - >-
+        Parseval with $L = \pi$: $\frac1\pi\int_{-\pi}^{\pi}f^2\,dx = \frac{a_0^2}{2} + \sum(a_n^2 + b_n^2)$.
+      - >-
+        $f^2 = 1$ everywhere, so the left side is $2$. On the right only $b_n^2 = \frac{16}{n^2\pi^2}$ for odd $n$ appear.
+    steps:
+      - math: '\frac1\pi\int_{-\pi}^{\pi}1\,dx = 2'
+        why: The square of a $\pm1$ square wave is identically $1$.
+        check:
+          type: definite
+          var: x
+          integrand: '1/pi'
+          lower: '-pi'
+          upper: pi
+          value: 2
+      - math: '2 = \sum_{n\ \text{odd}}\frac{16}{n^2\pi^2}'
+        why: Parseval; all $a_n = 0$ and $b_n = 0$ for even $n$.
+      - math: '\sum_{k=1}^{\infty}\frac{1}{(2k - 1)^2} = \frac{2\pi^2}{16} = \frac{\pi^2}{8}'
+        why: Solve for the sum.
+        expr: 'pi**2/8'
+    answer: '$\dfrac{\pi^2}{8}$'
+    commonMistakes:
+      - >-
+        Forgetting to square the coefficients: Parseval sums $b_n^2$, not $b_n$.
+      - >-
+        Using $\frac{1}{2\pi}$ on the left with the $\frac1L$ convention on the right; keep both sides in the same normalization.
+    verify:
+      type: series-sum
+      term: '1/(2*k - 1)**2'
+      index: k
+      start: 1
+      value: 'pi**2/8'
+
+  - id: diffeq.fourier-series.p08
+    difficulty: 2
+    statement: 'A function generator outputs a $\pm 10\ \text{V}$ square wave with period $1\ \text{ms}$. Find the amplitude (in volts) and frequency (in Hz) of its fundamental, its 3rd harmonic and its 5th harmonic.'
+    hints:
+      - >-
+        Scale the $\pm1$ square wave $\frac4\pi\sum_{n\ \text{odd}}\frac{\sin nx}{n}$ by $10$ and set $x = \omega_0 t$.
+      - >-
+        $f_0 = \frac1T = 1000\ \text{Hz}$; the $n$th harmonic is at $nf_0$ with amplitude $\frac{40}{n\pi}$.
+    steps:
+      - math: 'v(t) = \frac{40}{\pi}\left(\sin\omega_0 t + \frac{\sin 3\omega_0 t}{3} + \frac{\sin 5\omega_0 t}{5} + \cdots\right),\quad \omega_0 = 2\pi\cdot1000'
+        why: Amplitude scales linearly, and the time scale only changes the frequencies.
+        check:
+          type: fourier
+          var: t
+          f: 'Piecewise((-10, t < 0), (10, True))'
+          L: pi
+          bn: '20*(1 - (-1)**n)/(n*pi)'
+      - math: 'V_1 = \frac{40}{\pi} \approx 12.73\ \text{V at } 1000\ \text{Hz}'
+        why: The fundamental is bigger than the square wave's own peak, $\frac4\pi \approx 1.27$ times it.
+        check:
+          type: value
+          expr: '40/pi'
+          value: 12.732395
+          tol: 1.0e-6
+      - math: 'V_3 = \frac{40}{3\pi} \approx 4.24\ \text{V at } 3000\ \text{Hz},\qquad V_5 = \frac{8}{\pi} \approx 2.55\ \text{V at } 5000\ \text{Hz}'
+        why: Odd harmonics only, with amplitudes falling like $\frac1n$; there are no even harmonics because the wave has half-wave symmetry.
+    answer: '$V_1 = \dfrac{40}{\pi} \approx 12.73$ V at 1 kHz, $V_3 = \dfrac{40}{3\pi} \approx 4.24$ V at 3 kHz, $V_5 = \dfrac{8}{\pi} \approx 2.55$ V at 5 kHz'
+    commonMistakes:
+      - >-
+        Assuming the fundamental has amplitude $10$ V, the peak of the square wave; it is $\frac{4}{\pi}\cdot10$.
+      - >-
+        Listing a 2nd harmonic at $2$ kHz; a symmetric square wave has only odd harmonics.
+    verify:
+      type: multi
+      parts:
+        - type: fourier
+          var: t
+          f: 'Piecewise((-10, t < 0), (10, True))'
+          L: pi
+          a0: '0'
+          an: '0'
+          bn: '20*(1 - (-1)**n)/(n*pi)'
+        - type: value
+          expr: '40/pi'
+          value: 12.732395
+          tol: 1.0e-6
+        - type: value
+          expr: '40/(3*pi)'
+          value: 4.244132
+          tol: 1.0e-6
+        - type: value
+          expr: '40/(5*pi)'
+          value: 2.546479
+          tol: 1.0e-6
+
+  - id: diffeq.fourier-series.p09
+    difficulty: 3
+    statement: 'A sawtooth voltage ramps linearly from $-5$ V to $5$ V and resets, repeating every period: $v = \frac{5}{\pi}x$ for $-\pi < x < \pi$ with $x = \omega_0 t$. Using its Fourier series and Parseval''s identity, find (a) its RMS voltage, (b) the fraction of its power carried by the fundamental, and (c) its THD $= \sqrt{\sum_{n \ge 2}V_n^2}\,/\,V_1$.'
+    hints:
+      - >-
+        From the series of $x$ (problem 2), $v \sim \frac{10}{\pi}\sum\frac{(-1)^{n+1}}{n}\sin nx$, so $V_n = \frac{10}{n\pi}$.
+      - >-
+        RMS$^2 = \frac{1}{2\pi}\int_{-\pi}^{\pi}v^2\,dx$, and by Parseval this equals $\frac12\sum V_n^2$. You will need $\sum\frac1{n^2} = \frac{\pi^2}{6}$.
+      - >-
+        The power outside the fundamental is the total minus $\frac{V_1^2}{2}$.
+    steps:
+      - math: 'V_n = \frac{5}{\pi}\cdot\frac{2}{n} = \frac{10}{n\pi}'
+        why: Scale the coefficients $b_n = \frac{2(-1)^{n+1}}{n}$ of $x$ by $\frac5\pi$; amplitudes ignore the sign.
+        check:
+          type: fourier
+          var: x
+          f: '5*x/pi'
+          L: pi
+          bn: '10*(-1)**(n + 1)/(n*pi)'
+      - math: 'V_{\text{rms}}^2 = \frac{1}{2\pi}\int_{-\pi}^{\pi}\frac{25x^2}{\pi^2}\,dx = \frac{25}{3},\qquad V_{\text{rms}} = \frac{5}{\sqrt3} \approx 2.887\ \text{V}'
+        why: Direct integration (a ramp always has RMS equal to peak over $\sqrt3$). Parseval agrees, since $\frac12\sum\frac{100}{n^2\pi^2} = \frac{50}{\pi^2}\cdot\frac{\pi^2}{6} = \frac{25}{3}$.
+        check:
+          type: definite
+          var: x
+          integrand: '25*x**2/(2*pi**3)'
+          lower: '-pi'
+          upper: pi
+          value: '25/3'
+      - math: '\frac{V_1^2/2}{V_{\text{rms}}^2} = \frac{50/\pi^2}{25/3} = \frac{6}{\pi^2} \approx 60.8\%'
+        why: The fundamental is a sine of amplitude $V_1 = \frac{10}{\pi}$, with power $\frac{V_1^2}{2}$.
+        check:
+          type: value
+          expr: '6/pi**2'
+          value: 0.6079271
+          tol: 1.0e-6
+      - math: '\text{THD} = \sqrt{\frac{25/3 - 50/\pi^2}{50/\pi^2}} = \sqrt{\frac{\pi^2}{6} - 1} \approx 80.3\%'
+        why: The harmonics carry the rest of the power; this is $\sqrt{\sum_{n\ge2}\frac1{n^2}}$, Basel minus its first term.
+        check:
+          type: series-sum
+          term: '1/n**2'
+          index: n
+          start: 2
+          value: 'pi**2/6 - 1'
+    answer: '(a) $\dfrac{5}{\sqrt3} \approx 2.89$ V, (b) $\dfrac{6}{\pi^2} \approx 60.8\%$, (c) $\sqrt{\dfrac{\pi^2}{6} - 1} \approx 80.3\%$'
+    commonMistakes:
+      - >-
+        Adding amplitudes instead of powers: RMS combines as $\sqrt{\frac12\sum V_n^2}$, not $\sum V_n$.
+      - >-
+        Forgetting the $\frac12$ in the power of a sine of amplitude $V_n$.
+    verify:
+      type: multi
+      parts:
+        - type: definite
+          var: x
+          integrand: '25*x**2/(2*pi**3)'
+          lower: '-pi'
+          upper: pi
+          value: '25/3'
+        - type: value
+          expr: '(50/pi**2)/(25/Rational(3))'
+          value: '6/pi**2'
+        - type: value
+          expr: 'sqrt((Rational(25, 3) - 50/pi**2)/(50/pi**2))'
+          value: 'sqrt(pi**2/6 - 1)'
+        - type: fourier
+          var: x
+          f: '5*x/pi'
+          L: pi
+          a0: '0'
+          an: '0'
+          bn: '10*(-1)**(n + 1)/(n*pi)'
+
+  - id: diffeq.fourier-series.p10
+    difficulty: 3
+    statement: 'A half-wave rectifier passes $v = \sin t$ for $0 < t < \pi$ and blocks it ($v = 0$) for $\pi < t < 2\pi$, with period $2\pi$. Find the Fourier coefficients. What DC voltage does an ideal low-pass filter recover, for a $1$ V peak input?'
+    hints:
+      - >-
+        $L = \pi$; integrate over $[0, 2\pi]$, where only $(0, \pi)$ contributes. Treat $n = 1$ separately: the general formula divides by $n^2 - 1$.
+      - >-
+        Product-to-sum: $\sin t\cos nt = \frac12\left[\sin(1 + n)t + \sin(1 - n)t\right]$, and $\sin t\sin nt = \frac12\left[\cos(1 - n)t - \cos(1 + n)t\right]$.
+      - >-
+        The DC output is the average $\frac{a_0}{2}$.
+    steps:
+      - math: 'a_0 = \frac1\pi\int_0^{\pi}\sin t\,dt = \frac2\pi'
+        why: The DC component is $\frac{a_0}{2} = \frac1\pi$.
+        check:
+          type: fourier
+          var: t
+          f: 'Piecewise((sin(t), t < pi), (0, True))'
+          L: pi
+          start: 0
+          a0: '2/pi'
+      - math: 'a_n = \frac{1}{2\pi}\int_0^{\pi}\left[\sin(1 + n)t + \sin(1 - n)t\right]dt = -\frac{1 + (-1)^n}{\pi(n^2 - 1)}\ (n \ge 2),\qquad a_1 = 0'
+        why: Each piece integrates to $\frac{1 - \cos(k\pi)}{k}$; combining over a common denominator gives $n^2 - 1$. So $a_n = -\frac{2}{\pi(n^2 - 1)}$ for even $n$ and $0$ for odd $n$.
+        check:
+          type: definite
+          var: t
+          integrand: 'sin(t)*cos(2*t)/pi'
+          lower: 0
+          upper: pi
+          value: '-2/(3*pi)'
+      - math: 'b_1 = \frac1\pi\int_0^{\pi}\sin^2 t\,dt = \frac12,\qquad b_n = 0\ (n \ge 2)'
+        why: For $n \ge 2$, $\sin t\sin nt$ integrates to $0$ over $(0, \pi)$ (orthogonality on the half period).
+        check:
+          type: definite
+          var: t
+          integrand: 'sin(t)*sin(3*t)/pi'
+          lower: 0
+          upper: pi
+          value: 0
+      - math: 'v \sim \frac1\pi + \frac12\sin t - \frac2\pi\left(\frac{\cos 2t}{3} + \frac{\cos 4t}{15} + \frac{\cos 6t}{35} + \cdots\right),\qquad V_{\text{DC}} = \frac1\pi \approx 0.318\ \text{V}'
+        why: A low-pass filter keeps only the average; everything else is ripple at the fundamental and even harmonics.
+        check:
+          type: value
+          expr: '1/pi'
+          value: 0.3183099
+          tol: 1.0e-6
+    answer: '$a_0 = \dfrac2\pi$, $a_n = -\dfrac{1 + (-1)^n}{\pi(n^2 - 1)}$ for $n \ge 2$, $a_1 = 0$, $b_1 = \dfrac12$, other $b_n = 0$; DC output $\dfrac1\pi \approx 0.318$ V'
+    commonMistakes:
+      - >-
+        Plugging $n = 1$ into the general $a_n$ formula, which divides by zero; the $n = 1$ coefficients must be computed directly.
+      - >-
+        Reporting the DC level as $a_0 = \frac2\pi$ (that is the full-wave value); the constant term is $\frac{a_0}{2}$.
+    verify:
+      type: multi
+      parts:
+        - type: fourier
+          var: t
+          f: 'Piecewise((sin(t), t < pi), (0, True))'
+          L: pi
+          start: 0
+          a0: '2/pi'
+          an: 'Piecewise((0, Eq(n, 1)), (-(1 + (-1)**n)/(pi*(n**2 - 1)), True))'
+          bn: 'Piecewise((1/2, Eq(n, 1)), (0, True))'
+        - type: value
+          expr: '(2/pi)/2'
+          value: '1/pi'
+
+  - id: diffeq.fourier-series.p11
+    difficulty: 3
+    statement: 'A full-wave rectifier outputs $v = \lvert\sin t\rvert$, which has period $\pi$. Find its Fourier series, and evaluate it at $t = 0$ to find $\displaystyle\sum_{n=1}^{\infty}\frac{1}{4n^2 - 1}$.'
+    hints:
+      - >-
+        Period $\pi$ means $L = \frac\pi2$, harmonics $\cos 2nt$ and $\sin 2nt$. Integrate over $[0, \pi]$, where $\lvert\sin t\rvert = \sin t$.
+      - >-
+        $v$ is even, so $b_n = 0$. For $a_n$ use $\sin t\cos 2nt = \frac12\left[\sin(2n + 1)t - \sin(2n - 1)t\right]$.
+      - >-
+        $v$ is continuous at $t = 0$ with $v(0) = 0$.
+    steps:
+      - math: 'a_0 = \frac{2}{\pi}\int_0^{\pi}\sin t\,dt = \frac4\pi'
+        why: $\frac1L = \frac2\pi$. The DC output is $\frac{a_0}{2} = \frac2\pi$, twice the half-wave value.
+        check:
+          type: fourier
+          var: t
+          f: 'sin(t)'
+          L: 'pi/2'
+          start: 0
+          a0: '4/pi'
+      - math: 'a_n = \frac{1}{\pi}\int_0^{\pi}\left[\sin(2n + 1)t - \sin(2n - 1)t\right]dt = \frac1\pi\left(\frac{2}{2n + 1} - \frac{2}{2n - 1}\right) = -\frac{4}{\pi(4n^2 - 1)}'
+        why: $\int_0^\pi\sin kt\,dt = \frac2k$ for odd $k$.
+        check:
+          type: definite
+          var: t
+          integrand: '2*sin(t)*cos(2*t)/pi'
+          lower: 0
+          upper: pi
+          value: '-4/(3*pi)'
+      - math: '\lvert\sin t\rvert \sim \frac2\pi - \frac4\pi\sum_{n=1}^{\infty}\frac{\cos 2nt}{4n^2 - 1}'
+        why: Assemble; the ripple is at twice the line frequency, which is why full-wave supplies are easier to filter.
+      - math: '0 = \frac2\pi - \frac4\pi\sum_{n=1}^{\infty}\frac{1}{4n^2 - 1} \;\Rightarrow\; \sum_{n=1}^{\infty}\frac{1}{4n^2 - 1} = \frac12'
+        why: At $t = 0$ every cosine is $1$ and the series equals $v(0) = 0$.
+        check:
+          type: series-sum
+          term: '1/(4*n**2 - 1)'
+          index: n
+          start: 1
+          value: '1/2'
+    answer: '$\lvert\sin t\rvert \sim \dfrac2\pi - \dfrac4\pi\displaystyle\sum_{n=1}^{\infty}\dfrac{\cos 2nt}{4n^2 - 1}$; the sum is $\dfrac12$'
+    commonMistakes:
+      - >-
+        Using $L = \pi$ (period $2\pi$): that still works but then every odd coefficient is $0$ and the indexing is easy to get wrong.
+      - >-
+        Missing that the ripple frequency is $2\times$ the input frequency.
+    verify:
+      type: multi
+      parts:
+        - type: fourier
+          var: t
+          f: 'sin(t)'
+          L: 'pi/2'
+          start: 0
+          a0: '4/pi'
+          an: '-4/(pi*(4*n**2 - 1))'
+          bn: '0'
+        - type: series-sum
+          term: '1/(4*n**2 - 1)'
+          index: n
+          start: 1
+          value: '1/2'
+
+  - id: diffeq.fourier-series.p12
+    difficulty: 3
+    statement: 'An undamped oscillator (or lossless LC circuit) $x^{\prime\prime} + 10x = f(t)$ is driven by the $\pm1$ square wave of period $2\pi$. Find the periodic steady-state response as a Fourier series, and show that the 3rd harmonic dominates it.'
+    hints:
+      - >-
+        Write $f = \sum_{n\ \text{odd}}\frac{4}{n\pi}\sin nt$ and solve for each harmonic separately (superposition).
+      - >-
+        For $x^{\prime\prime} + 10x = B\sin nt$, try $x = C\sin nt$: $(10 - n^2)C = B$.
+      - >-
+        Compare $\left\lvert\frac{4}{n\pi(10 - n^2)}\right\rvert$ for $n = 1, 3, 5$.
+    steps:
+      - math: 'f(t) = \frac4\pi\sum_{n\ \text{odd}}\frac{\sin nt}{n}'
+        why: The square-wave series.
+        check:
+          type: fourier
+          var: t
+          f: 'Piecewise((-1, t < 0), (1, True))'
+          L: pi
+          bn: '2*(1 - (-1)**n)/(n*pi)'
+      - math: 'x_n = \frac{4}{n\pi(10 - n^2)}\sin nt'
+        why: Each harmonic produces a response at the same frequency, scaled by $\frac{1}{10 - n^2}$ (the frequency response).
+        check:
+          type: ode
+          var: t
+          func: x
+          ode: "x'' + 10*x = 4*sin(3*t)/(3*pi)"
+          solution: '4*sin(3*t)/(3*pi*(10 - 9))'
+      - math: 'x(t) = \frac4\pi\sum_{n\ \text{odd}}\frac{\sin nt}{n(10 - n^2)} = \frac4\pi\left(\frac{\sin t}{9} + \frac{\sin 3t}{3} - \frac{\sin 5t}{75} - \cdots\right)'
+        why: Superpose the harmonic responses.
+      - math: '\frac{\lvert x_3\rvert}{\lvert x_1\rvert} = \frac{1/3}{1/9} = 3'
+        why: The natural frequency $\sqrt{10} \approx 3.16$ is close to $3$, so the 3rd harmonic is nearly resonant and dominates even though it is weaker in the input.
+        check:
+          type: value
+          expr: '(Rational(1, 3*(10 - 9)))/(Rational(1, 1*(10 - 1)))'
+          value: 3
+    answer: '$x(t) = \dfrac4\pi\displaystyle\sum_{n\ \text{odd}}\dfrac{\sin nt}{n(10 - n^2)}$; the $\sin 3t$ term is $3$ times the fundamental'
+    commonMistakes:
+      - >-
+        Assuming the response looks like the input; a system near resonance with a harmonic amplifies that harmonic.
+      - >-
+        Forgetting that for $n \ge 5$ the factor $10 - n^2$ is negative, which flips the phase of those terms.
+    verify:
+      type: multi
+      parts:
+        - type: ode
+          var: t
+          func: x
+          ode: "x'' + 10*x = 4*sin(t)/pi + 4*sin(3*t)/(3*pi) + 4*sin(5*t)/(5*pi)"
+          solution: '4*sin(t)/(9*pi) + 4*sin(3*t)/(3*pi) + 4*sin(5*t)/(5*pi*(10 - 25))'
+        - type: fourier
+          var: t
+          f: 'Piecewise((-1, t < 0), (1, True))'
+          L: pi
+          a0: '0'
+          an: '0'
+          bn: '2*(1 - (-1)**n)/(n*pi)'
+        - type: value
+          expr: '(Rational(1, 3))/(Rational(1, 9))'
+          value: 3

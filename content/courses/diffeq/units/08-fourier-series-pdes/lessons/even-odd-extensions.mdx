@@ -1,8 +1,136 @@
 ---
 id: diffeq.even-odd-extensions
 title: Even and odd extensions
-status: planned
+status: ready
 prerequisites:
   - diffeq.fourier-series
-estMinutes: 25
+estMinutes: 40
+description: Use symmetry to halve the work of a Fourier series, and expand a function given only on [0, L] as a pure sine series or a pure cosine series, the two expansions that boundary value problems need.
+flags: [important-ee]
+summary:
+  - label: Symmetry
+    tex: 'f \text{ even} \Rightarrow b_n = 0,\qquad f \text{ odd} \Rightarrow a_n = 0'
+  - label: Sine series on (0, L) (odd extension)
+    tex: 'f(x) \sim \sum_{n=1}^{\infty} b_n\sin\frac{n\pi x}{L},\quad b_n = \frac2L\int_0^L f(x)\sin\frac{n\pi x}{L}\,dx'
+  - label: Cosine series on (0, L) (even extension)
+    tex: 'f(x) \sim \frac{a_0}{2} + \sum_{n=1}^{\infty} a_n\cos\frac{n\pi x}{L},\quad a_n = \frac2L\int_0^L f(x)\cos\frac{n\pi x}{L}\,dx'
+  - label: Half-wave symmetry
+    tex: 'f(x + L) = -f(x) \Rightarrow \text{only odd harmonics}'
 ---
+
+## Symmetry cuts the work in half
+
+A function is **even** if $f(-x) = f(x)$ (its graph is mirror-symmetric about the $y$-axis, like $x^2$, $\cos x$, $\lvert x\rvert$) and **odd** if $f(-x) = -f(x)$ (symmetric under a half-turn about the origin, like $x$, $x^3$, $\sin x$). Products follow sign rules: even·even and odd·odd are even, even·odd is odd. And over a symmetric interval,
+$$
+\int_{-L}^{L}(\text{odd})\,dx = 0,\qquad \int_{-L}^{L}(\text{even})\,dx = 2\int_0^L(\text{even})\,dx.
+$$
+Every function splits uniquely as even plus odd: $f(x) = \frac{f(x) + f(-x)}{2} + \frac{f(x) - f(-x)}{2}$. For example $e^x = \cosh x + \sinh x$.
+
+<Theorem name="Fourier series of even and odd functions">
+Let $f$ have period $2L$.
+
+- If $f$ is **even**, then $b_n = 0$ and $f(x) \sim \frac{a_0}{2} + \sum a_n\cos\frac{n\pi x}{L}$ with $a_n = \frac2L\int_0^L f(x)\cos\frac{n\pi x}{L}\,dx$.
+- If $f$ is **odd**, then $a_n = 0$ and $f(x) \sim \sum b_n\sin\frac{n\pi x}{L}$ with $b_n = \frac2L\int_0^L f(x)\sin\frac{n\pi x}{L}\,dx$.
+</Theorem>
+
+The reason: for even $f$, $f(x)\sin\frac{n\pi x}{L}$ is odd and integrates to zero, while $f(x)\cos\frac{n\pi x}{L}$ is even, so its integral is twice the half. Odd $f$ is the mirror image of the argument.
+
+## Half-range expansions
+
+Here is the move that makes this lesson essential for PDEs. Suppose $f$ is given only on $0 < x < L$ (a temperature profile along a rod, the shape of a plucked string). We are free to define it on $(-L, 0)$ however we like, then extend with period $2L$. Two choices are special:
+
+<Definition term="Even and odd extensions">
+For $f$ defined on $(0, L)$:
+
+- The **odd extension** sets $f(-x) = -f(x)$ on $(-L, 0)$. Its Fourier series is the **Fourier sine series** of $f$: $b_n = \frac2L\int_0^L f(x)\sin\frac{n\pi x}{L}\,dx$.
+- The **even extension** sets $f(-x) = f(x)$. Its Fourier series is the **Fourier cosine series** of $f$: $a_n = \frac2L\int_0^L f(x)\cos\frac{n\pi x}{L}\,dx$.
+
+Both are then extended to all of $\mathbb{R}$ with period $2L$. On $(0, L)$ both series converge to $f$ (at its points of continuity); they differ only outside it and at the endpoints.
+</Definition>
+
+What the series give **at the endpoints** comes from the convergence theorem applied to the extension:
+
+| | at $x = 0$ | at $x = L$ |
+| --- | --- | --- |
+| sine series (odd ext.) | $0$ | $0$ |
+| cosine series (even ext.) | $f(0^+)$ | $f(L^-)$ |
+
+The sine series is always $0$ at both ends (every $\sin\frac{n\pi x}{L}$ vanishes there), so if $f(0) \ne 0$ the odd extension has a jump and the sine series converges slowly, with Gibbs ringing at the ends. The even extension never has a jump at the ends, so a continuous $f$ always gives a continuous even extension.
+
+<KeyIdea>A function on $[0, L]$ has a sine series (odd extension, zero at the ends: matches fixed-value boundary conditions) and a cosine series (even extension, zero slope at the ends: matches insulated boundary conditions). Which one you want is decided by the boundary conditions of the problem, not by $f$.</KeyIdea>
+
+## Half-wave and quarter-wave symmetry
+
+Many periodic signals (AC waveforms, inverter outputs) also satisfy $f(x + L) = -f(x)$: the second half-period is the first one flipped upside down. This **half-wave symmetry** kills every **even** harmonic, because $\cos\frac{n\pi(x + L)}{L} = (-1)^n\cos\frac{n\pi x}{L}$ and for even $n$ the two halves cancel. A waveform that is odd *and* half-wave symmetric has **quarter-wave symmetry**: only odd-$n$ sine terms, and
+$$
+b_n = \frac4L\int_0^{L/2} f(x)\sin\frac{n\pi x}{L}\,dx \qquad (n \text{ odd}),
+$$
+a quarter of a period is enough.
+
+## Worked examples
+
+<WorkedExample title="Sine and cosine series of the same function">
+Expand $f(x) = x$ on $(0, 2)$ (a) in a sine series and (b) in a cosine series. Which converges faster?
+
+<Solution>
+(a) With $L = 2$, by parts:
+$$
+b_n = \frac22\int_0^2 x\sin\frac{n\pi x}{2}\,dx = \left[-\frac{2x}{n\pi}\cos\frac{n\pi x}{2}\right]_0^2 + \frac{2}{n\pi}\int_0^2\cos\frac{n\pi x}{2}\,dx = \frac{4(-1)^{n+1}}{n\pi}.
+$$
+(b) $a_0 = \int_0^2 x\,dx = 2$ and
+$$
+a_n = \int_0^2 x\cos\frac{n\pi x}{2}\,dx = \frac{4\left((-1)^n - 1\right)}{n^2\pi^2},
+$$
+so $x \sim 1 - \frac{8}{\pi^2}\sum_{n\ \text{odd}}\frac{1}{n^2}\cos\frac{n\pi x}{2}$ on $[0, 2]$.
+
+The odd extension is a sawtooth with jumps at $x = \pm2$, so its coefficients fall like $\frac1n$. The even extension is a continuous triangle wave, so its coefficients fall like $\frac{1}{n^2}$: three terms of the cosine series beat thirty of the sine series. At $x = 2$ the sine series gives $0$, the cosine series gives $2$.
+</Solution>
+</WorkedExample>
+
+<WorkedExample title="A parabola profile (used again in the heat equation)">
+Find the sine series of $f(x) = x(\pi - x)$ on $(0, \pi)$.
+
+<Solution>
+$b_n = \frac2\pi\int_0^\pi(\pi x - x^2)\sin nx\,dx$. Tabular integration (derivatives $\pi x - x^2$, $\pi - 2x$, $-2$, $0$):
+$$
+b_n = \frac2\pi\left[-\frac{(\pi x - x^2)\cos nx}{n} + \frac{(\pi - 2x)\sin nx}{n^2} - \frac{2\cos nx}{n^3}\right]_0^{\pi} = \frac{4\left(1 - (-1)^n\right)}{\pi n^3}.
+$$
+So $x(\pi - x) = \frac{8}{\pi}\left(\sin x + \frac{\sin 3x}{27} + \frac{\sin 5x}{125} + \cdots\right)$. The first term alone is within $1\%$ of $f$: the odd extension is smooth enough that coefficients fall like $\frac{1}{n^3}$. That is why a parabola makes such a clean initial temperature in the heat equation.
+</Solution>
+</WorkedExample>
+
+<WorkedExample title="Eliminating the 3rd harmonic in an inverter">
+A "modified sine wave" inverter outputs $+V$ for $\alpha < \omega t < \pi - \alpha$, $-V$ for $\pi + \alpha < \omega t < 2\pi - \alpha$, and $0$ otherwise (dead time). Find its harmonics and choose $\alpha$ to remove the 3rd harmonic.
+
+<Solution>
+The waveform is odd and half-wave symmetric, so only odd-$n$ sine terms appear, and with $L = \pi$ the quarter-wave formula gives
+$$
+b_n = \frac4\pi\int_{\alpha}^{\pi/2}V\sin nx\,dx = \frac{4V}{n\pi}\cos n\alpha \qquad (n \text{ odd}).
+$$
+(On $(0, \alpha)$ the output is $0$.) The 3rd harmonic vanishes when $\cos 3\alpha = 0$, i.e. $\alpha = \frac{\pi}{6}$ ($30°$ of dead time). Then $b_1 = \frac{4V}{\pi}\cos\frac\pi6 = \frac{2\sqrt3\,V}{\pi} \approx 1.10\,V$ and the first remaining harmonics are the 5th and 7th, each at $\frac{\sqrt3}{2}\cdot\frac{4V}{n\pi}$ in size. In fact every multiple of $3$ (the 9th, 15th, ...) disappears, since $\cos\frac{n\pi}{6} = 0$ for all odd multiples of $3$. This is **selective harmonic elimination**, used in real inverter and motor-drive firmware.
+</Solution>
+</WorkedExample>
+
+<Callout kind="ee" title="Why an EE cares">
+- **Reading a spectrum off a scope.** Half-wave symmetry means no even harmonics; that is why a clean square wave has only odd harmonics, and why seeing a 2nd harmonic signals asymmetry (a DC offset, a clipping amplifier, a saturating transformer).
+- **Odd or even depends on where you put $t = 0$.** Shifting a waveform changes $a_n$ and $b_n$ but not the amplitudes $\sqrt{a_n^2 + b_n^2}$. Choose the time origin that makes the waveform even or odd before integrating.
+- **Boundary conditions pick the series.** A transmission line shorted at both ends has zero voltage there (sine modes); an open-ended line has zero current, so the voltage has zero slope (cosine modes).
+</Callout>
+
+<Callout kind="warning">
+- The sine and cosine series use $\frac2L$, not $\frac1L$: they integrate over $(0, L)$ only, half a period.
+- A sine series of a function with $f(0) \ne 0$ still exists; it just converges to $0$ at $x = 0$ (the midpoint of the jump in the odd extension).
+- "Even extension" is about the extended function, not $f$: $f(x) = x$ is odd, yet it has a perfectly good cosine series on $(0, L)$.
+- In the cosine series, compute $a_0$ separately; the $a_n$ formula often divides by $n$.
+</Callout>
+
+<Callout kind="tip" title="Pick the extension that is continuous">
+When you have a free choice, use the extension with no jumps: it converges faster and has no Gibbs ringing. If $f(0) = f(L) = 0$, the odd extension is continuous and the sine series is excellent. Otherwise the even extension is continuous and the cosine series wins. A quick test: a continuous extension whose derivative also matches at the ends (like $x(\pi - x)$ under odd extension) gives coefficients decaying like $\frac{1}{n^3}$.
+</Callout>
+
+## Further reading
+
+- Paul Dawkins, [*Fourier Sine Series*](https://tutorial.math.lamar.edu/Classes/DE/FourierSineSeries.aspx) and [*Fourier Cosine Series*](https://tutorial.math.lamar.edu/Classes/DE/FourierCosineSeries.aspx), Paul's Online Notes.
+- Jiří Lebl, *Notes on Diffy Qs*, [§4.4 Sine and cosine series](https://jirka.org/diffyqs/html/sec_scs.html).
+- Francis Narcowich (Texas A&M), [*Fourier sine and cosine series: half-interval expansions*](https://people.tamu.edu/~f-narcowich/m414/m414_notes/m414_half_intervals.html).
+- Boyce and DiPrima, §10.4 (even and odd functions).

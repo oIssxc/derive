@@ -1,8 +1,146 @@
 ---
 id: diffeq.abels-theorem
 title: Abel's theorem
-status: planned
+status: ready
 prerequisites:
   - diffeq.wronskian
-estMinutes: 25
+  - diffeq.linear-integrating-factor
+estMinutes: 30
+description: The Wronskian of two solutions satisfies its own first-order equation, so you can find it without solving, prove it is never or always zero, and use it to build a second solution.
+summary:
+  - label: Abel's formula
+    tex: 'y^{\prime\prime} + p(t)y^{\prime} + q(t)y = 0 \;\Rightarrow\; W(t) = C\,e^{-\int p(t)\,dt}'
+  - label: The ODE behind it
+    tex: 'W^{\prime} = -p(t)\,W'
+  - label: With a base point
+    tex: 'W(t) = W(t_0)\exp\left(-\int_{t_0}^{t}p(s)\,ds\right)'
+  - label: Constant coefficients
+    tex: 'ay^{\prime\prime} + by^{\prime} + cy = 0 \;\Rightarrow\; W = Ce^{-bt/a}'
+  - label: Second solution from the first
+    tex: '\left(\frac{y_2}{y_1}\right)^{\prime} = \frac{W}{y_1^{2}}'
+  - label: Order n (Liouville)
+    tex: 'y^{(n)} + p_{n-1}(t)y^{(n-1)} + \dots = 0 \;\Rightarrow\; W = Ce^{-\int p_{n-1}\,dt}'
 ---
+
+## The Wronskian knows the equation
+
+In the last lesson the Wronskian $W = y_1y_2^{\prime} - y_1^{\prime}y_2$ was something you computed **after** finding $y_1$ and $y_2$. Surprisingly, you don't need the solutions at all. Differentiate:
+$$
+W^{\prime} = y_1^{\prime}y_2^{\prime} + y_1y_2^{\prime\prime} - y_1^{\prime\prime}y_2 - y_1^{\prime}y_2^{\prime} = y_1y_2^{\prime\prime} - y_1^{\prime\prime}y_2.
+$$
+Both solutions satisfy $y^{\prime\prime} = -py^{\prime} - qy$. Substitute; the $q$ terms cancel and what remains is $-p\,(y_1y_2^{\prime} - y_1^{\prime}y_2)$:
+$$
+W^{\prime} = -p(t)\,W.
+$$
+That is a first-order linear (and separable) equation for $W$ alone, and it only involves the coefficient of $y^{\prime}$.
+
+<Theorem name="Abel's theorem">
+If $y_1$, $y_2$ solve $y^{\prime\prime} + p(t)y^{\prime} + q(t)y = 0$ on an open interval $I$ where $p$ and $q$ are continuous, then
+$$
+W(y_1, y_2)(t) = C\exp\left(-\int p(t)\,dt\right)
+$$
+for a constant $C$ that depends on the pair $y_1$, $y_2$ but not on $t$.
+</Theorem>
+
+Since the exponential is never zero, there are exactly two possibilities:
+
+- $C \ne 0$: $W$ is **never** zero on $I$, and $y_1$, $y_2$ are a fundamental set.
+- $C = 0$: $W$ is **identically** zero on $I$, and $y_1$, $y_2$ are linearly dependent.
+
+<KeyIdea>The Wronskian of two solutions obeys $W^{\prime} = -pW$. Its shape $e^{-\int p}$ is fixed by the equation; the pair of solutions only picks the constant in front.</KeyIdea>
+
+### The geometric picture
+
+Think of a solution as a point $(y, y^{\prime})$ moving in the phase plane. Two solutions give two vectors $(y_1, y_1^{\prime})$ and $(y_2, y_2^{\prime})$, and $W$ is the signed **area** of the parallelogram they span. Abel's theorem says this area changes at the rate $-p$: a positive damping coefficient shrinks every patch of initial states, a negative one stretches it, and $p = 0$ (no first-derivative term) preserves area exactly. That last case is why undamped oscillators and frictionless mechanics conserve phase-space area.
+
+<Definition term="Liouville's formula (order n)">
+For $y^{(n)} + p_{n-1}(t)y^{(n-1)} + \dots + p_0(t)y = 0$, the Wronskian of any $n$ solutions satisfies $W^{\prime} = -p_{n-1}(t)W$, so $W = C\exp\left(-\int p_{n-1}\,dt\right)$. Only the coefficient of the second-highest derivative matters.
+</Definition>
+
+## Three uses
+
+1. **Find $W$ without solving.** Standard form, read off $p$, integrate.
+2. **Check your work.** If you computed $W$ from candidate solutions and it is not a constant times $e^{-\int p}$, one of the candidates is wrong.
+3. **Get a second solution from one.** If $y_1$ is known, then $\left(\frac{y_2}{y_1}\right)^{\prime} = \frac{y_1y_2^{\prime} - y_1^{\prime}y_2}{y_1^2} = \frac{W}{y_1^2}$, so
+$$
+y_2 = y_1\int\frac{W}{y_1^{2}}\,dt = y_1\int\frac{e^{-\int p\,dt}}{y_1^{2}}\,dt.
+$$
+This is exactly the reduction-of-order formula of the next lesson, obtained here in two lines.
+
+## Worked examples
+
+<WorkedExample title="Bessel's equation without Bessel functions">
+Find the Wronskian of any two solutions of Bessel's equation $t^2y^{\prime\prime} + ty^{\prime} + (t^2 - \nu^2)y = 0$ on $t > 0$.
+
+<Solution>
+Divide by $t^2$: $y^{\prime\prime} + \frac1t y^{\prime} + \left(1 - \frac{\nu^2}{t^2}\right)y = 0$, so $p = \frac1t$. Then
+$$
+W = C\exp\left(-\int\frac{dt}{t}\right) = Ce^{-\ln t} = \frac{C}{t}.
+$$
+We know nothing about the Bessel functions yet, but we already know that the Wronskian of any two of them decays like $\frac1t$. (For the standard pair $J_\nu$, $Y_\nu$ the constant turns out to be $C = \frac{2}{\pi}$.)
+</Solution>
+</WorkedExample>
+
+<WorkedExample title="Pinning down the constant">
+Solutions $y_1$, $y_2$ of $t^2y^{\prime\prime} - t(t + 2)y^{\prime} + (t + 2)y = 0$ have $W(y_1, y_2)(1) = 2e$. Find $W(y_1, y_2)(t)$ for $t > 0$.
+
+<Solution>
+Standard form: $p(t) = -\frac{t(t + 2)}{t^2} = -1 - \frac{2}{t}$. So $-\int p\,dt = t + 2\ln t$ and
+$$
+W = Ce^{t + 2\ln t} = Ct^2e^{t}.
+$$
+At $t = 1$: $Ce = 2e$, so $C = 2$ and $W(t) = 2t^2e^{t}$. (Check: $y_1 = t$ and $y_2 = te^t$ solve this equation and have $W = t^2e^t$.)
+</Solution>
+</WorkedExample>
+
+<WorkedExample title="A second solution of Legendre's equation">
+$y_1 = t$ solves Legendre's equation of order $1$, $(1 - t^2)y^{\prime\prime} - 2ty^{\prime} + 2y = 0$. Find a second solution on $0 < t < 1$.
+
+<Solution>
+$p = \frac{-2t}{1 - t^2}$, so $-\int p\,dt = \int\frac{2t}{1 - t^2}dt = -\ln(1 - t^2)$ and $W = \frac{1}{1 - t^2}$ (choosing $C = 1$). Then
+$$
+\left(\frac{y_2}{t}\right)^{\prime} = \frac{1}{t^2(1 - t^2)} = \frac{1}{t^2} + \frac{1}{1 - t^2}.
+$$
+Integrate: $\frac{y_2}{t} = -\frac1t + \frac12\ln\frac{1 + t}{1 - t}$, so
+$$
+y_2 = \frac{t}{2}\ln\frac{1 + t}{1 - t} - 1.
+$$
+This is (up to sign) the Legendre function $Q_1$, which blows up at $t = \pm1$, while $y_1 = P_1 = t$ is a polynomial.
+</Solution>
+</WorkedExample>
+
+<WorkedExample title="Phase-space area in an RLC circuit (applied)">
+A source-free series RLC circuit obeys $Lq^{\prime\prime} + Rq^{\prime} + \frac{1}{C}q = 0$. Without solving, show that the Wronskian of any two natural responses decays like $e^{-Rt/L}$, and find how long it takes to fall to $1\%$ of its initial value when $L = 0.5$ H and $R = 2\ \Omega$.
+
+<Solution>
+Standard form has $p = \frac{R}{L}$, so $W(t) = W(0)e^{-Rt/L}$, regardless of $C$ and regardless of whether the circuit is under-, over- or critically damped. With $\frac RL = 4\ \text{s}^{-1}$,
+$$
+e^{-4t} = 0.01 \;\Rightarrow\; t = \frac{\ln 100}{4} \approx 1.15\ \text{s}.
+$$
+Interpretation: in the $(q, i)$ plane, any small patch of initial states shrinks in area by the factor $e^{-Rt/L}$. The resistor is the only element that dissipates, and it is the only element that appears in $W$.
+</Solution>
+</WorkedExample>
+
+<Callout kind="ee" title="Why EE cares">
+- For $x^{\prime} = Ax$ (any state-space model) Liouville's formula reads $\det\Phi(t) = e^{t\,\mathrm{tr}A}\det\Phi(0)$: phase volume changes at the rate $\operatorname{tr}A$, which is the sum of the poles. For a series RLC circuit $\operatorname{tr}A = -\frac RL$, the sum of the two natural frequencies $s_1 + s_2$.
+- That gives a free sanity check on pole locations: for $s^2 + \frac RLs + \frac{1}{LC}$, the poles must add up to $-\frac RL$ and multiply to $\frac{1}{LC}$.
+- Lossless networks (pure L and C) have $\operatorname{tr}A = 0$: phase-space area is conserved, the circuit analogue of energy conservation.
+</Callout>
+
+<Callout kind="warning">
+- **Not using standard form.** For $t^2y^{\prime\prime} + 3ty^{\prime} + y = 0$, $p = \frac3t$, not $3t$. Divide by the leading coefficient first.
+- **Using $q$ instead of $p$.** Only the coefficient of $y^{\prime}$ enters Abel's formula.
+- **Applying the "never or always zero" dichotomy to functions that are not solutions** of one equation with continuous coefficients. $W(t, t^2) = t^2$ vanishes only at $t = 0$, which simply shows that $t$ and $t^2$ cannot both solve such an equation on an interval containing $0$.
+- **Dropping the constant.** Abel gives $W$ up to a constant factor $C$; a value of $W$ at one point fixes it.
+</Callout>
+
+<Callout kind="tip" title="Abel as an error detector">
+After you compute a Wronskian by hand, divide it by $e^{-\int p}$. If the result is not a constant, you made an algebra slip or one of your "solutions" is wrong. For constant coefficients $ay^{\prime\prime} + by^{\prime} + cy = 0$ the target is always $Ce^{-bt/a}$; e.g. $W(e^{-t}\cos 2t, e^{-t}\sin 2t)$ must be a multiple of $e^{-2t}$ for $y^{\prime\prime} + 2y^{\prime} + 5y = 0$ (it is $2e^{-2t}$).
+</Callout>
+
+## Further reading
+
+- Paul Dawkins, [*Fundamental Sets of Solutions*](https://tutorial.math.lamar.edu/Classes/DE/Wronskian.aspx), Paul's Online Notes: the Wronskian, with the follow-up section "More on the Wronskian" covering Abel's theorem.
+- Jiří Lebl, *Notes on Diffy Qs*, [§2.1 Second order linear ODEs](https://www.jirka.org/diffyqs/html/solinear_section.html): the Wronskian and fundamental sets.
+- MIT OCW 18.03 [Differential Equations, Spring 2010](https://ocw.mit.edu/courses/18-03-differential-equations-spring-2010/): the lecture notes on the Wronskian and linear independence.
+- Boyce, DiPrima and Meade, *Elementary Differential Equations and Boundary Value Problems*, §3.2 (Theorem 3.2.7, Abel's theorem) and §4.1 for order $n$.

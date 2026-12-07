@@ -1,9 +1,172 @@
 ---
 id: diffeq.linear-algebra-review
 title: "Linear algebra review: matrices, determinants, eigenvalues"
-status: planned
+status: ready
 prerequisites:
   - precalc.determinants
   - precalc.gaussian-elimination
-estMinutes: 25
+estMinutes: 45
+description: The matrix tools every linear system of ODEs runs on, from determinants and inverses to eigenvalues, eigenvectors and the quick trace–determinant shortcut for 2×2 matrices.
+summary:
+  - label: 2×2 determinant and inverse
+    tex: '\det\begin{pmatrix} a & b \\ c & d \end{pmatrix} = ad - bc,\qquad A^{-1} = \frac{1}{ad - bc}\begin{pmatrix} d & -b \\ -c & a \end{pmatrix}'
+  - label: Eigenvalue equation
+    tex: 'A\mathbf{v} = \lambda\mathbf{v},\ \mathbf{v} \ne \mathbf{0} \iff \det(A - \lambda I) = 0'
+  - label: 2×2 characteristic polynomial
+    tex: '\lambda^2 - T\lambda + D = 0,\quad T = \operatorname{tr}A,\ D = \det A'
+  - label: Quick 2×2 eigenvalues
+    tex: '\lambda = m \pm \sqrt{m^2 - D},\quad m = \tfrac{T}{2}'
+  - label: Quick 2×2 eigenvector
+    tex: '\mathbf{v} = \begin{pmatrix} b \\ \lambda - a \end{pmatrix}\ (b \ne 0)'
 ---
+
+## Why a linear algebra detour?
+
+From here on, the unknown is not one function $y(t)$ but a **vector** of functions: two loop currents, the positions of two masses, the salt in three tanks. A linear system of ODEs looks like
+$$
+\mathbf{x}^{\prime} = A\mathbf{x},\qquad \mathbf{x}(t) = \begin{pmatrix} x_1(t) \\ x_2(t) \end{pmatrix},
+$$
+and solving it comes down to one question about the constant matrix $A$: **which directions does $A$ only stretch, and by how much?** Those are the eigenvectors and eigenvalues. This lesson collects exactly the linear algebra you need, with no more abstraction than that.
+
+## Matrices as machines
+
+A $2\times 2$ matrix acts on a vector by
+$$
+\begin{pmatrix} a & b \\ c & d \end{pmatrix}\begin{pmatrix} x \\ y \end{pmatrix} = \begin{pmatrix} ax + by \\ cx + dy \end{pmatrix}.
+$$
+Each output component is a row of $A$ dotted with $\mathbf{x}$. Products of matrices compose these machines, and in general $AB \ne BA$.
+
+<Definition term="Determinant, singular matrix">
+For $A = \begin{pmatrix} a & b \\ c & d \end{pmatrix}$, $\det A = ad - bc$. Geometrically, $\lvert\det A\rvert$ is the factor by which $A$ scales areas. $A$ is **singular** when $\det A = 0$: it flattens the plane onto a line (or a point), so it cannot be undone.
+</Definition>
+
+For a $3\times 3$ matrix, expand along any row or column (cofactor expansion), choosing the one with the most zeros.
+
+<Theorem name="The invertible matrix theorem (the parts we use)">
+For a square matrix $A$, the following are equivalent:
+1. $\det A \ne 0$;
+2. $A$ has an inverse $A^{-1}$;
+3. $A\mathbf{x} = \mathbf{b}$ has exactly one solution for every $\mathbf{b}$;
+4. $A\mathbf{x} = \mathbf{0}$ has only the solution $\mathbf{x} = \mathbf{0}$;
+5. the columns of $A$ are linearly independent.
+</Theorem>
+
+Item 4 is the one that powers eigenvalues: $(A - \lambda I)\mathbf{v} = \mathbf{0}$ has a **nonzero** solution exactly when $\det(A - \lambda I) = 0$.
+
+## Eigenvalues and eigenvectors
+
+<Definition term="Eigenvalue, eigenvector">
+A number $\lambda$ (real or complex) is an **eigenvalue** of $A$ if $A\mathbf{v} = \lambda\mathbf{v}$ for some nonzero vector $\mathbf{v}$, called an **eigenvector**. The eigenvalues are the roots of the **characteristic polynomial** $p(\lambda) = \det(A - \lambda I)$.
+</Definition>
+
+Any nonzero multiple of an eigenvector is again an eigenvector, so we report one representative: $(1, 2)$ and $(-3, -6)$ are the same answer.
+
+For a $2\times 2$ matrix, expanding $\det(A - \lambda I) = (a - \lambda)(d - \lambda) - bc$ gives
+$$
+\lambda^2 - (a + d)\lambda + (ad - bc) = \lambda^2 - T\lambda + D = 0,
+$$
+where $T = \operatorname{tr}A$ (the sum of the diagonal) and $D = \det A$. Two consequences you will use constantly:
+$$
+\lambda_1 + \lambda_2 = T,\qquad \lambda_1\lambda_2 = D.
+$$
+These hold for $n\times n$ matrices too: the eigenvalues sum to the trace and multiply to the determinant.
+
+<KeyIdea>To find eigenpairs: (1) solve $\det(A - \lambda I) = 0$; (2) for each root, row-reduce $A - \lambda I$ and read off a nonzero vector in its null space. If step 2 gives only $\mathbf{0}$, your $\lambda$ is wrong.</KeyIdea>
+
+**Complex eigenvalues.** If $A$ is real and $T^2 - 4D < 0$, the roots are a complex-conjugate pair $\alpha \pm i\beta$, and the eigenvectors are conjugates too. You find them by the same row reduction, with complex arithmetic. In the ODE lessons, these produce oscillation.
+
+**Special shapes.** A triangular matrix has its eigenvalues on the diagonal. A real symmetric matrix ($A = A^{T}$) always has real eigenvalues and perpendicular eigenvectors; stiffness matrices of spring chains and resistance matrices of mesh circuits are symmetric, which is why their modes are real and independent.
+
+<Callout kind="tip" title="Two shortcuts most textbooks skip">
+**Eigenvalues by mean and product.** Let $m = \frac{T}{2}$ (the mean of the diagonal entries) and $D = \det A$. Since the eigenvalues average to $m$ and multiply to $D$, they are $m \pm \sqrt{m^2 - D}$. For $\begin{pmatrix} 8 & 4 \\ 2 & 6 \end{pmatrix}$: $m = 7$, $D = 40$, $\lambda = 7 \pm 3 = 4,\ 10$. No quadratic formula, no expansion. (Grant Sanderson popularized this in 3Blue1Brown's *Essence of Linear Algebra*.)
+
+**Eigenvectors without row reduction.** If $b \ne 0$, the first row of $A - \lambda I$ is $(a - \lambda,\ b)$, and the vector $(b,\ \lambda - a)$ is perpendicular to it. Because $A - \lambda I$ is singular, the second row is a multiple of the first, so $\mathbf{v} = (b,\ \lambda - a)$ is an eigenvector. (If $b = 0$ but $c \ne 0$, use $(\lambda - d,\ c)$.) This works for complex $\lambda$ too.
+</Callout>
+
+## Linear independence of vector functions
+
+For systems of ODEs we will need to know when solutions $\mathbf{x}_1(t), \mathbf{x}_2(t)$ are genuinely different. Put them as columns of a matrix and take its determinant, the **Wronskian**
+$$
+W(t) = \det\big[\,\mathbf{x}_1(t)\ \ \mathbf{x}_2(t)\,\big].
+$$
+If $W(t_0) \ne 0$ at a single point, the vectors are independent there (by the invertible matrix theorem), and for solutions of $\mathbf{x}^{\prime} = A\mathbf{x}$ that settles it for all $t$.
+
+## Worked examples
+
+<WorkedExample title="Eigenpairs with both shortcuts">
+Find the eigenvalues and eigenvectors of $A = \begin{pmatrix} 4 & 1 \\ 2 & 3 \end{pmatrix}$.
+
+<Solution>
+$T = 7$, $D = 12 - 2 = 10$, $m = 3.5$, so $\lambda = 3.5 \pm \sqrt{12.25 - 10} = 3.5 \pm 1.5$, giving $\lambda_1 = 2$, $\lambda_2 = 5$.
+
+Eigenvectors from $(b,\ \lambda - a) = (1,\ \lambda - 4)$:
+$$
+\lambda_1 = 2:\ \mathbf{v}_1 = \begin{pmatrix} 1 \\ -2 \end{pmatrix},\qquad \lambda_2 = 5:\ \mathbf{v}_2 = \begin{pmatrix} 1 \\ 1 \end{pmatrix}.
+$$
+Check one: $A\mathbf{v}_1 = (4 - 2,\ 2 - 6) = (2, -4) = 2\mathbf{v}_1$.
+</Solution>
+</WorkedExample>
+
+<WorkedExample title="A complex pair from an RLC circuit">
+A series RLC circuit with $L = 1$ H, $R = 2\ \Omega$, $C = 0.2$ F has state matrix $A = \begin{pmatrix} 0 & 1 \\ -5 & -2 \end{pmatrix}$ (state = charge and current). Find its eigenvalues and an eigenvector.
+
+<Solution>
+$T = -2$, $D = 0 - (-5) = 5$, so $m = -1$ and $\lambda = -1 \pm \sqrt{1 - 5} = -1 \pm 2i$.
+
+For $\lambda = -1 + 2i$: $\mathbf{v} = (b,\ \lambda - a) = (1,\ -1 + 2i)$. Check the second row: $-5(1) + (-2 - \lambda)(-1 + 2i) = -5 + (-1 - 2i)(-1 + 2i) = -5 + (1 + 4) = 0$. The conjugate $\lambda = -1 - 2i$ has eigenvector $(1,\ -1 - 2i)$.
+
+The real part $-1 = -\frac{R}{2L}$ is the decay rate and the imaginary part $2$ is the damped natural frequency in rad/s, exactly the numbers you got from the characteristic equation $L s^2 + R s + \frac1C = 0$.
+</Solution>
+</WorkedExample>
+
+<WorkedExample title="Mesh currents in a two-loop circuit">
+A 24 V source drives loop 1 through $R_1 = 2\ \Omega$; a shared $R_2 = 4\ \Omega$ couples it to loop 2, which also contains $R_3 = 6\ \Omega$. Kirchhoff's voltage law gives
+$$
+\begin{pmatrix} 6 & -4 \\ -4 & 10 \end{pmatrix}\begin{pmatrix} i_1 \\ i_2 \end{pmatrix} = \begin{pmatrix} 24 \\ 0 \end{pmatrix}.
+$$
+Find the mesh currents.
+
+<Solution>
+$\det = 60 - 16 = 44 \ne 0$, so there is exactly one solution. By Cramer's rule,
+$$
+i_1 = \frac{\det\begin{pmatrix} 24 & -4 \\ 0 & 10 \end{pmatrix}}{44} = \frac{240}{44} = \frac{60}{11}\ \text{A},\qquad i_2 = \frac{\det\begin{pmatrix} 6 & 24 \\ -4 & 0 \end{pmatrix}}{44} = \frac{96}{44} = \frac{24}{11}\ \text{A}.
+$$
+The matrix is symmetric (the shared resistor appears as $-R_2$ in both off-diagonal slots), a pattern you will see again in coupled-oscillator problems.
+</Solution>
+</WorkedExample>
+
+<WorkedExample title="A 3×3 eigenvalue problem">
+Find the eigenvalues of $A = \begin{pmatrix} 3 & -1 & 0 \\ -1 & 2 & -1 \\ 0 & -1 & 3 \end{pmatrix}$ and an eigenvector for the middle one.
+
+<Solution>
+Expanding along the first row,
+$$
+\det(A - \lambda I) = (3 - \lambda)\left[(2 - \lambda)(3 - \lambda) - 1\right] - (3 - \lambda) = (3 - \lambda)(\lambda^2 - 5\lambda + 4).
+$$
+So $\lambda = 3$ and $\lambda^2 - 5\lambda + 4 = (\lambda - 1)(\lambda - 4) = 0$: the eigenvalues are $1, 3, 4$. Sanity check: $1 + 3 + 4 = 8 = \operatorname{tr}A$ and $1\cdot 3\cdot 4 = 12 = \det A$.
+
+For $\lambda = 3$, $A - 3I$ has rows $(0, -1, 0)$, $(-1, -1, -1)$, $(0, -1, 0)$, so $v_2 = 0$ and $v_1 = -v_3$: $\mathbf{v} = (1, 0, -1)$.
+</Solution>
+</WorkedExample>
+
+<Callout kind="ee" title="Why an EE needs eigenvalues">
+- **Natural frequencies.** The eigenvalues of a circuit's state matrix are its poles: real parts set the decay rates, imaginary parts set the ringing frequencies. Every stability argument in control theory is an eigenvalue argument.
+- **Mesh and nodal analysis** are $A\mathbf{x} = \mathbf{b}$ problems. A singular resistance or conductance matrix means the circuit is ill-posed (a floating node, a loop of ideal sources).
+- **Normal modes** of coupled LC tanks, transmission-line segments and coupled resonators are eigenvectors of a symmetric matrix.
+- **Sensitivity:** the size of $\det A$ relative to the entries tells you how close a design is to singular.
+</Callout>
+
+<Callout kind="warning">
+- $\det(A - \lambda I)$: subtract $\lambda$ **only on the diagonal**.
+- An eigenvector can never be $\mathbf{0}$. If row reduction leaves only the zero solution, recheck the eigenvalue.
+- The 2×2 characteristic polynomial is $\lambda^2 - T\lambda + D$: the minus sign on $T$ is easy to drop.
+- Complex eigenvalues of a real matrix come in conjugate pairs; so do their eigenvectors. Do not use the same eigenvector for both.
+- $(AB)^{-1} = B^{-1}A^{-1}$, in reverse order.
+</Callout>
+
+## Further reading
+
+- Jiří Lebl, *Notes on Diffy Qs*, [§3.1 Introduction to systems of ODEs and appendix A on linear algebra](https://www.jirka.org/diffyqs/): a compact review aimed exactly at ODE students.
+- Paul Dawkins, [*Review: Eigenvalues and Eigenvectors*](https://tutorial.math.lamar.edu/Classes/DE/LA_Eigen.aspx), Paul's Online Notes: several fully worked 2×2 examples, including complex and repeated cases.
+- MIT OCW 18.06 (Gilbert Strang), [Lecture 21: Eigenvalues and eigenvectors](https://ocw.mit.edu/courses/18-06-linear-algebra-spring-2010/resources/lecture-21-eigenvalues-and-eigenvectors/).
+- John D. Cook, [*Trick for 2×2 eigenvalues*](https://www.johndcook.com/blog/2021/05/07/trick-for-2x2-eigenvalues/): the mean–product shortcut and why it works.

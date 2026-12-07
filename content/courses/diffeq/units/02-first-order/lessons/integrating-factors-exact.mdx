@@ -1,8 +1,133 @@
 ---
 id: diffeq.integrating-factors-exact
 title: Integrating factors for exactness
-status: planned
+status: ready
 prerequisites:
   - diffeq.exact-equations
-estMinutes: 25
+  - diffeq.linear-integrating-factor
+estMinutes: 40
+description: Turn a non-exact equation M dx + N dy = 0 into an exact one by multiplying by μ(x), μ(y) or μ(xy), and see the linear-equation method as a special case.
+summary:
+  - label: Exactness condition for μM dx + μN dy = 0
+    tex: '(\mu M)_y = (\mu N)_x'
+  - label: μ depends on x only
+    tex: '\frac{M_y - N_x}{N} = R(x) \ \Rightarrow\ \mu = e^{\int R(x)\,dx}'
+  - label: μ depends on y only
+    tex: '\frac{N_x - M_y}{M} = Q(y) \ \Rightarrow\ \mu = e^{\int Q(y)\,dy}'
+  - label: μ depends on z = xy
+    tex: '\frac{N_x - M_y}{xM - yN} = S(z) \ \Rightarrow\ \mu = e^{\int S(z)\,dz}'
+  - label: Linear equations as a special case
+    tex: 'y^{\prime} + py = q:\ \ \frac{M_y - N_x}{N} = p \Rightarrow \mu = e^{\int p\,dx}'
 ---
+
+## Repairing a near miss
+
+Most equations $M\,dx + N\,dy = 0$ are not exact. But the solution curves don't change if you multiply the whole equation by a nonzero function $\mu(x, y)$, and sometimes the new equation
+$$
+\mu M\,dx + \mu N\,dy = 0
+$$
+**is** exact. Such a $\mu$ is an **integrating factor**. Theory says one always exists near any point where $M$ and $N$ are smooth and not both zero, but the condition for it,
+$$
+\mu M_y - \mu N_x + M\mu_y - N\mu_x = 0,
+$$
+is a partial differential equation, usually harder than the original problem. The practical strategy is to **guess the shape of $\mu$**, so that the PDE collapses to an ODE.
+
+<Definition term="Integrating factor">
+A function $\mu(x, y) \ne 0$ is an integrating factor for $M\,dx + N\,dy = 0$ on a region $R$ if $(\mu M)_y = (\mu N)_x$ in $R$. The solutions are then the level curves of the potential of $(\mu M, \mu N)$.
+</Definition>
+
+## The three standard guesses
+
+**$\mu = \mu(x)$.** Then $\mu_y = 0$ and the condition becomes $\mu^{\prime}(x) = \mu\,\dfrac{M_y - N_x}{N}$. This is a legitimate ODE for $\mu(x)$ only if the ratio has no $y$ in it.
+
+**$\mu = \mu(y)$.** Then $\mu_x = 0$ and $\mu^{\prime}(y) = \mu\,\dfrac{N_x - M_y}{M}$, which needs a ratio free of $x$. (Note the flipped order of the numerator.)
+
+**$\mu = \mu(z)$ with $z = xy$.** The chain rule gives $\mu_x = y\mu^{\prime}$, $\mu_y = x\mu^{\prime}$, and the condition becomes $\mu^{\prime}(z) = \mu\,\dfrac{N_x - M_y}{xM - yN}$, which works when the ratio is a function of $xy$ alone.
+
+<Theorem name="Special integrating factors (Boyce–DiPrima §2.6)">
+If $\dfrac{M_y - N_x}{N} = R(x)$ depends only on $x$, then $\mu(x) = \exp\left(\int R(x)\,dx\right)$ makes $M\,dx + N\,dy = 0$ exact. If $\dfrac{N_x - M_y}{M} = Q(y)$ depends only on $y$, then $\mu(y) = \exp\left(\int Q(y)\,dy\right)$ does.
+</Theorem>
+
+In every case the numerator is $M_y - N_x$ (up to sign): the "amount of non-exactness". If it is zero, $\mu = 1$ and you are already done.
+
+<KeyIdea>Compute $M_y - N_x$, divide by $N$ (hoping for a function of $x$) or by $-M$ (hoping for a function of $y$); exponentiate its integral, multiply through, and solve the now-exact equation.</KeyIdea>
+
+## Worked examples
+
+<WorkedExample title="An x-only factor (Boyce–DiPrima)">
+Solve $(3xy + y^2)\,dx + (x^2 + xy)\,dy = 0$.
+
+<Solution>
+$M_y = 3x + 2y$ and $N_x = 2x + y$: not exact. Try $\mu(x)$:
+$$
+\frac{M_y - N_x}{N} = \frac{x + y}{x(x + y)} = \frac{1}{x},
+$$
+no $y$, so $\mu = e^{\ln x} = x$. Multiply: $(3x^2y + xy^2)\,dx + (x^3 + x^2y)\,dy = 0$, and now both crossed partials equal $3x^2 + 2xy$. Then $F = x^3y + \frac12x^2y^2$, so
+$$
+x^3y + \tfrac12x^2y^2 = C.
+$$
+The factor $x$ was invisible in the original equation; the test found it.
+</Solution>
+</WorkedExample>
+
+<WorkedExample title="A y-only factor">
+Solve $y\,dx + (2x - ye^{y})\,dy = 0$.
+
+<Solution>
+$M_y = 1$, $N_x = 2$. The $x$-test gives $\frac{1 - 2}{2x - ye^y}$, which has $y$ in it. The $y$-test:
+$$
+\frac{N_x - M_y}{M} = \frac{2 - 1}{y} = \frac1y \ \Rightarrow\ \mu = e^{\ln y} = y.
+$$
+Now $y^2\,dx + (2xy - y^2e^{y})\,dy = 0$ is exact ($2y = 2y$). $F = \int y^2\,dx = xy^2 + h(y)$ with $h^{\prime} = -y^2e^y$, so $h = -(y^2 - 2y + 2)e^{y}$ (by parts twice):
+$$
+xy^2 - (y^2 - 2y + 2)e^{y} = C.
+$$
+</Solution>
+</WorkedExample>
+
+<WorkedExample title="Applied: an RC circuit is a linear equation is an exact equation">
+A capacitor with $R = 1\ \Omega$, $C = 0.5$ F is driven by $e^{-t}$ volts: $q^{\prime} + 2q = e^{-t}$, $q(0) = 0$. Solve it as an exactness problem.
+
+<Solution>
+In differential form, $(2q - e^{-t})\,dt + dq = 0$ with $M = 2q - e^{-t}$, $N = 1$. $M_q - N_t = 2$ and $N = 1$, so $\frac{M_q - N_t}{N} = 2$ and $\mu = e^{2t}$: precisely the integrating factor of the linear method. Now
+$$
+(2qe^{2t} - e^{t})\,dt + e^{2t}\,dq = 0, \qquad F = qe^{2t} - e^{t}.
+$$
+$q(0) = 0$ gives $F = -1$, so $q = e^{-t} - e^{-2t}$. The charge rises, peaks at $t = \ln 2$, and drains away with the source. In general $y^{\prime} + p(x)y = g(x)$ has $\frac{M_y - N_x}{N} = p(x)$, so $\mu = e^{\int p}$ **always** works: the linear method is this lesson's first test.
+</Solution>
+</WorkedExample>
+
+<WorkedExample title="A factor depending on xy">
+Solve $\left(3x + \dfrac{6}{y}\right)dx + \left(\dfrac{x^2}{y} + \dfrac{3y}{x}\right)dy = 0$.
+
+<Solution>
+Neither single-variable test works. With $z = xy$, compute $N_x - M_y = \frac{2x}{y} - \frac{3y}{x^2} + \frac{6}{y^2}$ and $xM - yN = 2x^2 + \frac{6x}{y} - \frac{3y^2}{x}$. Multiplying both by $x^2y^2$ shows the second is exactly $xy$ times the first, so the ratio is $\frac{1}{xy} = \frac1z$ and $\mu = z = xy$. Multiply through:
+$$
+(3x^2y + 6x)\,dx + (x^3 + 3y^2)\,dy = 0,
+$$
+exact with $F = x^3y + 3x^2 + y^3$. Solution: $x^3y + 3x^2 + y^3 = C$.
+</Solution>
+</WorkedExample>
+
+<Callout kind="ee" title="Why an EE cares">
+Every first-order linear circuit equation, $L\,i^{\prime} + R(t)\,i = v(t)$ or $RC\,v^{\prime} + v = v_s(t)$, becomes exact after multiplying by $\mu = e^{\int R/L\,dt}$. Seeing it this way explains *why* the integrating factor is an exponential of the time constant's reciprocal, and it is the same algebraic move that turns a non-conservative relation into a conserved quantity, as in the energy-like integrals used for nonlinear circuits and oscillators later in the course.
+</Callout>
+
+<Callout kind="warning">
+- Using the wrong ratio: $\frac{M_y - N_x}{N}$ for $\mu(x)$, but $\frac{N_x - M_y}{M}$ for $\mu(y)$. Swapping numerator signs gives $1/\mu$ instead of $\mu$.
+- Declaring "no integrating factor" after only one test. Try both, and $xy$ if the equation is symmetric-looking.
+- Multiplying only one of $M$, $N$ by $\mu$.
+- Checking exactness of the original equation at the end. After multiplying, re-check $(\mu M)_y = (\mu N)_x$ before integrating.
+- Forgetting solutions created or destroyed by $\mu$: if $\mu$ is $0$ or undefined on a curve (like $\mu = 1/y^2$ on $y = 0$), check that curve separately; it may be a solution the final formula misses.
+</Callout>
+
+<Callout kind="tip" title="Grouping and known differentials">
+Experienced solvers often spot an integrating factor by recognizing pieces: $x\,dy - y\,dx$ becomes exact after dividing by $x^2$ (it is $x^2\,d(y/x)$), by $y^2$ ($-y^2\,d(x/y)$), by $xy$ ($xy\,d\ln(y/x)$) or by $x^2 + y^2$ ($d\arctan(y/x)$ times $x^2 + y^2$). For example $x\,dy - y\,dx = x^3\,dx$ divided by $x^2$ is $d(y/x) = x\,dx$, so $y/x = \frac12x^2 + C$ in one line. When the three standard tests fail, try a power factor $\mu = x^a y^b$ and match coefficients.
+</Callout>
+
+## Further reading
+
+- Paul Dawkins, [*Exact Equations*](https://tutorial.math.lamar.edu/Classes/DE/Exact.aspx), Paul's Online Notes, for the exact step that follows the multiplication.
+- University of Toronto MAT244, [*Integrating factor*](https://www.math.utoronto.ca/courses/mat244h1/20131/MAT244-LN2.html): lecture notes deriving the μ(x), μ(y) and μ(xy) tests.
+- LibreTexts (Trench / Reed), [*2.6 Integrating Factors*](https://math.libretexts.org/Courses/Mission_College/Math_4B%3A_Differential_Equations_(Reed)/02%3A_First_Order_Equations/2.06%3A_Integrating_Factors): many worked examples, including power-type factors.
+- Boyce, DiPrima and Meade, *Elementary Differential Equations and Boundary Value Problems*, §2.6 Exact Equations and Integrating Factors.

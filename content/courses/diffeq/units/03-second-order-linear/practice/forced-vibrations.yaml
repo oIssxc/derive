@@ -1,0 +1,478 @@
+topic: diffeq.forced-vibrations
+problems:
+  - id: diffeq.forced-vibrations.p01
+    difficulty: 1
+    statement: 'Find the general solution of $x^{\prime\prime} + 4x = 3\cos t$.'
+    hints:
+      - >-
+        The drive frequency $1$ differs from the natural frequency $2$, so no factor of $t$ is needed.
+      - >-
+        With no damping term, $x_p = A\cos t$ is enough: $-A + 4A = 3$.
+    steps:
+      - math: 'x_c = C_1\cos 2t + C_2\sin 2t'
+        why: $r^2 + 4 = 0$ gives $r = \pm 2i$, so $\omega_0 = 2$.
+      - math: 'x_p = A\cos t,\quad -A + 4A = 3 \;\Rightarrow\; A = 1'
+        why: Without an $x^{\prime}$ term, a cosine guess stays a cosine; in general $A = \frac{F_0}{m(\omega_0^2 - \omega^2)} = \frac{3}{4 - 1}$.
+        check:
+          type: ode
+          var: t
+          func: x
+          ode: "x'' + 4*x = 3*cos(t)"
+          solution: 'cos(t)'
+      - math: 'x = C_1\cos 2t + C_2\sin 2t + \cos t'
+        why: General solution $x_c + x_p$.
+        expr: 'C1*cos(2*t) + C2*sin(2*t) + cos(t)'
+    answer: '$x = C_1\cos 2t + C_2\sin 2t + \cos t$'
+    commonMistakes:
+      - >-
+        Computing $A = \frac{3}{4 + 1}$: the second derivative of $\cos t$ contributes $-A$, not $+A$.
+      - >-
+        Using the natural frequency $2$ in the particular solution.
+    verify:
+      type: ode
+      var: t
+      func: x
+      ode: "x'' + 4*x = 3*cos(t)"
+      solution: 'C1*cos(2*t) + C2*sin(2*t) + cos(t)'
+
+  - id: diffeq.forced-vibrations.p02
+    difficulty: 1
+    statement: 'Find a particular solution of $x^{\prime\prime} + 25x = 10\sin 5t$, and describe its behavior as $t \to \infty$.'
+    hints:
+      - >-
+        The drive frequency equals the natural frequency $\omega_0 = 5$: pure resonance.
+      - >-
+        Guess $x_p = t(A\cos 5t + B\sin 5t)$. Its second derivative plus $25x_p$ is $-10A\sin 5t + 10B\cos 5t$.
+    steps:
+      - math: 'r = \pm 5i,\ \omega = 5 \;\Rightarrow\; x_p = t(A\cos 5t + B\sin 5t)'
+        why: $\sin 5t$ already solves the homogeneous equation, so the modification rule multiplies the guess by $t$.
+      - math: 'x_p^{\prime\prime} + 25x_p = -10A\sin 5t + 10B\cos 5t = 10\sin 5t'
+        why: The $t$ terms cancel exactly (that is what being a homogeneous solution means); only the product-rule terms survive.
+      - math: 'A = -1,\ B = 0 \;\Rightarrow\; x_p = -t\cos 5t'
+        why: Match coefficients of $\sin 5t$ and $\cos 5t$.
+        expr: '-t*cos(5*t)'
+    answer: '$x_p = -t\cos 5t$, an oscillation whose amplitude grows linearly without bound (pure resonance).'
+    commonMistakes:
+      - >-
+        Guessing $A\cos 5t + B\sin 5t$, which gives $0 = 10\sin 5t$.
+      - >-
+        Getting $x_p = t\cos 5t$ with the wrong sign; check by substituting back.
+    verify:
+      type: ode
+      var: t
+      func: x
+      ode: "x'' + 25*x = 10*sin(5*t)"
+      solution: '-t*cos(5*t)'
+
+  - id: diffeq.forced-vibrations.p03
+    difficulty: 1
+    statement: 'Find the steady-state solution of $x^{\prime\prime} + x^{\prime} + 2x = 5\cos 2t$, and its amplitude and phase lag.'
+    hints:
+      - >-
+        Evaluate the characteristic polynomial at $r = 2i$: $p(2i) = 2 - 4 + 2i$.
+      - >-
+        The amplitude is $5/\lvert p(2i)\rvert$ and the phase lag is $\arg p(2i)$.
+    steps:
+      - math: 'p(2i) = (2i)^2 + 2i + 2 = -2 + 2i,\qquad \lvert p(2i)\rvert = 2\sqrt2'
+        why: Complex method; $x_p = \operatorname{Re}\frac{5e^{2it}}{p(2i)}$.
+        check:
+          type: value
+          expr: 'Abs((2*I)**2 + 2*I + 2)'
+          value: '2*sqrt(2)'
+      - math: 'R = \frac{5}{2\sqrt2} = \frac{5\sqrt2}{4},\qquad \delta = \arg(-2 + 2i) = \frac{3\pi}{4}'
+        why: The point $(-2, 2)$ is in the second quadrant, so the lag is $135^\circ$; the drive is above $\omega_0 = \sqrt2$.
+        check:
+          type: value
+          expr: 'atan2(2, -2)'
+          value: '3*pi/4'
+      - math: 'x_p = \frac{5\sqrt2}{4}\cos\left(2t - \frac{3\pi}{4}\right) = -\frac54\cos 2t + \frac54\sin 2t'
+        why: Expand with $\cos\frac{3\pi}{4} = -\frac{\sqrt2}{2}$ and $\sin\frac{3\pi}{4} = \frac{\sqrt2}{2}$.
+        expr: '-Rational(5, 4)*cos(2*t) + Rational(5, 4)*sin(2*t)'
+    answer: '$x_p = -\tfrac54\cos 2t + \tfrac54\sin 2t = \tfrac{5\sqrt2}{4}\cos\left(2t - \tfrac{3\pi}{4}\right)$: amplitude $\tfrac{5\sqrt2}{4}$, phase lag $\tfrac{3\pi}{4}$.'
+    commonMistakes:
+      - >-
+        Taking $\delta = \arctan\frac{2}{-2} = -\frac{\pi}{4}$, which ignores the quadrant.
+      - >-
+        Using $\omega_0 = \sqrt2$ in place of the drive frequency $2$.
+    verify:
+      type: ode
+      var: t
+      func: x
+      ode: "x'' + x' + 2*x = 5*cos(2*t)"
+      solution: '5*sqrt(2)/4*cos(2*t - 3*pi/4)'
+
+  - id: diffeq.forced-vibrations.p04
+    difficulty: 2
+    statement: 'Solve $x^{\prime\prime} + 9x = 5\cos 2t$ with $x(0) = 0$, $x^{\prime}(0) = 0$, and write the answer as a product of two sines.'
+    hints:
+      - >-
+        $x_p = A\cos 2t$ with $A = \frac{5}{9 - 4} = 1$.
+      - >-
+        From rest, $x = \cos 2t - \cos 3t$. Use $\cos A - \cos B = 2\sin\frac{B - A}{2}\sin\frac{A + B}{2}$.
+    steps:
+      - math: 'x = C_1\cos 3t + C_2\sin 3t + \cos 2t'
+        why: $\omega_0 = 3$ and $x_p = \frac{5}{9 - 4}\cos 2t$.
+      - math: 'C_1 + 1 = 0,\quad 3C_2 = 0 \;\Rightarrow\; x = \cos 2t - \cos 3t'
+        why: $x(0) = 0$ and $x^{\prime}(0) = 0$.
+        expr: 'cos(2*t) - cos(3*t)'
+      - math: 'x = 2\sin\frac{t}{2}\,\sin\frac{5t}{2}'
+        why: With $A = 2t$ and $B = 3t$, $\frac{B - A}{2} = \frac{t}{2}$ and $\frac{A + B}{2} = \frac{5t}{2}$. The slow factor $2\sin\frac t2$ is the beat envelope.
+        expr: '2*sin(t/2)*sin(5*t/2)'
+    answer: '$x = \cos 2t - \cos 3t = 2\sin\tfrac{t}{2}\sin\tfrac{5t}{2}$'
+    commonMistakes:
+      - >-
+        Applying the initial conditions to $x_c$ alone and getting $x = \cos 2t$.
+      - >-
+        Using the sum-to-product identity with the arguments in the wrong order, which flips the sign.
+    verify:
+      type: ode
+      var: t
+      func: x
+      ode: "x'' + 9*x = 5*cos(2*t)"
+      solution: 'cos(2*t) - cos(3*t)'
+      ics:
+        "x(0)": 0
+        "x'(0)": 0
+
+  - id: diffeq.forced-vibrations.p05
+    difficulty: 2
+    statement: 'Solve $x^{\prime\prime} + 4x = 8\cos 2t$ with $x(0) = 1$, $x^{\prime}(0) = 0$.'
+    hints:
+      - >-
+        The drive frequency equals $\omega_0 = 2$: use $x_p = t(A\cos 2t + B\sin 2t)$, or the formula $\frac{F_0}{2m\omega_0}t\sin\omega_0t$.
+      - >-
+        $x_p = 2t\sin 2t$, which is $0$ with zero slope at $t = 0$, so the initial conditions fall on $x_c$.
+    steps:
+      - math: 'x_p = \frac{F_0}{2m\omega_0}t\sin\omega_0t = \frac{8}{4}t\sin 2t = 2t\sin 2t'
+        why: Pure resonance formula with $F_0 = 8$, $m = 1$, $\omega_0 = 2$.
+        check:
+          type: ode
+          var: t
+          func: x
+          ode: "x'' + 4*x = 8*cos(2*t)"
+          solution: '2*t*sin(2*t)'
+      - math: 'x = C_1\cos 2t + C_2\sin 2t + 2t\sin 2t'
+        why: General solution.
+      - math: 'C_1 = 1,\quad 2C_2 + 0 = 0 \;\Rightarrow\; x = \cos 2t + 2t\sin 2t'
+        why: $x_p(0) = 0$ and $x_p^{\prime}(0) = 0$, so the constants come from the initial conditions directly.
+        expr: 'cos(2*t) + 2*t*sin(2*t)'
+    answer: '$x = \cos 2t + 2t\sin 2t$; the oscillation grows without bound.'
+    commonMistakes:
+      - >-
+        Using $\frac{F_0}{m\omega_0}$ instead of $\frac{F_0}{2m\omega_0}$ for the growth rate.
+      - >-
+        Writing $x_p = 2t\cos 2t$; a cosine drive at resonance produces $t\sin\omega_0t$.
+    verify:
+      type: ode
+      var: t
+      func: x
+      ode: "x'' + 4*x = 8*cos(2*t)"
+      solution: 'cos(2*t) + 2*t*sin(2*t)'
+      ics:
+        "x(0)": 1
+        "x'(0)": 0
+
+  - id: diffeq.forced-vibrations.p06
+    difficulty: 2
+    statement: 'Solve $x^{\prime\prime} + 2x^{\prime} + 2x = 2\cos t$ with $x(0) = 0$, $x^{\prime}(0) = 0$. Identify the transient and the steady state.'
+    hints:
+      - >-
+        Steady state: $x_p = A\cos t + B\sin t$, or $\operatorname{Re}\frac{2e^{it}}{p(i)}$ with $p(i) = 1 + 2i$.
+      - >-
+        Transient: $r = -1 \pm i$, so $x_c = e^{-t}(C_1\cos t + C_2\sin t)$.
+    steps:
+      - math: '\frac{2}{1 + 2i} = \frac{2(1 - 2i)}{5} \;\Rightarrow\; x_p = \tfrac25\cos t + \tfrac45\sin t'
+        why: $\operatorname{Re}\left[\frac25(1 - 2i)(\cos t + i\sin t)\right] = \frac25\cos t + \frac45\sin t$.
+        check:
+          type: ode
+          var: t
+          func: x
+          ode: "x'' + 2*x' + 2*x = 2*cos(t)"
+          solution: '2*cos(t)/5 + 4*sin(t)/5'
+      - math: 'x = e^{-t}(C_1\cos t + C_2\sin t) + \tfrac25\cos t + \tfrac45\sin t'
+        why: Roots of $r^2 + 2r + 2$ are $-1 \pm i$.
+      - math: 'C_1 + \tfrac25 = 0,\quad -C_1 + C_2 + \tfrac45 = 0 \;\Rightarrow\; C_1 = -\tfrac25,\ C_2 = -\tfrac65'
+        why: Differentiate the whole solution; the transient contributes $-C_1 + C_2$ to $x^{\prime}(0)$.
+      - math: 'x = \underbrace{-e^{-t}\left(\tfrac25\cos t + \tfrac65\sin t\right)}_{\text{transient}} + \underbrace{\tfrac25\cos t + \tfrac45\sin t}_{\text{steady state}}'
+        why: The transient decays like $e^{-t}$; the steady state has amplitude $\frac{2}{\sqrt5}$ at the drive frequency.
+        expr: '-exp(-t)*(2*cos(t)/5 + 6*sin(t)/5) + 2*cos(t)/5 + 4*sin(t)/5'
+    answer: '$x = \tfrac25\cos t + \tfrac45\sin t - e^{-t}\left(\tfrac25\cos t + \tfrac65\sin t\right)$; the $e^{-t}$ part is the transient.'
+    commonMistakes:
+      - >-
+        Applying the initial conditions to the transient alone, which gives $C_1 = C_2 = 0$.
+      - >-
+        Forgetting the $\sin t$ term in the steady-state guess; damping always creates a phase shift.
+    verify:
+      type: ode
+      var: t
+      func: x
+      ode: "x'' + 2*x' + 2*x = 2*cos(t)"
+      solution: '2*cos(t)/5 + 4*sin(t)/5 - exp(-t)*(2*cos(t)/5 + 6*sin(t)/5)'
+      ics:
+        "x(0)": 0
+        "x'(0)": 0
+
+  - id: diffeq.forced-vibrations.p07
+    difficulty: 2
+    statement: 'A $2$ kg mass on a spring with $k = 50$ N/m and damping $\gamma = 4$ N·s/m is driven by $F(t) = 20\cos 5t$ N. Find the steady-state motion, its amplitude and its phase lag.'
+    hints:
+      - >-
+        $\omega_0 = \sqrt{50/2} = 5$, the same as the drive frequency.
+      - >-
+        At $\omega = \omega_0$ the spring and inertia terms cancel: $k - m\omega^2 = 0$, so $R = \frac{F_0}{\gamma\omega}$.
+    steps:
+      - math: 'k - m\omega^2 = 50 - 2(25) = 0,\qquad \gamma\omega = 4(5) = 20'
+        why: Evaluate $p(i\omega) = k - m\omega^2 + i\gamma\omega = 20i$.
+      - math: 'R = \frac{20}{20} = 1\ \text{m},\qquad \delta = \frac{\pi}{2}'
+        why: $\lvert p(5i)\rvert = 20$, and $20i$ points straight up, so the lag is $90^\circ$.
+        check:
+          type: value
+          expr: '20/Abs(50 - 2*25 + 4*5*I)'
+          value: '1'
+      - math: 'x_p = \cos\left(5t - \tfrac{\pi}{2}\right) = \sin 5t'
+        why: At resonance the displacement lags the force by a quarter cycle, so the velocity is in phase with the force.
+        expr: 'sin(5*t)'
+    answer: '$x_p = \sin 5t$ m: amplitude $1$ m, phase lag $\pi/2$.'
+    commonMistakes:
+      - >-
+        Concluding the amplitude is infinite because $\omega = \omega_0$; that only happens with zero damping.
+      - >-
+        Using $m = 1$ instead of $m = 2$ in $k - m\omega^2$.
+    verify:
+      type: ode
+      var: t
+      func: x
+      ode: "2*x'' + 4*x' + 50*x = 20*cos(5*t)"
+      solution: 'sin(5*t)'
+
+  - id: diffeq.forced-vibrations.p08
+    difficulty: 2
+    statement: 'For $x^{\prime\prime} + x^{\prime} + 9x = \cos\omega t$, find the practical resonance frequency $\omega_r$ and the largest steady-state amplitude.'
+    hints:
+      - >-
+        Minimize $D(\omega) = (9 - \omega^2)^2 + \omega^2$, the square of $\lvert p(i\omega)\rvert$.
+      - >-
+        $D^{\prime}(\omega) = -4\omega(9 - \omega^2) + 2\omega = 0$ gives $\omega^2 = 9 - \frac12$.
+    steps:
+      - math: 'D(\omega) = (9 - \omega^2)^2 + \omega^2,\qquad D^{\prime}(\omega) = 2\omega\left[2\omega^2 - 17\right]'
+        why: Maximizing $R = 1/\sqrt{D}$ is the same as minimizing $D$.
+        check:
+          type: derivative
+          var: w
+          f: '(9 - w**2)**2 + w**2'
+          answer: '2*w*(2*w**2 - 17)'
+      - math: '\omega_r = \sqrt{\tfrac{17}{2}} \approx 2.915'
+        why: Agrees with $\omega_r^2 = \omega_0^2 - \frac{\gamma^2}{2m^2} = 9 - \frac12$; a little below $\omega_0 = 3$.
+        check:
+          type: root
+          var: w
+          f: '2*w**2 - 17'
+          a: 2
+          b: 3.5
+          value: 'sqrt(17/2)'
+      - math: 'R_{\max} = \frac{1}{\sqrt{D(\omega_r)}} = \frac{1}{\sqrt{\frac14 + \frac{17}{2}}} = \frac{2}{\sqrt{35}} \approx 0.338'
+        why: $9 - \omega_r^2 = \frac12$, so $D = \frac14 + \frac{17}{2} = \frac{35}{4}$.
+        check:
+          type: value
+          expr: '1/sqrt((9 - Rational(17, 2))**2 + Rational(17, 2))'
+          value: '2/sqrt(35)'
+    answer: '$\omega_r = \sqrt{17/2} \approx 2.92$ rad/s and $R_{\max} = 2/\sqrt{35} \approx 0.338$.'
+    commonMistakes:
+      - >-
+        Placing the peak at $\omega_0 = 3$; damping moves it down.
+      - >-
+        Maximizing $D$ instead of minimizing it.
+    verify:
+      type: multi
+      parts:
+        - type: root
+          var: w
+          f: '2*w*(2*w**2 - 17)'
+          a: 2
+          b: 3.5
+          value: 'sqrt(17/2)'
+        - type: value
+          expr: '1/sqrt((9 - Rational(17, 2))**2 + Rational(17, 2))'
+          value: '2/sqrt(35)'
+
+  - id: diffeq.forced-vibrations.p09
+    difficulty: 3
+    statement: 'For $2x^{\prime\prime} + \gamma x^{\prime} + 8x = F_0\cos\omega t$ with $\gamma > 0$: for which $\gamma$ does a practical resonance exist? Find $\omega_r$ when $\gamma = 4$.'
+    hints:
+      - >-
+        A peak exists exactly when $\omega_r^2 = \frac{k}{m} - \frac{\gamma^2}{2m^2} > 0$, that is $\gamma^2 < 2km$.
+      - >-
+        $2km = 32$. With $\gamma = 4$, $\omega_r^2 = 4 - \frac{16}{8}$.
+    steps:
+      - math: '\omega_r^2 = \frac{k}{m} - \frac{\gamma^2}{2m^2} = 4 - \frac{\gamma^2}{8}'
+        why: From minimizing $(k - m\omega^2)^2 + \gamma^2\omega^2$ in the variable $u = \omega^2$.
+      - math: '4 - \frac{\gamma^2}{8} > 0 \iff \gamma^2 < 32 \iff 0 < \gamma < 4\sqrt2'
+        why: >-
+          Damping is positive, so take the positive branch. Compare with critical damping $\gamma_c = 2\sqrt{km} = 8$: the peak disappears well before the system stops oscillating.
+        check:
+          type: inequality
+          var: g
+          lhs: '4 - g**2/8'
+          rel: '>'
+          rhs: '0'
+          answer: 'Interval.open(-4*sqrt(2), 4*sqrt(2))'
+      - math: '\gamma = 4:\quad \omega_r^2 = 4 - 2 = 2 \;\Rightarrow\; \omega_r = \sqrt2'
+        why: Substitute; $\omega_r$ is well below $\omega_0 = 2$ because the damping ratio $\zeta = 0.5$ is substantial.
+        check:
+          type: value
+          expr: 'sqrt(4 - 4**2/8)'
+          value: 'sqrt(2)'
+    answer: 'Practical resonance exists for $0 < \gamma < 4\sqrt2$; at $\gamma = 4$, $\omega_r = \sqrt2$.'
+    commonMistakes:
+      - >-
+        Using the critical damping condition $\gamma < 2\sqrt{km} = 8$; the resonance peak needs the stricter $\gamma < \sqrt{2km}$.
+      - >-
+        Forgetting to divide by $m^2$ in $\frac{\gamma^2}{2m^2}$.
+    verify:
+      type: multi
+      parts:
+        - type: inequality
+          var: g
+          lhs: '4 - g**2/8'
+          rel: '>'
+          rhs: '0'
+          answer: 'Interval.open(-4*sqrt(2), 4*sqrt(2))'
+        - type: value
+          expr: 'sqrt(4 - 4**2/8)'
+          value: 'sqrt(2)'
+
+  - id: diffeq.forced-vibrations.p10
+    difficulty: 3
+    statement: 'A $50$ kg motor sits on a rubber mount with stiffness $k = 20\,000$ N/m and damping $\gamma = 400$ N·s/m. An unbalanced rotor applies $F(t) = 100\cos\omega t$ N. Find the steady-state vibration amplitude when the motor runs at $\omega = 20$ rad/s and at $\omega = 10$ rad/s.'
+    hints:
+      - >-
+        $\omega_0 = \sqrt{20\,000/50} = 20$ rad/s: the first speed is exactly at the natural frequency.
+      - >-
+        $R = \dfrac{F_0}{\sqrt{(k - m\omega^2)^2 + (\gamma\omega)^2}}$.
+    steps:
+      - math: '\omega = 20:\ k - m\omega^2 = 0,\ \gamma\omega = 8000 \;\Rightarrow\; R = \frac{100}{8000} = 0.0125\ \text{m}'
+        why: At $\omega_0$ only the damper resists the force.
+        check:
+          type: value
+          expr: '100/sqrt((20000 - 50*20**2)**2 + (400*20)**2)'
+          value: '1/80'
+      - math: '\omega = 10:\ k - m\omega^2 = 15\,000,\ \gamma\omega = 4000'
+        why: Below resonance the spring term dominates.
+      - math: 'R = \frac{100}{\sqrt{15\,000^2 + 4000^2}} = \frac{100}{\sqrt{241 \times 10^6}} \approx 0.00644\ \text{m}'
+        why: Half the speed gives about half the amplitude here, because the mount is far from resonance.
+        check:
+          type: value
+          expr: '100/sqrt(15000**2 + 4000**2)'
+          value: '0.0064416'
+          tol: 0.0000001
+      - math: 'x_p(\omega = 20) = 0.0125\sin 20t'
+        why: At resonance the lag is $\frac{\pi}{2}$, so the cosine force produces a sine response.
+        expr: 'sin(20*t)/80'
+    answer: '$12.5$ mm at $20$ rad/s (resonance, $x_p = 0.0125\sin 20t$) and about $6.44$ mm at $10$ rad/s.'
+    commonMistakes:
+      - >-
+        Treating the resonant case as infinite; with $\gamma = 400$ it is finite.
+      - >-
+        Using $\omega$ instead of $\omega^2$ in $k - m\omega^2$.
+    verify:
+      type: multi
+      parts:
+        - type: ode
+          var: t
+          func: x
+          ode: "50*x'' + 400*x' + 20000*x = 100*cos(20*t)"
+          solution: 'sin(20*t)/80'
+        - type: value
+          expr: '100/sqrt((20000 - 50*10**2)**2 + (400*10)**2)'
+          value: '0.0064416'
+          tol: 0.0000001
+
+  - id: diffeq.forced-vibrations.p11
+    difficulty: 3
+    statement: 'An undamped oscillator $x^{\prime\prime} + 100x = 19\cos 9t$ starts from rest at equilibrium. Write $x(t)$ as a product, and find the maximum displacement, the beat period, and the first time the maximum is reached (approximately).'
+    hints:
+      - >-
+        $x_p = \frac{19}{100 - 81}\cos 9t = \cos 9t$, so from rest $x = \cos 9t - \cos 10t$.
+      - >-
+        Sum-to-product: $x = 2\sin\frac{t}{2}\sin\frac{19t}{2}$. The envelope $2\sin\frac t2$ peaks at $t = \pi$.
+    steps:
+      - math: 'x = \cos 9t - \cos 10t'
+        why: $x_p = \cos 9t$ and the initial conditions give $C_1 = -1$, $C_2 = 0$ for $C_1\cos 10t + C_2\sin 10t$.
+        expr: 'cos(9*t) - cos(10*t)'
+      - math: 'x = 2\sin\frac{t}{2}\,\sin\frac{19t}{2}'
+        why: $\cos A - \cos B = 2\sin\frac{B - A}{2}\sin\frac{A + B}{2}$ with $A = 9t$, $B = 10t$.
+        expr: '2*sin(t/2)*sin(19*t/2)'
+      - math: '\lvert x\rvert \le 2,\qquad \text{beat period } \frac{2\pi}{10 - 9} = 2\pi'
+        why: The envelope $\lvert 2\sin\frac t2\rvert$ has period $2\pi$; that is the time between successive bursts.
+      - math: 't = \pi:\ x = 2\sin\frac{\pi}{2}\sin\frac{19\pi}{2} = -2'
+        why: At $t = \pi$ the envelope is $2$ and the fast factor is $\sin\frac{19\pi}{2} = -1$, so the maximum displacement $2$ is reached exactly there.
+        check:
+          type: value
+          expr: 'cos(9*pi) - cos(10*pi)'
+          value: '-2'
+    answer: '$x = \cos 9t - \cos 10t = 2\sin\tfrac{t}{2}\sin\tfrac{19t}{2}$; maximum displacement $2$, first reached at $t = \pi$ (where $x = -2$); beat period $2\pi$.'
+    commonMistakes:
+      - >-
+        Taking the beat period as $4\pi$ (the period of $\sin\frac t2$); the loudness repeats every half of that.
+      - >-
+        Thinking the amplitude is the steady value $1$; the two cosines add up to $2$ when they are out of phase.
+    verify:
+      type: multi
+      parts:
+        - type: ode
+          var: t
+          func: x
+          ode: "x'' + 100*x = 19*cos(9*t)"
+          solution: '2*sin(t/2)*sin(19*t/2)'
+          ics:
+            "x(0)": 0
+            "x'(0)": 0
+        - type: value
+          expr: 'Abs(cos(9*pi) - cos(10*pi))'
+          value: '2'
+
+  - id: diffeq.forced-vibrations.p12
+    difficulty: 3
+    statement: 'Solve $x^{\prime\prime} + 2x^{\prime} + 5x = 17\sin 2t$ with $x(0) = 0$, $x^{\prime}(0) = 0$, using the complex method for the steady state. What is the steady-state amplitude?'
+    hints:
+      - >-
+        Solve $z^{\prime\prime} + 2z^{\prime} + 5z = 17e^{2it}$ and take the imaginary part (because the drive is a sine).
+      - >-
+        $p(2i) = -4 + 4i + 5 = 1 + 4i$, and $\frac{17}{1 + 4i} = 1 - 4i$.
+    steps:
+      - math: 'z_p = \frac{17}{1 + 4i}e^{2it} = (1 - 4i)(\cos 2t + i\sin 2t)'
+        why: $(1 + 4i)(1 - 4i) = 17$.
+        check:
+          type: equal
+          lhs: '17/(1 + 4*I)'
+          rhs: '1 - 4*I'
+      - math: 'x_p = \operatorname{Im} z_p = \sin 2t - 4\cos 2t'
+        why: The imaginary part of $(1 - 4i)(\cos 2t + i\sin 2t)$ is $\sin 2t - 4\cos 2t$. Its amplitude is $\sqrt{1 + 16} = \sqrt{17}$.
+        check:
+          type: ode
+          var: t
+          func: x
+          ode: "x'' + 2*x' + 5*x = 17*sin(2*t)"
+          solution: 'sin(2*t) - 4*cos(2*t)'
+      - math: 'x = e^{-t}(C_1\cos 2t + C_2\sin 2t) + \sin 2t - 4\cos 2t'
+        why: $r^2 + 2r + 5 = 0$ gives $-1 \pm 2i$.
+      - math: 'C_1 - 4 = 0,\quad -C_1 + 2C_2 + 2 = 0 \;\Rightarrow\; C_1 = 4,\ C_2 = 1'
+        why: $x(0) = 0$ and $x^{\prime}(0) = 0$; the steady state contributes $-4$ and $2$.
+      - math: 'x = e^{-t}(4\cos 2t + \sin 2t) + \sin 2t - 4\cos 2t'
+        why: Transient plus steady state.
+        expr: 'exp(-t)*(4*cos(2*t) + sin(2*t)) + sin(2*t) - 4*cos(2*t)'
+    answer: '$x = e^{-t}(4\cos 2t + \sin 2t) + \sin 2t - 4\cos 2t$; the steady-state amplitude is $\sqrt{17}$.'
+    commonMistakes:
+      - >-
+        Taking the real part for a sine drive.
+      - >-
+        Dividing by $p(2i)$ without rationalizing, then mixing up real and imaginary parts.
+    verify:
+      type: ode
+      var: t
+      func: x
+      ode: "x'' + 2*x' + 5*x = 17*sin(2*t)"
+      solution: 'exp(-t)*(4*cos(2*t) + sin(2*t)) + sin(2*t) - 4*cos(2*t)'
+      ics:
+        "x(0)": 0
+        "x'(0)": 0

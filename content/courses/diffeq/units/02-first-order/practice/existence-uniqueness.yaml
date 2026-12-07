@@ -1,0 +1,602 @@
+topic: diffeq.existence-uniqueness
+problems:
+  - id: diffeq.existence-uniqueness.p01
+    difficulty: 1
+    statement: 'Without solving, find the largest open interval on which $(t - 3)\,y^{\prime} + (\ln t)\,y = 2t$, $y(1) = 2$, is guaranteed to have a unique solution.'
+    hints:
+      - >-
+        The equation is linear. Divide by $t - 3$ to get standard form.
+      - >-
+        $p = \frac{\ln t}{t - 3}$ and $q = \frac{2t}{t - 3}$. Where are they not continuous?
+    steps:
+      - math: 'y^{\prime} + \frac{\ln t}{t - 3}\,y = \frac{2t}{t - 3}'
+        why: The linear theorem is stated for standard form, so divide by the leading coefficient first.
+      - math: 't - 3 = 0 \iff t = 3'
+        why: Both coefficients have a vertical asymptote at $t = 3$.
+        check:
+          type: solve
+          var: t
+          equation: 't - 3 = 0'
+          solutions: [3]
+      - math: '\ln t \text{ requires } t > 0'
+        why: $p$ is undefined for $t \le 0$.
+      - math: 't(3 - t) > 0 \iff 0 < t < 3'
+        why: The breakpoints are $0$ and $3$; the open interval between them containing $t_0 = 1$ is $(0, 3)$.
+        check:
+          type: inequality
+          var: t
+          lhs: 't*(3 - t)'
+          rel: '>'
+          rhs: '0'
+          answer: 'Interval.open(0, 3)'
+    answer: '$(0, 3)$'
+    commonMistakes:
+      - >-
+        Forgetting the domain of $\ln t$ and answering $(-\infty, 3)$.
+      - >-
+        Reporting $(0, 3) \cup (3, \infty)$: the interval must be one open interval containing $t_0$.
+    verify:
+      type: multi
+      parts:
+        - type: inequality
+          var: t
+          lhs: 't*(3 - t)'
+          rel: '>'
+          rhs: '0'
+          answer: 'Interval.open(0, 3)'
+        - type: value
+          expr: 'log(1)'
+          value: 0
+
+  - id: diffeq.existence-uniqueness.p02
+    difficulty: 1
+    statement: 'For $y^{\prime} = \dfrac{t}{y - 2}$, find every initial point $(t_0, y_0)$ at which the existence and uniqueness theorem does **not** guarantee a unique solution.'
+    hints:
+      - >-
+        Check where $f(t, y) = \frac{t}{y - 2}$ and $\frac{\partial f}{\partial y}$ are continuous.
+      - >-
+        $\frac{\partial f}{\partial y} = -\frac{t}{(y - 2)^2}$.
+    steps:
+      - math: 'f = \frac{t}{y - 2}\ \text{is continuous for } y \ne 2'
+        why: A rational function is continuous wherever its denominator is nonzero.
+        check:
+          type: solve
+          var: y
+          equation: 'y - 2 = 0'
+          solutions: [2]
+      - math: '\frac{\partial f}{\partial y} = -\frac{t}{(y - 2)^{2}}'
+        why: Differentiate in $y$ with $t$ held fixed. It is also continuous exactly when $y \ne 2$.
+        check:
+          type: derivative
+          var: y
+          f: 't/(y - 2)'
+          answer: '-t/(y - 2)**2'
+      - math: '\text{Theorem fails only on the line } y = 2'
+        why: Off that line, both hypotheses hold in a small rectangle around the point.
+    answer: 'All points on the horizontal line $y_0 = 2$ (any $t_0$)'
+    commonMistakes:
+      - >-
+        Checking $\partial f/\partial t$ instead of $\partial f/\partial y$.
+      - >-
+        Concluding that solutions through $y_0 = 2$ definitely fail to exist or are non-unique. The theorem simply says nothing there.
+    verify:
+      type: multi
+      parts:
+        - type: solve
+          var: y
+          equation: 'y - 2 = 0'
+          solutions: [2]
+        - type: derivative
+          var: y
+          f: 't/(y - 2)'
+          answer: '-t/(y - 2)**2'
+
+  - id: diffeq.existence-uniqueness.p03
+    difficulty: 1
+    statement: 'Solve $y^{\prime} = y^{2}$, $y(0) = 1$, and state the interval of existence. Is this consistent with the existence and uniqueness theorem?'
+    hints:
+      - >-
+        Separate: $y^{-2}dy = dt$.
+      - >-
+        $-\frac1y = t + C$; the initial condition gives $C = -1$.
+    steps:
+      - math: '-\frac{1}{y} = t + C,\qquad C = -1'
+        why: Separate and integrate; $y(0) = 1$ gives $-1 = C$.
+      - math: 'y = \frac{1}{1 - t}'
+        why: Solve for $y$.
+        expr: '1/(1 - t)'
+      - math: '1 - t = 0 \iff t = 1'
+        why: The solution blows up at $t = 1$, so the interval containing $t_0 = 0$ is $(-\infty, 1)$.
+        check:
+          type: solve
+          var: t
+          equation: '1 - t = 0'
+          solutions: [1]
+      - math: 'f = y^{2},\ f_y = 2y \text{ continuous everywhere}'
+        why: The theorem promises a unique solution only on some interval around $t = 0$, which is consistent with a blow-up at $t = 1$.
+    answer: '$y = \dfrac{1}{1 - t}$ on $(-\infty, 1)$; consistent, because the nonlinear theorem is only local'
+    commonMistakes:
+      - >-
+        Claiming the solution exists for all $t$ because $f(t, y) = y^2$ is continuous everywhere.
+      - >-
+        Including $t > 1$: the branch of $\frac{1}{1-t}$ there is a different solution, not connected to the initial point.
+    verify:
+      type: multi
+      parts:
+        - type: ode
+          var: t
+          func: y
+          ode: "y' = y**2"
+          solution: '1/(1 - t)'
+          ics:
+            y(0): 1
+          domain: [-2, 0.9]
+        - type: solve
+          var: t
+          equation: '1 - t = 0'
+          solutions: [1]
+
+  - id: diffeq.existence-uniqueness.p04
+    difficulty: 2
+    statement: 'Solve $y^{\prime} + (\tan t)\,y = \sin t$ with $y(\pi) = 0$, and give the largest interval on which the solution is guaranteed to exist and be unique.'
+    hints:
+      - >-
+        $\tan t$ is discontinuous at odd multiples of $\frac\pi2$. Which two surround $t_0 = \pi$?
+      - >-
+        $\mu = e^{\int\tan t\,dt} = \lvert\sec t\rvert$; on $\left(\frac\pi2, \frac{3\pi}2\right)$ you may use $\mu = -\sec t$ or simply $\sec t$ (a constant multiple does not matter).
+    steps:
+      - math: '\cos t = 0 \text{ at } t = \tfrac{\pi}{2},\ \tfrac{3\pi}{2}'
+        why: These are the discontinuities of $p = \tan t$ nearest to $t_0 = \pi$. The guaranteed interval is $\left(\frac\pi2, \frac{3\pi}{2}\right)$.
+        check:
+          type: value
+          expr: 'cos(pi/2)**2 + cos(3*pi/2)**2'
+          value: 0
+      - math: '\left(y\sec t\right)^{\prime} = \sin t\sec t = \tan t'
+        why: With $\mu = \sec t$ the left side becomes an exact derivative.
+      - math: 'y\sec t = -\ln\lvert\cos t\rvert + C \;\Rightarrow\; y = \cos t\,\left(C - \ln\lvert\cos t\rvert\right)'
+        why: $\int\tan t\,dt = -\ln\lvert\cos t\rvert$; multiply through by $\cos t$.
+      - math: 'y(\pi) = -C = 0 \;\Rightarrow\; y = -\cos t\,\ln(-\cos t)'
+        why: On $\left(\frac\pi2, \frac{3\pi}2\right)$, $\cos t < 0$, so $\lvert\cos t\rvert = -\cos t$.
+        expr: '-cos(t)*log(-cos(t))'
+    answer: '$y = -\cos t\,\ln(-\cos t)$ on $\left(\tfrac{\pi}{2}, \tfrac{3\pi}{2}\right)$'
+    commonMistakes:
+      - >-
+        Using $(-\frac\pi2, \frac\pi2)$, the interval around $0$ instead of around $t_0 = \pi$.
+      - >-
+        Writing $\ln(\cos t)$, which is undefined on this interval because $\cos t < 0$.
+    verify:
+      type: multi
+      parts:
+        - type: ode
+          var: t
+          func: y
+          ode: "y' + tan(t)*y = sin(t)"
+          solution: '-cos(t)*log(-cos(t))'
+          ics:
+            y(pi): 0
+          domain: [1.7, 4.6]
+        - type: value
+          expr: 'cos(pi/2)**2 + cos(3*pi/2)**2'
+          value: 0
+
+  - id: diffeq.existence-uniqueness.p05
+    difficulty: 2
+    statement: 'Show that $y^{\prime} = y^{1/3}$, $y(0) = 0$ has at least two solutions on $t \ge 0$, and identify which hypothesis of the uniqueness theorem fails.'
+    hints:
+      - >-
+        Try the obvious constant solution first.
+      - >-
+        Separate: $y^{-1/3}dy = dt$ gives $\frac32 y^{2/3} = t + C$.
+    steps:
+      - math: 'y \equiv 0'
+        why: $y^{\prime} = 0 = 0^{1/3}$, and $y(0) = 0$.
+        check:
+          type: ode
+          var: t
+          func: y
+          ode: "y' = y**(1/3)"
+          solution: '0'
+          ics:
+            y(0): 0
+      - math: '\tfrac32 y^{2/3} = t \;\Rightarrow\; y = \left(\tfrac{2t}{3}\right)^{3/2}'
+        why: Separating with $C = 0$ (from $y(0) = 0$) gives a second, nonzero solution for $t \ge 0$.
+        check:
+          type: ode
+          var: t
+          func: y
+          ode: "y' = y**(1/3)"
+          solution: '(2*t/3)**(3/2)'
+          ics:
+            y(0): 0
+          domain: [0.1, 3]
+      - math: '\frac{\partial f}{\partial y} = \tfrac13 y^{-2/3}'
+        why: $f = y^{1/3}$ is continuous, so existence holds, but $f_y$ is undefined at $y = 0$, so uniqueness is not guaranteed there, and it really fails.
+        check:
+          type: derivative
+          var: y
+          f: 'y**(1/3)'
+          answer: 'y**(-2/3)/3'
+          domain: [0.2, 2]
+    answer: '$y \equiv 0$ and $y = \left(\tfrac{2t}{3}\right)^{3/2}$; $\partial f/\partial y = \tfrac13 y^{-2/3}$ is not continuous at $y = 0$'
+    commonMistakes:
+      - >-
+        Dividing by $y^{1/3}$ while separating and forgetting the solution $y \equiv 0$ that division discards.
+      - >-
+        Saying existence fails: $f$ is continuous, so solutions exist; only uniqueness fails.
+    verify:
+      type: multi
+      parts:
+        - type: ode
+          var: t
+          func: y
+          ode: "y' = y**(1/3)"
+          solution: '0'
+          ics:
+            y(0): 0
+        - type: ode
+          var: t
+          func: y
+          ode: "y' = y**(1/3)"
+          solution: '(2*t/3)**(3/2)'
+          ics:
+            y(0): 0
+          domain: [0.1, 3]
+
+  - id: diffeq.existence-uniqueness.p06
+    difficulty: 2
+    statement: 'Solve $y^{\prime} = 2t\,y^{2}$, $y(0) = 1$, and find the interval of existence.'
+    hints:
+      - >-
+        Separable: $y^{-2}dy = 2t\,dt$.
+      - >-
+        $-\frac1y = t^2 + C$ with $C = -1$.
+    steps:
+      - math: '-\frac1y = t^{2} - 1'
+        why: Integrate both sides and use $y(0) = 1$ to get $C = -1$.
+      - math: 'y = \frac{1}{1 - t^{2}}'
+        why: Solve for $y$.
+        expr: '1/(1 - t**2)'
+      - math: '1 - t^{2} = 0 \iff t = \pm 1'
+        why: The solution through $t_0 = 0$ lives between the two blow-ups, on $(-1, 1)$.
+        check:
+          type: solve
+          var: t
+          equation: '1 - t**2 = 0'
+          solutions: [-1, 1]
+    answer: '$y = \dfrac{1}{1 - t^{2}}$ on $(-1, 1)$'
+    commonMistakes:
+      - >-
+        Giving $(-\infty, 1)$: the blow-up at $t = -1$ cuts the interval on the left too.
+      - >-
+        Thinking that smoothness of $f = 2ty^2$ guarantees a global solution.
+    verify:
+      type: multi
+      parts:
+        - type: ode
+          var: t
+          func: y
+          ode: "y' = 2*t*y**2"
+          solution: '1/(1 - t**2)'
+          ics:
+            y(0): 1
+          domain: [-0.9, 0.9]
+        - type: solve
+          var: t
+          equation: '1 - t**2 = 0'
+          solutions: [-1, 1]
+
+  - id: diffeq.existence-uniqueness.p07
+    difficulty: 2
+    statement: 'Compute the Picard iterates $\phi_1, \phi_2, \phi_3$ for $y^{\prime} = t + y$, $y(0) = 0$, starting from $\phi_0 = 0$. Compare $\phi_3$ with the exact solution $y = e^{t} - 1 - t$.'
+    hints:
+      - >-
+        $\phi_{k+1}(t) = \int_0^t \big(s + \phi_k(s)\big)\,ds$.
+      - >-
+        $\phi_1 = \frac{t^2}{2}$. Feed it back in.
+    steps:
+      - math: '\phi_1 = \int_0^t s\,ds = \frac{t^{2}}{2}'
+        why: With $\phi_0 = 0$ the integrand is just $s$.
+        check:
+          type: definite
+          var: s
+          integrand: 's'
+          lower: 0
+          upper: 2
+          value: 2
+      - math: '\phi_2 = \int_0^t\left(s + \frac{s^2}{2}\right)ds = \frac{t^{2}}{2} + \frac{t^{3}}{6}'
+        why: Integrate term by term.
+        check:
+          type: antiderivative
+          var: t
+          integrand: 't + t**2/2'
+          answer: 't**2/2 + t**3/6'
+      - math: '\phi_3 = \int_0^t\left(s + \frac{s^2}{2} + \frac{s^3}{6}\right)ds = \frac{t^{2}}{2} + \frac{t^{3}}{6} + \frac{t^{4}}{24}'
+        why: Each iteration adds one more term.
+        check:
+          type: antiderivative
+          var: t
+          integrand: 't + t**2/2 + t**3/6'
+          answer: 't**2/2 + t**3/6 + t**4/24'
+      - math: 'e^{t} - 1 - t = \frac{t^2}{2!} + \frac{t^3}{3!} + \frac{t^4}{4!} + \cdots'
+        why: $\phi_3$ is exactly the degree-4 Taylor polynomial of the true solution; the iterates converge to it.
+    answer: '$\phi_1 = \frac{t^2}{2}$, $\phi_2 = \frac{t^2}{2} + \frac{t^3}{6}$, $\phi_3 = \frac{t^2}{2} + \frac{t^3}{6} + \frac{t^4}{24}$, the Taylor polynomial of $e^t - 1 - t$'
+    commonMistakes:
+      - >-
+        Forgetting the lower limit: each $\phi_k$ must satisfy $\phi_k(0) = y_0 = 0$.
+      - >-
+        Integrating $f(t, \phi_k)$ with respect to $t$ while leaving $\phi_k$ outside the integral.
+    verify:
+      type: multi
+      parts:
+        - type: taylor
+          var: t
+          f: 'exp(t) - 1 - t'
+          x0: 0
+          order: 4
+          polynomial: 't**2/2 + t**3/6 + t**4/24'
+        - type: ode
+          var: t
+          func: y
+          ode: "y' = t + y"
+          solution: 'exp(t) - 1 - t'
+          ics:
+            y(0): 0
+
+  - id: diffeq.existence-uniqueness.p08
+    difficulty: 2
+    statement: 'A draining tank obeys Torricelli''s law $h^{\prime} = -\sqrt{h}$ (depth $h$ in m, $t$ in min). An engineer finds the tank empty at $t = 2$. Show that $h \equiv 0$ and $h = \frac{(2 - t)^2}{4}$ (for $t \le 2$) both satisfy $h(2) = 0$, and explain why the theorem allows this.'
+    hints:
+      - >-
+        Substitute each function into $h^{\prime} = -\sqrt h$; for $t < 2$, $\sqrt{(2-t)^2/4} = \frac{2 - t}{2}$.
+      - >-
+        Compute $\frac{\partial f}{\partial h}$ for $f = -\sqrt h$ and look at $h = 0$.
+    steps:
+      - math: 'h = \tfrac{(2 - t)^{2}}{4}:\quad h^{\prime} = -\tfrac{2 - t}{2} = -\sqrt{h}'
+        why: For $t < 2$, $2 - t > 0$, so the square root is $\frac{2 - t}{2}$. And $h(2) = 0$.
+        check:
+          type: ode
+          var: t
+          func: h
+          ode: "h' = -sqrt(h)"
+          solution: '(2 - t)**2/4'
+          ics:
+            h(2): 0
+          domain: [0, 1.9]
+      - math: 'h \equiv 0:\quad h^{\prime} = 0 = -\sqrt{0}'
+        why: The always-empty tank also satisfies $h(2) = 0$.
+      - math: '\frac{\partial f}{\partial h} = -\frac{1}{2\sqrt{h}}'
+        why: Unbounded as $h \to 0^+$, so no rectangle around $(2, 0)$ satisfies the uniqueness hypothesis. Physically, an empty tank does not record when it emptied.
+        check:
+          type: derivative
+          var: h
+          f: '-sqrt(h)'
+          answer: '-1/(2*sqrt(h))'
+    answer: 'Both are solutions with $h(2) = 0$; $\partial f/\partial h = -\tfrac{1}{2\sqrt h}$ blows up at $h = 0$, so uniqueness is not guaranteed there'
+    commonMistakes:
+      - >-
+        Writing $\sqrt{(2 - t)^2/4} = \frac{t - 2}{2}$, which is negative for $t < 2$.
+      - >-
+        Assuming you can always run a model backward in time to recover the past.
+    verify:
+      type: multi
+      parts:
+        - type: ode
+          var: t
+          func: h
+          ode: "h' = -sqrt(h)"
+          solution: '(2 - t)**2/4'
+          ics:
+            h(2): 0
+          domain: [0, 1.9]
+        - type: ode
+          var: t
+          func: h
+          ode: "h' = -sqrt(h)"
+          solution: '0'
+          ics:
+            h(2): 0
+
+  - id: diffeq.existence-uniqueness.p09
+    difficulty: 3
+    statement: 'In an RL circuit an iron core is slowly withdrawn, so the inductance is $L(t) = 4 - t$ henries for $0 \le t < 4$. With $R = 1\,\Omega$ and a $8$ V battery, the current satisfies $(4 - t)\,i^{\prime} + i = 8$, $i(0) = 0$. (a) On what interval does the linear theorem guarantee a unique solution? (b) Solve, and comment.'
+    hints:
+      - >-
+        Standard form: $i^{\prime} + \frac{1}{4 - t}i = \frac{8}{4 - t}$. Where is $p$ discontinuous?
+      - >-
+        $\mu = e^{\int\frac{dt}{4 - t}} = \frac{1}{4 - t}$, so $\left(\frac{i}{4 - t}\right)^{\prime} = \frac{8}{(4 - t)^{2}}$.
+    steps:
+      - math: 'i^{\prime} + \frac{1}{4 - t}\,i = \frac{8}{4 - t}'
+        why: Divide by the leading coefficient. $p$ and $q$ fail only at $t = 4$, so the guaranteed interval is $(-\infty, 4)$.
+        check:
+          type: solve
+          var: t
+          equation: '4 - t = 0'
+          solutions: [4]
+      - math: '\left(\frac{i}{4 - t}\right)^{\prime} = \frac{8}{(4 - t)^{2}} \;\Rightarrow\; \frac{i}{4 - t} = \frac{8}{4 - t} + C'
+        why: $\int\frac{dt}{4-t} = -\ln(4 - t)$, so $\mu = \frac{1}{4 - t}$; and $\int 8(4 - t)^{-2}dt = \frac{8}{4 - t}$.
+        check:
+          type: antiderivative
+          var: t
+          integrand: '8/(4 - t)**2'
+          answer: '8/(4 - t)'
+          domain: [0, 3.5]
+      - math: 'i = 8 + C(4 - t),\qquad i(0) = 0 \Rightarrow C = -2'
+        why: Multiply by $4 - t$, then apply the initial condition.
+      - math: 'i = 2t'
+        why: $8 - 2(4 - t) = 2t$. The formula extends smoothly past $t = 4$, but the theorem only guarantees $(-\infty, 4)$; it gives a sufficient condition, not the exact interval. Physically, the model itself ends at $t = 4$ when $L = 0$.
+        expr: '2*t'
+    answer: '(a) $(-\infty, 4)$, so the whole range $0 \le t < 4$; (b) $i(t) = 2t$ amperes'
+    commonMistakes:
+      - >-
+        Concluding the solution must blow up at $t = 4$: a breakpoint of $p$ only removes the guarantee.
+      - >-
+        Using $\mu = 4 - t$ (sign error in $\int\frac{dt}{4 - t}$).
+    verify:
+      type: multi
+      parts:
+        - type: ode
+          var: t
+          func: x
+          ode: "(4 - t)*x' + x = 8"
+          solution: '2*t'
+          ics:
+            x(0): 0
+        - type: solve
+          var: t
+          equation: '4 - t = 0'
+          solutions: [4]
+
+  - id: diffeq.existence-uniqueness.p10
+    difficulty: 3
+    statement: 'Solve $y^{\prime} = 1 + y^{2}$, $y(0) = 1$, and find the exact interval of existence.'
+    hints:
+      - >-
+        Separate: $\frac{dy}{1 + y^2} = dt$, so $\arctan y = t + C$.
+      - >-
+        $\arctan 1 = \frac\pi4$, so $y = \tan\left(t + \frac\pi4\right)$. Where does the tangent blow up?
+    steps:
+      - math: '\arctan y = t + \tfrac{\pi}{4}'
+        why: Integrate both sides; $y(0) = 1$ gives $C = \arctan 1 = \frac\pi4$.
+      - math: 'y = \tan\left(t + \tfrac{\pi}{4}\right)'
+        why: Apply $\tan$ to both sides.
+        expr: 'tan(t + pi/4)'
+      - math: 't + \tfrac\pi4 = \pm\tfrac\pi2 \;\Rightarrow\; t = \tfrac\pi4,\ t = -\tfrac{3\pi}4'
+        why: The branch of $\tan$ through $t = 0$ lives on $-\frac\pi2 < t + \frac\pi4 < \frac\pi2$.
+        check:
+          type: value
+          expr: 'cos(pi/4 + pi/4)**2 + cos(-3*pi/4 + pi/4)**2'
+          value: 0
+    answer: '$y = \tan\left(t + \tfrac{\pi}{4}\right)$ on $\left(-\tfrac{3\pi}{4}, \tfrac{\pi}{4}\right)$'
+    commonMistakes:
+      - >-
+        Using the interval $\left(-\frac\pi2, \frac\pi2\right)$ of $\tan t$, ignoring the shift by $\frac\pi4$.
+      - >-
+        Expecting a solution on all of $\mathbb{R}$ because $1 + y^2$ is smooth and never zero.
+    verify:
+      type: multi
+      parts:
+        - type: ode
+          var: t
+          func: y
+          ode: "y' = 1 + y**2"
+          solution: 'tan(t + pi/4)'
+          ics:
+            y(0): 1
+          domain: [-2.3, 0.7]
+        - type: value
+          expr: 'cos(pi/4 + pi/4)**2 + cos(-3*pi/4 + pi/4)**2'
+          value: 0
+        - type: limit
+          var: t
+          expr: 'tan(t + pi/4)'
+          to: 'pi/4'
+          dir: '-'
+          value: oo
+
+  - id: diffeq.existence-uniqueness.p11
+    difficulty: 3
+    statement: 'For $y^{\prime} = y^{2}$, $y(0) = 1$, use the rectangle $R = \{\lvert t\rvert \le 1,\ \lvert y - 1\rvert \le b\}$ in Picard''s theorem. Find $h(b) = \min\left(1, \frac{b}{M}\right)$, choose $b$ to make it as large as possible, and compare with the true interval of existence.'
+    hints:
+      - >-
+        On $R$, $\lvert f\rvert = y^2$ is largest at the top edge $y = 1 + b$, so $M = (1 + b)^2$.
+      - >-
+        Maximize $g(b) = \frac{b}{(1 + b)^2}$: set $g^{\prime}(b) = 0$.
+    steps:
+      - math: 'M = (1 + b)^{2},\qquad h(b) = \frac{b}{(1 + b)^{2}}'
+        why: $\frac{b}{(1+b)^2} \le \frac14 < 1$ for all $b > 0$, so the minimum is always the second entry.
+      - math: "g^{\\prime}(b) = \\frac{1 - b}{(1 + b)^{3}} = 0 \\iff b = 1"
+        why: Quotient rule. $g$ increases for $b < 1$ and decreases for $b > 1$.
+        check:
+          type: derivative
+          var: b
+          f: 'b/(1 + b)**2'
+          answer: '(1 - b)/(1 + b)**3'
+          domain: [0.1, 3]
+      - math: 'h(1) = \tfrac{1}{4}'
+        why: The theorem guarantees a unique solution on $\lvert t\rvert < \frac14$.
+        check:
+          type: value
+          expr: '1/(1 + 1)**2'
+          value: '1/4'
+      - math: 'y = \frac{1}{1 - t} \text{ exists on } (-\infty, 1)'
+        why: The true interval is four times longer to the right. The theorem's bound is valid but conservative.
+    answer: '$h(b) = \dfrac{b}{(1+b)^2}$, maximized at $b = 1$ with $h = \tfrac14$; the true solution exists on $(-\infty, 1)$'
+    commonMistakes:
+      - >-
+        Using $M = 1$ (the value of $f$ at the center) instead of the maximum over the whole rectangle.
+      - >-
+        Thinking a bigger rectangle always gives a bigger guaranteed interval.
+    verify:
+      type: multi
+      parts:
+        - type: solve
+          var: b
+          equation: '(1 - b)/(1 + b)**3 = 0'
+          solutions: [1]
+        - type: value
+          expr: '1/(1 + 1)**2'
+          value: '1/4'
+
+  - id: diffeq.existence-uniqueness.p12
+    difficulty: 3
+    statement: 'Consider $y^{\prime} = 3y^{2/3}$. (a) Find two different solutions with $y(0) = 0$. (b) Find a solution with $y(0) = 0$ **and** $y(2) = 1$.'
+    hints:
+      - >-
+        Separating gives $y^{1/3} = t + C$, so $y = (t - c)^3$. Also $y \equiv 0$ works.
+      - >-
+        Glue: stay at $0$ until $t = c$, then follow $(t - c)^3$. Choose $c$ so that $y(2) = 1$.
+    steps:
+      - math: 'y \equiv 0,\qquad y = t^{3}'
+        why: Both satisfy $y(0) = 0$; for $y = t^3$, $y^{\prime} = 3t^2 = 3(t^3)^{2/3}$.
+        check:
+          type: ode
+          var: t
+          func: y
+          ode: "y' = 3*y**(2/3)"
+          solution: 't**3'
+          ics:
+            y(0): 0
+          domain: [0.1, 2]
+      - math: 'y_c(t) = \begin{cases} 0, & t \le c\\ (t - c)^{3}, & t > c\end{cases}'
+        why: The two pieces meet at $t = c$ with matching value $0$ and matching slope $0$, so the glued function is differentiable and solves the equation.
+      - math: '(2 - c)^{3} = 1 \Rightarrow c = 1'
+        why: The condition $y(2) = 1$ picks out the switch time.
+        check:
+          type: solve
+          var: c
+          equation: '(2 - c)**3 = 1'
+          solutions: [1]
+      - math: 'y = \begin{cases} 0, & t \le 1\\ (t - 1)^{3}, & t > 1\end{cases}'
+        why: This solution satisfies both conditions. Non-uniqueness at $y = 0$ is what makes a two-point condition like this solvable for a first-order equation.
+    answer: '(a) $y \equiv 0$ and $y = t^3$. (b) $y = 0$ for $t \le 1$, $y = (t - 1)^3$ for $t > 1$'
+    commonMistakes:
+      - >-
+        Forgetting that the glued function must be differentiable at the junction (it is, since both pieces have slope $0$ there).
+      - >-
+        Saying no first-order solution can satisfy two conditions: that is only true when uniqueness holds.
+    verify:
+      type: multi
+      parts:
+        - type: ode
+          var: t
+          func: y
+          ode: "y' = 3*y**(2/3)"
+          solution: 't**3'
+          ics:
+            y(0): 0
+          domain: [0.1, 2]
+        - type: ode
+          var: t
+          func: y
+          ode: "y' = 3*y**(2/3)"
+          solution: '(t - 1)**3'
+          ics:
+            y(2): 1
+          domain: [1.1, 3]
+        - type: ode
+          var: t
+          func: y
+          ode: "y' = 3*y**(2/3)"
+          solution: '0'
+          ics:
+            y(0): 0

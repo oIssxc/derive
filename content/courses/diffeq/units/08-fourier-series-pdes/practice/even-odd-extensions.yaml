@@ -1,0 +1,518 @@
+topic: diffeq.even-odd-extensions
+problems:
+  - id: diffeq.even-odd-extensions.p01
+    difficulty: 1
+    statement: 'Classify as even or odd: (a) $x^3\cos x$, (b) $x\sin 2x$. (c) Split $e^{x}$ into its even and odd parts.'
+    hints:
+      - >-
+        Replace $x$ by $-x$ and compare with $f(x)$ and $-f(x)$.
+      - >-
+        Even part $\frac{f(x) + f(-x)}{2}$, odd part $\frac{f(x) - f(-x)}{2}$.
+    steps:
+      - math: '(-x)^3\cos(-x) = -x^3\cos x'
+        why: $x^3$ is odd and $\cos$ is even; odd times even is odd.
+        check:
+          type: equal
+          lhs: '(-x)**3*cos(-x)'
+          rhs: '-(x**3*cos(x))'
+          vars: [x]
+      - math: '(-x)\sin(-2x) = x\sin 2x'
+        why: Odd times odd is even.
+        check:
+          type: equal
+          lhs: '(-x)*sin(-2*x)'
+          rhs: 'x*sin(2*x)'
+          vars: [x]
+      - math: 'e^{x} = \underbrace{\frac{e^{x} + e^{-x}}{2}}_{\cosh x} + \underbrace{\frac{e^{x} - e^{-x}}{2}}_{\sinh x}'
+        why: The standard even/odd split; $\cosh$ is even and $\sinh$ is odd.
+        check:
+          type: equal
+          lhs: 'exp(x)'
+          rhs: 'cosh(x) + sinh(x)'
+          vars: [x]
+          domain: [-2, 2]
+    answer: '(a) odd, (b) even, (c) $e^x = \cosh x + \sinh x$'
+    commonMistakes:
+      - >-
+        Thinking a product of two odd functions is odd; the signs cancel and it is even.
+      - >-
+        Concluding $e^x$ has no even/odd decomposition because it is neither; every function has one.
+    verify:
+      type: multi
+      parts:
+        - type: equal
+          lhs: '(-x)**3*cos(-x)'
+          rhs: '-(x**3*cos(x))'
+          vars: [x]
+        - type: equal
+          lhs: '(-x)*sin(-2*x)'
+          rhs: 'x*sin(2*x)'
+          vars: [x]
+        - type: equal
+          lhs: 'exp(x)'
+          rhs: '(exp(x) + exp(-x))/2 + (exp(x) - exp(-x))/2'
+          vars: [x]
+          domain: [-2, 2]
+
+  - id: diffeq.even-odd-extensions.p02
+    difficulty: 1
+    statement: 'Find the Fourier sine series of $f(x) = 1$ on $(0, \pi)$.'
+    hints:
+      - >-
+        $L = \pi$, $b_n = \frac{2}{\pi}\int_0^{\pi}\sin nx\,dx$.
+      - >-
+        The odd extension of $1$ is the $\pm1$ square wave.
+    steps:
+      - math: 'b_n = \frac2\pi\left[-\frac{\cos nx}{n}\right]_0^{\pi} = \frac{2\left(1 - (-1)^n\right)}{n\pi}'
+        why: Integrate and use $\cos n\pi = (-1)^n$.
+        check:
+          type: definite
+          var: x
+          integrand: '2*sin(5*x)/pi'
+          lower: 0
+          upper: pi
+          value: '4/(5*pi)'
+      - math: '1 \sim \frac4\pi\left(\sin x + \frac{\sin 3x}{3} + \frac{\sin 5x}{5} + \cdots\right),\quad 0 < x < \pi'
+        why: Only odd $n$ survive, with $b_n = \frac{4}{n\pi}$.
+    answer: '$1 \sim \dfrac{4}{\pi}\displaystyle\sum_{n\ \text{odd}}\dfrac{\sin nx}{n}$, i.e. $b_n = \dfrac{2(1 - (-1)^n)}{n\pi}$'
+    commonMistakes:
+      - >-
+        Using $\frac1\pi$ instead of $\frac2\pi$ in front of the half-range integral.
+      - >-
+        Expecting the series to equal $1$ at $x = 0$; it gives $0$, the midpoint of the odd extension's jump.
+    verify:
+      type: fourier
+      kind: sine
+      var: x
+      f: '1'
+      L: pi
+      bn: '2*(1 - (-1)**n)/(n*pi)'
+
+  - id: diffeq.even-odd-extensions.p03
+    difficulty: 1
+    statement: 'Find the Fourier cosine series of $f(x) = x$ on $(0, \pi)$.'
+    hints:
+      - >-
+        $a_0 = \frac2\pi\int_0^\pi x\,dx$; $a_n = \frac2\pi\int_0^\pi x\cos nx\,dx$ by parts.
+      - >-
+        The even extension is $\lvert x\rvert$, a triangle wave, so expect $\frac{1}{n^2}$ coefficients.
+    steps:
+      - math: 'a_0 = \frac2\pi\cdot\frac{\pi^2}{2} = \pi'
+        why: The constant term is $\frac{a_0}{2} = \frac\pi2$, the average of $x$ on $(0, \pi)$.
+        check:
+          type: fourier
+          kind: cosine
+          var: x
+          f: 'x'
+          L: pi
+          a0: 'pi'
+      - math: 'a_n = \frac2\pi\left[\frac{x\sin nx}{n} + \frac{\cos nx}{n^2}\right]_0^{\pi} = \frac{2\left((-1)^n - 1\right)}{\pi n^2}'
+        why: By parts; $\sin n\pi = 0$.
+        check:
+          type: definite
+          var: x
+          integrand: '2*x*cos(x)/pi'
+          lower: 0
+          upper: pi
+          value: '-4/pi'
+      - math: 'x \sim \frac\pi2 - \frac4\pi\left(\cos x + \frac{\cos 3x}{9} + \frac{\cos 5x}{25} + \cdots\right)'
+        why: Only odd $n$ survive, with $a_n = -\frac{4}{\pi n^2}$.
+    answer: '$x \sim \dfrac{\pi}{2} - \dfrac{4}{\pi}\displaystyle\sum_{n\ \text{odd}}\dfrac{\cos nx}{n^2}$'
+    commonMistakes:
+      - >-
+        Using $a_0 = \pi$ as the constant term instead of $\frac{a_0}{2}$.
+      - >-
+        Dropping the $\frac{\cos nx}{n^2}$ boundary term from integration by parts.
+    verify:
+      type: fourier
+      kind: cosine
+      var: x
+      f: 'x'
+      L: pi
+      a0: 'pi'
+      an: '2*((-1)**n - 1)/(pi*n**2)'
+
+  - id: diffeq.even-odd-extensions.p04
+    difficulty: 2
+    statement: 'Find the Fourier cosine series of $f(x) = x^2$ on $(0, 1)$.'
+    hints:
+      - >-
+        $L = 1$: $a_n = 2\int_0^1 x^2\cos n\pi x\,dx$.
+      - >-
+        Tabular integration: derivatives $x^2, 2x, 2, 0$ against $\cos n\pi x$, $\frac{\sin n\pi x}{n\pi}$, $-\frac{\cos n\pi x}{n^2\pi^2}$, $-\frac{\sin n\pi x}{n^3\pi^3}$.
+    steps:
+      - math: 'a_0 = 2\int_0^1 x^2\,dx = \frac23'
+        why: The constant term is $\frac13$, the mean of $x^2$ on $(0, 1)$.
+        check:
+          type: fourier
+          kind: cosine
+          var: x
+          f: 'x**2'
+          L: 1
+          a0: '2/3'
+      - math: 'a_n = 2\left[\frac{x^2\sin n\pi x}{n\pi} + \frac{2x\cos n\pi x}{n^2\pi^2} - \frac{2\sin n\pi x}{n^3\pi^3}\right]_0^1 = \frac{4(-1)^n}{n^2\pi^2}'
+        why: Only the middle term survives at $x = 1$; all vanish at $x = 0$.
+        check:
+          type: definite
+          var: x
+          integrand: '2*x**2*cos(2*pi*x)'
+          lower: 0
+          upper: 1
+          value: '1/pi**2'
+      - math: 'x^2 \sim \frac13 + \frac{4}{\pi^2}\sum_{n=1}^{\infty}\frac{(-1)^n}{n^2}\cos n\pi x,\quad 0 \le x \le 1'
+        why: Assemble. The even extension is continuous, so this holds at the endpoints too.
+    answer: '$x^2 \sim \dfrac13 + \dfrac{4}{\pi^2}\displaystyle\sum_{n=1}^{\infty}\dfrac{(-1)^n}{n^2}\cos n\pi x$'
+    commonMistakes:
+      - >-
+        Using harmonics $\cos nx$ instead of $\cos n\pi x$ when $L = 1$.
+      - >-
+        Losing the factor $2$ in $\frac{2}{L}$.
+    verify:
+      type: fourier
+      kind: cosine
+      var: x
+      f: 'x**2'
+      L: 1
+      a0: '2/3'
+      an: '4*(-1)**n/(n**2*pi**2)'
+
+  - id: diffeq.even-odd-extensions.p05
+    difficulty: 2
+    statement: 'Find the Fourier sine series of $f(x) = x(1 - x)$ on $(0, 1)$. (This is a standard initial temperature for the heat equation.)'
+    hints:
+      - >-
+        $L = 1$: $b_n = 2\int_0^1(x - x^2)\sin n\pi x\,dx$.
+      - >-
+        Tabular integration with derivatives $x - x^2$, $1 - 2x$, $-2$; the first two boundary terms vanish at both ends.
+    steps:
+      - math: 'b_n = 2\left[-\frac{(x - x^2)\cos n\pi x}{n\pi} + \frac{(1 - 2x)\sin n\pi x}{n^2\pi^2} - \frac{2\cos n\pi x}{n^3\pi^3}\right]_0^1'
+        why: Tabular integration. $x - x^2 = 0$ at both ends and $\sin n\pi x = 0$ there too.
+        check:
+          type: definite
+          var: x
+          integrand: '2*(x - x**2)*sin(pi*x)'
+          lower: 0
+          upper: 1
+          value: '8/pi**3'
+      - math: 'b_n = -\frac{4}{n^3\pi^3}\left((-1)^n - 1\right) = \frac{4\left(1 - (-1)^n\right)}{n^3\pi^3}'
+        why: Evaluate the last term at $1$ and $0$.
+      - math: 'x(1 - x) \sim \frac{8}{\pi^3}\sum_{n\ \text{odd}}\frac{\sin n\pi x}{n^3}'
+        why: Even $n$ vanish; odd $n$ give $\frac{8}{n^3\pi^3}$. The parabola is symmetric about $x = \frac12$, as are the odd modes.
+    answer: '$x(1 - x) \sim \dfrac{8}{\pi^3}\displaystyle\sum_{n\ \text{odd}}\dfrac{\sin n\pi x}{n^3}$'
+    commonMistakes:
+      - >-
+        Sign error in the third tabular term; check with $n = 1$: $b_1 = \frac{8}{\pi^3} \approx 0.258 > 0$.
+      - >-
+        Including even-$n$ terms; they cancel because $f$ is symmetric about the midpoint.
+    verify:
+      type: fourier
+      kind: sine
+      var: x
+      f: 'x*(1 - x)'
+      L: 1
+      bn: '4*(1 - (-1)**n)/(n**3*pi**3)'
+
+  - id: diffeq.even-odd-extensions.p06
+    difficulty: 2
+    statement: 'Let $f(x) = x + 1$ on $(0, 2)$. To what values do (a) its sine series and (b) its cosine series converge at $x = 0$, $x = 2$ and $x = 3$?'
+    hints:
+      - >-
+        Sketch the odd and even extensions on $(-2, 2)$, then repeat with period $4$.
+      - >-
+        On $(-2, 0)$ the odd extension is $-f(-x) = -(1 - x) = x - 1$. Even extension on $(-2, 0)$: $f(-x) = 1 - x$.
+      - >-
+        $x = 3$ is the same point as $x = -1$ in a period-$4$ extension.
+    steps:
+      - math: '\text{sine: } x = 0:\ \tfrac{-1 + 1}{2} = 0,\qquad x = 2:\ \tfrac{3 + (-3)}{2} = 0,\qquad x = 3:\ f_{\text{odd}}(-1) = -f(1) = -2'
+        why: The odd extension jumps at $0$ and at $\pm2$; at a jump the series takes the midpoint. At $x = 3$ it is continuous.
+        check:
+          type: value
+          expr: '-(1 + 1)'
+          value: -2
+      - math: '\text{cosine: } x = 0:\ f(0^+) = 1,\qquad x = 2:\ f(2^-) = 3,\qquad x = 3:\ f_{\text{even}}(-1) = f(1) = 2'
+        why: The even extension is continuous everywhere, so the cosine series equals it at every point.
+        check:
+          type: value
+          expr: '1 + 1'
+          value: 2
+    answer: '(a) sine series: $0$, $0$, $-2$; (b) cosine series: $1$, $3$, $2$'
+    commonMistakes:
+      - >-
+        Answering $f(0) = 1$ for the sine series at $x = 0$; every sine term is $0$ there.
+      - >-
+        Evaluating $f(3) = 4$ directly; $3$ is outside $(0, 2)$, so use the extension.
+    verify:
+      type: multi
+      parts:
+        - type: value
+          expr: '(-1 + 1)/2'
+          value: 0
+        - type: value
+          expr: '(3 + (-3))/2'
+          value: 0
+        - type: value
+          expr: '-(1 + 1)'
+          value: -2
+        - type: value
+          expr: '0 + 1'
+          value: 1
+        - type: value
+          expr: '2 + 1'
+          value: 3
+        - type: value
+          expr: '1 + 1'
+          value: 2
+
+  - id: diffeq.even-odd-extensions.p07
+    difficulty: 2
+    statement: 'Find the Fourier sine series of $f(x) = \cos x$ on $(0, \pi)$.'
+    hints:
+      - >-
+        $b_n = \frac2\pi\int_0^\pi\cos x\sin nx\,dx$. Use $\sin nx\cos x = \frac12\left[\sin(n + 1)x + \sin(n - 1)x\right]$.
+      - >-
+        Treat $n = 1$ separately: $\int_0^\pi\cos x\sin x\,dx = 0$.
+    steps:
+      - math: 'b_1 = \frac2\pi\int_0^{\pi}\sin x\cos x\,dx = 0'
+        why: $\sin x\cos x = \frac12\sin 2x$ integrates to $0$ over $(0, \pi)$.
+        check:
+          type: definite
+          var: x
+          integrand: '2*sin(x)*cos(x)/pi'
+          lower: 0
+          upper: pi
+          value: 0
+      - math: 'b_n = \frac1\pi\left[\frac{1 - \cos(n + 1)\pi}{n + 1} + \frac{1 - \cos(n - 1)\pi}{n - 1}\right] = \frac{2n\left(1 + (-1)^n\right)}{\pi(n^2 - 1)},\quad n \ge 2'
+        why: $\cos(n \pm 1)\pi = -(-1)^n$; combine over the common denominator $n^2 - 1$.
+        check:
+          type: definite
+          var: x
+          integrand: '2*cos(x)*sin(2*x)/pi'
+          lower: 0
+          upper: pi
+          value: '8/(3*pi)'
+      - math: '\cos x \sim \frac{8}{\pi}\sum_{k=1}^{\infty}\frac{k}{4k^2 - 1}\sin 2kx,\quad 0 < x < \pi'
+        why: Only even $n = 2k$ survive, with $b_{2k} = \frac{8k}{\pi(4k^2 - 1)}$.
+    answer: '$b_1 = 0$, $b_n = \dfrac{2n(1 + (-1)^n)}{\pi(n^2 - 1)}$ for $n \ge 2$: $\cos x \sim \dfrac{8}{\pi}\displaystyle\sum_{k=1}^{\infty}\dfrac{k\sin 2kx}{4k^2 - 1}$'
+    commonMistakes:
+      - >-
+        Concluding "the sine series of a cosine is zero": that is true over a full symmetric period, not on the half-range $(0, \pi)$.
+      - >-
+        Plugging $n = 1$ into a formula with $n - 1$ in a denominator.
+    verify:
+      type: fourier
+      kind: sine
+      var: x
+      f: 'cos(x)'
+      L: pi
+      bn: 'Piecewise((0, Eq(n, 1)), (2*n*(1 + (-1)**n)/(pi*(n**2 - 1)), True))'
+
+  - id: diffeq.even-odd-extensions.p08
+    difficulty: 2
+    statement: 'A guitar string of length $1$ is plucked at its midpoint: its initial shape is $f(x) = x$ for $0 \le x \le \frac12$ and $f(x) = 1 - x$ for $\frac12 \le x \le 1$ (scaled units). Find the sine series of $f$. Which harmonics are missing, and why?'
+    hints:
+      - >-
+        The string is fixed at both ends, so use the sine series with $L = 1$. Split the integral at $x = \frac12$.
+      - >-
+        By symmetry about $x = \frac12$, $b_n = 4\int_0^{1/2}x\sin n\pi x\,dx$ for odd $n$, and $0$ for even $n$.
+    steps:
+      - math: 'b_n = 2\int_0^{1/2}x\sin n\pi x\,dx + 2\int_{1/2}^{1}(1 - x)\sin n\pi x\,dx'
+        why: Half-range formula with $\frac2L = 2$.
+      - math: 'b_n = \frac{4\sin(n\pi/2)}{n^2\pi^2}'
+        why: By parts in each piece; the boundary terms at $x = \frac12$ cancel and the $\sin\frac{n\pi}{2}$ terms add.
+        check:
+          type: definite
+          var: x
+          integrand: '2*Piecewise((x, x < 1/2), (1 - x, True))*sin(3*pi*x)'
+          lower: 0
+          upper: 1
+          value: '-4/(9*pi**2)'
+      - math: 'f(x) \sim \frac{4}{\pi^2}\left(\sin\pi x - \frac{\sin 3\pi x}{9} + \frac{\sin 5\pi x}{25} - \cdots\right)'
+        why: >-
+          Even harmonics are missing ($\sin\frac{n\pi}{2} = 0$): they have a node at the midpoint, where the string was plucked, so they cannot be excited there.
+    answer: '$b_n = \dfrac{4\sin(n\pi/2)}{n^2\pi^2}$; all even harmonics are missing because they have a node at the plucking point'
+    commonMistakes:
+      - >-
+        Using one formula $x$ on the whole interval; the shape is piecewise.
+      - >-
+        Using a cosine series; fixed ends need sine modes.
+    verify:
+      type: fourier
+      kind: sine
+      var: x
+      f: 'Piecewise((x, x < 1/2), (1 - x, True))'
+      L: 1
+      bn: '4*sin(n*pi/2)/(n**2*pi**2)'
+
+  - id: diffeq.even-odd-extensions.p09
+    difficulty: 3
+    statement: 'A rod of length $1$ has initial temperature $0$ on the left half and $100$ on the right half: $f(x) = 0$ for $0 < x < \frac12$, $f(x) = 100$ for $\frac12 < x < 1$. Find its sine series and the first two coefficients $b_1$, $b_2$.'
+    hints:
+      - >-
+        $b_n = 2\int_{1/2}^{1}100\sin n\pi x\,dx$.
+      - >-
+        The antiderivative is $-\frac{100\cos n\pi x}{n\pi}$; evaluate at $1$ and $\frac12$.
+    steps:
+      - math: 'b_n = 200\left[-\frac{\cos n\pi x}{n\pi}\right]_{1/2}^{1} = \frac{200\left(\cos\frac{n\pi}{2} - (-1)^n\right)}{n\pi}'
+        why: Integrate over the hot half only.
+        check:
+          type: fourier
+          kind: sine
+          var: x
+          f: 'Piecewise((0, x < 1/2), (100, True))'
+          L: 1
+          bn: '200*(cos(n*pi/2) - (-1)**n)/(n*pi)'
+      - math: 'b_1 = \frac{200}{\pi} \approx 63.66,\qquad b_2 = \frac{200(-1 - 1)}{2\pi} = -\frac{200}{\pi} \approx -63.66'
+        why: The first mode adds heat on average; the second mode (negative on the left, positive on the right) captures the left-right asymmetry.
+        check:
+          type: value
+          expr: '200*(cos(pi) - 1)/(2*pi)'
+          value: '-200/pi'
+    answer: '$b_n = \dfrac{200\left(\cos\frac{n\pi}{2} - (-1)^n\right)}{n\pi}$; $b_1 = \dfrac{200}{\pi}$, $b_2 = -\dfrac{200}{\pi}$'
+    commonMistakes:
+      - >-
+        Integrating over $(0, 1)$ with $f = 100$ throughout.
+      - >-
+        Forgetting that $\cos\frac{n\pi}{2}$ does not simplify to $(-1)^n$.
+    verify:
+      type: multi
+      parts:
+        - type: fourier
+          kind: sine
+          var: x
+          f: 'Piecewise((0, x < 1/2), (100, True))'
+          L: 1
+          bn: '200*(cos(n*pi/2) - (-1)**n)/(n*pi)'
+        - type: value
+          expr: '200/pi'
+          value: 63.6619772
+          tol: 1.0e-6
+
+  - id: diffeq.even-odd-extensions.p10
+    difficulty: 3
+    statement: 'The triangle wave $f(x) = \frac\pi2 - \lvert x\rvert$ on $(-\pi, \pi)$ (period $2\pi$) is even and half-wave symmetric. Use the quarter-wave formula $a_n = \frac{4}{\pi}\int_0^{\pi/2}f(x)\cos nx\,dx$ (odd $n$) to find its series.'
+    hints:
+      - >-
+        Even: no sine terms. Half-wave symmetric ($f(x + \pi) = -f(x)$): no even harmonics and no DC.
+      - >-
+        On $(0, \frac\pi2)$, $f = \frac\pi2 - x$. By parts: $\int_0^{\pi/2}\left(\frac\pi2 - x\right)\cos nx\,dx = \frac{1 - \cos(n\pi/2)}{n^2}$.
+    steps:
+      - math: 'f(x + \pi) = \frac\pi2 - \lvert x + \pi\rvert = -f(x)\ \text{for } -\pi < x < 0'
+        why: Checks half-wave symmetry, so only odd $n$ appear and $a_0 = 0$.
+        check:
+          type: equal
+          lhs: 'pi/2 - (x + pi)'
+          rhs: '-(pi/2 + x)'
+          vars: [x]
+      - math: 'a_n = \frac4\pi\cdot\frac{1 - \cos(n\pi/2)}{n^2} = \frac{4}{\pi n^2}\ (n \text{ odd})'
+        why: For odd $n$, $\cos\frac{n\pi}{2} = 0$.
+        check:
+          type: definite
+          var: x
+          integrand: '4*(pi/2 - x)*cos(3*x)/pi'
+          lower: 0
+          upper: 'pi/2'
+          value: '4/(9*pi)'
+      - math: 'f(x) = \frac4\pi\left(\cos x + \frac{\cos 3x}{9} + \frac{\cos 5x}{25} + \cdots\right)'
+        why: Assemble. Matches the half-range cosine formula $a_n = \frac{2\left(1 - (-1)^n\right)}{\pi n^2}$ computed over $(0, \pi)$.
+    answer: '$f(x) = \dfrac{4}{\pi}\displaystyle\sum_{n\ \text{odd}}\dfrac{\cos nx}{n^2}$'
+    commonMistakes:
+      - >-
+        Using the quarter-wave formula for even $n$ too; it only applies once half-wave symmetry has killed the even harmonics.
+      - >-
+        Using the coefficient $\frac{2}{\pi}$ instead of $\frac{4}{\pi}$ over a quarter period.
+    verify:
+      type: fourier
+      kind: cosine
+      var: x
+      f: 'pi/2 - x'
+      L: pi
+      a0: '0'
+      an: '2*(1 - (-1)**n)/(pi*n**2)'
+
+  - id: diffeq.even-odd-extensions.p11
+    difficulty: 3
+    statement: 'A modified-sine inverter outputs $+1$ for $\alpha < x < \pi - \alpha$ and $0$ for $0 < x < \alpha$ and $\pi - \alpha < x < \pi$, extended as an odd function of period $2\pi$. With $\alpha = \frac\pi6$, find $b_n$ and show that $b_3 = 0$. What is the amplitude of the fundamental?'
+    hints:
+      - >-
+        The waveform is the odd extension of the given profile, so use the sine series on $(0, \pi)$.
+      - >-
+        $b_n = \frac{2}{\pi}\int_{\pi/6}^{5\pi/6}\sin nx\,dx = \frac{2}{n\pi}\left(\cos\frac{n\pi}{6} - \cos\frac{5n\pi}{6}\right)$.
+    steps:
+      - math: 'b_n = \frac{2}{n\pi}\left(\cos\frac{n\pi}{6} - \cos\frac{5n\pi}{6}\right)'
+        why: Integrate $\sin nx$ over the on-interval.
+        check:
+          type: fourier
+          kind: sine
+          var: x
+          f: 'Piecewise((0, x < pi/6), (1, x < 5*pi/6), (0, True))'
+          L: pi
+          bn: '2*(cos(n*pi/6) - cos(5*n*pi/6))/(n*pi)'
+      - math: 'b_3 = \frac{2}{3\pi}\left(\cos\frac\pi2 - \cos\frac{5\pi}{2}\right) = 0'
+        why: Both cosines are $0$. The dead time $\alpha = 30°$ was chosen exactly for this.
+        check:
+          type: value
+          expr: '2*(cos(pi/2) - cos(5*pi/2))/(3*pi)'
+          value: 0
+      - math: 'b_1 = \frac2\pi\left(\frac{\sqrt3}{2} + \frac{\sqrt3}{2}\right) = \frac{2\sqrt3}{\pi} \approx 1.103'
+        why: The fundamental is still larger than the peak of the waveform, and the 3rd harmonic, the most troublesome one for many loads, is gone.
+        check:
+          type: value
+          expr: '2*(cos(pi/6) - cos(5*pi/6))/pi'
+          value: '2*sqrt(3)/pi'
+    answer: '$b_n = \dfrac{2}{n\pi}\left(\cos\frac{n\pi}{6} - \cos\frac{5n\pi}{6}\right)$, $b_3 = 0$, fundamental $\dfrac{2\sqrt3}{\pi} \approx 1.10$'
+    commonMistakes:
+      - >-
+        Integrating over $(0, \pi)$ with the output $1$ everywhere, which gives the plain square wave.
+      - >-
+        Using a cosine series; the waveform is odd, so only sines appear.
+    verify:
+      type: multi
+      parts:
+        - type: fourier
+          kind: sine
+          var: x
+          f: 'Piecewise((0, x < pi/6), (1, x < 5*pi/6), (0, True))'
+          L: pi
+          bn: '2*(cos(n*pi/6) - cos(5*n*pi/6))/(n*pi)'
+        - type: value
+          expr: '2*(cos(pi/2) - cos(5*pi/2))/(3*pi)'
+          value: 0
+        - type: value
+          expr: '2*(cos(pi/6) - cos(5*pi/6))/pi'
+          value: '2*sqrt(3)/pi'
+
+  - id: diffeq.even-odd-extensions.p12
+    difficulty: 3
+    statement: 'Using the cosine series of $x$ on $(0, \pi)$, $x \sim \frac\pi2 - \frac4\pi\sum_{n\ \text{odd}}\frac{\cos nx}{n^2}$, and Parseval''s identity for the even extension, find $\displaystyle\sum_{k=1}^{\infty}\frac{1}{(2k - 1)^4}$.'
+    hints:
+      - >-
+        The even extension is $\lvert x\rvert$ on $(-\pi, \pi)$. Parseval: $\frac1\pi\int_{-\pi}^{\pi}x^2\,dx = \frac{a_0^2}{2} + \sum a_n^2$.
+      - >-
+        $a_0 = \pi$, and $a_n^2 = \frac{16}{\pi^2n^4}$ for odd $n$.
+    steps:
+      - math: '\frac1\pi\int_{-\pi}^{\pi}x^2\,dx = \frac{2\pi^2}{3}'
+        why: Left side of Parseval.
+        check:
+          type: definite
+          var: x
+          integrand: 'x**2/pi'
+          lower: '-pi'
+          upper: pi
+          value: '2*pi**2/3'
+      - math: '\frac{2\pi^2}{3} = \frac{\pi^2}{2} + \frac{16}{\pi^2}\sum_{n\ \text{odd}}\frac{1}{n^4}'
+        why: $\frac{a_0^2}{2} = \frac{\pi^2}{2}$ plus the squared cosine coefficients.
+      - math: '\sum_{n\ \text{odd}}\frac{1}{n^4} = \frac{\pi^2}{16}\left(\frac{2\pi^2}{3} - \frac{\pi^2}{2}\right) = \frac{\pi^4}{96}'
+        why: Solve. (Combined with the even terms $\frac{1}{16}\sum\frac1{n^4}$ this also gives $\sum\frac1{n^4} = \frac{\pi^4}{90}$.)
+        expr: 'pi**4/96'
+    answer: '$\dfrac{\pi^4}{96}$'
+    commonMistakes:
+      - >-
+        Forgetting the DC term $\frac{a_0^2}{2}$ in Parseval.
+      - >-
+        Integrating only over $(0, \pi)$ on the left while using full-period normalization on the right.
+    verify:
+      type: series-sum
+      term: '1/(2*k - 1)**4'
+      index: k
+      start: 1
+      value: 'pi**4/96'
