@@ -93,10 +93,14 @@ describe('the real content tree', () => {
     expect(issues.filter((i) => i.level === 'error')).toEqual([]);
   });
 
-  it('has all five courses plus the four planned stubs', () => {
+  it('has all five core courses plus the four later courses (planned stubs until written)', () => {
     const ids = catalog.courses.map((c) => c.id);
     for (const id of ['precalc', 'calc1', 'calc2', 'calc3', 'diffeq', 'linalg', 'phasors', 'signals', 'probstats']) expect(ids).toContain(id);
-    for (const id of ['linalg', 'phasors', 'signals', 'probstats']) expect(catalog.coursesById.get(id)!.status).toBe('planned');
+    for (const id of ['linalg', 'phasors', 'signals', 'probstats']) {
+      const c = catalog.coursesById.get(id)!;
+      expect(['planned', 'active']).toContain(c.status);
+      if (c.status === 'planned') expect(c.unitIds).toEqual([]);
+    }
   });
 
   it('has the Calc 2 Integration Techniques unit fully ready', () => {
