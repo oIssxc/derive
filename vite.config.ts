@@ -7,11 +7,10 @@ import remarkMath from 'remark-math';
 import remarkGfm from 'remark-gfm';
 import remarkFrontmatter from 'remark-frontmatter';
 import remarkMdxFrontmatter from 'remark-mdx-frontmatter';
-import rehypeKatex from 'rehype-katex';
 import { VitePWA } from 'vite-plugin-pwa';
 import { fileURLToPath, URL } from 'node:url';
 import { contentPlugin, skipQueries } from './build/vite-plugin-content';
-import { KATEX_MACROS } from './src/lib/katex-macros';
+import rehypeMathRuntime from './build/rehype-math-runtime';
 
 export default defineConfig({
   resolve: {
@@ -23,7 +22,8 @@ export default defineConfig({
       mdx({
         providerImportSource: '@mdx-js/react',
         remarkPlugins: [remarkFrontmatter, [remarkMdxFrontmatter, { name: 'frontmatter' }], remarkMath, remarkGfm],
-        rehypePlugins: [[rehypeKatex, { strict: false, throwOnError: true, macros: { ...KATEX_MACROS } }]],
+        // Math is rendered by KaTeX in the browser (see build/rehype-math-runtime.ts).
+        rehypePlugins: [rehypeMathRuntime],
       }) as Plugin,
     ),
     skipQueries(yaml() as Plugin),

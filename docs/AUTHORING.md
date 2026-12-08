@@ -400,3 +400,4 @@ Widgets are lazy-loaded (heavy libraries only download on lessons that use them)
 - **Curly braces in MDX prose** start a JavaScript expression. Keep `{`/`}` inside math.
 - **Domains.** If an antiderivative involves `log(x)` or `sqrt(...)`, choose a `domain` where it is real. The default `[0.15, 0.95]` is chosen to be safe for most integrands.
 - **YAML numbers.** `1e-9` (no decimal point) is read as a string; the verifier accepts it, but `1.0e-9` is cleaner.
+- **Lesson math renders in the browser.** `build/rehype-math-runtime.ts` turns `$...$` / `$$...$$` into `<TexMath>` elements that KaTeX renders client-side (pre-rendering KaTeX HTML at build time made every lesson chunk ~400 KB and pushed the production build past 10 GB of memory). `validate:content` still compiles every lesson with rehype-katex, so a bad formula fails validation before it ships.
