@@ -1705,6 +1705,241 @@ def V_convolution(b: dict) -> Callable[[sp.Expr, dict], None]:
     return lambda e, s: equivalent(e.subs(s) if s else e, ans, [t], dom, what="step vs answer: ")
 
 
+# --------------------------------------------------------------------------- Signals types (j = sqrt(-1) is written I)
+
+
+def _cnum(expr: sp.Expr, subs: dict) -> complex:
+    return complex(sp.N(expr.subs(subs), 30))
+
+
+def _complex_integral(f: sp.Expr, x: sp.Symbol, lo: sp.Expr, hi: sp.Expr) -> complex:
+    re_part = _definite_numeric(sp.re(sp.expand_complex(f)), x, lo, hi) if True else 0
+    im_part = _definite_numeric(sp.im(sp.expand_complex(f)), x, lo, hi)
+    return complex(re_part.real, im_part.real)
+
+
+def _cclose(a: complex, b: complex, tol: Any) -> bool:
+    t = float(tol) if tol is not None else 1e-7
+    return abs(a - b) <= t * max(1.0, abs(b))
+
+
+def V_fourier_transform(b: dict) -> Callable[[sp.Expr, dict], None]:
+    """X(w) = ∫ x(t) e^{-I w t} dt over [lower, upper] (default the whole line), checked at sample w (`at`).
+    `x` may use Heaviside/Piecewise. With `inverse: true` the check is x(t) = (1/2π)∫ X(w) e^{I w t} dw at sample t."""
+    require(b, "t", "w", "x", "X")
+    t, w = sym(b["t"]), sym(b["w"])
+    x, X = P(b["x"]), P(b["X"])
+    lo = P(b["lower"]) if "lower" in b else -sp.oo
+    hi = P(b["upper"]) if "upper" in b else sp.oo
+    tol = b.get("tol", 1e-6)
+    pts = b.get("at", [0.37, 1.3, 2.9, -0.8])
+    for wv in pts:
+        wv = P(wv)
+        if b.get("inverse"):
+            got = _complex_integral(X * sp.exp(sp.I * w * wv) / (2 * sp.pi), w, lo, hi)
+            exp = _cnum(x, {t: wv})
+        else:
+            got = _complex_integral(x * sp.exp(-sp.I * wv * t), t, lo, hi)
+            exp = _cnum(X, {w: wv})
+        if not _cclose(got, exp, tol):
+            raise VerifyError(f"at {'t' if b.get('inverse') else 'w'} = {wv}: integral ≈ {got:.8g}, stated {exp:.8g}")
+    return lambda e, s: None
+
+
+def V_fourier_coeffs(b: dict) -> Callable[[sp.Expr, dict], None]:
+    """Complex exponential Fourier series: c_n = (1/T) ∫_{start}^{start+T} x(t) e^{-I n w0 t} dt, w0 = 2π/T.
+    `cn` is an expression in n (checked for n = ±1..±6), optional `c0`."""
+    require(b, "t", "x", "T")
+    t = sym(b["t"])
+    n = sym("n")
+    x, T = P(b["x"]), P(b["T"])
+    lo = P(b["start"]) if "start" in b else -T / 2
+    w0 = 2 * sp.pi / T
+    tol = b.get("tol", 1e-7)
+    checks = []
+    if "c0" in b:
+        checks.append((0, P(b["c0"])))
+    if "cn" in b:
+        for k in list(range(1, 7)) + list(range(-6, 0)):
+            checks.append((k, P(b["cn"]).subs(n, k)))
+    if not checks:
+        raise VerifyError("fourier-coeffs: give c0 and/or cn")
+    for k, stated in checks:
+        got = _complex_integral(x * sp.exp(-sp.I * k * w0 * t) / T, t, lo, lo + T)
+        exp = complex(sp.N(stated, 30))
+        if not _cclose(got, exp, tol):
+            raise VerifyError(f"c_{k}: computed {got:.8g}, stated {exp:.8g}")
+    return lambda e, s: None
+
+
+def _seq_sum(term: sp.Expr, n: sp.Symbol, start: int, stop: int | None) -> complex:
+    f = sp.lambdify(n, term, modules="mpmath")
+    if stop is not None:
+        return complex(mpmath.fsum(f(k) for k in range(start, stop + 1)))
+    return complex(mpmath.nsum(lambda k: f(int(k)) if True else 0, [start, mpmath.inf]))
+
+
+def V_z_transform(b: dict) -> Callable[[sp.Expr, dict], None]:
+    """X(z) = Σ_{n=start}^{stop} x[n] z^{-n} (stop defaults to ∞), checked at sample z (`at`, inside the ROC)."""
+    require(b, "n", "z", "x", "X")
+    n, z = sym(b["n"]), sym(b["z"])
+    x, X = P(b["x"]), P(b["X"])
+    start = int(b.get("start", 0))
+    stop = int(b["stop"]) if "stop" in b else None
+    tol = b.get("tol", 1e-7)
+    for zv in b.get("at", [2.5, 3.7, -4.2]):
+        zv = P(zv)
+        term = x * zv ** (-n)
+        f = sp.lambdify(n, term, modules="mpmath")
+        if stop is not None:
+            got = complex(mpmath.fsum(f(k) for k in range(start, stop + 1)))
+        else:
+            got = complex(mpmath.nsum(lambda k: f(int(k)), [start, mpmath.inf]))
+        exp = _cnum(X, {z: zv})
+        if not _cclose(got, exp, tol):
+            raise VerifyError(f"at z = {zv}: Σ x[n] z^-n ≈ {got:.8g}, stated X = {exp:.8g}")
+    return lambda e, s: None
+
+
+def V_dtft(b: dict) -> Callable[[sp.Expr, dict], None]:
+    """X(e^{jw}) = Σ x[n] e^{-I w n} over n = start..stop (stop may be omitted for decaying x), checked at sample w."""
+    require(b, "n", "w", "x", "X")
+    n, w = sym(b["n"]), sym(b["w"])
+    x, X = P(b["x"]), P(b["X"])
+    start = int(b.get("start", 0))
+    stop = int(b["stop"]) if "stop" in b else None
+    tol = b.get("tol", 1e-7)
+    for wv in b.get("at", [0.3, 1.1, 2.4, -0.9]):
+        wv = P(wv)
+        f = sp.lambdify(n, x * sp.exp(-sp.I * wv * n), modules="mpmath")
+        if stop is not None:
+            got = complex(mpmath.fsum(f(k) for k in range(start, stop + 1)))
+        else:
+            got = complex(mpmath.nsum(lambda k: f(int(k)), [start, mpmath.inf]))
+        exp = _cnum(X, {w: wv})
+        if not _cclose(got, exp, tol):
+            raise VerifyError(f"at w = {wv}: DTFT ≈ {got:.8g}, stated {exp:.8g}")
+    return lambda e, s: None
+
+
+def V_dft(b: dict) -> Callable[[sp.Expr, dict], None]:
+    """N-point DFT X[k] = Σ x[n] e^{-I 2π k n / N}; `x` and `X` are lists (complex entries written with I)."""
+    require(b, "x", "X")
+    xs = [P(v) for v in b["x"]]
+    Xs = [P(v) for v in b["X"]]
+    N = len(xs)
+    if len(Xs) != N:
+        raise VerifyError("x and X must have the same length")
+    tol = b.get("tol", 1e-9)
+    for k in range(N):
+        got = sum(complex(sp.N(xs[m])) * complex(sp.N(sp.exp(-2 * sp.pi * sp.I * k * m / N))) for m in range(N))
+        exp = complex(sp.N(Xs[k]))
+        if not _cclose(got, exp, tol):
+            raise VerifyError(f"X[{k}]: computed {got:.8g}, stated {exp:.8g}")
+    return lambda e, s: None
+
+
+def V_dt_convolution(b: dict) -> Callable[[sp.Expr, dict], None]:
+    """y[n] = Σ_k x[k] h[n - k]. Either finite lists `x`, `h`, `y` with start indices (`x0`, `h0`, default 0),
+    or expressions in n (causal, from 0) with `answer` checked at n = 0..`upto`."""
+    require(b, "x", "h")
+    if isinstance(b["x"], list):
+        require(b, "y")
+        xs, hs, ys = [P(v) for v in b["x"]], [P(v) for v in b["h"]], [P(v) for v in b["y"]]
+        conv = [sp.Integer(0)] * (len(xs) + len(hs) - 1)
+        for i, a in enumerate(xs):
+            for j, c in enumerate(hs):
+                conv[i + j] += a * c
+        if len(conv) != len(ys) or any(sp.simplify(a - c) != 0 for a, c in zip(conv, ys)):
+            raise VerifyError(f"convolution is {[str(c) for c in conv]}, stated {[str(c) for c in ys]}")
+        return lambda e, s: None
+    require(b, "n", "answer")
+    n = sym(b["n"])
+    x, h, ans = P(b["x"]), P(b["h"]), P(b["answer"])
+    for nv in range(0, int(b.get("upto", 8)) + 1):
+        got = sum(x.subs(n, k) * h.subs(n, nv - k) for k in range(0, nv + 1))
+        if not _cclose(complex(sp.N(got)), complex(sp.N(ans.subs(n, nv))), b.get("tol")):
+            raise VerifyError(f"y[{nv}] = {sp.N(got)}, answer gives {sp.N(ans.subs(n, nv))}")
+    return lambda e, s: None
+
+
+_SYS_INPUTS = [
+    lambda t: sp.sin(t) + sp.Rational(1, 3) * sp.cos(2 * t + 1),
+    lambda t: sp.exp(-t**2 / 4) * (1 + t),
+    lambda t: sp.cos(3 * t) * sp.exp(-sp.Abs(t) / 5) + sp.Rational(1, 2),
+]
+
+
+def _apply_system(expr_s: str, xfun: Callable[[sp.Expr], sp.Expr], t: sp.Symbol, discrete: bool) -> sp.Expr:
+    xf = sp.Function("x")
+    local = dict(_FUNCS)
+    local["x"] = xf
+    names = set(re.findall(r"[A-Za-z_][A-Za-z_0-9]*", expr_s))
+    for nm in names:
+        if nm not in local:
+            local[nm] = sym(nm)
+    e = parse_expr(expr_s, local_dict=local, transformations=TRANSFORMS, evaluate=True)
+    return e.replace(xf, lambda arg: xfun(arg))
+
+
+def V_system_props(b: dict) -> Callable[[sp.Expr, dict], None]:
+    """y = T{x} written with x(...) of the time variable, e.g. "x(t - 2) + t*x(t)" or "x(n)**2" (discrete: true).
+    Any of linear / time-invariant / causal / memoryless (true or false) is tested with random inputs at sample times.
+    Integrals of x are not supported; state those properties with another check."""
+    require(b, "var", "system")
+    t = sym(b["var"])
+    sysd = str(b["system"])
+    disc = bool(b.get("discrete"))
+    times = [sp.Integer(k) for k in (-3, -1, 0, 2, 5)] if disc else [sp.Float(v) for v in (-1.7, -0.3, 0.6, 1.9, 3.1)]
+
+    def out(xf, tv):
+        return complex(sp.N(_apply_system(sysd, xf, t, disc).subs(t, tv), 20))
+
+    ins = _SYS_INPUTS
+    results = {}
+    # linearity: T{a x1 + b x2} = a T{x1} + b T{x2}
+    lin = True
+    for tv in times:
+        a_, b_ = 2, -3
+        lhs = out(lambda s: a_ * ins[0](s) + b_ * ins[1](s), tv)
+        rhs = a_ * out(ins[0], tv) + b_ * out(ins[1], tv)
+        if abs(lhs - rhs) > 1e-8 * max(1, abs(rhs)):
+            lin = False
+    results["linear"] = lin
+    # time invariance: shift input by d, output must shift by d
+    ti = True
+    d = 2 if disc else sp.Float(0.7)
+    for xin in ins:
+        for tv in times:
+            shifted = out(lambda s, xin=xin: xin(s - d), tv)
+            ref = out(xin, tv - d)
+            if abs(shifted - ref) > 1e-8 * max(1, abs(ref)):
+                ti = False
+    results["time-invariant"] = ti
+    # causality: inputs that agree for s <= t0 must give equal outputs at t0
+    caus = True
+    mem = True
+    for tv in times:
+        bump = lambda s, tv=tv: sp.Piecewise((0, s <= tv), ((s - tv) ** 2 + 1, True))
+        for xin in ins:
+            if abs(out(lambda s, xin=xin: xin(s) + bump(s), tv) - out(xin, tv)) > 1e-9:
+                caus = False
+            bump2 = lambda s, tv=tv: sp.Piecewise((0, sp.Eq(s, tv)), (1 + (s - tv) ** 2, True))
+            if abs(out(lambda s, xin=xin: xin(s) + bump2(s), tv) - out(xin, tv)) > 1e-9:
+                mem = False
+    results["causal"] = caus
+    results["memoryless"] = mem
+    checked = 0
+    for key in ("linear", "time-invariant", "causal", "memoryless"):
+        if key in b:
+            checked += 1
+            if bool(b[key]) != results[key]:
+                raise VerifyError(f"{key}: the system is {'' if results[key] else 'not '}{key}, stated {b[key]}")
+    if not checked:
+        raise VerifyError("system-props: state at least one of linear, time-invariant, causal, memoryless")
+    return lambda e, s: None
+
+
 TYPES: dict[str, Callable[[dict], Callable[[sp.Expr, dict], None]]] = {
     "quantity": V_quantity,
     "antiderivative": V_antiderivative,
@@ -1745,6 +1980,13 @@ TYPES: dict[str, Callable[[dict], Callable[[sp.Expr, dict], None]]] = {
     "stability": V_stability,
     "lyapunov": V_lyapunov,
     "convolution": V_convolution,
+    "fourier-transform": V_fourier_transform,
+    "fourier-coeffs": V_fourier_coeffs,
+    "z-transform": V_z_transform,
+    "dtft": V_dtft,
+    "dft": V_dft,
+    "dt-convolution": V_dt_convolution,
+    "system-props": V_system_props,
 }
 
 

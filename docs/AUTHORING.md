@@ -315,6 +315,13 @@ Expressions use SymPy syntax: `x**2`, `exp(x)`, `log(x)` (natural log), `sqrt(x)
 | `stability` | `var`, `f`, `equilibria: [{value, kind}]` | `all: false` | y′ = f(y): each equilibrium is stable/unstable/semistable by the sign of f on each side; the list is complete |
 | `lyapunov` | `vars`, `rhs`, `V`, `claim` (`stable` / `asymptotically stable`) | `vdot`, `r` | V(0) = 0, V > 0 and V̇ < 0 (or ≤ 0) sampled near the origin; `vdot` matches ∇V·f |
 | `convolution` | `var`, `f`, `g`, `answer` | `lower` (0), `at`, `tol` | ∫ f(τ)g(t − τ) dτ from `lower` to t, checked numerically |
+| `fourier-transform` | `t`, `w`, `x`, `X` | `lower`, `upper` (default ±∞), `at`, `inverse: true`, `tol` | X(ω) = ∫ x(t)e^{−jωt} dt (write j as `I`), by quadrature at sample ω; with `inverse`, x(t) = (1/2π)∫ X(ω)e^{jωt} dω at sample t |
+| `fourier-coeffs` | `t`, `x`, `T`, and `c0` and/or `cn` (in `n`) | `start` (−T/2), `tol` | c_n = (1/T)∫ x(t)e^{−jnω₀t} dt over one period, n = ±1…±6 |
+| `z-transform` | `n`, `z`, `x`, `X` | `start` (0), `stop`, `at` (z in the ROC) | Σ x[n]z^{−n} equals X at sample z |
+| `dtft` | `n`, `w`, `x`, `X` | `start`, `stop`, `at` | Σ x[n]e^{−jωn} equals X at sample ω |
+| `dft` | `x`, `X` (lists) | `tol` | N-point DFT, entry by entry |
+| `dt-convolution` | `x`, `h`, and `y` (lists from index 0) **or** `n` + `answer` (causal expressions) | `upto` | Discrete convolution, exactly for lists, at n = 0…`upto` for expressions |
+| `system-props` | `var`, `system` (e.g. `"x(t - 2) + t*x(t)"`) and any of `linear`, `time-invariant`, `causal`, `memoryless` | `discrete: true` | Each stated property is tested with random input signals |
 | `manual` | `reason` (15+ characters) | | Not machine-checkable (proofs, sketches, explanations). Listed in the report for human review |
 
 The displayed `answer` is also parsed from LaTeX and compared with the verified answer when possible, so a typo in what the learner *sees* is caught too. Answers the parser can't read (prose, multiple parts) are reported as "not cross-checked", which is not a failure.

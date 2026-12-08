@@ -118,6 +118,13 @@ export const verifyTypes = [
   'stability',
   'lyapunov',
   'convolution',
+  'fourier-transform',
+  'fourier-coeffs',
+  'z-transform',
+  'dtft',
+  'dft',
+  'dt-convolution',
+  'system-props',
   'multi',
   'manual',
 ] as const;

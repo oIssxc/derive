@@ -258,6 +258,42 @@ case("convolution",
      {"type": "convolution", "var": "t", "f": "1", "g": "sin(t)", "answer": "1 + cos(t)"})
 
 
+# ---- Signals types
+case("fourier-transform of a decaying exponential",
+     {"type": "fourier-transform", "t": "t", "w": "w", "x": "exp(-2*t)*Heaviside(t)", "X": "1/(2 + I*w)", "lower": 0},
+     {"type": "fourier-transform", "t": "t", "w": "w", "x": "exp(-2*t)*Heaviside(t)", "X": "1/(2 - I*w)", "lower": 0})
+case("fourier-transform of a rectangular pulse",
+     {"type": "fourier-transform", "t": "t", "w": "w", "x": "1", "X": "2*sin(w)/w", "lower": -1, "upper": 1},
+     {"type": "fourier-transform", "t": "t", "w": "w", "x": "1", "X": "sin(w)/w", "lower": -1, "upper": 1})
+case("fourier-coeffs square wave",
+     {"type": "fourier-coeffs", "t": "t", "x": "Piecewise((1, t < 0), (-1, True))", "T": 2, "c0": 0, "cn": "I*(1 - (-1)**n)/(pi*n)"},
+     {"type": "fourier-coeffs", "t": "t", "x": "Piecewise((1, t < 0), (-1, True))", "T": 2, "cn": "-I*(1 - (-1)**n)/(pi*n)"})
+case("z-transform geometric",
+     {"type": "z-transform", "n": "n", "z": "z", "x": "(1/2)**n", "X": "z/(z - 1/2)"},
+     {"type": "z-transform", "n": "n", "z": "z", "x": "(1/2)**n", "X": "z/(z + 1/2)"})
+case("dtft finite pulse",
+     {"type": "dtft", "n": "n", "w": "w", "x": "1", "stop": 2, "X": "1 + exp(-I*w) + exp(-2*I*w)"},
+     {"type": "dtft", "n": "n", "w": "w", "x": "1", "stop": 2, "X": "1 + exp(I*w) + exp(2*I*w)"})
+case("dft 4-point",
+     {"type": "dft", "x": [1, 2, 0, -1], "X": [2, "1 - 3*I", 0, "1 + 3*I"]},
+     {"type": "dft", "x": [1, 2, 0, -1], "X": [2, "1 + 3*I", 0, "1 - 3*I"]})
+case("dt-convolution lists",
+     {"type": "dt-convolution", "x": [1, 2, 3], "h": [1, -1], "y": [1, 1, 1, -3]},
+     {"type": "dt-convolution", "x": [1, 2, 3], "h": [1, -1], "y": [1, 1, 1, 3]})
+case("dt-convolution closed form",
+     {"type": "dt-convolution", "n": "n", "x": "1", "h": "(1/2)**n", "answer": "2 - (1/2)**n"},
+     {"type": "dt-convolution", "n": "n", "x": "1", "h": "(1/2)**n", "answer": "2 - (1/2)**(n + 1)"})
+case("system-props delay plus gain",
+     {"type": "system-props", "var": "t", "system": "3*x(t - 2)", "linear": True, "time-invariant": True, "causal": True, "memoryless": False},
+     {"type": "system-props", "var": "t", "system": "3*x(t - 2)", "memoryless": True})
+case("system-props time-varying gain",
+     {"type": "system-props", "var": "t", "system": "t*x(t)", "linear": True, "time-invariant": False, "causal": True, "memoryless": True},
+     {"type": "system-props", "var": "t", "system": "t*x(t)", "time-invariant": True})
+case("system-props squarer and advance",
+     {"type": "system-props", "var": "n", "discrete": True, "system": "x(n + 1)**2", "linear": False, "causal": False},
+     {"type": "system-props", "var": "n", "discrete": True, "system": "x(n + 1)**2", "causal": True})
+
+
 def step_cases() -> list[tuple[str, dict, bool]]:
     """Walkthrough step chains: a correct intermediate expression passes; a wrong one fails."""
     base = {"type": "antiderivative", "var": "x", "integrand": "x*exp(x**2)", "answer": "exp(x**2)/2"}
