@@ -1,0 +1,728 @@
+unit: diffeq.first-order
+title: First-order equations · mixed exam review
+problems:
+  - id: diffeq.first-order.review.r01
+    topic: diffeq.separable
+    difficulty: 1
+    statement: 'Solve $y^{\prime} = 2t(1 + y)$ with $y(0) = 0$.'
+    hints:
+      - >-
+        The right side is a function of $t$ times a function of $y$, so the equation is separable.
+      - >-
+        Divide by $1 + y$: $\frac{dy}{1 + y} = 2t\,dt$, then integrate both sides.
+    steps:
+      - math: '\frac{dy}{1 + y} = 2t\,dt'
+        why: Put every $y$ on the left and every $t$ on the right. Dividing by $1 + y$ assumes $y \ne -1$; the constant solution $y = -1$ is not the one we want here because $y(0) = 0$.
+      - math: '\ln\lvert 1 + y\rvert = t^2 + C \;\Rightarrow\; y = Ae^{t^2} - 1'
+        why: Integrate both sides, exponentiate, and absorb $\pm e^{C}$ into one constant $A$ (which also recovers $y = -1$ when $A = 0$).
+        check:
+          type: ode
+          var: t
+          func: y
+          ode: "y' = 2*t*(1 + y)"
+          solution: 'C1*exp(t**2) - 1'
+      - math: 'y(0) = A - 1 = 0 \;\Rightarrow\; A = 1,\qquad y = e^{t^2} - 1'
+        why: Apply the initial condition last, after the general solution is in explicit form.
+        expr: 'exp(t**2) - 1'
+    answer: '$y = e^{t^2} - 1$'
+    commonMistakes:
+      - >-
+        Writing $y = e^{t^2} + C$: the constant multiplies the exponential, it is not added to it.
+      - >-
+        Integrating $2t$ as $2t^2$ instead of $t^2$.
+    verify:
+      type: ode
+      var: t
+      func: y
+      ode: "y' = 2*t*(1 + y)"
+      solution: 'exp(t**2) - 1'
+      ics:
+        "y(0)": 0
+
+  - id: diffeq.first-order.review.r02
+    topic: diffeq.linear-integrating-factor
+    difficulty: 1
+    statement: 'Solve $t\,y^{\prime} + 2y = 4t^{2}$ for $t > 0$ with $y(1) = 2$.'
+    hints:
+      - >-
+        Divide by $t$ to reach standard form $y^{\prime} + p(t)\,y = g(t)$.
+      - >-
+        $p = \frac{2}{t}$, so $\mu = e^{\int p\,dt} = t^{2}$, and the left side becomes $(t^{2}y)^{\prime}$.
+    steps:
+      - math: 'y^{\prime} + \frac{2}{t}\,y = 4t'
+        why: The integrating-factor formula needs the coefficient of $y^{\prime}$ to be $1$.
+      - math: '\mu = e^{\int 2/t\,dt} = e^{2\ln t} = t^{2}'
+        why: On $t > 0$ no absolute value is needed, and $e^{2\ln t} = t^2$.
+        check:
+          type: equal
+          lhs: 'exp(2*log(t))'
+          rhs: 't**2'
+          domain: [0.2, 3]
+      - math: '(t^{2}y)^{\prime} = 4t^{3} \;\Rightarrow\; t^{2}y = t^{4} + C'
+        why: Multiplying by $\mu$ turns the left side into an exact derivative; integrate both sides.
+        check:
+          type: antiderivative
+          var: t
+          integrand: '4*t**3'
+          answer: 't**4'
+      - math: 'y(1) = 1 + C = 2 \;\Rightarrow\; C = 1,\qquad y = t^{2} + t^{-2}'
+        why: Divide by $t^2$, then fit the constant.
+        expr: 't**2 + 1/t**2'
+    answer: '$y = t^{2} + \dfrac{1}{t^{2}}$'
+    commonMistakes:
+      - >-
+        Using $p = 2$ (forgetting to divide by $t$), which gives $\mu = e^{2t}$.
+      - >-
+        Dividing only the left side by $t^2$ and forgetting $C/t^2$.
+    verify:
+      type: ode
+      var: t
+      func: y
+      ode: "t*y' + 2*y = 4*t**2"
+      solution: 't**2 + 1/t**2'
+      domain: [0.2, 3]
+      ics:
+        "y(1)": 2
+
+  - id: diffeq.first-order.review.r03
+    topic: diffeq.exact-equations
+    difficulty: 1
+    statement: 'Solve $(3x^{2}y + 2)\,dx + (x^{3} + 4y)\,dy = 0$ with $y(0) = 1$. An implicit answer is fine.'
+    hints:
+      - >-
+        Test exactness: compare $M_y$ with $N_x$.
+      - >-
+        Integrate $M$ in $x$ to get $F = x^{3}y + 2x + h(y)$, then match $F_y$ with $N$.
+    steps:
+      - math: 'M_y = 3x^{2} = N_x'
+        why: The mixed partials agree, so a potential $F$ with $F_x = M$, $F_y = N$ exists.
+        check:
+          type: equal
+          lhs: 'Derivative(3*x**2*y + 2, y)'
+          rhs: 'Derivative(x**3 + 4*y, x)'
+      - math: 'F = \int (3x^{2}y + 2)\,dx = x^{3}y + 2x + h(y)'
+        why: When integrating in $x$, the "constant" may depend on $y$.
+      - math: 'F_y = x^{3} + h^{\prime}(y) = x^{3} + 4y \;\Rightarrow\; h = 2y^{2}'
+        why: The $x^3$ terms cancel, as they must for an exact equation; what is left depends on $y$ only.
+        check:
+          type: antiderivative
+          var: y
+          integrand: '4*y'
+          answer: '2*y**2'
+      - math: 'x^{3}y + 2x + 2y^{2} = C,\qquad (0, 1):\ C = 2'
+        why: Solutions are the level curves of $F$; the initial point picks the level.
+        check:
+          type: value
+          expr: '0**3*1 + 2*0 + 2*1**2'
+          value: '2'
+    answer: '$x^{3}y + 2x + 2y^{2} = 2$'
+    commonMistakes:
+      - >-
+        Adding $\int M\,dx$ and $\int N\,dy$ directly, which counts the $x^{3}y$ term twice.
+      - >-
+        Treating $h$ as a pure constant and missing the $2y^{2}$ term.
+    verify:
+      type: ode-implicit
+      var: x
+      F: 'x**3*y + 2*x + 2*y**2'
+      M: '3*x**2*y + 2'
+      N: 'x**3 + 4*y'
+      at: [0, 1]
+      C: 2
+
+  - id: diffeq.first-order.review.r04
+    topic: diffeq.rc-rl-circuits
+    difficulty: 1
+    statement: 'A series RL circuit with $L = 2$ H and $R = 10\ \Omega$ carries $1$ A when, at $t = 0$, the source is stepped to $50$ V. Find the current $i(t)$ and the time at which it reaches $4.9$ A.'
+    hints:
+      - >-
+        KVL: $L\,i^{\prime} + R\,i = 50$, with $i(0) = 1$ because inductor current cannot jump.
+      - >-
+        $\tau = L/R$ and $i_\infty = 50/R$; use $i = i_\infty + (i_0 - i_\infty)e^{-t/\tau}$.
+    steps:
+      - math: '2\,i^{\prime} + 10\,i = 50,\qquad i(0) = 1'
+        why: The source voltage equals the drop across $L$ plus the drop across $R$.
+      - math: '\tau = \frac{L}{R} = 0.2\ \text{s},\qquad i_\infty = \frac{50}{10} = 5\ \text{A}'
+        why: At DC the inductor acts as a short, so only $R$ sets the final current.
+        check:
+          type: value
+          expr: '2/10'
+          value: '0.2'
+      - math: 'i(t) = 5 + (1 - 5)e^{-5t} = 5 - 4e^{-5t}\ \text{A}'
+        why: Step-response formula; the gap to the final value decays with rate $1/\tau = 5$.
+        part: 0
+        expr: '5 - 4*exp(-5*t)'
+      - math: '4e^{-5t} = 0.1 \;\Rightarrow\; t = \frac{\ln 40}{5} \approx 0.738\ \text{s}'
+        why: Isolate the exponential, then take logarithms. That is about $3.7$ time constants.
+        part: 1
+        expr: 'log(40)/5'
+    answer: '$i(t) = 5 - 4e^{-5t}$ A; it reaches $4.9$ A at $t = \tfrac{\ln 40}{5} \approx 0.738$ s'
+    commonMistakes:
+      - >-
+        Starting from $i(0) = 0$ out of habit; the circuit already carries $1$ A.
+      - >-
+        Using $\tau = R/L = 5$ s.
+    verify:
+      type: multi
+      parts:
+        - type: ode
+          var: t
+          func: i
+          ode: "2*i' + 10*i = 50"
+          solution: '5 - 4*exp(-5*t)'
+          ics:
+            i(0): 1
+        - type: solve
+          var: t
+          equation: '5 - 4*exp(-5*t) = Rational(49, 10)'
+          solutions: ['log(40)/5']
+
+  - id: diffeq.first-order.review.r05
+    topic: diffeq.homogeneous-substitution
+    difficulty: 2
+    statement: 'Solve $y^{\prime} = \dfrac{x^{2} + y^{2}}{xy}$ with $y(1) = 2$, and give the interval of definition.'
+    hints:
+      - >-
+        The right side equals $\frac{x}{y} + \frac{y}{x}$, a function of $v = y/x$ alone.
+      - >-
+        With $y = vx$, $y^{\prime} = v + xv^{\prime}$, so $xv^{\prime} = \frac{1}{v}$.
+    steps:
+      - math: 'v + xv^{\prime} = v + \frac{1}{v} \;\Rightarrow\; v\,dv = \frac{dx}{x}'
+        why: The substitution cancels the $v$ on both sides and leaves a separable equation.
+      - math: '\frac{v^{2}}{2} = \ln x + C \;\Rightarrow\; y^{2} = 2x^{2}(\ln x + C)'
+        why: Integrate, then return to $y = vx$, so $v^2 = y^2/x^2$.
+      - math: 'y(1) = 2:\ 4 = 2C \;\Rightarrow\; C = 2,\qquad y = x\sqrt{2\ln x + 4}'
+        why: Take the positive root because $y(1) = 2 > 0$.
+        expr: 'x*sqrt(2*log(x) + 4)'
+      - math: '2\ln x + 4 > 0 \iff x > e^{-2}'
+        why: At $x = e^{-2}$ the solution reaches $y = 0$, where the right side $\frac{x^2 + y^2}{xy}$ is undefined.
+        check:
+          type: inequality
+          var: x
+          lhs: '2*log(x) + 4'
+          rel: '>'
+          rhs: '0'
+          answer: 'Interval.open(exp(-2), oo)'
+    answer: '$y = x\sqrt{2\ln x + 4}$ on $x > e^{-2}$'
+    commonMistakes:
+      - >-
+        Forgetting the $xv^{\prime}$ term from the product rule, so $y^{\prime} = v^{\prime}$.
+      - >-
+        Applying the initial condition to $v$ as if $v(1) = 1$; in fact $v(1) = y(1)/1 = 2$.
+    verify:
+      type: ode
+      var: x
+      func: y
+      ode: "y' = (x**2 + y**2)/(x*y)"
+      solution: 'x*sqrt(2*log(x) + 4)'
+      domain: [0.3, 3]
+      ics:
+        "y(1)": 2
+
+  - id: diffeq.first-order.review.r06
+    topic: diffeq.bernoulli
+    difficulty: 2
+    statement: 'Solve $y^{\prime} + 2y = e^{t}y^{-1}$ with $y(0) = 1$.'
+    hints:
+      - >-
+        Bernoulli with $n = -1$: the substitution is $v = y^{1-n} = y^{2}$.
+      - >-
+        $v^{\prime} = 2yy^{\prime}$. Multiply the equation by $2y$.
+    steps:
+      - math: '2yy^{\prime} + 4y^{2} = 2e^{t} \;\Rightarrow\; v^{\prime} + 4v = 2e^{t}'
+        why: Multiplying by $2y$ turns $2yy^{\prime}$ into $v^{\prime}$ and $y\cdot y^{-1}$ into $1$, so the equation becomes linear in $v$.
+      - math: '(e^{4t}v)^{\prime} = 2e^{5t} \;\Rightarrow\; v = \tfrac{2}{5}e^{t} + Ce^{-4t}'
+        why: Integrating factor $e^{4t}$; integrate and divide back.
+        check:
+          type: ode
+          var: t
+          func: v
+          ode: "v' + 4*v = 2*exp(t)"
+          solution: 'Rational(2, 5)*exp(t) + C1*exp(-4*t)'
+      - math: 'v(0) = y(0)^{2} = 1 \;\Rightarrow\; C = \tfrac{3}{5}'
+        why: Convert the initial condition to $v$ before fitting.
+        check:
+          type: value
+          expr: '1 - Rational(2, 5)'
+          value: '0.6'
+      - math: 'y = \sqrt{\frac{2e^{t} + 3e^{-4t}}{5}}'
+        why: Take the positive root since $y(0) = 1 > 0$. The radicand is always positive, so the solution exists for all $t$.
+        expr: 'sqrt((2*exp(t) + 3*exp(-4*t))/5)'
+    answer: '$y = \sqrt{\dfrac{2e^{t} + 3e^{-4t}}{5}}$'
+    commonMistakes:
+      - >-
+        Using $v = y^{-1}$ (the $n = 2$ substitution); for $n = -1$ the power is $1 - n = 2$.
+      - >-
+        Forgetting to multiply the coefficient $2$ by $1 - n = 2$, which gives $v^{\prime} + 2v$ instead of $v^{\prime} + 4v$.
+    verify:
+      type: ode
+      var: t
+      func: y
+      ode: "y' + 2*y = exp(t)/y"
+      solution: 'sqrt((2*exp(t) + 3*exp(-4*t))/5)'
+      ics:
+        "y(0)": 1
+
+  - id: diffeq.first-order.review.r07
+    topic: diffeq.existence-uniqueness
+    difficulty: 2
+    statement: '(a) Without solving, find the largest open interval on which $(\sin t)\,y^{\prime} + y = \dfrac{1}{t - 6}$, $y(4) = 1$, is guaranteed a unique solution. (b) Show that $y^{\prime} = t\,(y - 1)^{2/3}$, $y(0) = 1$, has two different solutions, and say which hypothesis of the uniqueness theorem fails.'
+    hints:
+      - >-
+        (a) Divide by $\sin t$. Where are $p = \frac{1}{\sin t}$ and $g = \frac{1}{(t - 6)\sin t}$ discontinuous, and which of those points surround $t_0 = 4$?
+      - >-
+        (b) One solution is constant. For the other, separate: $(y - 1)^{-2/3}dy = t\,dt$.
+      - >-
+        (b) Compute $\frac{\partial f}{\partial y}$ for $f = t(y - 1)^{2/3}$ and look at $y = 1$.
+    steps:
+      - math: 'y^{\prime} + \frac{1}{\sin t}\,y = \frac{1}{(t - 6)\sin t}'
+        why: The linear theorem needs standard form. The bad points are $t = k\pi$ and $t = 6$.
+      - math: '\pi < 4 < 6 < 2\pi \;\Rightarrow\; (\pi, 6)'
+        why: The nearest bad point to the left of $4$ is $\pi$; to the right, $6$ comes before $2\pi \approx 6.28$.
+        part: 0
+        check:
+          type: inequality
+          var: t
+          lhs: '(t - pi)*(6 - t)'
+          rel: '>'
+          rhs: '0'
+          answer: 'Interval.open(pi, 6)'
+      - math: 'y \equiv 1 \quad\text{and}\quad 3(y - 1)^{1/3} = \frac{t^{2}}{2} \;\Rightarrow\; y = 1 + \frac{t^{6}}{216}'
+        why: The constant makes both sides zero. Separating gives the second; both pass through $(0, 1)$.
+        check:
+          type: ode
+          var: t
+          func: y
+          ode: "y' = t*(y - 1)**Rational(2, 3)"
+          solution: '1 + t**6/216'
+          ics:
+            y(0): 1
+      - math: '\frac{\partial f}{\partial y} = \frac{2t}{3(y - 1)^{1/3}}'
+        why: $f$ itself is continuous, so a solution exists, but $f_y$ blows up on the line $y = 1$, which contains the initial point. The uniqueness hypothesis fails there.
+        check:
+          type: derivative
+          var: y
+          f: 't*(y - 1)**Rational(2, 3)'
+          answer: '2*t/(3*(y - 1)**Rational(1, 3))'
+          domain: [1.5, 4]
+    answer: '(a) $(\pi, 6)$. (b) $y \equiv 1$ and $y = 1 + \tfrac{t^{6}}{216}$ both solve the IVP; $\partial f/\partial y$ is not continuous at $y = 1$.'
+    commonMistakes:
+      - >-
+        Answering $(\pi, 2\pi)$ and forgetting the discontinuity of $g$ at $t = 6$.
+      - >-
+        Concluding that no solution exists in (b): continuity of $f$ guarantees existence; only uniqueness is lost.
+    verify:
+      type: multi
+      parts:
+        - type: inequality
+          var: t
+          lhs: '(t - pi)*(6 - t)'
+          rel: '>'
+          rhs: '0'
+          answer: 'Interval.open(pi, 6)'
+        - type: ode
+          var: t
+          func: y
+          ode: "y' = t*(y - 1)**Rational(2, 3)"
+          solution: '1 + t**6/216'
+          ics:
+            y(0): 1
+        - type: ode
+          var: t
+          func: y
+          ode: "y' = t*(y - 1)**Rational(2, 3)"
+          solution: '1'
+          ics:
+            y(0): 1
+
+  - id: diffeq.first-order.review.r08
+    topic: diffeq.autonomous-equations
+    difficulty: 2
+    statement: 'For $y^{\prime} = y(y - 2)(y - 5)^{2}$, find and classify every equilibrium, and give $\lim_{t\to\infty} y(t)$ for $y(0) = 1$ and for $y(0) = 3$.'
+    hints:
+      - >-
+        The equilibria are the zeros of $f(y)$. Draw a phase line and test the sign of $f$ in each interval.
+      - >-
+        The squared factor $(y - 5)^{2}$ never changes sign, so look out for a semistable point.
+    steps:
+      - math: 'f(y) = 0 \iff y = 0,\ 2,\ 5'
+        why: Read the zeros off the factored form.
+        check:
+          type: solve
+          var: y
+          equation: 'y*(y - 2)*(y - 5)**2 = 0'
+          solutions: ['0', '2', '5']
+      - math: 'f(-1) = 108 > 0,\quad f(1) = -16 < 0,\quad f(3) = 12 > 0,\quad f(6) = 24 > 0'
+        why: One test value per interval gives the direction of flow on the phase line.
+        check:
+          type: value
+          expr: '1*(1 - 2)*(1 - 5)**2'
+          value: '-16'
+      - math: 'f^{\prime}(0) = -50 < 0,\qquad f^{\prime}(2) = 18 > 0,\qquad f^{\prime}(5) = 0'
+        why: Linearization confirms $0$ stable and $2$ unstable; it is inconclusive at $5$, where the sign chart shows flow upward on both sides (semistable).
+        check:
+          type: derivative
+          var: y
+          f: 'y*(y - 2)*(y - 5)**2'
+          at: 0
+          answer: '-50'
+      - math: 'y(0) = 1 \to 0,\qquad y(0) = 3 \to 5'
+        why: From $1$ the flow goes down to the stable point $0$. From $3$ it rises toward $5$ and can never cross it, because $y \equiv 5$ is also a solution.
+    answer: '$y = 0$ stable, $y = 2$ unstable, $y = 5$ semistable. $y(0) = 1$ gives limit $0$; $y(0) = 3$ gives limit $5$.'
+    commonMistakes:
+      - >-
+        Calling $y = 5$ stable because solutions from below approach it; solutions just above it move away.
+      - >-
+        Concluding from $f^{\prime}(5) = 0$ that $5$ is not an equilibrium.
+    verify:
+      type: stability
+      var: y
+      f: 'y*(y - 2)*(y - 5)**2'
+      equilibria:
+        - value: '0'
+          kind: stable
+        - value: '2'
+          kind: unstable
+        - value: '5'
+          kind: semistable
+
+  - id: diffeq.first-order.review.r09
+    topic: diffeq.integrating-factors-exact
+    difficulty: 2
+    statement: 'Show that $(x^{2} + y^{2} + x)\,dx + xy\,dy = 0$ is not exact, find an integrating factor, and solve with $y(1) = 1$ (implicit answer).'
+    hints:
+      - >-
+        $M_y = 2y$ and $N_x = y$. Is $\frac{M_y - N_x}{N}$ a function of $x$ only?
+      - >-
+        $\mu(x) = e^{\int (M_y - N_x)/N\,dx}$.
+      - >-
+        After multiplying by $\mu$, integrate the new $N$ in $y$: it is the shorter one.
+    steps:
+      - math: '\frac{M_y - N_x}{N} = \frac{2y - y}{xy} = \frac{1}{x}'
+        why: Not exact because $2y \ne y$, but the ratio depends on $x$ alone, so a $\mu(x)$ exists.
+        check:
+          type: equal
+          lhs: '(2*y - y)/(x*y)'
+          rhs: '1/x'
+      - math: '\mu = e^{\int dx/x} = x'
+        why: For $x > 0$; the sign does not matter since any constant multiple of $\mu$ works.
+      - math: '(x^{3} + xy^{2} + x^{2})\,dx + x^{2}y\,dy = 0,\qquad M_y = 2xy = N_x'
+        why: Always recheck exactness after multiplying; it catches algebra slips.
+        check:
+          type: equal
+          lhs: 'Derivative(x**3 + x*y**2 + x**2, y)'
+          rhs: 'Derivative(x**2*y, x)'
+      - math: 'F = \frac{x^{2}y^{2}}{2} + \frac{x^{4}}{4} + \frac{x^{3}}{3}'
+        why: Integrate $x^2y$ in $y$, then add the $x$-only terms that $F_x$ must produce.
+      - math: '3x^{4} + 4x^{3} + 6x^{2}y^{2} = C,\qquad (1, 1):\ C = 13'
+        why: Multiply $F$ by $12$ to clear fractions, then plug in the initial point.
+        check:
+          type: value
+          expr: '3 + 4 + 6'
+          value: '13'
+    answer: '$\mu = x$; $3x^{4} + 4x^{3} + 6x^{2}y^{2} = 13$'
+    commonMistakes:
+      - >-
+        Using $\frac{N_x - M_y}{N}$, which gives $\mu = 1/x$ and an equation that is still not exact.
+      - >-
+        Multiplying only $M$ by the integrating factor.
+    verify:
+      type: ode-implicit
+      var: x
+      F: '3*x**4 + 4*x**3 + 6*x**2*y**2'
+      M: 'x**2 + y**2 + x'
+      N: 'x*y'
+      at: [1, 1]
+      C: 13
+
+  - id: diffeq.first-order.review.r10
+    topic: diffeq.modeling-population-finance
+    difficulty: 2
+    statement: 'An engineer opens a retirement account with a zero balance. Contributions arrive continuously at $1000e^{0.03t}$ dollars per year (they grow $3\%$ per year with salary), and the account earns $6\%$ compounded continuously. Find the balance $S(t)$ and its value after $30$ years.'
+    hints:
+      - >-
+        Rate of change = interest + deposits: $S^{\prime} = 0.06S + 1000e^{0.03t}$, $S(0) = 0$.
+      - >-
+        Integrating factor $e^{-0.06t}$; the right side becomes $1000e^{-0.03t}$.
+    steps:
+      - math: 'S^{\prime} - 0.06S = 1000e^{0.03t},\qquad S(0) = 0'
+        why: Linear with constant coefficient; the forcing is an exponential with a different rate than $0.06$.
+      - math: '\left(e^{-0.06t}S\right)^{\prime} = 1000e^{-0.03t} \;\Rightarrow\; e^{-0.06t}S = -\frac{100\,000}{3}e^{-0.03t} + C'
+        why: Multiply by $\mu = e^{-0.06t}$ and integrate; $\int e^{-0.03t}dt = -\frac{1}{0.03}e^{-0.03t}$.
+        check:
+          type: antiderivative
+          var: t
+          integrand: '1000*exp(-3*t/100)'
+          answer: '-100000/3*exp(-3*t/100)'
+      - math: 'S(0) = 0 \;\Rightarrow\; C = \frac{100\,000}{3},\qquad S = \frac{100\,000}{3}\left(e^{0.06t} - e^{0.03t}\right)'
+        why: Multiply back by $e^{0.06t}$.
+        part: 0
+        expr: '100000/3*(exp(3*t/50) - exp(3*t/100))'
+      - math: 'S(30) = \frac{100\,000}{3}\left(e^{1.8} - e^{0.9}\right) \approx 119\,668'
+        why: Contributions total only about $46\,000$ dollars; compounding supplies the rest.
+        part: 1
+        expr: '100000/3*(exp(Rational(9, 5)) - exp(Rational(9, 10)))'
+    answer: '$S(t) = \tfrac{100\,000}{3}\left(e^{0.06t} - e^{0.03t}\right)$; $S(30) \approx 119\,668$ dollars'
+    commonMistakes:
+      - >-
+        Treating the deposit rate as constant $1000$ instead of $1000e^{0.03t}$.
+      - >-
+        Getting the sign of the interest term wrong in standard form: $S^{\prime} - 0.06S$, so $\mu = e^{-0.06t}$.
+    verify:
+      type: multi
+      parts:
+        - type: ode
+          var: t
+          func: S
+          ode: "S' = 3*S/50 + 1000*exp(3*t/100)"
+          solution: '100000/3*(exp(3*t/50) - exp(3*t/100))'
+          ics:
+            S(0): 0
+        - type: value
+          expr: '100000/3*(exp(Rational(9, 5)) - exp(Rational(9, 10)))'
+          value: '119668.145108533'
+
+  - id: diffeq.first-order.review.r11
+    topic: diffeq.modeling-mechanics
+    difficulty: 2
+    statement: 'A $500$ kg boat starts from rest. Its engine gives a constant thrust of $1000$ N and the water drag is $50v$ N. Find $v(t)$, the time to reach $15$ m/s, and the distance covered by then.'
+    hints:
+      - >-
+        Newton: $500v^{\prime} = 1000 - 50v$. Divide by the mass.
+      - >-
+        The terminal speed is where thrust equals drag; then $v = v_T(1 - e^{-t/\tau})$.
+      - >-
+        Distance is $\int_0^{t_1} v\,dt$.
+    steps:
+      - math: 'v^{\prime} = 2 - 0.1v,\qquad v(0) = 0'
+        why: Net force divided by mass. The equilibrium speed is $v_T = 20$ m/s.
+      - math: 'v(t) = 20\left(1 - e^{-t/10}\right)'
+        why: Linear with constant coefficients; the gap $20 - v$ decays with time constant $10$ s.
+        part: 0
+        expr: '20*(1 - exp(-t/10))'
+      - math: '20\left(1 - e^{-t/10}\right) = 15 \;\Rightarrow\; e^{-t/10} = \tfrac14 \;\Rightarrow\; t_1 = 10\ln 4 \approx 13.9\ \text{s}'
+        why: Isolate the exponential and take logarithms.
+        part: 1
+        expr: '10*log(4)'
+      - math: 'x(t_1) = \int_0^{t_1} 20\left(1 - e^{-t/10}\right)dt = 20t_1 - 200\left(1 - e^{-t_1/10}\right) = 200\ln 4 - 150 \approx 127\ \text{m}'
+        why: Use $e^{-t_1/10} = \frac14$ to simplify the exponential exactly.
+        part: 2
+        expr: '200*log(4) - 150'
+    answer: '$v = 20(1 - e^{-t/10})$ m/s; $t = 10\ln 4 \approx 13.9$ s; distance $200\ln 4 - 150 \approx 127$ m'
+    commonMistakes:
+      - >-
+        Forgetting to divide the drag coefficient by the mass, which gives $v^{\prime} = 2 - 50v$.
+      - >-
+        Computing the distance as $v \cdot t$ although the speed is not constant.
+    verify:
+      type: multi
+      parts:
+        - type: ode
+          var: t
+          func: v
+          ode: "500*v' = 1000 - 50*v"
+          solution: '20*(1 - exp(-t/10))'
+          ics:
+            v(0): 0
+        - type: solve
+          var: t
+          equation: '20*(1 - exp(-t/10)) = 15'
+          solutions: ['10*log(4)']
+        - type: definite
+          var: t
+          integrand: '20*(1 - exp(-t/10))'
+          lower: '0'
+          upper: '10*log(4)'
+          value: '200*log(4) - 150'
+
+  - id: diffeq.first-order.review.r12
+    topic: diffeq.modeling-mixing-cooling
+    difficulty: 3
+    statement: 'A $500$ L tank holds $20$ kg of dissolved salt. Brine enters at $5$ L/min, but its concentration fades as the supply runs out: $2e^{-t/50}$ kg/L. The well-mixed solution leaves at $5$ L/min. Find the amount of salt $x(t)$, and the maximum amount and when it occurs.'
+    hints:
+      - >-
+        Rate in $= 5 \cdot 2e^{-t/50}$; rate out $= 5 \cdot \frac{x}{500}$. The volume stays $500$ L.
+      - >-
+        $x^{\prime} + \frac{x}{100} = 10e^{-t/50}$ is linear with $\mu = e^{t/100}$.
+      - >-
+        For the maximum, write $u = e^{-t/100}$: then $x$ is a quadratic in $u$.
+    steps:
+      - math: 'x^{\prime} = 10e^{-t/50} - \frac{x}{100},\qquad x(0) = 20'
+        why: Rate in minus rate out, each being flow rate times concentration.
+      - math: '\left(e^{t/100}x\right)^{\prime} = 10e^{-t/100} \;\Rightarrow\; e^{t/100}x = -1000e^{-t/100} + C'
+        why: Multiply by $\mu = e^{t/100}$; the exponents combine to $-\frac{t}{100}$.
+        check:
+          type: antiderivative
+          var: t
+          integrand: '10*exp(-t/100)'
+          answer: '-1000*exp(-t/100)'
+      - math: 'x(0) = 20 \;\Rightarrow\; C = 1020,\qquad x(t) = 1020e^{-t/100} - 1000e^{-t/50}'
+        why: Then multiply by $e^{-t/100}$. Both terms decay, so the salt eventually washes out.
+        part: 0
+        expr: '1020*exp(-t/100) - 1000*exp(-t/50)'
+      - math: 'x = 1020u - 1000u^{2},\quad u = e^{-t/100} \;\Rightarrow\; u^{*} = 0.51'
+        why: The vertex of a downward parabola is at $u = \frac{1020}{2000}$; since $0 < 0.51 < 1$ it is reached at a positive time.
+      - math: 't^{*} = 100\ln\frac{100}{51} \approx 67.3\ \text{min},\qquad x_{\max} = 1020(0.51) - 1000(0.51)^{2} = 260.1\ \text{kg}'
+        why: Solve $e^{-t/100} = 0.51$. At that time inflow of salt exactly balances outflow ($x^{\prime} = 0$).
+        part: 1
+        expr: '100*log(Rational(100, 51))'
+    answer: '$x(t) = 1020e^{-t/100} - 1000e^{-t/50}$ kg; maximum $260.1$ kg at $t = 100\ln\tfrac{100}{51} \approx 67.3$ min'
+    commonMistakes:
+      - >-
+        Using the inflow concentration $2$ kg/L as a constant.
+      - >-
+        Writing the outflow as $\frac{x}{500}$ per minute, forgetting to multiply by the $5$ L/min flow rate.
+    verify:
+      type: multi
+      parts:
+        - type: ode
+          var: t
+          func: x
+          ode: "x' = 10*exp(-t/50) - x/100"
+          solution: '1020*exp(-t/100) - 1000*exp(-t/50)'
+          ics:
+            x(0): 20
+        - type: solve
+          var: t
+          equation: '-Rational(51, 5)*exp(-t/100) + 20*exp(-t/50) = 0'
+          solutions: ['100*log(Rational(100, 51))']
+        - type: value
+          expr: '1020*Rational(51, 100) - 1000*Rational(51, 100)**2'
+          value: '260.1'
+
+  - id: diffeq.first-order.review.r13
+    topic: diffeq.numerical-methods
+    difficulty: 3
+    statement: 'For $y^{\prime} = 2t - y$, $y(0) = 1$: (a) use Euler''s method to approximate $y(1)$ with $h = 0.5$ and with $h = 0.25$; (b) using the exact solution, compare the errors and explain the ratio; (c) form the Richardson estimate $2y_{h/2} - y_h$ and find its error.'
+    hints:
+      - >-
+        Euler: $y_{n+1} = y_n + h\,(2t_n - y_n)$.
+      - >-
+        The exact solution is $y = 2t - 2 + 3e^{-t}$, so $y(1) = 3/e$.
+      - >-
+        Euler is first order: halving $h$ should roughly halve the error. Richardson cancels that leading error term.
+    steps:
+      - math: 'h = 0.5:\quad y_1 = 1 + 0.5(0 - 1) = 0.5,\quad y_2 = 0.5 + 0.5(1 - 0.5) = 0.75'
+        why: Two steps reach $t = 1$; the slope is evaluated at the left end of each step.
+        part: 0
+        check:
+          type: euler
+          var: t
+          rhs: '2*t - y'
+          x0: 0
+          y0: 1
+          h: 0.5
+          n: 2
+          value: '0.75'
+      - math: 'h = 0.25:\quad 0.75,\ 0.6875,\ 0.765625,\ 0.94921875'
+        why: Four steps; for example $y_4 = 0.765625 + 0.25(1.5 - 0.765625)$.
+        part: 1
+        check:
+          type: euler
+          var: t
+          rhs: '2*t - y'
+          x0: 0
+          y0: 1
+          h: 0.25
+          n: 4
+          value: '0.94921875'
+      - math: 'y = 2t - 2 + 3e^{-t},\qquad y(1) = \frac{3}{e} \approx 1.10364'
+        why: Linear equation; $\mu = e^{t}$ and $\int 2te^{t}\,dt = 2(t - 1)e^{t}$.
+        check:
+          type: ode
+          var: t
+          func: y
+          ode: "y' = 2*t - y"
+          solution: '2*t - 2 + 3*exp(-t)'
+          ics:
+            y(0): 1
+      - math: 'E_{0.5} \approx 0.354,\qquad E_{0.25} \approx 0.154,\qquad \frac{E_{0.5}}{E_{0.25}} \approx 2.3'
+        why: For a first-order method the ratio tends to $2$ as $h \to 0$; with steps this large it is not there yet.
+        check:
+          type: value
+          expr: '3*exp(-1) - Rational(243, 256)'
+          value: '0.154419573514327'
+      - math: '2(0.94921875) - 0.75 = 1.1484375,\qquad \text{error} \approx 0.045'
+        why: If $E \approx Ch$, then $2y_{h/2} - y_h$ cancels the $Ch$ term, a big gain for no extra function evaluations.
+        part: 2
+        expr: '2*Rational(243, 256) - Rational(3, 4)'
+    answer: '(a) $y_{0.5}(1) = 0.75$, $y_{0.25}(1) = 0.94921875$. (b) Exact $3/e \approx 1.1036$; errors $\approx 0.354$ and $0.154$, ratio $\approx 2.3$ (first order). (c) $1.1484$, error $\approx 0.045$.'
+    commonMistakes:
+      - >-
+        Evaluating the slope at the new time $t_{n+1}$ (that is backward Euler, not Euler).
+      - >-
+        Expecting the error to drop by $4$ when $h$ is halved; that is the behaviour of a second-order method like Heun.
+    verify:
+      type: multi
+      parts:
+        - type: euler
+          var: t
+          rhs: '2*t - y'
+          x0: 0
+          y0: 1
+          h: 0.5
+          n: 2
+          value: '0.75'
+        - type: euler
+          var: t
+          rhs: '2*t - y'
+          x0: 0
+          y0: 1
+          h: 0.25
+          n: 4
+          value: '0.94921875'
+        - type: value
+          expr: '2*Rational(243, 256) - Rational(3, 4)'
+          value: '1.1484375'
+
+  - id: diffeq.first-order.review.r14
+    topic: diffeq.modeling-mixing-cooling
+    difficulty: 3
+    statement: 'A power transistor on a heat sink is switched on at $t = 0$. Its case temperature obeys Newton''s law with a constant heat input, $T^{\prime} = k\,(T_\infty - T)$, where $k$ and the steady-state temperature $T_\infty$ are unknown. Readings: $25^\circ$C at $t = 0$, $55^\circ$C at $t = 5$ min, $73^\circ$C at $t = 10$ min. Find $T_\infty$, $k$, and when the case reaches $95^\circ$C.'
+    hints:
+      - >-
+        The solution is $T = T_\infty - (T_\infty - 25)e^{-kt}$. Write $A = T_\infty - 25$ and $q = e^{-5k}$.
+      - >-
+        The two readings give $A(1 - q) = 30$ and $A(1 - q^{2}) = 48$. Divide them, using $1 - q^{2} = (1 - q)(1 + q)$.
+    steps:
+      - math: 'T - 25 = A\left(1 - e^{-kt}\right),\qquad A = T_\infty - 25'
+        why: Solve the linear equation with $T(0) = 25$; the rise above the starting temperature is a saturating exponential.
+      - math: '1 + q = \frac{48}{30} = 1.6 \;\Rightarrow\; q = e^{-5k} = 0.6'
+        why: Equally spaced readings make the ratio collapse to $1 + q$, which removes $A$.
+      - math: 'A = \frac{30}{1 - 0.6} = 75 \;\Rightarrow\; T_\infty = 100^\circ\text{C},\qquad k = \frac{\ln(5/3)}{5} \approx 0.102\ \text{min}^{-1}'
+        why: Back-substitute into the first reading, then take logarithms of $e^{-5k} = 0.6$.
+        part: 1
+        expr: 'log(Rational(5, 3))/5'
+      - math: 'T(t) = 100 - 75(0.6)^{t/5}'
+        why: Rewriting $e^{-kt}$ as $q^{t/5}$ keeps the numbers exact.
+        part: 0
+        expr: '100 - 75*Rational(3, 5)**(t/5)'
+      - math: '75(0.6)^{t/5} = 5 \;\Rightarrow\; t = \frac{5\ln 15}{\ln(5/3)} \approx 26.5\ \text{min}'
+        why: That is about $2.7$ time constants ($1/k \approx 9.8$ min), consistent with closing $14/15$ of the gap.
+        part: 2
+        expr: '5*log(15)/log(Rational(5, 3))'
+    answer: '$T_\infty = 100^\circ$C, $k = \tfrac{\ln(5/3)}{5} \approx 0.102$ per min, $T = 100 - 75(0.6)^{t/5}$; it reaches $95^\circ$C at $t \approx 26.5$ min.'
+    commonMistakes:
+      - >-
+        Assuming $T_\infty$ is the room temperature $25^\circ$C; with a heat input it is not.
+      - >-
+        Trying to solve for $k$ from one reading alone, which needs $T_\infty$ first.
+    verify:
+      type: multi
+      parts:
+        - type: ode
+          var: t
+          func: T
+          ode: "T' = log(Rational(5, 3))/5*(100 - T)"
+          solution: '100 - 75*Rational(3, 5)**(t/5)'
+          ics:
+            T(0): 25
+            T(5): 55
+            T(10): 73
+        - type: value
+          expr: 'log(Rational(5, 3))/5'
+          value: '0.102165124753198'
+        - type: solve
+          var: t
+          equation: '100 - 75*Rational(3, 5)**(t/5) = 95'
+          solutions: ['5*log(15)/log(Rational(5, 3))']

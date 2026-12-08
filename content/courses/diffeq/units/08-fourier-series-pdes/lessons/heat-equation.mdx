@@ -1,8 +1,191 @@
 ---
 id: diffeq.heat-equation
 title: The heat equation
-status: planned
+status: ready
 prerequisites:
   - diffeq.separation-of-variables
-estMinutes: 25
+estMinutes: 55
+description: Solve the one-dimensional heat equation for rods with ends held at zero, insulated ends and ends held at fixed nonzero temperatures (by subtracting the steady state), and read off how fast each Fourier mode decays.
+flags: [important-ee]
+summary:
+  - label: Heat (diffusion) equation
+    tex: 'u_t = k\,u_{xx},\qquad k = \frac{\kappa}{\rho c}\ \text{(thermal diffusivity)}'
+  - label: Ends held at 0
+    tex: 'u = \sum_{n=1}^{\infty} b_n e^{-k(n\pi/L)^2t}\sin\frac{n\pi x}{L},\quad b_n = \frac2L\int_0^L f(x)\sin\frac{n\pi x}{L}\,dx'
+  - label: Insulated ends
+    tex: 'u = \frac{a_0}{2} + \sum_{n=1}^{\infty} a_n e^{-k(n\pi/L)^2t}\cos\frac{n\pi x}{L}\ \to\ \frac1L\int_0^L f\,dx'
+  - label: Ends held at T₁, T₂
+    tex: 'u = \underbrace{T_1 + (T_2 - T_1)\frac{x}{L}}_{v(x)} + w,\quad w \text{ solves the zero-end problem with } w(x, 0) = f - v'
+  - label: Slowest time constant (zero ends)
+    tex: '\tau_1 = \frac{L^2}{\pi^2 k},\qquad \text{mode } n \text{ decays } n^2 \text{ times faster}'
 ---
+
+## Heat spreads by evening out curvature
+
+Picture a thin metal rod along $0 \le x \le L$ with its sides insulated, so heat moves only along the rod. Let $u(x, t)$ be the temperature. Two physical laws give the equation:
+
+- **Fourier's law**: heat flows from hot to cold at a rate proportional to the temperature gradient, flux $= -\kappa u_x$.
+- **Conservation of energy**: the heat that piles up in a short piece raises its temperature, $\rho c\,u_t = -(\text{flux})_x$.
+
+Put them together:
+$$
+u_t = k\,u_{xx},\qquad k = \frac{\kappa}{\rho c}\ (\text{thermal diffusivity, } \text{m}^2/\text{s}).
+$$
+Read it as a rule about shape. Where the graph of $u$ is **concave up** ($u_{xx} > 0$, a cold dip between warmer neighbors), $u_t > 0$ and the dip fills in. Where it is **concave down** (a hot spot), it cools. Every bump gets flattened, and **sharp** bumps (large curvature) get flattened fastest. That one sentence explains everything below: why high Fourier modes die first, why heat-equation solutions are smooth the instant $t > 0$, and why the long-time answer is the flattest profile the ends allow.
+
+To pin down a solution you need an **initial condition** $u(x, 0) = f(x)$ and one **boundary condition** at each end. The three you meet most:
+
+| End condition | Math | Physical picture |
+| --- | --- | --- |
+| Fixed temperature (Dirichlet) | $u(0, t) = T_1$ | End clamped to a large heat sink or ice bath |
+| Insulated (Neumann) | $u_x(0, t) = 0$ | No heat crosses the end |
+| Mixed | $u(0, t) = 0$, $u_x(L, t) = 0$ | A cooling fin: base on the sink, tip insulated |
+
+Pick a starting profile and boundary condition below and drag time forward. Watch the bars: each is one Fourier mode, and they disappear from right to left.
+
+<HeatRod profile="uniform" bc="dirichlet" />
+
+## Ends held at zero
+
+The previous lesson did the separation once and for all: $u = X(x)T(t)$ with $X(0) = X(L) = 0$ gives $X_n = \sin\frac{n\pi x}{L}$, $\lambda_n = \left(\frac{n\pi}{L}\right)^2$, and then $T_n^{\prime} = -k\lambda_nT_n$, so $T_n = e^{-k\lambda_nt}$.
+
+<Theorem name="Heat equation, ends at zero">
+The solution of $u_t = ku_{xx}$ on $0 < x < L$ with $u(0, t) = u(L, t) = 0$ and $u(x, 0) = f(x)$ is
+$$
+u(x, t) = \sum_{n=1}^{\infty} b_n\,e^{-n^2\pi^2kt/L^2}\sin\frac{n\pi x}{L},\qquad b_n = \frac2L\int_0^L f(x)\sin\frac{n\pi x}{L}\,dx,
+$$
+the **Fourier sine series** of $f$ (its odd extension) with each term multiplied by its own decaying exponential.
+</Theorem>
+
+For any $t > 0$ the factors $e^{-n^2\pi^2kt/L^2}$ crush the high harmonics so fast that the series converges extremely well, even if $f$ has jumps. That is the precise meaning of "the heat equation smooths instantly."
+
+## Insulated ends
+
+With $u_x(0, t) = u_x(L, t) = 0$ the eigenfunctions are $\cos\frac{n\pi x}{L}$, **including** $n = 0$ (the constant), whose time factor is $e^{0} = 1$.
+
+<Theorem name="Heat equation, insulated ends">
+$$
+u(x, t) = \frac{a_0}{2} + \sum_{n=1}^{\infty} a_n\,e^{-n^2\pi^2kt/L^2}\cos\frac{n\pi x}{L},\qquad a_n = \frac2L\int_0^L f(x)\cos\frac{n\pi x}{L}\,dx.
+$$
+As $t \to \infty$, $u \to \dfrac{a_0}{2} = \dfrac1L\displaystyle\int_0^L f(x)\,dx$, the **average** initial temperature.
+</Theorem>
+
+Physically: no heat leaves, so total heat (proportional to $\int u\,dx$) is conserved, and the rod settles at the temperature that holds that same heat uniformly.
+
+## Ends at nonzero temperatures: subtract the steady state
+
+Separation needs **homogeneous** boundary conditions. If $u(0, t) = T_1$ and $u(L, t) = T_2$, first find the **steady state** $v(x)$: a solution that does not depend on $t$. Then $v^{\prime\prime} = 0$, so $v$ is a straight line through the end temperatures:
+$$
+v(x) = T_1 + (T_2 - T_1)\frac{x}{L}.
+$$
+The **transient** $w = u - v$ satisfies $w_t = kw_{xx}$ (because $v_t = 0 = v_{xx}$), with $w(0, t) = w(L, t) = 0$ and $w(x, 0) = f(x) - v(x)$. That is the zero-end problem, which you already know how to solve.
+
+<KeyIdea>Long-time behavior first, details second: find the steady state $v$ (it is where the solution is going), then solve a zero-boundary problem for the difference $u - v$, whose modes all decay.</KeyIdea>
+
+The same trick handles a steady internal source, $u_t = ku_{xx} + q(x)$ (Joule heating in a wire): the steady state now solves $kv^{\prime\prime} = -q$, and $w = u - v$ again satisfies the plain heat equation with zero ends.
+
+## How fast does it decay?
+
+Mode $n$ in the zero-end problem has **time constant**
+$$
+\tau_n = \frac{L^2}{n^2\pi^2k},
+$$
+so the slowest mode, $n = 1$, sets the time scale of the whole process and mode $n$ dies $n^2$ times faster. Two consequences worth remembering:
+
+- **Length squared.** Double the rod and it takes four times as long to cool. Diffusion time scales like $L^2/k$, not $L$.
+- **One term is enough, soon.** Once $kt/L^2$ is about $0.1$, the $n = 3$ mode has shrunk by a factor $e^{-8\pi^2(0.1)} \approx 4\times 10^{-4}$ relative to $n = 1$, and the whole solution is essentially $b_1e^{-t/\tau_1}\sin\frac{\pi x}{L}$. Engineers quote a single thermal time constant for this reason.
+
+For insulated ends the constant mode never decays, and the approach to the average is governed by $n = 1$ with the same $\tau_1$.
+
+## Worked examples
+
+<WorkedExample title="A hot copper bar dropped into ice water">
+A copper bar of length $L = 0.10$ m ($k \approx 1.1\times 10^{-4}\ \text{m}^2/\text{s}$) with insulated sides is at a uniform $100^\circ$C. At $t = 0$ both ends are put in ice water and held at $0^\circ$C. Find $u(x, t)$ and estimate when the center reaches $50^\circ$C.
+
+<Solution>
+Here $f(x) = 100$, so
+$$
+b_n = \frac2L\int_0^L 100\sin\frac{n\pi x}{L}\,dx = \frac{200}{n\pi}\bigl(1 - (-1)^n\bigr) = \begin{cases} \dfrac{400}{n\pi}, & n \text{ odd} \\ 0, & n \text{ even.} \end{cases}
+$$
+$$
+u(x, t) = \frac{400}{\pi}\sum_{n\ \text{odd}}\frac1n\,e^{-n^2\pi^2kt/L^2}\sin\frac{n\pi x}{L}.
+$$
+At the center, $\sin\frac{n\pi}{2} = \pm 1$. Keep only $n = 1$ (justified below):
+$$
+\frac{400}{\pi}e^{-t/\tau_1} = 50,\qquad \tau_1 = \frac{L^2}{\pi^2k} = \frac{0.01}{\pi^2(1.1\times 10^{-4})} \approx 9.2\ \text{s},
+$$
+so $t = \tau_1\ln\frac{8}{\pi} \approx 9.2(0.935) \approx 8.6$ s. Justification: the ratio of the $n = 3$ term to the $n = 1$ term at the center is $\frac13e^{-8t/\tau_1} = \frac13e^{-8(0.935)} \approx 2\times 10^{-4}$, so dropping it changes nothing visible.
+</Solution>
+</WorkedExample>
+
+<WorkedExample title="Insulated ends: settling to the average">
+Solve $u_t = u_{xx}$ on $0 < x < \pi$ with $u_x(0, t) = u_x(\pi, t) = 0$ and $u(x, 0) = x$.
+
+<Solution>
+Cosine coefficients with $L = \pi$:
+$$
+a_0 = \frac2\pi\int_0^\pi x\,dx = \pi,\qquad a_n = \frac2\pi\int_0^\pi x\cos nx\,dx = \frac{2\bigl((-1)^n - 1\bigr)}{\pi n^2}.
+$$
+(Integrate by parts: $\int_0^\pi x\cos nx\,dx = \left[\frac{x\sin nx}{n}\right]_0^\pi + \left[\frac{\cos nx}{n^2}\right]_0^\pi = \frac{(-1)^n - 1}{n^2}$.) Only odd $n$ survive, with $a_n = -\frac{4}{\pi n^2}$:
+$$
+u(x, t) = \frac\pi2 - \frac4\pi\left(e^{-t}\cos x + \frac{e^{-9t}\cos 3x}{9} + \frac{e^{-25t}\cos 5x}{25} + \cdots\right).
+$$
+As $t \to \infty$, $u \to \frac\pi2$, the average of $x$ over $[0, \pi]$. The hot right end and the cold left end trade heat until they agree; none leaves the rod.
+</Solution>
+</WorkedExample>
+
+<WorkedExample title="A rod between a heat sink and a hot component">
+A rod with $k = 1$ and $L = 1$ starts at room temperature $20^\circ$C. At $t = 0$ its left end stays at $20^\circ$C (bolted to a heat sink) while its right end is attached to a component at $60^\circ$C. Find $u(x, t)$.
+
+<Solution>
+**Steady state.** $v(x) = 20 + 40x$.
+
+**Transient.** $w = u - v$ solves $w_t = w_{xx}$, $w(0, t) = w(1, t) = 0$, and $w(x, 0) = 20 - (20 + 40x) = -40x$. Its sine coefficients:
+$$
+b_n = 2\int_0^1 (-40x)\sin n\pi x\,dx = -80\cdot\frac{(-1)^{n+1}}{n\pi} = \frac{80(-1)^n}{n\pi}.
+$$
+**Answer.**
+$$
+u(x, t) = 20 + 40x + \frac{80}{\pi}\sum_{n=1}^{\infty}\frac{(-1)^n}{n}\,e^{-n^2\pi^2t}\sin n\pi x.
+$$
+Check at $t = 0$: the sum is the sine series of $-40x$, so $u(x, 0) = 20$ for $0 \le x < 1$. (At $x = 1$ the series gives $60$, the boundary value: the jump between initial and boundary data is exactly what the series smooths out at once.) The time constant is $1/\pi^2 \approx 0.10$, so after $t \approx 0.5$ the rod is within $1^\circ$C of the straight-line profile.
+</Solution>
+</WorkedExample>
+
+<WorkedExample title="Excess carriers in a thin semiconductor layer">
+Excess electrons in a thin $p$-type silicon layer of thickness $W = 10\ \mu\text{m}$ diffuse with $D = 36\ \text{cm}^2/\text{s}$ and (ignoring bulk recombination) obey $n_t = Dn_{xx}$. Both surfaces recombine carriers so fast that $n = 0$ there. A light pulse creates $n(x, 0) = N_0\sin\frac{\pi x}{W}$. How long until the carrier population falls by a factor of $e$?
+
+<Solution>
+The initial profile is exactly the first sine mode, so
+$$
+n(x, t) = N_0\,e^{-\pi^2Dt/W^2}\sin\frac{\pi x}{W},
+$$
+with effective lifetime $\tau = \frac{W^2}{\pi^2D} = \frac{(10^{-3}\ \text{cm})^2}{\pi^2(36\ \text{cm}^2/\text{s})} \approx 2.8\ \text{ns}$. Device physicists call this the **surface-limited lifetime**: in a thin layer with fast surface recombination, the diffusion time to the surfaces, not the bulk lifetime, sets how quickly a photodetector or solar cell loses its carriers. Halve $W$ and it drops by four.
+</Solution>
+</WorkedExample>
+
+<Callout kind="ee" title="Why an EE cares">
+- **Thermal design.** Heat sinks, PCB copper pours and die attach are judged by thermal time constants $\sim L^2/k$. A power transistor's junction temperature during a short pulse is a heat-equation transient; datasheets plot it as the transient thermal impedance curve.
+- **Semiconductor fabrication.** Dopant diffusion during a furnace step obeys Fick's second law $C_t = DC_{xx}$, the same equation. The junction depth grows like $\sqrt{Dt}$: with $D \sim 10^{-13}\ \text{cm}^2/\text{s}$ for boron near $1100^\circ$C, an hour moves dopant about $2\sqrt{Dt} \approx 0.4\ \mu\text{m}$.
+- **Carrier diffusion** in diodes, BJT bases and photodetectors (the last example) is diffusion with recombination, $n_t = Dn_{xx} - n/\tau$.
+- **RC interconnect.** A long on-chip wire with resistance $r$ and capacitance $c$ per unit length obeys $V_t = \frac{1}{rc}V_{xx}$: a heat equation for voltage. Its delay grows like $rc\ell^2$, which is why long wires get repeaters.
+</Callout>
+
+<Callout kind="warning">
+- Using the full-range Fourier formulas ($\frac1L\int_{-L}^{L}$) instead of the half-range sine or cosine formulas ($\frac2L\int_0^L$). The rod lives on $[0, L]$.
+- Forgetting the square: the exponent is $-k\left(\frac{n\pi}{L}\right)^2t$, not $-k\frac{n\pi}{L}t$.
+- Applying separation directly when the ends are not zero. Subtract the steady state first, and remember the transient starts at $f - v$, not at $f$.
+- Dropping $a_0/2$ for insulated ends. It is the final temperature.
+- Using a sine series for insulated ends (or a cosine series for fixed ends): the boundary conditions decide.
+</Callout>
+
+<Callout kind="tip" title="Know the answer before you solve">
+Three sanity checks catch most errors before any integral: (1) the solution must approach the steady state $v(x)$ (zero, the average, or the straight line); (2) by the **maximum principle**, with no internal source $u$ never exceeds the largest of the initial and boundary temperatures, so a computed overshoot means a sign error; (3) the slowest time constant is $L^2/(\pi^2k)$ for both ends fixed or both insulated, but $4L^2/(\pi^2k)$ (four times longer) for one end fixed and one insulated, because the slowest mixed mode is a quarter-wave $\sin\frac{\pi x}{2L}$.
+</Callout>
+
+## Further reading
+
+- Paul Dawkins, [*Solving the Heat Equation*](https://tutorial.math.lamar.edu/Classes/DE/SolvingHeatEquation.aspx) and [*Heat Equation with Non-Zero Temperature Boundaries*](https://tutorial.math.lamar.edu/Classes/DE/HeatEqnNonZero.aspx), Paul's Online Notes.
+- Jiří Lebl, *Notes on Diffy Qs*, [§4.6 PDEs, separation of variables, and the heat equation](https://www.jirka.org/diffyqs/html/heateq_section.html).
+- MIT OpenCourseWare 18.03, [*Differential Equations*](https://ocw.mit.edu/courses/18-03-differential-equations-spring-2010/), the unit on Fourier series and the heat equation.
+- Boyce and DiPrima, §10.5 (heat conduction, separation of variables) and §10.6 (other heat conduction problems: nonhomogeneous and insulated ends).

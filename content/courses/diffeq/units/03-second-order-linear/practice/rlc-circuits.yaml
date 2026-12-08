@@ -1,0 +1,562 @@
+topic: diffeq.rlc-circuits
+problems:
+  - id: diffeq.rlc-circuits.p01
+    difficulty: 1
+    statement: 'A series RLC circuit has $L = 1$ H and $C = 0.01$ F. Find the critical resistance $R_c$, and say whether the circuit is overdamped, critically damped or underdamped when $R = 10\ \Omega$ and when $R = 30\ \Omega$.'
+    hints:
+      - >-
+        The characteristic polynomial is $Lr^2 + Rr + \frac{1}{C}$. Critical damping means its discriminant is zero.
+      - >-
+        $R^2 - \frac{4L}{C} = 0$ gives $R_c = 2\sqrt{L/C}$.
+    steps:
+      - math: 'r^2 + Rr + 100 = 0,\qquad R^2 - 400 = 0'
+        why: With $L = 1$ and $1/C = 100$, the discriminant of the characteristic polynomial is $R^2 - 4L/C = R^2 - 400$.
+        check:
+          type: solve
+          var: R
+          equation: 'R**2 - 400 = 0'
+          solutions: ['20', '-20']
+      - math: 'R_c = 2\sqrt{L/C} = 2\sqrt{100} = 20\ \Omega'
+        why: Resistance is positive, so keep the positive root.
+        expr: '2*sqrt(1/Rational(1, 100))'
+      - math: 'R = 10 < R_c:\ \text{underdamped};\qquad R = 30 > R_c:\ \text{overdamped}'
+        why: In a **series** circuit, more resistance means more damping. Below $R_c$ the roots are complex (a decaying ring); above it they are real and negative.
+        check:
+          type: value
+          expr: '10**2 - 400'
+          value: '-300'
+    answer: '$R_c = 20\ \Omega$; $R = 10\ \Omega$ is underdamped and $R = 30\ \Omega$ is overdamped.'
+    commonMistakes:
+      - >-
+        Using $R_c = 2\sqrt{LC}$, which has the wrong units and gives $0.2\ \Omega$.
+      - >-
+        Reversing the conclusion: in a series circuit a larger resistance damps more.
+    verify:
+      type: value
+      expr: '2*sqrt(1/Rational(1, 100))'
+      value: '20'
+
+  - id: diffeq.rlc-circuits.p02
+    difficulty: 1
+    statement: 'A series circuit with $L = 1$ H, $R = 2\ \Omega$, $C = 0.2$ F and no source has $q(0) = 1$ C and $i(0) = 0$. Find the charge $q(t)$.'
+    hints:
+      - >-
+        KVL gives $q^{\prime\prime} + 2q^{\prime} + 5q = 0$. Find the characteristic roots.
+      - >-
+        $r = -1 \pm 2i$, so $q = e^{-t}(C_1\cos 2t + C_2\sin 2t)$. Remember $i = q^{\prime}$.
+    steps:
+      - math: 'q^{\prime\prime} + 2q^{\prime} + 5q = 0,\qquad r^2 + 2r + 5 = 0 \;\Rightarrow\; r = -1 \pm 2i'
+        why: $Lq^{\prime\prime} + Rq^{\prime} + q/C = 0$ with $1/C = 5$. Here $\alpha = 1$, $\omega_0 = \sqrt5$, $\omega_d = 2$.
+        check:
+          type: solve
+          var: r
+          equation: 'r**2 + 2*r + 5 = 0'
+          solutions: ['-1 + 2*I', '-1 - 2*I']
+          domain: complex
+      - math: 'q = e^{-t}(C_1\cos 2t + C_2\sin 2t)'
+        why: Complex roots $-\alpha \pm i\omega_d$ give a decaying oscillation.
+        check:
+          type: ode
+          var: t
+          func: q
+          ode: "q'' + 2*q' + 5*q = 0"
+          solution: 'exp(-t)*(C1*cos(2*t) + C2*sin(2*t))'
+      - math: 'q(0) = C_1 = 1,\qquad q^{\prime}(0) = -C_1 + 2C_2 = 0 \;\Rightarrow\; C_2 = \tfrac12'
+        why: The initial current is the initial value of $q^{\prime}$. The product rule puts $-C_1$ into $q^{\prime}(0)$.
+        expr: 'exp(-t)*(cos(2*t) + sin(2*t)/2)'
+    answer: '$q(t) = e^{-t}\left(\cos 2t + \tfrac12\sin 2t\right)$ C'
+    commonMistakes:
+      - >-
+        Setting $C_2 = 0$ because $i(0) = 0$, forgetting the $-C_1$ that the decaying exponential contributes to $q^{\prime}(0)$.
+      - >-
+        Writing $\omega_0 = \sqrt5$ as the oscillation frequency; the circuit rings at $\omega_d = 2$.
+    verify:
+      type: ode
+      var: t
+      func: q
+      ode: "q'' + 2*q' + 5*q = 0"
+      solution: 'exp(-t)*(cos(2*t) + sin(2*t)/2)'
+      ics:
+        "q(0)": 1
+        "q'(0)": 0
+
+  - id: diffeq.rlc-circuits.p03
+    difficulty: 1
+    statement: 'A series RLC circuit has $L = 10$ mH, $C = 1\ \mu$F and $R = 5\ \Omega$. Find the resonant frequency $\omega_0$ (rad/s), the quality factor $Q$ and the half-power bandwidth $\Delta\omega$.'
+    hints:
+      - >-
+        $\omega_0 = 1/\sqrt{LC}$; convert to henries and farads first.
+      - >-
+        For a series circuit $Q = \omega_0L/R$ and $\Delta\omega = R/L$; check that $\omega_0/\Delta\omega = Q$.
+    steps:
+      - math: 'LC = 10^{-2}\cdot 10^{-6} = 10^{-8},\qquad \omega_0 = \frac{1}{\sqrt{10^{-8}}} = 10^4\ \text{rad/s}'
+        why: Convert units before plugging in; $f_0 = \omega_0/2\pi \approx 1.59$ kHz.
+        expr: '1/sqrt(Rational(1, 100)*Rational(1, 10**6))'
+      - math: 'Q = \frac{\omega_0L}{R} = \frac{10^4\cdot 10^{-2}}{5} = 20'
+        why: The inductive reactance at resonance divided by the resistance.
+        check:
+          type: value
+          expr: '10**4*Rational(1, 100)/5'
+          value: '20'
+      - math: '\Delta\omega = \frac{R}{L} = \frac{5}{0.01} = 500\ \text{rad/s} = \frac{\omega_0}{Q}'
+        why: The half-power bandwidth of a series circuit is $2\alpha = R/L$, consistent with $\omega_0/Q = 10^4/20$.
+        check:
+          type: value
+          expr: '5/Rational(1, 100)'
+          value: '10**4/20'
+    answer: '$\omega_0 = 10^4$ rad/s, $Q = 20$, $\Delta\omega = 500$ rad/s'
+    commonMistakes:
+      - >-
+        Forgetting the unit prefixes (mH and $\mu$F), which throws $\omega_0$ off by orders of magnitude.
+      - >-
+        Using the parallel formula $Q = R\sqrt{C/L}$ for a series circuit.
+    verify:
+      type: multi
+      parts:
+        - type: value
+          expr: '1/sqrt(Rational(1, 100)*Rational(1, 10**6))'
+          value: '10000'
+        - type: value
+          expr: '10**4*Rational(1, 100)/5'
+          value: '20'
+        - type: value
+          expr: '5/Rational(1, 100)'
+          value: '500'
+
+  - id: diffeq.rlc-circuits.p04
+    difficulty: 2
+    statement: 'At $t = 0$ a $12$ V battery is connected to an uncharged series circuit with $L = 1$ H, $R = 5\ \Omega$ and $C = 0.25$ F (no initial current). Find $q(t)$, the current $i(t)$, and the maximum current.'
+    hints:
+      - >-
+        Solve $q^{\prime\prime} + 5q^{\prime} + 4q = 12$. The particular solution is the final charge $CE$.
+      - >-
+        Roots $-1$ and $-4$ (overdamped). Fit $q(0) = 0$ and $q^{\prime}(0) = 0$, then set $i^{\prime}(t) = 0$.
+    steps:
+      - math: 'q^{\prime\prime} + 5q^{\prime} + 4q = 12,\qquad r^2 + 5r + 4 = (r + 1)(r + 4)'
+        why: KVL with $1/C = 4$. Real distinct roots mean overdamped ($R = 5 > R_c = 2\sqrt{4} = 4$).
+        check:
+          type: solve
+          var: r
+          equation: 'r**2 + 5*r + 4 = 0'
+          solutions: ['-1', '-4']
+      - math: 'q = 3 + C_1e^{-t} + C_2e^{-4t}'
+        why: The constant particular solution is $q_p = CE = 0.25 \cdot 12 = 3$ C, the charge in the final DC state.
+        check:
+          type: ode
+          var: t
+          func: q
+          ode: "q'' + 5*q' + 4*q = 12"
+          solution: '3 + C1*exp(-t) + C2*exp(-4*t)'
+      - math: '3 + C_1 + C_2 = 0,\quad -C_1 - 4C_2 = 0 \;\Rightarrow\; C_1 = -4,\ C_2 = 1'
+        why: $q(0) = 0$ (uncharged) and $q^{\prime}(0) = i(0) = 0$.
+        part: 0
+        expr: '3 - 4*exp(-t) + exp(-4*t)'
+      - math: 'i = q^{\prime} = 4e^{-t} - 4e^{-4t},\qquad i^{\prime} = 0 \iff e^{3t} = 4 \iff t = \tfrac{\ln 4}{3}'
+        why: The current rises from zero and decays back to zero; its peak is where its derivative $-4e^{-t} + 16e^{-4t}$ vanishes.
+        check:
+          type: solve
+          var: t
+          equation: '-4*exp(-t) + 16*exp(-4*t) = 0'
+          solutions: ['log(4)/3']
+      - math: 'i_{\max} = 4\cdot 4^{-1/3} - 4\cdot 4^{-4/3} = 3\cdot 4^{-1/3} \approx 1.89\ \text{A}'
+        why: Factor $4\cdot 4^{-1/3}$ out of both terms to get $4^{2/3}\left(1 - \tfrac14\right)$.
+        part: 1
+        expr: '4*exp(-log(4)/3) - 4*exp(-4*log(4)/3)'
+    answer: '$q = 3 - 4e^{-t} + e^{-4t}$ C, $i = 4e^{-t} - 4e^{-4t}$ A, maximum current $3\cdot 4^{-1/3} \approx 1.89$ A at $t = \tfrac{\ln 4}{3} \approx 0.46$ s.'
+    commonMistakes:
+      - >-
+        Forgetting the particular solution and fitting the initial conditions to the homogeneous part alone.
+      - >-
+        Taking the final charge as $E/C = 48$ instead of $CE = 3$.
+    verify:
+      type: multi
+      parts:
+        - type: ode
+          var: t
+          func: q
+          ode: "q'' + 5*q' + 4*q = 12"
+          solution: '3 - 4*exp(-t) + exp(-4*t)'
+          ics:
+            "q(0)": 0
+            "q'(0)": 0
+        - type: value
+          expr: '4*exp(-log(4)/3) - 4*exp(-4*log(4)/3)'
+          value: '3*4**(-Rational(1, 3))'
+
+  - id: diffeq.rlc-circuits.p05
+    difficulty: 2
+    statement: 'A series circuit with $L = 1$ H, $R = 2\ \Omega$ and $C = 0.01$ F is driven by $E(t) = 10\cos 10t$ V. Find the steady-state charge and current, and the amplitude of the steady-state capacitor voltage.'
+    hints:
+      - >-
+        Compare the drive frequency with $\omega_0 = 1/\sqrt{LC}$.
+      - >-
+        At $\omega = \omega_0$ the reactances cancel, so $Z = R$ and the current is $\frac{E_0}{R}\cos\omega t$, in phase with the source.
+    steps:
+      - math: '\omega_0 = \frac{1}{\sqrt{1\cdot 0.01}} = 10 = \omega'
+        why: The circuit is driven exactly at resonance.
+        check:
+          type: value
+          expr: '1/sqrt(Rational(1, 100))'
+          value: '10'
+      - math: 'Z = R + i\left(\omega L - \frac{1}{\omega C}\right) = 2 + i(10 - 10) = 2'
+        why: The inductive and capacitive reactances cancel; only the resistor limits the current.
+        check:
+          type: value
+          expr: '10*1 - 1/(10*Rational(1, 100))'
+          value: '0'
+      - math: 'i_{ss} = \frac{10}{2}\cos 10t = 5\cos 10t,\qquad q_{ss} = \int i_{ss}\,dt = \tfrac12\sin 10t'
+        why: Current in phase with the voltage; integrating gives the charge (no constant in steady state).
+        part: 0
+        expr: 'sin(10*t)/2'
+      - math: 'v_C = \frac{q_{ss}}{C} = 50\sin 10t,\qquad \lvert v_C\rvert_{\max} = 50\ \text{V} = Q E_0'
+        why: Here $Q = \omega_0L/R = 5$, so the capacitor sees five times the source amplitude.
+        part: 1
+        expr: 'Rational(1, 2)/Rational(1, 100)'
+    answer: '$q_{ss} = \tfrac12\sin 10t$ C, $i_{ss} = 5\cos 10t$ A, capacitor voltage amplitude $50$ V.'
+    commonMistakes:
+      - >-
+        Assuming the capacitor voltage cannot exceed the $10$ V source amplitude; at resonance it is $Q$ times larger.
+      - >-
+        Using undetermined coefficients with a factor $t$: with $R > 0$ there is no resonance in the ODE sense, because $\pm 10i$ are not characteristic roots.
+    verify:
+      type: multi
+      parts:
+        - type: ode
+          var: t
+          func: q
+          ode: "q'' + 2*q' + 100*q = 10*cos(10*t)"
+          solution: 'sin(10*t)/2'
+        - type: value
+          expr: 'Rational(1, 2)/Rational(1, 100)'
+          value: '50'
+
+  - id: diffeq.rlc-circuits.p06
+    difficulty: 2
+    statement: 'A source-free parallel RLC circuit has $R = 1\ \Omega$, $L = 1$ H and $C = 0.25$ F. At $t = 0$ the voltage is $v(0) = 8$ V and the inductor current is $i_L(0) = 0$. Classify the damping and find $v(t)$.'
+    hints:
+      - >-
+        KCL gives $Cv^{\prime\prime} + \frac1Rv^{\prime} + \frac1Lv = 0$, or $v^{\prime\prime} + \frac{1}{RC}v^{\prime} + \frac{1}{LC}v = 0$.
+      - >-
+        Get $v^{\prime}(0)$ from KCL at $t = 0$: $Cv^{\prime}(0) = -\frac{v(0)}{R} - i_L(0)$.
+    steps:
+      - math: 'v^{\prime\prime} + 4v^{\prime} + 4v = 0,\qquad \alpha = \frac{1}{2RC} = 2 = \omega_0 = \frac{1}{\sqrt{LC}}'
+        why: $\frac{1}{RC} = 4$ and $\frac{1}{LC} = 4$. Equal $\alpha$ and $\omega_0$ means critically damped (double root $-2$).
+        check:
+          type: solve
+          var: r
+          equation: 'r**2 + 4*r + 4 = 0'
+          solutions: ['-2']
+      - math: 'Cv^{\prime}(0) = -\frac{8}{1} - 0 \;\Rightarrow\; v^{\prime}(0) = -32\ \text{V/s}'
+        why: The capacitor current is whatever the resistor and inductor do not take. This is the second initial condition.
+        check:
+          type: value
+          expr: '-8/Rational(1, 4)'
+          value: '-32'
+      - math: 'v = (C_1 + C_2t)e^{-2t},\quad C_1 = 8,\quad -2C_1 + C_2 = -32 \;\Rightarrow\; C_2 = -16'
+        why: Repeated root gives $te^{-2t}$; fit $v(0)$ and $v^{\prime}(0)$.
+        expr: '(8 - 16*t)*exp(-2*t)'
+    answer: 'Critically damped; $v(t) = (8 - 16t)e^{-2t}$ V.'
+    commonMistakes:
+      - >-
+        Using the series formula $\alpha = R/(2L) = \frac12$ and calling it underdamped.
+      - >-
+        Taking $v^{\prime}(0) = 0$; the capacitor discharges through the resistor from the first instant.
+    verify:
+      type: ode
+      var: t
+      func: v
+      ode: "v'' + 4*v' + 4*v = 0"
+      solution: '(8 - 16*t)*exp(-2*t)'
+      ics:
+        "v(0)": 8
+        "v'(0)": -32
+
+  - id: diffeq.rlc-circuits.p07
+    difficulty: 2
+    statement: 'A series circuit with $L = 1$ H, $R = 2\ \Omega$ and $C = 0.1$ F, initially uncharged with no current, is connected to a $10$ V DC source at $t = 0$. Find the capacitor voltage $v_C(t)$ and its peak value (the overshoot).'
+    hints:
+      - >-
+        Write KVL in terms of $v_C$ using $q = Cv_C$: $LCv_C^{\prime\prime} + RCv_C^{\prime} + v_C = E$.
+      - >-
+        $v_C^{\prime\prime} + 2v_C^{\prime} + 10v_C = 100$. The final value is $10$ V; $v_C^{\prime}(0) = i(0)/C = 0$.
+    steps:
+      - math: 'v_C^{\prime\prime} + 2v_C^{\prime} + 10v_C = 100,\qquad r = -1 \pm 3i'
+        why: >-
+          Divide $0.1v_C^{\prime\prime} + 0.2v_C^{\prime} + v_C = 10$ by $LC = 0.1$. Complex roots: underdamped with $\omega_d = 3$.
+        check:
+          type: solve
+          var: r
+          equation: 'r**2 + 2*r + 10 = 0'
+          solutions: ['-1 + 3*I', '-1 - 3*I']
+          domain: complex
+      - math: 'v_C = 10 + e^{-t}(C_1\cos 3t + C_2\sin 3t)'
+        why: The particular solution is the final DC value $E = 10$ V.
+        check:
+          type: ode
+          var: t
+          func: v
+          ode: "v'' + 2*v' + 10*v = 100"
+          solution: '10 + exp(-t)*(C1*cos(3*t) + C2*sin(3*t))'
+      - math: 'C_1 = -10,\quad -C_1 + 3C_2 = 0 \;\Rightarrow\; C_2 = -\tfrac{10}{3}'
+        why: $v_C(0) = 0$ and $v_C^{\prime}(0) = i(0)/C = 0$.
+        part: 0
+        expr: '10 - exp(-t)*(10*cos(3*t) + Rational(10, 3)*sin(3*t))'
+      - math: 'v_C^{\prime} = \tfrac{100}{3}e^{-t}\sin 3t = 0 \text{ first at } t = \tfrac{\pi}{3},\qquad v_C\left(\tfrac{\pi}{3}\right) = 10 + 10e^{-\pi/3} \approx 13.5\ \text{V}'
+        why: The peak comes when the current (proportional to $v_C^{\prime}$) first returns to zero, half a damped period after the switch closes.
+        part: 1
+        expr: '10 - exp(-pi/3)*(10*cos(pi) + Rational(10, 3)*sin(pi))'
+    answer: '$v_C(t) = 10 - e^{-t}\left(10\cos 3t + \tfrac{10}{3}\sin 3t\right)$ V, peaking at $10 + 10e^{-\pi/3} \approx 13.5$ V at $t = \pi/3$ s (about $35\%$ overshoot).'
+    commonMistakes:
+      - >-
+        Forgetting that $v_C^{\prime}(0) = i(0)/C$, not $i(0)$.
+      - >-
+        Thinking the capacitor voltage can never exceed the source; an underdamped circuit overshoots.
+    verify:
+      type: multi
+      parts:
+        - type: ode
+          var: t
+          func: v
+          ode: "v'' + 2*v' + 10*v = 100"
+          solution: '10 - exp(-t)*(10*cos(3*t) + Rational(10, 3)*sin(3*t))'
+          ics:
+            "v(0)": 0
+            "v'(0)": 0
+        - type: value
+          expr: '10 - exp(-pi/3)*(10*cos(pi) + Rational(10, 3)*sin(pi))'
+          value: '10 + 10*exp(-pi/3)'
+
+  - id: diffeq.rlc-circuits.p08
+    difficulty: 2
+    statement: 'A series circuit with $L = 1$ H, $R = 2\ \Omega$ and $C = 0.25$ F is driven by $E(t) = 10\cos t$ V. Find the steady-state charge, the amplitude of the steady-state current, and the angle by which the current leads the source voltage.'
+    hints:
+      - >-
+        Complex method: $q_{ss} = \operatorname{Re}\dfrac{10e^{it}}{p(i)}$ with $p(r) = r^2 + 2r + 4$.
+      - >-
+        Or use impedance: $Z = 2 + i(1 - 4) = 2 - 3i$. The current is $\frac{10}{Z}$ in phasor form.
+    steps:
+      - math: 'p(i) = -1 + 2i + 4 = 3 + 2i,\qquad q_{ss} = \operatorname{Re}\frac{10(3 - 2i)e^{it}}{13} = \frac{30\cos t + 20\sin t}{13}'
+        why: Multiply by the conjugate and keep the real part of $(3 - 2i)(\cos t + i\sin t)$.
+        expr: '(30*cos(t) + 20*sin(t))/13'
+      - math: 'Z = R + i\left(\omega L - \frac{1}{\omega C}\right) = 2 - 3i,\qquad I_0 = \frac{10}{\lvert Z\rvert} = \frac{10}{\sqrt{13}} \approx 2.77\ \text{A}'
+        why: Below resonance ($\omega = 1 < \omega_0 = 2$) the reactance is negative, i.e. capacitive.
+        part: 1
+        expr: '10/Abs(2 - 3*I)'
+      - math: '-\arg Z = \arctan\tfrac32 \approx 0.983\ \text{rad} \approx 56.3^\circ'
+        why: The current phasor is $10/Z$, whose angle is $-\arg Z$. A capacitive circuit makes the current lead.
+        part: 2
+        expr: 'pi/2 - atan(Rational(2, 3))'
+      - math: 'i_{ss} = q_{ss}^{\prime} = \frac{20\cos t - 30\sin t}{13} = \frac{10}{\sqrt{13}}\cos\left(t + \arctan\tfrac32\right)'
+        why: Differentiating the charge confirms both the amplitude and the lead angle.
+        check:
+          type: equal
+          lhs: '(20*cos(t) - 30*sin(t))/13'
+          rhs: '10/sqrt(13)*cos(t + atan(Rational(3, 2)))'
+          vars: [t]
+    answer: '$q_{ss} = \tfrac{1}{13}(30\cos t + 20\sin t)$ C; current amplitude $\tfrac{10}{\sqrt{13}} \approx 2.77$ A, leading the voltage by $\arctan\tfrac32 \approx 56.3^\circ$.'
+    commonMistakes:
+      - >-
+        Saying the current lags: below $\omega_0$ the capacitor dominates and the current leads.
+      - >-
+        Confusing the charge and current amplitudes: the current amplitude is $\omega$ times the charge amplitude. Here $\omega = 1$, so they coincide, but at any other frequency they differ.
+    verify:
+      type: multi
+      parts:
+        - type: ode
+          var: t
+          func: q
+          ode: "q'' + 2*q' + 4*q = 10*cos(t)"
+          solution: '(30*cos(t) + 20*sin(t))/13'
+        - type: value
+          expr: '10/Abs(2 - 3*I)'
+          value: '10/sqrt(13)'
+        - type: value
+          expr: 'pi/2 - atan(Rational(2, 3))'
+          value: 'atan(Rational(3, 2))'
+
+  - id: diffeq.rlc-circuits.p09
+    difficulty: 3
+    statement: 'A series RLC circuit has $L = 0.04$ H, $C = 25\ \mu$F and $R = 8\ \Omega$. Find the exact half-power frequencies $\omega_1 < \omega_2$ by solving $\omega L - \frac{1}{\omega C} = \pm R$, and confirm that $\omega_2 - \omega_1 = R/L$ and $\omega_1\omega_2 = \omega_0^2$.'
+    hints:
+      - >-
+        Half power means $\lvert Z\rvert = \sqrt2R$, i.e. the reactance equals $\pm R$. Multiply each equation by $\omega$ to get a quadratic.
+      - >-
+        $+R$: $L\omega^2 - R\omega - \frac1C = 0$ gives $\omega_2$. $-R$: $L\omega^2 + R\omega - \frac1C = 0$ gives $\omega_1$. Keep the positive roots.
+    steps:
+      - math: '\frac{1}{C} = 40\,000,\qquad \frac{\omega^2}{25} - 8\omega - 40\,000 = 0'
+        why: The $+R$ equation $L\omega^2 - R\omega - 1/C = 0$ with $L = 0.04 = \frac{1}{25}$.
+        check:
+          type: solve
+          var: w
+          equation: 'w**2/25 - 8*w - 40000 = 0'
+          solutions: ['100 + 100*sqrt(101)', '100 - 100*sqrt(101)']
+      - math: '\omega_2 = 100 + 100\sqrt{101} \approx 1105\ \text{rad/s}'
+        why: Only the positive root is a frequency. In general $\omega_2 = \alpha + \sqrt{\alpha^2 + \omega_0^2}$ with $\alpha = R/(2L) = 100$.
+        part: 1
+        expr: '100 + 100*sqrt(101)'
+      - math: '\frac{\omega^2}{25} + 8\omega - 40\,000 = 0 \;\Rightarrow\; \omega_1 = -100 + 100\sqrt{101} \approx 905\ \text{rad/s}'
+        why: The $-R$ equation is the same quadratic with $\omega \to -\omega$, so its positive root is the negative of the other root above.
+        part: 0
+        expr: '-100 + 100*sqrt(101)'
+      - math: '\omega_2 - \omega_1 = 200 = \frac{R}{L},\qquad \omega_1\omega_2 = 100^2(101 - 1) = 10^6 = \frac{1}{LC}'
+        why: The bandwidth is exactly $2\alpha$, and $\omega_0 = 1000$ is the geometric (not arithmetic) mean of the two edges.
+        check:
+          type: value
+          expr: '(-100 + 100*sqrt(101))*(100 + 100*sqrt(101))'
+          value: '1/(Rational(1, 25)*Rational(25, 10**6))'
+    answer: '$\omega_1 = 100\sqrt{101} - 100 \approx 905$ rad/s and $\omega_2 = 100\sqrt{101} + 100 \approx 1105$ rad/s; $\omega_2 - \omega_1 = 200 = R/L$ and $\omega_1\omega_2 = 10^6 = \omega_0^2$.'
+    commonMistakes:
+      - >-
+        Writing the half-power frequencies as $\omega_0 \pm \alpha = 900$ and $1100$; that is only an approximation for large $Q$.
+      - >-
+        Setting $\lvert Z\rvert = R/2$ or $2R$; half **power** means half of $I^2$, so $\lvert Z\rvert = \sqrt2 R$.
+    verify:
+      type: multi
+      parts:
+        - type: value
+          expr: '-100 + 100*sqrt(101)'
+          value: '(-8 + sqrt(64 + 4*Rational(1, 25)*40000))/(2*Rational(1, 25))'
+        - type: value
+          expr: '100 + 100*sqrt(101)'
+          value: '(8 + sqrt(64 + 4*Rational(1, 25)*40000))/(2*Rational(1, 25))'
+
+  - id: diffeq.rlc-circuits.p10
+    difficulty: 3
+    statement: 'A series circuit with $L = 1$ H, $R = 2\ \Omega$ and $C = 0.5$ F is driven by $E(t) = 10\cos t$ V, starting at $t = 0$ uncharged with no current. Find $q(t)$, and identify the transient and the steady state.'
+    hints:
+      - >-
+        $q^{\prime\prime} + 2q^{\prime} + 2q = 10\cos t$. Find the steady state with $p(i)$, then add $e^{-t}(C_1\cos t + C_2\sin t)$.
+      - >-
+        $p(i) = -1 + 2i + 2 = 1 + 2i$, so $q_{ss} = \operatorname{Re}\frac{10e^{it}}{1 + 2i} = 2\cos t + 4\sin t$.
+    steps:
+      - math: 'r^2 + 2r + 2 = 0 \;\Rightarrow\; r = -1 \pm i,\qquad q_c = e^{-t}(C_1\cos t + C_2\sin t)'
+        why: $1/C = 2$. Underdamped; the transient decays like $e^{-t}$.
+        check:
+          type: solve
+          var: r
+          equation: 'r**2 + 2*r + 2 = 0'
+          solutions: ['-1 + I', '-1 - I']
+          domain: complex
+      - math: 'q_{ss} = \operatorname{Re}\frac{10(1 - 2i)(\cos t + i\sin t)}{5} = 2\cos t + 4\sin t'
+        why: Divide by $p(i) = 1 + 2i$ using the conjugate, $\lvert 1 + 2i\rvert^2 = 5$.
+        check:
+          type: ode
+          var: t
+          func: q
+          ode: "q'' + 2*q' + 2*q = 10*cos(t)"
+          solution: '2*cos(t) + 4*sin(t)'
+      - math: 'q(0) = C_1 + 2 = 0,\qquad q^{\prime}(0) = -C_1 + C_2 + 4 = 0 \;\Rightarrow\; C_1 = -2,\ C_2 = -6'
+        why: Apply both initial conditions to the full solution $q_c + q_{ss}$, never to $q_{ss}$ alone.
+        expr: 'exp(-t)*(-2*cos(t) - 6*sin(t)) + 2*cos(t) + 4*sin(t)'
+      - math: 'q = \underbrace{-e^{-t}(2\cos t + 6\sin t)}_{\text{transient}} + \underbrace{2\cos t + 4\sin t}_{\text{steady state}}'
+        why: After a few time constants $1/\alpha = 1$ s only the steady state, amplitude $2\sqrt5 \approx 4.47$ C, remains.
+        expr: '-exp(-t)*(2*cos(t) + 6*sin(t)) + 2*cos(t) + 4*sin(t)'
+    answer: '$q(t) = -e^{-t}(2\cos t + 6\sin t) + 2\cos t + 4\sin t$ C; the first term is the transient, $2\cos t + 4\sin t$ the steady state.'
+    commonMistakes:
+      - >-
+        Fitting the initial conditions with the steady state left out, which gives the wrong transient.
+      - >-
+        Dividing by $1 + 2i$ without the conjugate, which mixes up the cosine and sine coefficients.
+    verify:
+      type: ode
+      var: t
+      func: q
+      ode: "q'' + 2*q' + 2*q = 10*cos(t)"
+      solution: '-exp(-t)*(2*cos(t) + 6*sin(t)) + 2*cos(t) + 4*sin(t)'
+      ics:
+        "q(0)": 0
+        "q'(0)": 0
+
+  - id: diffeq.rlc-circuits.p11
+    difficulty: 3
+    statement: 'An AM radio tuner is a series RLC circuit with a fixed coil $L = 250\ \mu$H. (a) What capacitance tunes it to a station at $f_0 = 1$ MHz? (b) What resistance gives a half-power bandwidth of $\Delta f = 10$ kHz? (c) What is $Q$?'
+    hints:
+      - >-
+        Work in rad/s: $\omega_0 = 2\pi f_0$ and $\Delta\omega = 2\pi\,\Delta f$.
+      - >-
+        $C = \frac{1}{\omega_0^2L}$, $R = L\,\Delta\omega$, and $Q = \omega_0/\Delta\omega = f_0/\Delta f$.
+    steps:
+      - math: '\omega_0 = 2\pi\times10^6\ \text{rad/s},\qquad C = \frac{1}{\omega_0^2L} = \frac{1}{4\pi^2\cdot10^{12}\cdot 2.5\times10^{-4}} = \frac{10^{-9}}{\pi^2} \approx 101\ \text{pF}'
+        why: Solve $\omega_0 = 1/\sqrt{LC}$ for $C$. Convert the frequency in hertz to rad/s first.
+        part: 0
+        expr: '1/((2*pi*10**6)**2*Rational(25, 10**5))'
+      - math: 'R = L\,\Delta\omega = 2.5\times10^{-4}\cdot 2\pi\times10^4 = 5\pi \approx 15.7\ \Omega'
+        why: The series bandwidth is $\Delta\omega = R/L$, in rad/s.
+        part: 1
+        expr: 'Rational(25, 10**5)*2*pi*10**4'
+      - math: 'Q = \frac{f_0}{\Delta f} = \frac{10^6}{10^4} = 100 = \frac{\omega_0L}{R}'
+        why: Both forms agree; $\omega_0L = 2\pi\times10^6\cdot2.5\times10^{-4} = 500\pi$, and $500\pi/5\pi = 100$.
+        part: 2
+        expr: '2*pi*10**6*Rational(25, 10**5)/(5*pi)'
+    answer: '(a) $C = 10^{-9}/\pi^2 \approx 101$ pF; (b) $R = 5\pi \approx 15.7\ \Omega$; (c) $Q = 100$.'
+    commonMistakes:
+      - >-
+        Using $f_0 = 10^6$ directly in $1/\sqrt{LC}$, which gives a capacitance $4\pi^2 \approx 40$ times too large.
+      - >-
+        Computing $R = L\,\Delta f$ with the bandwidth in hertz, which is off by $2\pi$.
+    verify:
+      type: multi
+      parts:
+        - type: value
+          expr: '1/((2*pi*10**6)**2*Rational(25, 10**5))'
+          value: '10**(-9)/pi**2'
+        - type: value
+          expr: 'Rational(25, 10**5)*2*pi*10**4'
+          value: '5*pi'
+        - type: value
+          expr: '2*pi*10**6*Rational(25, 10**5)/(5*pi)'
+          value: '100'
+
+  - id: diffeq.rlc-circuits.p12
+    difficulty: 3
+    statement: 'A parallel RLC circuit with $R = 2.5\ \Omega$, $L = 1$ H and $C = 0.2$ F is at rest (no stored energy). At $t = 0$ a DC current source $I_s = 3$ A is switched on. Find the inductor current $i_L(t)$ and its peak value.'
+    hints:
+      - >-
+        Eliminate $v = Li_L^{\prime}$ from KCL: $LCi_L^{\prime\prime} + \frac{L}{R}i_L^{\prime} + i_L = I_s$.
+      - >-
+        This is $i_L^{\prime\prime} + 2i_L^{\prime} + 5i_L = 15$ with $i_L(0) = 0$ and $i_L^{\prime}(0) = v(0)/L = 0$.
+    steps:
+      - math: '0.2\,i_L^{\prime\prime} + 0.4\,i_L^{\prime} + i_L = 3 \;\Rightarrow\; i_L^{\prime\prime} + 2i_L^{\prime} + 5i_L = 15'
+        why: KCL $\frac{v}{R} + i_L + Cv^{\prime} = I_s$ with $v = Li_L^{\prime}$. Here $\alpha = \frac{1}{2RC} = 1$ and $\omega_0 = \sqrt5$, so it is underdamped.
+        check:
+          type: solve
+          var: r
+          equation: 'r**2 + 2*r + 5 = 0'
+          solutions: ['-1 + 2*I', '-1 - 2*I']
+          domain: complex
+      - math: 'i_L = 3 + e^{-t}(C_1\cos 2t + C_2\sin 2t)'
+        why: In the final DC state the inductor is a short and carries all $3$ A of the source.
+        check:
+          type: ode
+          var: t
+          func: x
+          ode: "x'' + 2*x' + 5*x = 15"
+          solution: '3 + exp(-t)*(C1*cos(2*t) + C2*sin(2*t))'
+      - math: 'C_1 = -3,\quad -C_1 + 2C_2 = 0 \;\Rightarrow\; C_2 = -\tfrac32'
+        why: Inductor current is continuous, so $i_L(0) = 0$; capacitor voltage is continuous, so $v(0) = 0$ and $i_L^{\prime}(0) = v(0)/L = 0$.
+        part: 0
+        expr: '3 - exp(-t)*(3*cos(2*t) + Rational(3, 2)*sin(2*t))'
+      - math: 'i_L^{\prime} = \tfrac{15}{2}e^{-t}\sin 2t = 0 \text{ first at } t = \tfrac{\pi}{2},\qquad i_L\left(\tfrac{\pi}{2}\right) = 3 + 3e^{-\pi/2} \approx 3.62\ \text{A}'
+        why: The inductor current overshoots the source current by about $21\%$ before settling.
+        part: 1
+        expr: '3 - exp(-pi/2)*(3*cos(pi) + Rational(3, 2)*sin(pi))'
+    answer: '$i_L(t) = 3 - e^{-t}\left(3\cos 2t + \tfrac32\sin 2t\right)$ A, with peak $3 + 3e^{-\pi/2} \approx 3.62$ A at $t = \pi/2$ s.'
+    commonMistakes:
+      - >-
+        Using the series damping $\alpha = R/(2L)$; for a parallel circuit $\alpha = 1/(2RC)$.
+      - >-
+        Assuming the inductor current jumps to $3$ A at $t = 0^+$; inductor current is continuous, so the source current first flows through the capacitor.
+    verify:
+      type: multi
+      parts:
+        - type: ode
+          var: t
+          func: x
+          ode: "x'' + 2*x' + 5*x = 15"
+          solution: '3 - exp(-t)*(3*cos(2*t) + Rational(3, 2)*sin(2*t))'
+          ics:
+            "x(0)": 0
+            "x'(0)": 0
+        - type: value
+          expr: '3 - exp(-pi/2)*(3*cos(pi) + Rational(3, 2)*sin(pi))'
+          value: '3 + 3*exp(-pi/2)'

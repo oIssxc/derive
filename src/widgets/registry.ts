@@ -86,4 +86,7 @@ export const WIDGETS = {
   LinearPhasePortrait: lazyWidget('LinearPhasePortrait', () => import('./LinearPhasePortrait')),
   NonlinearPhasePortrait: lazyWidget('NonlinearPhasePortrait', () => import('./NonlinearPhasePortrait')),
   PhaseLine: lazyWidget('PhaseLine', () => import('./PhaseLine')),
+  HeatRod: lazyWidget('HeatRod', () => import('./HeatRod')),
+  OdeMethodsCompare: lazyWidget('OdeMethodsCompare', () => import('./OdeMethodsCompare')),
+  StringModes: lazyWidget('StringModes', () => import('./StringModes')),
 };

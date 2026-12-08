@@ -1,0 +1,524 @@
+topic: diffeq.modeling-population-finance
+problems:
+  - id: diffeq.modeling-population-finance.p01
+    difficulty: 1
+    statement: 'A bacterial culture starts with $500$ cells and grows at a rate proportional to its size. It doubles every $3$ hours. Find $P(t)$ ($t$ in hours) and the population after $9$ hours.'
+    hints:
+      - >-
+        $P^{\prime} = rP$ gives $P = 500e^{rt}$. The doubling time fixes $r$: $e^{3r} = 2$.
+      - >-
+        You do not need $r$ as a decimal: $P = 500\cdot 2^{t/3}$.
+    steps:
+      - math: 'P^{\prime} = rP,\qquad P(t) = 500e^{rt}'
+        why: Constant per-capita growth rate gives exponential growth.
+      - math: '500e^{3r} = 1000 \;\Rightarrow\; r = \frac{\ln 2}{3} \approx 0.231\ \text{per hour}'
+        why: The doubling time is $t_d = \ln 2 / r$, so $r = \ln 2 / t_d$.
+        check:
+          type: solve
+          var: r
+          equation: '500*exp(3*r) = 1000'
+          solutions: ['log(2)/3']
+      - math: 'P(t) = 500e^{(\ln 2/3)t} = 500\cdot 2^{t/3}'
+        why: $e^{(\ln 2) t/3} = 2^{t/3}$; the population doubles once every $3$ hours.
+        part: 0
+        expr: '500*2**(t/3)'
+      - math: 'P(9) = 500\cdot 2^{3} = 4000'
+        why: Nine hours is three doubling times.
+        part: 1
+        expr: '500*2**3'
+    answer: '$P(t) = 500\cdot 2^{t/3} = 500e^{(\ln 2/3)t}$; $P(9) = 4000$ cells'
+    commonMistakes:
+      - >-
+        Taking $r = 2/3$ (doubling every $3$ hours does not mean the rate is $2$ per $3$ hours); the rate is $\ln 2/3$.
+    verify:
+      type: multi
+      parts:
+        - type: ode
+          var: t
+          func: P
+          ode: "P' = log(2)/3*P"
+          solution: '500*2**(t/3)'
+          ics:
+            P(0): 500
+            P(3): 1000
+        - type: value
+          expr: '500*2**3'
+          value: '4000'
+
+  - id: diffeq.modeling-population-finance.p02
+    difficulty: 1
+    statement: 'You deposit $5000$ dollars in an account paying $4\%$ per year compounded continuously and make no further deposits. Write the differential equation for the balance $S(t)$, solve it, and find the balance after $10$ years.'
+    hints:
+      - >-
+        Continuous compounding means the balance grows at the rate $rS$ with $r = 0.04$.
+      - >-
+        $S = 5000e^{0.04t}$; evaluate at $t = 10$.
+    steps:
+      - math: 'S^{\prime} = 0.04\,S,\qquad S(0) = 5000'
+        why: Interest is earned on the current balance at every instant; $4\% = 0.04$ as a decimal.
+      - math: 'S(t) = 5000e^{0.04t}'
+        why: Exponential growth with rate $0.04$ per year.
+        part: 0
+        expr: '5000*exp(t/25)'
+      - math: 'S(10) = 5000e^{0.4} \approx 7459.12\ \text{dollars}'
+        why: Compare with annual compounding, $5000(1.04)^{10} \approx 7401.22$; continuous compounding earns slightly more.
+        part: 1
+        expr: '5000*exp(Rational(2, 5))'
+    answer: '$S^{\prime} = 0.04S$, $S = 5000e^{0.04t}$; $S(10) = 5000e^{0.4} \approx 7459.12$ dollars'
+    commonMistakes:
+      - >-
+        Using $r = 4$ instead of $0.04$.
+      - >-
+        Using the simple-interest formula $5000(1 + 0.04\cdot 10) = 7000$.
+    verify:
+      type: multi
+      parts:
+        - type: ode
+          var: t
+          func: S
+          ode: "S' = S/25"
+          solution: '5000*exp(t/25)'
+          ics:
+            S(0): 5000
+        - type: value
+          expr: '5000*exp(Rational(2, 5))'
+          value: '7459.12348820635'
+
+  - id: diffeq.modeling-population-finance.p03
+    difficulty: 1
+    statement: 'Solve the logistic initial value problem $P^{\prime} = 0.5P\left(1 - \dfrac{P}{100}\right)$, $P(0) = 10$, and state $\lim_{t\to\infty} P(t)$.'
+    hints:
+      - >-
+        Use the logistic solution $P = \dfrac{K}{1 + Ae^{-rt}}$ with $A = \dfrac{K - P_0}{P_0}$.
+      - >-
+        Here $r = 0.5$, $K = 100$, $P_0 = 10$, so $A = 9$.
+    steps:
+      - math: 'r = 0.5,\quad K = 100,\quad A = \frac{100 - 10}{10} = 9'
+        why: Read $r$ and $K$ from the equation; $A$ comes from the initial condition.
+        check:
+          type: value
+          expr: '(100 - 10)/10'
+          value: '9'
+      - math: 'P(t) = \frac{100}{1 + 9e^{-t/2}}'
+        why: At $t = 0$ this gives $100/10 = 10$, as it should.
+        expr: '100/(1 + 9*exp(-t/2))'
+      - math: '\lim_{t\to\infty} P(t) = 100'
+        why: $e^{-t/2}\to 0$; every positive solution approaches the carrying capacity, the stable equilibrium.
+    answer: '$P(t) = \dfrac{100}{1 + 9e^{-t/2}}$, which tends to $100$'
+    commonMistakes:
+      - >-
+        Using $A = P_0/K = 0.1$; check by plugging in $t = 0$.
+    verify:
+      type: ode
+      var: t
+      func: P
+      ode: "P' = P/2*(1 - P/100)"
+      solution: '100/(1 + 9*exp(-t/2))'
+      ics:
+        P(0): 10
+
+  - id: diffeq.modeling-population-finance.p04
+    difficulty: 2
+    statement: 'Starting from zero, a young engineer saves continuously at the rate of $2400$ dollars per year in an account earning $5\%$ compounded continuously. Find the balance $S(t)$ and its value after $20$ years. How much of it is interest?'
+    hints:
+      - >-
+        Interest plus deposits: $S^{\prime} = 0.05S + 2400$, $S(0) = 0$.
+      - >-
+        The equilibrium is $-2400/0.05 = -48\,000$, so $S = -48\,000 + Ce^{0.05t}$.
+    steps:
+      - math: 'S^{\prime} = 0.05\,S + 2400,\qquad S(0) = 0'
+        why: Rate of change = interest earned + deposits, both in dollars per year.
+      - math: 'S(t) = -48\,000 + Ce^{0.05t},\qquad C = 48\,000'
+        why: Linear with constant coefficients; the particular (equilibrium) solution is $-k/r$, and $S(0) = 0$ fixes $C$.
+      - math: 'S(t) = 48\,000\left(e^{0.05t} - 1\right)'
+        why: The continuous annuity formula $S = \frac{k}{r}(e^{rt} - 1)$.
+        part: 0
+        expr: '48000*(exp(t/20) - 1)'
+      - math: 'S(20) = 48\,000(e - 1) \approx 82\,477.53,\qquad \text{interest} \approx 82\,477.53 - 48\,000 = 34\,477.53'
+        why: Deposits total $20 \cdot 2400 = 48\,000$ dollars; the rest is interest.
+        part: 1
+        expr: '48000*(E - 1)'
+    answer: '$S(t) = 48\,000(e^{0.05t} - 1)$; $S(20) = 48\,000(e - 1) \approx 82\,477.53$ dollars, of which about $34\,477.53$ dollars is interest'
+    commonMistakes:
+      - >-
+        Writing $S = 2400e^{0.05t}$, which treats the yearly deposit as a single initial deposit.
+      - >-
+        Forgetting the $-1$: at $t = 0$ the balance must be $0$.
+    verify:
+      type: multi
+      parts:
+        - type: ode
+          var: t
+          func: S
+          ode: "S' = S/20 + 2400"
+          solution: '48000*(exp(t/20) - 1)'
+          ics:
+            S(0): 0
+        - type: value
+          expr: '48000*(E - 1)'
+          value: '82477.5277660342'
+
+  - id: diffeq.modeling-population-finance.p05
+    difficulty: 2
+    statement: 'A car loan of $25\,000$ dollars carries $6\%$ interest compounded continuously and is repaid continuously at $k$ dollars per year. Find $k$ so that the loan is paid off in exactly $5$ years, and the total interest paid.'
+    hints:
+      - >-
+        Payments are an outflow: $S^{\prime} = 0.06S - k$, $S(0) = 25\,000$, and you want $S(5) = 0$.
+      - >-
+        $S(t) = \frac{k}{0.06} + \left(25\,000 - \frac{k}{0.06}\right)e^{0.06t}$; set $t = 5$ and solve for $k$.
+    steps:
+      - math: 'S^{\prime} = 0.06\,S - k,\qquad S(0) = 25\,000'
+        why: Interest increases the balance; payments decrease it.
+      - math: 'S(t) = \frac{k}{0.06} + \left(25\,000 - \frac{k}{0.06}\right)e^{0.06t}'
+        why: Equilibrium $k/0.06$ plus a transient fitted to $S(0)$.
+      - math: 'S(5) = 0 \;\Rightarrow\; k = \frac{0.06\cdot 25\,000}{1 - e^{-0.3}} = \frac{1500}{1 - e^{-0.3}} \approx 5787.44'
+        why: Multiply $S(5) = 0$ by $e^{-0.3}$ and isolate $k$; this is the loan formula $k = rS_0/(1 - e^{-rT})$.
+        part: 0
+        expr: '1500/(1 - exp(-Rational(3, 10)))'
+      - math: '\text{total paid} = 5k \approx 28\,937.22,\qquad \text{interest} \approx 3937.22'
+        why: Payments run at $k$ per year for $5$ years; subtract the principal.
+        part: 1
+        expr: '5*1500/(1 - exp(-Rational(3, 10))) - 25000'
+    answer: '$k = \dfrac{1500}{1 - e^{-0.3}} \approx 5787.44$ dollars per year (about $482$ dollars a month); total interest $\approx 3937.22$ dollars'
+    commonMistakes:
+      - >-
+        Writing $S^{\prime} = 0.06S + k$; the payment reduces the debt.
+      - >-
+        Dividing the principal by $5$ years and ignoring interest ($k = 5000$).
+    verify:
+      type: multi
+      parts:
+        - type: solve
+          var: k
+          equation: 'k/(Rational(3, 50)) + (25000 - k/(Rational(3, 50)))*exp(Rational(3, 10)) = 0'
+          solutions: ['1500/(1 - exp(-Rational(3, 10)))']
+        - type: value
+          expr: '5*1500/(1 - exp(-Rational(3, 10))) - 25000'
+          value: '3937.21935132561'
+
+  - id: diffeq.modeling-population-finance.p06
+    difficulty: 2
+    statement: 'A fish population in a lake follows $P^{\prime} = 0.2P\left(1 - \dfrac{P}{5000}\right)$ ($t$ in years) and starts at $P(0) = 500$. When does the population reach $2500$, and why is that moment special?'
+    hints:
+      - >-
+        Write the logistic solution $P = \dfrac{5000}{1 + Ae^{-0.2t}}$ and find $A$.
+      - >-
+        Set $P = 2500$: then $1 + 9e^{-0.2t} = 2$.
+    steps:
+      - math: 'A = \frac{5000 - 500}{500} = 9,\qquad P(t) = \frac{5000}{1 + 9e^{-0.2t}}'
+        why: The logistic solution with $K = 5000$, $r = 0.2$.
+        check:
+          type: ode
+          var: t
+          func: P
+          ode: "P' = P/5*(1 - P/5000)"
+          solution: '5000/(1 + 9*exp(-t/5))'
+          ics:
+            P(0): 500
+      - math: '\frac{5000}{1 + 9e^{-0.2t}} = 2500 \;\Rightarrow\; 9e^{-0.2t} = 1'
+        why: Clear the fraction.
+      - math: 't = \frac{\ln 9}{0.2} = 5\ln 9 \approx 10.99\ \text{years}'
+        why: Take logarithms; $e^{0.2t} = 9$.
+        expr: '5*log(9)'
+      - math: 'P = \tfrac K2 \;\Rightarrow\; P^{\prime} \text{ is maximal}'
+        why: $P^{\prime} = rP(1 - P/K)$ is a downward parabola in $P$ with vertex at $K/2$; this is the inflection point of the S-curve, where the population grows fastest.
+    answer: '$t = 5\ln 9 \approx 10.99$ years; $2500 = K/2$ is the inflection point, where the growth rate is largest'
+    commonMistakes:
+      - >-
+        Solving $e^{-0.2t} = 1/2$ (forgetting the coefficient $9$).
+    verify:
+      type: solve
+      var: t
+      equation: '5000/(1 + 9*exp(-t/5)) = 2500'
+      solutions: ['5*log(9)']
+
+  - id: diffeq.modeling-population-finance.p07
+    difficulty: 2
+    statement: 'A population (in thousands) obeys $P^{\prime} = P\left(1 - \dfrac P4\right) - \dfrac34$, logistic growth with a constant harvest of $750$ individuals per unit time. Find the equilibria and classify them. What is the largest constant harvest $H$ the population can sustain?'
+    hints:
+      - >-
+        Set $P^{\prime} = 0$ and multiply by $-4$: $P^{2} - 4P + 3 = 0$.
+      - >-
+        Check the sign of $P^{\prime} = -\frac14(P - 1)(P - 3)$ on each side of each root. For the maximum harvest, find the largest value of $rP(1 - P/K)$.
+    steps:
+      - math: 'P - \frac{P^{2}}{4} - \frac34 = 0 \;\Longleftrightarrow\; P^{2} - 4P + 3 = 0 \;\Longleftrightarrow\; P = 1,\ 3'
+        why: Equilibria are the zeros of the right side.
+        check:
+          type: solve
+          var: P
+          equation: 'P*(1 - P/4) - Rational(3, 4) = 0'
+          solutions: ['1', '3']
+      - math: 'P^{\prime} = -\tfrac14(P - 1)(P - 3):\quad < 0 \text{ for } P < 1,\quad > 0 \text{ for } 1 < P < 3,\quad < 0 \text{ for } P > 3'
+        why: A downward parabola in $P$ is positive only between its roots.
+      - math: 'P = 1 \text{ unstable (threshold)},\qquad P = 3 \text{ stable}'
+        why: Arrows point away from $1$ and toward $3$. Below $1000$ individuals the population collapses to zero in finite time.
+        part: 0
+      - math: 'H_{\max} = \max_P P\left(1 - \tfrac P4\right) = \tfrac{rK}{4} = 1'
+        why: The growth term peaks at $P = K/2 = 2$ with value $1$; a larger harvest leaves no equilibrium (saddle-node bifurcation).
+        part: 1
+        expr: '2*(1 - Rational(2, 4))'
+    answer: '$P = 1$ (unstable) and $P = 3$ (stable); the maximum sustainable harvest is $H = rK/4 = 1$ (thousand per unit time)'
+    commonMistakes:
+      - >-
+        Calling both equilibria stable because logistic equilibria at $K$ are stable; the lower one is a threshold.
+      - >-
+        Taking the maximum harvest at $P = K$ instead of $P = K/2$.
+    verify:
+      type: multi
+      parts:
+        - type: stability
+          var: P
+          f: 'P*(1 - P/4) - Rational(3, 4)'
+          equilibria:
+            - value: '1'
+              kind: unstable
+            - value: '3'
+              kind: stable
+        - type: value
+          expr: '2*(1 - Rational(2, 4))'
+          value: '1'
+
+  - id: diffeq.modeling-population-finance.p08
+    difficulty: 2
+    statement: 'A retiree has $500\,000$ dollars invested at $5\%$ compounded continuously and withdraws continuously at $40\,000$ dollars per year. Find the balance $S(t)$ and when the money runs out. What withdrawal rate would last forever?'
+    hints:
+      - >-
+        $S^{\prime} = 0.05S - 40\,000$; the equilibrium is $800\,000$ dollars.
+      - >-
+        Because $S_0 < 800\,000$, the balance falls away from the equilibrium; solve $S(t) = 0$.
+    steps:
+      - math: 'S^{\prime} = 0.05\,S - 40\,000,\qquad S(0) = 500\,000'
+        why: Interest in, withdrawals out.
+      - math: 'S(t) = 800\,000 - 300\,000\,e^{0.05t}'
+        why: Equilibrium $k/r = 800\,000$, and the transient makes $S(0) = 500\,000$.
+        part: 0
+        expr: '800000 - 300000*exp(t/20)'
+      - math: 'S(T) = 0 \;\Rightarrow\; e^{0.05T} = \tfrac83 \;\Rightarrow\; T = 20\ln\tfrac83 \approx 19.62\ \text{years}'
+        why: The unstable equilibrium means the balance drops faster and faster once it is below $800\,000$.
+        part: 1
+        expr: '20*log(Rational(8, 3))'
+      - math: 'k \le 0.05\cdot 500\,000 = 25\,000'
+        why: Withdrawing only the interest keeps $S$ at its equilibrium $S_0 = k/r$.
+        part: 2
+        expr: '500000/20'
+    answer: '$S(t) = 800\,000 - 300\,000e^{0.05t}$; the money runs out after $20\ln(8/3) \approx 19.62$ years; withdrawals of at most $25\,000$ dollars per year last forever'
+    commonMistakes:
+      - >-
+        Dividing $500\,000$ by $40\,000$ to get $12.5$ years, which ignores the interest still being earned.
+    verify:
+      type: multi
+      parts:
+        - type: ode
+          var: t
+          func: S
+          ode: "S' = S/20 - 40000"
+          solution: '800000 - 300000*exp(t/20)'
+          ics:
+            S(0): 500000
+        - type: solve
+          var: t
+          equation: '800000 - 300000*exp(t/20) = 0'
+          solutions: ['20*log(Rational(8, 3))']
+        - type: value
+          expr: '500000/20'
+          value: '25000'
+
+  - id: diffeq.modeling-population-finance.p09
+    difficulty: 3
+    statement: 'For the harvested population $P^{\prime} = P\left(1 - \dfrac P4\right) - \dfrac34$ of the previous problem, an accident reduces the population to $P(0) = \dfrac12$ (thousand). Solve the initial value problem and find when the population goes extinct.'
+    hints:
+      - >-
+        Factor: $P^{\prime} = -\frac14(P - 1)(P - 3)$ is separable. Use partial fractions $\frac{1}{(P - 1)(P - 3)} = \frac12\left(\frac{1}{P - 3} - \frac{1}{P - 1}\right)$.
+      - >-
+        You should reach $\dfrac{P - 3}{P - 1} = Ce^{-t/2}$; the initial condition gives $C = 5$.
+    steps:
+      - math: '\int \frac{dP}{(P - 1)(P - 3)} = -\int \frac{dt}{4}'
+        why: Separate variables. $P = 1$ and $P = 3$ are the constant solutions lost in division; our solution starts below both.
+        check:
+          type: partial-fractions
+          var: P
+          expr: '1/((P - 1)*(P - 3))'
+          answer: '1/(2*(P - 3)) - 1/(2*(P - 1))'
+      - math: '\frac12\ln\left\lvert\frac{P - 3}{P - 1}\right\rvert = -\frac t4 + c \;\Rightarrow\; \frac{P - 3}{P - 1} = Ce^{-t/2}'
+        why: Combine the logarithms, multiply by $2$ and exponentiate.
+      - math: 'C = \frac{1/2 - 3}{1/2 - 1} = 5'
+        why: Substitute $t = 0$, $P = 1/2$.
+        check:
+          type: value
+          expr: '(Rational(1, 2) - 3)/(Rational(1, 2) - 1)'
+          value: '5'
+      - math: 'P(t) = \frac{3 - 5e^{-t/2}}{1 - 5e^{-t/2}}'
+        why: Solve $P - 3 = 5(P - 1)e^{-t/2}$ for $P$.
+        part: 0
+        expr: '(3 - 5*exp(-t/2))/(1 - 5*exp(-t/2))'
+      - math: 'P = 0 \;\Rightarrow\; e^{-t/2} = \tfrac35 \;\Rightarrow\; t = 2\ln\tfrac53 \approx 1.02'
+        why: The numerator vanishes; after that the model is meaningless (the stock is gone), so harvesting must stop before then.
+        part: 1
+        expr: '2*log(Rational(5, 3))'
+    answer: '$P(t) = \dfrac{3 - 5e^{-t/2}}{1 - 5e^{-t/2}}$; extinction at $t = 2\ln(5/3) \approx 1.02$'
+    commonMistakes:
+      - >-
+        Dropping the absolute values and getting the wrong sign of $C$; always fit $C$ from the initial condition after exponentiating.
+      - >-
+        Assuming the population recovers toward $3$: it starts below the unstable threshold $1$.
+    verify:
+      type: multi
+      parts:
+        - type: ode
+          var: t
+          func: P
+          ode: "P' = P*(1 - P/4) - Rational(3, 4)"
+          solution: '(3 - 5*exp(-t/2))/(1 - 5*exp(-t/2))'
+          ics:
+            P(0): 0.5
+        - type: solve
+          var: t
+          equation: '3 - 5*exp(-t/2) = 0'
+          solutions: ['2*log(Rational(5, 3))']
+
+  - id: diffeq.modeling-population-finance.p10
+    difficulty: 3
+    statement: 'A tumor follows the Gompertz law $P^{\prime} = 0.2P\ln\dfrac{500}{P}$ ($P$ in millions of cells, $t$ in months), with $P(0) = 50$. Solve for $P(t)$ and find when the tumor reaches $250$ million cells.'
+    hints:
+      - >-
+        Substitute $u = \ln P$; then $u^{\prime} = P^{\prime}/P = 0.2(\ln 500 - u)$ is linear.
+      - >-
+        $u = \ln 500 + (\ln 50 - \ln 500)e^{-0.2t} = \ln 500 - (\ln 10)e^{-0.2t}$.
+    steps:
+      - math: 'u = \ln P:\qquad u^{\prime} = 0.2(\ln 500 - u),\quad u(0) = \ln 50'
+        why: Dividing the Gompertz equation by $P$ turns it into a linear equation for $\ln P$.
+      - math: 'u(t) = \ln 500 - (\ln 10)\,e^{-0.2t}'
+        why: Equilibrium $\ln 500$ plus a decaying transient fitted to $u(0) = \ln 50 = \ln 500 - \ln 10$.
+      - math: 'P(t) = e^{u} = 500\cdot 10^{-e^{-0.2t}}'
+        why: $e^{-(\ln 10)s} = 10^{-s}$. Check $P(0) = 500/10 = 50$.
+        part: 0
+        expr: '500*10**(-exp(-t/5))'
+      - math: '10^{-e^{-0.2t}} = \tfrac12 \;\Rightarrow\; e^{-0.2t} = \log_{10} 2 = \frac{\ln 2}{\ln 10}'
+        why: Take $\log_{10}$ of both sides.
+      - math: 't = 5\ln\frac{\ln 10}{\ln 2} \approx 6.00\ \text{months}'
+        why: Take natural logarithms and divide by $-0.2$.
+        part: 1
+        expr: '5*log(log(10)/log(2))'
+    answer: '$P(t) = 500\cdot 10^{-e^{-0.2t}}$; $P = 250$ at $t = 5\ln\dfrac{\ln 10}{\ln 2} \approx 6.00$ months'
+    commonMistakes:
+      - >-
+        Treating the Gompertz equation as logistic and using $K/(1 + Ae^{-rt})$.
+      - >-
+        Forgetting that $u^{\prime} = P^{\prime}/P$ (chain rule) after the substitution.
+    verify:
+      type: multi
+      parts:
+        - type: ode
+          var: t
+          func: P
+          ode: "P' = P/5*log(500/P)"
+          solution: '500*10**(-exp(-t/5))'
+          ics:
+            P(0): 50
+        - type: solve
+          var: t
+          equation: '500*10**(-exp(-t/5)) = 250'
+          solutions: ['5*log(log(10)/log(2))']
+
+  - id: diffeq.modeling-population-finance.p11
+    difficulty: 3
+    statement: 'A $300\,000$ dollar mortgage is charged $6\%$ interest compounded continuously. The borrower pays continuously at $24\,000$ dollars per year. How long does it take to pay off the loan, and how much interest is paid in total? What is the smallest payment rate that ever pays it off?'
+    hints:
+      - >-
+        $S^{\prime} = 0.06S - 24\,000$, $S(0) = 300\,000$. The equilibrium is $400\,000$.
+      - >-
+        $S(t) = 400\,000 - 100\,000e^{0.06t}$; solve $S(T) = 0$. Total paid is $24\,000\,T$.
+    steps:
+      - math: 'S(t) = \frac{24\,000}{0.06} + \left(300\,000 - \frac{24\,000}{0.06}\right)e^{0.06t} = 400\,000 - 100\,000\,e^{0.06t}'
+        why: General loan solution $S = k/r + (S_0 - k/r)e^{rt}$.
+        check:
+          type: ode
+          var: t
+          func: S
+          ode: "S' = 3*S/50 - 24000"
+          solution: '400000 - 100000*exp(3*t/50)'
+          ics:
+            S(0): 300000
+      - math: 'e^{0.06T} = 4 \;\Rightarrow\; T = \frac{\ln 4}{0.06} \approx 23.10\ \text{years}'
+        why: Set the balance to zero.
+        part: 0
+        expr: '50*log(4)/3'
+      - math: '\text{interest} = 24\,000\,T - 300\,000 = 400\,000\ln 4 - 300\,000 \approx 254\,518'
+        why: Everything paid beyond the principal is interest.
+        part: 1
+        expr: '400000*log(4) - 300000'
+      - math: 'k > rS_0 = 0.06\cdot 300\,000 = 18\,000'
+        why: At $k = 18\,000$ the balance sits at the equilibrium forever (interest-only); any smaller payment makes the debt grow.
+        part: 2
+        expr: '3*300000/50'
+    answer: '$T = \dfrac{\ln 4}{0.06} \approx 23.10$ years; total interest $400\,000\ln 4 - 300\,000 \approx 254\,518$ dollars; the payment must exceed $18\,000$ dollars per year'
+    commonMistakes:
+      - >-
+        Computing $300\,000/24\,000 = 12.5$ years, as if no interest accrued.
+      - >-
+        Reading the equilibrium $400\,000$ as a stable target; for a loan it is an unstable threshold.
+    verify:
+      type: multi
+      parts:
+        - type: solve
+          var: t
+          equation: '400000 - 100000*exp(3*t/50) = 0'
+          solutions: ['50*log(4)/3']
+        - type: value
+          expr: '400000*log(4) - 300000'
+          value: '254517.744447956'
+        - type: value
+          expr: '3*300000/50'
+          value: '18000'
+
+  - id: diffeq.modeling-population-finance.p12
+    difficulty: 3
+    statement: 'A census records a town population of $200$, $300$ and $400$ (hundreds of people) at $t = 0$, $10$ and $20$ years. Assuming logistic growth, find the carrying capacity $K$, the rate $r$, and $P(t)$. (Use the fact that $1/P$ satisfies a linear equation.)'
+    hints:
+      - >-
+        For the logistic equation, $\frac1P = \frac1K + \left(\frac1{P_0} - \frac1K\right)e^{-rt}$. Write $q = e^{-10r}$.
+      - >-
+        The differences $\frac1{200} - \frac1{300}$ and $\frac1{300} - \frac1{400}$ are in ratio $1 : q$. Then $\frac1{P_0} - \frac1K = \frac{d_1}{1 - q}$.
+    steps:
+      - math: 'd_1 = \frac1{200} - \frac1{300} = \frac1{600},\qquad d_2 = \frac1{300} - \frac1{400} = \frac1{1200}'
+        why: Successive differences of $1/P$ cancel the constant $1/K$ and leave $\left(\frac1{P_0} - \frac1K\right)(1 - q)q^{n}$.
+        check:
+          type: value
+          expr: '(Rational(1, 300) - Rational(1, 400))/(Rational(1, 200) - Rational(1, 300))'
+          value: '1/2'
+      - math: 'q = e^{-10r} = \frac{d_2}{d_1} = \frac12 \;\Rightarrow\; r = \frac{\ln 2}{10} \approx 0.0693\ \text{per year}'
+        why: The ratio of consecutive differences is $e^{-rT}$ with $T = 10$.
+        part: 1
+        expr: 'log(2)/10'
+      - math: '\frac1{P_0} - \frac1K = \frac{d_1}{1 - q} = \frac1{300} \;\Rightarrow\; \frac1K = \frac1{200} - \frac1{300} = \frac1{600}'
+        why: The first difference equals $\left(\frac1{P_0} - \frac1K\right)(1 - q)$.
+        part: 2
+        expr: '1/(Rational(1, 200) - Rational(1, 600)*2)'
+      - math: 'P(t) = \frac{600}{1 + 2e^{-(\ln 2)t/10}} = \frac{600}{1 + 2^{1 - t/10}}'
+        why: $A = (K - P_0)/P_0 = 2$. Check $P(10) = 600/2 = 300$ and $P(20) = 600/1.5 = 400$.
+        part: 0
+        expr: '600/(1 + 2*exp(-log(2)*t/10))'
+    answer: '$K = 600$ (60\,000 people), $r = \dfrac{\ln 2}{10} \approx 0.0693$ per year, $P(t) = \dfrac{600}{1 + 2e^{-(\ln 2)t/10}}$'
+    commonMistakes:
+      - >-
+        Fitting $r$ from the first two points as if growth were exponential ($r = \frac{1}{10}\ln 1.5$); that ignores the crowding term.
+      - >-
+        Taking differences of $P$ instead of $1/P$; only $1/P$ is linear in $e^{-rt}$.
+    verify:
+      type: multi
+      parts:
+        - type: ode
+          var: t
+          func: P
+          ode: "P' = log(2)/10*P*(1 - P/600)"
+          solution: '600/(1 + 2*exp(-log(2)*t/10))'
+          ics:
+            P(0): 200
+            P(10): 300
+            P(20): 400
+        - type: value
+          expr: 'log(2)/10'
+          value: '0.0693147180559945'
+        - type: value
+          expr: '1/(Rational(1, 200) - Rational(1, 600)*2)'
+          value: '600'

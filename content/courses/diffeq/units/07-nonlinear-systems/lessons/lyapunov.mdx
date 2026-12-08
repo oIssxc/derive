@@ -1,8 +1,163 @@
 ---
 id: diffeq.lyapunov
 title: Introduction to Lyapunov's method
-status: planned
+status: ready
 prerequisites:
   - diffeq.linearization
-estMinutes: 25
+  - diffeq.rlc-circuits
+estMinutes: 45
+description: Prove stability without solving anything by finding an energy-like function that decreases along trajectories, sharpen it with LaSalle's principle, and use the same energy bookkeeping to explain the van der Pol limit cycle behind every electronic oscillator.
+summary:
+  - label: Derivative along trajectories
+    tex: '\dot V = \nabla V \cdot \mathbf f = V_x\,f(x, y) + V_y\,g(x, y)'
+  - label: Lyapunov's theorem
+    tex: 'V > 0 \text{ near } \mathbf 0:\quad \dot V \le 0 \Rightarrow \text{stable},\qquad \dot V < 0 \ (\mathbf x \ne \mathbf 0) \Rightarrow \text{asymptotically stable}'
+  - label: Quadratic forms
+    tex: 'Ax^2 + Bxy + Cy^2 > 0 \text{ for } (x, y) \ne \mathbf 0 \iff A > 0,\ 4AC - B^2 > 0'
+  - label: LaSalle
+    tex: '\dot V \le 0 \text{ and only } \mathbf 0 \text{ stays inside } \{\dot V = 0\} \Rightarrow \text{asymptotically stable}'
+  - label: Van der Pol
+    tex: 'x^{\prime\prime} - \mu(1 - x^2)x^{\prime} + x = 0,\qquad \dot E = \mu(1 - x^2)(x^{\prime})^2,\quad A \approx 2'
 ---
+
+## Energy without solving
+
+Linearization tells us what happens near an equilibrium only when no eigenvalue has zero real part. When it fails (a linear center, a zero eigenvalue), or when we want to know how **far** from the equilibrium stability holds, we need a different tool. Lyapunov's idea (1892) comes straight from mechanics: a damped system loses energy, energy is bounded below, so the motion must settle down. We never need the solution, only the **rate of change of the energy along it**.
+
+For a mass on a spring with friction, $mx^{\prime\prime} + cx^{\prime} + kx = 0$, the energy is $E = \tfrac12 m(x^{\prime})^2 + \tfrac12 kx^2$, and along any motion
+$$
+\frac{dE}{dt} = mx^{\prime}x^{\prime\prime} + kxx^{\prime} = x^{\prime}(-cx^{\prime} - kx) + kxx^{\prime} = -c(x^{\prime})^2 \le 0.
+$$
+Energy can only drain away. Lyapunov's insight is that **any** function with the same two features (a bowl with its bottom at the equilibrium, and decreasing along trajectories) proves stability, whether or not it is a physical energy.
+
+## Lyapunov functions
+
+Consider $x^{\prime} = f(x, y)$, $y^{\prime} = g(x, y)$ with an equilibrium at the origin (shift it there if needed).
+
+<Definition term="Positive definite; derivative along trajectories">
+A continuously differentiable $V(x, y)$ is **positive definite** on a neighborhood $D$ of the origin if $V(0, 0) = 0$ and $V(x, y) > 0$ for every other point of $D$. Its **derivative along trajectories** (orbital derivative) is
+$$
+\dot V(x, y) = V_x(x, y)\,f(x, y) + V_y(x, y)\,g(x, y),
+$$
+the rate of change of $V(x(t), y(t))$ along the solution through $(x, y)$, computed by the chain rule without knowing the solution.
+</Definition>
+
+<Theorem name="Lyapunov's direct method">
+Let $V$ be positive definite on a neighborhood $D$ of the equilibrium $\mathbf 0$.
+
+1. If $\dot V \le 0$ on $D$, then $\mathbf 0$ is **stable**.
+2. If $\dot V < 0$ on $D$ except at $\mathbf 0$ (negative definite), then $\mathbf 0$ is **asymptotically stable**. Moreover, if $\dot V < 0$ on the region $\{V < k\}$ (minus the origin) and that region is bounded and inside $D$, every solution starting in it tends to $\mathbf 0$: it is an estimate of the **basin of attraction**.
+3. If $\dot V > 0$ on $D$ except at $\mathbf 0$, then $\mathbf 0$ is **unstable**.
+</Theorem>
+
+The geometry: the level curves $V = k$ are nested closed curves around the origin (contour lines of the bowl). $\dot V < 0$ means the flow crosses every one of them **inward**, so a trajectory is trapped inside each level it reaches and is forced down to the bottom.
+
+How do you find $V$? There is no general recipe. The standard attempts are, in order: the physical energy; a sum of squares $V = ax^2 + by^2$ with $a, b$ chosen to **cancel the cross terms** in $\dot V$; a general quadratic form $Ax^2 + Bxy + Cy^2$, which is positive definite exactly when $A > 0$ and $4AC - B^2 > 0$; and quartic terms $x^4$ or $y^4$ when the nonlinearity is cubic.
+
+<KeyIdea>A Lyapunov function is an abstract energy: a bowl around the equilibrium that every trajectory goes downhill on. Finding one proves stability without solving the equation, and works exactly where linearization is silent.</KeyIdea>
+
+## LaSalle: when the energy only says "does not increase"
+
+For the damped spring, $\dot E = -c(x^{\prime})^2$ is zero along the whole axis $x^{\prime} = 0$, not just at the origin. Lyapunov's theorem only gives **stability**. Yet the spring obviously comes to rest. The missing argument is LaSalle's.
+
+<Theorem name="LaSalle's invariance principle (local form)">
+Let $V$ be positive definite near $\mathbf 0$ with $\dot V \le 0$. If the only solution that stays forever inside the set $\{\dot V = 0\}$ is the equilibrium $\mathbf 0$ itself, then $\mathbf 0$ is asymptotically stable.
+</Theorem>
+
+For the spring, a solution staying in $\{x^{\prime} = 0\}$ would have $x^{\prime\prime} = 0$ too, so $kx = -mx^{\prime\prime} - cx^{\prime} = 0$ and $x = 0$. Only the rest state survives, so the motion decays. In words: energy can pause its decrease at an instant when the velocity is zero, but it cannot stay paused unless the system is already at rest.
+
+## Worked examples
+
+<WorkedExample title="Where linearization is silent">
+Determine the stability of the origin for $x^{\prime} = -2y - x^3$, $y^{\prime} = x - y^3$.
+
+<Solution>
+The Jacobian at the origin is $\begin{pmatrix} 0 & -2 \\ 1 & 0 \end{pmatrix}$ with $\lambda = \pm i\sqrt2$, a linear center: Hartman–Grobman says nothing. Try $V = ax^2 + by^2$:
+$$
+\dot V = 2ax(-2y - x^3) + 2by(x - y^3) = (2b - 4a)xy - 2ax^4 - 2by^4.
+$$
+Choose $b = 2a$ to kill the cross term; with $a = 1$, $V = x^2 + 2y^2$ and
+$$
+\dot V = -2x^4 - 4y^4 < 0 \quad\text{for } (x, y) \ne (0, 0).
+$$
+So the origin is **asymptotically stable**, and since $V$ is a global bowl and $\dot V < 0$ everywhere, every solution tends to $0$. The cubic terms act as a weak nonlinear friction: the decay is slower than exponential, which is why the linearization could not see it.
+</Solution>
+</WorkedExample>
+
+<WorkedExample title="An RLC circuit settles: energy plus LaSalle">
+A series circuit with $L = 1$ H, $R = 2\ \Omega$, $C = 0.25$ F obeys $q^{\prime} = i$, $i^{\prime} = -4q - 2i$ (charge $q$, current $i$). Prove that the origin is asymptotically stable using the stored energy.
+
+<Solution>
+The energy in the inductor and capacitor is $W = \tfrac12 Li^2 + \frac{q^2}{2C} = \tfrac12 i^2 + 2q^2$, positive definite. Along solutions
+$$
+\dot W = 4q\,q^{\prime} + i\,i^{\prime} = 4qi + i(-4q - 2i) = -2i^2 = -Ri^2 \le 0.
+$$
+This is the power dissipated in the resistor, as it must be. Lyapunov's theorem gives stability. On $\{\dot W = 0\} = \{i = 0\}$, a solution with $i \equiv 0$ has $i^{\prime} = -4q = 0$, so $q = 0$. By LaSalle the origin is **asymptotically stable**: the capacitor always discharges. (Here linearization would also work, since the system is linear; the energy argument is what generalizes to nonlinear inductors, capacitors and resistors, as long as the resistor dissipates.)
+</Solution>
+</WorkedExample>
+
+<WorkedExample title="Estimating a basin of attraction">
+For $x^{\prime} = -x + 2x^3$, $y^{\prime} = -y$, use $V = x^2 + y^2$ to find a disk of initial states that are sure to decay to the origin.
+
+<Solution>
+$$
+\dot V = 2x(-x + 2x^3) + 2y(-y) = -2x^2(1 - 2x^2) - 2y^2.
+$$
+This is negative (away from the origin) wherever $x^2 < \tfrac12$. The largest level set $V < k$ that fits inside the strip $\lvert x\rvert < 1/\sqrt2$ is the disk $x^2 + y^2 < \tfrac12$, so every solution starting in it tends to $(0, 0)$. The estimate is sharp in $x$: on the axis, $x = 1/\sqrt2$ is a second equilibrium (an unstable one), so the basin cannot reach past it.
+</Solution>
+</WorkedExample>
+
+## Van der Pol: energy in, energy out, a limit cycle
+
+In the 1920s Balthasar van der Pol studied triode oscillators: an LC tank connected to an amplifier that behaves like a **negative resistance** at small amplitude and saturates at large amplitude. In scaled variables the tank voltage obeys
+$$
+x^{\prime\prime} - \mu(1 - x^2)x^{\prime} + x = 0,\qquad\text{or}\qquad x^{\prime} = y,\quad y^{\prime} = -x + \mu(1 - x^2)y,\qquad \mu > 0.
+$$
+Take the tank energy $E = \tfrac12(x^2 + y^2)$. Along trajectories
+$$
+\dot E = xy + y\left(-x + \mu(1 - x^2)y\right) = \mu(1 - x^2)y^2.
+$$
+For $\lvert x\rvert < 1$ the amplifier **pumps energy in**; for $\lvert x\rvert > 1$ it **absorbs** energy. Small oscillations grow (indeed $J(0, 0) = \begin{pmatrix} 0 & 1 \\ -1 & \mu \end{pmatrix}$ has trace $\mu > 0$: an unstable spiral), large ones shrink, and in between there is a closed orbit on which the energy gained over one cycle exactly equals the energy lost: a **limit cycle**.
+
+<Definition term="Limit cycle">
+A closed orbit that is isolated: nearby trajectories are not closed but spiral toward it (a stable limit cycle) or away from it. Unlike the cycles of Lotka–Volterra, whose amplitude depends on the starting point, a stable limit cycle has **one** amplitude and frequency set by the system itself.
+</Definition>
+
+The amplitude follows from the energy balance. For small $\mu$ the cycle is nearly $x = A\cos t$, $y = -A\sin t$, and the net energy change over one period is
+$$
+\int_0^{2\pi} \mu(1 - A^2\cos^2 t)A^2\sin^2 t\,dt = \mu A^2\pi\left(1 - \frac{A^2}{4}\right) = 0 \quad\Longrightarrow\quad A = 2.
+$$
+The oscillator settles at amplitude $2$ regardless of how it was started, from a tiny noise kick or a large initial charge.
+
+<NonlinearPhasePortrait preset="vanderpol" />
+
+Drag the start point inside the loop and outside it: both spiral onto the same closed curve. Raise $\mu$ and the cycle turns into a **relaxation oscillation**: slow charging along the branches of the cubic, then fast jumps, the waveform of a multivibrator or a neon-lamp flasher.
+
+<Theorem name="Poincaré–Bendixson (planar systems)">
+If a trajectory of a planar system stays in a closed bounded region that contains no equilibrium, then it is a closed orbit or it approaches one. In practice: find a ring-shaped **trapping region** (the flow enters it across both boundaries) with no equilibrium inside, and a limit cycle must live in it.
+</Theorem>
+
+For van der Pol, the unstable spiral pushes trajectories out of a small disk, and the energy drain at large amplitude pulls them in from far away; Liénard's theorem makes this rigorous and shows that the limit cycle is **unique** and stable for every $\mu > 0$.
+
+<Callout kind="ee" title="Why an EE cares">
+Every self-starting electronic oscillator is a van der Pol system in disguise: a resonator (LC tank, crystal, MEMS beam) plus an active element with **negative small-signal resistance** that saturates. A tunnel diode, a cross-coupled transistor pair, a Colpitts or Pierce circuit with gain above the loop-gain-one threshold, all inject energy at small amplitude and absorb it at large amplitude. Lyapunov-style energy balance, $\oint \dot E\,dt = 0$, is exactly how you predict the steady oscillation amplitude in a design, and the trace of the Jacobian at the origin is the start-up condition: negative resistance must beat the tank's loss. On the control side, Lyapunov functions are how stability of nonlinear feedback loops (motor drives, power converters, phase-locked loops) is certified when no transfer function exists.
+</Callout>
+
+<Callout kind="warning">
+- **Forgetting the chain rule.** $\dot V$ is $V_x f + V_y g$, not $V_x + V_y$, and not $\partial V/\partial t$ (which is zero).
+- **Concluding instability when a candidate fails.** If $\dot V$ is positive somewhere for your $V$, you learned nothing; try another $V$. Only a positive definite $\dot V$ proves instability.
+- **Claiming asymptotic stability from $\dot V \le 0$.** You need $\dot V < 0$ away from the origin, or the LaSalle argument.
+- **Using a $V$ that is not positive definite**, such as $x^2$ alone in two variables, or $x^2 + 3xy + y^2$ (here $4AC - B^2 = -5 < 0$).
+- **Mixing up a center and a limit cycle.** Lotka–Volterra has a family of cycles of every size; van der Pol has exactly one, which attracts everything.
+</Callout>
+
+<Callout kind="tip" title="Bendixson's quick test rules out cycles">
+For $x^{\prime} = f$, $y^{\prime} = g$, if the divergence $f_x + g_y$ has one strict sign throughout a simply connected region, that region contains **no closed orbit** (a closed orbit would enclose zero net flux, but Green's theorem would give a nonzero integral). For a damped pendulum, $f_x + g_y = -b < 0$ everywhere, so it can never oscillate forever. For van der Pol, $f_x + g_y = \mu(1 - x^2)$ changes sign at $\lvert x\rvert = 1$, which is exactly why a cycle is possible, and why it must cross the strip $\lvert x\rvert < 1$.
+</Callout>
+
+## Further reading
+
+- Jiří Lebl, *Notes on Diffy Qs*, [§8.4 Limit cycles](https://www.jirka.org/diffyqs/html/limitcycles_section.html): van der Pol, Poincaré–Bendixson and Bendixson–Dulac with exercises.
+- Boyce and DiPrima, *Elementary Differential Equations*, §9.6 (Liapunov's second method) and §9.7 (periodic solutions and limit cycles).
+- Harvard Math 118r handout, [*The Liénard equation*](https://abel.math.harvard.edu/archive/118r_spring_05/handouts/lienard.pdf): the theorem that gives van der Pol its unique limit cycle.
+- Wikipedia, [*LaSalle's invariance principle*](https://en.wikipedia.org/wiki/LaSalle%27s_invariance_principle), with the damped pendulum worked out; for a control-engineering view see Hassan Khalil, *Nonlinear Systems*, Ch. 4.

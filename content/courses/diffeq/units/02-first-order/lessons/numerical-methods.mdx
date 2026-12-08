@@ -1,9 +1,172 @@
 ---
 id: diffeq.numerical-methods
 title: "Numerical methods: Euler, improved Euler and RK4"
-status: planned
+status: ready
 prerequisites:
   - diffeq.direction-fields
   - calc2.eulers-method
-estMinutes: 25
+estMinutes: 50
+description: Approximate solutions of y′ = f(t, y) with Euler, Heun (improved Euler) and fourth-order Runge–Kutta, and predict and measure how their errors shrink with the step size.
+flags: [important-ee]
+summary:
+  - label: Euler (order 1)
+    tex: 'y_{n+1} = y_n + h\,f(t_n, y_n)'
+  - label: Heun / improved Euler (order 2)
+    tex: 'k_1 = f(t_n, y_n),\ k_2 = f(t_n + h, y_n + hk_1),\ y_{n+1} = y_n + \tfrac h2(k_1 + k_2)'
+  - label: Classical RK4 (order 4)
+    tex: 'y_{n+1} = y_n + \tfrac h6\left(k_1 + 2k_2 + 2k_3 + k_4\right)'
+  - label: Global error of an order-p method
+    tex: 'E(h) \approx Ch^{p}:\quad \text{halving } h \text{ divides the error by } 2^{p}'
+  - label: Euler stability on y' = -y/tau
+    tex: '\lvert 1 - h/\tau\rvert < 1 \iff h < 2\tau'
 ---
+
+## Why numerical methods
+
+Most differential equations that come out of real models (a diode in an RC circuit, drag proportional to $v^{2}$, a Riccati equation) have no closed-form solution. Yet the direction field tells us exactly which way a solution heads at every point. A **numerical method** turns that information into a table of values $y_0, y_1, y_2, \ldots$ approximating $y(t_0), y(t_0 + h), y(t_0 + 2h), \ldots$ for $y^{\prime} = f(t, y)$, $y(t_0) = y_0$. Circuit simulators (SPICE), flight software and every scientific computing library do exactly this.
+
+The key question is always: **how fast does the error shrink as the step $h$ shrinks?** That determines whether you need ten steps or ten million.
+
+## Euler's method
+
+Follow the tangent line for one step:
+$$
+y_{n+1} = y_n + h\,f(t_n, y_n),\qquad t_{n+1} = t_n + h.
+$$
+This is the first-order Taylor polynomial $y(t + h) \approx y(t) + hy^{\prime}(t)$. The neglected term $\tfrac12 h^{2}y^{\prime\prime}$ is the **local error** of one step, $O(h^{2})$. To reach a fixed time $T$ you take $(T - t_0)/h$ steps, so the errors add up to a **global error** of order $h^{2}\cdot\frac1h = h$.
+
+<Definition term="Order of a method">
+A method has **order** $p$ if its global error at a fixed time satisfies $\lvert y(T) - y_N\rvert \le Ch^{p}$ for small $h$ (its local, one-step error is $O(h^{p+1})$). Euler has order $1$, Heun order $2$, classical Runge–Kutta order $4$.
+</Definition>
+
+## Improved Euler (Heun's method)
+
+Euler uses only the slope at the **start** of the interval, so on a curve bending upward it always falls below. Heun's fix: take a trial Euler step to predict where you land, evaluate the slope there, and use the **average** of the two slopes:
+$$
+k_1 = f(t_n, y_n),\quad k_2 = f(t_n + h,\ y_n + hk_1),\quad y_{n+1} = y_n + \frac h2\left(k_1 + k_2\right).
+$$
+This is the trapezoid rule for $\int_{t_n}^{t_{n+1}} f\,dt$ with a predicted endpoint (a **predictor-corrector** method). It costs two slope evaluations per step and has order $2$.
+
+## The classical Runge–Kutta method (RK4)
+
+Sample the slope four times: at the start, twice at the midpoint, and at the end:
+$$
+\begin{aligned}
+k_1 &= f(t_n, y_n), & k_2 &= f\left(t_n + \tfrac h2,\ y_n + \tfrac h2 k_1\right),\\
+k_3 &= f\left(t_n + \tfrac h2,\ y_n + \tfrac h2 k_2\right), & k_4 &= f\left(t_n + h,\ y_n + hk_3\right),
+\end{aligned}
+\qquad
+y_{n+1} = y_n + \frac h6\left(k_1 + 2k_2 + 2k_3 + k_4\right).
+$$
+When $f$ depends only on $t$, this is exactly **Simpson's rule** on $[t_n, t_n + h]$ (weights $1, 4, 1$ with the midpoint counted twice). Its global error is $O(h^{4})$: halving the step makes the answer about $16$ times more accurate, for four slope evaluations per step.
+
+<Theorem name="Error orders">
+If $f$ is smooth, then at a fixed time $T$ the global errors satisfy $E_{\text{Euler}} \approx C_1h$, $E_{\text{Heun}} \approx C_2h^{2}$ and $E_{\text{RK4}} \approx C_4h^{4}$. Consequently, halving $h$ divides the errors by about $2$, $4$ and $16$ respectively.
+</Theorem>
+
+<KeyIdea>A method's order is the exponent that matters: with order $p$, ten times more steps buys $p$ more correct digits. RK4 with a moderate step beats Euler with a tiny one, at a fraction of the work.</KeyIdea>
+
+Try it: compare the three methods against the exact solution, change the step, and watch the error ratios when $h$ is halved.
+
+<OdeMethodsCompare />
+
+## Stability and a first look at stiffness
+
+Accuracy is not the only issue. Apply a method to the test equation $y^{\prime} = \lambda y$ with $\lambda < 0$ (a decaying solution) and write $z = h\lambda$. Each step multiplies $y_n$ by an **amplification factor**:
+$$
+R_{\text{Euler}}(z) = 1 + z,\qquad R_{\text{Heun}}(z) = 1 + z + \tfrac{z^{2}}{2},\qquad R_{\text{RK4}}(z) = 1 + z + \tfrac{z^{2}}{2} + \tfrac{z^{3}}{6} + \tfrac{z^{4}}{24}.
+$$
+The numerical solution decays only if $\lvert R(z)\rvert < 1$. For real $z$ this means $-2 < z < 0$ for Euler **and** Heun, and about $-2.785 < z < 0$ for RK4. So with a time constant $\tau = -1/\lambda$, all of these explicit methods need $h$ of the order of $2\tau$ or less, **no matter how smooth the solution already is**.
+
+An equation is **stiff** when it contains a very fast decaying mode next to the slow behaviour you care about: the fast mode dies out almost instantly, but its time constant still caps the step size of every explicit method. Implicit methods such as **backward Euler**, $y_{n+1} = y_n + hf(t_{n+1}, y_{n+1})$, have $R(z) = 1/(1 - z)$, which satisfies $\lvert R\rvert < 1$ for every $z < 0$; they pay for this by solving an equation at each step. Stiff systems return in the systems units.
+
+## Worked examples
+
+<WorkedExample title="One problem, three methods">
+For $y^{\prime} = t + y$, $y(0) = 1$, approximate $y(0.2)$ with Euler ($h = 0.1$), Heun ($h = 0.1$) and RK4 ($h = 0.2$, one step). The exact solution is $y = 2e^{t} - t - 1$.
+
+<Solution>
+**Euler.** $y_1 = 1 + 0.1(0 + 1) = 1.1$, $y_2 = 1.1 + 0.1(0.1 + 1.1) = 1.22$.
+
+**Heun.** Step 1: $k_1 = 1$, predictor $1.1$, $k_2 = 0.1 + 1.1 = 1.2$, so $y_1 = 1 + 0.05(2.2) = 1.11$. Step 2: $k_1 = 0.1 + 1.11 = 1.21$, predictor $1.231$, $k_2 = 0.2 + 1.231 = 1.431$, so $y_2 = 1.11 + 0.05(2.641) = 1.24205$.
+
+**RK4.** $k_1 = 1$, $k_2 = f(0.1, 1.1) = 1.2$, $k_3 = f(0.1, 1.12) = 1.22$, $k_4 = f(0.2, 1.244) = 1.444$:
+$$
+y_1 = 1 + \frac{0.2}{6}(1 + 2.4 + 2.44 + 1.444) = 1.2428.
+$$
+Exact: $2e^{0.2} - 1.2 \approx 1.2428055$. The errors are $0.0228$, $0.00076$ and $0.0000055$, with $2$, $4$ and $4$ slope evaluations. RK4 wins by more than two orders of magnitude for the same work as Heun.
+</Solution>
+</WorkedExample>
+
+<WorkedExample title="Measuring the order by halving the step">
+For $y^{\prime} = y$, $y(0) = 1$, the exact value is $y(1) = e$. With $h = 0.1$ and $h = 0.05$ the errors at $t = 1$ are: Euler $0.1245$ and $0.0650$; Heun $0.00420$ and $0.00109$; RK4 $2.08\times 10^{-6}$ and $1.36\times 10^{-7}$. Estimate the order of each method.
+
+<Solution>
+If $E \approx Ch^{p}$ then $E(h)/E(h/2) \approx 2^{p}$, so $p \approx \log_2\dfrac{E(h)}{E(h/2)}$:
+$$
+\text{Euler: } \log_2\tfrac{0.1245}{0.0650} \approx 0.94,\quad
+\text{Heun: } \log_2\tfrac{0.00420}{0.00109} \approx 1.95,\quad
+\text{RK4: } \log_2\tfrac{2.08}{0.136} \approx 3.94.
+$$
+The measured orders approach $1$, $2$ and $4$ as $h \to 0$. This is exactly how numerical analysts test a new solver: a log-log plot of error against $h$ is a line of slope $p$.
+
+Also notice why: for $y^{\prime} = \lambda y$, one Euler step multiplies by $1 + h\lambda$, one Heun step by $1 + h\lambda + \frac{(h\lambda)^{2}}{2}$, and one RK4 step by the Taylor polynomial of $e^{h\lambda}$ through degree $4$.
+</Solution>
+</WorkedExample>
+
+<WorkedExample title="Applied: simulating a fast RC circuit with too big a step">
+A capacitor with $\tau = RC = 1$ ms charges toward $5$ V: $v^{\prime} = -(v - 5)/\tau$, $v(0) = 0$. A simulator uses Euler's method with step $h$. Find $v_n$ in closed form and describe what happens for $h = 0.5$ ms, $h = 1.5$ ms and $h = 3$ ms.
+
+<Solution>
+Let $e_n = v_n - 5$. Then $e_{n+1} = e_n - \frac h\tau e_n = \left(1 - \frac h\tau\right)e_n$, so
+$$
+v_n = 5 - 5\left(1 - \frac h\tau\right)^{n}.
+$$
+- $h = 0.5$ ms: factor $0.5$; smooth approach to $5$ V (a little too fast, but qualitatively right).
+- $h = 1.5$ ms: factor $-0.5$; the numerical voltage **overshoots and rings** around $5$ V, $v_1 = 7.5$, $v_2 = 3.75$, although the true circuit never overshoots.
+- $h = 3$ ms: factor $-2$; the "solution" oscillates with growing amplitude and blows up.
+
+Euler is **stable** for this equation only when $\lvert 1 - h/\tau\rvert < 1$, that is $h < 2\tau$. In a circuit with one $1$ ns time constant and one $1$ ms time constant (a **stiff** system), explicit methods are forced to take nanosecond steps for the whole millisecond. That is why SPICE uses implicit methods (backward Euler, trapezoidal, Gear).
+</Solution>
+</WorkedExample>
+
+<WorkedExample title="Applied: a logistic population with Heun">
+A population obeys $P^{\prime} = 0.5P\left(1 - P/100\right)$, $P(0) = 20$ (thousands, $t$ in years). Use Heun's method with $h = 1$ for one step and compare with the exact value $P(1) = 100/(1 + 4e^{-0.5}) \approx 29.19$.
+
+<Solution>
+$k_1 = 0.5(20)(0.8) = 8$. Predictor: $20 + 8 = 28$. $k_2 = 0.5(28)(0.72) = 10.08$. Then
+$$
+P_1 = 20 + \tfrac12(8 + 10.08) = 29.04,
+$$
+an error of about $0.15$. Euler alone would give $28$, an error of $1.19$: the corrector step fixes most of the error caused by ignoring the curve's upward bend.
+</Solution>
+</WorkedExample>
+
+<Callout kind="ee" title="Why an engineer cares">
+- **SPICE and every circuit simulator** integrate the circuit's ODEs step by step; the "timestep too small" and convergence errors you will see are about the step-size and stability issues in this lesson.
+- **Embedded code** that integrates a gyro, updates a PID controller's integral term or runs a digital filter is a numerical ODE method. A discrete-time low-pass filter $y_{n+1} = y_n + \frac{h}{\tau}(x_n - y_n)$ is Euler's method applied to $\tau y^{\prime} + y = x$.
+- **Adaptive solvers** such as MATLAB's `ode45` and SciPy's `solve_ivp(method="RK45")` pair a 4th- and 5th-order Runge–Kutta formula, use their difference to estimate the error, and change $h$ on the fly.
+</Callout>
+
+<Callout kind="warning">
+- In Heun, the second slope is $f(t_n + h,\ y_n + hk_1)$: **both** arguments advance. A common slip is $f(t_n, y_n + hk_1)$.
+- In RK4, $k_2$ and $k_3$ use a **half** step ($\frac h2$), and $k_4$ uses $k_3$, not $k_1$. The final weights are $1, 2, 2, 1$ over $6$.
+- Counting: the number of steps to reach $T$ is $(T - t_0)/h$; an off-by-one in a hand table gives the value at the wrong time.
+- Do not compare errors at different times. Order statements are about the error at a **fixed** final time as $h \to 0$.
+- A smaller step is not always better in floating point: with extremely tiny $h$, roundoff accumulates. For RK4 in double precision, there is rarely a reason to go below $h \approx 10^{-3}$ of the time scale.
+</Callout>
+
+<Callout kind="tip" title="Richardson extrapolation: a free order of accuracy">
+If a method has order $p$, run it twice, with $h$ and $h/2$, and combine:
+$$
+y^{*} = \frac{2^{p}\,y_{h/2} - y_h}{2^{p} - 1}.
+$$
+For Euler ($p = 1$) this is $2y_{h/2} - y_h$, which is second order. Using the $y^{\prime} = y$ numbers above, $2(2.65330) - 2.59374 = 2.71286$, ten times closer to $e$ than either run. The difference $y_{h/2} - y_h$ divided by $2^{p} - 1$ also **estimates the error** of $y_{h/2}$, which is the idea behind adaptive step-size control.
+</Callout>
+
+## Further reading
+
+- Jiří Lebl, [*Notes on Diffy Qs*, §1.7 Numerical methods: Euler's method](https://www.jirka.org/diffyqs/html/numer_section.html), including the order of the error and Richardson-style improvements.
+- Paul Dawkins, [*Euler's Method*](https://tutorial.math.lamar.edu/Classes/DE/EulersMethod.aspx), Paul's Online Notes.
+- MIT OpenCourseWare 18.03SC, [Session notes on numerical methods](https://www.ocw.mit.edu/courses/18-03sc-differential-equations-fall-2011/b02857236e4c1de27628ed69e2d23dbb_MIT18_03SCF11_s3_5text.pdf): Euler, Heun and RK4 and their error orders.
+- Boyce and DiPrima, *Elementary Differential Equations*, §2.7 (Euler) and Chapter 8 (improved Euler, Runge–Kutta, stability and stiffness).

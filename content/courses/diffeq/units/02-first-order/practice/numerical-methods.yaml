@@ -1,0 +1,616 @@
+topic: diffeq.numerical-methods
+problems:
+  - id: diffeq.numerical-methods.p01
+    difficulty: 1
+    statement: 'Use Euler''s method with step $h = 0.1$ to approximate $y(0.3)$ for $y^{\prime} = y - t$, $y(0) = 2$. The exact solution is $y = t + 1 + e^{t}$; find the error.'
+    hints:
+      - >-
+        Make a table of $t_n$, $y_n$, $f(t_n, y_n)$ and update $y_{n+1} = y_n + h\,f(t_n, y_n)$. Three steps reach $t = 0.3$.
+      - >-
+        First slope: $f(0, 2) = 2 - 0 = 2$, so $y_1 = 2 + 0.1(2) = 2.2$.
+    steps:
+      - math: 'y_1 = 2 + 0.1\,(2 - 0) = 2.2'
+        why: Euler follows the tangent line at the current point for one step of length $h$. The slope is $f(t_0, y_0) = y_0 - t_0$.
+        check:
+          type: euler
+          var: t
+          rhs: 'y - t'
+          x0: 0
+          y0: 2
+          h: 0.1
+          n: 1
+          value: '2.2'
+      - math: 'y_2 = 2.2 + 0.1\,(2.2 - 0.1) = 2.41'
+        why: Re-evaluate the slope at the new point $(t_1, y_1) = (0.1, 2.2)$; do not reuse the old slope.
+        check:
+          type: euler
+          var: t
+          rhs: 'y - t'
+          x0: 0
+          y0: 2
+          h: 0.1
+          n: 2
+          value: '2.41'
+      - math: 'y_3 = 2.41 + 0.1\,(2.41 - 0.2) = 2.631'
+        why: Third step, from $(0.2, 2.41)$, lands at $t = 0.3$.
+        expr: '2.631'
+      - math: 'y(0.3) = 1.3 + e^{0.3} \approx 2.64986,\qquad \text{error} \approx 0.0189'
+        why: The solution is concave up ($y^{\prime\prime} = y - t - 1 = e^{t} > 0$), so every tangent step lands below the curve and Euler underestimates.
+        check:
+          type: value
+          expr: '1.3 + exp(0.3) - 2.631'
+          value: '0.01886'
+          tol: 1e-4
+    answer: '$y(0.3) \approx y_3 = 2.631$; exact $1.3 + e^{0.3} \approx 2.6499$, error $\approx 0.019$'
+    commonMistakes:
+      - >-
+        Using $f(t_0, y_0)$ for every step instead of re-evaluating the slope at each new point.
+      - >-
+        Forgetting the $-t$ in the slope and computing $y_{n+1} = 1.1\,y_n$.
+    verify:
+      type: euler
+      var: t
+      rhs: 'y - t'
+      x0: 0
+      y0: 2
+      h: 0.1
+      n: 3
+      value: '2.631'
+
+  - id: diffeq.numerical-methods.p02
+    difficulty: 1
+    statement: 'For $y^{\prime} = -2ty$, $y(0) = 1$, use Euler''s method with $h = 0.25$ to approximate $y(0.5)$. Compare with the exact solution $y = e^{-t^{2}}$.'
+    hints:
+      - >-
+        Two steps of size $0.25$ reach $t = 0.5$. The slope depends on both $t$ and $y$.
+      - >-
+        At $t = 0$ the slope is $-2(0)(1) = 0$, so the first step does not move: $y_1 = 1$.
+    steps:
+      - math: 'y_1 = 1 + 0.25\cdot(-2\cdot 0\cdot 1) = 1'
+        why: The field is horizontal at $t = 0$, so the first tangent segment is flat.
+        check:
+          type: euler
+          var: t
+          rhs: '-2*t*y'
+          x0: 0
+          y0: 1
+          h: 0.25
+          n: 1
+          value: '1'
+      - math: 'y_2 = 1 + 0.25\cdot(-2\cdot 0.25\cdot 1) = 0.875'
+        why: At $(0.25, 1)$ the slope is $-0.5$.
+        part: 0
+        expr: '0.875'
+      - math: 'y(0.5) = e^{-0.25} \approx 0.77880,\qquad \lvert\text{error}\rvert \approx 0.0962'
+        why: The large error (about $12\%$) comes from the flat first step; the true curve starts bending down immediately. Halving $h$ would roughly halve this error.
+        part: 1
+        expr: '0.875 - exp(-0.25)'
+    answer: '$y(0.5) \approx 0.875$; exact $e^{-0.25} \approx 0.7788$, so the error is about $0.096$'
+    commonMistakes:
+      - >-
+        Plugging $t_{n+1}$ instead of $t_n$ into the slope (that is backward Euler, a different method).
+    verify:
+      type: multi
+      parts:
+        - type: euler
+          var: t
+          rhs: '-2*t*y'
+          x0: 0
+          y0: 1
+          h: 0.25
+          n: 2
+          value: '0.875'
+        - type: value
+          expr: '0.875 - exp(-1/4)'
+          value: '0.09620'
+          tol: 1e-4
+
+  - id: diffeq.numerical-methods.p03
+    difficulty: 1
+    statement: 'Use the improved Euler (Heun) method with $h = 0.1$ to approximate $y(0.2)$ for $y^{\prime} = t - y$, $y(0) = 1$. The exact solution is $y = t - 1 + 2e^{-t}$.'
+    hints:
+      - >-
+        Each step: $k_1 = f(t_n, y_n)$, predictor $\tilde y = y_n + hk_1$, $k_2 = f(t_n + h, \tilde y)$, then $y_{n+1} = y_n + \tfrac h2(k_1 + k_2)$.
+      - >-
+        Step 1: $k_1 = 0 - 1 = -1$, predictor $0.9$, $k_2 = 0.1 - 0.9 = -0.8$.
+    steps:
+      - math: 'k_1 = -1,\quad \tilde y = 0.9,\quad k_2 = 0.1 - 0.9 = -0.8'
+        why: The predictor is an ordinary Euler step; the second slope is read at the END of the interval, at $t = 0.1$.
+        check:
+          type: value
+          expr: '0.1 - (1 + 0.1*(0 - 1))'
+          value: '-0.8'
+      - math: 'y_1 = 1 + 0.05\,(-1 - 0.8) = 0.91'
+        why: Average the two slopes and take the step from $y_0$ (not from the predictor).
+        check:
+          type: value
+          expr: '1 + 0.05*(-1 - 0.8)'
+          value: '0.91'
+      - math: 'k_1 = 0.1 - 0.91 = -0.81,\quad \tilde y = 0.829,\quad k_2 = 0.2 - 0.829 = -0.629'
+        why: Repeat from $(0.1, 0.91)$.
+        check:
+          type: value
+          expr: '0.2 - (0.91 + 0.1*(0.1 - 0.91))'
+          value: '-0.629'
+      - math: 'y_2 = 0.91 + 0.05\,(-0.81 - 0.629) = 0.83805'
+        why: Second corrected step lands at $t = 0.2$. The exact value is $2e^{-0.2} - 0.8 \approx 0.837462$, an error of about $6\times 10^{-4}$ (Euler would be off by about $0.017$).
+        expr: '0.83805'
+    answer: '$y(0.2) \approx 0.83805$ (exact $\approx 0.83746$)'
+    commonMistakes:
+      - >-
+        Evaluating $k_2$ at $t_n$ instead of $t_n + h$: both arguments must advance.
+      - >-
+        Stepping from the predictor, $y_{n+1} = \tilde y + \tfrac h2(k_1 + k_2)$, instead of from $y_n$.
+    verify:
+      type: value
+      expr: '0.91 + 0.05*((0.1 - 0.91) + (0.2 - (0.91 + 0.1*(0.1 - 0.91))))'
+      value: '0.83805'
+
+  - id: diffeq.numerical-methods.p04
+    difficulty: 1
+    statement: 'A cup of coffee at $90°$C cools in a $20°$C room according to $T^{\prime} = -0.2(T - 20)$, with $t$ in minutes. Use Euler''s method with $h = 1$ min to estimate $T(3)$, and compare with the exact value $T(3) = 20 + 70e^{-0.6}$.'
+    hints:
+      - >-
+        Three Euler steps of one minute each. The slope at temperature $T$ is $-0.2(T - 20)$.
+      - >-
+        Because the equation is linear, each step multiplies the excess temperature $T - 20$ by $1 - 0.2h = 0.8$.
+    steps:
+      - math: 'T_1 = 90 - 0.2(70) = 76,\quad T_2 = 76 - 0.2(56) = 64.8'
+        why: Each step uses the current temperature to compute the cooling rate.
+        check:
+          type: euler
+          var: t
+          func: T
+          rhs: '-0.2*(T - 20)'
+          x0: 0
+          y0: 90
+          h: 1
+          n: 2
+          value: '64.8'
+      - math: 'T_3 = 64.8 - 0.2(44.8) = 55.84'
+        why: Equivalently $T_n = 20 + 70(0.8)^{n}$, so $T_3 = 20 + 70(0.512) = 55.84$.
+        expr: '20 + 70*0.8**3'
+      - math: 'T(3) = 20 + 70e^{-0.6} \approx 58.42,\qquad \text{error} \approx 2.58°\text{C}'
+        why: Euler uses the fast initial cooling rate for the whole minute, so it overestimates the cooling and underestimates $T$. The per-step factor $0.8$ is smaller than the true $e^{-0.2} \approx 0.819$.
+        check:
+          type: value
+          expr: '20 + 70*exp(-0.6) - 55.84'
+          value: '2.5768'
+          tol: 1e-3
+    answer: '$T(3) \approx 55.84°$C; exact $\approx 58.42°$C (Euler is about $2.6°$ too cold)'
+    commonMistakes:
+      - >-
+        Writing the slope as $-0.2T$ and forgetting the room temperature.
+      - >-
+        Comparing against $T(3)$ computed with $e^{-0.2\cdot 3}$ correctly but reading $T_2$ off the table instead of $T_3$.
+    verify:
+      type: euler
+      var: t
+      func: T
+      rhs: '-0.2*(T - 20)'
+      x0: 0
+      y0: 90
+      h: 1
+      n: 3
+      value: '55.84'
+
+  - id: diffeq.numerical-methods.p05
+    difficulty: 2
+    statement: 'Take one step of the classical fourth-order Runge–Kutta method with $h = 0.2$ for $y^{\prime} = t - y$, $y(0) = 1$, to approximate $y(0.2)$. Compare the error with that of Heun''s method from two steps of $h = 0.1$ ($0.83805$). The exact value is $2e^{-0.2} - 0.8$.'
+    hints:
+      - >-
+        $k_1 = f(t_0, y_0)$, $k_2 = f(t_0 + \tfrac h2, y_0 + \tfrac h2 k_1)$, $k_3 = f(t_0 + \tfrac h2, y_0 + \tfrac h2 k_2)$, $k_4 = f(t_0 + h, y_0 + hk_3)$.
+      - >-
+        $k_1 = -1$; then $y_0 + 0.1k_1 = 0.9$, so $k_2 = 0.1 - 0.9 = -0.8$.
+    steps:
+      - math: 'k_1 = -1,\qquad k_2 = f(0.1,\ 0.9) = -0.8'
+        why: The second slope is taken at the midpoint, half a step along the first slope.
+        check:
+          type: value
+          expr: '0.1 - (1 + 0.1*(-1))'
+          value: '-0.8'
+      - math: 'k_3 = f(0.1,\ 1 + 0.1(-0.8)) = 0.1 - 0.92 = -0.82'
+        why: The third slope is again at the midpoint, but using $k_2$ to get there.
+        check:
+          type: value
+          expr: '0.1 - (1 + 0.1*(-0.8))'
+          value: '-0.82'
+      - math: 'k_4 = f(0.2,\ 1 + 0.2(-0.82)) = 0.2 - 0.836 = -0.636'
+        why: The last slope is at the end of the step, reached with the full step along $k_3$.
+        check:
+          type: value
+          expr: '0.2 - (1 + 0.2*(-0.82))'
+          value: '-0.636'
+      - math: 'y_1 = 1 + \frac{0.2}{6}\left(-1 - 1.6 - 1.64 - 0.636\right) = 0.837466\ldots'
+        why: Weights $1, 2, 2, 1$ over $6$ (Simpson's rule pattern).
+        expr: '1 + 0.2/6*(-1 + 2*(-0.8) + 2*(-0.82) + (-0.636))'
+      - math: '\text{exact } \approx 0.8374615:\quad E_{\text{RK4}} \approx 5.2\times 10^{-6},\quad E_{\text{Heun}} \approx 5.9\times 10^{-4}'
+        why: With the same four slope evaluations RK4 is about $100$ times more accurate than Heun here.
+        check:
+          type: value
+          expr: '(0.83805 - (2*exp(-0.2) - 0.8))/(1 + 0.2/6*(-1 + 2*(-0.8) + 2*(-0.82) + (-0.636)) - (2*exp(-0.2) - 0.8))'
+          value: '114'
+          tol: 1
+    answer: '$y(0.2) \approx 0.837467$; error about $5\times 10^{-6}$, roughly $100$ times smaller than Heun''s $6\times 10^{-4}$'
+    commonMistakes:
+      - >-
+        Using a full step $h$ instead of $\tfrac h2$ inside $k_2$ and $k_3$.
+      - >-
+        Building $k_4$ from $k_1$ instead of $k_3$, or dividing the weighted sum by $4$ instead of $6$.
+    verify:
+      type: value
+      expr: '1 + 0.2/6*(-1 + 2*(-0.8) + 2*(-0.82) + (-0.636))'
+      value: '0.8374666666666667'
+
+  - id: diffeq.numerical-methods.p06
+    difficulty: 2
+    statement: 'For $y^{\prime} = y$, $y(0) = 1$, with Euler''s method and $h = 0.1$: (a) find the local error of the first step, $y(0.1) - y_1$; (b) find the global error at $t = 1$, $e - y_{10}$. Explain why (b) is of order $h$ although (a) is of order $h^{2}$.'
+    hints:
+      - >-
+        One Euler step multiplies by $1 + h$, so $y_n = (1 + h)^{n}$.
+      - >-
+        Local error: $e^{h} - (1 + h) = \tfrac{h^{2}}{2} + \tfrac{h^{3}}{6} + \cdots$.
+    steps:
+      - math: 'y(0.1) - y_1 = e^{0.1} - 1.1 \approx 0.005171 \approx \tfrac{h^{2}}{2}'
+        why: The local error is what one step loses relative to the exact solution through the same starting point; by Taylor it is $\tfrac12 h^{2}y^{\prime\prime}$.
+        part: 0
+        expr: 'exp(0.1) - 1.1'
+      - math: 'y_{10} = 1.1^{10} \approx 2.593742'
+        why: Ten steps of size $0.1$ reach $t = 1$.
+        check:
+          type: euler
+          var: t
+          rhs: 'y'
+          x0: 0
+          y0: 1
+          h: 0.1
+          n: 10
+          value: '1.1**10'
+      - math: 'e - 1.1^{10} \approx 0.12454'
+        why: The global error at the fixed time $t = 1$.
+        part: 1
+        expr: 'E - 1.1**10'
+      - math: 'N = \tfrac1h \text{ steps} \times O(h^{2}) \text{ each} = O(h)'
+        why: About $1/h$ local errors accumulate (here amplified by the growth $e^{1-t_n}$ of the solution), so the global error is one power of $h$ worse. That is why Euler is called first order.
+        check:
+          type: value
+          expr: '(E - 1.1**10)/(exp(0.1) - 1.1)'
+          value: '24.08'
+          tol: 0.01
+    answer: '(a) $e^{0.1} - 1.1 \approx 0.00517$ (order $h^{2}$); (b) $e - 1.1^{10} \approx 0.1245$ (order $h$): about $1/h$ local errors add up'
+    commonMistakes:
+      - >-
+        Calling Euler second order because its one-step error is $O(h^{2})$; order always refers to the global error.
+    verify:
+      type: multi
+      parts:
+        - type: value
+          expr: 'exp(Rational(1, 10)) - Rational(11, 10)'
+          value: '0.0051709181'
+          tol: 1e-8
+        - type: value
+          expr: 'E - Rational(11, 10)**10'
+          value: '0.12453937'
+          tol: 1e-7
+
+  - id: diffeq.numerical-methods.p07
+    difficulty: 2
+    statement: 'A skydiver falling from rest with quadratic drag satisfies $v^{\prime} = 9.8 - 0.2v^{2}$ (m/s, s). Use Heun''s method with $h = 0.25$ s to estimate $v(0.5)$, and compare with the exact solution $v = 7\tanh(1.4t)$.'
+    hints:
+      - >-
+        Heun: $k_1 = f(v_n)$, predictor $\tilde v = v_n + hk_1$, $k_2 = f(\tilde v)$, $v_{n+1} = v_n + \tfrac h2(k_1 + k_2)$. The equation is autonomous, so $t$ never appears in $f$.
+      - >-
+        Step 1: $k_1 = 9.8$, $\tilde v = 2.45$, $k_2 = 9.8 - 0.2(2.45)^{2} = 8.5995$.
+    steps:
+      - math: 'k_1 = 9.8,\quad \tilde v = 2.45,\quad k_2 = 8.5995,\quad v_1 = 0.125(9.8 + 8.5995) = 2.2999375'
+        why: The drag at the predicted speed reduces the second slope, so the corrected step is shorter than Euler's $2.45$.
+        check:
+          type: value
+          expr: '0 + 0.125*(9.8 + (9.8 - 0.2*2.45**2))'
+          value: '2.2999375'
+      - math: 'k_1 = 9.8 - 0.2(2.2999375)^{2} \approx 8.74206,\quad \tilde v \approx 4.48545'
+        why: Second step from $v_1$.
+        check:
+          type: value
+          expr: '2.2999375 + 0.25*(9.8 - 0.2*2.2999375**2)'
+          value: '4.4854518748'
+          tol: 1e-8
+      - math: 'k_2 = 9.8 - 0.2(4.48545)^{2} \approx 5.77614,\quad v_2 = 2.29994 + 0.125(8.74206 + 5.77614) \approx 4.1147'
+        why: Average the slopes and step from $v_1$.
+        expr: '2.2999375 + 0.125*((9.8 - 0.2*2.2999375**2) + (9.8 - 0.2*(2.2999375 + 0.25*(9.8 - 0.2*2.2999375**2))**2))'
+      - math: 'v(0.5) = 7\tanh(0.7) \approx 4.2306,\qquad \text{error} \approx 0.116'
+        why: The terminal speed is $\sqrt{9.8/0.2} = 7$ m/s and the time scale is $7/9.8 \approx 0.71$ s, so $h = 0.25$ s is a third of the time scale; the error is small but visible. Halving $h$ would cut it by about $4$.
+        check:
+          type: ode
+          var: t
+          func: v
+          ode: "v' = 9.8 - 0.2*v**2"
+          solution: '7*tanh(7*t/5)'
+          ics:
+            v(0): 0
+    answer: '$v(0.5) \approx 4.115$ m/s (exact $7\tanh 0.7 \approx 4.231$ m/s)'
+    commonMistakes:
+      - >-
+        Squaring the wrong speed in $k_2$: the drag must be evaluated at the predicted speed $\tilde v$.
+      - >-
+        Treating $0.2v^{2}$ as $0.2v$ (linear drag) and getting an exponential approach instead of a $\tanh$.
+    verify:
+      type: value
+      expr: '2.2999375 + 0.125*((9.8 - 0.2*2.2999375**2) + (9.8 - 0.2*(2.2999375 + 0.25*(9.8 - 0.2*2.2999375**2))**2))'
+      value: '4.11471272437'
+      tol: 1e-9
+
+  - id: diffeq.numerical-methods.p08
+    difficulty: 2
+    statement: 'An unknown ODE solver is run to $t = 1$ with steps $h$, $h/2$ and $h/4$, giving errors $3.2\times 10^{-3}$, $8.1\times 10^{-4}$ and $2.0\times 10^{-4}$. (a) Estimate the order $p$ of the method. (b) Predict the error with step $h/8$.'
+    hints:
+      - >-
+        If $E \approx Ch^{p}$ then $E(h)/E(h/2) \approx 2^{p}$, so $p \approx \log_2\big(E(h)/E(h/2)\big)$.
+      - >-
+        $3.2\times 10^{-3}/8.1\times 10^{-4} \approx 3.95$, close to $4 = 2^{2}$.
+    steps:
+      - math: 'p \approx \log_2\frac{3.2\times 10^{-3}}{8.1\times 10^{-4}} \approx 1.98,\qquad \log_2\frac{8.1\times 10^{-4}}{2.0\times 10^{-4}} \approx 2.02'
+        why: Both ratios give $p \approx 2$; consistent estimates on successive halvings confirm the method is in its asymptotic regime.
+        check:
+          type: value
+          expr: 'log(Rational(320, 81))/log(2)'
+          value: '1.98208'
+          tol: 1e-4
+      - math: 'p = 2'
+        why: Orders are integers; a second-order method (Heun, midpoint) fits.
+        part: 0
+        expr: '2'
+      - math: 'E(h/8) \approx \frac{2.0\times 10^{-4}}{2^{2}} = 5.0\times 10^{-5}'
+        why: Each further halving divides the error by $2^{p} = 4$.
+        part: 1
+        expr: '2.0*10**(-4)/4'
+    answer: '(a) $p \approx 2$ (ratios $\approx 4$); (b) about $5\times 10^{-5}$'
+    commonMistakes:
+      - >-
+        Taking the ratio $4$ itself as the order; the order is the base-2 logarithm of the ratio.
+      - >-
+        Predicting the $h/8$ error by halving instead of dividing by $2^{p}$.
+    verify:
+      type: multi
+      parts:
+        - type: value
+          expr: 'log(Rational(320, 81))/log(2)'
+          value: '2'
+          tol: 0.05
+        - type: value
+          expr: '2*10**(-4)/2**2'
+          value: '5*10**(-5)'
+
+  - id: diffeq.numerical-methods.p09
+    difficulty: 2
+    statement: 'A $1$ V capacitor discharges with time constant $\tau = 0.05$ s, so $v^{\prime} = -20v$, $v(0) = 1$. (a) Compute four Euler steps with $h = 0.1$ s and with $h = 0.025$ s. (b) For which step sizes $h > 0$ does Euler''s method give decaying values?'
+    hints:
+      - >-
+        For $v^{\prime} = \lambda v$ one Euler step multiplies by $1 + h\lambda$, here $1 - 20h$.
+      - >-
+        With $h = 0.1$ the factor is $-1$; with $h = 0.025$ it is $0.5$.
+    steps:
+      - math: 'v_{n+1} = (1 - 20h)\,v_n \;\Rightarrow\; v_n = (1 - 20h)^{n}'
+        why: Euler on a linear decay equation is a geometric sequence; everything depends on the amplification factor.
+        check:
+          type: equal
+          lhs: 'v + h*(-20*v)'
+          rhs: '(1 - 20*h)*v'
+          vars: [v, h]
+      - math: 'h = 0.1:\ v_n = (-1)^{n}:\ -1,\ 1,\ -1,\ 1'
+        why: The numerical voltage flips sign forever and never decays, although the true voltage $e^{-20t}$ is $0.00034$ V at $t = 0.4$.
+        part: 0
+        expr: '1'
+      - math: 'h = 0.025:\ v_n = 0.5^{n}:\ 0.5,\ 0.25,\ 0.125,\ 0.0625'
+        why: With a step below the time constant the method decays monotonically, as the circuit does.
+        part: 1
+        expr: '0.0625'
+      - math: '\lvert 1 - 20h\rvert < 1 \iff 0 < h < 0.1 = 2\tau'
+        why: Decay requires an amplification factor of size less than $1$. For $\tau \le h < 2\tau$ the values still decay but alternate in sign (non-physical ringing). This step-size limit, set by the fastest time constant, is the hallmark of stiffness.
+        part: 2
+        check:
+          type: inequality
+          var: h
+          lhs: 'Abs(1 - 20*h)'
+          rel: '<'
+          rhs: '1'
+          answer: 'Interval.open(0, Rational(1, 10))'
+    answer: '(a) $h = 0.1$: $-1, 1, -1, 1$; $h = 0.025$: $0.5, 0.25, 0.125, 0.0625$. (b) $0 < h < 0.1$ s $= 2\tau$ (and $h < \tau = 0.05$ s to avoid sign flips)'
+    commonMistakes:
+      - >-
+        Thinking a smaller step only improves accuracy; above $2\tau$ the method is not merely inaccurate but unstable.
+      - >-
+        Requiring only $1 - 20h < 1$ and forgetting the lower bound $1 - 20h > -1$.
+    verify:
+      type: multi
+      parts:
+        - type: euler
+          var: t
+          func: v
+          rhs: '-20*v'
+          x0: 0
+          y0: 1
+          h: 0.1
+          n: 4
+          value: '1'
+        - type: euler
+          var: t
+          func: v
+          rhs: '-20*v'
+          x0: 0
+          y0: 1
+          h: 0.025
+          n: 4
+          value: '0.0625'
+        - type: inequality
+          var: h
+          lhs: 'Abs(1 - 20*h)'
+          rel: '<'
+          rhs: '1'
+          answer: 'Interval.open(0, Rational(1, 10))'
+
+  - id: diffeq.numerical-methods.p10
+    difficulty: 3
+    statement: 'A fish population (thousands) follows $P^{\prime} = 0.4P\left(1 - \dfrac{P}{50}\right)$, $P(0) = 10$, $t$ in years. Take one RK4 step with $h = 1$ to estimate $P(1)$ and compare with the exact value $\dfrac{50}{1 + 4e^{-0.4}}$.'
+    hints:
+      - >-
+        The equation is autonomous: $k_1 = f(P_0)$, $k_2 = f(P_0 + \tfrac12 k_1)$, $k_3 = f(P_0 + \tfrac12 k_2)$, $k_4 = f(P_0 + k_3)$ (with $h = 1$).
+      - >-
+        $k_1 = 0.4(10)(0.8) = 3.2$, so the first midpoint value is $11.6$.
+    steps:
+      - math: 'k_1 = 3.2,\qquad k_2 = f(11.6) = 0.4(11.6)(0.768) = 3.56352'
+        why: Midpoint slopes use half a step ($h/2 = 0.5$).
+        check:
+          type: value
+          expr: '0.4*11.6*(1 - 11.6/50)'
+          value: '3.56352'
+      - math: 'k_3 = f(10 + 0.5\cdot 3.56352) = f(11.78176) \approx 3.602225'
+        why: The third slope corrects the midpoint estimate using $k_2$.
+        check:
+          type: value
+          expr: '0.4*11.78176*(1 - 11.78176/50)'
+          value: '3.6022250504192'
+          tol: 1e-10
+      - math: 'k_4 = f(10 + 3.602225) = f(13.602225) \approx 3.960726'
+        why: The last slope is at the end of the step, reached along $k_3$.
+        check:
+          type: value
+          expr: '0.4*13.6022250504192*(1 - 13.6022250504192/50)'
+          value: '3.960725809589667'
+          tol: 1e-9
+      - math: 'P_1 = 10 + \tfrac16\left(3.2 + 2(3.56352) + 2(3.602225) + 3.960726\right) \approx 13.58204'
+        why: Weighted average of the slopes, weights $1, 2, 2, 1$.
+        expr: '10 + (3.2 + 2*3.56352 + 2*3.6022250504192 + 3.960725809589667)/6'
+      - math: 'P(1) = \frac{50}{1 + 4e^{-0.4}} \approx 13.58223,\qquad \text{error} \approx 2\times 10^{-4}'
+        why: One large RK4 step is accurate to about $0.0015\%$. A single Euler step would give $13.2$, an error of $0.38$.
+        check:
+          type: ode
+          var: t
+          func: P
+          ode: "P' = 0.4*P*(1 - P/50)"
+          solution: '50/(1 + 4*exp(-0.4*t))'
+          ics:
+            P(0): 10
+    answer: '$P(1) \approx 13.5820$ thousand; exact $\approx 13.5822$, error about $2\times 10^{-4}$'
+    commonMistakes:
+      - >-
+        Using $P_0 + k_2$ instead of $P_0 + \tfrac h2 k_2$ for $k_3$.
+      - >-
+        Rounding the $k_i$ to one decimal place, which throws away the accuracy RK4 provides.
+    verify:
+      type: value
+      expr: '10 + (3.2 + 2*3.56352 + 2*3.6022250504192 + 3.960725809589667)/6'
+      value: '13.5820359851'
+      tol: 1e-9
+
+  - id: diffeq.numerical-methods.p11
+    difficulty: 3
+    statement: 'Apply Heun''s method to the test equation $y^{\prime} = \lambda y$. (a) Show that one step multiplies $y_n$ by $R(z) = 1 + z + \tfrac{z^{2}}{2}$ with $z = h\lambda$. (b) For real $z$, find all $z$ with $\lvert R(z)\rvert < 1$. (c) For $\lambda = -10$, what is the largest step for which the method decays?'
+    hints:
+      - >-
+        Compute $k_1 = \lambda y_n$, the predictor $y_n(1 + h\lambda)$, and $k_2 = \lambda y_n(1 + h\lambda)$.
+      - >-
+        For real $z$, $R(z) = \tfrac12\big((z + 1)^{2} + 1\big) > 0$, so only $R(z) < 1$ needs checking.
+    steps:
+      - math: 'y_{n+1} = y_n + \frac h2\left(\lambda y_n + \lambda y_n(1 + h\lambda)\right) = \left(1 + h\lambda + \tfrac{(h\lambda)^{2}}{2}\right)y_n'
+        why: Substitute and collect. $R(z)$ matches $e^{z}$ through the $z^{2}$ term, which is another way of seeing that Heun is second order.
+        check:
+          type: equal
+          lhs: 'y + h/2*(lam*y + lam*(y + h*lam*y))'
+          rhs: '(1 + h*lam + (h*lam)**2/2)*y'
+          vars: [y, h, lam]
+      - math: '1 + z + \tfrac{z^{2}}{2} < 1 \iff z\left(1 + \tfrac z2\right) < 0 \iff -2 < z < 0'
+        why: Since $R(z) > 0$ for real $z$, the condition $\lvert R\rvert < 1$ reduces to $R < 1$; factor and read off the sign.
+        part: 1
+        check:
+          type: inequality
+          var: z
+          lhs: 'Abs(1 + z + z**2/2)'
+          rel: '<'
+          rhs: '1'
+          answer: 'Interval.open(-2, 0)'
+      - math: '-2 < -10h < 0 \iff 0 < h < 0.2'
+        why: The real stability interval of Heun is the same as Euler's ($-2 < z < 0$); its gain is accuracy, not stability. RK4 extends the interval only to about $-2.785$.
+        part: 2
+        expr: '0.2'
+    answer: '(a) $R(z) = 1 + z + z^{2}/2$; (b) $-2 < z < 0$; (c) $h < 0.2$'
+    commonMistakes:
+      - >-
+        Expecting a higher-order explicit method to remove the step-size limit; for stiff problems you need an implicit method.
+      - >-
+        Forgetting that $z = h\lambda$ is negative for decaying solutions and writing $0 < z < 2$.
+    verify:
+      type: multi
+      parts:
+        - type: equal
+          lhs: 'y + h/2*(lam*y + lam*(y + h*lam*y))'
+          rhs: '(1 + h*lam + (h*lam)**2/2)*y'
+          vars: [y, h, lam]
+        - type: inequality
+          var: z
+          lhs: 'Abs(1 + z + z**2/2)'
+          rel: '<'
+          rhs: '1'
+          answer: 'Interval.open(-2, 0)'
+        - type: solve
+          var: h
+          equation: '-10*h = -2'
+          solutions: ['1/5']
+
+  - id: diffeq.numerical-methods.p12
+    difficulty: 3
+    statement: 'An RC circuit with $\tau = 1$ s charges toward $5$ V: $v^{\prime} = 5 - v$, $v(0) = 0$. (a) Use Heun''s method to compute $v(1)$ with $h = 0.5$ and with $h = 0.25$. (b) Use the two results to estimate the error of the $h = 0.25$ answer, and form the Richardson extrapolation. (c) Compare all three numbers with the exact $5(1 - e^{-1})$.'
+    hints:
+      - >-
+        For this linear equation one Heun step multiplies the gap $v - 5$ by $1 - h + \tfrac{h^{2}}{2}$, so $v_n = 5 - 5\left(1 - h + \tfrac{h^{2}}{2}\right)^{n}$.
+      - >-
+        Heun has order $p = 2$: the error of the finer run is about $(v_{h/2} - v_h)/(2^{2} - 1)$, and $v^{*} = (4v_{h/2} - v_h)/3$.
+    steps:
+      - math: 'h = 0.5:\ \text{factor } 0.625,\quad v_2 = 5 - 5(0.625)^{2} = 3.046875'
+        why: >-
+          Two steps reach $t = 1$. (Check the first step directly: $k_1 = 5$, predictor $2.5$, $k_2 = 2.5$, $v_1 = 1.875 = 5 - 5(0.625)$.)
+        part: 0
+        expr: '5 - 5*0.625**2'
+      - math: 'h = 0.25:\ \text{factor } 0.78125,\quad v_4 = 5 - 5(0.78125)^{4} \approx 3.137355'
+        why: Four steps of size $0.25$ reach $t = 1$.
+        part: 1
+        expr: '5 - 5*0.78125**4'
+      - math: '\text{error estimate} \approx \frac{3.137355 - 3.046875}{3} \approx 0.0302'
+        why: If $E(h) \approx Ch^{2}$, then $v_{h/2} - v_h \approx E(h) - E(h/2) \approx 3E(h/2)$. This is how adaptive solvers estimate their error without knowing the exact answer.
+        part: 2
+        expr: '((5 - 5*0.78125**4) - (5 - 5*0.625**2))/3'
+      - math: 'v^{*} = \frac{4(3.137355) - 3.046875}{3} \approx 3.16751'
+        why: Richardson extrapolation cancels the $h^{2}$ term of the error.
+        part: 3
+        expr: '(4*(5 - 5*0.78125**4) - (5 - 5*0.625**2))/3'
+      - math: '5(1 - e^{-1}) \approx 3.16060:\quad E_{0.5} \approx 0.114,\ E_{0.25} \approx 0.023,\ E^{*} \approx 0.007'
+        why: The estimate $0.030$ has the right size (the true error is $0.023$; $h = 0.5$ is not yet fully asymptotic), and the extrapolated value is three times more accurate than the better run, at no extra cost.
+        check:
+          type: ode
+          var: t
+          func: v
+          ode: "v' = 5 - v"
+          solution: '5*(1 - exp(-t))'
+          ics:
+            v(0): 0
+    answer: '(a) $3.046875$ and $3.137355$; (b) error estimate $\approx 0.030$, $v^{*} \approx 3.1675$; (c) exact $3.1606$: true errors $0.114$, $0.023$, $0.007$'
+    commonMistakes:
+      - >-
+        Using the Euler Richardson formula $2v_{h/2} - v_h$ for a second-order method; the weights depend on $p$.
+      - >-
+        Dividing the difference by $2^{p}$ instead of $2^{p} - 1$ when estimating the error.
+    verify:
+      type: multi
+      parts:
+        - type: value
+          expr: '5 - 5*(1 - Rational(1, 2) + Rational(1, 8))**2'
+          value: '3.046875'
+        - type: value
+          expr: '5 - 5*(1 - Rational(1, 4) + Rational(1, 32))**4'
+          value: '3.137354850769043'
+        - type: value
+          expr: '((5 - 5*Rational(25, 32)**4) - (5 - 5*Rational(5, 8)**2))/3'
+          value: '0.030159950256347656'
+        - type: value
+          expr: '(4*(5 - 5*Rational(25, 32)**4) - (5 - 5*Rational(5, 8)**2))/3'
+          value: '3.1675148010253906'

@@ -1,0 +1,486 @@
+unit: diffeq.fourier-series-pdes
+title: Fourier series and intro PDEs · mixed exam review
+problems:
+  - id: diffeq.fourier-series-pdes.review.r01
+    topic: diffeq.fourier-series
+    difficulty: 1
+    statement: 'Find the Fourier series of $f(x) = 1 + x$ on $(-1, 1)$, extended with period $2$.'
+    hints:
+      - >-
+        Here $L = 1$. Split $f$ into the even part $1$ and the odd part $x$.
+      - >-
+        The constant only affects $a_0$; the odd part $x$ only produces sines, $b_n = 2\int_0^1 x\sin n\pi x\,dx$.
+    steps:
+      - math: 'a_0 = \int_{-1}^{1}(1 + x)\,dx = 2'
+        why: With $L = 1$ the formula is $a_0 = \frac1L\int_{-L}^{L}f\,dx$; the odd part integrates to $0$.
+      - math: 'a_n = \int_{-1}^{1}(1 + x)\cos n\pi x\,dx = 0'
+        why: $\int_{-1}^1\cos n\pi x\,dx = 0$, and $x\cos n\pi x$ is odd.
+      - math: 'b_n = 2\int_0^1 x\sin n\pi x\,dx = \frac{2(-1)^{n+1}}{n\pi}'
+        why: By parts, the boundary term $-\frac{x\cos n\pi x}{n\pi}\Big|_0^1 = \frac{(-1)^{n+1}}{n\pi}$ and the remaining integral of $\cos n\pi x$ vanishes.
+        check:
+          type: fourier
+          var: x
+          f: '1 + x'
+          L: 1
+          bn: '2*(-1)**(n + 1)/(n*pi)'
+      - math: '1 + x \sim 1 + \frac2\pi\sum_{n=1}^{\infty}\frac{(-1)^{n+1}}{n}\sin n\pi x'
+        why: Assemble $\frac{a_0}{2} + \sum b_n\sin n\pi x$. At the jumps $x = \pm 1$ the series gives the average $1$.
+    answer: '$1 + x \sim 1 + \dfrac2\pi\displaystyle\sum_{n=1}^{\infty}\frac{(-1)^{n+1}}{n}\sin n\pi x$'
+    commonMistakes:
+      - >-
+        Forgetting that the series has $\frac{a_0}{2}$, not $a_0$, as its constant term.
+      - >-
+        Using $\sin nx$ instead of $\sin n\pi x$ when the period is $2$.
+    verify:
+      type: fourier
+      var: x
+      f: '1 + x'
+      L: 1
+      a0: '2'
+      an: '0'
+      bn: '2*(-1)**(n + 1)/(n*pi)'
+
+  - id: diffeq.fourier-series-pdes.review.r02
+    topic: diffeq.even-odd-extensions
+    difficulty: 1
+    statement: 'Find the Fourier sine series of $f(x) = 2$ on $(0, 2)$. What function does the series represent on $(-2, 0)$?'
+    hints:
+      - >-
+        A sine series uses the odd extension: $b_n = \frac2L\int_0^L f\sin\frac{n\pi x}{L}\,dx$ with $L = 2$.
+      - >-
+        $\int_0^2\sin\frac{n\pi x}{2}\,dx = \frac{2}{n\pi}(1 - \cos n\pi)$.
+    steps:
+      - math: 'b_n = \frac22\int_0^2 2\sin\frac{n\pi x}{2}\,dx = \frac{4}{n\pi}\bigl(1 - (-1)^n\bigr)'
+        why: The factor $\frac2L = 1$, and $\cos n\pi = (-1)^n$.
+        check:
+          type: fourier
+          var: x
+          f: '2'
+          L: 2
+          kind: sine
+          bn: '4*(1 - (-1)**n)/(n*pi)'
+      - math: '2 \sim \frac{8}{\pi}\sum_{n\ \text{odd}}\frac1n\sin\frac{n\pi x}{2}'
+        why: Even $n$ give $0$; odd $n$ give $\frac{8}{n\pi}$.
+      - math: '\text{on } (-2, 0):\ -2'
+        why: The sine series is odd, so it represents the odd extension, a square wave of height $\pm2$.
+    answer: '$2 \sim \dfrac{8}{\pi}\displaystyle\sum_{n\ \text{odd}}\frac1n\sin\frac{n\pi x}{2}$; on $(-2, 0)$ it represents $-2$'
+    commonMistakes:
+      - >-
+        Using $\frac1L$ instead of $\frac2L$ for a half-range series.
+      - >-
+        Expecting the series to equal $2$ on $(-2, 0)$; a sine series is always odd.
+    verify:
+      type: fourier
+      var: x
+      f: '2'
+      L: 2
+      kind: sine
+      bn: '4*(1 - (-1)**n)/(n*pi)'
+
+  - id: diffeq.fourier-series-pdes.review.r03
+    topic: diffeq.separation-of-variables
+    difficulty: 1
+    statement: 'Find the eigenvalues and eigenfunctions of $X^{\prime\prime} + \lambda X = 0$, $X(0) = 0$, $X(4) = 0$, and check $X_3$.'
+    hints:
+      - >-
+        Rule out $\lambda \le 0$ first (only the zero solution fits), then write $\lambda = \mu^2$.
+      - >-
+        $X = A\cos\mu x + B\sin\mu x$; $X(0) = 0$ kills $A$, and $X(4) = 0$ needs $\sin 4\mu = 0$.
+    steps:
+      - math: '\lambda \le 0 \Rightarrow X \equiv 0'
+        why: For $\lambda = 0$, $X = A + Bx$ and both ends force $A = B = 0$; for $\lambda < 0$, $\sinh$ and $\cosh$ cannot vanish at two points unless trivial.
+      - math: 'X = B\sin\mu x,\quad \sin 4\mu = 0 \Rightarrow \mu = \frac{n\pi}{4}'
+        why: A nontrivial solution needs $B \ne 0$, so $4\mu$ is a multiple of $\pi$.
+      - math: '\lambda_n = \frac{n^2\pi^2}{16},\qquad X_n = \sin\frac{n\pi x}{4},\quad n = 1, 2, \dots'
+        why: Square $\mu$ to get the eigenvalue.
+      - math: 'X_3 = \sin\frac{3\pi x}{4},\quad \lambda_3 = \frac{9\pi^2}{16}'
+        why: Check that it solves the equation and vanishes at $0$ and $4$ ($\sin 3\pi = 0$).
+        expr: 'sin(3*pi*x/4)'
+    answer: '$\lambda_n = \dfrac{n^2\pi^2}{16}$, $X_n = \sin\dfrac{n\pi x}{4}$, $n = 1, 2, 3, \dots$'
+    commonMistakes:
+      - >-
+        Including $n = 0$, which gives $X \equiv 0$ and is not an eigenfunction.
+      - >-
+        Writing $\lambda_n = \frac{n\pi}{4}$ (forgetting to square).
+    verify:
+      type: ode
+      var: x
+      func: X
+      ode: "X'' + 9*pi**2/16*X = 0"
+      solution: 'sin(3*pi*x/4)'
+      ics:
+        X(0): 0
+        X(4): 0
+
+  - id: diffeq.fourier-series-pdes.review.r04
+    topic: diffeq.wave-equation
+    difficulty: 1
+    statement: 'Solve $u_{tt} = u_{xx}$ on $0 < x < \pi$ with $u(0, t) = u(\pi, t) = 0$, $u(x, 0) = 0$ and $u_t(x, 0) = 2\sin 3x$.'
+    hints:
+      - >-
+        With $c = 1$, $L = \pi$: $\omega_n = n$. A flat start leaves only $\sin nt$ terms.
+      - >-
+        Only mode $3$ is present, and $\omega_3B_3 = 2$.
+    steps:
+      - math: 'u = \sum_{n=1}^{\infty}B_n\sin nt\,\sin nx'
+        why: Fixed ends and $u(x, 0) = 0$.
+      - math: '3B_3 = 2 \Rightarrow B_3 = \tfrac23'
+        why: Differentiating gives $u_t(x, 0) = \sum nB_n\sin nx$; match the $\sin 3x$ term.
+      - math: 'u(x, t) = \tfrac23\sin 3x\sin 3t'
+        why: Check $u_t(x, 0) = \frac23\cdot 3\sin 3x = 2\sin 3x$.
+        expr: '2*sin(3*x)*sin(3*t)/3'
+    answer: '$u(x, t) = \tfrac23\sin 3x\sin 3t$'
+    commonMistakes:
+      - >-
+        Writing $2\sin 3x\sin 3t$, forgetting to divide by $\omega_3 = 3$.
+    verify:
+      type: pde
+      vars: [x, t]
+      func: u
+      pde: 'u_tt = u_xx'
+      solution: '2*sin(3*x)*sin(3*t)/3'
+      conditions:
+        - 'u(0, t) = 0'
+        - 'u(pi, t) = 0'
+        - 'u(x, 0) = 0'
+        - 'u_t(x, 0) = 2*sin(3*x)'
+
+  - id: diffeq.fourier-series-pdes.review.r05
+    topic: diffeq.heat-equation
+    difficulty: 2
+    statement: 'Solve $u_t = 2u_{xx}$ on $0 < x < \pi$ with $u(0, t) = 20$, $u(\pi, t) = 50$ and $u(x, 0) = 20 + \frac{30x}{\pi} + 4\sin 2x$.'
+    hints:
+      - >-
+        Subtract the steady state $v(x)$, the straight line between the end temperatures.
+      - >-
+        The transient $w = u - v$ has zero ends and starts at $4\sin 2x$; mode $2$ decays at rate $k\cdot 2^2 = 8$.
+    steps:
+      - math: 'v(x) = 20 + \frac{30x}{\pi}'
+        why: $v^{\prime\prime} = 0$ with $v(0) = 20$, $v(\pi) = 50$.
+        check:
+          type: pde
+          vars: [x, t]
+          func: u
+          pde: 'u_t = 2*u_xx'
+          solution: '20 + 30*x/pi'
+          conditions:
+            - 'u(0, t) = 20'
+            - 'u(pi, t) = 50'
+      - math: 'w(x, 0) = 4\sin 2x \Rightarrow w = 4e^{-8t}\sin 2x'
+        why: The transient solves the zero-end problem; the decay rate is $k n^2 = 2\cdot 4$.
+      - math: 'u(x, t) = 20 + \frac{30x}{\pi} + 4e^{-8t}\sin 2x'
+        why: Add the steady state back; as $t \to \infty$ the rod approaches the straight-line profile.
+        expr: '20 + 30*x/pi + 4*exp(-8*t)*sin(2*x)'
+    answer: '$u(x, t) = 20 + \dfrac{30x}{\pi} + 4e^{-8t}\sin 2x$'
+    commonMistakes:
+      - >-
+        Writing the decay as $e^{-4t}$ (forgetting $k = 2$) or $e^{-16t}$.
+      - >-
+        Expanding the whole of $u(x, 0)$ in sines instead of only $u(x, 0) - v(x)$.
+    verify:
+      type: pde
+      vars: [x, t]
+      func: u
+      pde: 'u_t = 2*u_xx'
+      solution: '20 + 30*x/pi + 4*exp(-8*t)*sin(2*x)'
+      conditions:
+        - 'u(0, t) = 20'
+        - 'u(pi, t) = 50'
+        - 'u(x, 0) = 20 + 30*x/pi + 4*sin(2*x)'
+
+  - id: diffeq.fourier-series-pdes.review.r06
+    topic: diffeq.fourier-series
+    difficulty: 2
+    statement: 'Find the Fourier series of the period-$2\pi$ function $f(x) = 0$ for $-\pi < x < 0$ and $f(x) = x$ for $0 < x < \pi$.'
+    hints:
+      - >-
+        All integrals reduce to $\frac1\pi\int_0^\pi x(\cdots)\,dx$ because $f = 0$ on the left half.
+      - >-
+        By parts: $\int_0^\pi x\cos nx\,dx = \frac{(-1)^n - 1}{n^2}$ and $\int_0^\pi x\sin nx\,dx = \frac{\pi(-1)^{n+1}}{n}$.
+    steps:
+      - math: 'a_0 = \frac1\pi\int_0^\pi x\,dx = \frac\pi2'
+        why: So the average value $\frac{a_0}{2}$ is $\frac\pi4$.
+      - math: 'a_n = \frac1\pi\int_0^\pi x\cos nx\,dx = \frac{(-1)^n - 1}{\pi n^2}'
+        why: The boundary term $\frac{x\sin nx}{n}$ vanishes at both ends; the remaining integral gives $\frac{\cos nx}{n^2}\Big|_0^\pi$.
+      - math: 'b_n = \frac1\pi\int_0^\pi x\sin nx\,dx = \frac{(-1)^{n+1}}{n}'
+        why: The boundary term $-\frac{x\cos nx}{n}\Big|_0^\pi = -\frac{\pi(-1)^n}{n}$ and the leftover integral of $\cos nx$ is $0$.
+        check:
+          type: fourier
+          var: x
+          f: 'Piecewise((0, x < 0), (x, True))'
+          L: pi
+          bn: '(-1)**(n + 1)/n'
+      - math: 'f \sim \frac\pi4 - \frac2\pi\sum_{n\ \text{odd}}\frac{\cos nx}{n^2} + \sum_{n=1}^{\infty}\frac{(-1)^{n+1}}{n}\sin nx'
+        why: The $a_n$ are $-\frac{2}{\pi n^2}$ for odd $n$ and $0$ for even $n$.
+    answer: '$a_0 = \dfrac\pi2$, $a_n = \dfrac{(-1)^n - 1}{\pi n^2}$, $b_n = \dfrac{(-1)^{n+1}}{n}$'
+    commonMistakes:
+      - >-
+        Integrating over $(-\pi, \pi)$ with $f = x$ throughout, which is a different function.
+      - >-
+        Sign slips in the by-parts boundary term for $b_n$.
+    verify:
+      type: fourier
+      var: x
+      f: 'Piecewise((0, x < 0), (x, True))'
+      L: pi
+      a0: 'pi/2'
+      an: '((-1)**n - 1)/(pi*n**2)'
+      bn: '(-1)**(n + 1)/n'
+
+  - id: diffeq.fourier-series-pdes.review.r07
+    topic: diffeq.even-odd-extensions
+    difficulty: 2
+    statement: 'Find the Fourier cosine series of $f(x) = \sin x$ on $(0, \pi)$. (Its even extension is the full-wave rectified sine $\lvert\sin x\rvert$.)'
+    hints:
+      - >-
+        $a_n = \frac2\pi\int_0^\pi\sin x\cos nx\,dx$; use $\sin x\cos nx = \frac12[\sin(1 + n)x + \sin(1 - n)x]$.
+      - >-
+        Treat $n = 1$ separately: $\int_0^\pi\sin x\cos x\,dx = 0$.
+    steps:
+      - math: 'a_0 = \frac2\pi\int_0^\pi\sin x\,dx = \frac4\pi'
+        why: So the DC level of $\lvert\sin x\rvert$ is $\frac{a_0}{2} = \frac2\pi$.
+      - math: 'a_n = \frac1\pi\left[\frac{1 - \cos(1 + n)\pi}{1 + n} + \frac{1 - \cos(1 - n)\pi}{1 - n}\right]\ (n \ne 1)'
+        why: Integrate the product-to-sum form term by term.
+      - math: 'a_n = \frac{2\bigl(1 + (-1)^n\bigr)}{\pi(1 - n^2)},\qquad a_1 = 0'
+        why: $\cos(1 \pm n)\pi = -(-1)^n$, and $\frac{1}{1 + n} + \frac{1}{1 - n} = \frac{2}{1 - n^2}$. Odd $n$ give $0$; even $n$ give $-\frac{4}{\pi(n^2 - 1)}$.
+        check:
+          type: fourier
+          var: x
+          f: 'sin(x)'
+          L: pi
+          kind: cosine
+          an: 'Piecewise((0, Eq(n, 1)), (2*(1 + (-1)**n)/(pi*(1 - n**2)), True))'
+      - math: '\sin x \sim \frac2\pi - \frac4\pi\sum_{k=1}^{\infty}\frac{\cos 2kx}{4k^2 - 1}'
+        why: Write $n = 2k$; then $n^2 - 1 = 4k^2 - 1$.
+    answer: '$\sin x \sim \dfrac2\pi - \dfrac4\pi\displaystyle\sum_{k=1}^{\infty}\frac{\cos 2kx}{4k^2 - 1}$ on $(0, \pi)$'
+    commonMistakes:
+      - >-
+        Using the general formula at $n = 1$, which divides by zero; compute $a_1$ separately.
+      - >-
+        Answering with a sine series: $\sin x$ is its own sine series, but the question asks for cosines.
+    verify:
+      type: fourier
+      var: x
+      f: 'sin(x)'
+      L: pi
+      kind: cosine
+      a0: '4/pi'
+      an: 'Piecewise((0, Eq(n, 1)), (2*(1 + (-1)**n)/(pi*(1 - n**2)), True))'
+
+  - id: diffeq.fourier-series-pdes.review.r08
+    topic: diffeq.separation-of-variables
+    difficulty: 2
+    statement: 'A string resting on an elastic foundation obeys $u_{tt} = u_{xx} - u$ on $0 < x < \pi$ with fixed ends. Use separation of variables to find the mode frequencies, then solve with $u(x, 0) = \sin 2x$, $u_t(x, 0) = 0$.'
+    hints:
+      - >-
+        Put $u = X(x)T(t)$ and divide by $XT$: $\frac{T^{\prime\prime}}{T} + 1 = \frac{X^{\prime\prime}}{X} = -\lambda$.
+      - >-
+        The space problem is the usual one, $\lambda_n = n^2$; the time equation becomes $T^{\prime\prime} + (n^2 + 1)T = 0$.
+    steps:
+      - math: 'XT^{\prime\prime} = X^{\prime\prime}T - XT \Rightarrow \frac{T^{\prime\prime}}{T} + 1 = \frac{X^{\prime\prime}}{X} = -\lambda'
+        why: Put the $-u$ term with the time side so the space side is the familiar eigenvalue problem.
+      - math: 'X_n = \sin nx,\quad T_n^{\prime\prime} + (n^2 + 1)T_n = 0,\quad \omega_n = \sqrt{n^2 + 1}'
+        why: Fixed ends give $\lambda_n = n^2$; the foundation stiffens every mode. The frequencies are no longer whole multiples of the fundamental.
+      - math: 'u(x, t) = \sin 2x\cos\sqrt5\,t'
+        why: Only mode $2$ is present ($\omega_2 = \sqrt5$), and released from rest means a cosine in time.
+        expr: 'sin(2*x)*cos(sqrt(5)*t)'
+    answer: '$\omega_n = \sqrt{n^2 + 1}$; $u(x, t) = \sin 2x\cos\sqrt5\,t$'
+    commonMistakes:
+      - >-
+        Keeping $\omega_2 = 2$, ignoring the $-u$ term.
+      - >-
+        Assuming the overtones are still whole multiples of the fundamental; with the foundation, $\omega_n = \sqrt{n^2 + 1}$ is not proportional to $n$.
+    verify:
+      type: pde
+      vars: [x, t]
+      func: u
+      pde: 'u_tt = u_xx - u'
+      solution: 'sin(2*x)*cos(sqrt(5)*t)'
+      conditions:
+        - 'u(0, t) = 0'
+        - 'u(pi, t) = 0'
+        - 'u(x, 0) = sin(2*x)'
+        - 'u_t(x, 0) = 0'
+
+  - id: diffeq.fourier-series-pdes.review.r09
+    topic: diffeq.wave-equation
+    difficulty: 2
+    statement: 'A violin A string has vibrating length $0.33$ m and fundamental $440$ Hz. (a) Find the wave speed. (b) A finger shortens the vibrating length to $0.22$ m; find the new fundamental. (c) By what factor must the tension be multiplied to raise the open-string fundamental to $880$ Hz?'
+    hints:
+      - >-
+        $f_1 = \frac{c}{2L}$ and $c = \sqrt{T/\rho}$.
+      - >-
+        Doubling the frequency at fixed $L$ means doubling $c$, which needs four times the tension.
+    steps:
+      - math: 'c = 2Lf_1 = 2(0.33)(440) = 290.4\ \text{m/s}'
+        why: Solve $f_1 = \frac{c}{2L}$ for $c$.
+        expr: '2*0.33*440'
+        part: 0
+      - math: 'f_1^{\text{new}} = \frac{290.4}{2(0.22)} = 660\ \text{Hz}'
+        why: The speed depends on the string, not its length, so stopping it at two thirds of the length raises the pitch by $\frac32$ (a perfect fifth).
+        expr: '2*0.33*440/(2*0.22)'
+        part: 1
+      - math: '\frac{T^{\text{new}}}{T} = \left(\frac{880}{440}\right)^2 = 4'
+        why: $f_1 \propto c \propto \sqrt{T}$.
+        expr: '(880/440)**2'
+        part: 2
+    answer: '(a) $c \approx 290.4$ m/s; (b) $660$ Hz; (c) the tension must be multiplied by $4$'
+    commonMistakes:
+      - >-
+        Doubling the tension to double the frequency; frequency goes as $\sqrt T$.
+      - >-
+        Using $f_1 = \frac{c}{L}$ (a full wavelength) instead of $\frac{c}{2L}$.
+    verify:
+      type: multi
+      parts:
+        - type: value
+          expr: '2*0.33*440'
+          value: '290.4'
+        - type: value
+          expr: '2*0.33*440/(2*0.22)'
+          value: '660'
+        - type: value
+          expr: '(880/440)**2'
+          value: '4'
+
+  - id: diffeq.fourier-series-pdes.review.r10
+    topic: diffeq.heat-equation
+    difficulty: 3
+    statement: 'Two copper blocks, one at $100^\circ$ and one at $0^\circ$, are pressed together to form a rod $0 < x < 1$ with insulated ends: $u_t = u_{xx}$, $u_x(0, t) = u_x(1, t) = 0$, $u(x, 0) = 100$ for $x < \frac12$ and $0$ for $x > \frac12$. Find the cosine coefficients, $u(x, t)$, and the final temperature.'
+    hints:
+      - >-
+        Insulated ends call for a cosine series: $a_n = 2\int_0^1 f(x)\cos n\pi x\,dx$, with only $[0, \frac12]$ contributing.
+      - >-
+        Mode $n$ decays like $e^{-n^2\pi^2t}$; the constant mode does not decay.
+    steps:
+      - math: 'a_0 = 2\int_0^{1/2}100\,dx = 100'
+        why: The final temperature is $\frac{a_0}{2} = 50^\circ$, the average; no heat escapes through insulated ends.
+      - math: 'a_n = 200\int_0^{1/2}\cos n\pi x\,dx = \frac{200}{n\pi}\sin\frac{n\pi}{2}'
+        why: The integral is $\frac{\sin n\pi x}{n\pi}$ evaluated at $\frac12$. Even $n$ vanish.
+        check:
+          type: fourier
+          var: x
+          f: 'Piecewise((100, x < 1/2), (0, True))'
+          L: 1
+          kind: cosine
+          a0: '100'
+          an: '200*sin(n*pi/2)/(n*pi)'
+      - math: 'u(x, t) = 50 + \frac{200}{\pi}\sum_{n=1}^{\infty}\frac{\sin(n\pi/2)}{n}e^{-n^2\pi^2t}\cos n\pi x'
+        why: Each cosine mode decays at rate $\left(\frac{n\pi}{L}\right)^2 = n^2\pi^2$.
+      - math: 'u_1 = 50 + \frac{200}{\pi}e^{-\pi^2t}\cos\pi x'
+        why: The slowest-decaying part solves the PDE and the insulated-end conditions on its own; for $t \gtrsim 0.1$ it describes the rod well.
+        check:
+          type: pde
+          vars: [x, t]
+          func: u
+          pde: 'u_t = u_xx'
+          solution: '50 + 200/pi*exp(-pi**2*t)*cos(pi*x)'
+          conditions:
+            - 'u_x(0, t) = 0'
+            - 'u_x(1, t) = 0'
+    answer: '$a_0 = 100$, $a_n = \dfrac{200}{n\pi}\sin\dfrac{n\pi}{2}$; $u = 50 + \dfrac{200}{\pi}\displaystyle\sum_{n=1}^{\infty}\frac{\sin(n\pi/2)}{n}e^{-n^2\pi^2t}\cos n\pi x$; final temperature $50^\circ$'
+    commonMistakes:
+      - >-
+        Using a sine series, which would force the ends to $0^\circ$ and is wrong for insulated ends.
+      - >-
+        Claiming the rod cools to $0^\circ$; with insulated ends the heat redistributes to the average.
+    verify:
+      type: fourier
+      var: x
+      f: 'Piecewise((100, x < 1/2), (0, True))'
+      L: 1
+      kind: cosine
+      a0: '100'
+      an: '200*sin(n*pi/2)/(n*pi)'
+
+  - id: diffeq.fourier-series-pdes.review.r11
+    topic: diffeq.wave-equation
+    difficulty: 3
+    statement: 'A string $0 < x < 1$ with fixed ends and $c = 2$ is bent into the parabola $u(x, 0) = x(1 - x)$ and released from rest. Find $u(x, t)$ as a series, give its period, and use the half-period rule to find the shape at $t = \frac12$.'
+    hints:
+      - >-
+        $u = \sum b_n\sin n\pi x\cos 2n\pi t$ with $b_n = 2\int_0^1 x(1 - x)\sin n\pi x\,dx$.
+      - >-
+        Integrate by parts twice; the $\frac1{n\pi}$ terms cancel and only a $\frac{1}{n^3}$ term from $x^2$ survives.
+      - >-
+        At $t = \frac{L}{c} = \frac12$ each mode picks up $\cos n\pi = (-1)^n$.
+    steps:
+      - math: 'b_n = \frac{4\bigl(1 - (-1)^n\bigr)}{n^3\pi^3}'
+        why: The parabola is symmetric about $x = \frac12$, so even modes vanish; odd modes get $\frac{8}{n^3\pi^3}$.
+        check:
+          type: fourier
+          var: x
+          f: 'x*(1 - x)'
+          L: 1
+          kind: sine
+          bn: '4*(1 - (-1)**n)/(n**3*pi**3)'
+      - math: 'u(x, t) = \frac{8}{\pi^3}\sum_{n\ \text{odd}}\frac{\sin n\pi x\cos 2n\pi t}{n^3}'
+        why: $\omega_n = \frac{n\pi c}{L} = 2n\pi$, and $B_n = 0$ because $g = 0$.
+      - math: '\text{period } \frac{2L}{c} = 1'
+        why: Every $\cos 2n\pi t$ has period $\frac1n$, which divides $1$.
+      - math: 'u\left(x, \tfrac12\right) = \sum b_n(-1)^n\sin n\pi x = -x(1 - x)'
+        why: Only odd $n$ appear, so every term flips sign. This matches the rule $u(x, \frac Lc) = -f(L - x)$, since the parabola is symmetric.
+      - math: 'u_1 = \frac{8}{\pi^3}\sin\pi x\cos 2\pi t'
+        why: A one-mode check of the wave equation and the fixed ends.
+        check:
+          type: pde
+          vars: [x, t]
+          func: u
+          pde: 'u_tt = 4*u_xx'
+          solution: '8/pi**3*sin(pi*x)*cos(2*pi*t)'
+          conditions:
+            - 'u(0, t) = 0'
+            - 'u(1, t) = 0'
+            - 'u_t(x, 0) = 0'
+    answer: '$u = \dfrac{8}{\pi^3}\displaystyle\sum_{n\ \text{odd}}\frac{\sin n\pi x\cos 2n\pi t}{n^3}$, period $1$, and $u(x, \frac12) = -x(1 - x)$'
+    commonMistakes:
+      - >-
+        Using $\cos n\pi t$ (forgetting $c = 2$), which doubles the period.
+      - >-
+        Using heat-equation exponentials $e^{-n^2\pi^2t}$: in the wave equation modes oscillate and never decay.
+    verify:
+      type: fourier
+      var: x
+      f: 'x*(1 - x)'
+      L: 1
+      kind: sine
+      bn: '4*(1 - (-1)**n)/(n**3*pi**3)'
+
+  - id: diffeq.fourier-series-pdes.review.r12
+    topic: diffeq.separation-of-variables
+    difficulty: 3
+    statement: 'Find the steady-state potential in the square $0 < x < 1$, $0 < y < 1$: $u_{xx} + u_{yy} = 0$, $u = 0$ on the edges $y = 0$, $y = 1$ and $x = 0$, and $u(1, y) = \sin\pi y + 2\sin 3\pi y$ on the right edge.'
+    hints:
+      - >-
+        The homogeneous conditions are now on $y = 0$ and $y = 1$, so the eigenfunctions are in $y$: $Y_n = \sin n\pi y$.
+      - >-
+        Then $X^{\prime\prime} = n^2\pi^2X$ with $X(0) = 0$, so $X = \sinh n\pi x$.
+      - >-
+        Divide by $\sinh n\pi$ so that each term equals its coefficient at $x = 1$.
+    steps:
+      - math: '\frac{X^{\prime\prime}}{X} = -\frac{Y^{\prime\prime}}{Y} = \lambda,\quad Y(0) = Y(1) = 0'
+        why: Put the eigenvalue problem in the variable with two zero boundary conditions.
+      - math: 'Y_n = \sin n\pi y,\quad \lambda_n = n^2\pi^2,\quad X_n = \sinh n\pi x'
+        why: $X^{\prime\prime} = n^2\pi^2X$ has solutions $\cosh$ and $\sinh$; $X(0) = 0$ keeps only $\sinh$.
+      - math: 'u = \sum_{n=1}^{\infty}c_n\frac{\sinh n\pi x}{\sinh n\pi}\sin n\pi y,\quad c_1 = 1,\ c_3 = 2'
+        why: At $x = 1$ the series must equal $\sin\pi y + 2\sin 3\pi y$; the normalization makes $c_n$ the coefficients of the boundary data.
+      - math: 'u = \frac{\sinh\pi x}{\sinh\pi}\sin\pi y + 2\frac{\sinh 3\pi x}{\sinh 3\pi}\sin 3\pi y'
+        why: The $n = 3$ term dies off much faster away from the right edge, so the interior is dominated by the smooth $n = 1$ term.
+        expr: 'sinh(pi*x)/sinh(pi)*sin(pi*y) + 2*sinh(3*pi*x)/sinh(3*pi)*sin(3*pi*y)'
+    answer: '$u = \dfrac{\sinh\pi x}{\sinh\pi}\sin\pi y + 2\dfrac{\sinh 3\pi x}{\sinh 3\pi}\sin 3\pi y$'
+    commonMistakes:
+      - >-
+        Taking eigenfunctions in $x$ out of habit; the boundary with nonzero data must be the non-eigenfunction direction.
+      - >-
+        Forgetting to divide by $\sinh n\pi$, so the boundary condition at $x = 1$ fails.
+    verify:
+      type: pde
+      vars: [x, y]
+      func: u
+      pde: 'u_xx + u_yy = 0'
+      solution: 'sinh(pi*x)/sinh(pi)*sin(pi*y) + 2*sinh(3*pi*x)/sinh(3*pi)*sin(3*pi*y)'
+      conditions:
+        - 'u(x, 0) = 0'
+        - 'u(x, 1) = 0'
+        - 'u(0, y) = 0'
+        - 'u(1, y) = sin(pi*y) + 2*sin(3*pi*y)'

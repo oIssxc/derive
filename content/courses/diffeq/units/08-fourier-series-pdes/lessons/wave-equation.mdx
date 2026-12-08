@@ -1,8 +1,191 @@
 ---
 id: diffeq.wave-equation
 title: The wave equation
-status: planned
+status: ready
 prerequisites:
   - diffeq.separation-of-variables
-estMinutes: 25
+  - diffeq.heat-equation
+estMinutes: 55
+description: Solve the wave equation for a plucked or struck string as a sum of normal modes, see the same motion as two traveling waves with d'Alembert's formula, and connect both pictures to standing waves and resonances on transmission lines.
+flags: [important-ee]
+summary:
+  - label: Wave equation
+    tex: 'u_{tt} = c^2u_{xx},\qquad c = \sqrt{T/\rho}\ \ \text{(string)},\qquad c = \frac{1}{\sqrt{L^{\prime}C^{\prime}}}\ \ \text{(lossless line)}'
+  - label: Fixed ends, normal modes
+    tex: 'u = \sum_{n=1}^{\infty}\left(b_n\cos\frac{n\pi ct}{L} + B_n\sin\frac{n\pi ct}{L}\right)\sin\frac{n\pi x}{L}'
+  - label: Fitting the initial data
+    tex: 'b_n = \frac2L\int_0^L f\sin\frac{n\pi x}{L}\,dx,\qquad \frac{n\pi c}{L}B_n = \frac2L\int_0^L g\sin\frac{n\pi x}{L}\,dx'
+  - label: Natural frequencies
+    tex: 'f_n = \frac{nc}{2L}\ \text{Hz},\qquad \text{period } \frac{2L}{c}'
+  - label: "d'Alembert"
+    tex: 'u = \tfrac12\bigl[F(x - ct) + F(x + ct)\bigr] + \frac1{2c}\int_{x - ct}^{x + ct} G(s)\,ds'
 ---
+
+## A string that remembers
+
+Stretch a string with tension $T$ and mass $\rho$ per unit length between $x = 0$ and $x = L$, and let $u(x, t)$ be its small sideways displacement. On a short piece, the tension pulls at slightly different angles at the two ends, and the net vertical force is proportional to the **curvature** $u_{xx}$. Newton's second law (mass times acceleration) gives
+$$
+u_{tt} = c^2u_{xx},\qquad c = \sqrt{\frac{T}{\rho}}.
+$$
+Compare with the heat equation $u_t = ku_{xx}$. There, curvature sets a **velocity**: bumps flatten and the information is lost. Here curvature sets an **acceleration**: a bent piece is pulled back, overshoots and oscillates. Nothing is lost (no friction in the model), so the string vibrates forever and the motion is exactly periodic. Since the equation is second order in $t$, it needs **two** initial conditions:
+$$
+u(x, 0) = f(x)\ \ \text{(initial shape)},\qquad u_t(x, 0) = g(x)\ \ \text{(initial velocity)}.
+$$
+A guitar string is **plucked**: $f$ is a triangle and $g = 0$. A piano string is **struck**: $f = 0$ and the hammer gives $g$ a narrow bump.
+
+## Normal modes
+
+Separate $u = X(x)T(t)$: $XT^{\prime\prime} = c^2X^{\prime\prime}T$, so $\frac{X^{\prime\prime}}{X} = \frac{T^{\prime\prime}}{c^2T} = -\lambda$. Fixed ends give the familiar $X_n = \sin\frac{n\pi x}{L}$, $\lambda_n = \left(\frac{n\pi}{L}\right)^2$, and now the time equation is an **oscillator**:
+$$
+T_n^{\prime\prime} + \omega_n^2T_n = 0,\qquad \omega_n = \frac{n\pi c}{L}\ \Rightarrow\ T_n = b_n\cos\omega_nt + B_n\sin\omega_nt.
+$$
+
+<Theorem name="Vibrating string with fixed ends">
+The solution of $u_{tt} = c^2u_{xx}$, $u(0, t) = u(L, t) = 0$, $u(x, 0) = f(x)$, $u_t(x, 0) = g(x)$ is
+$$
+u(x, t) = \sum_{n=1}^{\infty}\left(b_n\cos\frac{n\pi ct}{L} + B_n\sin\frac{n\pi ct}{L}\right)\sin\frac{n\pi x}{L},
+$$
+where $b_n$ are the sine coefficients of $f$, and $\frac{n\pi c}{L}B_n$ are the sine coefficients of $g$ (differentiate the series in $t$ and set $t = 0$).
+</Theorem>
+
+Each term is a **normal mode**: a fixed shape $\sin\frac{n\pi x}{L}$ whose size oscillates at frequency
+$$
+f_n = \frac{\omega_n}{2\pi} = \frac{nc}{2L}\ \text{Hz}.
+$$
+These are whole-number multiples of the **fundamental** $f_1 = \frac{c}{2L}$: the harmonic series that makes a string sound like a musical note. Mode $n$ has $n - 1$ interior **nodes** (points that never move). Every mode repeats after $\frac{2L}{c}$, so the whole motion is periodic with that period.
+
+<KeyIdea>Heat: each mode decays, $e^{-k(n\pi/L)^2t}$. Waves: each mode oscillates, $\cos\frac{n\pi ct}{L}$. Same eigenfunctions, same Fourier coefficients; only the time factor changes, because the time derivative is first order in one and second order in the other.</KeyIdea>
+
+<StringModes start="pluck" p={0.5} />
+
+The pluck point controls the tone. A mode that has a **node** at the pluck point is not excited at all: pluck at the middle and every even harmonic vanishes; pluck at $L/3$ and the 3rd, 6th, 9th, ... vanish. Plucking near the bridge (small $p$) excites many harmonics and sounds bright; that is why guitarists move their picking hand to change the tone.
+
+## d'Alembert: two traveling waves
+
+There is a second, completely different way to see the same motion. Change variables to $\xi = x - ct$ and $\eta = x + ct$. The chain rule turns $u_{tt} - c^2u_{xx} = 0$ into
+$$
+u_{\xi\eta} = 0 \quad\Rightarrow\quad u = \Phi(x - ct) + \Psi(x + ct).
+$$
+$\Phi(x - ct)$ is a shape sliding **right** at speed $c$ without changing; $\Psi(x + ct)$ slides **left**. Fitting $u(x, 0) = f$ and $u_t(x, 0) = g$ on the whole line gives:
+
+<Theorem name="d'Alembert's formula">
+On $-\infty < x < \infty$, the solution of $u_{tt} = c^2u_{xx}$ with $u(x, 0) = f(x)$, $u_t(x, 0) = g(x)$ is
+$$
+u(x, t) = \frac12\bigl[f(x - ct) + f(x + ct)\bigr] + \frac{1}{2c}\int_{x - ct}^{x + ct} g(s)\,ds.
+$$
+For a string with fixed ends on $[0, L]$, use the same formula with $f$ and $g$ replaced by their **odd $2L$-periodic extensions** $F$ and $G$.
+</Theorem>
+
+The odd extension is what enforces the fixed ends: a pulse reaching $x = 0$ meets its upside-down mirror image coming the other way, they cancel at the end, and the pulse comes back **inverted**. That is reflection from a fixed end. Two practical readings:
+
+- A plucked string splits its triangle into two half-height copies moving in opposite directions (the dashed curves in the widget). Their sum is the flat-topped trapezoid you see in slow-motion videos of guitar strings, not a vibrating triangle.
+- **Domain of dependence.** $u(x_0, t_0)$ depends only on initial data in $[x_0 - ct_0, x_0 + ct_0]$. Information travels at speed $c$, no faster; the heat equation, by contrast, reacts everywhere instantly.
+
+Expanding $\sin\frac{n\pi x}{L}\cos\frac{n\pi ct}{L} = \frac12\left[\sin\frac{n\pi(x - ct)}{L} + \sin\frac{n\pi(x + ct)}{L}\right]$ shows that each standing mode *is* two traveling waves; the two pictures always agree.
+
+## Transmission lines and the telegraph equation
+
+A transmission line with series resistance $R^{\prime}$ and inductance $L^{\prime}$, and shunt conductance $G^{\prime}$ and capacitance $C^{\prime}$, all per unit length, obeys the **telegrapher's equations** $V_x = -L^{\prime}I_t - R^{\prime}I$ and $I_x = -C^{\prime}V_t - G^{\prime}V$. Eliminating $I$:
+$$
+V_{xx} = L^{\prime}C^{\prime}V_{tt} + (R^{\prime}C^{\prime} + G^{\prime}L^{\prime})V_t + R^{\prime}G^{\prime}V.
+$$
+
+- **Lossless** ($R^{\prime} = G^{\prime} = 0$): $V_{tt} = c^2V_{xx}$ with $c = 1/\sqrt{L^{\prime}C^{\prime}}$. Pulses travel undistorted; d'Alembert's two waves are the forward and reflected waves.
+- **Inductance negligible** ($L^{\prime} = G^{\prime} = 0$): $V_t = \frac{1}{R^{\prime}C^{\prime}}V_{xx}$, a heat equation. Long on-chip RC wires *diffuse* signals rather than propagate them.
+- In between, the $V_t$ term damps each mode like a damped oscillator. Heaviside noticed that if $\frac{R^{\prime}}{L^{\prime}} = \frac{G^{\prime}}{C^{\prime}}$ the line is **distortionless**: pulses shrink but keep their shape. Loading telephone cables with extra inductance to approach this condition made long-distance telephony possible.
+
+Boundary conditions translate directly: a **short circuit** forces $V = 0$ (a fixed end), and an **open circuit** forces $I = 0$, which by $V_x = -L^{\prime}I_t$ means $V_x = 0$ (a free end). A line shorted at both ends resonates at $f_n = \frac{nc}{2\ell}$, the same harmonic series as a guitar string.
+
+## Worked examples
+
+<WorkedExample title="A plucked guitar string">
+A guitar's high E string has length $L = 0.65$ m and fundamental $f_1 = 329.6$ Hz. It is pulled aside a height $h$ at its midpoint and released from rest. Find the wave speed, the series solution, and the relative sizes of the first three nonzero harmonics.
+
+<Solution>
+**Speed.** $f_1 = \frac{c}{2L}$ gives $c = 2Lf_1 = 2(0.65)(329.6) \approx 428\ \text{m/s}$.
+
+**Coefficients.** $g = 0$, so $B_n = 0$. The triangle $f(x) = \frac{2hx}{L}$ on $[0, \frac L2]$ and $\frac{2h(L - x)}{L}$ on $[\frac L2, L]$ has (integrate by parts on each half; the symmetric halves add)
+$$
+b_n = \frac{8h}{n^2\pi^2}\sin\frac{n\pi}{2}.
+$$
+**Solution.**
+$$
+u(x, t) = \frac{8h}{\pi^2}\left(\sin\frac{\pi x}{L}\cos\omega_1t - \frac19\sin\frac{3\pi x}{L}\cos 3\omega_1t + \frac1{25}\sin\frac{5\pi x}{L}\cos 5\omega_1t - \cdots\right),
+$$
+with $\omega_1 = 2\pi(329.6)$. Even harmonics are missing (they have a node at the pluck point), and the 3rd and 5th have amplitudes $\frac19$ and $\frac1{25}$ of the fundamental: a soft, round tone. Since the energy of a mode goes as (amplitude × frequency)², the 3rd harmonic carries $\left(\frac{3}{9}\right)^2 = \frac19$ of the fundamental's energy.
+</Solution>
+</WorkedExample>
+
+<WorkedExample title="Shape and velocity together">
+Solve $u_{tt} = 4u_{xx}$ on $0 < x < \pi$ with $u(0, t) = u(\pi, t) = 0$, $u(x, 0) = \sin x$, $u_t(x, 0) = \sin 3x$.
+
+<Solution>
+Here $c = 2$, $L = \pi$, so $\omega_n = 2n$ and
+$$
+u = \sum_{n=1}^{\infty}(b_n\cos 2nt + B_n\sin 2nt)\sin nx.
+$$
+At $t = 0$: $\sum b_n\sin nx = \sin x$, so $b_1 = 1$ and the other $b_n = 0$. Differentiating, $u_t(x, 0) = \sum 2nB_n\sin nx = \sin 3x$, so $6B_3 = 1$, $B_3 = \frac16$. Therefore
+$$
+u(x, t) = \sin x\cos 2t + \tfrac16\sin 3x\sin 6t.
+$$
+Check: $u_t(x, 0) = \frac16\cdot 6\sin 3x = \sin 3x$. The most common slip is forgetting to divide by $\omega_n$.
+</Solution>
+</WorkedExample>
+
+<WorkedExample title="d'Alembert on an infinite string">
+Solve $u_{tt} = c^2u_{xx}$ on the whole line with $u(x, 0) = \dfrac{1}{1 + x^2}$ and $u_t(x, 0) = \cos x$.
+
+<Solution>
+Apply the formula piece by piece:
+$$
+u = \frac12\left[\frac{1}{1 + (x - ct)^2} + \frac{1}{1 + (x + ct)^2}\right] + \frac1{2c}\int_{x - ct}^{x + ct}\cos s\,ds.
+$$
+The integral is $\sin(x + ct) - \sin(x - ct) = 2\cos x\sin ct$, so
+$$
+u(x, t) = \frac12\left[\frac{1}{1 + (x - ct)^2} + \frac{1}{1 + (x + ct)^2}\right] + \frac{\cos x\sin ct}{c}.
+$$
+The bump splits into two half-height bumps moving apart at speed $c$; the velocity data produces a standing wave $\frac1c\cos x\sin ct$.
+</Solution>
+</WorkedExample>
+
+<WorkedExample title="Resonances of a shorted coaxial line">
+A lossless coaxial cable has $L^{\prime} = 250$ nH/m and $C^{\prime} = 100$ pF/m. A $1$ m length is shorted at both ends. Find the propagation speed, the characteristic impedance, and the lowest resonant frequencies. What changes if one end is left open?
+
+<Solution>
+$$
+c = \frac{1}{\sqrt{L^{\prime}C^{\prime}}} = \frac{1}{\sqrt{(2.5\times 10^{-7})(10^{-10})}} = \frac{1}{5\times 10^{-9}} = 2\times 10^{8}\ \text{m/s},
+$$
+two thirds of the speed of light, typical for a polyethylene dielectric, and $Z_0 = \sqrt{L^{\prime}/C^{\prime}} = 50\ \Omega$.
+
+Shorted ends mean $V(0, t) = V(\ell, t) = 0$: the fixed-end string. So $f_n = \frac{nc}{2\ell} = 100n$ MHz: $100$, $200$, $300$ MHz, ...
+
+With one end open, $V(0, t) = 0$ and $V_x(\ell, t) = 0$: the mixed problem, eigenfunctions $\sin\frac{(2n - 1)\pi x}{2\ell}$, so $f_n = \frac{(2n - 1)c}{4\ell} = 50, 150, 250, \dots$ MHz. The lowest one is the **quarter-wave stub** used as a filter or a matching element in RF circuits.
+</Solution>
+</WorkedExample>
+
+<Callout kind="ee" title="Why an EE cares">
+- **Transmission lines** are the wave equation. Reflections, standing waves, VSWR, quarter-wave transformers and the ringing on a fast digital edge are all d'Alembert's two traveling waves with boundary conditions set by the terminations.
+- **Resonators.** Cavity and stub resonators, crystal and SAW filters, and microwave cavities pick out the normal-mode frequencies $f_n$; the harmonic series of a shorted line is the guitar string's.
+- **Signal integrity.** A trace is "electrically long" when its round-trip time $2\ell/c$ is comparable to the rise time; then you must solve the wave equation, not a lumped RC circuit.
+- **Acoustics and sensors**: speakers, microphones, ultrasonic transducers, MEMS resonators.
+</Callout>
+
+<Callout kind="warning">
+- Forgetting the second initial condition. With $g \ne 0$ the $\sin$ terms are not zero, and $B_n$ must be divided by $\omega_n = \frac{n\pi c}{L}$.
+- Writing the frequency as $\frac{n\pi c}{L}$ Hz: that is the angular frequency $\omega_n$ in rad/s; in hertz $f_n = \frac{nc}{2L}$.
+- Using d'Alembert on a finite string with the raw $f$: you need the odd $2L$-periodic extension, or the ends will not stay fixed.
+- Expecting the modes to decay. In the ideal wave equation nothing decays; damping needs an extra $u_t$ term (the telegraph equation).
+</Callout>
+
+<Callout kind="tip" title="Quick checks that need no computation">
+- **Pluck-point rule:** if you pluck or strike at $x = \frac{L}{m}$, every harmonic that is a multiple of $m$ is missing. Use it to check which $b_n$ should vanish.
+- **Half-period mirror:** for a string released from rest, $u\left(x, \frac{L}{c}\right) = -f(L - x)$: after half a period the shape is upside down and left–right mirrored (each mode picks up $(-1)^n$ in time and $(-1)^{n+1}$ in space).
+- **Smoothness tells you decay:** a corner (pluck) gives coefficients like $\frac1{n^2}$; a jump in velocity (hammer) gives $\frac1n$. Brighter sound means slower decay of the $b_n$.
+</Callout>
+
+## Further reading
+
+- Paul Dawkins, [*The Wave Equation*](https://tutorial.math.lamar.edu/Classes/DE/TheWaveEquation.aspx) and [*Vibrating String*](https://tutorial.math.lamar.edu/Classes/DE/VibratingString.aspx), Paul's Online Notes.
+- Jiří Lebl, *Notes on Diffy Qs*, [§4.7 One-dimensional wave equation](https://www.jirka.org/diffyqs/html/waveeq_section.html) and [§4.8 d'Alembert solution of the wave equation](https://www.jirka.org/diffyqs/html/dalemb_section.html).
+- Russell Herman, *Introduction to Partial Differential Equations*, [d'Alembert's solution of the wave equation](https://people.uncw.edu/hermanr/pde1/dAlembert/Ex1/index.html) (animated examples).
+- Boyce and DiPrima, §10.7 (wave equation: vibrations of an elastic string), and any EM text (e.g. Ulaby, *Fundamentals of Applied Electromagnetics*, ch. 2) for the telegrapher's equations.

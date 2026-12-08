@@ -1,8 +1,172 @@
 ---
 id: diffeq.rc-rl-circuits
 title: RC and RL circuits
-status: planned
+status: ready
 prerequisites:
   - diffeq.linear-integrating-factor
-estMinutes: 25
+estMinutes: 50
+description: Write the first-order equations of RC and RL circuits from Kirchhoff's laws and solve them for step, ramp, sinusoidal and switched inputs using time constants and continuity of the state variables.
+flags: [important-ee]
+summary:
+  - label: Series RC and RL
+    tex: 'RC\,v_C^{\prime} + v_C = v_s(t),\qquad L\,i^{\prime} + R\,i = v_s(t)'
+  - label: Time constants
+    tex: '\tau_{RC} = RC,\qquad \tau_{RL} = \frac{L}{R}'
+  - label: Any DC (step) response
+    tex: 'x(t) = x_\infty + \left(x(0^{+}) - x_\infty\right)e^{-t/\tau}'
+  - label: Ramp input a t
+    tex: 'x_{ss} = a(t - \tau)\quad(\text{lags the ramp by } \tau)'
+  - label: Sinusoidal steady state
+    tex: 'x_{ss} = \frac{V_0}{\sqrt{1 + \omega^{2}\tau^{2}}}\cos\left(\omega t - \arctan\omega\tau\right)'
+  - label: Switching rule
+    tex: 'v_C(t_0^{-}) = v_C(t_0^{+}),\qquad i_L(t_0^{-}) = i_L(t_0^{+})'
 ---
+
+## One storage element, one equation
+
+A circuit made of resistors, sources and **one** energy-storage element (a capacitor or an inductor) is described by a single first-order linear ODE. The unknown is the quantity the element stores energy in:
+
+- a capacitor stores energy $\tfrac12 Cv^{2}$ in its **voltage**, and $i_C = C\,v_C^{\prime}$;
+- an inductor stores energy $\tfrac12 Li^{2}$ in its **current**, and $v_L = L\,i_L^{\prime}$.
+
+Because stored energy cannot change instantly (that would take infinite power), **capacitor voltage and inductor current are continuous**, even when a switch flips. Everything else in the circuit (resistor voltages, capacitor currents, inductor voltages) may jump. These two quantities are the circuit's **state variables**: know them at one instant and the input from then on, and the future is determined.
+
+Kirchhoff's voltage law around a series loop gives the two model equations:
+$$
+\underbrace{Ri + v_C = v_s}_{i = Cv_C^{\prime}} \;\Longrightarrow\; RC\,v_C^{\prime} + v_C = v_s(t),
+\qquad
+\underbrace{Ri + L\,i^{\prime} = v_s}_{\text{RL loop}} \;\Longrightarrow\; L\,i^{\prime} + R\,i = v_s(t).
+$$
+Both have the form $\tau x^{\prime} + x = (\text{input})$, with **time constant** $\tau = RC$ or $\tau = L/R$ (check units: ohms times farads and henries per ohm are both seconds).
+
+<Definition term="Time constant">
+For $\tau x^{\prime} + x = f(t)$ with $\tau > 0$, the homogeneous solution $e^{-t/\tau}$ falls to $e^{-1} \approx 36.8\%$ after one $\tau$, to $13.5\%$ after $2\tau$, and below $1\%$ after $5\tau$. Engineers say a first-order circuit has **settled** after about $5\tau$.
+</Definition>
+
+## Step inputs: the universal formula
+
+With a constant source, the equation $\tau x^{\prime} + x = x_\infty$ has the equilibrium $x_\infty$ (the **final value**, found by treating the capacitor as an open circuit or the inductor as a short circuit at DC). The solution is equilibrium plus transient:
+
+<Theorem name="First-order step response">
+If $\tau x^{\prime} + x = x_\infty$ for $t > t_0$ with $x(t_0^{+})$ known, then
+$$
+x(t) = x_\infty + \left(x(t_0^{+}) - x_\infty\right)e^{-(t - t_0)/\tau},\qquad t \ge t_0.
+$$
+Three numbers (initial value, final value, time constant) determine the whole response.
+</Theorem>
+
+This is the result of the integrating-factor method, but in circuit work you almost never redo the integral: find $x(0^{+})$ from continuity, $x_\infty$ from the DC circuit, $\tau$ from the resistance **seen by the storage element** (sources switched off), and write the answer.
+
+<KeyIdea>Initial value from continuity, final value from the DC circuit, time constant from the Thevenin resistance seen by the C or L: $x(t) = x_\infty + (x_0 - x_\infty)e^{-t/\tau}$.</KeyIdea>
+
+## Ramp inputs: following with a lag
+
+Let $v_s = at$ (a voltage rising at $a$ volts per second) drive $\tau v^{\prime} + v = at$. Try $v_p = At + B$: $\tau A + At + B = at$ gives $A = a$, $B = -a\tau$. So
+$$
+v(t) = a(t - \tau) + \left(v(0) + a\tau\right)e^{-t/\tau}.
+$$
+After the transient, the output is the input **delayed by exactly $\tau$**: it runs parallel to the ramp with a constant **tracking error** $a\tau$. This is why a sensor modeled as a first-order system always reads "one time constant behind" a steadily changing quantity.
+
+## Sinusoidal inputs: amplitude and phase
+
+For $\tau v^{\prime} + v = V_0\cos\omega t$, the undetermined-coefficients guess $v_p = A\cos\omega t + B\sin\omega t$ gives
+$$
+A + \omega\tau B = V_0,\quad B - \omega\tau A = 0
+\;\Longrightarrow\;
+A = \frac{V_0}{1 + \omega^{2}\tau^{2}},\quad B = \frac{\omega\tau V_0}{1 + \omega^{2}\tau^{2}}.
+$$
+In amplitude-phase form, $v_p = \dfrac{V_0}{\sqrt{1 + \omega^{2}\tau^{2}}}\cos(\omega t - \varphi)$ with $\varphi = \arctan\omega\tau$. The capacitor voltage of a series RC is a **low-pass filter**: slow inputs ($\omega\tau \ll 1$) pass almost unchanged, fast ones ($\omega\tau \gg 1$) are attenuated like $1/(\omega\tau)$ and lag by nearly $90^\circ$. At the corner $\omega = 1/\tau$ the gain is $1/\sqrt2$ and the lag is $45^\circ$. The complete response is always
+$$
+v(t) = \underbrace{v_p(t)}_{\text{steady state}} + \underbrace{\left(v(0) - v_p(0)\right)e^{-t/\tau}}_{\text{transient}}.
+$$
+
+Drag the starting voltage in the field below: every solution merges into the same steady-state sine.
+
+<SlopeField preset="rc" />
+
+## Switching and piecewise inputs
+
+When a switch changes the circuit at $t_0$, solve on each interval separately and **hand over the state variable** at the switching instant. A pulse of height $V$ lasting $T$ seconds is $v_s = V\left[u(t) - u(t - T)\right]$ (with $u$ the Heaviside step): charge on $[0, T]$, then discharge from whatever value was reached. Laplace transforms (Unit 5) do this bookkeeping automatically, but the interval-by-interval method is what you will use on a scope bench.
+
+## Worked examples
+
+<WorkedExample title="Applied: charging a timing capacitor">
+A $10\ \text{k}\Omega$ resistor and an uncharged $100\ \mu\text{F}$ capacitor are connected in series to a $12$ V battery at $t = 0$. Find $v_C(t)$, the current $i(t)$, and the time at which $v_C = 9$ V (the threshold of a comparator).
+
+<Solution>
+$\tau = RC = 10^{4}\cdot 10^{-4} = 1$ s. The capacitor starts at $0$ (continuity) and ends at $12$ V (no DC current, so no drop across $R$):
+$$
+v_C(t) = 12 + (0 - 12)e^{-t} = 12\left(1 - e^{-t}\right)\ \text{V},\qquad i = Cv_C^{\prime} = 1.2\,e^{-t}\ \text{mA}.
+$$
+Note the current **jumps** from $0$ to $1.2$ mA at $t = 0^{+}$ (the uncharged capacitor acts like a short), while the voltage does not jump. Setting $12(1 - e^{-t}) = 9$ gives $e^{-t} = \frac14$, so $t = \ln 4 \approx 1.39$ s. This is how a 555 timer and an RC reset circuit set their delays.
+</Solution>
+</WorkedExample>
+
+<WorkedExample title="Applied: an RL circuit switched on and then off">
+A $20$ V source is connected at $t = 0$ to a series $R = 10\ \Omega$, $L = 0.5$ H. At $t = 0.1$ s the source is replaced by a short circuit (the inductor discharges through $R$). Find $i(t)$ for all $t \ge 0$.
+
+<Solution>
+$\tau = L/R = 0.05$ s. On $0 \le t \le 0.1$: $i(0) = 0$ and $i_\infty = 20/10 = 2$ A (the inductor is a short at DC), so
+$$
+i(t) = 2\left(1 - e^{-20t}\right),\qquad i(0.1) = 2\left(1 - e^{-2}\right) \approx 1.729\ \text{A}.
+$$
+For $t \ge 0.1$ the source is gone, so $i_\infty = 0$, and the inductor current is continuous at the switch:
+$$
+i(t) = 1.729\,e^{-20(t - 0.1)}\ \text{A}.
+$$
+The inductor **voltage** jumps from $L i^{\prime}(0.1^{-}) = 0.5\cdot 40e^{-2} \approx 2.7$ V to $-Ri(0.1^{+}) \approx -17.3$ V: it reverses to keep the current flowing. If instead the switch had simply opened the loop, $i^{\prime}$ would be enormous, and that is the inductive kick that destroys transistors without a flyback diode.
+</Solution>
+</WorkedExample>
+
+<WorkedExample title="A ramp input and its tracking error">
+An RC circuit with $\tau = 2$ s, initially uncharged, is driven by $v_s = 3t$ volts. Find $v_C(t)$ and the long-run gap between input and output.
+
+<Solution>
+The equation is $2v^{\prime} + v = 3t$. The particular solution is $v_p = 3(t - 2) = 3t - 6$, and $v(0) = 0$ gives the transient $6e^{-t/2}$:
+$$
+v(t) = 3t - 6 + 6e^{-t/2}.
+$$
+As $t\to\infty$, $v_s - v \to 6$ V $= a\tau$: the capacitor follows the ramp $2$ s late. (Check: $v(0) = 0$ and $v^{\prime}(0) = 3 - 3 = 0$, the capacitor starts flat because initially $v_s = v_C = 0$ and no current flows.)
+</Solution>
+</WorkedExample>
+
+<WorkedExample title="Applied: a low-pass filter switched on at a zero crossing">
+A $1\ \text{k}\Omega$ resistor and $1\ \mu\text{F}$ capacitor ($\tau = 1$ ms) are driven by $v_s = 10\cos(1000t)$ V starting at $t = 0$ with the capacitor uncharged. Find $v_C(t)$.
+
+<Solution>
+The equation is $10^{-3}v^{\prime} + v = 10\cos 1000t$, so $\omega\tau = 1$. Then $A = B = \frac{10}{2} = 5$:
+$$
+v_p = 5\cos 1000t + 5\sin 1000t = 5\sqrt2\cos\left(1000t - \tfrac{\pi}{4}\right).
+$$
+Since $v_p(0) = 5$ but $v(0) = 0$, the transient is $-5e^{-1000t}$:
+$$
+v(t) = 5\cos 1000t + 5\sin 1000t - 5e^{-1000t}\ \text{V}.
+$$
+At the corner frequency the amplitude is $10/\sqrt2 \approx 7.07$ V and the lag is $45^\circ$. After $5$ ms (less than one period, $6.28$ ms) the transient is gone.
+</Solution>
+</WorkedExample>
+
+<Callout kind="ee" title="Why an engineer cares">
+- Every first-order circuit (RC snubbers, RL motor windings, the gate capacitance of a MOSFET charged through its driver's resistance) is analysed with the three-number formula. On an exam or a bench, $x_0$, $x_\infty$, $\tau$ is faster than any integral.
+- The sinusoidal result is the **frequency response** $H(j\omega) = \frac{1}{1 + j\omega\tau}$ of a low-pass filter; its corner $f_c = \frac{1}{2\pi\tau}$ is the $-3$ dB bandwidth of everything from audio tone controls to oscilloscope probes.
+- Rise time: a first-order system goes from $10\%$ to $90\%$ of its final value in $\tau\ln 9 \approx 2.2\tau$, which gives the classic rule $t_r \approx 0.35/f_c$.
+</Callout>
+
+<Callout kind="warning">
+- Making the **current** continuous in a capacitor or the **voltage** continuous in an inductor. Only $v_C$ and $i_L$ are continuous.
+- Writing $\tau = RL$ or $\tau = R/L$. It is $L/R$ (large inductance means slow; large resistance means fast).
+- Using the source resistance only when other resistors are present: $\tau$ uses the **Thevenin** resistance seen from the capacitor or inductor terminals with independent sources turned off.
+- Forgetting that the transient coefficient is $x(0) - x_p(0)$, not $x(0)$, when the steady state is a sine or a ramp.
+- Restarting the clock after a switch but writing $e^{-t/\tau}$ instead of $e^{-(t - t_0)/\tau}$.
+</Callout>
+
+<Callout kind="tip" title="Read tau off a plot with the tangent line">
+The tangent to a step response at $t = 0^{+}$ reaches the final value at exactly $t = \tau$, since its slope is $(x_\infty - x_0)/\tau$. On an oscilloscope you can also read the time at which the trace has covered $63.2\%$ of its total change. For RL circuits, a further shortcut: the energy $\frac12 Li^{2}$ decays with time constant $\tau/2$, because it is proportional to the **square** of the current.
+</Callout>
+
+## Further reading
+
+- OpenStax, *University Physics Volume 2*, [§10.5 RC Circuits](https://openstax.org/books/university-physics-volume-2/pages/10-5-rc-circuits) and [§14.4 RL Circuits](https://openstax.org/books/university-physics-volume-2/pages/14-4-rl-circuits): the physics behind the models.
+- Jiří Lebl, [*Notes on Diffy Qs*, §1.4 Linear equations and the integrating factor](https://www.jirka.org/diffyqs/html/intfactor_section.html), with exercises on circuits and mixing.
+- MIT OpenCourseWare, [18.03SC Differential Equations](https://ocw.mit.edu/courses/18-03sc-differential-equations-fall-2011/), Unit I: first-order linear systems, input-response and sinusoidal response.
+- Boyce and DiPrima, *Elementary Differential Equations*, §2.3 Modeling with first-order equations (circuit and series exercises) and Zill, *A First Course in Differential Equations*, §3.1 (series circuits).

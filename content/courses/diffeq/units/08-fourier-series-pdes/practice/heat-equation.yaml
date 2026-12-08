@@ -1,0 +1,551 @@
+topic: diffeq.heat-equation
+problems:
+  - id: diffeq.heat-equation.p01
+    difficulty: 1
+    statement: 'Solve $u_t = 3u_{xx}$ on $0 < x < \pi$ with $u(0, t) = u(\pi, t) = 0$ and $u(x, 0) = 2\sin x - \sin 4x$.'
+    hints:
+      - >-
+        The initial data is already a finite sine series, so no integrals are needed: match coefficients.
+      - >-
+        With $L = \pi$ and $k = 3$, mode $\sin nx$ carries the factor $e^{-3n^2t}$.
+    steps:
+      - math: 'u(x, t) = \sum_{n=1}^{\infty} b_ne^{-3n^2t}\sin nx'
+        why: Zero ends give sine modes; each decays at rate $k\left(\frac{n\pi}{L}\right)^2 = 3n^2$.
+      - math: 'b_1 = 2,\quad b_4 = -1,\quad b_n = 0\ \text{otherwise}'
+        why: At $t = 0$ the series must equal $2\sin x - \sin 4x$; sine functions are linearly independent, so compare coefficients.
+      - math: 'u(x, t) = 2e^{-3t}\sin x - e^{-48t}\sin 4x'
+        why: The $n = 4$ term decays $16$ times faster than the $n = 1$ term.
+        expr: '2*exp(-3*t)*sin(x) - exp(-48*t)*sin(4*x)'
+    answer: '$u(x, t) = 2e^{-3t}\sin x - e^{-48t}\sin 4x$'
+    commonMistakes:
+      - >-
+        Writing $e^{-12t}$ for the $n = 4$ term: the exponent is $3\cdot 4^2 = 48$, not $3\cdot 4$.
+      - >-
+        Forgetting the factor $k = 3$ entirely and writing $e^{-t}$, $e^{-16t}$.
+    verify:
+      type: pde
+      vars: [x, t]
+      func: u
+      pde: 'u_t = 3*u_xx'
+      solution: '2*exp(-3*t)*sin(x) - exp(-48*t)*sin(4*x)'
+      conditions:
+        - 'u(0, t) = 0'
+        - 'u(pi, t) = 0'
+        - 'u(x, 0) = 2*sin(x) - sin(4*x)'
+
+  - id: diffeq.heat-equation.p02
+    difficulty: 1
+    statement: 'A rod of length $5$ obeys $u_t = ku_{xx}$ with $u(0, t) = 10$ and $u(5, t) = 60$. Find the steady-state temperature $v(x)$, and state the boundary conditions satisfied by the transient $w = u - v$.'
+    hints:
+      - >-
+        A steady state does not depend on $t$, so $u_t = 0$ and the equation becomes $v^{\prime\prime} = 0$.
+      - >-
+        $v$ is a straight line through $(0, 10)$ and $(5, 60)$.
+    steps:
+      - math: 'v^{\prime\prime}(x) = 0 \Rightarrow v = A + Bx'
+        why: With $u_t = 0$ the heat equation says the profile has no curvature.
+      - math: 'v(0) = 10,\ v(5) = 60 \Rightarrow A = 10,\ B = 10'
+        why: The slope is $\frac{60 - 10}{5} = 10$ degrees per unit length.
+        expr: '10 + 10*x'
+      - math: 'w(0, t) = 10 - 10 = 0,\qquad w(5, t) = 60 - 60 = 0'
+        why: The steady state absorbs the nonzero boundary values, leaving the transient with zero ends, so separation of variables applies to $w$.
+    answer: '$v(x) = 10 + 10x$; the transient satisfies $w(0, t) = w(5, t) = 0$'
+    commonMistakes:
+      - >-
+        Thinking the steady state depends on $k$ or on the initial temperature: it depends only on the end temperatures.
+      - >-
+        Giving $w$ the same boundary values $10$ and $60$; subtracting $v$ zeroes them.
+    verify:
+      type: pde
+      vars: [x, t]
+      func: u
+      pde: 'u_t = k*u_xx'
+      solution: '10 + 10*x'
+      conditions:
+        - 'u(0, t) = 10'
+        - 'u(5, t) = 60'
+
+  - id: diffeq.heat-equation.p03
+    difficulty: 1
+    statement: 'Solve $u_t = u_{xx}$ on $0 < x < \pi$ with insulated ends $u_x(0, t) = u_x(\pi, t) = 0$ and $u(x, 0) = 3 + 2\cos 2x$. What temperature does the rod approach?'
+    hints:
+      - >-
+        Insulated ends call for cosine modes, including the constant mode, which does not decay.
+      - >-
+        The data is already a cosine series: $\frac{a_0}{2} = 3$ and $a_2 = 2$.
+    steps:
+      - math: 'u = \frac{a_0}{2} + \sum_{n=1}^{\infty} a_ne^{-n^2t}\cos nx'
+        why: Neumann eigenfunctions on $[0, \pi]$ are $\cos nx$, $n \ge 0$, with decay rate $n^2$.
+      - math: 'u(x, t) = 3 + 2e^{-4t}\cos 2x'
+        why: Match the initial data term by term.
+        expr: '3 + 2*exp(-4*t)*cos(2*x)'
+      - math: 'u \to 3'
+        why: The constant mode is the average of the initial temperature, $\frac1\pi\int_0^\pi(3 + 2\cos 2x)\,dx = 3$; no heat escapes.
+    answer: '$u(x, t) = 3 + 2e^{-4t}\cos 2x$; it approaches $3$'
+    commonMistakes:
+      - >-
+        Letting the constant decay too: the $n = 0$ mode has rate $0$.
+      - >-
+        Concluding the rod cools to $0$, which would need heat to leave through insulated ends.
+    verify:
+      type: pde
+      vars: [x, t]
+      func: u
+      pde: 'u_t = u_xx'
+      solution: '3 + 2*exp(-4*t)*cos(2*x)'
+      conditions:
+        - 'u_x(0, t) = 0'
+        - 'u_x(pi, t) = 0'
+        - 'u(x, 0) = 3 + 2*cos(2*x)'
+
+  - id: diffeq.heat-equation.p04
+    difficulty: 2
+    statement: 'Solve $u_t = u_{xx}$ on $0 < x < 1$ with $u(0, t) = u(1, t) = 0$ and $u(x, 0) = x(1 - x)$. Give the sine coefficients $b_n$.'
+    hints:
+      - >-
+        $u = \sum b_ne^{-n^2\pi^2t}\sin n\pi x$ with $b_n = 2\int_0^1 x(1 - x)\sin n\pi x\,dx$.
+      - >-
+        Integrate by parts twice (or use a table: $\int_0^1 x\sin n\pi x\,dx = \frac{(-1)^{n+1}}{n\pi}$ and $\int_0^1 x^2\sin n\pi x\,dx = \frac{(-1)^{n+1}}{n\pi} + \frac{2((-1)^n - 1)}{n^3\pi^3}$).
+      - >-
+        The two $\frac{(-1)^{n+1}}{n\pi}$ pieces cancel.
+    steps:
+      - math: 'u(x, t) = \sum_{n=1}^{\infty} b_n e^{-n^2\pi^2t}\sin n\pi x'
+        why: Zero ends, $L = 1$, $k = 1$.
+      - math: 'b_n = 2\int_0^1 (x - x^2)\sin n\pi x\,dx = \frac{4\bigl(1 - (-1)^n\bigr)}{n^3\pi^3}'
+        why: After cancelling, only the $\frac{1}{n^3}$ term from $x^2$ remains. It is $\frac{8}{n^3\pi^3}$ for odd $n$ and $0$ for even $n$ (the profile is symmetric about the center).
+        check:
+          type: fourier
+          var: x
+          f: 'x*(1 - x)'
+          L: 1
+          kind: sine
+          bn: '4*(1 - (-1)**n)/(n**3*pi**3)'
+      - math: 'u(x, t) = \frac{8}{\pi^3}\sum_{n\ \text{odd}}\frac{e^{-n^2\pi^2t}\sin n\pi x}{n^3}'
+        why: The coefficients fall like $\frac{1}{n^3}$ because $f$ is smooth inside and vanishes at both ends.
+      - math: 'n = 1:\ \frac{8}{\pi^3}e^{-\pi^2t}\sin\pi x'
+        why: Each term solves the problem on its own (check one), and $\frac{8}{\pi^3} \approx 0.258$ is already within $1\%$ of the peak $0.25$.
+        check:
+          type: pde
+          vars: [x, t]
+          func: u
+          pde: 'u_t = u_xx'
+          solution: '8/pi**3*exp(-pi**2*t)*sin(pi*x)'
+          conditions:
+            - 'u(0, t) = 0'
+            - 'u(1, t) = 0'
+    answer: '$u = \displaystyle\sum_{n=1}^{\infty}\frac{4(1 - (-1)^n)}{n^3\pi^3}e^{-n^2\pi^2t}\sin n\pi x$'
+    commonMistakes:
+      - >-
+        Using $\frac1L$ instead of $\frac2L$ in front of the sine-coefficient integral.
+      - >-
+        Writing the decay as $e^{-n\pi t}$ instead of $e^{-n^2\pi^2t}$.
+    verify:
+      type: fourier
+      var: x
+      f: 'x*(1 - x)'
+      L: 1
+      kind: sine
+      bn: '4*(1 - (-1)**n)/(n**3*pi**3)'
+
+  - id: diffeq.heat-equation.p05
+    difficulty: 2
+    statement: 'An aluminum bar of length $L = 4$ cm ($k = 9.7\times 10^{-5}\ \text{m}^2/\text{s}$) has both ends clamped to large heat sinks. (a) Find the time constant $\tau_1$ of its slowest thermal mode. (b) How long until that mode has decayed to $1\%$ of its initial size?'
+    hints:
+      - >-
+        Mode $n$ decays like $e^{-k(n\pi/L)^2t}$, so $\tau_n = \frac{L^2}{n^2\pi^2k}$. Work in meters.
+      - >-
+        For (b), solve $e^{-t/\tau_1} = 0.01$.
+    steps:
+      - math: '\tau_1 = \frac{L^2}{\pi^2k} = \frac{(0.04)^2}{\pi^2(9.7\times 10^{-5})}'
+        why: The slowest mode is $n = 1$. Convert $4$ cm to $0.04$ m so the units of $k$ match.
+      - math: '\tau_1 \approx 1.67\ \text{s}'
+        why: $0.0016 / (9.57\times 10^{-4}) \approx 1.67$.
+        expr: '0.04**2/(pi**2*9.7*10**(-5))'
+        part: 0
+      - math: 't = \tau_1\ln 100 \approx 7.70\ \text{s}'
+        why: $e^{-t/\tau_1} = 0.01$ gives $t = \tau_1\ln 100 \approx 4.6\tau_1$, the usual "about five time constants" rule.
+        expr: 'log(100)*0.04**2/(pi**2*9.7*10**(-5))'
+        part: 1
+    answer: '(a) $\tau_1 \approx 1.67$ s; (b) $t \approx 7.70$ s'
+    commonMistakes:
+      - >-
+        Leaving $L$ in centimeters with $k$ in $\text{m}^2/\text{s}$, an error of a factor $10^4$.
+      - >-
+        Forgetting $\pi^2$, i.e. quoting $L^2/k$ as the time constant (off by about a factor of $10$).
+    verify:
+      type: multi
+      parts:
+        - type: value
+          expr: '0.04**2/(pi**2*9.7*10**(-5))'
+          value: '1.6713'
+          tol: 0.001
+        - type: value
+          expr: 'log(100)*0.04**2/(pi**2*9.7*10**(-5))'
+          value: '7.6965'
+          tol: 0.001
+
+  - id: diffeq.heat-equation.p06
+    difficulty: 2
+    statement: 'Solve $u_t = u_{xx}$ on $0 < x < \pi$ with $u(0, t) = 100$, $u(\pi, t) = 0$ and $u(x, 0) = 100 - \frac{100x}{\pi} + 5\sin 2x$.'
+    hints:
+      - >-
+        Find the steady state $v(x)$ first; then $w = u - v$ has zero ends.
+      - >-
+        $w(x, 0) = u(x, 0) - v(x)$ turns out to be a single sine.
+    steps:
+      - math: 'v(x) = 100 - \frac{100x}{\pi}'
+        why: The straight line from $100$ at $x = 0$ to $0$ at $x = \pi$.
+        check:
+          type: pde
+          vars: [x, t]
+          func: u
+          pde: 'u_t = u_xx'
+          solution: '100 - 100*x/pi'
+          conditions:
+            - 'u(0, t) = 100'
+            - 'u(pi, t) = 0'
+      - math: 'w(x, 0) = 5\sin 2x \Rightarrow w = 5e^{-4t}\sin 2x'
+        why: The transient solves the zero-end problem; mode $n = 2$ decays at rate $n^2 = 4$.
+      - math: 'u(x, t) = 100 - \frac{100x}{\pi} + 5e^{-4t}\sin 2x'
+        why: Add the steady state back.
+        expr: '100 - 100*x/pi + 5*exp(-4*t)*sin(2*x)'
+    answer: '$u(x, t) = 100 - \dfrac{100x}{\pi} + 5e^{-4t}\sin 2x$'
+    commonMistakes:
+      - >-
+        Letting the whole initial profile decay, $u = e^{-4t}(\dots)$, which would violate $u(0, t) = 100$.
+      - >-
+        Expanding all of $u(x, 0)$ in a sine series instead of only $u(x, 0) - v(x)$.
+    verify:
+      type: pde
+      vars: [x, t]
+      func: u
+      pde: 'u_t = u_xx'
+      solution: '100 - 100*x/pi + 5*exp(-4*t)*sin(2*x)'
+      conditions:
+        - 'u(0, t) = 100'
+        - 'u(pi, t) = 0'
+        - 'u(x, 0) = 100 - 100*x/pi + 5*sin(2*x)'
+
+  - id: diffeq.heat-equation.p07
+    difficulty: 2
+    statement: 'A rod $0 < x < 2$ with insulated ends obeys $u_t = 4u_{xx}$ and starts at $u(x, 0) = x$. Find the cosine coefficients, write $u(x, t)$, and give the final temperature.'
+    hints:
+      - >-
+        $a_n = \frac2L\int_0^L f(x)\cos\frac{n\pi x}{L}\,dx$ with $L = 2$; compute $a_0$ separately.
+      - >-
+        Integrate $x\cos\frac{n\pi x}{2}$ by parts; the boundary term with $\sin n\pi$ vanishes.
+    steps:
+      - math: 'a_0 = \int_0^2 x\,dx = 2'
+        why: With $L = 2$, $\frac2L = 1$. The final temperature is $\frac{a_0}{2} = 1$, the average of $x$ on $[0, 2]$.
+      - math: 'a_n = \int_0^2 x\cos\frac{n\pi x}{2}\,dx = \frac{4\bigl((-1)^n - 1\bigr)}{n^2\pi^2}'
+        why: By parts the first term vanishes and $\int_0^2 \frac{2}{n\pi}\sin\frac{n\pi x}{2}\,dx$ leaves $\frac{4}{n^2\pi^2}(\cos n\pi - 1)$. Only odd $n$ survive, with $a_n = -\frac{8}{n^2\pi^2}$.
+        check:
+          type: fourier
+          var: x
+          f: 'x'
+          L: 2
+          kind: cosine
+          a0: '2'
+          an: '4*((-1)**n - 1)/(n**2*pi**2)'
+      - math: 'u(x, t) = 1 - \frac{8}{\pi^2}\sum_{n\ \text{odd}}\frac{1}{n^2}e^{-n^2\pi^2t}\cos\frac{n\pi x}{2}'
+        why: The decay rate is $k\left(\frac{n\pi}{L}\right)^2 = 4\cdot\frac{n^2\pi^2}{4} = n^2\pi^2$.
+      - math: 'u_1 = 1 - \frac{8}{\pi^2}e^{-\pi^2t}\cos\frac{\pi x}{2}'
+        why: A one-mode check that the pieces fit the PDE and the insulated ends.
+        check:
+          type: pde
+          vars: [x, t]
+          func: u
+          pde: 'u_t = 4*u_xx'
+          solution: '1 - 8/pi**2*exp(-pi**2*t)*cos(pi*x/2)'
+          conditions:
+            - 'u_x(0, t) = 0'
+            - 'u_x(2, t) = 0'
+    answer: '$a_0 = 2$, $a_n = \frac{4((-1)^n - 1)}{n^2\pi^2}$; $u = 1 + \sum a_ne^{-n^2\pi^2t}\cos\frac{n\pi x}{2}$; final temperature $1$'
+    commonMistakes:
+      - >-
+        Using the formula for $a_n$ with $n = 0$ (division by zero); compute $a_0$ on its own.
+      - >-
+        Writing the rate as $4n^2\pi^2$ and forgetting $L = 2$ in $\left(\frac{n\pi}{L}\right)^2$.
+    verify:
+      type: fourier
+      var: x
+      f: 'x'
+      L: 2
+      kind: cosine
+      a0: '2'
+      an: '4*((-1)**n - 1)/(n**2*pi**2)'
+
+  - id: diffeq.heat-equation.p08
+    difficulty: 2
+    statement: 'Excess electrons in a thin silicon layer of thickness $W = 10\ \mu\text{m}$ obey $n_t = Dn_{xx}$ with $D = 36\ \text{cm}^2/\text{s}$ and $n(0, t) = n(W, t) = 0$ (fast surface recombination). A light pulse leaves $n(x, 0) = N_0\sin\frac{\pi x}{W}$. Find $n(x, t)$ and the effective lifetime $\tau$ (the time for $n$ to fall by a factor of $e$).'
+    hints:
+      - >-
+        The initial profile is exactly the first sine mode, so only one term appears.
+      - >-
+        Mode $1$ decays like $e^{-D(\pi/W)^2t}$. Use $W = 10^{-3}$ cm.
+    steps:
+      - math: 'n(x, t) = N_0e^{-\pi^2Dt/W^2}\sin\frac{\pi x}{W}'
+        why: One mode in, one mode out; zero ends match the sine.
+        expr: 'N0*exp(-pi**2*D*t/W**2)*sin(pi*x/W)'
+      - math: '\tau = \frac{W^2}{\pi^2D} = \frac{(10^{-3})^2}{\pi^2\cdot 36}\ \text{s}'
+        why: Set the exponent equal to $-1$. With $W$ in cm and $D$ in $\text{cm}^2/\text{s}$, $\tau$ comes out in seconds.
+      - math: '\tau \approx 2.8\times 10^{-9}\ \text{s} = 2.8\ \text{ns}'
+        why: This surface-limited lifetime is far shorter than typical bulk lifetimes (microseconds), so here the surfaces control the device speed.
+        check:
+          type: value
+          expr: '(10**(-3))**2/(pi**2*36)'
+          value: '2.8145e-9'
+          tol: 0.0001
+    answer: '$n = N_0e^{-\pi^2Dt/W^2}\sin\frac{\pi x}{W}$; $\tau = \frac{W^2}{\pi^2D} \approx 2.8$ ns'
+    commonMistakes:
+      - >-
+        Using $W = 10^{-3}$ m instead of $10^{-3}$ cm ($10\ \mu\text{m} = 10^{-5}$ m $= 10^{-3}$ cm).
+      - >-
+        Dropping the $\pi^2$ and quoting $W^2/D$.
+    verify:
+      type: multi
+      parts:
+        - type: pde
+          vars: [x, t]
+          func: n
+          pde: 'n_t = D*n_xx'
+          solution: 'N0*exp(-pi**2*D*t/W**2)*sin(pi*x/W)'
+          conditions:
+            - 'n(0, t) = 0'
+            - 'n(W, t) = 0'
+            - 'n(x, 0) = N0*sin(pi*x/W)'
+        - type: value
+          expr: '(10**(-3))**2/(pi**2*36)'
+          value: '2.8145e-9'
+          tol: 0.0001
+
+  - id: diffeq.heat-equation.p09
+    difficulty: 3
+    statement: 'A rod with $k = 1$, $L = 1$ is initially at $0^\circ$. For $t > 0$ the left end is held at $0^\circ$ and the right end at $100^\circ$. Find $u(x, t)$.'
+    hints:
+      - >-
+        Steady state first: the straight line between the end temperatures.
+      - >-
+        The transient starts at $w(x, 0) = 0 - v(x)$. Expand it in a sine series on $[0, 1]$.
+      - >-
+        $\int_0^1 x\sin n\pi x\,dx = \frac{(-1)^{n+1}}{n\pi}$.
+    steps:
+      - math: 'v(x) = 100x'
+        why: $v^{\prime\prime} = 0$ with $v(0) = 0$, $v(1) = 100$.
+        check:
+          type: pde
+          vars: [x, t]
+          func: u
+          pde: 'u_t = u_xx'
+          solution: '100*x'
+          conditions:
+            - 'u(0, t) = 0'
+            - 'u(1, t) = 100'
+      - math: 'w_t = w_{xx},\quad w(0, t) = w(1, t) = 0,\quad w(x, 0) = -100x'
+        why: Subtracting $v$ leaves zero ends; the initial data shifts by $-v$.
+      - math: 'b_n = 2\int_0^1(-100x)\sin n\pi x\,dx = \frac{200(-1)^n}{n\pi}'
+        why: Use the given integral and $-(-1)^{n+1} = (-1)^n$.
+        check:
+          type: fourier
+          var: x
+          f: '-100*x'
+          L: 1
+          kind: sine
+          bn: '200*(-1)**n/(n*pi)'
+      - math: 'u(x, t) = 100x + \frac{200}{\pi}\sum_{n=1}^{\infty}\frac{(-1)^n}{n}e^{-n^2\pi^2t}\sin n\pi x'
+        why: Steady state plus transient. As a check, at $t = 0$ the sum equals $-100x$ on $[0, 1)$, so $u(x, 0) = 0$.
+      - math: 'u_1 = 100x - \frac{200}{\pi}e^{-\pi^2t}\sin\pi x'
+        why: The one-term approximation, accurate once $t \gtrsim 0.1$; it satisfies the PDE and both end conditions exactly.
+        check:
+          type: pde
+          vars: [x, t]
+          func: u
+          pde: 'u_t = u_xx'
+          solution: '100*x - 200/pi*exp(-pi**2*t)*sin(pi*x)'
+          conditions:
+            - 'u(0, t) = 0'
+            - 'u(1, t) = 100'
+    answer: '$u(x, t) = 100x + \dfrac{200}{\pi}\displaystyle\sum_{n=1}^{\infty}\frac{(-1)^n}{n}e^{-n^2\pi^2t}\sin n\pi x$'
+    commonMistakes:
+      - >-
+        Expanding the initial temperature $0$ instead of $0 - v(x) = -100x$, which gives $b_n = 0$ and the wrong answer $u = 100x$ for all $t$.
+      - >-
+        Sign error in $b_n$: at $t = 0$ the transient must cancel $100x$, so the $n = 1$ term is negative.
+    verify:
+      type: multi
+      parts:
+        - type: fourier
+          var: x
+          f: '-100*x'
+          L: 1
+          kind: sine
+          bn: '200*(-1)**n/(n*pi)'
+        - type: pde
+          vars: [x, t]
+          func: u
+          pde: 'u_t = u_xx'
+          solution: '100*x'
+          conditions:
+            - 'u(0, t) = 0'
+            - 'u(1, t) = 100'
+
+  - id: diffeq.heat-equation.p10
+    difficulty: 3
+    statement: 'A current-carrying wire heats itself (Joule heating). In scaled units its temperature obeys $u_t = u_{xx} + 2$ on $0 < x < \pi$, with both ends held at $0$ by heat sinks and $u(x, 0) = 0$. Find the steady state and the full solution.'
+    hints:
+      - >-
+        The steady state now solves $v^{\prime\prime} = -2$ with $v(0) = v(\pi) = 0$.
+      - >-
+        $w = u - v$ satisfies the plain heat equation $w_t = w_{xx}$ (the source is absorbed by $v$) with zero ends and $w(x, 0) = -v(x)$.
+      - >-
+        $\frac2\pi\int_0^\pi (\pi x - x^2)\sin nx\,dx = \frac{4(1 - (-1)^n)}{\pi n^3}$.
+    steps:
+      - math: 'v^{\prime\prime} = -2,\ v(0) = v(\pi) = 0 \Rightarrow v = \pi x - x^2'
+        why: Integrate twice, $v = -x^2 + Ax + B$; $B = 0$ and $A = \pi$. The hottest point is the middle, $v(\frac\pi2) = \frac{\pi^2}{4}$.
+        check:
+          type: pde
+          vars: [x, t]
+          func: u
+          pde: 'u_t = u_xx + 2'
+          solution: 'pi*x - x**2'
+          conditions:
+            - 'u(0, t) = 0'
+            - 'u(pi, t) = 0'
+      - math: 'w_t = w_{xx},\quad w(0, t) = w(\pi, t) = 0,\quad w(x, 0) = -(\pi x - x^2)'
+        why: $u_t = w_t$ and $u_{xx} + 2 = w_{xx} + (v^{\prime\prime} + 2) = w_{xx}$.
+      - math: 'b_n = -\frac{4\bigl(1 - (-1)^n\bigr)}{\pi n^3}'
+        why: The sine coefficients of $-v$; they are $-\frac{8}{\pi n^3}$ for odd $n$ and $0$ for even $n$.
+        check:
+          type: fourier
+          var: x
+          f: '-(pi*x - x**2)'
+          L: pi
+          kind: sine
+          bn: '-4*(1 - (-1)**n)/(pi*n**3)'
+      - math: 'u(x, t) = \pi x - x^2 - \frac{8}{\pi}\sum_{n\ \text{odd}}\frac{e^{-n^2t}\sin nx}{n^3}'
+        why: Steady state plus transient. Each partial sum solves the PDE; check the $n = 1$ truncation.
+        check:
+          type: pde
+          vars: [x, t]
+          func: u
+          pde: 'u_t = u_xx + 2'
+          solution: 'pi*x - x**2 - 8/pi*exp(-t)*sin(x)'
+          conditions:
+            - 'u(0, t) = 0'
+            - 'u(pi, t) = 0'
+    answer: '$v = \pi x - x^2$; $u = \pi x - x^2 - \dfrac{8}{\pi}\displaystyle\sum_{n\ \text{odd}}\frac{e^{-n^2t}\sin nx}{n^3}$'
+    commonMistakes:
+      - >-
+        Taking the steady state to be a straight line: with a source, $v^{\prime\prime} = -2$, not $0$.
+      - >-
+        Keeping the source in the equation for $w$; it belongs to $v$.
+    verify:
+      type: multi
+      parts:
+        - type: pde
+          vars: [x, t]
+          func: u
+          pde: 'u_t = u_xx + 2'
+          solution: 'pi*x - x**2'
+          conditions:
+            - 'u(0, t) = 0'
+            - 'u(pi, t) = 0'
+        - type: fourier
+          var: x
+          f: '-(pi*x - x**2)'
+          L: pi
+          kind: sine
+          bn: '-4*(1 - (-1)**n)/(pi*n**3)'
+
+  - id: diffeq.heat-equation.p11
+    difficulty: 3
+    statement: 'A cooling fin of length $\pi$ has its base ($x = 0$) bolted to a heat sink, so its temperature above ambient is $u(0, t) = 0$, and its tip ($x = \pi$) is insulated, $u_x(\pi, t) = 0$. With $u_t = u_{xx}$ and $u(x, 0) = 4\sin\frac{x}{2} + 2\sin\frac{5x}{2}$, find $u(x, t)$ and the slowest time constant.'
+    hints:
+      - >-
+        Mixed conditions $X(0) = 0$, $X^{\prime}(\pi) = 0$ give eigenfunctions $\sin\frac{(2n - 1)x}{2}$.
+      - >-
+        The eigenvalue for $\sin\mu x$ is $\mu^2$, so the factors are $e^{-t/4}$ and $e^{-25t/4}$.
+    steps:
+      - math: 'X(0) = 0,\ X^{\prime}(\pi) = 0:\ X_n = \sin\frac{(2n - 1)x}{2},\ \lambda_n = \frac{(2n - 1)^2}{4}'
+        why: $X = \sin\mu x$ kills $X(0)$; $X^{\prime}(\pi) = \mu\cos\mu\pi = 0$ needs $\mu$ to be an odd multiple of $\frac12$.
+      - math: 'u(x, t) = 4e^{-t/4}\sin\frac{x}{2} + 2e^{-25t/4}\sin\frac{5x}{2}'
+        why: The data uses the $\mu = \frac12$ and $\mu = \frac52$ modes, with rates $\frac14$ and $\frac{25}{4}$.
+        expr: '4*exp(-t/4)*sin(x/2) + 2*exp(-25*t/4)*sin(5*x/2)'
+      - math: '\tau_1 = 4'
+        why: The slowest rate is $\frac14$. A fin with an insulated tip holds heat four times longer than a rod of the same length with both ends on sinks ($\tau_1 = 1$ there), because its slowest mode is only a quarter wave.
+        check:
+          type: value
+          expr: '1/(Rational(1, 2))**2'
+          value: '4'
+    answer: '$u = 4e^{-t/4}\sin\frac{x}{2} + 2e^{-25t/4}\sin\frac{5x}{2}$; $\tau_1 = 4$'
+    commonMistakes:
+      - >-
+        Using $\sin nx$ modes, which do not satisfy $u_x(\pi, t) = 0$.
+      - >-
+        Writing $e^{-t/2}$: the rate is the square of $\frac12$.
+    verify:
+      type: pde
+      vars: [x, t]
+      func: u
+      pde: 'u_t = u_xx'
+      solution: '4*exp(-t/4)*sin(x/2) + 2*exp(-25*t/4)*sin(5*x/2)'
+      conditions:
+        - 'u(0, t) = 0'
+        - 'u_x(pi, t) = 0'
+        - 'u(x, 0) = 4*sin(x/2) + 2*sin(5*x/2)'
+
+  - id: diffeq.heat-equation.p12
+    difficulty: 3
+    statement: 'A rod with $k = 1$, $L = 1$ is at a uniform $100^\circ$ when both ends are plunged into ice water ($0^\circ$). (a) Find the sine coefficients and the series for $u(x, t)$. (b) Using one term, find when the center reaches $10^\circ$, and justify dropping the other terms.'
+    hints:
+      - >-
+        $b_n = 2\int_0^1 100\sin n\pi x\,dx$; only odd $n$ survive.
+      - >-
+        At $x = \frac12$ the $n = 1$ term is $\frac{400}{\pi}e^{-\pi^2t}$. Set it equal to $10$.
+      - >-
+        Compare the $n = 3$ term with the $n = 1$ term at that time: their ratio is $\frac13e^{-8\pi^2t}$.
+    steps:
+      - math: 'b_n = \frac{200}{n\pi}\bigl(1 - (-1)^n\bigr)'
+        why: $\int_0^1\sin n\pi x\,dx = \frac{1 - \cos n\pi}{n\pi}$. So $b_n = \frac{400}{n\pi}$ for odd $n$ and $0$ for even $n$.
+        check:
+          type: fourier
+          var: x
+          f: '100'
+          L: 1
+          kind: sine
+          bn: '200*(1 - (-1)**n)/(n*pi)'
+      - math: 'u(x, t) = \frac{400}{\pi}\sum_{n\ \text{odd}}\frac{1}{n}e^{-n^2\pi^2t}\sin n\pi x'
+        why: Zero ends, $L = 1$, $k = 1$.
+      - math: '\frac{400}{\pi}e^{-\pi^2t} = 10 \Rightarrow t = \frac{1}{\pi^2}\ln\frac{40}{\pi} \approx 0.258'
+        why: Take logs; $\ln\frac{40}{\pi} \approx 2.544$.
+        check:
+          type: value
+          expr: 'log(40/pi)/pi**2'
+          value: '0.25778'
+          tol: 0.0001
+      - math: '\frac13e^{-8\pi^2(0.258)} \approx 5\times 10^{-10}'
+        why: The next term is negligible (and the rest are smaller still), so the one-term answer is essentially exact.
+        check:
+          type: value
+          expr: 'exp(-8*log(40/pi))/3'
+          value: '4.83e-10'
+          tol: 0.01
+    answer: '(a) $b_n = \frac{200(1 - (-1)^n)}{n\pi}$, $u = \frac{400}{\pi}\sum_{n\ \text{odd}}\frac1n e^{-n^2\pi^2t}\sin n\pi x$; (b) $t \approx 0.258$'
+    commonMistakes:
+      - >-
+        Setting $100e^{-\pi^2t} = 10$: the first coefficient is $\frac{400}{\pi} \approx 127$, not $100$ (the sine hump overshoots the flat profile in the middle).
+      - >-
+        Including even $n$; their coefficients vanish.
+    verify:
+      type: multi
+      parts:
+        - type: fourier
+          var: x
+          f: '100'
+          L: 1
+          kind: sine
+          bn: '200*(1 - (-1)**n)/(n*pi)'
+        - type: value
+          expr: 'log(40/pi)/pi**2'
+          value: '0.25778'
+          tol: 0.0001

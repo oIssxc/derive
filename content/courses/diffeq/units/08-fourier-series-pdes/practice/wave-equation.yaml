@@ -1,0 +1,505 @@
+topic: diffeq.wave-equation
+problems:
+  - id: diffeq.wave-equation.p01
+    difficulty: 1
+    statement: 'Solve $u_{tt} = 9u_{xx}$ on $0 < x < \pi$ with $u(0, t) = u(\pi, t) = 0$, $u(x, 0) = 3\sin 2x - \sin 5x$ and $u_t(x, 0) = 0$.'
+    hints:
+      - >-
+        The initial shape is already a finite sine series, so no integrals are needed: match coefficients.
+      - >-
+        With $c = 3$ and $L = \pi$, mode $\sin nx$ oscillates at $\omega_n = \frac{n\pi c}{L} = 3n$. Released from rest means only cosines in time.
+    steps:
+      - math: 'u(x, t) = \sum_{n=1}^{\infty}\left(b_n\cos 3nt + B_n\sin 3nt\right)\sin nx'
+        why: Fixed ends give the sine modes $\sin nx$; each time factor solves $T^{\prime\prime} + (3n)^2T = 0$.
+      - math: 'B_n = 0\ \text{for all } n'
+        why: $u_t(x, 0) = \sum 3nB_n\sin nx = 0$ forces every $B_n$ to vanish.
+      - math: 'b_2 = 3,\quad b_5 = -1,\quad b_n = 0\ \text{otherwise}'
+        why: At $t = 0$ the series must equal $3\sin 2x - \sin 5x$; sines are linearly independent, so compare coefficients.
+      - math: 'u(x, t) = 3\sin 2x\cos 6t - \sin 5x\cos 15t'
+        why: Mode $2$ has $\omega_2 = 6$ and mode $5$ has $\omega_5 = 15$.
+        expr: '3*sin(2*x)*cos(6*t) - sin(5*x)*cos(15*t)'
+    answer: '$u(x, t) = 3\sin 2x\cos 6t - \sin 5x\cos 15t$'
+    commonMistakes:
+      - >-
+        Using $\omega_n = 9n$ (taking $c^2$ instead of $c$) or $\omega_n = 3n^2$ (copying the heat-equation pattern).
+      - >-
+        Adding $\sin$ terms in time even though the string starts from rest.
+    verify:
+      type: pde
+      vars: [x, t]
+      func: u
+      pde: 'u_tt = 9*u_xx'
+      solution: '3*sin(2*x)*cos(6*t) - sin(5*x)*cos(15*t)'
+      conditions:
+        - 'u(0, t) = 0'
+        - 'u(pi, t) = 0'
+        - 'u(x, 0) = 3*sin(2*x) - sin(5*x)'
+        - 'u_t(x, 0) = 0'
+
+  - id: diffeq.wave-equation.p02
+    difficulty: 1
+    statement: 'A string on $0 < x < \pi$ with fixed ends obeys $u_{tt} = 4u_{xx}$. It starts flat, $u(x, 0) = 0$, with velocity $u_t(x, 0) = \sin x + 4\sin 2x$. Find $u(x, t)$.'
+    hints:
+      - >-
+        Flat start means $b_n = 0$; only the $\sin\omega_nt$ terms survive.
+      - >-
+        Differentiate the series in $t$ and set $t = 0$: $\sum\omega_nB_n\sin nx = \sin x + 4\sin 2x$ with $\omega_n = 2n$.
+    steps:
+      - math: 'u(x, t) = \sum_{n=1}^{\infty}B_n\sin 2nt\,\sin nx'
+        why: Here $c = 2$, $L = \pi$, so $\omega_n = 2n$, and $u(x, 0) = 0$ removes the cosine terms.
+      - math: 'u_t(x, 0) = \sum_{n=1}^{\infty}2nB_n\sin nx = \sin x + 4\sin 2x'
+        why: The derivative of $\sin 2nt$ at $t = 0$ is $2n$, so the velocity coefficients are $\omega_nB_n$, not $B_n$.
+      - math: '2B_1 = 1,\ 4B_2 = 4 \Rightarrow B_1 = \tfrac12,\ B_2 = 1'
+        why: Compare coefficients of $\sin x$ and $\sin 2x$ and divide by $\omega_n$.
+      - math: 'u(x, t) = \tfrac12\sin x\sin 2t + \sin 2x\sin 4t'
+        why: Check by differentiating at $t = 0$, which gives back $\sin x + 4\sin 2x$.
+        expr: 'sin(x)*sin(2*t)/2 + sin(2*x)*sin(4*t)'
+    answer: '$u(x, t) = \tfrac12\sin x\sin 2t + \sin 2x\sin 4t$'
+    commonMistakes:
+      - >-
+        Forgetting to divide by $\omega_n$ and writing $\sin x\sin 2t + 4\sin 2x\sin 4t$.
+      - >-
+        Putting the data into cosine time factors, which would make $u(x, 0) \ne 0$.
+    verify:
+      type: pde
+      vars: [x, t]
+      func: u
+      pde: 'u_tt = 4*u_xx'
+      solution: 'sin(x)*sin(2*t)/2 + sin(2*x)*sin(4*t)'
+      conditions:
+        - 'u(0, t) = 0'
+        - 'u(pi, t) = 0'
+        - 'u(x, 0) = 0'
+        - 'u_t(x, 0) = sin(x) + 4*sin(2*x)'
+
+  - id: diffeq.wave-equation.p03
+    difficulty: 1
+    statement: 'A guitar string has vibrating length $L = 0.5$ m, tension $T = 80$ N and linear density $\rho = 0.5$ g/m. Find (a) the wave speed $c$, (b) the fundamental frequency $f_1$, and (c) the frequency of the third harmonic.'
+    hints:
+      - >-
+        $c = \sqrt{T/\rho}$ with $\rho$ in kg/m, and $f_n = \frac{nc}{2L}$ in hertz.
+      - >-
+        $0.5$ g/m is $5\times 10^{-4}$ kg/m.
+    steps:
+      - math: 'c = \sqrt{\frac{80}{5\times 10^{-4}}} = \sqrt{160000} = 400\ \text{m/s}'
+        why: Convert grams to kilograms first; tension in newtons divided by kg/m gives (m/s) squared.
+        expr: 'sqrt(80/(5*10**(-4)))'
+        part: 0
+      - math: 'f_1 = \frac{c}{2L} = \frac{400}{2(0.5)} = 400\ \text{Hz}'
+        why: The fundamental fits half a wavelength on the string, $\lambda_1 = 2L$, and $f = c/\lambda$.
+        expr: '400/(2*0.5)'
+        part: 1
+      - math: 'f_3 = 3f_1 = 1200\ \text{Hz}'
+        why: Fixed ends give a harmonic series, $f_n = nf_1$.
+        expr: '3*400/(2*0.5)'
+        part: 2
+    answer: '(a) $c = 400$ m/s; (b) $f_1 = 400$ Hz; (c) $f_3 = 1200$ Hz'
+    commonMistakes:
+      - >-
+        Leaving $\rho$ in g/m, which makes $c$ too small by a factor $\sqrt{1000}$.
+      - >-
+        Quoting $\omega_1 = \frac{\pi c}{L}$ (rad/s) as the frequency in hertz.
+    verify:
+      type: multi
+      parts:
+        - type: value
+          expr: 'sqrt(80/(5*10**(-4)))'
+          value: '400'
+        - type: value
+          expr: '400/(2*0.5)'
+          value: '400'
+        - type: value
+          expr: '3*400/(2*0.5)'
+          value: '1200'
+
+  - id: diffeq.wave-equation.p04
+    difficulty: 1
+    statement: 'Use d''Alembert''s formula to solve $u_{tt} = 4u_{xx}$ on $-\infty < x < \infty$ with $u(x, 0) = e^{-x^2}$ and $u_t(x, 0) = 0$. Describe the motion.'
+    hints:
+      - >-
+        $u = \frac12[f(x - ct) + f(x + ct)] + \frac1{2c}\int_{x - ct}^{x + ct}g(s)\,ds$ with $c = 2$.
+      - >-
+        With $g = 0$ the integral term is zero.
+    steps:
+      - math: 'c = 2,\qquad g = 0'
+        why: The equation is $u_{tt} = c^2u_{xx}$ with $c^2 = 4$, and the string starts at rest.
+      - math: 'u(x, t) = \tfrac12\left[e^{-(x - 2t)^2} + e^{-(x + 2t)^2}\right]'
+        why: Substitute $x \mp 2t$ for the argument of $f$.
+        expr: '(exp(-(x - 2*t)**2) + exp(-(x + 2*t)**2))/2'
+      - math: 'u(0, 0) = 1,\qquad u(\pm 2t, t) \approx \tfrac12\ \text{for large } t'
+        why: The bump splits into two half-height copies that slide apart at speed $2$ without changing shape.
+    answer: '$u(x, t) = \tfrac12\left[e^{-(x - 2t)^2} + e^{-(x + 2t)^2}\right]$: two half-height bumps moving left and right at speed $2$'
+    commonMistakes:
+      - >-
+        Using $c = 4$ instead of $c = \sqrt 4 = 2$.
+      - >-
+        Dropping the factor $\frac12$, which would double the initial height.
+    verify:
+      type: pde
+      vars: [x, t]
+      func: u
+      pde: 'u_tt = 4*u_xx'
+      solution: '(exp(-(x - 2*t)**2) + exp(-(x + 2*t)**2))/2'
+      conditions:
+        - 'u(x, 0) = exp(-x**2)'
+        - 'u_t(x, 0) = 0'
+
+  - id: diffeq.wave-equation.p05
+    difficulty: 2
+    statement: 'Solve $u_{tt} = 9u_{xx}$ on $0 < x < 2$ with $u(0, t) = u(2, t) = 0$, $u(x, 0) = 4\sin\frac{\pi x}{2}$ and $u_t(x, 0) = 6\pi\sin\pi x$.'
+    hints:
+      - >-
+        With $L = 2$ the modes are $\sin\frac{n\pi x}{2}$ and $\omega_n = \frac{n\pi c}{L} = \frac{3n\pi}{2}$.
+      - >-
+        $\sin\pi x$ is the $n = 2$ mode, so its velocity coefficient is $\omega_2B_2 = 3\pi B_2$.
+    steps:
+      - math: 'u = \sum_{n=1}^{\infty}\left(b_n\cos\frac{3n\pi t}{2} + B_n\sin\frac{3n\pi t}{2}\right)\sin\frac{n\pi x}{2}'
+        why: Fixed ends on $[0, 2]$ and $c = 3$.
+      - math: 'b_1 = 4,\ b_n = 0\ (n \ne 1)'
+        why: The shape $4\sin\frac{\pi x}{2}$ is exactly the $n = 1$ mode.
+      - math: '3\pi B_2 = 6\pi \Rightarrow B_2 = 2'
+        why: $\sin\pi x = \sin\frac{2\pi x}{2}$ is mode $n = 2$, with $\omega_2 = 3\pi$; divide the velocity coefficient by $\omega_2$.
+        check:
+          type: value
+          expr: '6*pi/(3*pi)'
+          value: '2'
+      - math: 'u(x, t) = 4\sin\frac{\pi x}{2}\cos\frac{3\pi t}{2} + 2\sin\pi x\sin 3\pi t'
+        why: The two modes oscillate independently; the motion repeats every $\frac{2L}{c} = \frac43$.
+        expr: '4*sin(pi*x/2)*cos(3*pi*t/2) + 2*sin(pi*x)*sin(3*pi*t)'
+    answer: '$u(x, t) = 4\sin\dfrac{\pi x}{2}\cos\dfrac{3\pi t}{2} + 2\sin\pi x\sin 3\pi t$'
+    commonMistakes:
+      - >-
+        Treating $\sin\pi x$ as mode $n = 1$; on $[0, 2]$ the first mode is $\sin\frac{\pi x}{2}$.
+      - >-
+        Writing $B_2 = 6\pi$ without dividing by $\omega_2 = 3\pi$.
+    verify:
+      type: pde
+      vars: [x, t]
+      func: u
+      pde: 'u_tt = 9*u_xx'
+      solution: '4*sin(pi*x/2)*cos(3*pi*t/2) + 2*sin(pi*x)*sin(3*pi*t)'
+      conditions:
+        - 'u(0, t) = 0'
+        - 'u(2, t) = 0'
+        - 'u(x, 0) = 4*sin(pi*x/2)'
+        - 'u_t(x, 0) = 6*pi*sin(pi*x)'
+
+  - id: diffeq.wave-equation.p06
+    difficulty: 2
+    statement: 'A string of length $L = 1$ (wave speed $c$) is pulled aside $1$ mm at $x = \frac13$ and released from rest, so $f(x) = 3x$ on $[0, \frac13]$ and $f(x) = \frac32(1 - x)$ on $[\frac13, 1]$ (in mm). Find the sine coefficients $b_n$, write $u(x, t)$, and say which harmonics are missing.'
+    hints:
+      - >-
+        $u = \sum b_n\sin n\pi x\cos n\pi ct$ with $b_n = 2\int_0^1 f(x)\sin n\pi x\,dx$; split the integral at $x = \frac13$.
+      - >-
+        Shortcut: integrate by parts twice. The boundary terms vanish, $f^{\prime\prime} = 0$ on each piece, and only the jump in $f^{\prime}$ at the corner survives.
+      - >-
+        The slope jumps from $3$ to $-\frac32$, a jump of $-\frac92$.
+    steps:
+      - math: 'B_n = 0,\qquad u = \sum_{n=1}^{\infty}b_n\sin n\pi x\cos n\pi ct'
+        why: Released from rest, so no $\sin\omega_nt$ terms.
+      - math: 'b_n = \frac{2}{n^2\pi^2}\Bigl(f^{\prime}(\tfrac13^-) - f^{\prime}(\tfrac13^+)\Bigr)\sin\frac{n\pi}{3} = \frac{2}{n^2\pi^2}\cdot\frac92\sin\frac{n\pi}{3}'
+        why: Two integrations by parts move both derivatives onto $f$; since $f$ is piecewise linear, all that remains is the corner term at $x = \frac13$.
+      - math: 'b_n = \frac{9}{n^2\pi^2}\sin\frac{n\pi}{3}'
+        why: The $\frac{1}{n^2}$ decay is typical of a shape with a corner.
+        check:
+          type: fourier
+          var: x
+          f: 'Piecewise((3*x, x < 1/3), (3*(1 - x)/2, True))'
+          L: 1
+          kind: sine
+          bn: '9*sin(n*pi/3)/(n**2*pi**2)'
+      - math: 'b_3 = b_6 = b_9 = \cdots = 0'
+        why: $\sin\frac{n\pi}{3} = 0$ when $3 \mid n$. Those modes have a node at the pluck point, so plucking there cannot excite them.
+        check:
+          type: value
+          expr: '9*sin(3*pi/3)/(9*pi**2)'
+          value: '0'
+      - math: 'u(x, t) = \frac{9}{\pi^2}\sum_{n=1}^{\infty}\frac{\sin(n\pi/3)}{n^2}\sin n\pi x\cos n\pi ct'
+        why: Put the coefficients back into the mode sum. The fundamental has amplitude $b_1 = \frac{9\sqrt3}{2\pi^2} \approx 0.79$ mm.
+    answer: '$b_n = \dfrac{9}{n^2\pi^2}\sin\dfrac{n\pi}{3}$, $u = \displaystyle\sum_{n=1}^{\infty}b_n\sin n\pi x\cos n\pi ct$; harmonics $3, 6, 9, \dots$ are missing'
+    commonMistakes:
+      - >-
+        Using the midpoint-pluck formula $\frac{8h}{n^2\pi^2}\sin\frac{n\pi}{2}$, which only holds for a pluck at $\frac L2$.
+      - >-
+        Concluding that the even harmonics vanish; for a pluck at $\frac L3$ it is the multiples of $3$.
+    verify:
+      type: fourier
+      var: x
+      f: 'Piecewise((3*x, x < 1/3), (3*(1 - x)/2, True))'
+      L: 1
+      kind: sine
+      bn: '9*sin(n*pi/3)/(n**2*pi**2)'
+
+  - id: diffeq.wave-equation.p07
+    difficulty: 2
+    statement: 'A string on $0 < x < \pi$ with fixed ends and $c = 1$ lies flat and is hit by a wide, flat bar that gives every point the same velocity: $u(x, 0) = 0$, $u_t(x, 0) = 1$. Find the coefficients $B_n$ in $u = \sum B_n\sin nt\,\sin nx$.'
+    hints:
+      - >-
+        Expand $g(x) = 1$ in a sine series on $[0, \pi]$: $g_n = \frac2\pi\int_0^\pi\sin nx\,dx$.
+      - >-
+        Then $\omega_nB_n = g_n$ with $\omega_n = n$.
+    steps:
+      - math: 'u_t(x, 0) = \sum_{n=1}^{\infty}nB_n\sin nx = 1'
+        why: Differentiate the series in $t$; with $c = 1$, $L = \pi$, $\omega_n = n$.
+      - math: 'g_n = \frac2\pi\int_0^\pi\sin nx\,dx = \frac{2\bigl(1 - (-1)^n\bigr)}{n\pi}'
+        why: The integral is $\frac{1 - \cos n\pi}{n}$; it is $\frac4{n\pi}$ for odd $n$ and $0$ for even $n$ (the square-wave coefficients).
+        check:
+          type: fourier
+          var: x
+          f: '1'
+          L: pi
+          kind: sine
+          bn: '2*(1 - (-1)**n)/(n*pi)'
+      - math: 'B_n = \frac{g_n}{n} = \frac{2\bigl(1 - (-1)^n\bigr)}{n^2\pi}'
+        why: Divide by $\omega_n = n$. The extra factor $\frac1n$ makes the displacement smoother than the velocity.
+      - math: 'u(x, t) = \frac4\pi\sum_{n\ \text{odd}}\frac{\sin nt\,\sin nx}{n^2}'
+        why: Only odd modes are excited because the blow is symmetric about the middle.
+    answer: '$B_n = \dfrac{2(1 - (-1)^n)}{n^2\pi}$ (so $\frac{4}{n^2\pi}$ for odd $n$, $0$ for even $n$)'
+    commonMistakes:
+      - >-
+        Stopping at the velocity coefficients $\frac{4}{n\pi}$ and forgetting to divide by $\omega_n = n$.
+      - >-
+        Using $\frac1\pi$ instead of $\frac2\pi$ in the sine-coefficient formula.
+    verify:
+      type: fourier
+      var: x
+      f: '1'
+      L: pi
+      kind: sine
+      bn: 'n*(2*(1 - (-1)**n)/(n**2*pi))'
+
+  - id: diffeq.wave-equation.p08
+    difficulty: 2
+    statement: 'A lossless coaxial cable has $L^{\prime} = 400$ nH/m and $C^{\prime} = 160$ pF/m. A $2.5$ m length is shorted at both ends. Find (a) the propagation speed, (b) the characteristic impedance $Z_0 = \sqrt{L^{\prime}/C^{\prime}}$, and (c) the lowest resonant frequency.'
+    hints:
+      - >-
+        The lossless telegrapher equations give $V_{tt} = c^2V_{xx}$ with $c = 1/\sqrt{L^{\prime}C^{\prime}}$.
+      - >-
+        A short forces $V = 0$, exactly like a fixed string end, so $f_n = \frac{nc}{2\ell}$.
+    steps:
+      - math: 'L^{\prime}C^{\prime} = (4\times 10^{-7})(1.6\times 10^{-10}) = 6.4\times 10^{-17}\ \text{s}^2/\text{m}^2'
+        why: Convert nH and pF to henries and farads first.
+      - math: 'c = \frac{1}{\sqrt{6.4\times 10^{-17}}} = \frac{1}{8\times 10^{-9}} = 1.25\times 10^{8}\ \text{m/s}'
+        why: About $0.42$ times the speed of light, so the dielectric has $\varepsilon_r \approx 5.8$.
+        expr: '1/sqrt(400*10**(-9)*160*10**(-12))'
+        part: 0
+      - math: 'Z_0 = \sqrt{\frac{4\times 10^{-7}}{1.6\times 10^{-10}}} = \sqrt{2500} = 50\ \Omega'
+        why: The usual RF impedance.
+        expr: 'sqrt(400*10**(-9)/(160*10**(-12)))'
+        part: 1
+      - math: 'V_n = \sin\frac{n\pi x}{\ell}\cos\frac{n\pi ct}{\ell}'
+        why: Each standing-wave mode satisfies the wave equation and $V = 0$ at both shorted ends.
+        check:
+          type: pde
+          vars: [x, t]
+          func: V
+          pde: 'V_tt = c**2*V_xx'
+          solution: 'sin(2*pi*x/a)*cos(2*pi*c*t/a)'
+          conditions:
+            - 'V(0, t) = 0'
+            - 'V(a, t) = 0'
+      - math: 'f_1 = \frac{c}{2\ell} = \frac{1.25\times 10^8}{5} = 25\ \text{MHz}'
+        why: The angular frequency $\frac{\pi c}{\ell}$ divided by $2\pi$. Higher resonances are $50$, $75$, ... MHz.
+        expr: '1.25*10**8/(2*2.5)'
+        part: 2
+    answer: '(a) $c = 1.25\times 10^8$ m/s; (b) $Z_0 = 50\ \Omega$; (c) $f_1 = 25$ MHz'
+    commonMistakes:
+      - >-
+        Forgetting the prefixes (nano $= 10^{-9}$, pico $= 10^{-12}$), which gives absurd speeds.
+      - >-
+        Giving $\frac{\pi c}{\ell}$ (rad/s) as the resonant frequency in hertz.
+    verify:
+      type: multi
+      parts:
+        - type: value
+          expr: '1/sqrt(400*10**(-9)*160*10**(-12))'
+          value: '1.25*10**8'
+        - type: value
+          expr: 'sqrt(400*10**(-9)/(160*10**(-12)))'
+          value: '50'
+        - type: value
+          expr: '1.25*10**8/(2*2.5)'
+          value: '25*10**6'
+
+  - id: diffeq.wave-equation.p09
+    difficulty: 2
+    statement: 'Solve $u_{tt} = u_{xx}$ on $-\infty < x < \infty$ with $u(x, 0) = 0$ and $u_t(x, 0) = \dfrac{1}{1 + x^2}$. What does $u(0, t)$ approach as $t \to \infty$?'
+    hints:
+      - >-
+        Only the integral term of d'Alembert's formula survives: $u = \frac12\int_{x - t}^{x + t}\frac{ds}{1 + s^2}$.
+      - >-
+        $\int\frac{ds}{1 + s^2} = \arctan s$.
+    steps:
+      - math: 'u(x, t) = \frac{1}{2c}\int_{x - ct}^{x + ct}g(s)\,ds,\quad c = 1'
+        why: With $f = 0$ the traveling-shape term vanishes.
+      - math: 'u(x, t) = \tfrac12\bigl[\arctan(x + t) - \arctan(x - t)\bigr]'
+        why: Evaluate the antiderivative at the two ends of the interval of dependence.
+        expr: '(atan(x + t) - atan(x - t))/2'
+      - math: 'u(0, t) = \arctan t \to \frac\pi2'
+        why: At $x = 0$ the two arctangents are $\pm\arctan t$. A velocity kick leaves the string permanently displaced, by half the total impulse $\int g = \pi$.
+        check:
+          type: limit
+          var: t
+          expr: '(atan(t) - atan(-t))/2'
+          to: oo
+          value: 'pi/2'
+    answer: '$u(x, t) = \tfrac12\bigl[\arctan(x + t) - \arctan(x - t)\bigr]$, and $u(0, t) \to \frac\pi2$'
+    commonMistakes:
+      - >-
+        Forgetting the factor $\frac{1}{2c}$ in front of the integral.
+      - >-
+        Expecting the string to return to $0$: unlike a shape, an initial velocity leaves a lasting displacement on an infinite string.
+    verify:
+      type: pde
+      vars: [x, t]
+      func: u
+      pde: 'u_tt = u_xx'
+      solution: '(atan(x + t) - atan(x - t))/2'
+      conditions:
+        - 'u(x, 0) = 0'
+        - 'u_t(x, 0) = 1/(1 + x**2)'
+
+  - id: diffeq.wave-equation.p10
+    difficulty: 3
+    statement: 'A lossless line occupies $0 < x < \pi$ (scaled units) with $V_{tt} = 4V_{xx}$. It is shorted at $x = 0$, so $V(0, t) = 0$, and open at $x = \pi$, so $V_x(\pi, t) = 0$. Find the normal modes and their angular frequencies, then solve with $V(x, 0) = \sin\frac x2 - 3\sin\frac{5x}{2}$, $V_t(x, 0) = 0$.'
+    hints:
+      - >-
+        Separate $V = X(x)T(t)$: $X^{\prime\prime} + \lambda X = 0$, $X(0) = 0$, $X^{\prime}(\pi) = 0$.
+      - >-
+        $X = \sin\mu x$ with $\cos\mu\pi = 0$, so $\mu = \frac{2n - 1}{2}$. Then $\omega = c\mu = 2\mu$.
+      - >-
+        $\sin\frac x2$ is the $\mu = \frac12$ mode and $\sin\frac{5x}{2}$ the $\mu = \frac52$ mode.
+    steps:
+      - math: 'X(0) = 0 \Rightarrow X = \sin\mu x,\qquad X^{\prime}(\pi) = \mu\cos\mu\pi = 0'
+        why: The short kills the cosine; the open end requires zero slope (zero current).
+      - math: '\mu_n = \frac{2n - 1}{2},\qquad X_n = \sin\frac{(2n - 1)x}{2}'
+        why: The zeros of $\cos\mu\pi$ are the odd multiples of $\frac12$. Only odd quarter-wavelengths fit, as in a quarter-wave stub.
+      - math: '\omega_n = c\mu_n = 2n - 1'
+        why: >-
+          $T^{\prime\prime} + c^2\mu_n^2T = 0$ with $c = 2$. The frequencies are $1, 3, 5, \dots$: odd harmonics only.
+      - math: 'V(x, t) = \sin\frac x2\cos t - 3\sin\frac{5x}{2}\cos 5t'
+        why: The initial shape is already a sum of modes $n = 1$ ($\omega = 1$) and $n = 3$ ($\omega = 5$); zero velocity means cosines in time.
+        expr: 'sin(x/2)*cos(t) - 3*sin(5*x/2)*cos(5*t)'
+    answer: 'Modes $\sin\frac{(2n - 1)x}{2}$ with $\omega_n = 2n - 1$; $V(x, t) = \sin\frac x2\cos t - 3\sin\frac{5x}{2}\cos 5t$'
+    commonMistakes:
+      - >-
+        Using the fixed-fixed modes $\sin nx$, which do not have zero slope at $x = \pi$.
+      - >-
+        Writing $\omega = \mu$ and forgetting the factor $c = 2$.
+    verify:
+      type: pde
+      vars: [x, t]
+      func: V
+      pde: 'V_tt = 4*V_xx'
+      solution: 'sin(x/2)*cos(t) - 3*sin(5*x/2)*cos(5*t)'
+      conditions:
+        - 'V(0, t) = 0'
+        - 'V_x(pi, t) = 0'
+        - 'V(x, 0) = sin(x/2) - 3*sin(5*x/2)'
+        - 'V_t(x, 0) = 0'
+
+  - id: diffeq.wave-equation.p11
+    difficulty: 3
+    statement: 'A lossy line (or a string moving through a viscous medium) obeys the damped wave equation $u_{tt} + 2u_t = u_{xx}$ on $0 < x < \pi$ with $u(0, t) = u(\pi, t) = 0$, $u(x, 0) = \sin x + \sin 2x$ and $u_t(x, 0) = 0$. Solve it, and compare how the two modes decay.'
+    hints:
+      - >-
+        Separation still gives $X_n = \sin nx$, but now the time equation is $T^{\prime\prime} + 2T^{\prime} + n^2T = 0$, a damped oscillator.
+      - >-
+        Characteristic roots $r = -1 \pm\sqrt{1 - n^2}$: $n = 1$ is critically damped, $n = 2$ is underdamped.
+      - >-
+        Each $T_n$ needs $T_n(0) = 1$, $T_n^{\prime}(0) = 0$.
+    steps:
+      - math: 'T_n^{\prime\prime} + 2T_n^{\prime} + n^2T_n = 0'
+        why: Substitute $u = T_n(t)\sin nx$; $u_{xx} = -n^2u$.
+      - math: 'n = 1:\ r = -1\ (\text{double}),\quad T_1 = (1 + t)e^{-t}'
+        why: Repeated root gives $(A + Bt)e^{-t}$; $T_1(0) = 1$ gives $A = 1$ and $T_1^{\prime}(0) = B - A = 0$ gives $B = 1$.
+        check:
+          type: ode
+          var: t
+          func: T
+          ode: "T'' + 2*T' + T = 0"
+          solution: '(1 + t)*exp(-t)'
+          ics:
+            T(0): 1
+            T'(0): 0
+      - math: 'n = 2:\ r = -1 \pm i\sqrt3,\quad T_2 = e^{-t}\Bigl(\cos\sqrt3t + \tfrac{1}{\sqrt3}\sin\sqrt3t\Bigr)'
+        why: Complex roots give a decaying oscillation; $T_2^{\prime}(0) = -1 + \sqrt3B = 0$ gives $B = \frac{1}{\sqrt3}$.
+        check:
+          type: ode
+          var: t
+          func: T
+          ode: "T'' + 2*T' + 4*T = 0"
+          solution: 'exp(-t)*(cos(sqrt(3)*t) + sin(sqrt(3)*t)/sqrt(3))'
+          ics:
+            T(0): 1
+            T'(0): 0
+      - math: 'u(x, t) = (1 + t)e^{-t}\sin x + e^{-t}\Bigl(\cos\sqrt3t + \tfrac{1}{\sqrt3}\sin\sqrt3t\Bigr)\sin 2x'
+        why: Superpose the two modes. Both decay like $e^{-t}$, but mode $1$ creeps back without oscillating while mode $2$ rings at the shifted frequency $\sqrt3$ (below the undamped $2$).
+        expr: '(1 + t)*exp(-t)*sin(x) + exp(-t)*(cos(sqrt(3)*t) + sin(sqrt(3)*t)/sqrt(3))*sin(2*x)'
+    answer: '$u = (1 + t)e^{-t}\sin x + e^{-t}\left(\cos\sqrt3t + \frac{1}{\sqrt3}\sin\sqrt3t\right)\sin 2x$; both modes decay like $e^{-t}$, mode 1 without oscillating'
+    commonMistakes:
+      - >-
+        Keeping the undamped frequency $2$ for mode $2$; damping lowers it to $\sqrt{4 - 1} = \sqrt3$.
+      - >-
+        Dropping the $\sin$ part of $T_n$; it is needed to make $u_t(x, 0) = 0$ when the roots are damped.
+    verify:
+      type: pde
+      vars: [x, t]
+      func: u
+      pde: 'u_tt + 2*u_t = u_xx'
+      solution: '(1 + t)*exp(-t)*sin(x) + exp(-t)*(cos(sqrt(3)*t) + sin(sqrt(3)*t)/sqrt(3))*sin(2*x)'
+      conditions:
+        - 'u(0, t) = 0'
+        - 'u(pi, t) = 0'
+        - 'u(x, 0) = sin(x) + sin(2*x)'
+        - 'u_t(x, 0) = 0'
+
+  - id: diffeq.wave-equation.p12
+    difficulty: 3
+    statement: 'A piano hammer strikes the middle half of a string on $0 < x < \pi$ ($c = 1$, fixed ends): $u(x, 0) = 0$ and $u_t(x, 0) = 1$ for $\frac\pi4 < x < \frac{3\pi}{4}$, $0$ elsewhere. Find $B_n$ in $u = \sum B_n\sin nt\,\sin nx$, the amplitude of the fundamental, and which harmonics are missing.'
+    hints:
+      - >-
+        The velocity coefficients are $g_n = \frac2\pi\int_{\pi/4}^{3\pi/4}\sin nx\,dx$, and $B_n = \frac{g_n}{n}$.
+      - >-
+        Use $\cos A - \cos B = 2\sin\frac{A + B}{2}\sin\frac{B - A}{2}$ to tidy the result.
+    steps:
+      - math: 'g_n = \frac{2}{n\pi}\left(\cos\frac{n\pi}{4} - \cos\frac{3n\pi}{4}\right)'
+        why: Only the struck interval contributes to the integral.
+      - math: 'g_n = \frac{4}{n\pi}\sin\frac{n\pi}{2}\sin\frac{n\pi}{4}'
+        why: The sum-to-product identity with $A = \frac{n\pi}{4}$, $B = \frac{3n\pi}{4}$.
+        check:
+          type: fourier
+          var: x
+          f: 'Piecewise((0, x < pi/4), (1, x < 3*pi/4), (0, True))'
+          L: pi
+          kind: sine
+          bn: '4*sin(n*pi/2)*sin(n*pi/4)/(n*pi)'
+      - math: 'B_n = \frac{g_n}{\omega_n} = \frac{4}{n^2\pi}\sin\frac{n\pi}{2}\sin\frac{n\pi}{4}'
+        why: $\omega_n = n$ because $c = 1$ and $L = \pi$.
+      - math: 'B_1 = \frac{4}{\pi}\cdot\frac{\sqrt2}{2} = \frac{2\sqrt2}{\pi} \approx 0.900'
+        why: Set $n = 1$. This is the size of the fundamental.
+        check:
+          type: value
+          expr: '4*sin(pi/2)*sin(pi/4)/pi'
+          value: '0.9003163'
+          tol: 0.000001
+      - math: 'B_n = 0\ \text{for even } n'
+        why: $\sin\frac{n\pi}{2} = 0$ for even $n$; the blow is centered at $\frac\pi2$, a node of every even mode.
+    answer: '$B_n = \dfrac{4}{n^2\pi}\sin\dfrac{n\pi}{2}\sin\dfrac{n\pi}{4}$; $B_1 = \dfrac{2\sqrt2}{\pi} \approx 0.900$; all even harmonics are missing'
+    commonMistakes:
+      - >-
+        Integrating over $[0, \pi]$ instead of just the struck interval.
+      - >-
+        Forgetting to divide by $\omega_n$, which gives the velocity coefficients instead of the displacement amplitudes.
+    verify:
+      type: multi
+      parts:
+        - type: fourier
+          var: x
+          f: 'Piecewise((0, x < pi/4), (1, x < 3*pi/4), (0, True))'
+          L: pi
+          kind: sine
+          bn: 'n*4*sin(n*pi/2)*sin(n*pi/4)/(n**2*pi)'
+        - type: value
+          expr: '4*sin(pi/2)*sin(pi/4)/pi'
+          value: '2*sqrt(2)/pi'

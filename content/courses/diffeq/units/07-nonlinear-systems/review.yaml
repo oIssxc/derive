@@ -1,0 +1,589 @@
+unit: diffeq.nonlinear-systems
+title: Nonlinear systems and stability · mixed exam review
+problems:
+  - id: diffeq.nonlinear-systems.review.r01
+    topic: diffeq.equilibria
+    difficulty: 1
+    statement: 'Find all equilibria of $x^{\prime} = y(x - 2)$, $y^{\prime} = x^2 - y - 1$.'
+    hints:
+      - >-
+        Set both right-hand sides to zero. The first one is a product, so split into cases.
+      - >-
+        Either $y = 0$ or $x = 2$. Feed each case into $x^2 - y - 1 = 0$.
+    steps:
+      - math: 'y(x - 2) = 0\ \Rightarrow\ y = 0\ \text{ or }\ x = 2'
+        why: A product is zero exactly when one factor is. These are the two pieces of the $x$-nullcline.
+      - math: 'y = 0:\ x^2 - 1 = 0\ \Rightarrow\ x = \pm 1'
+        why: On the line $y = 0$ the second equation becomes $x^2 = 1$, giving $(1, 0)$ and $(-1, 0)$.
+        check:
+          type: solve
+          var: x
+          equation: 'x**2 - 1 = 0'
+          solutions: ['1', '-1']
+      - math: 'x = 2:\ 4 - y - 1 = 0\ \Rightarrow\ y = 3'
+        why: On the line $x = 2$ the second equation forces $y = 3$, giving $(2, 3)$.
+        check:
+          type: solve
+          var: y
+          equation: '4 - y - 1 = 0'
+          solutions: ['3']
+    answer: '$(1, 0)$, $(-1, 0)$ and $(2, 3)$'
+    commonMistakes:
+      - >-
+        Dividing the first equation by $y$ and losing the whole case $y = 0$, which holds two of the three equilibria.
+      - >-
+        Taking only $x = 1$ from $x^2 = 1$.
+    verify:
+      type: equilibria
+      vars: [x, y]
+      rhs: ['y*(x - 2)', 'x**2 - y - 1']
+      points: [[1, 0], [-1, 0], [2, 3]]
+
+  - id: diffeq.nonlinear-systems.review.r02
+    topic: diffeq.linearization
+    difficulty: 1
+    statement: 'Linearize $x^{\prime} = -2x + \sin y$, $y^{\prime} = x - 3y + x^2y$ at the origin, find the eigenvalues, and classify the origin of the nonlinear system.'
+    hints:
+      - >-
+        Compute the Jacobian matrix of partial derivatives and evaluate it at $(0, 0)$.
+      - >-
+        $\frac{\partial}{\partial y}\sin y = \cos y$, which is $1$ at the origin; the term $x^2y$ has all first partials zero at the origin.
+    steps:
+      - math: 'J(0, 0) = \begin{pmatrix} -2 & \cos y \\ 1 + 2xy & -3 + x^2 \end{pmatrix}_{(0,0)} = \begin{pmatrix} -2 & 1 \\ 1 & -3 \end{pmatrix}'
+        why: Row $i$ holds the partials of the $i$-th right-hand side. Quadratic and higher terms vanish to first order.
+      - math: '\lambda^2 + 5\lambda + 5 = 0\ \Rightarrow\ \lambda = \frac{-5 \pm \sqrt5}{2}'
+        why: Trace $T = -5$, determinant $D = 6 - 1 = 5$. Both roots are real and negative.
+        check:
+          type: eigen
+          matrix: [['-2', '1'], ['1', '-3']]
+          eigenvalues: ['(-5 + sqrt(5))/2', '(-5 - sqrt(5))/2']
+      - math: '\text{stable node (hyperbolic)}'
+        why: No eigenvalue has zero real part, so Hartman–Grobman says the nonlinear system has the same type near the origin.
+    answer: 'Eigenvalues $\frac{-5 \pm \sqrt5}{2}$; the origin is a stable node of the nonlinear system'
+    commonMistakes:
+      - >-
+        Leaving $\sin y$ out of the Jacobian because it is "nonlinear": its linear part is $y$.
+      - >-
+        Applying Hartman–Grobman blindly when an eigenvalue has zero real part (it does not here, but always check).
+    verify:
+      type: classify
+      matrix: [['-2', '1'], ['1', '-3']]
+      kind: stable node
+
+  - id: diffeq.nonlinear-systems.review.r03
+    topic: diffeq.predator-prey
+    difficulty: 1
+    statement: 'Aphids $x$ and lady beetles $y$ (in thousands) obey $x^{\prime} = x(2 - y)$, $y^{\prime} = y\left(\tfrac{x}{2} - 3\right)$. Find the equilibria, linearize at the coexistence point, and give the period of small oscillations.'
+    hints:
+      - >-
+        Each equation is a product. Mix the cases: $x = 0$ forces $y = 0$; otherwise $y = 2$.
+      - >-
+        The Jacobian at the coexistence point has zeros on the diagonal.
+    steps:
+      - math: '(0, 0)\quad\text{and}\quad y = 2,\ \tfrac{x}{2} = 3\ \Rightarrow\ (6, 2)'
+        why: If $x = 0$ the second equation forces $y = 0$. If $x \ne 0$ then $y = 2$, and $y \ne 0$ forces $x = 6$.
+        check:
+          type: equilibria
+          vars: [x, y]
+          rhs: ['x*(2 - y)', 'y*(x/2 - 3)']
+          points: [[0, 0], [6, 2]]
+      - math: 'J = \begin{pmatrix} 2 - y & -x \\ \tfrac{y}{2} & \tfrac{x}{2} - 3 \end{pmatrix},\quad J(6, 2) = \begin{pmatrix} 0 & -6 \\ 1 & 0 \end{pmatrix}'
+        why: The diagonal entries vanish because they are exactly the per-capita growth rates, which are zero at equilibrium.
+      - math: '\lambda^2 + 6 = 0\ \Rightarrow\ \lambda = \pm i\sqrt6'
+        why: Purely imaginary eigenvalues give a linear center. Lotka–Volterra has a conserved quantity, so the nonlinear point really is a center.
+        check:
+          type: eigen
+          matrix: [['0', '-6'], ['1', '0']]
+          eigenvalues: ['sqrt(6)*I', '-sqrt(6)*I']
+      - math: 'T = \frac{2\pi}{\sqrt6} \approx 2.57'
+        why: Small orbits rotate at angular frequency $\sqrt6$ in the time units of the model.
+        check:
+          type: value
+          expr: '2*pi/sqrt(6)'
+          value: '2.5651'
+          tol: 0.001
+    answer: 'Equilibria $(0, 0)$ and $(6, 2)$; at $(6, 2)$ the linearization is a center with $\lambda = \pm i\sqrt6$, period $2\pi/\sqrt6 \approx 2.57$'
+    commonMistakes:
+      - >-
+        Concluding "center" from the linearization alone: a linear center is inconclusive; the conserved quantity is what settles it.
+      - >-
+        Using the period $2\pi \cdot \sqrt6$ instead of $2\pi/\sqrt6$.
+    verify:
+      type: multi
+      parts:
+        - type: equilibria
+          vars: [x, y]
+          rhs: ['x*(2 - y)', 'y*(x/2 - 3)']
+          points: [[0, 0], [6, 2]]
+        - type: classify
+          matrix: [['0', '-6'], ['1', '0']]
+          kind: center
+
+  - id: diffeq.nonlinear-systems.review.r04
+    topic: diffeq.competing-species
+    difficulty: 2
+    statement: 'Two weed species in a field obey $x^{\prime} = x(4 - x - y)$, $y^{\prime} = y(6 - x - 2y)$. Find all equilibria, classify $(4, 0)$, $(0, 3)$ and the coexistence point, and describe the outcome for $x(0), y(0) > 0$.'
+    hints:
+      - >-
+        Besides the extinction and single-species points, solve $x + y = 4$, $x + 2y = 6$ for coexistence.
+      - >-
+        The general Jacobian is $\begin{pmatrix} 4 - 2x - y & -x \\ -y & 6 - x - 4y \end{pmatrix}$.
+    steps:
+      - math: '(0, 0),\ (4, 0),\ (0, 3),\ (2, 2)'
+        why: 'Single-species points sit at each carrying capacity. Subtracting $x + y = 4$ from $x + 2y = 6$ gives $y = 2$, then $x = 2$.'
+        check:
+          type: equilibria
+          vars: [x, y]
+          rhs: ['x*(4 - x - y)', 'y*(6 - x - 2*y)']
+          points: [[0, 0], [4, 0], [0, 3], [2, 2]]
+      - math: 'J(4, 0) = \begin{pmatrix} -4 & -4 \\ 0 & 2 \end{pmatrix}\ \text{saddle},\qquad J(0, 3) = \begin{pmatrix} 1 & 0 \\ -3 & -6 \end{pmatrix}\ \text{saddle}'
+        why: Triangular Jacobians show the eigenvalues on the diagonal. At each single-species point the absent species has a positive invasion rate ($2$ and $1$).
+        check:
+          type: multi
+          parts:
+            - type: classify
+              matrix: [['-4', '-4'], ['0', '2']]
+              kind: saddle
+            - type: classify
+              matrix: [['1', '0'], ['-3', '-6']]
+              kind: saddle
+      - math: 'J(2, 2) = \begin{pmatrix} -2 & -2 \\ -2 & -4 \end{pmatrix},\quad \lambda^2 + 6\lambda + 4 = 0,\ \lambda = -3 \pm \sqrt5'
+        why: At an interior point $J = \begin{pmatrix} -x & -x \\ -y & -2y \end{pmatrix}$. $T = -6$, $D = 4$; both eigenvalues are negative.
+        check:
+          type: eigen
+          matrix: [['-2', '-2'], ['-2', '-4']]
+          eigenvalues: ['-3 + sqrt(5)', '-3 - sqrt(5)']
+      - math: '(x, y) \to (2, 2)'
+        why: Each species can invade the other, and the coexistence point is a stable node, so every positive start ends in coexistence.
+    answer: '$(0, 0)$, $(4, 0)$, $(0, 3)$, $(2, 2)$; $(4, 0)$ and $(0, 3)$ are saddles and $(2, 2)$ is a stable node, so both species coexist at $(2, 2)$'
+    commonMistakes:
+      - >-
+        Forgetting the factor $2$ in $\partial(-2y^2)/\partial y = -4y$, which changes the bottom-right entry.
+      - >-
+        Deciding the outcome from one equilibrium: the saddles at the axes are what rule out extinction of either species.
+    verify:
+      type: multi
+      parts:
+        - type: equilibria
+          vars: [x, y]
+          rhs: ['x*(4 - x - y)', 'y*(6 - x - 2*y)']
+          points: [[0, 0], [4, 0], [0, 3], [2, 2]]
+        - type: classify
+          matrix: [['-2', '-2'], ['-2', '-4']]
+          kind: stable node
+
+  - id: diffeq.nonlinear-systems.review.r05
+    topic: diffeq.equilibria
+    difficulty: 2
+    statement: 'An open-access fishery has fish stock $x$ (logistic, scaled) and fishing effort $y$ that grows when fishing is profitable: $x^{\prime} = x(1 - x) - xy$, $y^{\prime} = y(2x - 1)$. Find all equilibria and classify each one. Where does the fishery settle?'
+    hints:
+      - >-
+        $x^{\prime} = x(1 - x - y)$. Combine the cases $x = 0$ or $x + y = 1$ with $y = 0$ or $x = \tfrac12$.
+      - >-
+        The Jacobian is $\begin{pmatrix} 1 - 2x - y & -x \\ 2y & 2x - 1 \end{pmatrix}$.
+    steps:
+      - math: '(0, 0),\quad (1, 0),\quad \left(\tfrac12, \tfrac12\right)'
+        why: '$x = 0$ forces $y = 0$; $y = 0$ with $x + y = 1$ gives $(1, 0)$; $x = \tfrac12$ with $x + y = 1$ gives $y = \tfrac12$.'
+        check:
+          type: equilibria
+          vars: [x, y]
+          rhs: ['x*(1 - x) - x*y', 'y*(2*x - 1)']
+          points: [[0, 0], [1, 0], ['1/2', '1/2']]
+      - math: 'J(0, 0) = \begin{pmatrix} 1 & 0 \\ 0 & -1 \end{pmatrix},\qquad J(1, 0) = \begin{pmatrix} -1 & -1 \\ 0 & 1 \end{pmatrix}'
+        why: Both have negative determinant, so both are saddles. At the unfished stock $(1, 0)$, effort grows because fishing is profitable there.
+        check:
+          type: multi
+          parts:
+            - type: classify
+              matrix: [['1', '0'], ['0', '-1']]
+              kind: saddle
+            - type: classify
+              matrix: [['-1', '-1'], ['0', '1']]
+              kind: saddle
+      - math: 'J\left(\tfrac12, \tfrac12\right) = \begin{pmatrix} -\tfrac12 & -\tfrac12 \\ 1 & 0 \end{pmatrix},\quad T = -\tfrac12,\ D = \tfrac12,\ T^2 - 4D = -\tfrac74'
+        why: Negative trace, positive determinant and negative discriminant give a stable spiral.
+        check:
+          type: classify
+          matrix: [['-1/2', '-1/2'], ['1', '0']]
+          kind: stable spiral
+      - math: '(x, y) \to \left(\tfrac12, \tfrac12\right)\ \text{with damped boom-and-bust cycles}'
+        why: The spiral means stock and effort overshoot and oscillate (overfishing, then fleet exit) while settling at half the carrying capacity.
+    answer: '$(0, 0)$ and $(1, 0)$ are saddles; $(\tfrac12, \tfrac12)$ is a stable spiral, where the fishery settles after damped oscillations'
+    commonMistakes:
+      - >-
+        Missing $(1, 0)$ by dividing the second equation by $y$.
+      - >-
+        Calling $(\tfrac12, \tfrac12)$ a node: check the sign of $T^2 - 4D$.
+    verify:
+      type: multi
+      parts:
+        - type: equilibria
+          vars: [x, y]
+          rhs: ['x*(1 - x) - x*y', 'y*(2*x - 1)']
+          points: [[0, 0], [1, 0], ['1/2', '1/2']]
+        - type: classify
+          matrix: [['-1/2', '-1/2'], ['1', '0']]
+          kind: stable spiral
+
+  - id: diffeq.nonlinear-systems.review.r06
+    topic: diffeq.lyapunov
+    difficulty: 2
+    statement: 'Show that linearization says nothing about the origin of $x^{\prime} = -x^3 - 3y$, $y^{\prime} = x - y^5$, then settle its stability with a Lyapunov function of the form $V = x^2 + ay^2$.'
+    hints:
+      - >-
+        The Jacobian at the origin keeps only $-3y$ and $x$.
+      - >-
+        In $\dot V$ the cross terms are $-6xy$ and $2axy$. Choose $a$ to cancel them.
+    steps:
+      - math: 'J(0, 0) = \begin{pmatrix} 0 & -3 \\ 1 & 0 \end{pmatrix},\quad \lambda = \pm i\sqrt3'
+        why: A linear center is not hyperbolic, so Hartman–Grobman does not apply and the cubic and quintic terms decide.
+        check:
+          type: classify
+          matrix: [['0', '-3'], ['1', '0']]
+          kind: center
+      - math: '\dot V = 2x(-x^3 - 3y) + 2ay(x - y^5) = -2x^4 - 2ay^6 + (2a - 6)xy'
+        why: Chain rule, $\dot V = V_x x^{\prime} + V_y y^{\prime}$.
+      - math: 'a = 3:\quad V = x^2 + 3y^2,\quad \dot V = -2x^4 - 6y^6'
+        why: With the cross term cancelled, $\dot V < 0$ for every $(x, y) \ne (0, 0)$, while $V > 0$.
+        expr: '-2*x**4 - 6*y**6'
+    answer: 'With $V = x^2 + 3y^2$, $\dot V = -2x^4 - 6y^6 < 0$, so the origin is asymptotically stable (globally, since $V$ is radially unbounded)'
+    commonMistakes:
+      - >-
+        Using $V = x^2 + y^2$: the leftover $-4xy$ can be positive, so no conclusion follows.
+      - >-
+        Concluding "center" from the linearization.
+    verify:
+      type: lyapunov
+      vars: [x, y]
+      rhs: ['-x**3 - 3*y', 'x - y**5']
+      V: 'x**2 + 3*y**2'
+      claim: asymptotically stable
+      vdot: '-2*x**4 - 6*y**6'
+
+  - id: diffeq.nonlinear-systems.review.r07
+    topic: diffeq.linearization
+    difficulty: 2
+    statement: 'The van der Pol oscillator $x^{\prime\prime} - \mu(1 - x^2)x^{\prime} + x = 0$ models a triode or tunnel-diode oscillator. Write it as a system with $y = x^{\prime}$, show the origin is its only equilibrium, and classify it for $\mu = \tfrac12$ and for $\mu = 3$.'
+    hints:
+      - >-
+        $x^{\prime} = y$, $y^{\prime} = -x + \mu(1 - x^2)y$. An equilibrium needs $y = 0$ first.
+      - >-
+        At the origin the term $-\mu x^2 y$ is cubic, so $J = \begin{pmatrix} 0 & 1 \\ -1 & \mu \end{pmatrix}$.
+    steps:
+      - math: 'y = 0\ \Rightarrow\ -x = 0\ \Rightarrow\ (0, 0)'
+        why: With $y = 0$ the damping term vanishes and only $-x = 0$ remains.
+        check:
+          type: equilibria
+          vars: [x, y]
+          rhs: ['y', '-x + (1 - x**2)*y/2']
+          points: [[0, 0]]
+      - math: 'J = \begin{pmatrix} 0 & 1 \\ -1 & \mu \end{pmatrix},\quad T = \mu,\ D = 1,\ T^2 - 4D = \mu^2 - 4'
+        why: Trace $\mu > 0$ makes the origin unstable for every $\mu > 0$; the discriminant decides spiral versus node.
+      - math: '\mu = \tfrac12:\ \lambda = \frac{1 \pm i\sqrt{15}}{4}\ \text{unstable spiral}'
+        why: $\mu^2 - 4 < 0$, so complex eigenvalues with positive real part.
+        check:
+          type: eigen
+          matrix: [['0', '1'], ['-1', '1/2']]
+          eigenvalues: ['(1 + sqrt(15)*I)/4', '(1 - sqrt(15)*I)/4']
+      - math: '\mu = 3:\ \lambda = \frac{3 \pm \sqrt5}{2}\ \text{unstable node}'
+        why: $\mu^2 - 4 = 5 > 0$, so two positive real eigenvalues. Both cases are hyperbolic, so the nonlinear origin has the same type.
+        check:
+          type: eigen
+          matrix: [['0', '1'], ['-1', '3']]
+          eigenvalues: ['(3 + sqrt(5))/2', '(3 - sqrt(5))/2']
+    answer: 'Only equilibrium $(0, 0)$; an unstable spiral for $\mu = \tfrac12$ and an unstable node for $\mu = 3$ (solutions leave it and approach the limit cycle)'
+    commonMistakes:
+      - >-
+        Putting $-\mu$ on the diagonal: the van der Pol damping is negative near the origin, so the trace is $+\mu$.
+      - >-
+        Keeping $-\mu x^2 y$ in the Jacobian at the origin: its partials vanish there.
+    verify:
+      type: multi
+      parts:
+        - type: classify
+          matrix: [['0', '1'], ['-1', '1/2']]
+          kind: unstable spiral
+        - type: classify
+          matrix: [['0', '1'], ['-1', '3']]
+          kind: unstable node
+
+  - id: diffeq.nonlinear-systems.review.r08
+    topic: diffeq.lyapunov
+    difficulty: 2
+    statement: 'For $x^{\prime} = -x + y^2$, $y^{\prime} = -y - xy$: find all real equilibria, classify the linearization at the origin, and use $V = x^2 + y^2$ to show the origin attracts every solution.'
+    hints:
+      - >-
+        The second equation factors as $-y(1 + x)$. Check the case $x = -1$ carefully.
+      - >-
+        In $\dot V$ the terms $2xy^2$ and $-2xy^2$ cancel.
+    steps:
+      - math: 'y = 0 \Rightarrow x = 0;\qquad x = -1 \Rightarrow y^2 = -1\ (\text{no real } y)'
+        why: The origin is the only real equilibrium, which global asymptotic stability needs anyway.
+        check:
+          type: equilibria
+          vars: [x, y]
+          rhs: ['-x + y**2', '-y - x*y']
+          points: [[0, 0]]
+      - math: 'J(0, 0) = \begin{pmatrix} -1 & 0 \\ 0 & -1 \end{pmatrix}\ \text{stable star}'
+        why: This only gives local asymptotic stability; it says nothing about far-away starts.
+        check:
+          type: classify
+          matrix: [['-1', '0'], ['0', '-1']]
+          kind: stable star
+      - math: '\dot V = 2x(-x + y^2) + 2y(-y - xy) = -2x^2 - 2y^2'
+        why: $\dot V = -2V < 0$ away from the origin, and $V$ grows without bound, so every solution tends to $(0, 0)$; in fact $V(t) = V(0)e^{-2t}$.
+        expr: '-2*x**2 - 2*y**2'
+    answer: 'Only equilibrium $(0, 0)$, a stable star of the linearization; $\dot V = -2(x^2 + y^2)$, so the origin is globally asymptotically stable'
+    commonMistakes:
+      - >-
+        Reporting $(-1, \pm i)$ as equilibria: only real points count in the phase plane.
+      - >-
+        Claiming global stability from the linearization, which is a local statement only.
+    verify:
+      type: lyapunov
+      vars: [x, y]
+      rhs: ['-x + y**2', '-y - x*y']
+      V: 'x**2 + y**2'
+      claim: asymptotically stable
+      vdot: '-2*x**2 - 2*y**2'
+
+  - id: diffeq.nonlinear-systems.review.r09
+    topic: diffeq.linearization
+    difficulty: 3
+    statement: 'A bead slides without friction on a vertical hoop spinning fast about its vertical diameter. In scaled time its angle from the bottom obeys $\theta^{\prime\prime} = \sin\theta\,(2\cos\theta - 1)$. With $\omega = \theta^{\prime}$: (a) find the equilibria with $0 \le \theta \le \pi$; (b) classify each linearization; (c) find a conserved energy and use it to decide the true type of the off-bottom equilibrium.'
+    hints:
+      - >-
+        Equilibria need $\omega = 0$ and $\sin\theta = 0$ or $\cos\theta = \tfrac12$.
+      - >-
+        Write $f(\theta) = \sin 2\theta - \sin\theta$; then $f^{\prime}(\theta) = 2\cos 2\theta - \cos\theta$ and $J = \begin{pmatrix} 0 & 1 \\ f^{\prime}(\theta^*) & 0 \end{pmatrix}$.
+      - >-
+        Multiply $\omega^{\prime} = f(\theta)$ by $\omega = \theta^{\prime}$ and integrate.
+    steps:
+      - math: '\theta^* = 0,\ \tfrac{\pi}{3},\ \pi\quad(\omega^* = 0)'
+        why: '$\sin\theta = 0$ gives the bottom and the top; $\cos\theta = \tfrac12$ gives the tilted position, where spinning balances gravity.'
+      - math: 'f^{\prime}(0) = 1,\quad f^{\prime}(\pi) = 3:\ \ J = \begin{pmatrix} 0 & 1 \\ 1 & 0 \end{pmatrix},\ \begin{pmatrix} 0 & 1 \\ 3 & 0 \end{pmatrix}\ \text{saddles}'
+        why: A positive $f^{\prime}$ gives $D = -f^{\prime} < 0$. Fast spinning has made even the bottom unstable.
+        check:
+          type: multi
+          parts:
+            - type: classify
+              matrix: [['0', '1'], ['1', '0']]
+              kind: saddle
+            - type: classify
+              matrix: [['0', '1'], ['3', '0']]
+              kind: saddle
+      - math: 'f^{\prime}\!\left(\tfrac{\pi}{3}\right) = 2\cos\tfrac{2\pi}{3} - \cos\tfrac{\pi}{3} = -\tfrac32:\ \ J = \begin{pmatrix} 0 & 1 \\ -\tfrac32 & 0 \end{pmatrix}\ \text{center}'
+        why: A linear center is not hyperbolic, so the linearization alone cannot decide.
+        check:
+          type: value
+          expr: '2*cos(2*pi/3) - cos(pi/3)'
+          value: '-3/2'
+      - math: 'E(\theta, \omega) = \tfrac12\omega^2 + \tfrac12\cos 2\theta - \cos\theta'
+        why: '$-\frac{d}{d\theta}\left(\tfrac12\cos 2\theta - \cos\theta\right) = \sin 2\theta - \sin\theta = f(\theta)$, so $\dot E = \omega\,\omega^{\prime} - \omega f(\theta) = 0$.'
+        check:
+          type: ode-implicit
+          var: theta
+          func: w
+          F: 'w**2/2 + cos(2*theta)/2 - cos(theta)'
+          M: '-sin(theta)*(2*cos(theta) - 1)'
+          N: 'w'
+      - math: 'u = \theta - \tfrac{\pi}{3}:\ V = E + \tfrac34 > 0,\ \dot V = 0\ \Rightarrow\ \text{nonlinear center}'
+        why: 'The potential has a strict local minimum $-\tfrac34$ at $\theta = \tfrac{\pi}{3}$, so the shifted energy is a Lyapunov function with $\dot V = 0$: stable, and the level curves near it are closed orbits.'
+        check:
+          type: lyapunov
+          vars: [u, w]
+          rhs: ['w', 'sin(u + pi/3)*(2*cos(u + pi/3) - 1)']
+          V: 'w**2/2 + cos(2*u + 2*pi/3)/2 - cos(u + pi/3) + 3/4'
+          claim: stable
+          vdot: '0'
+    answer: '$(0, 0)$ and $(\pi, 0)$ are saddles; $(\tfrac{\pi}{3}, 0)$ linearizes to a center and, by the conserved energy $E = \tfrac12\omega^2 + \tfrac12\cos 2\theta - \cos\theta$, is a true (stable) center'
+    commonMistakes:
+      - >-
+        Assuming the bottom $\theta = 0$ is stable as for an ordinary pendulum: spinning fast reverses the sign of $f^{\prime}(0)$.
+      - >-
+        Stopping at "linear center": without the energy argument the tilted equilibrium could be a weak spiral.
+    verify:
+      type: multi
+      parts:
+        - type: classify
+          matrix: [['0', '1'], ['1', '0']]
+          kind: saddle
+        - type: classify
+          matrix: [['0', '1'], ['-3/2', '0']]
+          kind: center
+        - type: classify
+          matrix: [['0', '1'], ['3', '0']]
+          kind: saddle
+        - type: ode-implicit
+          var: theta
+          func: w
+          F: 'w**2/2 + cos(2*theta)/2 - cos(theta)'
+          M: '-sin(theta)*(2*cos(theta) - 1)'
+          N: 'w'
+
+  - id: diffeq.nonlinear-systems.review.r10
+    topic: diffeq.lyapunov
+    difficulty: 3
+    statement: 'A circuit with a nonlinear resistor that damps small signals but pumps energy into large ones obeys (normalized) $x^{\prime\prime} + (1 - x^2)x^{\prime} + x = 0$, the van der Pol equation run backward in time. With $y = x^{\prime}$, use $V = x^2 + y^2$ to show the origin is asymptotically stable, and find a disk of initial conditions guaranteed to decay to rest.'
+    hints:
+      - >-
+        Compute $\dot V$; it has a sign only where $1 - x^2 \ge 0$.
+      - >-
+        $\dot V = 0$ on the line $y = 0$. Use LaSalle: can a solution stay on that line?
+      - >-
+        A level circle $x^2 + y^2 = k$ is safe as long as it stays inside the strip $\lvert x \rvert < 1$.
+    steps:
+      - math: 'J(0, 0) = \begin{pmatrix} 0 & 1 \\ -1 & -1 \end{pmatrix}\ \text{stable spiral}'
+        why: Linearization already gives local asymptotic stability, but no size of the basin.
+        check:
+          type: classify
+          matrix: [['0', '1'], ['-1', '-1']]
+          kind: stable spiral
+      - math: '\dot V = 2xy + 2y\bigl(-x - (1 - x^2)y\bigr) = -2(1 - x^2)y^2'
+        why: The spring terms cancel, leaving only the resistor power, which is $\le 0$ for $\lvert x \rvert \le 1$.
+        expr: '-2*(1 - x**2)*y**2'
+      - math: '1 - x^2 = 0\ \Rightarrow\ x = \pm 1'
+        why: These lines bound the strip where the resistor dissipates.
+        check:
+          type: solve
+          var: x
+          equation: '1 - x**2 = 0'
+          solutions: ['1', '-1']
+      - math: '\dot V = 0 \text{ in the strip} \iff y = 0;\quad \text{there } y^{\prime} = -x \ne 0 \text{ unless } x = 0'
+        why: LaSalle's invariance principle. The only solution that stays where $\dot V = 0$ is the origin, so trajectories inside a sublevel set converge to it.
+      - math: 'x^2 + y^2 < 1'
+        why: The circle of radius $1$ touches $x = \pm 1$, so inside it $V$ decreases and the disk is forward invariant. Larger starts may escape (the unstable limit cycle lies outside).
+    answer: '$\dot V = -2(1 - x^2)y^2 \le 0$ for $\lvert x \rvert < 1$; by LaSalle the origin is asymptotically stable and every start with $x^2 + y^2 < 1$ decays to rest'
+    commonMistakes:
+      - >-
+        Claiming global stability: for $\lvert x \rvert > 1$ the resistor pumps energy in, and large oscillations grow.
+      - >-
+        Stopping at $\dot V \le 0$ and calling the origin only "stable": LaSalle upgrades it to asymptotic stability.
+    verify:
+      type: lyapunov
+      vars: [x, y]
+      rhs: ['y', '-x - (1 - x**2)*y']
+      V: 'x**2 + y**2'
+      claim: stable
+      vdot: '-2*y**2 + 2*x**2*y**2'
+
+  - id: diffeq.nonlinear-systems.review.r11
+    topic: diffeq.predator-prey
+    difficulty: 3
+    statement: 'Mice $x$ and owls $y$ obey $x^{\prime} = x(4 - 2y)$, $y^{\prime} = y(x - 1)$. Owls are then culled at per-capita rate $1$, giving $y^{\prime} = y(x - 2)$. For the culled system: find the equilibria, classify the coexistence point, find a conserved quantity, and compare the average populations before and after culling.'
+    hints:
+      - >-
+        Culling only changes the predator equation; the new coexistence point needs $y = 2$ and $x = 2$.
+      - >-
+        Separate $\frac{dy}{dx} = \frac{y(x - 2)}{x(4 - 2y)}$ as $\frac{4 - 2y}{y}\,dy = \frac{x - 2}{x}\,dx$.
+      - >-
+        For Lotka–Volterra, the time average over a cycle equals the coexistence point.
+    steps:
+      - math: '(0, 0)\ \text{and}\ (2, 2)'
+        why: '$x = 0$ forces $y = 0$; otherwise $y = 2$, and then $x = 2$.'
+        check:
+          type: equilibria
+          vars: [x, y]
+          rhs: ['x*(4 - 2*y)', 'y*(x - 2)']
+          points: [[0, 0], [2, 2]]
+      - math: 'J(2, 2) = \begin{pmatrix} 0 & -4 \\ 2 & 0 \end{pmatrix},\quad \lambda = \pm 2\sqrt2\, i'
+        why: A linear center; the conserved quantity below shows it is a true center with period about $2\pi/(2\sqrt2) = \pi/\sqrt2$.
+        check:
+          type: eigen
+          matrix: [['0', '-4'], ['2', '0']]
+          eigenvalues: ['2*sqrt(2)*I', '-2*sqrt(2)*I']
+      - math: 'H(x, y) = x - 2\ln x + 2y - 4\ln y'
+        why: 'Integrating both sides of the separated equation: $\int (4/y - 2)\,dy = \int (1 - 2/x)\,dx$. $H$ is constant on every orbit, so orbits are closed curves around $(2, 2)$.'
+        check:
+          type: ode-implicit
+          var: x
+          func: y
+          F: 'x - 2*log(x) + 2*y - 4*log(y)'
+          M: 'y*(x - 2)'
+          N: '-x*(4 - 2*y)'
+          domain: [0.5, 4]
+      - math: '\text{before: } (\bar x, \bar y) = (1, 2);\quad \text{after: } (2, 2)'
+        why: Average populations equal the coexistence point. Culling owls doubles the average number of mice and leaves the average owl population unchanged (Volterra's principle).
+    answer: 'Equilibria $(0, 0)$ and $(2, 2)$; $(2, 2)$ is a center with $\lambda = \pm 2\sqrt2\,i$; $H = x - 2\ln x + 2y - 4\ln y$ is conserved; average mice rise from $1$ to $2$ while average owls stay at $2$'
+    commonMistakes:
+      - >-
+        Expecting culling to reduce the owls on average: the predator mean is set by the prey equation, which did not change.
+      - >-
+        Integrating $\frac{4 - 2y}{y}$ as $4\ln y - y$: the second term is $-2y$.
+    verify:
+      type: multi
+      parts:
+        - type: equilibria
+          vars: [x, y]
+          rhs: ['x*(4 - 2*y)', 'y*(x - 2)']
+          points: [[0, 0], [2, 2]]
+        - type: classify
+          matrix: [['0', '-4'], ['2', '0']]
+          kind: center
+        - type: ode-implicit
+          var: x
+          func: y
+          F: 'x - 2*log(x) + 2*y - 4*log(y)'
+          M: 'y*(x - 2)'
+          N: '-x*(4 - 2*y)'
+          domain: [0.5, 4]
+
+  - id: diffeq.nonlinear-systems.review.r12
+    topic: diffeq.competing-species
+    difficulty: 3
+    statement: 'Two competing fish species obey $x^{\prime} = x(3 - x - y) - hx$, $y^{\prime} = y(4 - x - 2y)$, where $h \ge 0$ is the harvest rate of species $x$. (a) For which $h$ is there a coexistence point in the open first quadrant? (b) For $h = \tfrac12$ find and classify it. (c) For $h = \tfrac32$ show that $(0, 2)$ is stable, so species $x$ dies out.'
+    hints:
+      - >-
+        Coexistence solves $x + y = 3 - h$, $x + 2y = 4$.
+      - >-
+        At an interior point the Jacobian is $\begin{pmatrix} -x & -x \\ -y & -2y \end{pmatrix}$; at $(0, 2)$ the top-left entry is the invasion rate $3 - h - 2$.
+    steps:
+      - math: 'y = 1 + h,\quad x = 2 - 2h\ \Rightarrow\ x > 0 \iff h < 1'
+        why: Subtract the two lines. $y$ is always positive, so only $x > 0$ restricts $h$.
+        check:
+          type: inequality
+          var: h
+          lhs: '2 - 2*h'
+          rel: '>'
+          rhs: '0'
+          answer: 'Interval.open(-oo, 1)'
+      - math: 'h = \tfrac12:\ (x^*, y^*) = \left(1, \tfrac32\right),\quad J = \begin{pmatrix} -1 & -1 \\ -\tfrac32 & -3 \end{pmatrix}'
+        why: Plug $h = \tfrac12$ into the formulas, then into the interior Jacobian.
+        check:
+          type: equilibria
+          vars: [x, y]
+          rhs: ['x*(3 - x - y) - x/2', 'y*(4 - x - 2*y)']
+          points: [[0, 0], ['5/2', 0], [0, 2], [1, '3/2']]
+      - math: 'T = -4,\ D = 3 - \tfrac32 = \tfrac32,\ T^2 - 4D = 10 > 0\ \Rightarrow\ \text{stable node}'
+        why: Light harvesting keeps a stable coexistence, with fewer $x$ and more $y$ than without harvest.
+        check:
+          type: classify
+          matrix: [['-1', '-1'], ['-3/2', '-3']]
+          kind: stable node
+      - math: 'h = \tfrac32:\ J(0, 2) = \begin{pmatrix} 3 - \tfrac32 - 2 & 0 \\ -2 & 4 - 8 \end{pmatrix} = \begin{pmatrix} -\tfrac12 & 0 \\ -2 & -4 \end{pmatrix}'
+        why: Eigenvalues $-\tfrac12$ and $-4$, a stable node. The invasion rate of $x$ is negative, so a few $x$ fish introduced among $y$ die out.
+        check:
+          type: classify
+          matrix: [['-1/2', '0'], ['-2', '-4']]
+          kind: stable node
+    answer: '(a) $0 \le h < 1$; (b) $(1, \tfrac32)$, a stable node; (c) $J(0, 2)$ has eigenvalues $-\tfrac12, -4$, a stable node, so $x$ goes extinct'
+    commonMistakes:
+      - >-
+        Treating harvest as a change of carrying capacity only: it lowers the intrinsic growth rate from $3$ to $3 - h$ in every equilibrium formula.
+      - >-
+        Writing $\partial(4y - xy - 2y^2)/\partial y = 4 - x - 2y$: the derivative of $-2y^2$ is $-4y$.
+    verify:
+      type: multi
+      parts:
+        - type: inequality
+          var: h
+          lhs: '2 - 2*h'
+          rel: '>'
+          rhs: '0'
+          answer: 'Interval.open(-oo, 1)'
+        - type: classify
+          matrix: [['-1', '-1'], ['-3/2', '-3']]
+          kind: stable node
+        - type: classify
+          matrix: [['-1/2', '0'], ['-2', '-4']]
+          kind: stable node

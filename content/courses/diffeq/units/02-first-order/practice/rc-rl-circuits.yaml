@@ -1,0 +1,497 @@
+topic: diffeq.rc-rl-circuits
+problems:
+  - id: diffeq.rc-rl-circuits.p01
+    difficulty: 1
+    statement: 'A $50\ \mu\text{F}$ capacitor charged to $10$ V is discharged through a $20\ \text{k}\Omega$ resistor starting at $t = 0$. Find $v_C(t)$ and the time at which it reaches $2$ V.'
+    hints:
+      - >-
+        With no source, KVL gives $RC\,v^{\prime} + v = 0$. Compute $\tau = RC$ first.
+      - >-
+        $\tau = 20\,000 \cdot 50\times 10^{-6} = 1$ s, so $v = 10e^{-t}$.
+    steps:
+      - math: '\tau = RC = (2\times 10^{4})(5\times 10^{-5}) = 1\ \text{s}'
+        why: Ohms times farads gives seconds.
+        check:
+          type: value
+          expr: '20000*50*10**(-6)'
+          value: '1'
+      - math: 'v^{\prime} + v = 0,\quad v(0) = 10 \;\Rightarrow\; v(t) = 10e^{-t}\ \text{V}'
+        why: Step-response formula with final value $0$ (the capacitor fully discharges).
+        part: 0
+        expr: '10*exp(-t)'
+      - math: '10e^{-t} = 2 \;\Rightarrow\; t = \ln 5 \approx 1.61\ \text{s}'
+        why: Take logarithms. The voltage drops to $20\%$ after about $1.6$ time constants.
+        part: 1
+        expr: 'log(5)'
+    answer: '$v_C(t) = 10e^{-t}$ V; it reaches $2$ V at $t = \ln 5 \approx 1.61$ s'
+    commonMistakes:
+      - >-
+        Forgetting the micro- and kilo- prefixes and getting $\tau = 1000$ s or $10^{-3}$ s.
+    verify:
+      type: multi
+      parts:
+        - type: ode
+          var: t
+          func: v
+          ode: "v' + v = 0"
+          solution: '10*exp(-t)'
+          ics:
+            v(0): 10
+        - type: solve
+          var: t
+          equation: '10*exp(-t) = 2'
+          solutions: ['log(5)']
+
+  - id: diffeq.rc-rl-circuits.p02
+    difficulty: 1
+    statement: 'A $24$ V battery is switched on at $t = 0$ across a series circuit with $R = 8\ \Omega$ and $L = 2$ H. Find the current $i(t)$ and its final value.'
+    hints:
+      - >-
+        KVL: $2i^{\prime} + 8i = 24$, with $i(0) = 0$ because inductor current is continuous.
+      - >-
+        $\tau = L/R = 0.25$ s and $i_\infty = 24/8 = 3$ A.
+    steps:
+      - math: '2\,i^{\prime} + 8\,i = 24,\qquad i(0) = 0'
+        why: The voltage across $R$ plus the voltage across $L$ equals the source.
+      - math: '\tau = \frac{L}{R} = \frac14\ \text{s},\qquad i_\infty = \frac{24}{8} = 3\ \text{A}'
+        why: At DC the inductor is a short circuit, so only $R$ limits the current.
+        check:
+          type: value
+          expr: '2/8'
+          value: '0.25'
+      - math: 'i(t) = 3 + (0 - 3)e^{-4t} = 3\left(1 - e^{-4t}\right)\ \text{A}'
+        why: Step-response formula $x_\infty + (x_0 - x_\infty)e^{-t/\tau}$.
+        expr: '3*(1 - exp(-4*t))'
+    answer: '$i(t) = 3(1 - e^{-4t})$ A, approaching $3$ A'
+    commonMistakes:
+      - >-
+        Using $\tau = R/L = 4$ s; then $e^{-t/4}$ would be far too slow.
+      - >-
+        Starting the current at $24/8 = 3$ A: the inductor current cannot jump.
+    verify:
+      type: ode
+      var: t
+      func: i
+      ode: "2*i' + 8*i = 24"
+      solution: '3*(1 - exp(-4*t))'
+      ics:
+        i(0): 0
+
+  - id: diffeq.rc-rl-circuits.p03
+    difficulty: 1
+    statement: 'An RC circuit has $R = 2\ \text{k}\Omega$ and $C = 0.5\ \mu\text{F}$. After a step input, how long does the capacitor take to come within $1\%$ of its final voltage?'
+    hints:
+      - >-
+        The remaining fraction of the change is $e^{-t/\tau}$; set it equal to $0.01$.
+      - >-
+        $t = \tau\ln 100$ with $\tau = RC$.
+    steps:
+      - math: '\tau = (2000)(0.5\times 10^{-6}) = 10^{-3}\ \text{s} = 1\ \text{ms}'
+        why: Multiply the resistance by the capacitance.
+        check:
+          type: value
+          expr: '2000*Rational(1, 2)*10**(-6)'
+          value: '0.001'
+      - math: 'e^{-t/\tau} = 0.01 \;\Rightarrow\; t = \tau\ln 100 \approx 4.61\tau'
+        why: The gap to the final value shrinks by the factor $e^{-t/\tau}$ regardless of the initial and final values.
+      - math: 't = 10^{-3}\ln 100 \approx 4.61\ \text{ms}'
+        why: This is the origin of the "about $5\tau$" settling rule.
+        expr: 'log(100)/1000'
+    answer: '$t = \tau\ln 100 = 10^{-3}\ln 100 \approx 4.61$ ms'
+    commonMistakes:
+      - >-
+        Solving $1 - e^{-t/\tau} = 0.01$, which is the time to reach $1\%$ of the final value, not to come within $1\%$ of it.
+    verify:
+      type: solve
+      var: t
+      equation: 'exp(-1000*t) = Rational(1, 100)'
+      solutions: ['log(100)/1000']
+
+  - id: diffeq.rc-rl-circuits.p04
+    difficulty: 2
+    statement: 'A capacitor $C = 125\ \mu\text{F}$ holding $2$ V is connected at $t = 0$ through $R = 4\ \text{k}\Omega$ to a $10$ V source. Find $v_C(t)$ and the current $i(0^{+})$.'
+    hints:
+      - >-
+        $\tau = RC = 0.5$ s, initial value $2$ V (continuity), final value $10$ V.
+      - >-
+        At $t = 0^{+}$ the resistor sees $10 - v_C(0) = 8$ V.
+    steps:
+      - math: '\tau = 4000 \cdot 125\times 10^{-6} = 0.5\ \text{s}'
+        why: Time constant of a series RC.
+        check:
+          type: value
+          expr: '4000*125*10**(-6)'
+          value: '0.5'
+      - math: 'v_C(t) = 10 + (2 - 10)e^{-2t} = 10 - 8e^{-2t}\ \text{V}'
+        why: Three-number formula with $x_0 = 2$, $x_\infty = 10$, $\tau = 0.5$.
+        part: 0
+        expr: '10 - 8*exp(-2*t)'
+      - math: 'i(0^{+}) = \frac{10 - v_C(0)}{R} = \frac{8}{4000} = 2\ \text{mA}'
+        why: The capacitor voltage cannot jump, so it sets the resistor voltage at the first instant. The current itself jumps from $0$ to $2$ mA.
+        part: 1
+        expr: '8/4000'
+    answer: '$v_C(t) = 10 - 8e^{-2t}$ V; $i(0^{+}) = 2$ mA'
+    commonMistakes:
+      - >-
+        Writing $v_C = 10(1 - e^{-2t})$, which ignores the initial $2$ V.
+      - >-
+        Taking $i(0^{+}) = 10/R = 2.5$ mA, as if the capacitor were uncharged.
+    verify:
+      type: multi
+      parts:
+        - type: ode
+          var: t
+          func: v
+          ode: "v'/2 + v = 10"
+          solution: '10 - 8*exp(-2*t)'
+          ics:
+            v(0): 2
+        - type: value
+          expr: '8/4000'
+          value: '0.002'
+
+  - id: diffeq.rc-rl-circuits.p05
+    difficulty: 2
+    statement: 'A series RL circuit with $L = 0.1$ H and $R = 1\ \Omega$ is driven by $v_s = \sin 10t$ volts starting at $t = 0$ with $i(0) = 0$. Find $i(t)$ and identify the steady-state and transient parts.'
+    hints:
+      - >-
+        The equation is $0.1\,i^{\prime} + i = \sin 10t$, so $\tau = 0.1$ and $\omega\tau = 1$.
+      - >-
+        Guess $i_p = A\cos 10t + B\sin 10t$ and match coefficients; then add $Ce^{-10t}$.
+    steps:
+      - math: '0.1\,i^{\prime} + i = \sin 10t,\qquad i(0) = 0'
+        why: KVL for a series RL loop, $Li^{\prime} + Ri = v_s$.
+      - math: 'i_p = A\cos 10t + B\sin 10t:\quad A + B = 0,\quad B - A = 1'
+        why: Substituting, $0.1i_p^{\prime} = -A\sin 10t + B\cos 10t$; match the $\cos$ and $\sin$ coefficients.
+      - math: 'A = -\tfrac12,\ B = \tfrac12:\qquad i_p = \tfrac12(\sin 10t - \cos 10t)'
+        why: Solve the two linear equations. In amplitude-phase form, $i_p = \frac{1}{\sqrt2}\sin(10t - 45^\circ)$.
+        check:
+          type: ode
+          var: t
+          func: i
+          ode: "i'/10 + i = sin(10*t)"
+          solution: '(sin(10*t) - cos(10*t))/2'
+      - math: 'i(t) = \tfrac12(\sin 10t - \cos 10t) + \tfrac12 e^{-10t}'
+        why: The transient coefficient is $i(0) - i_p(0) = 0 - (-\frac12)$.
+        expr: '(sin(10*t) - cos(10*t))/2 + exp(-10*t)/2'
+    answer: '$i(t) = \tfrac12(\sin 10t - \cos 10t) + \tfrac12e^{-10t}$ A; steady state $\tfrac12(\sin 10t - \cos 10t)$, transient $\tfrac12e^{-10t}$'
+    commonMistakes:
+      - >-
+        Guessing only $B\sin 10t$; the derivative term produces a cosine, so both are needed.
+      - >-
+        Setting the transient coefficient to $i(0) = 0$ and losing the exponential.
+    verify:
+      type: ode
+      var: t
+      func: i
+      ode: "i'/10 + i = sin(10*t)"
+      solution: '(sin(10*t) - cos(10*t))/2 + exp(-10*t)/2'
+      ics:
+        i(0): 0
+
+  - id: diffeq.rc-rl-circuits.p06
+    difficulty: 2
+    statement: 'A series RL circuit with $L = 0.5$ H and $R = 5\ \Omega$ is driven by a ramp $v_s = 10t$ volts, with $i(0) = 0$. Find $i(t)$, and the long-run difference between $i(t)$ and the "ideal" current $v_s/R$.'
+    hints:
+      - >-
+        $0.5\,i^{\prime} + 5i = 10t$; try $i_p = At + B$.
+      - >-
+        $i_p = 2(t - 0.1)$: the current follows $v_s/R = 2t$ one time constant late.
+    steps:
+      - math: '0.5\,i^{\prime} + 5\,i = 10t \;\Longleftrightarrow\; 0.1\,i^{\prime} + i = 2t'
+        why: Divide by $R = 5$ to expose $\tau = L/R = 0.1$ s.
+      - math: 'i_p = At + B:\quad 0.1A + At + B = 2t \;\Rightarrow\; A = 2,\ B = -0.2'
+        why: Match the $t$ and constant terms.
+        check:
+          type: ode
+          var: t
+          func: i
+          ode: "i'/10 + i = 2*t"
+          solution: '2*t - Rational(1, 5)'
+      - math: 'i(t) = 2t - 0.2 + 0.2e^{-10t}\ \text{A}'
+        why: Transient coefficient $i(0) - i_p(0) = 0 - (-0.2)$.
+        part: 0
+        expr: '2*t - Rational(1, 5) + exp(-10*t)/5'
+      - math: '\frac{v_s}{R} - i \;\to\; 0.2\ \text{A} = a\tau'
+        why: The ramp slope (in amperes per second) times $\tau$ is the tracking error.
+        part: 1
+        expr: 'Rational(1, 5)'
+    answer: '$i(t) = 2t - 0.2 + 0.2e^{-10t}$ A; the current lags $v_s/R$ by $0.2$ A (one time constant)'
+    commonMistakes:
+      - >-
+        Trying $i_p = At$ without a constant term; it cannot balance the $0.1A$ that the derivative produces.
+    verify:
+      type: multi
+      parts:
+        - type: ode
+          var: t
+          func: i
+          ode: "i'/2 + 5*i = 10*t"
+          solution: '2*t - Rational(1, 5) + exp(-10*t)/5'
+          ics:
+            i(0): 0
+        - type: limit
+          var: t
+          expr: '2*t - (2*t - Rational(1, 5) + exp(-10*t)/5)'
+          to: oo
+          value: '1/5'
+
+  - id: diffeq.rc-rl-circuits.p07
+    difficulty: 2
+    statement: 'An uncharged RC circuit with $\tau = 1$ s receives a $5$ V pulse lasting $2$ s: $v_s = 5\left[u(t) - u(t - 2)\right]$. Find $v_C(t)$ for all $t \ge 0$ and its peak value.'
+    hints:
+      - >-
+        Solve on $[0, 2]$ with $v_s = 5$, then on $[2, \infty)$ with $v_s = 0$, using $v_C(2)$ as the new initial value.
+      - >-
+        Peak at $t = 2$: $v_C(2) = 5(1 - e^{-2})$.
+    steps:
+      - math: '0 \le t \le 2:\quad v_C = 5\left(1 - e^{-t}\right)'
+        why: Charging from $0$ toward $5$ V with $\tau = 1$.
+      - math: 'v_C(2) = 5\left(1 - e^{-2}\right) \approx 4.32\ \text{V}'
+        why: Capacitor voltage is continuous at the switching instant.
+        part: 1
+        expr: '5*(1 - exp(-2))'
+      - math: 't \ge 2:\quad v_C = 5\left(1 - e^{-2}\right)e^{-(t - 2)}'
+        why: Discharge toward $0$; the clock restarts at $t_0 = 2$.
+      - math: 'v_C(t) = 5\left(1 - e^{-t}\right) - 5\,u(t - 2)\left(1 - e^{-(t - 2)}\right)'
+        why: A single formula. It is the step response minus a delayed step response, which is linearity plus time invariance at work.
+        part: 0
+        expr: '5*(1 - exp(-t)) - 5*Heaviside(t - 2)*(1 - exp(-(t - 2)))'
+    answer: '$v_C = 5(1 - e^{-t})$ for $0 \le t \le 2$ and $v_C = 5(1 - e^{-2})e^{-(t - 2)}$ for $t \ge 2$; peak $5(1 - e^{-2}) \approx 4.32$ V at $t = 2$'
+    commonMistakes:
+      - >-
+        Restarting the discharge at $5$ V; the capacitor only reached $4.32$ V.
+      - >-
+        Writing $e^{-t}$ instead of $e^{-(t - 2)}$ in the second interval.
+    verify:
+      type: multi
+      parts:
+        - type: ode
+          var: t
+          func: v
+          ode: "v' + v = 5 - 5*Heaviside(t - 2)"
+          solution: '5*(1 - exp(-t)) - 5*Heaviside(t - 2)*(1 - exp(-(t - 2)))'
+          ics:
+            v(0): 0
+        - type: value
+          expr: '5*(1 - exp(-2))'
+          value: '4.32332358381694'
+
+  - id: diffeq.rc-rl-circuits.p08
+    difficulty: 2
+    statement: 'A $12$ V source in series with $R_1 = 4\ \text{k}\Omega$ feeds a node; from that node, $R_2 = 12\ \text{k}\Omega$ and $C = 100\ \mu\text{F}$ both go to ground (in parallel). The capacitor is uncharged when the source is switched on at $t = 0$. Find $v_C(t)$.'
+    hints:
+      - >-
+        KCL at the top of the capacitor: $Cv^{\prime} = \frac{12 - v}{R_1} - \frac{v}{R_2}$. Or use a Thevenin equivalent.
+      - >-
+        Thevenin seen by $C$: $V_{th} = 12\cdot\frac{12}{16} = 9$ V and $R_{th} = 4\,\|\,12 = 3\ \text{k}\Omega$.
+    steps:
+      - math: '10^{-4}v^{\prime} = \frac{12 - v}{4000} - \frac{v}{12\,000} \;\Longleftrightarrow\; v^{\prime} = 30 - \tfrac{10}{3}v'
+        why: Current through $R_1$ splits between $R_2$ and the capacitor.
+      - math: 'V_{th} = \frac{12\cdot 12}{4 + 12} = 9\ \text{V},\quad R_{th} = \frac{4\cdot 12}{4 + 12} = 3\ \text{k}\Omega,\quad \tau = R_{th}C = 0.3\ \text{s}'
+        why: Final value is the open-circuit (DC) node voltage; $\tau$ uses the resistance seen from the capacitor with the source shorted.
+        check:
+          type: value
+          expr: '3000*10**(-4)'
+          value: '0.3'
+      - math: 'v_C(t) = 9\left(1 - e^{-t/0.3}\right) = 9\left(1 - e^{-10t/3}\right)\ \text{V}'
+        why: Step response from $0$ to $9$ V.
+        expr: '9*(1 - exp(-10*t/3))'
+    answer: '$v_C(t) = 9\left(1 - e^{-10t/3}\right)$ V ($\tau = 0.3$ s, final value $9$ V)'
+    commonMistakes:
+      - >-
+        Using $\tau = R_1C = 0.4$ s; $R_2$ also discharges the capacitor, so the resistance is $R_1 \| R_2$.
+      - >-
+        Taking the final value as $12$ V; the divider holds it at $9$ V.
+    verify:
+      type: ode
+      var: t
+      func: v
+      ode: "v'/10000 = (12 - v)/4000 - v/12000"
+      solution: '9*(1 - exp(-10*t/3))'
+      ics:
+        v(0): 0
+
+  - id: diffeq.rc-rl-circuits.p09
+    difficulty: 3
+    statement: 'An RC low-pass filter with $\tau = 0.01$ s is driven by $v_s = 5\cos 300t$ V from $t = 0$, capacitor uncharged. Find $v_C(t)$, the steady-state amplitude, and the phase lag.'
+    hints:
+      - >-
+        $0.01v^{\prime} + v = 5\cos 300t$, so $\omega\tau = 3$. Use $A = \frac{V_0}{1 + (\omega\tau)^{2}}$, $B = \omega\tau A$.
+      - >-
+        Amplitude $\frac{V_0}{\sqrt{1 + (\omega\tau)^{2}}}$, phase lag $\arctan\omega\tau$.
+    steps:
+      - math: 'A = \frac{5}{1 + 9} = \frac12,\qquad B = 3A = \frac32'
+        why: From $A + \omega\tau B = V_0$ and $B = \omega\tau A$.
+        check:
+          type: ode
+          var: t
+          func: v
+          ode: "v'/100 + v = 5*cos(300*t)"
+          solution: 'cos(300*t)/2 + 3*sin(300*t)/2'
+      - math: 'v_C(t) = \tfrac12\cos 300t + \tfrac32\sin 300t - \tfrac12e^{-100t}'
+        why: The transient coefficient is $v(0) - v_p(0) = -\frac12$.
+        part: 0
+        expr: 'cos(300*t)/2 + 3*sin(300*t)/2 - exp(-100*t)/2'
+      - math: '\text{amplitude} = \sqrt{\tfrac14 + \tfrac94} = \frac{5}{\sqrt{10}} \approx 1.58\ \text{V}'
+        why: Equal to $V_0/\sqrt{1 + (\omega\tau)^{2}}$; the filter passes only about $32\%$ at three times its corner frequency.
+        part: 1
+        expr: '5/sqrt(10)'
+      - math: '\varphi = \arctan 3 \approx 71.6^\circ'
+        why: $\tan\varphi = B/A = \omega\tau$.
+        part: 2
+        expr: 'atan(3)'
+    answer: '$v_C = \tfrac12\cos 300t + \tfrac32\sin 300t - \tfrac12e^{-100t}$ V; amplitude $5/\sqrt{10} \approx 1.58$ V, lag $\arctan 3 \approx 71.6^\circ$'
+    commonMistakes:
+      - >-
+        Writing the amplitude as $V_0/(1 + (\omega\tau)^{2}) = 0.5$ V; that is only the cosine coefficient.
+      - >-
+        Reporting a phase lead; the capacitor voltage always lags the source in a low-pass RC.
+    verify:
+      type: multi
+      parts:
+        - type: ode
+          var: t
+          func: v
+          ode: "v'/100 + v = 5*cos(300*t)"
+          solution: 'cos(300*t)/2 + 3*sin(300*t)/2 - exp(-100*t)/2'
+          ics:
+            v(0): 0
+        - type: value
+          expr: '5/sqrt(10)'
+          value: '1.58113883008419'
+        - type: value
+          expr: 'atan(3)'
+          value: '1.24904577239825'
+
+  - id: diffeq.rc-rl-circuits.p10
+    difficulty: 3
+    statement: 'A series RL circuit with $L = 1$ H and $R = 5\ \Omega$ is driven by a decaying source $v_s = 20e^{-5t}$ V, with $i(0) = 0$. Find $i(t)$ and the maximum current.'
+    hints:
+      - >-
+        $i^{\prime} + 5i = 20e^{-5t}$. The integrating factor is $e^{5t}$; notice the forcing decays at the circuit's own rate.
+      - >-
+        $(e^{5t}i)^{\prime} = 20$, so $i = (20t + C)e^{-5t}$.
+    steps:
+      - math: '\mu = e^{5t}:\qquad \left(e^{5t}i\right)^{\prime} = 20'
+        why: Multiplying by the integrating factor cancels the exponential on the right exactly.
+        check:
+          type: derivative
+          var: t
+          f: 'exp(5*t)*20*t*exp(-5*t)'
+          answer: '20'
+      - math: 'i(t) = (20t + C)e^{-5t},\quad i(0) = 0 \Rightarrow C = 0,\quad i(t) = 20te^{-5t}'
+        why: A $t e^{-5t}$ response appears because the input matches the natural mode $e^{-t/\tau}$ (a first-order "resonance").
+        part: 0
+        expr: '20*t*exp(-5*t)'
+      - math: 'i^{\prime} = 20e^{-5t}(1 - 5t) = 0 \;\Rightarrow\; t = 0.2\ \text{s} = \tau'
+        why: The current peaks after exactly one time constant.
+        check:
+          type: solve
+          var: t
+          equation: '20*exp(-5*t)*(1 - 5*t) = 0'
+          solutions: ['1/5']
+      - math: 'i_{\max} = 20(0.2)e^{-1} = 4e^{-1} \approx 1.47\ \text{A}'
+        why: Substitute $t = 0.2$.
+        part: 1
+        expr: '4*exp(-1)'
+    answer: '$i(t) = 20te^{-5t}$ A; maximum $4/e \approx 1.47$ A at $t = 0.2$ s'
+    commonMistakes:
+      - >-
+        Guessing $i_p = Ae^{-5t}$; it solves the homogeneous equation, so it cannot produce the forcing. Multiply the guess by $t$.
+    verify:
+      type: multi
+      parts:
+        - type: ode
+          var: t
+          func: i
+          ode: "i' + 5*i = 20*exp(-5*t)"
+          solution: '20*t*exp(-5*t)'
+          ics:
+            i(0): 0
+        - type: value
+          expr: '4*exp(-1)'
+          value: '1.47151776468577'
+
+  - id: diffeq.rc-rl-circuits.p11
+    difficulty: 3
+    statement: 'A square wave alternates between $10$ V and $0$ V, each half-period lasting $T = \tau\ln 2$, and drives an RC circuit. In the periodic steady state the capacitor voltage oscillates between a low value $V_L$ (at the end of each $0$ V half) and a high value $V_H$ (at the end of each $10$ V half). Find $V_L$ and $V_H$.'
+    hints:
+      - >-
+        During a $10$ V half, $v$ rises from $V_L$: $V_H = 10 + (V_L - 10)e^{-T/\tau}$. During a $0$ V half it falls from $V_H$: $V_L = V_He^{-T/\tau}$.
+      - >-
+        With $T = \tau\ln 2$, $e^{-T/\tau} = \frac12$.
+    steps:
+      - math: 'e^{-T/\tau} = e^{-\ln 2} = \tfrac12'
+        why: The half-period is chosen so the gap to the target halves every half-period.
+      - math: 'V_H = 10 + \tfrac12(V_L - 10),\qquad V_L = \tfrac12 V_H'
+        why: Apply the step-response formula on each half, matching the end of one half to the start of the next (continuity of $v_C$, plus periodicity).
+      - math: 'V_H = 10 + \tfrac14V_H - 5 \;\Rightarrow\; V_H = \tfrac{20}{3} \approx 6.67\ \text{V}'
+        why: Substitute the second equation into the first.
+        part: 0
+        expr: 'Rational(20, 3)'
+      - math: 'V_L = \tfrac{10}{3} \approx 3.33\ \text{V}'
+        why: The ripple is centered on the average input $5$ V, as it must be.
+        part: 1
+        expr: 'Rational(10, 3)'
+    answer: '$V_H = \dfrac{20}{3} \approx 6.67$ V, $V_L = \dfrac{10}{3} \approx 3.33$ V'
+    commonMistakes:
+      - >-
+        Assuming the capacitor reaches $10$ V and $0$ V each half; that needs half-periods of about $5\tau$.
+    verify:
+      type: multi
+      parts:
+        - type: solve
+          var: H
+          equation: 'H = 10 + (H/2 - 10)/2'
+          solutions: ['20/3']
+        - type: value
+          expr: 'Rational(20, 3)/2'
+          value: '10/3'
+
+  - id: diffeq.rc-rl-circuits.p12
+    difficulty: 3
+    statement: 'A $0.2$ H inductor carrying $3$ A is suddenly connected across a $4\ \Omega$ resistor (the source is removed). Find $i(t)$, the total energy dissipated in the resistor, and the time at which half the initial stored energy is gone.'
+    hints:
+      - >-
+        $0.2i^{\prime} + 4i = 0$, so $i = 3e^{-20t}$. Power in the resistor is $Ri^{2}$.
+      - >-
+        Integrate $4\cdot 9e^{-40t}$ from $0$ to $\infty$, and compare with $\frac12LI_0^{2}$. The energy decays like $e^{-40t}$.
+    steps:
+      - math: 'i(t) = 3e^{-20t}\ \text{A},\qquad \tau = \frac{L}{R} = 0.05\ \text{s}'
+        why: Source-free RL decay.
+        check:
+          type: ode
+          var: t
+          func: i
+          ode: "i'/5 + 4*i = 0"
+          solution: '3*exp(-20*t)'
+          ics:
+            i(0): 3
+      - math: 'W = \int_0^{\infty} 4\left(3e^{-20t}\right)^{2}dt = 36\int_0^\infty e^{-40t}\,dt = 0.9\ \text{J}'
+        why: Integrate the instantaneous power $Ri^{2}$.
+        part: 0
+        expr: 'Rational(9, 10)'
+      - math: 'W = \tfrac12 LI_0^{2} = \tfrac12(0.2)(9) = 0.9\ \text{J}'
+        why: Energy conservation check; all the stored energy ends up as heat in $R$.
+      - math: 'E(t) = \tfrac12Li^{2} = 0.9e^{-40t} = 0.45 \;\Rightarrow\; t = \frac{\ln 2}{40} \approx 17.3\ \text{ms}'
+        why: The energy decays with time constant $\tau/2$ because it is proportional to $i^{2}$.
+        part: 1
+        expr: 'log(2)/40'
+    answer: '$i(t) = 3e^{-20t}$ A; $0.9$ J dissipated in total; half the energy is gone at $t = \ln 2/40 \approx 17.3$ ms'
+    commonMistakes:
+      - >-
+        Using the current half-life $\tau\ln 2 \approx 34.7$ ms for the energy; the energy halves twice as fast.
+    verify:
+      type: multi
+      parts:
+        - type: improper
+          var: t
+          integrand: '4*(3*exp(-20*t))**2'
+          lower: 0
+          upper: oo
+          value: '9/10'
+        - type: solve
+          var: t
+          equation: 'Rational(9, 10)*exp(-40*t) = Rational(9, 20)'
+          solutions: ['log(2)/40']

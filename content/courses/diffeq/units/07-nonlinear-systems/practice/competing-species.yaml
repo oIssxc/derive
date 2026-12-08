@@ -1,0 +1,542 @@
+topic: diffeq.competing-species
+problems:
+  - id: diffeq.competing-species.p01
+    difficulty: 1
+    statement: 'Find all equilibria of the competition model $x^{\prime} = x(1 - x - y)$, $y^{\prime} = y(0.75 - y - 0.5x)$.'
+    hints:
+      - >-
+        Each equation is a product; pair $x = 0$ or $x + y = 1$ with $y = 0$ or $0.5x + y = 0.75$.
+      - >-
+        The two slanted lines meet where $0.5x = 0.25$.
+    steps:
+      - math: 'x = 0 \text{ or } x + y = 1;\qquad y = 0 \text{ or } 0.5x + y = 0.75'
+        why: Factor each right-hand side.
+      - math: '(0, 0),\quad (1, 0),\quad (0, 0.75)'
+        why: Extinction, and each species alone at its carrying capacity.
+      - math: 'x + y = 1,\ 0.5x + y = 0.75 \;\Rightarrow\; (0.5, 0.5)'
+        why: Subtract the equations to eliminate $y$. The crossing is in the first quadrant, so coexistence is possible.
+        check:
+          type: solve
+          var: x
+          equation: '(1 - x) - (0.75 - 0.5*x) = 0'
+          solutions: ['1/2']
+    answer: '$(0, 0)$, $(1, 0)$, $(0, 0.75)$, $(0.5, 0.5)$'
+    commonMistakes:
+      - >-
+        Listing only the coexistence point; the axis equilibria matter for who can invade.
+      - >-
+        Writing $(0, 1)$ for $y$ alone; on the $y$-axis the $y$-nullcline gives $y = 0.75$.
+    verify:
+      type: equilibria
+      vars: [x, y]
+      rhs: ['x*(1 - x - y)', 'y*(3/4 - y - x/2)']
+      points: [[0, 0], [1, 0], [0, '3/4'], ['1/2', '1/2']]
+
+  - id: diffeq.competing-species.p02
+    difficulty: 1
+    statement: 'Classify the extinction equilibrium $(0, 0)$ of $x^{\prime} = x(3 - x - 2y)$, $y^{\prime} = y(2 - x - y)$. What does it say about small populations?'
+    hints:
+      - >-
+        At the origin only the linear terms $3x$ and $2y$ survive in the Jacobian.
+      - >-
+        $J(0, 0)$ is diagonal.
+    steps:
+      - math: 'J(0, 0) = \begin{pmatrix} 3 & 0 \\ 0 & 2 \end{pmatrix}'
+        why: The partials of the quadratic terms vanish at the origin.
+      - math: '\lambda = 3,\ 2 > 0 \;\Rightarrow\; \text{unstable node}'
+        why: Distinct positive eigenvalues. It is hyperbolic, so the nonlinear system has an unstable node too.
+        check:
+          type: classify
+          matrix: [['3', '0'], ['0', '2']]
+          kind: unstable node
+    answer: 'An unstable node: small populations of both species grow away from extinction.'
+    commonMistakes:
+      - >-
+        Calling it a star; a star needs equal eigenvalues.
+    verify:
+      type: classify
+      matrix: [['3', '0'], ['0', '2']]
+      kind: unstable node
+
+  - id: diffeq.competing-species.p03
+    difficulty: 1
+    statement: 'For $x^{\prime} = x(2 - x - y)$, $y^{\prime} = y(3 - x - 2y)$, consider the equilibrium $(2, 0)$ where $x$ is alone at capacity. Compute the growth rate $y^{\prime}/y$ of a few $y$ individuals introduced there, and classify $(2, 0)$.'
+    hints:
+      - >-
+        With $y \approx 0$ and $x = 2$, $y^{\prime}/y \approx 3 - x - 2y$.
+      - >-
+        $J(2, 0)$ is triangular; its diagonal entries are the eigenvalues.
+    steps:
+      - math: '\frac{y^{\prime}}{y}\Big|_{(2, 0)} = 3 - 2 - 0 = 1 > 0'
+        why: The invasion rate. Positive means $y$ can invade a world full of $x$.
+        check:
+          type: value
+          expr: '3 - 2 - 2*0'
+          value: '1'
+      - math: 'J(2, 0) = \begin{pmatrix} -2 & -2 \\ 0 & 1 \end{pmatrix}'
+        why: $f_x = 2 - 2x - y$, $f_y = -x$, $g_x = -y$, $g_y = 3 - x - 4y$ at $(2, 0)$.
+        check:
+          type: derivative
+          var: y
+          f: 'y*(3 - x - 2*y)'
+          answer: '3 - x - 4*y'
+      - math: '\lambda = -2,\ 1 \;\Rightarrow\; \text{saddle}'
+        why: The positive eigenvalue is exactly the invasion rate.
+        check:
+          type: classify
+          matrix: [['-2', '-2'], ['0', '1']]
+          kind: saddle
+    answer: 'Invasion rate $1 > 0$; $(2, 0)$ is a saddle, so $y$ can invade.'
+    commonMistakes:
+      - >-
+        Computing $g_y = 3 - x - 2y$; the product rule gives $3 - x - 4y$.
+    verify:
+      type: multi
+      parts:
+        - type: value
+          expr: '3 - 2 - 2*0'
+          value: '1'
+        - type: classify
+          matrix: [['-2', '-2'], ['0', '1']]
+          kind: saddle
+
+  - id: diffeq.competing-species.p04
+    difficulty: 2
+    statement: 'Classify all four equilibria $(0, 0)$, $(1, 0)$, $(0, 0.75)$, $(0.5, 0.5)$ of $x^{\prime} = x(1 - x - y)$, $y^{\prime} = y(0.75 - y - 0.5x)$, and state the long-term outcome for $x(0), y(0) > 0$.'
+    hints:
+      - >-
+        $J = \begin{pmatrix} 1 - 2x - y & -x \\ -0.5y & 0.75 - 2y - 0.5x \end{pmatrix}$.
+      - >-
+        At $(0.5, 0.5)$ compute $T$, $D$ and $T^2 - 4D$.
+    steps:
+      - math: 'J(0, 0) = \begin{pmatrix} 1 & 0 \\ 0 & 0.75 \end{pmatrix}:\ \text{unstable node}'
+        why: Both eigenvalues positive.
+        check:
+          type: classify
+          matrix: [['1', '0'], ['0', '3/4']]
+          kind: unstable node
+      - math: 'J(1, 0) = \begin{pmatrix} -1 & -1 \\ 0 & 0.25 \end{pmatrix},\quad J(0, 0.75) = \begin{pmatrix} 0.25 & 0 \\ -0.375 & -0.75 \end{pmatrix}'
+        why: Both triangular with eigenvalues of opposite sign, so both are saddles; each species can invade the other.
+        check:
+          type: classify
+          matrix: [['1/4', '0'], ['-3/8', '-3/4']]
+          kind: saddle
+      - math: 'J(0.5, 0.5) = \begin{pmatrix} -0.5 & -0.5 \\ -0.25 & -0.5 \end{pmatrix}:\ T = -1,\ D = 0.125,\ T^2 - 4D = 0.5'
+        why: Negative trace, positive determinant, positive discriminant, a stable node.
+        check:
+          type: classify
+          matrix: [['-1/2', '-1/2'], ['-1/4', '-1/2']]
+          kind: stable node
+    answer: '$(0, 0)$ unstable node, $(1, 0)$ and $(0, 0.75)$ saddles, $(0.5, 0.5)$ stable node: every solution with $x, y > 0$ tends to coexistence at $(0.5, 0.5)$.'
+    commonMistakes:
+      - >-
+        Classifying the coexistence point as a stable spiral; competition equilibria always have real eigenvalues.
+      - >-
+        Using $g_x = -0.5$ instead of $-0.5y$.
+    verify:
+      type: multi
+      parts:
+        - type: classify
+          matrix: [['1', '0'], ['0', '3/4']]
+          kind: unstable node
+        - type: classify
+          matrix: [['-1', '-1'], ['0', '1/4']]
+          kind: saddle
+        - type: classify
+          matrix: [['1/4', '0'], ['-3/8', '-3/4']]
+          kind: saddle
+        - type: classify
+          matrix: [['-1/2', '-1/2'], ['-1/4', '-1/2']]
+          kind: stable node
+
+  - id: diffeq.competing-species.p05
+    difficulty: 2
+    statement: 'For $x^{\prime} = x(1 - x - y)$, $y^{\prime} = y(0.5 - 0.25y - 0.75x)$ the equilibria are $(0, 0)$, $(1, 0)$, $(0, 2)$, $(0.5, 0.5)$. Classify $(1, 0)$, $(0, 2)$ and $(0.5, 0.5)$, and describe the outcome.'
+    hints:
+      - >-
+        $J = \begin{pmatrix} 1 - 2x - y & -x \\ -0.75y & 0.5 - 0.5y - 0.75x \end{pmatrix}$.
+      - >-
+        Compare $\sigma_1\sigma_2 = 0.25$ with $\alpha_1\alpha_2 = 0.75$.
+    steps:
+      - math: 'J(1, 0) = \begin{pmatrix} -1 & -1 \\ 0 & -0.25 \end{pmatrix}:\ \text{stable node}'
+        why: The invasion rate of $y$ is $0.5 - 0.75 = -0.25 < 0$, so $y$ cannot invade.
+        check:
+          type: classify
+          matrix: [['-1', '-1'], ['0', '-1/4']]
+          kind: stable node
+      - math: 'J(0, 2) = \begin{pmatrix} -1 & 0 \\ -1.5 & -0.5 \end{pmatrix}:\ \text{stable node}'
+        why: The invasion rate of $x$ is $1 - 2 = -1 < 0$.
+        check:
+          type: classify
+          matrix: [['-1', '0'], ['-3/2', '-1/2']]
+          kind: stable node
+      - math: 'J(0.5, 0.5) = \begin{pmatrix} -0.5 & -0.5 \\ -0.375 & -0.125 \end{pmatrix}:\ D = -0.125 < 0'
+        why: A saddle, consistent with $\sigma_1\sigma_2 < \alpha_1\alpha_2$.
+        check:
+          type: classify
+          matrix: [['-1/2', '-1/2'], ['-3/8', '-1/8']]
+          kind: saddle
+    answer: '$(1, 0)$ and $(0, 2)$ are stable nodes, $(0.5, 0.5)$ is a saddle. One species dies out; which one depends on the side of the saddle''s separatrix where the state starts.'
+    commonMistakes:
+      - >-
+        Predicting coexistence because the nullclines cross in the first quadrant; crossing is necessary, not sufficient.
+      - >-
+        Computing $g_y = 0.5 - 0.25y - 0.75x$ (forgetting the product rule): the correct partial is $0.5 - 0.5y - 0.75x$.
+    verify:
+      type: multi
+      parts:
+        - type: classify
+          matrix: [['-1', '-1'], ['0', '-1/4']]
+          kind: stable node
+        - type: classify
+          matrix: [['-1', '0'], ['-3/2', '-1/2']]
+          kind: stable node
+        - type: classify
+          matrix: [['-1/2', '-1/2'], ['-3/8', '-1/8']]
+          kind: saddle
+
+  - id: diffeq.competing-species.p06
+    difficulty: 2
+    statement: 'Two longitudinal modes of a laser have intensities obeying $I_1^{\prime} = I_1(3 - I_1 - 2I_2)$, $I_2^{\prime} = I_2(3 - 2I_1 - I_2)$. Find the equilibria, classify the two-mode point and the point $(3, 0)$, and say whether both modes can lase together.'
+    hints:
+      - >-
+        Cross-saturation $2$ exceeds self-saturation $1$: strong coupling.
+      - >-
+        The two-mode point solves $I_1 + 2I_2 = 3$, $2I_1 + I_2 = 3$.
+    steps:
+      - math: '(0, 0),\ (3, 0),\ (0, 3),\ (1, 1)'
+        why: The slanted nullclines are symmetric, so they cross on the diagonal at $I_1 = I_2 = 1$.
+        check:
+          type: equilibria
+          vars: [x, y]
+          rhs: ['x*(3 - x - 2*y)', 'y*(3 - 2*x - y)']
+          points: [[0, 0], [3, 0], [0, 3], [1, 1]]
+      - math: 'J(1, 1) = \begin{pmatrix} -1 & -2 \\ -2 & -1 \end{pmatrix}:\ D = 1 - 4 = -3'
+        why: At coexistence $J = \begin{pmatrix} -\sigma_1 x^* & -\alpha_1 x^* \\ -\alpha_2 y^* & -\sigma_2 y^* \end{pmatrix}$. Negative determinant, saddle.
+        check:
+          type: classify
+          matrix: [['-1', '-2'], ['-2', '-1']]
+          kind: saddle
+      - math: 'J(3, 0) = \begin{pmatrix} -3 & -6 \\ 0 & -3 \end{pmatrix}'
+        why: A repeated eigenvalue $-3$ with only one eigenvector, a stable degenerate node. Mode 2 cannot grow once mode 1 is established ($3 - 6 < 0$).
+        check:
+          type: classify
+          matrix: [['-3', '-6'], ['0', '-3']]
+          kind: stable degenerate node
+    answer: 'Equilibria $(0, 0)$, $(3, 0)$, $(0, 3)$, $(1, 1)$. $(1, 1)$ is a saddle and $(3, 0)$ (and by symmetry $(0, 3)$) a stable degenerate node: the modes cannot lase together; one wins, chosen by the initial noise.'
+    commonMistakes:
+      - >-
+        Reporting $(3, 0)$ as a star; the off-diagonal $-6$ means there is only one eigenvector.
+      - >-
+        Assuming symmetry implies coexistence; strong cross-saturation breaks the symmetric state.
+    verify:
+      type: multi
+      parts:
+        - type: equilibria
+          vars: [x, y]
+          rhs: ['x*(3 - x - 2*y)', 'y*(3 - 2*x - y)']
+          points: [[0, 0], [3, 0], [0, 3], [1, 1]]
+        - type: classify
+          matrix: [['-1', '-2'], ['-2', '-1']]
+          kind: saddle
+        - type: classify
+          matrix: [['-3', '-6'], ['0', '-3']]
+          kind: stable degenerate node
+
+  - id: diffeq.competing-species.p07
+    difficulty: 2
+    statement: 'Two firms compete for one market. Their market sizes (in millions of customers) obey $x^{\prime} = x(3 - x - 2y)$, $y^{\prime} = y(2 - x - y)$. Classify the equilibria $(3, 0)$, $(0, 2)$ and $(1, 1)$, and describe what happens.'
+    hints:
+      - >-
+        $J = \begin{pmatrix} 3 - 2x - 2y & -2x \\ -y & 2 - x - 2y \end{pmatrix}$.
+      - >-
+        Check the invasion rates at the two monopoly points.
+    steps:
+      - math: 'J(3, 0) = \begin{pmatrix} -3 & -6 \\ 0 & -1 \end{pmatrix}:\ \text{stable node}'
+        why: The invasion rate of firm $y$ is $2 - 3 = -1 < 0$.
+        check:
+          type: classify
+          matrix: [['-3', '-6'], ['0', '-1']]
+          kind: stable node
+      - math: 'J(0, 2) = \begin{pmatrix} -1 & 0 \\ -2 & -2 \end{pmatrix}:\ \text{stable node}'
+        why: The invasion rate of firm $x$ is $3 - 4 = -1 < 0$.
+        check:
+          type: classify
+          matrix: [['-1', '0'], ['-2', '-2']]
+          kind: stable node
+      - math: 'J(1, 1) = \begin{pmatrix} -1 & -2 \\ -1 & -1 \end{pmatrix}:\ D = -1 < 0'
+        why: A saddle, since $\sigma_1\sigma_2 = 1 < \alpha_1\alpha_2 = 2$.
+        check:
+          type: classify
+          matrix: [['-1', '-2'], ['-1', '-1']]
+          kind: saddle
+    answer: '$(3, 0)$ and $(0, 2)$ stable nodes, $(1, 1)$ a saddle: the market ends as a monopoly, and which firm wins depends on the starting market shares.'
+    commonMistakes:
+      - >-
+        Concluding that the larger firm always wins; the separatrix is a curve, not simply the line $x = y$.
+    verify:
+      type: multi
+      parts:
+        - type: classify
+          matrix: [['-3', '-6'], ['0', '-1']]
+          kind: stable node
+        - type: classify
+          matrix: [['-1', '0'], ['-2', '-2']]
+          kind: stable node
+        - type: classify
+          matrix: [['-1', '-2'], ['-1', '-1']]
+          kind: saddle
+
+  - id: diffeq.competing-species.p08
+    difficulty: 2
+    statement: 'Find all equilibria of $x^{\prime} = x(1 - x - 0.5y)$, $y^{\prime} = y(0.5 - y - x)$, decide which lie in the first quadrant, and classify $(1, 0)$ and $(0, 0.5)$. Which species survives?'
+    hints:
+      - >-
+        Solve $x + 0.5y = 1$, $x + y = 0.5$ for the crossing of the slanted nullclines.
+      - >-
+        A crossing with $y < 0$ is not a coexistence state.
+    steps:
+      - math: 'x + 0.5y = 1,\ x + y = 0.5 \;\Rightarrow\; (1.5, -1)'
+        why: Subtracting gives $0.5y = -0.5$. The crossing lies outside the first quadrant, so no coexistence.
+        check:
+          type: equilibria
+          vars: [x, y]
+          rhs: ['x*(1 - x - y/2)', 'y*(1/2 - y - x)']
+          points: [[0, 0], [1, 0], [0, '1/2'], ['3/2', -1]]
+      - math: 'J(1, 0) = \begin{pmatrix} -1 & -0.5 \\ 0 & -0.5 \end{pmatrix}:\ \text{stable node}'
+        why: The invasion rate of $y$ is $0.5 - 1 < 0$.
+        check:
+          type: classify
+          matrix: [['-1', '-1/2'], ['0', '-1/2']]
+          kind: stable node
+      - math: 'J(0, 0.5) = \begin{pmatrix} 0.75 & 0 \\ -0.5 & -0.5 \end{pmatrix}:\ \text{saddle}'
+        why: The invasion rate of $x$ is $1 - 0.25 = 0.75 > 0$.
+        check:
+          type: classify
+          matrix: [['3/4', '0'], ['-1/2', '-1/2']]
+          kind: saddle
+    answer: 'Equilibria $(0, 0)$, $(1, 0)$, $(0, 0.5)$, $(1.5, -1)$; only the first three are in the quadrant. $(1, 0)$ is a stable node, $(0, 0.5)$ a saddle: $x$ always wins.'
+    commonMistakes:
+      - >-
+        Treating $(1.5, -1)$ as a coexistence state.
+      - >-
+        Thinking the outcome depends on initial conditions; with one stable node in the quadrant it does not.
+    verify:
+      type: multi
+      parts:
+        - type: equilibria
+          vars: [x, y]
+          rhs: ['x*(1 - x - y/2)', 'y*(1/2 - y - x)']
+          points: [[0, 0], [1, 0], [0, '1/2'], ['3/2', -1]]
+        - type: classify
+          matrix: [['-1', '-1/2'], ['0', '-1/2']]
+          kind: stable node
+        - type: classify
+          matrix: [['3/4', '0'], ['-1/2', '-1/2']]
+          kind: saddle
+
+  - id: diffeq.competing-species.p09
+    difficulty: 3
+    statement: 'For $x^{\prime} = x(1 - x - ay)$, $y^{\prime} = y(1 - y - ax)$ with $a > 0$, $a \ne 1$: find the coexistence point, show that its Jacobian is $-x^*\begin{pmatrix} 1 & a \\ a & 1 \end{pmatrix}$, find the values of $a$ for which it is stable, and classify it for $a = \tfrac12$ and $a = 2$.'
+    hints:
+      - >-
+        By symmetry $x^* = y^*$, and $x^* + ax^* = 1$.
+      - >-
+        Use $1 - x^* - ay^* = 0$ to simplify the diagonal of $J$. Then $\det J = (x^*)^2(1 - a^2)$.
+    steps:
+      - math: 'x^* = y^* = \frac{1}{1 + a}'
+        why: On the diagonal both nullcline equations become $(1 + a)x = 1$.
+        check:
+          type: equal
+          lhs: '1 - 1/(1 + a) - a/(1 + a)'
+          rhs: '0'
+          vars: [a]
+          domain: [0.1, 3]
+      - math: 'f_x = 1 - 2x - ay = (1 - x - ay) - x = -x^*'
+        why: The bracket vanishes at the equilibrium; similarly $g_y = -y^*$, and $f_y = -ax^*$, $g_x = -ay^*$.
+        check:
+          type: derivative
+          var: x
+          f: 'x*(1 - x - a*y)'
+          answer: '1 - 2*x - a*y'
+      - math: '\operatorname{tr}J = -2x^* < 0,\quad \det J = (x^*)^2(1 - a^2) > 0 \iff -1 < a < 1'
+        why: With $a > 0$, stable (a node) for $0 < a < 1$ and a saddle for $a > 1$.
+        check:
+          type: inequality
+          var: a
+          lhs: '1 - a**2'
+          rel: '>'
+          rhs: '0'
+          answer: 'Interval.open(-1, 1)'
+      - math: 'a = \tfrac12:\ -\tfrac23\begin{pmatrix} 1 & \tfrac12 \\ \tfrac12 & 1 \end{pmatrix}\ \text{stable node};\quad a = 2:\ -\tfrac13\begin{pmatrix} 1 & 2 \\ 2 & 1 \end{pmatrix}\ \text{saddle}'
+        why: Evaluate with $x^* = \frac23$ and $x^* = \frac13$.
+        check:
+          type: classify
+          matrix: [['-2/3', '-1/3'], ['-1/3', '-2/3']]
+          kind: stable node
+    answer: '$x^* = y^* = \frac{1}{1 + a}$; stable for $0 < a < 1$, saddle for $a > 1$. $a = \frac12$: stable node at $(\frac23, \frac23)$; $a = 2$: saddle at $(\frac13, \frac13)$.'
+    commonMistakes:
+      - >-
+        Leaving the diagonal as $1 - 2x^* - ay^*$ and not simplifying; it equals $-x^*$.
+      - >-
+        Concluding the coexistence point is always stable because the trace is negative; the determinant decides.
+    verify:
+      type: multi
+      parts:
+        - type: inequality
+          var: a
+          lhs: '1 - a**2'
+          rel: '>'
+          rhs: '0'
+          answer: 'Interval.open(-1, 1)'
+        - type: classify
+          matrix: [['-2/3', '-1/3'], ['-1/3', '-2/3']]
+          kind: stable node
+        - type: classify
+          matrix: [['-1/3', '-2/3'], ['-2/3', '-1/3']]
+          kind: saddle
+
+  - id: diffeq.competing-species.p10
+    difficulty: 3
+    statement: 'Two fish species in a pond (in thousands) obey $x^{\prime} = x(1.5 - x - 0.5y)$, $y^{\prime} = y(2 - y - 0.75x)$. Find all equilibria and classify the coexistence point. Is coexistence stable?'
+    hints:
+      - >-
+        Solve $x + 0.5y = 1.5$ and $0.75x + y = 2$.
+      - >-
+        At coexistence, $J = \begin{pmatrix} -x^* & -0.5x^* \\ -0.75y^* & -y^* \end{pmatrix}$.
+    steps:
+      - math: 'x = 1.5 - 0.5y \;\Rightarrow\; 0.75(1.5 - 0.5y) + y = 2 \;\Rightarrow\; y = 1.4,\ x = 0.8'
+        why: Substitution; $0.625y = 0.875$.
+        check:
+          type: solve
+          var: y
+          equation: '0.75*(1.5 - 0.5*y) + y = 2'
+          solutions: ['7/5']
+      - math: '(0, 0),\ (1.5, 0),\ (0, 2),\ (0.8, 1.4)'
+        why: Together with extinction and the two single-species states.
+        check:
+          type: equilibria
+          vars: [x, y]
+          rhs: ['x*(3/2 - x - y/2)', 'y*(2 - y - 3*x/4)']
+          points: [[0, 0], ['3/2', 0], [0, 2], ['4/5', '7/5']]
+      - math: 'J(0.8, 1.4) = \begin{pmatrix} -0.8 & -0.4 \\ -1.05 & -1.4 \end{pmatrix}:\ T = -2.2,\ D = 0.7'
+        why: $D = 1.12 - 0.42$; $T^2 - 4D = 4.84 - 2.8 > 0$, a stable node.
+        check:
+          type: classify
+          matrix: [['-4/5', '-2/5'], ['-21/20', '-7/5']]
+          kind: stable node
+    answer: 'Equilibria $(0, 0)$, $(1.5, 0)$, $(0, 2)$, $(0.8, 1.4)$. The coexistence point is a stable node ($\sigma_1\sigma_2 = 1 > \alpha_1\alpha_2 = 0.375$): both species persist, about 800 and 1400 fish.'
+    commonMistakes:
+      - >-
+        Using $g_x = -0.75$ instead of $-0.75y^* = -1.05$.
+      - >-
+        Solving the linear system with a sign slip and getting a point off the nullclines; check both equations.
+    verify:
+      type: multi
+      parts:
+        - type: equilibria
+          vars: [x, y]
+          rhs: ['x*(3/2 - x - y/2)', 'y*(2 - y - 3*x/4)']
+          points: [[0, 0], ['3/2', 0], [0, 2], ['4/5', '7/5']]
+        - type: classify
+          matrix: [['-4/5', '-2/5'], ['-21/20', '-7/5']]
+          kind: stable node
+
+  - id: diffeq.competing-species.p11
+    difficulty: 3
+    statement: 'For the bistable market model $x^{\prime} = x(3 - x - 2y)$, $y^{\prime} = y(2 - x - y)$, the saddle at $(1, 1)$ has Jacobian $\begin{pmatrix} -1 & -2 \\ -1 & -1 \end{pmatrix}$. Find its eigenvalues and eigenvectors, and give the direction in which the separatrix (the stable manifold) enters $(1, 1)$.'
+    hints:
+      - >-
+        $\lambda^2 - T\lambda + D = \lambda^2 + 2\lambda - 1$.
+      - >-
+        The stable direction belongs to the negative eigenvalue $-1 - \sqrt2$.
+    steps:
+      - math: '\lambda^2 + 2\lambda - 1 = 0 \;\Rightarrow\; \lambda = -1 \pm \sqrt2'
+        why: $T = -2$, $D = 1 - 2 = -1$.
+        check:
+          type: solve
+          var: r
+          equation: 'r**2 + 2*r - 1 = 0'
+          solutions: ['-1 + sqrt(2)', '-1 - sqrt(2)']
+      - math: '\lambda = -1 - \sqrt2:\ \begin{pmatrix} \sqrt2 & -2 \\ -1 & \sqrt2 \end{pmatrix}\mathbf{v} = 0 \;\Rightarrow\; \mathbf{v} = \begin{pmatrix} \sqrt2 \\ 1 \end{pmatrix}'
+        why: The first row says $\sqrt2\,v_1 = 2v_2$.
+      - math: '\lambda = -1 + \sqrt2:\ \mathbf{v} = \begin{pmatrix} \sqrt2 \\ -1 \end{pmatrix}'
+        why: The unstable direction points from the saddle toward the two monopoly states.
+        check:
+          type: eigen
+          matrix: [['-1', '-2'], ['-1', '-1']]
+          eigenvalues: ['-1 + sqrt(2)', '-1 - sqrt(2)']
+          eigenvectors:
+            - {value: '-1 + sqrt(2)', vector: ['sqrt(2)', '-1']}
+      - math: '\text{separatrix tangent to } y - 1 = \tfrac{1}{\sqrt2}(x - 1)'
+        why: By Hartman–Grobman the stable manifold is tangent to the stable eigenvector. Near $(1, 1)$, states above this line go to $(0, 2)$, states below go to $(3, 0)$.
+    answer: '$\lambda = -1 \pm \sqrt2$; unstable eigenvector $(\sqrt2, -1)$, stable eigenvector $(\sqrt2, 1)$. The separatrix enters $(1, 1)$ along the direction $(\sqrt2, 1)$, slope $1/\sqrt2$.'
+    commonMistakes:
+      - >-
+        Taking the stable manifold along the unstable eigenvector.
+      - >-
+        Using $\lambda^2 + T\lambda + D$ and getting the signs of the eigenvalues wrong.
+    verify:
+      type: eigen
+      matrix: [['-1', '-2'], ['-1', '-1']]
+      eigenvalues: ['-1 + sqrt(2)', '-1 - sqrt(2)']
+      eigenvectors:
+        - {value: '-1 - sqrt(2)', vector: ['sqrt(2)', '1']}
+        - {value: '-1 + sqrt(2)', vector: ['sqrt(2)', '-1']}
+
+  - id: diffeq.competing-species.p12
+    difficulty: 3
+    statement: 'In $x^{\prime} = x(2 - x - y)$, $y^{\prime} = y(1 - y - \beta x)$ with $\beta > 0$: (a) for which $\beta$ is $(2, 0)$ stable, so that $y$ cannot invade? (b) For $\beta = \tfrac14$, find the coexistence point and classify it.'
+    hints:
+      - >-
+        $J(2, 0)$ is triangular with eigenvalues $-2$ and $1 - 2\beta$.
+      - >-
+        For (b), solve $x + y = 2$, $\frac14 x + y = 1$.
+    steps:
+      - math: 'J(2, 0) = \begin{pmatrix} -2 & -2 \\ 0 & 1 - 2\beta \end{pmatrix}'
+        why: The lower-right entry is the invasion rate of $y$ at $x = 2$.
+        check:
+          type: derivative
+          var: y
+          f: 'y*(1 - y - b*x)'
+          answer: '1 - 2*y - b*x'
+      - math: '1 - 2\beta < 0 \iff \beta > \tfrac12'
+        why: Then both eigenvalues are negative and $(2, 0)$ is a stable node.
+        check:
+          type: inequality
+          var: b
+          lhs: '1 - 2*b'
+          rel: '<'
+          rhs: '0'
+          answer: 'Interval.open(1/2, oo)'
+      - math: '\beta = \tfrac14:\ \tfrac34x = 1 \;\Rightarrow\; (x^*, y^*) = \left(\tfrac43, \tfrac23\right)'
+        why: Subtract the nullcline equations.
+        check:
+          type: equilibria
+          vars: [x, y]
+          rhs: ['x*(2 - x - y)', 'y*(1 - y - x/4)']
+          points: [[0, 0], [2, 0], [0, 1], ['4/3', '2/3']]
+      - math: 'J = \begin{pmatrix} -\tfrac43 & -\tfrac43 \\ -\tfrac16 & -\tfrac23 \end{pmatrix}:\ T = -2,\ D = \tfrac23,\ T^2 - 4D = \tfrac43'
+        why: A stable node; with $\beta = \frac14 < \frac12$ the species coexist.
+        check:
+          type: classify
+          matrix: [['-4/3', '-4/3'], ['-1/6', '-2/3']]
+          kind: stable node
+    answer: '(a) $\beta > \frac12$. (b) $(\frac43, \frac23)$, a stable node.'
+    commonMistakes:
+      - >-
+        Writing the invasion rate as $1 - \beta$ (forgetting that $x = 2$ at the equilibrium).
+      - >-
+        Calling the coexistence point a spiral; competition gives real eigenvalues.
+    verify:
+      type: multi
+      parts:
+        - type: inequality
+          var: b
+          lhs: '1 - 2*b'
+          rel: '<'
+          rhs: '0'
+          answer: 'Interval.open(1/2, oo)'
+        - type: classify
+          matrix: [['-4/3', '-4/3'], ['-1/6', '-2/3']]
+          kind: stable node

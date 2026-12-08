@@ -1,9 +1,145 @@
 ---
 id: diffeq.modeling-population-finance
 title: "Modeling: population and finance"
-status: planned
+status: ready
 prerequisites:
   - diffeq.autonomous-equations
   - diffeq.linear-integrating-factor
-estMinutes: 25
+  - diffeq.bernoulli
+estMinutes: 50
+description: Model growth with the exponential, logistic and Gompertz laws, add harvesting, and treat savings, loans and annuities as linear equations with continuous compounding.
+summary:
+  - label: Exponential growth
+    tex: 'P^{\prime} = rP,\quad P = P_0e^{rt},\quad t_{\text{double}} = \tfrac{\ln 2}{r}'
+  - label: Logistic growth
+    tex: 'P^{\prime} = rP\left(1 - \tfrac{P}{K}\right),\quad P = \frac{K}{1 + \frac{K - P_0}{P_0}e^{-rt}}'
+  - label: Harvesting
+    tex: 'P^{\prime} = rP\left(1 - \tfrac PK\right) - H \ \ (\text{quota}),\qquad - EP \ \ (\text{effort})'
+  - label: Savings or loan
+    tex: 'S^{\prime} = rS + k,\quad S = -\tfrac kr + \left(S_0 + \tfrac kr\right)e^{rt}'
+  - label: Payment to clear a loan in T years
+    tex: 'k = \frac{rS_0}{1 - e^{-rT}}'
 ---
+
+## Growth rate per individual
+
+Every population model in this lesson starts from the **per-capita growth rate** $\dfrac{1}{P}\dfrac{dP}{dt}$: births minus deaths per individual per unit time. What we assume about it determines the model.
+
+- **Constant per-capita rate** $r$: $P^{\prime} = rP$, exponential growth (Malthus). Bacteria with unlimited food, money at a fixed interest rate, the early phase of an epidemic.
+- **Per-capita rate decreasing linearly with crowding**, $r(1 - P/K)$: the **logistic** equation (Verhulst, 1838). Growth is nearly exponential while $P \ll K$, then slows, and $P$ levels off at the **carrying capacity** $K$.
+- **Per-capita rate decreasing with $\ln P$**: the **Gompertz** equation $P^{\prime} = rP\ln(K/P)$, used for tumor growth and actuarial tables.
+
+### The logistic equation in detail
+
+From the phase line (previous lesson): $0$ is unstable, $K$ is stable, and solutions starting between them are S-shaped with an inflection point at $K/2$, where growth is fastest. The equation is separable (or Bernoulli), and the solution is
+$$
+P(t) = \frac{K}{1 + A e^{-rt}},\qquad A = \frac{K - P_0}{P_0}.
+$$
+
+<Definition term="Harvesting">
+Removing individuals at a rate $h$. **Constant-quota** harvesting subtracts a fixed $H$: $P^{\prime} = rP(1 - P/K) - H$. **Constant-effort** harvesting removes a fixed fraction $E$ of the population per unit time: $P^{\prime} = rP(1 - P/K) - EP$.
+</Definition>
+
+Quota harvesting is dangerous: it creates an unstable threshold, and past $H = rK/4$ the stock collapses (a saddle-node bifurcation). Effort harvesting is safer: it just lowers the stable equilibrium to $K(1 - E/r)$ as long as $E < r$.
+
+## Money is a population too
+
+A balance $S$ in an account earning interest rate $r$ compounded continuously grows by $rS$ per year. Deposits add, withdrawals and loan payments subtract. With a continuous stream of $k$ dollars per year:
+$$
+\frac{dS}{dt} = rS + k.
+$$
+This is linear with constant coefficients; its equilibrium $S^{*} = -k/r$ is **unstable** (because $r > 0$), which is why a debt that is not paid down fast enough grows without bound.
+
+<Theorem name="Continuous annuity and loan formulas">
+With $S^{\prime} = rS + k$ and $S(0) = S_0$:
+$$
+S(t) = -\frac{k}{r} + \left(S_0 + \frac{k}{r}\right)e^{rt}.
+$$
+- Saving $k$ per year from $S_0 = 0$: $S(t) = \dfrac{k}{r}\left(e^{rt} - 1\right)$.
+- Repaying a loan $S_0$ with payments $k$ per year (write the equation as $S^{\prime} = rS - k$): it is paid off at time $T$ exactly when $k = \dfrac{rS_0}{1 - e^{-rT}}$.
+</Theorem>
+
+Real loans compound monthly, but continuous models are within a fraction of a percent for typical rates and are much easier to reason about.
+
+<KeyIdea>Population and money obey the same law: (rate of change) = (per-unit growth rate) × (amount) + (outside inflows) − (outside outflows). Identify those three pieces, and the equation writes itself.</KeyIdea>
+
+<SlopeField preset="logistic" />
+
+## Worked examples
+
+<WorkedExample title="Fitting a logistic model">
+A wildlife reserve stocks $1000$ deer. Its carrying capacity is estimated at $10\,000$. After $2$ years there are $2000$ deer. Assuming logistic growth, find $r$ and predict the herd after $6$ years.
+
+<Solution>
+$A = \frac{10\,000 - 1000}{1000} = 9$, so $P = \dfrac{10\,000}{1 + 9e^{-rt}}$. From $P(2) = 2000$: $1 + 9e^{-2r} = 5$, so $e^{-2r} = \frac49$ and $r = \frac12\ln\frac94 \approx 0.405$ per year. Then $e^{-6r} = \left(\frac49\right)^3 = \frac{64}{729}$ and
+$$
+P(6) = \frac{10\,000}{1 + 9\cdot\frac{64}{729}} = \frac{10\,000}{1 + \frac{64}{81}} = \frac{810\,000}{145} \approx 5586\ \text{deer}.
+$$
+Notice the trick: we never needed $r$ itself, only $e^{-2r}$.
+</Solution>
+</WorkedExample>
+
+<WorkedExample title="Applied: maximum sustainable yield with constant effort">
+A fishery grows logistically with $r = 0.4$ per year and $K = 8000$ tons. Fishing with effort $E$ removes $EP$ tons per year. Find the equilibrium stock and the sustained yield as functions of $E$, and the effort that maximizes the yield.
+
+<Solution>
+$P^{\prime} = 0.4P(1 - P/8000) - EP = P\left(0.4 - E - \frac{0.4P}{8000}\right)$. The nonzero equilibrium is
+$$
+P^{*} = 8000\left(1 - \frac{E}{0.4}\right),
+$$
+stable for $0 \le E < 0.4$ (the logistic shape is preserved, just with a lower capacity). The yield at equilibrium is
+$$
+Y(E) = EP^{*} = 8000E - 20\,000E^{2},
+$$
+a downward parabola maximized at $E = 0.2 = r/2$, giving $Y = 800$ tons/year with the stock at $P^{*} = 4000 = K/2$. This is the same maximum $rK/4$ as for quota harvesting, but now if the stock is accidentally knocked down it **recovers**, instead of crashing.
+</Solution>
+</WorkedExample>
+
+<WorkedExample title="Applied: a 30-year mortgage">
+You borrow $200\,000$ dollars at $6\%$ interest compounded continuously and pay $k$ dollars per year continuously. What $k$ pays the loan off in $30$ years, and how much do you pay in total?
+
+<Solution>
+$S^{\prime} = 0.06S - k$, $S(0) = 200\,000$. Then $S(t) = \frac{k}{0.06} + \left(200\,000 - \frac{k}{0.06}\right)e^{0.06t}$. Setting $S(30) = 0$:
+$$
+k = \frac{0.06 \cdot 200\,000}{1 - e^{-1.8}} = \frac{12\,000}{0.8347} \approx 14\,376\ \text{dollars per year},
+$$
+about $1198$ dollars a month. Total paid: $30k \approx 431\,000$ dollars, more than twice the amount borrowed. Check the alternative: the payment $12\,000$ per year would only cover the interest, and the balance would never fall (it is the equilibrium of the equation).
+</Solution>
+</WorkedExample>
+
+<WorkedExample title="Gompertz growth by substitution">
+Solve $P^{\prime} = 0.1P\ln\dfrac{1000}{P}$, $P(0) = 100$ (a tumor, in cells × $10^{6}$).
+
+<Solution>
+Let $u = \ln P$. Then $u^{\prime} = P^{\prime}/P = 0.1(\ln 1000 - u)$, a **linear** equation with equilibrium $\ln 1000$:
+$$
+u = \ln 1000 + (\ln 100 - \ln 1000)e^{-0.1t} = \ln 1000 - (\ln 10)\,e^{-0.1t}.
+$$
+So $P = 1000\cdot 10^{-e^{-0.1t}}$, which rises from $100$ toward $1000$. Unlike the logistic curve, the Gompertz curve is asymmetric: its inflection point is at $K/e \approx 368$, not $K/2$.
+</Solution>
+</WorkedExample>
+
+<Callout kind="ee" title="Why an engineer cares">
+- **Capacitor charging and a savings account are the same equation**: $S^{\prime} = rS + k$ with $r < 0$ is an RC circuit; with $r > 0$ it is an unstable system. Engineers will recognize $e^{rt}$ with $r > 0$ as a pole in the right half-plane.
+- **Logistic curves are everywhere in engineering**: technology adoption forecasts, the sigmoid activation in neural networks ($\sigma(x) = 1/(1 + e^{-x})$ solves $\sigma^{\prime} = \sigma(1 - \sigma)$), soft saturation in amplifier models, and battery state-of-charge curves.
+- **Economic decisions in projects**: comparing a cheaper transformer with higher losses against an efficient one is a present-value (continuous annuity) calculation.
+</Callout>
+
+<Callout kind="warning">
+- The logistic constant is $A = \frac{K - P_0}{P_0}$, not $\frac{P_0}{K}$ or $K - P_0$. Check it by plugging in $t = 0$.
+- In a loan, the payment is an **outflow**: $S^{\prime} = rS - k$. Getting the sign wrong turns a loan into a savings account.
+- Use the same time units for $r$ and $k$ (both per year or both per month), and a decimal rate ($6\% = 0.06$).
+- Quota harvesting and effort harvesting behave very differently; read which one the problem describes.
+- Exponential growth is a short-term model; extrapolating it decades ahead usually gives absurd numbers.
+</Callout>
+
+<Callout kind="tip" title="Fit a logistic curve from three equally spaced data points">
+Because $1/P$ satisfies a linear equation, $\frac1P = \frac1K + \left(\frac{1}{P_0} - \frac1K\right)e^{-rt}$, three measurements $P_0, P_1, P_2$ at times $0, T, 2T$ determine everything. The differences $\frac1{P_0} - \frac1{P_1}$ and $\frac1{P_1} - \frac1{P_2}$ are in ratio $1 : e^{-rT}$, which gives $r$, and then $K$ follows. Verhulst himself used this to fit the population of Belgium, and it is the method behind the last practice problem.
+</Callout>
+
+## Further reading
+
+- Paul Dawkins, [*Modeling with First Order Differential Equations*](https://tutorial.math.lamar.edu/Classes/DE/Modeling.aspx), Paul's Online Notes: population and interest examples.
+- Jeffrey Chasnov, [*Differential Equations*, §3.4 Applications](https://math.libretexts.org/Bookshelves/Differential_Equations/Differential_Equations_(Chasnov)/03:_First-Order_ODEs/3.04:_Applications), LibreTexts: compound interest and the continuous mortgage.
+- Jiří Lebl, [*Notes on Diffy Qs*, §1.6 Autonomous equations](https://www.jirka.org/diffyqs/html/auteq_section.html): logistic growth and harvesting.
+- Boyce and DiPrima, *Elementary Differential Equations*, §2.3 (Example 2, a car loan) and §2.5 (logistic growth and harvesting).

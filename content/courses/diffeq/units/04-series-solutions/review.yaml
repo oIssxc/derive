@@ -1,0 +1,447 @@
+unit: diffeq.series-solutions
+title: Series solutions · mixed exam review
+problems:
+  - id: diffeq.series-solutions.review.r01
+    topic: diffeq.ordinary-points
+    difficulty: 1
+    statement: 'Find the recurrence relation and the general power-series solution of $y^{\prime\prime} - y = 0$ about $x_0 = 0$ through $x^5$, and recognize the two series.'
+    hints:
+      - >-
+        Substitute $y = \sum a_nx^n$, so $y^{\prime\prime} = \sum (n + 2)(n + 1)a_{n+2}x^n$ after shifting the index.
+      - >-
+        The recurrence links $a_{n+2}$ to $a_n$, so even and odd coefficients separate.
+    steps:
+      - math: '\sum_{n=0}^{\infty}\bigl[(n + 2)(n + 1)a_{n+2} - a_n\bigr]x^n = 0'
+        why: Shift the second-derivative sum so both sums carry $x^n$, then every coefficient must vanish.
+      - math: 'a_{n+2} = \frac{a_n}{(n + 2)(n + 1)}'
+        why: Solve for the highest-index coefficient. Unlike $y^{\prime\prime} + y = 0$ there is no alternating sign.
+      - math: 'a_2 = \frac{a_0}{2},\ a_4 = \frac{a_0}{24},\qquad a_3 = \frac{a_1}{6},\ a_5 = \frac{a_1}{120}'
+        why: Iterate from $a_0 = y(0)$ and $a_1 = y^{\prime}(0)$; the pattern is $a_{2k} = \frac{a_0}{(2k)!}$, $a_{2k+1} = \frac{a_1}{(2k + 1)!}$.
+      - math: 'y = a_0\left(1 + \frac{x^2}{2} + \frac{x^4}{24} + \cdots\right) + a_1\left(x + \frac{x^3}{6} + \frac{x^5}{120} + \cdots\right)'
+        why: The two series are $\cosh x$ and $\sinh x$, matching the characteristic roots $\pm 1$.
+        expr: 'a0*(1 + x**2/2 + x**4/24) + a1*(x + x**3/6 + x**5/120)'
+    answer: '$a_{n+2} = \dfrac{a_n}{(n + 2)(n + 1)}$; $y = a_0\left(1 + \frac{x^2}{2} + \frac{x^4}{24}\right) + a_1\left(x + \frac{x^3}{6} + \frac{x^5}{120}\right) + \cdots = a_0\cosh x + a_1\sinh x$'
+    commonMistakes:
+      - >-
+        Carrying over the alternating signs from $y^{\prime\prime} + y = 0$.
+      - >-
+        Shifting the index of only one sum, so the powers of $x$ do not line up.
+    verify:
+      type: ode-series
+      var: x
+      func: y
+      ode: "y'' - y = 0"
+      x0: 0
+      order: 5
+      free: [a0, a1]
+      polynomial: 'a0*(1 + x**2/2 + x**4/24) + a1*(x + x**3/6 + x**5/120)'
+
+  - id: diffeq.series-solutions.review.r02
+    topic: diffeq.frobenius
+    difficulty: 1
+    statement: 'Show that $x = 0$ is a regular singular point of $x^2y^{\prime\prime} + xy^{\prime} + (x - 4)y = 0$, find the indicial roots, and say what form the second solution may take.'
+    hints:
+      - >-
+        Write $p = \frac{1}{x}$ and $q = \frac{x - 4}{x^2}$; check that $xp$ and $x^2q$ have finite limits at $0$.
+      - >-
+        The indicial equation is $r(r - 1) + p_0r + q_0 = 0$ with $p_0 = \lim xp$ and $q_0 = \lim x^2q$.
+    steps:
+      - math: 'xp = 1 \to 1,\qquad x^2q = x - 4 \to -4'
+        why: Both limits are finite, so $x = 0$ is regular singular ($p$ itself blows up, so it is not ordinary).
+        check:
+          type: limit
+          var: x
+          expr: 'x**2*(x - 4)/x**2'
+          to: 0
+          value: '-4'
+      - math: 'r(r - 1) + r - 4 = r^2 - 4 = 0'
+        why: Substitute $p_0 = 1$, $q_0 = -4$.
+      - math: 'r_1 = 2,\qquad r_2 = -2'
+        why: The roots differ by the integer $4$.
+      - math: 'y_2 = Cy_1\ln x + x^{-2}\sum_{n\ge0}b_nx^n'
+        why: When the roots differ by a positive integer the smaller root may fail to give a second series, and a logarithm term may appear ($C$ can turn out to be $0$).
+    answer: 'Regular singular point; $r = 2$ and $r = -2$; $y_1 = x^2\sum a_nx^n$, and $y_2$ may contain $y_1\ln x$ because the roots differ by an integer'
+    commonMistakes:
+      - >-
+        Using $q_0 = \lim xq$ instead of $\lim x^2q$.
+      - >-
+        Assuming that roots differing by an integer always force a logarithm; it may or may not appear.
+    verify:
+      type: solve
+      var: r
+      equation: 'r*(r - 1) + r - 4 = 0'
+      solutions: ['2', '-2']
+
+  - id: diffeq.series-solutions.review.r03
+    topic: diffeq.bessel-legendre
+    difficulty: 1
+    statement: 'Identify $x^2y^{\prime\prime} + xy^{\prime} + \left(x^2 - \tfrac14\right)y = 0$ as a Bessel equation, give its order, and write the general solution for $x > 0$ in elementary functions.'
+    hints:
+      - >-
+        Compare with $x^2y^{\prime\prime} + xy^{\prime} + (x^2 - \nu^2)y = 0$.
+      - >-
+        $J_{1/2}(x) = \sqrt{\frac{2}{\pi x}}\sin x$ and $J_{-1/2}(x) = \sqrt{\frac{2}{\pi x}}\cos x$.
+    steps:
+      - math: '\nu^2 = \tfrac14 \Rightarrow \nu = \tfrac12'
+        why: The constant term in the bracket is $-\nu^2$.
+      - math: 'y = C_1J_{1/2}(x) + C_2J_{-1/2}(x)'
+        why: For non-integer $\nu$, $J_\nu$ and $J_{-\nu}$ are independent, so no $Y_\nu$ is needed.
+      - math: 'y = \frac{C_1\sin x + C_2\cos x}{\sqrt x}'
+        why: Half-integer Bessel functions are elementary; absorb $\sqrt{2/\pi}$ into the constants.
+        expr: 'C1*sin(x)/sqrt(x) + C2*cos(x)/sqrt(x)'
+    answer: '$\nu = \frac12$; $y = \dfrac{C_1\sin x + C_2\cos x}{\sqrt x}$'
+    commonMistakes:
+      - >-
+        Taking $\nu = \frac14$ instead of $\sqrt{1/4} = \frac12$.
+      - >-
+        Adding $Y_{1/2}$ as a third solution; a second-order equation has only two independent solutions.
+    verify:
+      type: ode
+      var: x
+      func: y
+      ode: "x**2*y'' + x*y' + (x**2 - 1/4)*y = 0"
+      solution: 'C1*sin(x)/sqrt(x) + C2*cos(x)/sqrt(x)'
+
+  - id: diffeq.series-solutions.review.r04
+    topic: diffeq.ordinary-points
+    difficulty: 1
+    statement: 'Without solving, give a lower bound for the radius of convergence of a power-series solution of $(x^2 + 9)y^{\prime\prime} + y^{\prime} + xy = 0$ about $x_0 = 4$.'
+    hints:
+      - >-
+        The singular points are the zeros of the leading coefficient, including complex ones.
+      - >-
+        The radius is at least the distance from $x_0$ to the nearest singular point in the complex plane.
+    steps:
+      - math: 'x^2 + 9 = 0 \Rightarrow x = \pm 3i'
+        why: Dividing by $x^2 + 9$ makes $p$ and $q$ blow up only there.
+      - math: '\lvert 4 - 3i\rvert = \sqrt{4^2 + 3^2} = 5'
+        why: Distance in the complex plane from $4$ to $\pm 3i$ (both are equally far).
+        expr: 'sqrt(4**2 + 3**2)'
+      - math: '\rho \ge 5'
+        why: The series converges at least on $\lvert x - 4\rvert < 5$, i.e. $-1 < x < 9$.
+    answer: '$\rho \ge 5$'
+    commonMistakes:
+      - >-
+        Concluding there are no singular points because $x^2 + 9$ has no real zeros, and so claiming $\rho = \infty$.
+      - >-
+        Measuring the distance from $0$ instead of from $x_0 = 4$, giving $3$.
+    verify:
+      type: value
+      expr: 'sqrt(4**2 + 3**2)'
+      value: '5'
+
+  - id: diffeq.series-solutions.review.r05
+    topic: diffeq.ordinary-points
+    difficulty: 2
+    statement: 'Solve Hermite''s equation $y^{\prime\prime} - 2xy^{\prime} + 4y = 0$, $y(0) = 1$, $y^{\prime}(0) = 0$, by power series. Show that the series terminates.'
+    hints:
+      - >-
+        Substitute $y = \sum a_nx^n$; the term $-2xy^{\prime}$ contributes $-2na_n$ to the coefficient of $x^n$.
+      - >-
+        You should get $a_{n+2} = \frac{2(n - 2)}{(n + 2)(n + 1)}a_n$. What happens at $n = 2$?
+    steps:
+      - math: '(n + 2)(n + 1)a_{n+2} - 2na_n + 4a_n = 0'
+        why: Collect the coefficient of $x^n$; $xy^{\prime} = \sum na_nx^n$ needs no shift.
+      - math: 'a_{n+2} = \frac{2(n - 2)}{(n + 2)(n + 1)}a_n'
+        why: Solve for the highest-index coefficient.
+      - math: 'a_2 = -2a_0 = -2,\qquad a_4 = 0 \cdot a_2 = 0'
+        why: At $n = 2$ the factor $n - 2$ vanishes, so every later even coefficient is $0$. The odd ones are $0$ because $a_1 = y^{\prime}(0) = 0$.
+      - math: 'y = 1 - 2x^2'
+        why: The solution is a polynomial, a multiple of the Hermite polynomial $H_2 = 4x^2 - 2$.
+        expr: '1 - 2*x**2'
+    answer: '$a_{n+2} = \dfrac{2(n - 2)}{(n + 2)(n + 1)}a_n$; $y = 1 - 2x^2$'
+    commonMistakes:
+      - >-
+        Shifting the index on the $xy^{\prime}$ term too, which misaligns the powers.
+      - >-
+        Continuing past $a_4 = 0$ as if later even terms could be nonzero.
+    verify:
+      type: ode
+      var: x
+      func: y
+      ode: "y'' - 2*x*y' + 4*y = 0"
+      solution: '1 - 2*x**2'
+      ics:
+        y(0): 1
+        y'(0): 0
+
+  - id: diffeq.series-solutions.review.r06
+    topic: diffeq.frobenius
+    difficulty: 2
+    statement: 'Use the method of Frobenius about $x = 0$ to solve $2x^2y^{\prime\prime} - xy^{\prime} + (1 + x)y = 0$ for $x > 0$. Find both indicial roots, the recurrence, the first four terms of the solution for the larger root, and closed forms.'
+    hints:
+      - >-
+        $p_0 = -\frac12$, $q_0 = \frac12$; multiply the indicial equation by $2$: $2r^2 - 3r + 1 = 0$.
+      - >-
+        Substituting $y = \sum a_nx^{n+r}$ gives $\bigl[2(n + r)(n + r - 1) - (n + r) + 1\bigr]a_n = -a_{n-1}$; factor the bracket.
+      - >-
+        For $r = 1$ the coefficients are $a_n = \frac{(-2)^n}{(2n + 1)!}$; compare with the series of $\frac{\sin u}{u}$, $u = \sqrt{2x}$.
+    steps:
+      - math: '2r^2 - 3r + 1 = 0 \Rightarrow r = 1,\ \tfrac12'
+        why: The roots differ by $\frac12$, not an integer, so two Frobenius series exist.
+        check:
+          type: solve
+          var: r
+          equation: '2*r**2 - 3*r + 1 = 0'
+          solutions: ['1', '1/2']
+      - math: '\bigl(2(n + r) - 1\bigr)(n + r - 1)a_n = -a_{n-1}'
+        why: The bracket $2s^2 - 3s + 1$ with $s = n + r$ factors as $(2s - 1)(s - 1)$.
+      - math: 'r = 1:\ n(2n + 1)a_n = -a_{n-1},\quad y_1 = x\left(1 - \frac x3 + \frac{x^2}{30} - \frac{x^3}{630} + \cdots\right)'
+        why: $a_1 = -\frac13$, $a_2 = \frac{1}{30}$, $a_3 = -\frac{1}{630}$.
+        check:
+          type: taylor
+          var: x
+          f: 'sin(sqrt(2*x))/sqrt(2*x)'
+          x0: 0
+          order: 3
+          polynomial: '1 - x/3 + x**2/30 - x**3/630'
+      - math: 'y_1 = \sqrt{\tfrac x2}\sin\sqrt{2x},\qquad y_2 = \sqrt x\cos\sqrt{2x}'
+        why: The $r = 1$ series is $x\cdot\frac{\sin u}{u}$ with $u = \sqrt{2x}$; the $r = \frac12$ recurrence $n(2n - 1)a_n = -a_{n-1}$ gives $\sqrt x\cos u$.
+      - math: 'y = \sqrt x\left(C_1\sin\sqrt{2x} + C_2\cos\sqrt{2x}\right)'
+        why: The general solution for $x > 0$.
+        expr: 'sqrt(x)*(C1*sin(sqrt(2*x)) + C2*cos(sqrt(2*x)))'
+    answer: '$r = 1, \frac12$; $y_1 = x\left(1 - \frac x3 + \frac{x^2}{30} - \frac{x^3}{630} + \cdots\right)$; $y = \sqrt x\left(C_1\sin\sqrt{2x} + C_2\cos\sqrt{2x}\right)$'
+    commonMistakes:
+      - >-
+        Forgetting to divide by the leading $2$ when computing $p_0$ and $q_0$.
+      - >-
+        Shifting the $xy$ term the wrong way: it raises the power by one, so it pairs $a_{n-1}$ with $a_n$.
+    verify:
+      type: ode
+      var: x
+      func: y
+      ode: "2*x**2*y'' - x*y' + (1 + x)*y = 0"
+      solution: 'sqrt(x)*(C1*sin(sqrt(2*x)) + C2*cos(sqrt(2*x)))'
+
+  - id: diffeq.series-solutions.review.r07
+    topic: diffeq.bessel-legendre
+    difficulty: 2
+    statement: 'Find the general solution of $x^2y^{\prime\prime} + xy^{\prime} + (4x^2 - 9)y = 0$ for $x > 0$, and the solution bounded as $x \to 0^{+}$.'
+    hints:
+      - >-
+        Let $s = 2x$. The equation becomes Bessel's equation in $s$ with $\nu^2 = 9$.
+      - >-
+        $\nu = 3$ is an integer, so the second solution is $Y_3$, which is unbounded at $0$.
+    steps:
+      - math: 's = 2x:\ s^2y_{ss} + sy_s + (s^2 - 9)y = 0'
+        why: The terms $x^2y^{\prime\prime}$ and $xy^{\prime}$ are unchanged by scaling, and $4x^2 = s^2$.
+      - math: 'y = C_1J_3(2x) + C_2Y_3(2x)'
+        why: For integer order $J_{-3} = -J_3$ is not independent, so use $Y_3$.
+        expr: 'C1*besselj(3, 2*x) + C2*bessely(3, 2*x)'
+      - math: 'y = C_1J_3(2x)\ \text{(bounded)}'
+        why: $Y_3(s) \sim -\frac{2!}{\pi}\left(\frac{2}{s}\right)^3$ blows up at $0$, so boundedness forces $C_2 = 0$.
+    answer: '$y = C_1J_3(2x) + C_2Y_3(2x)$; bounded solution $y = C_1J_3(2x)$'
+    commonMistakes:
+      - >-
+        Writing $J_3(x)$ and forgetting the scale factor $2$ from $4x^2 = (2x)^2$.
+      - >-
+        Using $J_{-3}$ as the second solution; for integer order it is a multiple of $J_3$.
+    verify:
+      type: ode
+      var: x
+      func: y
+      ode: "x**2*y'' + x*y' + (4*x**2 - 9)*y = 0"
+      solution: 'C1*besselj(3, 2*x) + C2*bessely(3, 2*x)'
+      domain: [0.3, 3]
+
+  - id: diffeq.series-solutions.review.r08
+    topic: diffeq.bessel-legendre
+    difficulty: 2
+    statement: 'For Legendre''s equation with $n = 2$, $(1 - x^2)y^{\prime\prime} - 2xy^{\prime} + 6y = 0$, use the recurrence $a_{k+2} = \dfrac{(k - 2)(k + 3)}{(k + 2)(k + 1)}a_k$ to find the general series solution through $x^5$. Which part is a polynomial?'
+    hints:
+      - >-
+        Start the even chain from $a_0$ and the odd chain from $a_1$.
+      - >-
+        At $k = 2$ the factor $k - 2$ vanishes, so the even chain stops.
+    steps:
+      - math: 'a_2 = \frac{(-2)(3)}{2}a_0 = -3a_0,\qquad a_4 = 0'
+        why: Put $k = 0$, then $k = 2$, which gives a zero factor.
+      - math: 'a_3 = \frac{(-1)(4)}{6}a_1 = -\tfrac23a_1,\qquad a_5 = \frac{(1)(6)}{20}a_3 = -\tfrac15a_1'
+        why: The odd chain never hits a zero factor, so it is an infinite series (it diverges at $x = \pm 1$).
+      - math: 'y = a_0(1 - 3x^2) + a_1\left(x - \tfrac23x^3 - \tfrac15x^5 - \cdots\right)'
+        why: The even part is the polynomial $1 - 3x^2 = -2P_2(x)$; the odd part is a multiple of the Legendre function $Q_2$.
+        expr: 'a0*(1 - 3*x**2) + a1*(x - 2*x**3/3 - x**5/5)'
+    answer: '$y = a_0(1 - 3x^2) + a_1\left(x - \frac23x^3 - \frac15x^5 - \cdots\right)$; the even part $1 - 3x^2 = -2P_2(x)$ is the polynomial'
+    commonMistakes:
+      - >-
+        Expecting the odd chain to terminate too; for even $n$ only the even chain stops.
+      - >-
+        Sign errors in $(k - 2)$ for $k < 2$.
+    verify:
+      type: ode-series
+      var: x
+      func: y
+      ode: "(1 - x**2)*y'' - 2*x*y' + 6*y = 0"
+      x0: 0
+      order: 5
+      free: [a0, a1]
+      polynomial: 'a0*(1 - 3*x**2) + a1*(x - 2*x**3/3 - x**5/5)'
+
+  - id: diffeq.series-solutions.review.r09
+    topic: diffeq.ordinary-points
+    difficulty: 2
+    statement: 'An LC circuit whose capacitor stiffens with time obeys (in scaled units) $q^{\prime\prime} + (1 + t^2)q = 0$, $q(0) = 1$, $q^{\prime}(0) = 0$. Find the series solution through $t^6$ and estimate $q(0.5)$.'
+    hints:
+      - >-
+        The coefficient of $t^n$ gives $(n + 2)(n + 1)a_{n+2} + a_n + a_{n-2} = 0$ (with $a_{-1} = a_{-2} = 0$).
+      - >-
+        $a_1 = 0$ and the recurrence steps by two, so all odd coefficients vanish.
+    steps:
+      - math: '(n + 2)(n + 1)a_{n+2} + a_n + a_{n-2} = 0'
+        why: The $t^2q$ term raises every power by two, so it contributes $a_{n-2}$ to the coefficient of $t^n$. This is a three-term recurrence.
+      - math: 'a_2 = -\tfrac12,\quad a_4 = -\frac{a_2 + a_0}{12} = -\tfrac{1}{24}'
+        why: $n = 0$ gives $2a_2 + a_0 = 0$; $n = 2$ gives $12a_4 + a_2 + a_0 = 0$.
+      - math: 'a_6 = -\frac{a_4 + a_2}{30} = \frac{13}{720}'
+        why: $n = 4$ gives $30a_6 + a_4 + a_2 = 0$, and $-\frac1{24} - \frac12 = -\frac{13}{24}$.
+      - math: 'q \approx 1 - \frac{t^2}{2} - \frac{t^4}{24} + \frac{13t^6}{720}'
+        why: Odd terms vanish because $q^{\prime}(0) = 0$.
+        expr: '1 - t**2/2 - t**4/24 + 13*t**6/720'
+      - math: 'q(0.5) \approx 1 - 0.125 - 0.0026 + 0.0003 \approx 0.873'
+        why: The terms shrink quickly for $t = 0.5$, so a few suffice. The charge drops a little faster than $\cos t$ ($\cos 0.5 \approx 0.878$) because the stiffening raises the frequency.
+        check:
+          type: value
+          expr: '1 - 0.5**2/2 - 0.5**4/24 + 13*0.5**6/720'
+          value: '0.8727'
+          tol: 0.0001
+    answer: '$q \approx 1 - \dfrac{t^2}{2} - \dfrac{t^4}{24} + \dfrac{13t^6}{720}$, and $q(0.5) \approx 0.873$'
+    commonMistakes:
+      - >-
+        Dropping the $a_{n-2}$ term and getting the series of $\cos t$.
+      - >-
+        Shifting $t^2q$ by the wrong amount ($a_{n+2}$ or $a_{n-1}$).
+    verify:
+      type: ode-series
+      var: t
+      func: q
+      ode: "q'' + (1 + t**2)*q = 0"
+      x0: 0
+      order: 6
+      ics:
+        q(0): 1
+        q'(0): 0
+      polynomial: '1 - t**2/2 - t**4/24 + 13*t**6/720'
+
+  - id: diffeq.series-solutions.review.r10
+    topic: diffeq.frobenius
+    difficulty: 3
+    statement: 'Bessel''s equation of order $0$, $xy^{\prime\prime} + y^{\prime} + xy = 0$, has the double indicial root $r = 0$ and $y_1 = J_0(x) = 1 - \frac{x^2}{4} + \frac{x^4}{64} - \cdots$. Find the second solution in the form $y_2 = J_0(x)\ln x + b_2x^2 + b_4x^4 + \cdots$ through $x^4$.'
+    hints:
+      - >-
+        Substitute $y_2 = y_1\ln x + v$. Since $y_1$ solves the equation, the logarithms cancel and you get $xv^{\prime\prime} + v^{\prime} + xv = -2y_1^{\prime}$.
+      - >-
+        $-2y_1^{\prime} = x - \frac{x^3}{8} + \cdots$. Put $v = b_2x^2 + b_4x^4$ and note $x(v^{\prime\prime}) + v^{\prime}$ sends $x^k$ to $k^2x^{k-1}$.
+    steps:
+      - math: 'xv^{\prime\prime} + v^{\prime} + xv = -2y_1^{\prime}'
+        why: Differentiating $y_1\ln x$ produces $\ln x$ terms that cancel (because $y_1$ is a solution) plus the leftover $2y_1^{\prime} + \frac{y_1}{x} - \frac{y_1}{x}$ pieces; only $2y_1^{\prime}$ survives.
+      - math: '4b_2x + (16b_4 + b_2)x^3 = x - \tfrac18x^3'
+        why: $x^k$ maps to $k^2x^{k-1}$ under $xv^{\prime\prime} + v^{\prime}$, and $xv$ shifts $b_2x^2$ to $b_2x^3$.
+      - math: 'b_2 = \tfrac14,\qquad b_4 = \frac{-\frac18 - \frac14}{16} = -\tfrac{3}{128}'
+        why: Match the $x$ and $x^3$ coefficients.
+        check:
+          type: value
+          expr: '(-Rational(1, 8) - Rational(1, 4))/16'
+          value: '-3/128'
+      - math: 'y_2 = J_0(x)\ln x + \frac{x^2}{4} - \frac{3x^4}{128} + \cdots'
+        why: This is the logarithmic second solution; up to adding a multiple of $J_0$ it equals $\frac\pi2Y_0(x)$, which is why $Y_0$ is unbounded at $0$.
+    answer: '$y_2 = J_0(x)\ln x + \dfrac{x^2}{4} - \dfrac{3x^4}{128} + \cdots$'
+    commonMistakes:
+      - >-
+        Trying a second plain power series for the repeated root $r = 0$; it just reproduces $J_0$.
+      - >-
+        Getting the sign of the forcing term wrong: it is $-2y_1^{\prime}$, which is $+x$ at lowest order.
+    verify:
+      type: multi
+      parts:
+        - type: ode
+          var: x
+          func: y
+          ode: "x*y'' + y' + x*y = 0"
+          solution: 'pi/2*bessely(0, x) + (log(2) - 0.57721566490153286)*besselj(0, x)'
+          domain: [0.2, 2]
+        - type: value
+          expr: '(pi/2*bessely(0, 0.05) + (log(2) - 0.57721566490153286)*besselj(0, 0.05) - besselj(0, 0.05)*log(0.05) - 0.05**2/4)/0.05**4'
+          value: '-3/128'
+          tol: 0.0001
+
+  - id: diffeq.series-solutions.review.r11
+    topic: diffeq.bessel-legendre
+    difficulty: 3
+    statement: 'The surface of a unit sphere is held at potential $V(\theta) = \cos^2\theta$. Inside, $u(r, \theta) = \sum c_nr^nP_n(\cos\theta)$. Expand $\cos^2\theta$ in Legendre polynomials, write $u$, and check that it is harmonic by converting to Cartesian coordinates.'
+    hints:
+      - >-
+        With $s = \cos\theta$, write $s^2$ as $\alpha P_0(s) + \beta P_2(s)$ using $P_2 = \frac12(3s^2 - 1)$.
+      - >-
+        $r^2P_2(\cos\theta) = \frac12(3z^2 - r^2)$ with $z = r\cos\theta$ and $r^2 = x^2 + y^2 + z^2$.
+    steps:
+      - math: 's^2 = \tfrac13P_0(s) + \tfrac23P_2(s)'
+        why: $\frac23\cdot\frac12(3s^2 - 1) = s^2 - \frac13$, so add $\frac13$.
+        check:
+          type: equal
+          lhs: 'x**2'
+          rhs: 'legendre(0, x)/3 + 2*legendre(2, x)/3'
+          domain: [-1, 1]
+      - math: 'c_0 = \tfrac13,\quad c_2 = \tfrac23,\quad c_n = 0\ \text{otherwise}'
+        why: At $r = 1$ the series must equal the boundary data; Legendre polynomials are orthogonal, so the expansion is unique.
+      - math: 'u = \tfrac13 + \tfrac23r^2P_2(\cos\theta)'
+        why: Each $r^nP_n(\cos\theta)$ is a solution of Laplace's equation regular at the center.
+      - math: 'u = \tfrac13 + \tfrac13\left(2z^2 - x^2 - y^2\right)'
+        why: Substitute $r^2P_2 = \frac12(3z^2 - x^2 - y^2 - z^2)$. Then $u_{xx} + u_{yy} + u_{zz} = \frac13(-2 - 2 + 4) = 0$.
+        expr: '1/3 + (2*z**2 - x**2 - y**2)/3'
+    answer: '$\cos^2\theta = \frac13P_0 + \frac23P_2$; $u = \frac13 + \frac23r^2P_2(\cos\theta) = \frac13 + \frac13(2z^2 - x^2 - y^2)$'
+    commonMistakes:
+      - >-
+        Writing $u = \cos^2\theta$ inside the sphere as well; that is not harmonic.
+      - >-
+        Forgetting the $\frac13P_0$ term, which sets the average potential.
+    verify:
+      type: pde
+      vars: [x, y, z]
+      func: u
+      pde: 'u_xx + u_yy + u_zz = 0'
+      solution: '1/3 + (2*z**2 - x**2 - y**2)/3'
+      conditions:
+        - 'u(0, 0, z) = 1/3 + 2*z**2/3'
+
+  - id: diffeq.series-solutions.review.r12
+    topic: diffeq.bessel-legendre
+    difficulty: 3
+    statement: 'In a hollow circular waveguide of radius $a = 1$ cm, the lowest TM mode has $E_z \propto R(r)$ with $r^2R^{\prime\prime} + rR^{\prime} + k^2r^2R = 0$, $R$ bounded at $r = 0$ and $R(a) = 0$ (conducting wall). Find $R$, the allowed $k$, and the cutoff frequency $f_c = \dfrac{ck}{2\pi}$ with $c = 3\times 10^8$ m/s.'
+    hints:
+      - >-
+        With $s = kr$ this is Bessel's equation of order $0$; boundedness rules out $Y_0$.
+      - >-
+        $J_0(ka) = 0$, and the first zero of $J_0$ is $j_{0,1} \approx 2.4048$.
+    steps:
+      - math: 'R = C_1J_0(kr) + C_2Y_0(kr) \Rightarrow R = J_0(kr)'
+        why: $Y_0$ has a logarithmic singularity at $r = 0$, where the field must stay finite.
+        check:
+          type: ode
+          var: r
+          func: R
+          ode: "r**2*R'' + r*R' + 4*r**2*R = 0"
+          solution: 'C1*besselj(0, 2*r) + C2*bessely(0, 2*r)'
+      - math: 'J_0(ka) = 0 \Rightarrow ka = 2.4048'
+        why: The lowest mode uses the first zero of $J_0$.
+        check:
+          type: root
+          var: x
+          f: 'besselj(0, x)'
+          a: 2
+          b: 3
+          value: '2.404825557695773'
+      - math: 'k = \frac{2.4048}{0.01} = 240.48\ \text{m}^{-1}'
+        why: Convert $a$ to meters.
+      - math: 'f_c = \frac{(3\times 10^8)(240.48)}{2\pi} \approx 11.48\ \text{GHz}'
+        why: Below this frequency the TM01 mode cannot propagate; this is why waveguides act as high-pass filters.
+        expr: '3*10**8*2.404825557695773/(2*pi*0.01)'
+    answer: '$R = J_0(kr)$ with $k = \dfrac{2.4048}{a} \approx 240.5\ \text{m}^{-1}$; $f_c \approx 11.48$ GHz'
+    commonMistakes:
+      - >-
+        Keeping $Y_0$, which is infinite on the axis of the guide.
+      - >-
+        Using $\pi$ (the first zero of $\sin$) instead of the Bessel zero $2.4048$.
+    verify:
+      type: value
+      expr: '3*10**8*2.404825557695773/(2*pi*0.01)'
+      value: '1.1482196243e10'
+      tol: 1

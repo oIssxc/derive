@@ -1,8 +1,142 @@
 ---
 id: diffeq.competing-species
 title: Competing species
-status: planned
+status: ready
 prerequisites:
   - diffeq.linearization
-estMinutes: 25
+estMinutes: 40
+description: Two populations that share a resource either coexist at a stable node or one drives the other out; nullclines, Jacobians and one inequality decide which.
+summary:
+  - label: Competition model
+    tex: 'x^{\prime} = x(\varepsilon_1 - \sigma_1 x - \alpha_1 y),\qquad y^{\prime} = y(\varepsilon_2 - \sigma_2 y - \alpha_2 x)'
+  - label: Equilibria
+    tex: '(0, 0),\quad \left(\tfrac{\varepsilon_1}{\sigma_1}, 0\right),\quad \left(0, \tfrac{\varepsilon_2}{\sigma_2}\right),\quad (x^*, y^*) \text{ where the nullcline lines cross}'
+  - label: Jacobian at coexistence
+    tex: 'J = \begin{pmatrix} -\sigma_1 x^* & -\alpha_1 x^* \\ -\alpha_2 y^* & -\sigma_2 y^* \end{pmatrix},\quad \det J = x^*y^*(\sigma_1\sigma_2 - \alpha_1\alpha_2)'
+  - label: Coexistence criterion
+    tex: '\sigma_1\sigma_2 > \alpha_1\alpha_2:\ \text{stable node};\qquad \sigma_1\sigma_2 < \alpha_1\alpha_2:\ \text{saddle (exclusion)}'
+  - label: Invasion test at (K₁, 0)
+    tex: 'y \text{ invades } \iff \varepsilon_2 - \alpha_2\,\tfrac{\varepsilon_1}{\sigma_1} > 0'
 ---
+
+## Two species, one resource
+
+Suppose two species (or two companies, or two laser modes) draw on the same limited resource. Alone, each grows logistically. Together, each one's presence slows the other's growth. The simplest model that captures this, used by Lotka, Volterra and Gause, adds a **linear competition term** to each logistic equation:
+$$
+x^{\prime} = x(\varepsilon_1 - \sigma_1 x - \alpha_1 y),\qquad y^{\prime} = y(\varepsilon_2 - \sigma_2 y - \alpha_2 x),
+$$
+with all constants positive. Here $\varepsilon_i$ is the growth rate at low density, $\sigma_i$ measures crowding by one's own species (intraspecific competition), and $\alpha_i$ measures crowding by the **other** species (interspecific competition). Only $x, y \ge 0$ make sense, and both axes are invariant: if $y = 0$ at some time it stays $0$.
+
+The question that matters to an ecologist, an economist or a laser designer is: **does the system end with both players alive, or with one of them extinct?**
+
+## Nullclines are straight lines
+
+Each right-hand side is $x$ (or $y$) times a linear factor, so the nullclines are the axes plus two straight lines:
+
+- $x^{\prime} = 0$: the $y$-axis $x = 0$, and the line $\sigma_1 x + \alpha_1 y = \varepsilon_1$;
+- $y^{\prime} = 0$: the $x$-axis $y = 0$, and the line $\alpha_2 x + \sigma_2 y = \varepsilon_2$.
+
+That gives up to four equilibria: extinction $(0, 0)$, $x$ alone at its carrying capacity $(\varepsilon_1/\sigma_1, 0)$, $y$ alone at $(0, \varepsilon_2/\sigma_2)$, and possibly a **coexistence point** $(x^*, y^*)$ where the two slanted lines cross in the open first quadrant. How the two lines are arranged (which one is on top on each axis) decides everything, and there are exactly four arrangements.
+
+<NonlinearPhasePortrait preset="competing" />
+
+The widget uses $x^{\prime} = x(1 - x - ay)$, $y^{\prime} = y(1 - y - bx)$. With both coefficients below $1$, every orbit in the open quadrant ends at the coexistence point. Raise both above $1$ and the coexistence point turns into a saddle: drag the starting point across its stable manifold and watch the winner change.
+
+## Linearization at each equilibrium
+
+The Jacobian of the general model is
+$$
+J = \begin{pmatrix} \varepsilon_1 - 2\sigma_1 x - \alpha_1 y & -\alpha_1 x \\ -\alpha_2 y & \varepsilon_2 - 2\sigma_2 y - \alpha_2 x \end{pmatrix}.
+$$
+
+- At $(0, 0)$: $J = \operatorname{diag}(\varepsilon_1, \varepsilon_2)$, an **unstable node**. Small populations always grow.
+- At $(K_1, 0)$ with $K_1 = \varepsilon_1/\sigma_1$: $J = \begin{pmatrix} -\varepsilon_1 & -\alpha_1 K_1 \\ 0 & \varepsilon_2 - \alpha_2 K_1 \end{pmatrix}$ is triangular. Its eigenvalue $-\varepsilon_1$ is always negative (along the axis, $x$ returns to capacity); the other, $\varepsilon_2 - \alpha_2 K_1$, is the growth rate of a **few $y$ individuals** introduced into a world full of $x$. If it is negative, $y$ cannot invade and $(K_1, 0)$ is stable; if positive, it is a saddle.
+- At $(0, K_2)$ the same reasoning with the roles swapped.
+
+At the coexistence point, $\varepsilon_1 - \sigma_1 x^* - \alpha_1 y^* = 0$ simplifies the diagonal, and we get the clean form below.
+
+<Theorem name="Coexistence or exclusion">
+If the nullcline lines cross at $(x^*, y^*)$ with $x^*, y^* > 0$, then
+$$
+J(x^*, y^*) = \begin{pmatrix} -\sigma_1 x^* & -\alpha_1 x^* \\ -\alpha_2 y^* & -\sigma_2 y^* \end{pmatrix},\qquad \operatorname{tr}J < 0,\qquad \det J = x^*y^*(\sigma_1\sigma_2 - \alpha_1\alpha_2).
+$$
+If $\sigma_1\sigma_2 > \alpha_1\alpha_2$ the coexistence point is an asymptotically stable **node**: the species coexist. If $\sigma_1\sigma_2 < \alpha_1\alpha_2$ it is a **saddle**: almost every orbit ends with one species extinct, and which one depends on the initial state.
+</Theorem>
+
+<KeyIdea>Coexistence requires that each species limits **itself** more than it limits its competitor: $\sigma_1\sigma_2 > \alpha_1\alpha_2$. When the competition between species is stronger than the competition within them, one of them goes extinct. This is the **principle of competitive exclusion**.</KeyIdea>
+
+## Worked examples
+
+<WorkedExample title="Weak competition: coexistence">
+Analyze $x^{\prime} = x(1 - x - y)$, $y^{\prime} = y(0.75 - y - 0.5x)$ (Boyce–DiPrima's first example).
+
+<Solution>
+The slanted nullclines are $x + y = 1$ and $0.5x + y = 0.75$. Subtracting, $0.5x = 0.25$, so they cross at $(0.5, 0.5)$. The equilibria are $(0, 0)$, $(1, 0)$, $(0, 0.75)$, $(0.5, 0.5)$, and
+$$
+J = \begin{pmatrix} 1 - 2x - y & -x \\ -0.5y & 0.75 - 2y - 0.5x \end{pmatrix}.
+$$
+
+- $J(0, 0) = \operatorname{diag}(1, 0.75)$: unstable node.
+- $J(1, 0) = \begin{pmatrix} -1 & -1 \\ 0 & 0.25 \end{pmatrix}$: saddle. The invasion rate of $y$ is $0.75 - 0.5 = 0.25 > 0$, so $y$ can invade.
+- $J(0, 0.75) = \begin{pmatrix} 0.25 & 0 \\ -0.375 & -0.75 \end{pmatrix}$: saddle; $x$ can invade too.
+- $J(0.5, 0.5) = \begin{pmatrix} -0.5 & -0.5 \\ -0.25 & -0.5 \end{pmatrix}$: $T = -1$, $D = 0.125$, $T^2 - 4D = 0.5 > 0$: a **stable node**.
+
+Here $\sigma_1\sigma_2 = 1 > \alpha_1\alpha_2 = 0.5$. Every orbit with $x, y > 0$ approaches $(0.5, 0.5)$: the species coexist.
+</Solution>
+</WorkedExample>
+
+<WorkedExample title="Strong competition: one species wins">
+Analyze $x^{\prime} = x(1 - x - y)$, $y^{\prime} = y(0.5 - 0.25y - 0.75x)$.
+
+<Solution>
+The slanted nullclines $x + y = 1$ and $0.75x + 0.25y = 0.5$ (that is $3x + y = 2$) cross at $(0.5, 0.5)$. The axis equilibria are $(1, 0)$ and $(0, 2)$.
+$$
+J = \begin{pmatrix} 1 - 2x - y & -x \\ -0.75y & 0.5 - 0.5y - 0.75x \end{pmatrix}.
+$$
+
+- $J(1, 0) = \begin{pmatrix} -1 & -1 \\ 0 & -0.25 \end{pmatrix}$: stable node. $y$ cannot invade ($0.5 - 0.75 < 0$).
+- $J(0, 2) = \begin{pmatrix} -1 & 0 \\ -1.5 & -0.5 \end{pmatrix}$: stable node. $x$ cannot invade either.
+- $J(0.5, 0.5) = \begin{pmatrix} -0.5 & -0.5 \\ -0.375 & -0.125 \end{pmatrix}$: $D = 0.0625 - 0.1875 = -0.125 < 0$, a **saddle**.
+
+Now $\sigma_1\sigma_2 = 0.25 < \alpha_1\alpha_2 = 0.75$. The two stable manifolds of the saddle form a **separatrix** curve through $(0.5, 0.5)$; starting on one side, $x$ wins and the state goes to $(1, 0)$, on the other side $y$ wins and it goes to $(0, 2)$. The outcome depends on history, not only on the parameters.
+</Solution>
+</WorkedExample>
+
+<WorkedExample title="Mode competition in a two-mode laser">
+In Lamb's theory of a laser that can oscillate in two modes, the mode intensities obey
+$$
+I_1^{\prime} = I_1(2 - I_1 - 0.5\,I_2),\qquad I_2^{\prime} = I_2(2 - 0.5\,I_1 - I_2)
+$$
+(normalized gain $2$, self-saturation $1$, cross-saturation $0.5$). Do both modes lase?
+
+<Solution>
+The coexistence point solves $I_1 + 0.5I_2 = 2$ and $0.5I_1 + I_2 = 2$; by symmetry $I_1 = I_2 = \tfrac43$. By the theorem,
+$$
+J = -\tfrac43\begin{pmatrix} 1 & 0.5 \\ 0.5 & 1 \end{pmatrix},\qquad T = -\tfrac83,\qquad D = \tfrac{16}{9}(1 - 0.25) = \tfrac43 > 0,
+$$
+and $T^2 - 4D = \tfrac{64}{9} - \tfrac{48}{9} > 0$: a stable node. Both modes lase steadily. Laser physicists write the criterion with the **coupling constant** $C = \frac{\alpha_1\alpha_2}{\sigma_1\sigma_2}$: here $C = 0.25 < 1$ (weak coupling, simultaneous lasing). If the cross-saturation exceeds the self-saturation ($C > 1$), the coexistence point becomes a saddle and only one mode survives, chosen by the initial noise. That bistability is used in optical flip-flops.
+</Solution>
+</WorkedExample>
+
+<Callout kind="ee" title="Why an EE cares">
+The same equations govern **mode competition** wherever several oscillations share one gain medium or one power supply: longitudinal modes of a laser, two tones in an oscillator with a saturating amplifier, competing frequencies in a phase-locked system. "Weak coupling" ($C < 1$) gives a stable multi-mode output; "strong coupling" ($C > 1$) gives winner-take-all behavior, which is the principle behind a bistable latch: two stable states separated by a saddle whose stable manifold is the switching threshold.
+</Callout>
+
+<Callout kind="warning">
+- **Stopping at the coexistence point.** You must also classify the axis equilibria; the stable ones tell you who wins.
+- **A coexistence point outside the quadrant.** If the slanted nullclines cross at negative $x$ or $y$, that point is biologically meaningless; one species wins regardless of the start.
+- **Using $J$ with the diagonal not simplified.** At $(x^*, y^*)$ the diagonal is $-\sigma_1 x^*$ and $-\sigma_2 y^*$, not $\varepsilon_1 - 2\sigma_1 x^*$ left unevaluated; plug in carefully either way.
+- **Confusing $\alpha_1$ and $\alpha_2$.** $\alpha_1$ is the effect of $y$ on $x$ (in the $x$ equation).
+- **Claiming that the saddle case predicts a winner from the parameters alone.** In the saddle case, the initial condition decides.
+</Callout>
+
+<Callout kind="tip" title="Competition never oscillates">
+At the coexistence point, $T^2 - 4D = (\sigma_1 x^* - \sigma_2 y^*)^2 + 4\alpha_1\alpha_2 x^*y^* > 0$, so the eigenvalues are always **real**. Pure competition can give nodes and saddles but never spirals: populations approach equilibrium monotonically in the long run. If you compute a spiral at a competition equilibrium, recheck your algebra. Oscillations need an interaction with opposite signs, as in predator–prey.
+</Callout>
+
+## Further reading
+
+- Boyce and DiPrima, *Elementary Differential Equations*, §9.4 (competing species), the source of the two standard examples; Robert Gardner's [lecture notes on §9.4](https://faculty.etsu.edu/gardnerr/Differential-Equations/DE-BoyceDiprima5-notes/BoyceDiPrima5-9-4.pdf) summarize it.
+- Jiří Lebl, *Notes on Diffy Qs*, [§8.2 Stability and classification of isolated critical points](https://www.jirka.org/diffyqs/html/nlinstability_section.html), with exercises on competition models.
+- [*Interacting populations 1: competition*](https://sheffield.pressbooks.pub/introducingmathematicalbiology/chapter/interacting-populations-1-competition/), from *Introducing Mathematical Biology* (University of Sheffield): the four nullcline arrangements, drawn out.
+- Steven Strogatz, *Nonlinear Dynamics and Chaos*, §6.4 (rabbits versus sheep), the competition model with every case of the phase portrait sketched.

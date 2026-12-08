@@ -1,0 +1,451 @@
+topic: diffeq.lyapunov
+problems:
+  - id: diffeq.lyapunov.p01
+    difficulty: 1
+    statement: 'For $x^{\prime} = -x + 2y$, $y^{\prime} = -2x - y$, compute $\dot V$ for $V = x^2 + y^2$ and decide what Lyapunov''s theorem says about the origin.'
+    hints:
+      - >-
+        $\dot V = V_x\,x^{\prime} + V_y\,y^{\prime}$ with $V_x = 2x$, $V_y = 2y$.
+      - >-
+        The cross terms $4xy$ and $-4xy$ cancel.
+    steps:
+      - math: '\dot V = 2x(-x + 2y) + 2y(-2x - y)'
+        why: The chain rule along a trajectory; we never need the solution itself.
+      - math: '\dot V = -2x^2 + 4xy - 4xy - 2y^2 = -2x^2 - 2y^2'
+        why: Expand. The cross terms cancel, leaving a negative definite expression.
+        expr: '-2*x**2 - 2*y**2'
+      - math: '\dot V < 0 \text{ for } (x, y) \ne (0, 0) \;\Rightarrow\; \text{asymptotically stable}'
+        why: >-
+          $V$ is positive definite and $\dot V$ negative definite. Since this holds in the whole plane, every solution decays to the origin.
+    answer: '$\dot V = -2x^2 - 2y^2 < 0$ away from the origin, so the origin is asymptotically stable.'
+    commonMistakes:
+      - >-
+        Writing $\dot V = V_x + V_y$, forgetting to multiply by the right-hand sides.
+      - >-
+        Claiming only stability; a negative definite $\dot V$ gives asymptotic stability.
+    verify:
+      type: lyapunov
+      vars: [x, y]
+      rhs: ['-x + 2*y', '-2*x - y']
+      V: 'x**2 + y**2'
+      claim: asymptotically stable
+      vdot: '-2*x**2 - 2*y**2'
+
+  - id: diffeq.lyapunov.p02
+    difficulty: 1
+    statement: 'A $1$ kg mass on a spring with $k = 4$ N/m and no friction obeys $x^{\prime} = y$, $y^{\prime} = -4x$. Use the energy $V = 4x^2 + y^2$ (twice the mechanical energy) to classify the stability of the rest state.'
+    hints:
+      - >-
+        Compute $\dot V = 8x\,x^{\prime} + 2y\,y^{\prime}$.
+      - >-
+        Energy is conserved without friction.
+    steps:
+      - math: '\dot V = 8x\cdot y + 2y\cdot(-4x)'
+        why: The orbital derivative of the energy.
+      - math: '\dot V = 0'
+        why: Kinetic and potential energy trade back and forth exactly.
+        expr: '0'
+      - math: '\dot V \le 0 \;\Rightarrow\; \text{stable, not asymptotically stable}'
+        why: >-
+          Orbits stay on the ellipses $4x^2 + y^2 = k$: a small push gives a small oscillation forever, which never decays.
+    answer: '$\dot V = 0$: the origin is stable (a center) but not asymptotically stable.'
+    commonMistakes:
+      - >-
+        Calling the origin asymptotically stable because it is a minimum of the energy; the energy also has to decrease.
+      - >-
+        Concluding instability because $\dot V$ is not negative.
+    verify:
+      type: lyapunov
+      vars: [x, y]
+      rhs: ['y', '-4*x']
+      V: '4*x**2 + y**2'
+      claim: stable
+      vdot: '0'
+
+  - id: diffeq.lyapunov.p03
+    difficulty: 1
+    statement: 'Show that linearization is inconclusive for $x^{\prime} = y - x^3$, $y^{\prime} = -x - y^3$ at the origin, then decide its stability with $V = x^2 + y^2$.'
+    hints:
+      - >-
+        The Jacobian at the origin drops the cubic terms.
+      - >-
+        In $\dot V$ the terms $2xy$ and $-2xy$ cancel.
+    steps:
+      - math: 'J(0, 0) = \begin{pmatrix} 0 & 1 \\ -1 & 0 \end{pmatrix},\qquad \lambda = \pm i'
+        why: Purely imaginary eigenvalues, a linear center, which is the borderline case Hartman–Grobman does not cover.
+        check:
+          type: classify
+          matrix: [['0', '1'], ['-1', '0']]
+          kind: center
+      - math: '\dot V = 2x(y - x^3) + 2y(-x - y^3) = -2x^4 - 2y^4'
+        why: The rotation cancels; only the cubic damping is left.
+        expr: '-2*x**4 - 2*y**4'
+      - math: '\dot V < 0 \text{ for } (x, y) \ne (0, 0)'
+        why: >-
+          So the origin is asymptotically stable. The decay is slower than exponential, which is why the linearization could not detect it.
+    answer: 'Linearization gives a center ($\lambda = \pm i$), inconclusive; $\dot V = -2x^4 - 2y^4 < 0$ shows the origin is asymptotically stable.'
+    commonMistakes:
+      - >-
+        Concluding that the origin is a center because the linearization is.
+      - >-
+        Calling $-2x^4 - 2y^4$ only negative semidefinite; it vanishes only at the origin.
+    verify:
+      type: lyapunov
+      vars: [x, y]
+      rhs: ['y - x**3', '-x - y**3']
+      V: 'x**2 + y**2'
+      claim: asymptotically stable
+      vdot: '-2*x**4 - 2*y**4'
+
+  - id: diffeq.lyapunov.p04
+    difficulty: 2
+    statement: 'A damped spring $x^{\prime\prime} + 0.5x^{\prime} + 4x = 0$ is written $x^{\prime} = y$, $y^{\prime} = -4x - 0.5y$. Show with $V = 4x^2 + y^2$ that the rest state is stable, then use LaSalle''s principle to show it is asymptotically stable. Confirm with the linearization.'
+    hints:
+      - >-
+        $\dot V$ should be the friction power loss, a multiple of $-y^2$.
+      - >-
+        On the set $\dot V = 0$, that is $y = 0$, which solutions can stay?
+    steps:
+      - math: '\dot V = 8xy + 2y(-4x - 0.5y) = -y^2 \le 0'
+        why: Only the friction term survives. It vanishes on the whole $x$-axis, so Lyapunov's theorem alone gives stability.
+        expr: '-y**2'
+      - math: 'y \equiv 0 \Rightarrow y^{\prime} = -4x = 0 \Rightarrow x = 0'
+        why: >-
+          LaSalle: a solution trapped in $\{y = 0\}$ must have $y^{\prime} = 0$ too, which forces $x = 0$. Only the origin stays, so it is asymptotically stable.
+      - math: 'A = \begin{pmatrix} 0 & 1 \\ -4 & -0.5 \end{pmatrix}:\ T = -0.5,\ D = 4,\ T^2 - 4D < 0'
+        why: A stable spiral, consistent with LaSalle (an underdamped oscillation).
+        check:
+          type: classify
+          matrix: [['0', '1'], ['-4', '-1/2']]
+          kind: stable spiral
+    answer: '$\dot V = -y^2 \le 0$ gives stability; by LaSalle (only $x = y = 0$ stays in $y = 0$) the origin is asymptotically stable, a stable spiral.'
+    commonMistakes:
+      - >-
+        Stopping at stable because $\dot V$ is only semidefinite.
+      - >-
+        Claiming $\dot V = -y^2$ is negative definite; it is zero on the $x$-axis.
+    verify:
+      type: multi
+      parts:
+        - type: lyapunov
+          vars: [x, y]
+          rhs: ['y', '-4*x - y/2']
+          V: '4*x**2 + y**2'
+          claim: stable
+          vdot: '-y**2'
+        - type: classify
+          matrix: [['0', '1'], ['-4', '-1/2']]
+          kind: stable spiral
+
+  - id: diffeq.lyapunov.p05
+    difficulty: 2
+    statement: 'A damped pendulum (scaled) obeys $\theta^{\prime} = \omega$, $\omega^{\prime} = -\sin\theta - 0.5\,\omega$. Use the energy $V = 1 - \cos\theta + \tfrac12\omega^2$ to show that the hanging position is asymptotically stable for $\lvert\theta\rvert < \pi$.'
+    hints:
+      - >-
+        Near $\theta = 0$, $1 - \cos\theta > 0$, so $V$ is positive definite there.
+      - >-
+        $\dot V = \sin\theta\cdot\theta^{\prime} + \omega\,\omega^{\prime}$.
+    steps:
+      - math: 'V(0, 0) = 0,\quad V > 0 \text{ for } 0 < \theta^2 + \omega^2,\ \lvert\theta\rvert < 2\pi'
+        why: Potential energy $1 - \cos\theta$ plus kinetic energy, both nonnegative, zero only at the bottom.
+      - math: '\dot V = \sin\theta\,\omega + \omega(-\sin\theta - 0.5\omega) = -0.5\,\omega^2'
+        why: The gravity terms cancel; friction removes energy at rate $0.5\omega^2$.
+        expr: '-omega**2/2'
+      - math: '\omega \equiv 0 \Rightarrow \sin\theta = 0 \Rightarrow \theta = 0 \quad (\lvert\theta\rvert < \pi)'
+        why: >-
+          LaSalle: staying in $\{\omega = 0\}$ forces $\omega^{\prime} = -\sin\theta = 0$. Within $\lvert\theta\rvert < \pi$ only the bottom position qualifies.
+    answer: '$\dot V = -0.5\,\omega^2 \le 0$, and by LaSalle the only invariant set in $\omega = 0$ (with $\lvert\theta\rvert < \pi$) is the bottom, so $(0, 0)$ is asymptotically stable.'
+    commonMistakes:
+      - >-
+        Forgetting the restriction on $\theta$; $(\pm\pi, 0)$ also has $\omega = 0$ and is an equilibrium (the inverted pendulum).
+      - >-
+        Using $\cos\theta$ instead of $1 - \cos\theta$, which is not zero at the equilibrium.
+    verify:
+      type: lyapunov
+      vars: [theta, omega]
+      rhs: ['omega', '-sin(theta) - omega/2']
+      V: '1 - cos(theta) + omega**2/2'
+      claim: stable
+      vdot: '-omega**2/2'
+
+  - id: diffeq.lyapunov.p06
+    difficulty: 2
+    statement: 'Find $a > 0$ so that $V = x^2 + ay^2$ is a strict Lyapunov function for $x^{\prime} = -x - 2y^2$, $y^{\prime} = xy - y^3$, and conclude.'
+    hints:
+      - >-
+        Compute $\dot V$ with $a$ left as a letter and look for a cross term you can cancel.
+      - >-
+        The terms are $-4xy^2$ and $2axy^2$.
+    steps:
+      - math: '\dot V = 2x(-x - 2y^2) + 2ay(xy - y^3) = -2x^2 + (2a - 4)xy^2 - 2ay^4'
+        why: The cross term $xy^2$ can have either sign, so it must go.
+      - math: '2a - 4 = 0 \;\Rightarrow\; a = 2'
+        why: Choose the coefficient to cancel the indefinite term.
+        check:
+          type: solve
+          var: a
+          equation: '2*a - 4 = 0'
+          solutions: ['2']
+      - math: 'V = x^2 + 2y^2,\qquad \dot V = -2x^2 - 4y^4'
+        why: Negative except at the origin, so the origin is asymptotically stable.
+        expr: '-2*x**2 - 4*y**4'
+    answer: '$a = 2$: $V = x^2 + 2y^2$ gives $\dot V = -2x^2 - 4y^4 < 0$, so the origin is asymptotically stable.'
+    commonMistakes:
+      - >-
+        Trying $a = 1$ and concluding nothing can be said; the point of the free coefficient is to tune it.
+      - >-
+        Treating $-2x^2 - 4y^4$ as indefinite; both terms are nonpositive and vanish together only at the origin.
+    verify:
+      type: lyapunov
+      vars: [x, y]
+      rhs: ['-x - 2*y**2', 'x*y - y**3']
+      V: 'x**2 + 2*y**2'
+      claim: asymptotically stable
+      vdot: '-2*x**2 - 4*y**4'
+
+  - id: diffeq.lyapunov.p07
+    difficulty: 2
+    statement: 'For $x^{\prime} = -x + xy^2$, $y^{\prime} = -y + x^2y$, use $V = x^2 + y^2$ to find a disk $x^2 + y^2 < k$ in which every solution tends to the origin.'
+    hints:
+      - >-
+        $\dot V = -2(x^2 + y^2) + 4x^2y^2$. Bound the positive term by a function of $r^2 = x^2 + y^2$.
+      - >-
+        $x^2y^2 \le \tfrac14(x^2 + y^2)^2$ (AM–GM).
+    steps:
+      - math: '\dot V = 2x(-x + xy^2) + 2y(-y + x^2y) = -2(x^2 + y^2) + 4x^2y^2'
+        why: The orbital derivative.
+        expr: '-2*x**2 - 2*y**2 + 4*x**2*y**2'
+      - math: '\dot V \le -2r^2 + r^4 = -r^2(2 - r^2)'
+        why: Use $4x^2y^2 \le (x^2 + y^2)^2 = r^4$.
+      - math: '\dot V < 0 \text{ for } 0 < r^2 < 2'
+        why: >-
+          The level set $V < 2$ is the disk $r^2 < 2$, on which $\dot V < 0$ except at the origin. By Lyapunov's theorem it lies in the basin of attraction.
+    answer: 'Every solution starting in $x^2 + y^2 < 2$ tends to the origin.'
+    commonMistakes:
+      - >-
+        Using a region where $\dot V < 0$ that is not a level set of $V$; trajectories could leave it.
+      - >-
+        Concluding global stability; the points $(\pm1, \pm1)$ are equilibria, on the circle $r^2 = 2$.
+    verify:
+      type: lyapunov
+      vars: [x, y]
+      rhs: ['-x + x*y**2', '-y + x**2*y']
+      V: 'x**2 + y**2'
+      claim: asymptotically stable
+      vdot: '-2*x**2 - 2*y**2 + 4*x**2*y**2'
+      r: 0.9
+
+  - id: diffeq.lyapunov.p08
+    difficulty: 2
+    statement: 'The van der Pol oscillator with $\mu = 1$ is $x^{\prime} = y$, $y^{\prime} = -x + (1 - x^2)y$. Compute the rate of change of the tank energy $E = \tfrac12(x^2 + y^2)$, say where energy is pumped in and where it is removed, and classify the origin.'
+    hints:
+      - >-
+        $\dot E = x\,x^{\prime} + y\,y^{\prime}$.
+      - >-
+        The Jacobian at the origin is $\begin{pmatrix} 0 & 1 \\ -1 & 1 \end{pmatrix}$.
+    steps:
+      - math: '\dot E = xy + y\left(-x + (1 - x^2)y\right) = (1 - x^2)y^2'
+        why: The tank terms cancel; what is left is the power delivered by the nonlinear element.
+        check:
+          type: equal
+          lhs: 'x*y + y*(-x + (1 - x**2)*y)'
+          rhs: '(1 - x**2)*y**2'
+          vars: [x, y]
+      - math: '\lvert x\rvert < 1:\ \dot E \ge 0\ (\text{pumped});\qquad \lvert x\rvert > 1:\ \dot E \le 0\ (\text{removed})'
+        why: Negative resistance at small amplitude, positive resistance at large amplitude.
+      - math: 'J(0, 0) = \begin{pmatrix} 0 & 1 \\ -1 & 1 \end{pmatrix}:\ T = 1,\ D = 1,\ T^2 - 4D = -3'
+        why: >-
+          An unstable spiral: any small noise grows into oscillation. Together with the energy loss at large amplitude this traps orbits in a ring, so a limit cycle exists.
+        check:
+          type: classify
+          matrix: [['0', '1'], ['-1', '1']]
+          kind: unstable spiral
+    answer: '$\dot E = (1 - x^2)y^2$: energy is pumped in for $\lvert x\rvert < 1$ and removed for $\lvert x\rvert > 1$. The origin is an unstable spiral.'
+    commonMistakes:
+      - >-
+        Concluding the origin is stable because $\dot E \le 0$ somewhere; near the origin $\dot E \ge 0$.
+      - >-
+        Getting $\dot E = (1 - x^2)xy$ by multiplying by $x$ instead of $y$.
+    verify:
+      type: multi
+      parts:
+        - type: equal
+          lhs: 'x*y + y*(-x + (1 - x**2)*y)'
+          rhs: '(1 - x**2)*y**2'
+          vars: [x, y]
+        - type: classify
+          matrix: [['0', '1'], ['-1', '1']]
+          kind: unstable spiral
+
+  - id: diffeq.lyapunov.p09
+    difficulty: 3
+    statement: 'An LC tank driven by a tunnel-diode-like element with current $i = -3v + v^3$ gives, in normalized units, $v^{\prime\prime} + \varepsilon(-3 + 3v^2)v^{\prime} + v = 0$ with small $\varepsilon > 0$. Assuming a nearly sinusoidal steady oscillation $v \approx A\cos t$, use the energy balance over one cycle to predict the amplitude $A$.'
+    hints:
+      - >-
+        With $E = \tfrac12(v^2 + (v^{\prime})^2)$, $\dot E = \varepsilon(3 - 3v^2)(v^{\prime})^2$.
+      - >-
+        Substitute $v = A\cos t$, $v^{\prime} = -A\sin t$ and require $\int_0^{2\pi}\dot E\,dt = 0$. Use $\int_0^{2\pi}\sin^2 t\,dt = \pi$ and $\int_0^{2\pi}\cos^2 t\sin^2 t\,dt = \pi/4$.
+    steps:
+      - math: '\dot E = v^{\prime}v^{\prime\prime} + vv^{\prime} = \varepsilon(3 - 3v^2)(v^{\prime})^2'
+        why: The tank terms cancel, leaving the power supplied by the element. It is positive for $\lvert v\rvert < 1$ and negative beyond.
+      - math: '\int_0^{2\pi}(3 - 3A^2\cos^2 t)A^2\sin^2 t\,dt = A^2\pi\left(3 - \tfrac34A^2\right)'
+        why: The net energy gained over one cycle of the assumed oscillation (dropping the factor $\varepsilon$).
+        check:
+          type: definite
+          var: t
+          integrand: '(3 - 3*4*cos(t)**2)*4*sin(t)**2'
+          lower: 0
+          upper: '2*pi'
+          value: 0
+      - math: '3 - \tfrac34A^2 = 0 \;\Rightarrow\; A^2 = 4,\ A = 2'
+        why: A steady oscillation gains as much energy as it loses per cycle. $A = 0$ is the unstable rest state.
+        check:
+          type: solve
+          var: A
+          equation: '3 - 3*A**2/4 = 0'
+          solutions: ['2', '-2']
+    answer: '$A = 2$: the tank voltage settles to an oscillation of amplitude about $2$.'
+    commonMistakes:
+      - >-
+        Setting $3 - 3v^2 = 0$ and answering $A = 1$; that is where the element switches from pumping to absorbing, not where the cycle balances.
+      - >-
+        Averaging $\cos^2$ and $\sin^2$ separately: the average of the product $\cos^2 t\sin^2 t$ is $\tfrac18$, not $\tfrac12\cdot\tfrac12 = \tfrac14$.
+    verify:
+      type: multi
+      parts:
+        - type: solve
+          var: A
+          equation: '3 - 3*A**2/4 = 0'
+          solutions: ['2', '-2']
+        - type: definite
+          var: t
+          integrand: '(3 - 3*4*cos(t)**2)*4*sin(t)**2'
+          lower: 0
+          upper: '2*pi'
+          value: 0
+
+  - id: diffeq.lyapunov.p10
+    difficulty: 3
+    statement: 'For the damped oscillator $x^{\prime} = y$, $y^{\prime} = -x - y$, the energy $x^2 + y^2$ only gives $\dot V = -2y^2 \le 0$. Show that $V = x^2 + xy + y^2$ is positive definite and has a negative definite $\dot V$, so asymptotic stability follows without LaSalle.'
+    hints:
+      - >-
+        A quadratic form $Ax^2 + Bxy + Cy^2$ is positive definite iff $A > 0$ and $4AC - B^2 > 0$.
+      - >-
+        $V_x = 2x + y$, $V_y = x + 2y$.
+    steps:
+      - math: 'A = 1,\ B = 1,\ C = 1:\quad 4AC - B^2 = 3 > 0'
+        why: So $V$ is positive definite; its level curves are tilted ellipses.
+        check:
+          type: value
+          expr: '4*1*1 - 1**2'
+          value: '3'
+      - math: '\dot V = (2x + y)y + (x + 2y)(-x - y)'
+        why: The chain rule with the partial derivatives of $V$.
+      - math: '\dot V = 2xy + y^2 - x^2 - 3xy - 2y^2 = -x^2 - xy - y^2'
+        why: Expand and collect.
+        expr: '-x**2 - x*y - y**2'
+      - math: '-(x^2 + xy + y^2) < 0 \text{ for } (x, y) \ne (0, 0)'
+        why: It is minus the positive definite form $V$, so $\dot V = -V$ and $V$ decays like $e^{-t}$.
+    answer: '$4AC - B^2 = 3 > 0$ so $V > 0$; $\dot V = -x^2 - xy - y^2 = -V < 0$, so the origin is asymptotically stable.'
+    commonMistakes:
+      - >-
+        Testing positivity only on the axes; $x^2 + 3xy + y^2$ is positive on both axes but negative at $(1, -1)$.
+      - >-
+        Dropping the $y$ in $V_x = 2x + y$.
+    verify:
+      type: lyapunov
+      vars: [x, y]
+      rhs: ['y', '-x - y']
+      V: 'x**2 + x*y + y**2'
+      claim: asymptotically stable
+      vdot: '-x**2 - x*y - y**2'
+
+  - id: diffeq.lyapunov.p11
+    difficulty: 3
+    statement: 'A mass on a spring with aerodynamic-type cubic drag obeys $x^{\prime\prime} + (x^{\prime})^3 + x = 0$. Show that linearization at the origin is inconclusive, and prove asymptotic stability with an energy function and LaSalle''s principle.'
+    hints:
+      - >-
+        As a system, $x^{\prime} = y$, $y^{\prime} = -x - y^3$. The linear part has no damping.
+      - >-
+        Try $V = x^2 + y^2$; then ask which solutions can stay on $\{y = 0\}$.
+    steps:
+      - math: 'J(0, 0) = \begin{pmatrix} 0 & 1 \\ -1 & 0 \end{pmatrix}:\ \lambda = \pm i'
+        why: The cubic drag has zero derivative at rest, so the linearization is an undamped center, which decides nothing.
+        check:
+          type: classify
+          matrix: [['0', '1'], ['-1', '0']]
+          kind: center
+      - math: '\dot V = 2xy + 2y(-x - y^3) = -2y^4 \le 0'
+        why: Twice the drag power; zero on the whole $x$-axis, so Lyapunov alone gives stability.
+        expr: '-2*y**4'
+      - math: 'y \equiv 0 \Rightarrow y^{\prime} = -x = 0 \Rightarrow x = 0'
+        why: >-
+          LaSalle: no solution except the rest state can stay with zero velocity, so the origin is asymptotically stable (and globally so, since $V$ is a global bowl).
+    answer: 'Linearization gives a center ($\lambda = \pm i$); $V = x^2 + y^2$ has $\dot V = -2y^4 \le 0$, and LaSalle shows the origin is asymptotically stable.'
+    commonMistakes:
+      - >-
+        Concluding the motion is periodic because the linearization is a center.
+      - >-
+        Claiming exponential decay; cubic drag gives a slow, algebraic decay of the amplitude.
+    verify:
+      type: multi
+      parts:
+        - type: lyapunov
+          vars: [x, y]
+          rhs: ['y', '-x - y**3']
+          V: 'x**2 + y**2'
+          claim: stable
+          vdot: '-2*y**4'
+        - type: classify
+          matrix: [['0', '1'], ['-1', '0']]
+          kind: center
+
+  - id: diffeq.lyapunov.p12
+    difficulty: 3
+    statement: 'The normal form of an oscillator is $x^{\prime} = x - y - x(x^2 + y^2)$, $y^{\prime} = x + y - y(x^2 + y^2)$. Compute $\frac{d}{dt}(x^2 + y^2)$, derive the equation for $r = \sqrt{x^2 + y^2}$, solve it with $r(0) = 0.5$, and describe the limit cycle.'
+    hints:
+      - >-
+        With $V = x^2 + y^2$, the rotation terms $\mp xy$ cancel in $\dot V$.
+      - >-
+        $\dot V = 2rr^{\prime}$ gives $r^{\prime} = r(1 - r^2)$, a Bernoulli equation; substitute $w = r^{-2}$.
+    steps:
+      - math: '\dot V = 2x(x - y - xr^2) + 2y(x + y - yr^2) = 2r^2(1 - r^2)'
+        why: The cross terms cancel. $\dot V > 0$ inside the unit circle and $< 0$ outside it.
+        check:
+          type: equal
+          lhs: '2*x*(x - y - x*(x**2 + y**2)) + 2*y*(x + y - y*(x**2 + y**2))'
+          rhs: '2*(x**2 + y**2)*(1 - x**2 - y**2)'
+          vars: [x, y]
+      - math: 'r^{\prime} = r(1 - r^2)'
+        why: Divide $2rr^{\prime} = 2r^2(1 - r^2)$ by $2r$. In polar form the angle obeys $\theta^{\prime} = 1$.
+      - math: 'w = r^{-2}:\ w^{\prime} = -2w + 2 \;\Rightarrow\; w = 1 + Ce^{-2t}'
+        why: The Bernoulli substitution makes it linear. $r(0) = 0.5$ gives $w(0) = 4$, so $C = 3$.
+        check:
+          type: ode
+          var: t
+          func: w
+          ode: "w' = -2*w + 2"
+          solution: '1 + 3*exp(-2*t)'
+          ics:
+            "w(0)": 4
+      - math: 'r(t) = \frac{1}{\sqrt{1 + 3e^{-2t}}} \to 1'
+        why: >-
+          Every orbit except the origin approaches the unit circle while rotating at angular speed $1$: a stable limit cycle of amplitude $1$ and period $2\pi$. The origin, with $J = \begin{pmatrix} 1 & -1 \\ 1 & 1 \end{pmatrix}$, is an unstable spiral.
+        check:
+          type: classify
+          matrix: [['1', '-1'], ['1', '1']]
+          kind: unstable spiral
+    answer: '$\frac{d}{dt}(x^2 + y^2) = 2r^2(1 - r^2)$, $r^{\prime} = r(1 - r^2)$, $r(t) = (1 + 3e^{-2t})^{-1/2} \to 1$: the unit circle is a stable limit cycle (period $2\pi$).'
+    commonMistakes:
+      - >-
+        Treating the unit circle as a family of cycles as in a center; nearby orbits are not closed, they converge to it.
+      - >-
+        Forgetting that $r^{\prime} = r(1 - r^2)$ also has $r = 0$ as an (unstable) equilibrium.
+    verify:
+      type: ode
+      var: t
+      func: r
+      ode: "r' = r*(1 - r**2)"
+      solution: '1/sqrt(1 + 3*exp(-2*t))'
+      ics:
+        "r(0)": '1/2'

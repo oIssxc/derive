@@ -1,0 +1,529 @@
+topic: diffeq.predator-prey
+problems:
+  - id: diffeq.predator-prey.p01
+    difficulty: 1
+    statement: 'Find all equilibria of the predator–prey system $x^{\prime} = x(2 - y)$, $y^{\prime} = y(x - 3)$.'
+    hints:
+      - >-
+        Each right-hand side is a product. Pair a zero of the first with a zero of the second.
+      - >-
+        $x^{\prime} = 0$ when $x = 0$ or $y = 2$; $y^{\prime} = 0$ when $y = 0$ or $x = 3$.
+    steps:
+      - math: 'x = 0 \text{ or } y = 2;\qquad y = 0 \text{ or } x = 3'
+        why: Factor each equation and list the nullclines.
+      - math: 'x = 0,\ y = 0 \;\Rightarrow\; (0, 0)'
+        why: >-
+          Pairing $x = 0$ with $y = 0$. Pairing $x = 0$ with $x = 3$ is impossible, and so is $y = 2$ with $y = 0$.
+      - math: 'y = 2,\ x = 3 \;\Rightarrow\; (3, 2)'
+        why: >-
+          The coexistence point $(c/d, a/b)$ with $a = 2$, $b = 1$, $c = 3$, $d = 1$. Note the prey level comes from the predator equation.
+    answer: '$(0, 0)$ and $(3, 2)$'
+    commonMistakes:
+      - >-
+        Writing the coexistence point as $(2, 3)$; prey sit at the level where predators break even, $x = 3$.
+      - >-
+        Listing $(0, 2)$ or $(3, 0)$, which zero only one of the two equations.
+    verify:
+      type: equilibria
+      vars: [x, y]
+      rhs: ['x*(2 - y)', 'y*(x - 3)']
+      points: [[0, 0], [3, 2]]
+
+  - id: diffeq.predator-prey.p02
+    difficulty: 1
+    statement: 'For $x^{\prime} = x(2 - y)$, $y^{\prime} = y(x - 3)$, compute the Jacobian at the extinction equilibrium $(0, 0)$ and classify it. Which axis is the unstable direction, and what does that mean biologically?'
+    hints:
+      - >-
+        $J = \begin{pmatrix} 2 - y & -x \\ y & x - 3 \end{pmatrix}$ by the product rule.
+      - >-
+        At the origin $J$ is diagonal, so its eigenvalues are the diagonal entries.
+    steps:
+      - math: 'J(x, y) = \begin{pmatrix} 2 - y & -x \\ y & x - 3 \end{pmatrix}'
+        why: Differentiate $2x - xy$ and $xy - 3y$ with respect to $x$ and $y$.
+        check:
+          type: derivative
+          var: x
+          f: '2*x - x*y'
+          answer: '2 - y'
+      - math: 'J(0, 0) = \begin{pmatrix} 2 & 0 \\ 0 & -3 \end{pmatrix},\qquad \lambda = 2,\ -3'
+        why: Eigenvalues of opposite sign give a saddle.
+        check:
+          type: eigen
+          matrix: [['2', '0'], ['0', '-3']]
+          eigenvalues: ['2', '-3']
+      - math: '\mathbf v_{2} = (1, 0),\qquad \mathbf v_{-3} = (0, 1)'
+        why: >-
+          The unstable direction ($\lambda = 2$) is the $x$-axis: prey without predators grow like $e^{2t}$. The stable direction is the $y$-axis: predators without prey decay like $e^{-3t}$.
+    answer: 'A saddle; unstable along the $x$-axis (prey alone grow), stable along the $y$-axis (predators alone starve).'
+    commonMistakes:
+      - >-
+        Calling the origin stable because predators die out; one unstable direction is enough to make it unstable.
+      - >-
+        Forgetting that both axes are invariant, so orbits never reach the origin from the open quadrant.
+    verify:
+      type: classify
+      matrix: [['2', '0'], ['0', '-3']]
+      kind: saddle
+
+  - id: diffeq.predator-prey.p03
+    difficulty: 1
+    statement: 'Linearize $x^{\prime} = x(2 - y)$, $y^{\prime} = y(x - 3)$ at $(3, 2)$. Find the eigenvalues and say what the linearization predicts, and why that prediction is not conclusive.'
+    hints:
+      - >-
+        Substitute $(3, 2)$ into $J = \begin{pmatrix} 2 - y & -x \\ y & x - 3 \end{pmatrix}$.
+      - >-
+        The diagonal vanishes, so $\lambda^2 = -\det J$.
+    steps:
+      - math: 'J(3, 2) = \begin{pmatrix} 0 & -3 \\ 2 & 0 \end{pmatrix}'
+        why: At the coexistence point both factors $2 - y$ and $x - 3$ vanish, leaving zeros on the diagonal.
+      - math: '\lambda^2 + 6 = 0 \;\Rightarrow\; \lambda = \pm i\sqrt6'
+        why: The characteristic polynomial is $\lambda^2 - T\lambda + D$ with $T = 0$, $D = 6 = ac$.
+        check:
+          type: eigen
+          matrix: [['0', '-3'], ['2', '0']]
+          eigenvalues: ['I*sqrt(6)', '-I*sqrt(6)']
+      - math: '\text{linear center: } \operatorname{Re}\lambda = 0'
+        why: >-
+          Purely imaginary eigenvalues are the borderline case of Hartman–Grobman. The nonlinear terms could make it a spiral, so a conserved quantity is needed to confirm a center.
+        check:
+          type: classify
+          matrix: [['0', '-3'], ['2', '0']]
+          kind: center
+    answer: '$J = \begin{pmatrix} 0 & -3 \\ 2 & 0 \end{pmatrix}$, $\lambda = \pm i\sqrt6$: the linearization is a center, which is inconclusive for the nonlinear system.'
+    commonMistakes:
+      - >-
+        Concluding from the linearization alone that the orbits are closed.
+      - >-
+        Getting $\lambda = \pm\sqrt6$ by dropping the sign of $\det J$.
+    verify:
+      type: eigen
+      matrix: [['0', '-3'], ['2', '0']]
+      eigenvalues: ['I*sqrt(6)', '-I*sqrt(6)']
+
+  - id: diffeq.predator-prey.p04
+    difficulty: 2
+    statement: 'Find a conserved quantity $H(x, y)$ for $x^{\prime} = x(2 - y)$, $y^{\prime} = y(x - 3)$ in the open first quadrant, and its value on the orbit through $(1, 1)$.'
+    hints:
+      - >-
+        Divide to get $\frac{dy}{dx} = \frac{y(x - 3)}{x(2 - y)}$ and separate variables.
+      - >-
+        $\frac{2 - y}{y}\,dy = \frac{x - 3}{x}\,dx$. Integrate each side.
+    steps:
+      - math: '\frac{dy}{dx} = \frac{y(x - 3)}{x(2 - y)}'
+        why: The chain rule $\frac{dy}{dx} = \frac{y^{\prime}}{x^{\prime}}$ removes time.
+      - math: '\int\left(\frac2y - 1\right)dy = \int\left(1 - \frac3x\right)dx'
+        why: Separate, then split each fraction.
+      - math: '2\ln y - y = x - 3\ln x + C'
+        why: Both antiderivatives are elementary; $x, y > 0$ so no absolute values are needed.
+        check:
+          type: antiderivative
+          var: x
+          integrand: '1 - 3/x'
+          answer: 'x - 3*log(x)'
+      - math: 'H(x, y) = x - 3\ln x + y - 2\ln y,\qquad H(1, 1) = 2'
+        why: Move everything to one side. At $(1, 1)$ the logarithms vanish.
+        expr: 'x - 3*log(x) + y - 2*log(y)'
+    answer: '$H = x - 3\ln x + y - 2\ln y$; the orbit through $(1, 1)$ is $H = 2$.'
+    commonMistakes:
+      - >-
+        Separating as $\frac{y}{2 - y}\,dy$; the factor $y$ belongs with $dy$ in the denominator.
+      - >-
+        Sign errors that give $x + 3\ln x$; check by differentiating $H$ along the flow.
+    verify:
+      type: ode-implicit
+      var: x
+      func: y
+      M: 'y*(x - 3)'
+      N: '-x*(2 - y)'
+      F: 'x - 3*log(x) + y - 2*log(y)'
+      domain: [0.5, 4]
+      at: [1, 1]
+      C: 2
+
+  - id: diffeq.predator-prey.p05
+    difficulty: 2
+    statement: 'Rabbits $x$ and foxes $y$ on an island obey $x^{\prime} = 0.8x - 0.04xy$, $y^{\prime} = -0.5y + 0.01xy$ ($t$ in years). Find the coexistence equilibrium, linearize there, and estimate the period of small population cycles.'
+    hints:
+      - >-
+        The equilibrium is $(c/d, a/b)$.
+      - >-
+        At that point $J$ has zero diagonal; the eigenvalues are $\pm i\sqrt{ac}$.
+    steps:
+      - math: '(x^*, y^*) = \left(\frac{0.5}{0.01}, \frac{0.8}{0.04}\right) = (50, 20)'
+        why: Prey break even when $y = a/b$; predators break even when $x = c/d$.
+        check:
+          type: equilibria
+          vars: [x, y]
+          rhs: ['x*(4/5 - y/25)', 'y*(-1/2 + x/100)']
+          points: [[0, 0], [50, 20]]
+      - math: 'J(50, 20) = \begin{pmatrix} 0 & -0.04\cdot 50 \\ 0.01\cdot 20 & 0 \end{pmatrix} = \begin{pmatrix} 0 & -2 \\ 0.2 & 0 \end{pmatrix}'
+        why: Off-diagonal entries are $-bx^*$ and $dy^*$.
+      - math: '\lambda = \pm i\sqrt{0.4},\qquad \omega = \sqrt{ac} = \sqrt{0.4} \approx 0.632'
+        why: $\det J = 0.4 = ac$ and the trace is $0$.
+        check:
+          type: eigen
+          matrix: [['0', '-2'], ['1/5', '0']]
+          eigenvalues: ['I*sqrt(2/5)', '-I*sqrt(2/5)']
+      - math: 'T = \frac{2\pi}{\sqrt{0.4}} \approx 9.93\ \text{years}'
+        why: The angular frequency of the linear center gives the period of small cycles.
+        expr: '2*pi/sqrt(0.4)'
+    answer: 'Equilibrium $(50, 20)$; $\lambda = \pm i\sqrt{0.4}$; small cycles last about $9.93$ years.'
+    commonMistakes:
+      - >-
+        Using $T = 2\pi/(ac)$ or $2\pi\sqrt{ac}$; the angular frequency is $\sqrt{ac}$.
+      - >-
+        Applying the small-oscillation period to a large cycle, which is longer.
+    verify:
+      type: value
+      expr: '2*pi/sqrt(2/5)'
+      value: '9.934588'
+      tol: 1.0e-5
+
+  - id: diffeq.predator-prey.p06
+    difficulty: 2
+    statement: 'Food fish $x$ and sharks $y$ obey $x^{\prime} = x(2 - y)$, $y^{\prime} = y(x - 3)$. A fishery removes both at per-capita rate $E = 0.5$. Find all equilibria of the fished system and compare the long-run average populations before and after fishing.'
+    hints:
+      - >-
+        Fishing adds $-0.5x$ and $-0.5y$. Refactor each equation.
+      - >-
+        Over a closed cycle, the averages equal the coexistence equilibrium (Volterra's principle).
+    steps:
+      - math: 'x^{\prime} = x(1.5 - y),\qquad y^{\prime} = y(x - 3.5)'
+        why: Effort harvesting replaces $a$ by $a - E$ and $c$ by $c + E$.
+      - math: '(0, 0),\qquad (3.5, 1.5)'
+        why: Same structure as before, with the new parameters.
+        check:
+          type: equilibria
+          vars: [x, y]
+          rhs: ['x*(3/2 - y)', 'y*(x - 7/2)']
+          points: [[0, 0], ['7/2', '3/2']]
+      - math: '\bar x = 3 \to 3.5,\qquad \bar y = 2 \to 1.5'
+        why: >-
+          The system is still Lotka–Volterra, so cycles still close and $\int_0^T x^{\prime}/x\,dt = 0$ gives $\bar y = (a - E)/b$; likewise $\bar x = (c + E)/d$.
+    answer: 'Equilibria $(0, 0)$ and $(3.5, 1.5)$. Average fish rise from $3$ to $3.5$; average sharks fall from $2$ to $1.5$ (Volterra''s principle).'
+    commonMistakes:
+      - >-
+        Assuming fishing lowers both averages; it lowers the predator average but raises the prey average.
+      - >-
+        Writing $c - E$; harvesting adds to the predator death rate.
+    verify:
+      type: equilibria
+      vars: [x, y]
+      rhs: ['x*(2 - y) - x/2', 'y*(x - 3) - y/2']
+      points: [[0, 0], ['7/2', '3/2']]
+
+  - id: diffeq.predator-prey.p07
+    difficulty: 2
+    statement: 'Prey with a carrying capacity: $x^{\prime} = x\left(1 - \frac x4 - y\right)$, $y^{\prime} = y(x - 1)$. Find the equilibria with $x, y \ge 0$, and classify $(4, 0)$ and the coexistence point.'
+    hints:
+      - >-
+        Predators break even at $x = 1$; then the prey nullcline gives $y$.
+      - >-
+        $J = \begin{pmatrix} 1 - \frac x2 - y & -x \\ y & x - 1 \end{pmatrix}$.
+    steps:
+      - math: '(0, 0),\quad (4, 0),\quad \left(1, \tfrac34\right)'
+        why: >-
+          $y = 0$ with $x = 0$ or $x = 4$; or $x = 1$ with $1 - \frac14 - y = 0$.
+        check:
+          type: equilibria
+          vars: [x, y]
+          rhs: ['x*(1 - x/4 - y)', 'y*(x - 1)']
+          points: [[0, 0], [4, 0], [1, '3/4']]
+      - math: 'J(4, 0) = \begin{pmatrix} -1 & -4 \\ 0 & 3 \end{pmatrix}:\ \text{saddle}'
+        why: Triangular with eigenvalues $-1$ and $3$. The positive one is the growth rate of a few predators in a full prey population, so predators invade.
+        check:
+          type: classify
+          matrix: [['-1', '-4'], ['0', '3']]
+          kind: saddle
+      - math: 'J\left(1, \tfrac34\right) = \begin{pmatrix} -\frac14 & -1 \\ \frac34 & 0 \end{pmatrix}:\ T = -\tfrac14,\ D = \tfrac34,\ T^2 - 4D < 0'
+        why: >-
+          Negative trace and $T^2 < 4D$ give a stable spiral: the logistic term damps the predator–prey cycle.
+        check:
+          type: classify
+          matrix: [['-1/4', '-1'], ['3/4', '0']]
+          kind: stable spiral
+    answer: 'Equilibria $(0, 0)$, $(4, 0)$, $(1, \tfrac34)$; $(4, 0)$ is a saddle and $(1, \tfrac34)$ is a stable spiral (damped oscillations).'
+    commonMistakes:
+      - >-
+        Computing $f_x = 1 - \frac x4 - y$; differentiating $x - \frac{x^2}{4} - xy$ gives $1 - \frac x2 - y$.
+      - >-
+        Calling the coexistence point a center as in Lotka–Volterra; the trace is now negative.
+    verify:
+      type: multi
+      parts:
+        - type: equilibria
+          vars: [x, y]
+          rhs: ['x*(1 - x/4 - y)', 'y*(x - 1)']
+          points: [[0, 0], [4, 0], [1, '3/4']]
+        - type: classify
+          matrix: [['-1', '-4'], ['0', '3']]
+          kind: saddle
+        - type: classify
+          matrix: [['-1/4', '-1'], ['3/4', '0']]
+          kind: stable spiral
+
+  - id: diffeq.predator-prey.p08
+    difficulty: 2
+    statement: 'A predator is released on an island where its prey has carrying capacity $1$ (thousand): $x^{\prime} = x(1 - x - y)$, $y^{\prime} = y(2x - 2.5)$. Find all equilibria, and show that the predator cannot establish itself.'
+    hints:
+      - >-
+        Predators break even only at $x = 1.25$. Can the prey ever be that dense?
+      - >-
+        Classify $(1, 0)$ with the Jacobian $\begin{pmatrix} 1 - 2x - y & -x \\ 2y & 2x - 2.5 \end{pmatrix}$.
+    steps:
+      - math: '(0, 0),\quad (1, 0),\quad (1.25, -0.25)'
+        why: >-
+          The third point solves $x = 1.25$, $x + y = 1$. It has $y < 0$, so it is not a population state.
+        check:
+          type: equilibria
+          vars: [x, y]
+          rhs: ['x*(1 - x - y)', 'y*(2*x - 5/2)']
+          points: [[0, 0], [1, 0], ['5/4', '-1/4']]
+      - math: 'J(1, 0) = \begin{pmatrix} -1 & -1 \\ 0 & -0.5 \end{pmatrix}:\ \lambda = -1,\ -0.5'
+        why: >-
+          The predator eigenvalue $2(1) - 2.5 = -0.5$ is the growth rate of a few predators in a prey population at capacity. It is negative.
+        check:
+          type: classify
+          matrix: [['-1', '-1'], ['0', '-1/2']]
+          kind: stable node
+      - math: '(1, 0)\ \text{is a stable node: predators die out}'
+        why: The prey's carrying capacity $1$ is below the predators' break-even density $1.25$.
+    answer: 'Equilibria $(0, 0)$, $(1, 0)$ and $(1.25, -0.25)$ (outside the quadrant). $(1, 0)$ is a stable node, so the predators die out.'
+    commonMistakes:
+      - >-
+        Treating $(1.25, -0.25)$ as a coexistence state.
+      - >-
+        Looking only at the origin; the decisive equilibrium is the prey-only state.
+    verify:
+      type: multi
+      parts:
+        - type: equilibria
+          vars: [x, y]
+          rhs: ['x*(1 - x - y)', 'y*(2*x - 5/2)']
+          points: [[0, 0], [1, 0], ['5/4', '-1/4']]
+        - type: classify
+          matrix: [['-1', '-1'], ['0', '-1/2']]
+          kind: stable node
+
+  - id: diffeq.predator-prey.p09
+    difficulty: 3
+    statement: 'For $x^{\prime} = x(3 - x - y)$, $y^{\prime} = y(x - 1)$: find the coexistence point, its eigenvalues and type, and the decay rate and quasi-period of the oscillations. Then show that for any model $x^{\prime} = x(a - \sigma x - by)$, $y^{\prime} = y(-c + dx)$ with a coexistence point in the open quadrant, that point is asymptotically stable.'
+    hints:
+      - >-
+        At the coexistence point the factor $3 - x - y$ vanishes, which simplifies $f_x$.
+      - >-
+        In general $J^* = \begin{pmatrix} -\sigma x^* & -bx^* \\ dy^* & 0 \end{pmatrix}$. Read off $T$ and $D$.
+    steps:
+      - math: 'x^* = 1,\ y^* = 2;\qquad J(1, 2) = \begin{pmatrix} -1 & -1 \\ 2 & 0 \end{pmatrix}'
+        why: >-
+          $f_x = 3 - 2x - y = -x^*$ at the point, $f_y = -x$, $g_x = y$, $g_y = x - 1 = 0$.
+        check:
+          type: equilibria
+          vars: [x, y]
+          rhs: ['x*(3 - x - y)', 'y*(x - 1)']
+          points: [[0, 0], [3, 0], [1, 2]]
+      - math: '\lambda^2 + \lambda + 2 = 0 \;\Rightarrow\; \lambda = \frac{-1 \pm i\sqrt7}{2}'
+        why: $T = -1$, $D = 2$, discriminant $1 - 8 = -7$.
+        check:
+          type: eigen
+          matrix: [['-1', '-1'], ['2', '0']]
+          eigenvalues: ['(-1 + I*sqrt(7))/2', '(-1 - I*sqrt(7))/2']
+      - math: '\text{decay } e^{-t/2},\qquad T_q = \frac{2\pi}{\sqrt7/2} = \frac{4\pi}{\sqrt7} \approx 4.75'
+        why: The real part sets the envelope and the imaginary part the angular frequency of the damped oscillation.
+        check:
+          type: value
+          expr: '4*pi/sqrt(7)'
+          value: '4.749642'
+          tol: 1.0e-5
+      - math: '\operatorname{tr}J^* = -\sigma x^* < 0,\qquad \det J^* = bd\,x^*y^* > 0'
+        why: >-
+          With $a - \sigma x^* - by^* = 0$ the top-left entry $a - 2\sigma x^* - by^*$ reduces to $-\sigma x^*$. Negative trace and positive determinant mean both eigenvalues have negative real parts, and the point is hyperbolic.
+    answer: '$(1, 2)$ with $\lambda = \frac{-1 \pm i\sqrt7}{2}$: a stable spiral; oscillations decay like $e^{-t/2}$ with quasi-period $4\pi/\sqrt7 \approx 4.75$. In general $\operatorname{tr}J^* = -\sigma x^* < 0$ and $\det J^* = bdx^*y^* > 0$, so coexistence is always asymptotically stable.'
+    commonMistakes:
+      - >-
+        Using $2\pi/\sqrt D$ as the period; with damping the angular frequency is $\operatorname{Im}\lambda = \sqrt{D - T^2/4}$.
+      - >-
+        Leaving $f_x = 3 - 2x - y$ unevaluated as $3 - 2x$; the $-y$ matters.
+    verify:
+      type: multi
+      parts:
+        - type: eigen
+          matrix: [['-1', '-1'], ['2', '0']]
+          eigenvalues: ['(-1 + I*sqrt(7))/2', '(-1 - I*sqrt(7))/2']
+        - type: classify
+          matrix: [['-1', '-1'], ['2', '0']]
+          kind: stable spiral
+
+  - id: diffeq.predator-prey.p10
+    difficulty: 3
+    statement: 'A normalized laser model has inversion $x$ (pumped by the drive) and photon number $y$: $x^{\prime} = 2 - x - xy$, $y^{\prime} = 10y(x - 1)$. Find the equilibria, show that $(2, 0)$ (laser off) is unstable, and find the decay rate and angular frequency of the relaxation oscillations about the lasing state.'
+    hints:
+      - >-
+        $y^{\prime} = 0$ gives $y = 0$ or $x = 1$. Use each in $x^{\prime} = 0$.
+      - >-
+        $J = \begin{pmatrix} -1 - y & -x \\ 10y & 10(x - 1) \end{pmatrix}$.
+    steps:
+      - math: 'y = 0 \Rightarrow x = 2;\qquad x = 1 \Rightarrow 1 - y = 0,\ y = 1'
+        why: The pump balances losses without light at $(2, 0)$, and with light at $(1, 1)$, where the gain is clamped at threshold.
+        check:
+          type: equilibria
+          vars: [x, y]
+          rhs: ['2 - x - x*y', '10*y*(x - 1)']
+          points: [[2, 0], [1, 1]]
+      - math: 'J(2, 0) = \begin{pmatrix} -1 & -2 \\ 0 & 10 \end{pmatrix}:\ \text{saddle}'
+        why: >-
+          The eigenvalue $10 > 0$ is the growth rate of a few photons when the inversion is above threshold: the laser switches on.
+        check:
+          type: classify
+          matrix: [['-1', '-2'], ['0', '10']]
+          kind: saddle
+      - math: 'J(1, 1) = \begin{pmatrix} -2 & -1 \\ 10 & 0 \end{pmatrix},\qquad \lambda^2 + 2\lambda + 10 = 0'
+        why: $T = -2$, $D = 10$.
+      - math: '\lambda = -1 \pm 3i'
+        why: >-
+          A stable spiral. Light output rings at angular frequency $3$ while the envelope decays like $e^{-t}$; the period is $2\pi/3$.
+        check:
+          type: eigen
+          matrix: [['-2', '-1'], ['10', '0']]
+          eigenvalues: ['-1 + 3*I', '-1 - 3*I']
+    answer: 'Equilibria $(2, 0)$ and $(1, 1)$. $(2, 0)$ is a saddle (the laser turns on); at $(1, 1)$, $\lambda = -1 \pm 3i$: relaxation oscillations at angular frequency $3$ decaying like $e^{-t}$.'
+    commonMistakes:
+      - >-
+        Missing the pump term in $f_x$: the derivative of $2 - x - xy$ with respect to $x$ is $-1 - y$.
+      - >-
+        Reporting the frequency as $\sqrt{D} = \sqrt{10}$; with damping it is $\sqrt{D - T^2/4} = 3$.
+    verify:
+      type: multi
+      parts:
+        - type: equilibria
+          vars: [x, y]
+          rhs: ['2 - x - x*y', '10*y*(x - 1)']
+          points: [[2, 0], [1, 1]]
+        - type: classify
+          matrix: [['-1', '-2'], ['0', '10']]
+          kind: saddle
+        - type: eigen
+          matrix: [['-2', '-1'], ['10', '0']]
+          eigenvalues: ['-1 + 3*I', '-1 - 3*I']
+
+  - id: diffeq.predator-prey.p11
+    difficulty: 3
+    statement: 'For $x^{\prime} = x(2 - y)$, $y^{\prime} = y(x - 3)$, the orbit through $(1, 2)$ is a closed loop. Use the conserved quantity $H = x - 3\ln x + y - 2\ln y$ to find the largest prey population and the largest predator population on this cycle (to 3 decimals).'
+    hints:
+      - >-
+        The prey are extreme where $x^{\prime} = 0$, that is on $y = 2$; the predators are extreme on $x = 3$.
+      - >-
+        Compute $h = H(1, 2)$, then solve $H(x, 2) = h$ and $H(3, y) = h$.
+    steps:
+      - math: 'h = H(1, 2) = 1 + 2 - 2\ln 2 = 3 - 2\ln 2'
+        why: The constant of the orbit, from its starting point.
+        check:
+          type: value
+          expr: '1 - 3*log(1) + 2 - 2*log(2)'
+          value: '3 - 2*log(2)'
+      - math: 'H(x, 2) = h \;\Longleftrightarrow\; x - 3\ln x = 1'
+        why: On $y = 2$, $y - 2\ln y = 2 - 2\ln 2$ cancels. One root is $x = 1$ (the minimum, our starting point); the other is the maximum.
+        check:
+          type: root
+          var: x
+          f: 'x - 3*log(x) - 1'
+          a: 6
+          b: 8
+          value: '6.711441'
+          tol: 1.0e-5
+      - math: 'H(3, y) = h \;\Longleftrightarrow\; y - 2\ln y = 3\ln 3 - 2\ln 2 \approx 1.9095'
+        why: On $x = 3$, subtract $3 - 3\ln 3$ from $h$.
+      - math: 'y_{\max} \approx 5.211,\qquad y_{\min} \approx 0.492'
+        why: The equation has one root on each side of $y = 2$; Newton's method gives both.
+        check:
+          type: root
+          var: y
+          f: 'y - 2*log(y) - 3*log(3) + 2*log(2)'
+          a: 4
+          b: 7
+          value: '5.211140'
+          tol: 1.0e-5
+    answer: 'Prey range over $1 \le x \le 6.711$; predators peak at $y \approx 5.211$ (and bottom out at $0.492$).'
+    commonMistakes:
+      - >-
+        Searching for extremes of $x$ on the line $x = 3$; $x$ is extreme where $x^{\prime} = 0$, which is $y = 2$.
+      - >-
+        Using the linear ellipse for a cycle this large; the true orbit is strongly lopsided.
+    verify:
+      type: multi
+      parts:
+        - type: root
+          var: x
+          f: 'x - 3*log(x) - 1'
+          a: 6
+          b: 8
+          value: '6.711441'
+          tol: 1.0e-5
+        - type: root
+          var: y
+          f: 'y - 2*log(y) - 3*log(3) + 2*log(2)'
+          a: 4
+          b: 7
+          value: '5.211140'
+          tol: 1.0e-5
+
+  - id: diffeq.predator-prey.p12
+    difficulty: 3
+    statement: 'The fishery $x^{\prime} = x - 0.5xy$, $y^{\prime} = -0.75y + 0.25xy$ is fished with effort $E = 0.5$ on both species. Find the new coexistence point, a conserved quantity for the fished system, and the new period of small oscillations. Compare with the unfished period $4\pi/\sqrt3 \approx 7.255$.'
+    hints:
+      - >-
+        Effort harvesting gives $a - E = 0.5$ and $c + E = 1.25$; $b$ and $d$ are unchanged.
+      - >-
+        The conserved quantity has the form $dx - (c + E)\ln x + by - (a - E)\ln y$.
+    steps:
+      - math: 'x^{\prime} = x(0.5 - 0.5y),\qquad y^{\prime} = y(-1.25 + 0.25x)'
+        why: Subtract $0.5x$ and $0.5y$ and refactor.
+      - math: '(x^*, y^*) = \left(\frac{1.25}{0.25}, \frac{0.5}{0.5}\right) = (5, 1)'
+        why: Prey up from $3$, predators down from $2$.
+        check:
+          type: equilibria
+          vars: [x, y]
+          rhs: ['x*(1/2 - y/2)', 'y*(-5/4 + x/4)']
+          points: [[0, 0], [5, 1]]
+      - math: 'H = 0.25x - 1.25\ln x + 0.5y - 0.5\ln y'
+        why: The Lotka–Volterra conserved quantity with the new parameters; it has a strict minimum at $(5, 1)$, so the fished system still cycles.
+        check:
+          type: ode-implicit
+          var: x
+          func: y
+          M: 'y*(-5/4 + x/4)'
+          N: '-x*(1/2 - y/2)'
+          F: 'x/4 - 5*log(x)/4 + y/2 - log(y)/2'
+          domain: [0.5, 4]
+      - math: 'T = \frac{2\pi}{\sqrt{0.5 \cdot 1.25}} = \frac{2\pi}{\sqrt{0.625}} \approx 7.948'
+        why: >-
+          $(a - E)(c + E) = 0.625 < ac = 0.75$, so the cycles slow down by about 10 percent.
+        check:
+          type: value
+          expr: '2*pi/sqrt(5/8)'
+          value: '7.947671'
+          tol: 1.0e-5
+    answer: 'Coexistence at $(5, 1)$; $H = 0.25x - 1.25\ln x + 0.5y - 0.5\ln y$; small cycles take $2\pi/\sqrt{0.625} \approx 7.95$, longer than the unfished $7.26$.'
+    commonMistakes:
+      - >-
+        Changing $b$ or $d$; effort harvesting only shifts the per-capita growth and death rates.
+      - >-
+        Assuming the period is unchanged; it depends on $(a - E)(c + E)$.
+    verify:
+      type: multi
+      parts:
+        - type: equilibria
+          vars: [x, y]
+          rhs: ['x - x*y/2 - x/2', '-3*y/4 + x*y/4 - y/2']
+          points: [[0, 0], [5, 1]]
+        - type: ode-implicit
+          var: x
+          func: y
+          M: 'y*(-5/4 + x/4)'
+          N: '-x*(1/2 - y/2)'
+          F: 'x/4 - 5*log(x)/4 + y/2 - log(y)/2'
+          domain: [0.5, 4]
+        - type: value
+          expr: '2*pi/sqrt(5/8)'
+          value: '7.947671'
+          tol: 1.0e-5

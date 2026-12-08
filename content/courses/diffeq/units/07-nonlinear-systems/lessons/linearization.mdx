@@ -1,9 +1,173 @@
 ---
 id: diffeq.linearization
 title: Linearization via the Jacobian
-status: planned
+status: ready
 prerequisites:
   - diffeq.equilibria
+  - diffeq.phase-plane
   - calc3.partial-derivatives
-estMinutes: 25
+estMinutes: 45
+description: Zoom in on an equilibrium until the nonlinear system looks linear, classify it with the Jacobian's trace and determinant, and know exactly when (Hartman–Grobman) that local picture can be trusted.
+summary:
+  - label: Jacobian
+    tex: 'J(x, y) = \begin{pmatrix} f_x & f_y \\ g_x & g_y \end{pmatrix}'
+  - label: Linearization at an equilibrium
+    tex: '\mathbf{u}^{\prime} = J(x^*, y^*)\,\mathbf{u},\qquad \mathbf{u} = \mathbf{x} - \mathbf{x}^*'
+  - label: Trace–determinant test
+    tex: '\det J < 0:\ \text{saddle};\quad \det J > 0:\ \operatorname{tr} J < 0 \text{ stable},\ > 0 \text{ unstable};\quad (\operatorname{tr} J)^2 < 4\det J:\ \text{spiral}'
+  - label: Hartman–Grobman
+    tex: '\operatorname{Re}\lambda \ne 0 \text{ for both eigenvalues} \Rightarrow \text{same type and stability as the linearization}'
+  - label: Pendulum
+    tex: 'J(0, 0) = \begin{pmatrix} 0 & 1 \\ -\frac gL & 0 \end{pmatrix},\qquad J(\pi, 0) = \begin{pmatrix} 0 & 1 \\ \frac gL & 0 \end{pmatrix}'
 ---
+
+## Zooming in
+
+In the previous lesson we found **where** a nonlinear system stands still. Now we ask **what happens nearby**: do solutions that start close to the equilibrium fall into it, circle it, or flee? The idea is the one behind every tangent line you have drawn. A smooth function looks linear if you zoom in far enough, and a smooth vector field looks like a **linear** vector field near an equilibrium. We already know everything about linear systems $\mathbf{u}^{\prime} = A\mathbf{u}$ from the systems unit: their eigenvalues decide saddle, node, spiral or center. So we borrow that classification.
+
+Write the system as $x^{\prime} = f(x, y)$, $y^{\prime} = g(x, y)$ and let $(x^*, y^*)$ be an equilibrium. Put $u = x - x^*$, $v = y - y^*$ (the small displacement). Taylor's theorem in two variables gives
+$$
+f(x, y) = \underbrace{f(x^*, y^*)}_{0} + f_x(x^*, y^*)\,u + f_y(x^*, y^*)\,v + (\text{terms of order } u^2, uv, v^2),
+$$
+and the same for $g$. Since $u^{\prime} = x^{\prime}$ and $v^{\prime} = y^{\prime}$, dropping the quadratic terms leaves a linear system.
+
+<Definition term="Jacobian and linearization">
+The **Jacobian matrix** of the system is
+$$
+J(x, y) = \begin{pmatrix} f_x & f_y \\ g_x & g_y \end{pmatrix}.
+$$
+At an equilibrium $(x^*, y^*)$, the **linearization** is $\mathbf{u}^{\prime} = J(x^*, y^*)\,\mathbf{u}$. The system is **locally linear** there if $f, g$ have continuous second partial derivatives and $\det J(x^*, y^*) \ne 0$, so that the equilibrium is isolated.
+</Definition>
+
+Every equilibrium gets its **own** matrix. A system with three equilibria has three linearizations, and they are usually of different types. The recipe:
+
+1. Find all equilibria.
+2. Compute the Jacobian once, symbolically, as a function of $(x, y)$.
+3. Evaluate it at each equilibrium and read off $T = \operatorname{tr} J$ and $D = \det J$.
+4. Classify with the trace–determinant plane: $D < 0$ saddle; $D > 0$ and $T^2 > 4D$ node; $D > 0$ and $T^2 < 4D$ spiral; the sign of $T$ gives stability ($T < 0$ stable, $T > 0$ unstable); $T = 0 < D$ is a center.
+
+<KeyIdea>Near an equilibrium a nonlinear system behaves like its linearization, $\mathbf{u}^{\prime} = J\mathbf{u}$, **as long as no eigenvalue of $J$ sits on the imaginary axis**.</KeyIdea>
+
+## When can you trust the linearization?
+
+<Theorem name="Hartman–Grobman (planar form)">
+Let $(x^*, y^*)$ be an equilibrium of a locally linear system, and suppose both eigenvalues of $J(x^*, y^*)$ have **nonzero real part** (a **hyperbolic** equilibrium). Then near $(x^*, y^*)$ the phase portrait of the nonlinear system is a continuous deformation of the portrait of $\mathbf{u}^{\prime} = J\mathbf{u}$: saddles stay saddles, nodes stay nodes, spirals stay spirals, and stability is the same.
+</Theorem>
+
+The theorem only promises a **topological** match ("continuous deformation"): the straight-line eigenvector directions of a saddle bend into curves (the stable and unstable **manifolds**), but they are still there and still tangent to the eigenvectors at the equilibrium.
+
+Two borderline cases are not covered:
+
+| Linearization | What the nonlinear system can be |
+| --- | --- |
+| center ($T = 0$, $D > 0$) | center, stable spiral, or unstable spiral |
+| repeated real eigenvalue ($T^2 = 4D$) | node or spiral, but with the **same** stability |
+
+A center is fragile: the eigenvalues $\pm i\beta$ sit exactly on the boundary between stable and unstable, and the "small" quadratic or cubic terms decide which way the orbits drift. Here is the standard example.
+
+<WorkedExample title="A center that is not a center">
+Compare $x^{\prime} = -y + x(x^2 + y^2)$, $y^{\prime} = x + y(x^2 + y^2)$ with the same system with the signs of the cubic terms reversed.
+
+<Solution>
+Both systems have Jacobian $J(0, 0) = \begin{pmatrix} 0 & -1 \\ 1 & 0 \end{pmatrix}$ at the origin: $T = 0$, $D = 1$, eigenvalues $\pm i$. The linearization is a center for both.
+
+Use polar coordinates. Since $r^2 = x^2 + y^2$, we have $rr^{\prime} = xx^{\prime} + yy^{\prime}$. For the first system,
+$$
+xx^{\prime} + yy^{\prime} = -xy + x^2r^2 + xy + y^2r^2 = r^4 \quad\Rightarrow\quad r^{\prime} = r^3 > 0.
+$$
+The radius grows, so the origin is an **unstable spiral** (orbits wind outward, since $\theta^{\prime} = 1$). For the second system the same computation gives $r^{\prime} = -r^3$: a **stable spiral**. Same linearization, opposite behavior; the linearization simply cannot decide.
+</Solution>
+</WorkedExample>
+
+To settle a center case you need extra information: a conserved quantity (whose level curves are closed), a symmetry, a polar computation as above, or a Lyapunov function (the last lesson of this unit).
+
+## The nonlinear pendulum
+
+The pendulum $\theta^{\prime\prime} + \frac gL\sin\theta = 0$, as the system $\theta^{\prime} = \omega$, $\omega^{\prime} = -\frac gL\sin\theta$, has Jacobian
+$$
+J(\theta, \omega) = \begin{pmatrix} 0 & 1 \\ -\frac gL\cos\theta & 0 \end{pmatrix}.
+$$
+
+- At $(0, 0)$ (hanging down): $T = 0$, $D = \frac gL > 0$, eigenvalues $\pm i\sqrt{g/L}$. The linearization is the harmonic oscillator $\theta^{\prime\prime} + \frac gL\theta = 0$, the familiar small-angle approximation, with period $2\pi\sqrt{L/g}$. It is a center, so Hartman–Grobman is silent. The nonlinear pendulum **is** a center anyway, because energy $E = \frac12\omega^2 + \frac gL(1 - \cos\theta)$ is conserved and its level curves near the origin are closed ovals.
+- At $(\pi, 0)$ (upright): $\cos\pi = -1$ gives $D = -\frac gL < 0$, a **saddle**. It is hyperbolic, so the nonlinear pendulum really has a saddle there: almost every nudge sends it away.
+
+Add friction, $\theta^{\prime\prime} + b\theta^{\prime} + \frac gL\sin\theta = 0$. The Jacobian gains $-b$ in the corner: $J(0, 0) = \begin{pmatrix} 0 & 1 \\ -g/L & -b \end{pmatrix}$, with $T = -b < 0$ and $D = g/L$. Now the origin is hyperbolic: a **stable spiral** if $b^2 < 4g/L$ (underdamped) and a **stable node** if $b^2 > 4g/L$ (overdamped). The damping turned a fragile center into a robust attractor.
+
+<NonlinearPhasePortrait preset="damped" />
+
+Set the damping near $0$ and the spirals around $(0, 0)$ wind very slowly; push it past $2\sqrt{g/L}$ and they straighten into a node. The saddles at $\pm\pi$ never change type. The widget classifies each equilibrium numerically, exactly by the recipe above.
+
+## Worked examples
+
+<WorkedExample title="Classifying every equilibrium">
+Classify the equilibria $(0, 0)$, $(3, 0)$, $(1, 2)$ of $x^{\prime} = x(3 - x - y)$, $y^{\prime} = y(x - 1)$.
+
+<Solution>
+Expand $f = 3x - x^2 - xy$ and $g = xy - y$. Then
+$$
+J(x, y) = \begin{pmatrix} 3 - 2x - y & -x \\ y & x - 1 \end{pmatrix}.
+$$
+
+- $J(0, 0) = \begin{pmatrix} 3 & 0 \\ 0 & -1 \end{pmatrix}$: $D = -3 < 0$, a **saddle**.
+- $J(3, 0) = \begin{pmatrix} -3 & -3 \\ 0 & 2 \end{pmatrix}$: $D = -6 < 0$, a **saddle**.
+- $J(1, 2) = \begin{pmatrix} -1 & -1 \\ 2 & 0 \end{pmatrix}$: $T = -1$, $D = 2$, $T^2 - 4D = -7 < 0$, a **stable spiral**.
+
+All three are hyperbolic, so the nonlinear system has exactly these types. Trajectories in the first quadrant spiral into $(1, 2)$.
+</Solution>
+</WorkedExample>
+
+<WorkedExample title="Stability of a tunnel-diode circuit (small-signal analysis)">
+The tunnel-diode circuit $v^{\prime} = i - h(v)$, $i^{\prime} = 6 - i - v$ with $h(v) = v^3 - 6v^2 + 10v$ has operating points $(1, 5)$, $(2, 4)$, $(3, 3)$. Which are stable?
+
+<Solution>
+$$
+J(v, i) = \begin{pmatrix} -h^{\prime}(v) & 1 \\ -1 & -1 \end{pmatrix},\qquad h^{\prime}(v) = 3v^2 - 12v + 10.
+$$
+The only nonlinear element enters through $h^{\prime}(v)$, the diode's **incremental conductance** at the operating point.
+
+- $v = 1$: $h^{\prime} = 1$, $J = \begin{pmatrix} -1 & 1 \\ -1 & -1 \end{pmatrix}$, $T = -2$, $D = 2$, $T^2 - 4D = -4$: **stable spiral**.
+- $v = 2$: $h^{\prime} = -2$ (negative resistance), $J = \begin{pmatrix} 2 & 1 \\ -1 & -1 \end{pmatrix}$, $D = -1$: **saddle**.
+- $v = 3$: $h^{\prime} = 1$: the same matrix as at $v = 1$, a **stable spiral**.
+
+The circuit is bistable: it settles at $(1, 5)$ or $(3, 3)$ depending on where it starts, and the stable manifold of the saddle at $(2, 4)$ is the boundary between the two basins.
+</Solution>
+</WorkedExample>
+
+<WorkedExample title="A generator's operating angle">
+A synchronous generator obeys the swing equation $\delta^{\prime\prime} + 0.5\,\delta^{\prime} = 1 - 2\sin\delta$ (normalized units; $\delta$ is the rotor angle). Find the operating angles in $[0, \pi]$ and decide which one the machine can run at.
+
+<Solution>
+As a system, $\delta^{\prime} = \omega$, $\omega^{\prime} = 1 - 2\sin\delta - 0.5\,\omega$. Equilibria: $\omega = 0$ and $\sin\delta = \frac12$, so $\delta = \frac\pi6$ and $\delta = \frac{5\pi}6$. The Jacobian is
+$$
+J = \begin{pmatrix} 0 & 1 \\ -2\cos\delta & -0.5 \end{pmatrix}.
+$$
+
+- $\delta = \frac\pi6$: $-2\cos\frac\pi6 = -\sqrt3$, so $T = -0.5$, $D = \sqrt3 \approx 1.73$, $T^2 - 4D < 0$: a **stable spiral**. After a disturbance the rotor angle oscillates (the "power swing") and settles.
+- $\delta = \frac{5\pi}6$: $D = -\sqrt3 < 0$: a **saddle**. The machine cannot operate there.
+
+Power engineers phrase this as: steady-state operation needs $\frac{\partial P}{\partial \delta} = 2\cos\delta > 0$, which is exactly $D > 0$.
+</Solution>
+</WorkedExample>
+
+<Callout kind="ee" title="Why an EE cares">
+Linearization **is** small-signal analysis. When you replace a diode by its incremental resistance $r_d = \left(\frac{di}{dv}\right)^{-1}$ at the bias point, or a transistor by its hybrid-$\pi$ model, you are computing a Jacobian at an equilibrium. Hartman–Grobman is the theorem that says the small-signal model correctly predicts stability, provided no pole is exactly on the $j\omega$ axis. Oscillator design lives exactly at that boundary: a linearization with eigenvalues crossing the imaginary axis is where an oscillation is born, and the nonlinear terms decide its amplitude (see the van der Pol oscillator in the Lyapunov lesson).
+</Callout>
+
+<Callout kind="warning">
+- **One Jacobian for all equilibria.** Evaluate $J$ at **each** equilibrium separately; the types usually differ.
+- **Linearizing about the wrong point.** The Taylor expansion is in $u = x - x^*$; plugging the equilibrium into the original $f$ instead of into the partials gives the zero matrix.
+- **Trusting a center.** A linearized center says nothing about the nonlinear system. Write "inconclusive" unless you have a conserved quantity or a Lyapunov argument.
+- **Sign slips in $\partial/\partial x$ of products.** $\frac{\partial}{\partial x}(3x - x^2 - xy) = 3 - 2x - y$, not $3 - 2x$.
+- **Forgetting the chain rule in trig terms.** $\frac{\partial}{\partial\theta}\left(-\frac gL\sin\theta\right) = -\frac gL\cos\theta$, which changes sign between $0$ and $\pi$.
+</Callout>
+
+<Callout kind="tip" title="Skip the eigenvalues">
+You almost never need the eigenvalues themselves. The type comes from $T$, $D$ and the sign of $T^2 - 4D$, three numbers you can compute in your head for a $2\times 2$ matrix. A useful shortcut for systems of the form $x^{\prime} = x\,F(x, y)$: on the axis $x = 0$ the first row of $J$ is $(F(0, y), 0)$, so the matrix is triangular there and the eigenvalues are simply the diagonal entries.
+</Callout>
+
+## Further reading
+
+- Jiří Lebl, *Notes on Diffy Qs*, [§8.1 Linearization, critical points, and equilibria](https://www.jirka.org/diffyqs/html/linearization_section.html) and [§8.2 Stability and classification of isolated critical points](https://www.jirka.org/diffyqs/html/nlinstability_section.html): the Jacobian recipe, with the almost-linear caveats spelled out.
+- Boyce and DiPrima, *Elementary Differential Equations*, §9.3 (locally linear systems), including the table of which types persist under nonlinear perturbation.
+- Steven Strogatz, *Nonlinear Dynamics and Chaos*, §6.3–6.4: linearization, the Hartman–Grobman theorem, and the pendulum.
+- MIT OCW ES.1803 (Spring 2024), [Topic 29 notes on nonlinear systems and linearization](https://live.ocw.mit.edu/courses/es-1803-differential-equations-spring-2024/mites_1803_s24_topic29.pdf).

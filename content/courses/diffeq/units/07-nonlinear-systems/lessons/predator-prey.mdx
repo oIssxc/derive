@@ -1,9 +1,183 @@
 ---
 id: diffeq.predator-prey
 title: Predator–prey models
-status: planned
+status: ready
 prerequisites:
   - diffeq.linearization
   - calc2.predator-prey
-estMinutes: 25
+estMinutes: 45
+description: Analyze Lotka–Volterra and its refinements with the full nonlinear toolkit, Jacobians at every equilibrium, a conserved quantity that proves the cycles close, the period of small oscillations, logistic prey and harvesting.
+summary:
+  - label: Lotka–Volterra
+    tex: 'x^{\prime} = ax - bxy,\qquad y^{\prime} = -cy + dxy'
+  - label: Jacobian
+    tex: 'J = \begin{pmatrix} a - by & -bx \\ dy & -c + dx \end{pmatrix},\quad J\!\left(\tfrac cd, \tfrac ab\right) = \begin{pmatrix} 0 & -\frac{bc}{d} \\ \frac{ad}{b} & 0 \end{pmatrix}'
+  - label: Conserved quantity
+    tex: 'H(x, y) = dx - c\ln x + by - a\ln y = \text{const}'
+  - label: Period of small oscillations
+    tex: 'T \approx \frac{2\pi}{\sqrt{ac}}'
+  - label: Logistic prey
+    tex: 'x^{\prime} = x(a - \sigma x - by):\quad \operatorname{tr}J^* = -\sigma x^* < 0,\ \det J^* = bd\,x^*y^* > 0'
+  - label: Effort harvesting
+    tex: 'a \to a - E,\ c \to c + E:\quad (x^*, y^*) = \left(\tfrac{c + E}{d}, \tfrac{a - E}{b}\right)'
 ---
+
+## Beyond the first look
+
+In Calculus 2 you met the Lotka–Volterra model
+$$
+x^{\prime} = ax - bxy,\qquad y^{\prime} = -cy + dxy\qquad (a, b, c, d > 0),
+$$
+where $x$ is prey, $y$ is predators, $a$ is the prey growth rate, $c$ the predator death rate, and the $xy$ terms count encounters. You saw that its orbits are closed loops. Now we have the tools to ask harder questions. What does linearization say at each equilibrium, and why is it **not enough** here? How long is one cycle? What happens when the prey have a carrying capacity, or when we fish both species?
+
+<PhasePlane />
+
+Drag the starting point close to the equilibrium: the loop becomes an ellipse and the cycle length settles to a fixed value. Drag it far away: the loop becomes a lopsided triangle with a sharp predator peak, and the cycle gets longer.
+
+## Jacobian analysis at each equilibrium
+
+Factor the right-hand sides: $x^{\prime} = x(a - by)$ and $y^{\prime} = y(-c + dx)$. The equilibria are $(0, 0)$ and the **coexistence point** $\left(\frac cd, \frac ab\right)$. Notice the cross-over: the prey level at equilibrium is set by the **predator** parameters, and vice versa. The Jacobian is
+$$
+J(x, y) = \begin{pmatrix} a - by & -bx \\ dy & -c + dx \end{pmatrix}.
+$$
+
+- At $(0, 0)$: $J = \operatorname{diag}(a, -c)$, a **saddle**. Its unstable direction is the $x$-axis (prey alone grow exponentially) and its stable direction is the $y$-axis (predators alone starve). Both axes are invariant, so no orbit ever crosses into extinction.
+- At $\left(\frac cd, \frac ab\right)$: the diagonal vanishes and
+$$
+J^* = \begin{pmatrix} 0 & -\frac{bc}{d} \\ \frac{ad}{b} & 0 \end{pmatrix},\qquad \operatorname{tr}J^* = 0,\qquad \det J^* = ac > 0,\qquad \lambda = \pm i\sqrt{ac}.
+$$
+The linearization is a **center**.
+
+A center is exactly the borderline case that Hartman–Grobman does **not** cover: a tiny nonlinear term could turn it into a slow spiral, in or out. So linearization alone cannot tell us whether the populations cycle forever. We need a second, global argument.
+
+## A conserved quantity proves the cycles close
+
+Divide the equations to eliminate time:
+$$
+\frac{dy}{dx} = \frac{y(-c + dx)}{x(a - by)} \quad\Longrightarrow\quad \frac{a - by}{y}\,dy = \frac{-c + dx}{x}\,dx.
+$$
+The equation separates. Integrating both sides and collecting terms gives a function that is constant along every orbit.
+
+<Theorem name="Conserved quantity of Lotka–Volterra">
+For $x, y > 0$ the function
+$$
+H(x, y) = dx - c\ln x + by - a\ln y
+$$
+satisfies $\frac{d}{dt}H(x(t), y(t)) = 0$ along every solution. Its only critical point in the open quadrant is $\left(\frac cd, \frac ab\right)$, where it has a strict minimum ($H_{xx} = c/x^2 > 0$, $H_{yy} = a/y^2 > 0$, $H_{xy} = 0$). Each level set $H = h$ above the minimum is a single closed curve, so every orbit in the open quadrant is **periodic** and the coexistence point is a true **nonlinear center**.
+</Theorem>
+
+You can check the theorem directly: $\dot H = \left(d - \frac cx\right)x(a - by) + \left(b - \frac ay\right)y(-c + dx) = (dx - c)(a - by) - (a - by)(dx - c) = 0$. The minimum of $H$ is the bottom of a bowl; orbits are the contour lines of the bowl, and contour lines around a strict minimum are closed.
+
+<KeyIdea>When linearization gives a center, look for a conserved quantity. If one exists and has a strict extremum at the equilibrium, the orbits are its closed level curves and the equilibrium is a genuine center.</KeyIdea>
+
+## The period of small oscillations
+
+Near the coexistence point, write $u = x - \frac cd$ and $v = y - \frac ab$. The linearization $u^{\prime} = -\frac{bc}{d}v$, $v^{\prime} = \frac{ad}{b}u$ gives $u^{\prime\prime} = -ac\,u$: simple harmonic motion with angular frequency $\omega = \sqrt{ac}$. So small cycles have period
+$$
+T \approx \frac{2\pi}{\sqrt{ac}},
+$$
+independent of the predation and conversion rates $b$ and $d$ (those only set the size and shape of the ellipse). With $u = A\cos\omega t$, the predator deviation is $v = A\,\frac db\sqrt{\frac ac}\,\sin\omega t$: the predator peak lags the prey peak by a quarter period. Large cycles are **longer** than $2\pi/\sqrt{ac}$, because the orbit spends a long time crawling near the saddle at the origin, where both populations are small.
+
+## Volterra's principle and harvesting
+
+Divide the prey equation by $x$ and integrate over one period $T$: $\int_0^T \frac{x^{\prime}}{x}\,dt = \ln x(T) - \ln x(0) = 0$, so $\int_0^T (a - by)\,dt = 0$ and the **average** predator level is $\bar y = \frac ab$. Likewise $\bar x = \frac cd$. Cycle averages equal the equilibrium values, whatever the amplitude.
+
+Now harvest both species in proportion to their numbers (constant **effort** $E$, as with nets that catch whatever is there):
+$$
+x^{\prime} = (a - E)x - bxy,\qquad y^{\prime} = -(c + E)y + dxy.
+$$
+This is Lotka–Volterra again with $a \to a - E$ and $c \to c + E$ (as long as $E < a$). The new averages are
+$$
+\bar x = \frac{c + E}{d}\ (\text{up}),\qquad \bar y = \frac{a - E}{b}\ (\text{down}).
+$$
+Moderate indiscriminate harvesting **raises** the average prey population. This is the explanation Volterra gave D'Ancona for the Adriatic catch data, and it is why a broad-spectrum pesticide that kills a pest and its natural predator can leave you with more pests.
+
+## Logistic prey: the cycles damp out
+
+Real prey do not grow without bound. Give them a carrying capacity:
+$$
+x^{\prime} = x(a - \sigma x - by),\qquad y^{\prime} = y(-c + dx).
+$$
+Now there are three candidate equilibria: $(0, 0)$, prey alone at $\left(\frac a\sigma, 0\right)$, and coexistence at $x^* = \frac cd$, $y^* = \frac{a - \sigma x^*}{b}$, which lies in the quadrant only if $\frac cd < \frac a\sigma$ (the prey can support predators). At the coexistence point the factor $a - \sigma x^* - by^*$ vanishes and
+$$
+J^* = \begin{pmatrix} -\sigma x^* & -bx^* \\ dy^* & 0 \end{pmatrix},\qquad \operatorname{tr}J^* = -\sigma x^* < 0,\qquad \det J^* = bd\,x^*y^* > 0.
+$$
+The coexistence point is **always asymptotically stable**: a stable spiral when $(\sigma x^*)^2 < 4bd\,x^*y^*$, a stable node otherwise. Self-limitation turns the neutral cycles into damped oscillations. If instead $\frac cd > \frac a\sigma$, the prey cannot reach the density the predators need, $(\frac a\sigma, 0)$ is a stable node, and the predators die out.
+
+<NonlinearPhasePortrait preset="predprey" />
+
+The widget uses $x^{\prime} = x(1 - x/K) - xy$, $y^{\prime} = y(x - c)$. Raise $K$ and the spiral winds more slowly (the damping $\sigma x^* = c/K$ shrinks): as $K \to \infty$ you recover the Lotka–Volterra center. Push $c$ past $K$ and the coexistence point slides out of the quadrant.
+
+## Worked examples
+
+<WorkedExample title="Full analysis of a Lotka–Volterra system">
+Analyze $x^{\prime} = x - 0.5xy$, $y^{\prime} = -0.75y + 0.25xy$: equilibria, their types, the conserved quantity and the period of small oscillations.
+
+<Solution>
+Here $a = 1$, $b = 0.5$, $c = 0.75$, $d = 0.25$. The equilibria are $(0, 0)$ and $\left(\frac{0.75}{0.25}, \frac{1}{0.5}\right) = (3, 2)$.
+$$
+J = \begin{pmatrix} 1 - 0.5y & -0.5x \\ 0.25y & -0.75 + 0.25x \end{pmatrix},\qquad J(0, 0) = \begin{pmatrix} 1 & 0 \\ 0 & -0.75 \end{pmatrix},\qquad J(3, 2) = \begin{pmatrix} 0 & -1.5 \\ 0.5 & 0 \end{pmatrix}.
+$$
+The origin is a saddle. At $(3, 2)$, $T = 0$ and $D = 0.75$, so $\lambda = \pm i\frac{\sqrt3}{2}$: a linear center, which by itself decides nothing. The conserved quantity
+$$
+H = 0.25x - 0.75\ln x + 0.5y - \ln y
+$$
+has a strict minimum at $(3, 2)$, so the equilibrium is a true center and every positive orbit is a closed loop. Small cycles take
+$$
+T \approx \frac{2\pi}{\sqrt{ac}} = \frac{2\pi}{\sqrt{0.75}} = \frac{4\pi}{\sqrt3} \approx 7.26
+$$
+time units. At $(3 + u, 2)$ with $u > 0$ we get $y^{\prime} = 0.25 \cdot 2u > 0$, so orbits run **counterclockwise**: prey peak first, predators a quarter cycle later. These are the default parameters of the phase-plane widget above.
+</Solution>
+</WorkedExample>
+
+<WorkedExample title="Logistic prey: a damped spiral">
+Analyze $x^{\prime} = x\left(1 - \frac x2\right) - xy$, $y^{\prime} = y(x - 0.5)$ (the widget's default).
+
+<Solution>
+Factor: $x^{\prime} = x\left(1 - \frac x2 - y\right)$, $y^{\prime} = y(x - 0.5)$. The equilibria are $(0, 0)$, $(2, 0)$, and coexistence at $x^* = 0.5$, $y^* = 1 - 0.25 = 0.75$. The Jacobian is
+$$
+J = \begin{pmatrix} 1 - x - y & -x \\ y & x - 0.5 \end{pmatrix}.
+$$
+
+- $J(0, 0) = \operatorname{diag}(1, -0.5)$: saddle.
+- $J(2, 0) = \begin{pmatrix} -1 & -2 \\ 0 & 1.5 \end{pmatrix}$: saddle. The eigenvalue $1.5 = x - 0.5$ at $x = 2$ is the growth rate of a few predators in a prey population at capacity; it is positive, so predators can invade.
+- $J(0.5, 0.75) = \begin{pmatrix} -0.25 & -0.5 \\ 0.75 & 0 \end{pmatrix}$: $T = -0.25$, $D = 0.375$, $T^2 - 4D = -1.4375 < 0$. A **stable spiral**, with $\lambda \approx -0.125 \pm 0.60i$.
+
+Every orbit with $x, y > 0$ spirals into $(0.5, 0.75)$. The oscillation has angular frequency about $0.60$ and decays like $e^{-0.125t}$, so its amplitude halves roughly every $5.5$ time units.
+</Solution>
+</WorkedExample>
+
+<WorkedExample title="Fishing raises the prey average">
+A fishery is modeled by $x^{\prime} = x - 0.5xy$ (food fish) and $y^{\prime} = -0.75y + 0.25xy$ (sharks), in suitable units. A fleet removes both species at the per-capita rate $E = 0.25$. Find the new average populations and the new period of small oscillations.
+
+<Solution>
+Fishing replaces $a = 1$ by $a - E = 0.75$ and $c = 0.75$ by $c + E = 1$. The new coexistence point, which equals the new cycle averages, is
+$$
+\left(\frac{c + E}{d}, \frac{a - E}{b}\right) = \left(\frac{1}{0.25}, \frac{0.75}{0.5}\right) = (4, 1.5).
+$$
+Before fishing the averages were $(3, 2)$: food fish rise by a third, sharks fall by a quarter, so the **fraction** of sharks in the catch falls. Stopping the fishery (as during World War I) does the reverse, which is what D'Ancona saw. The new period of small cycles is $\frac{2\pi}{\sqrt{(a - E)(c + E)}} = \frac{2\pi}{\sqrt{0.75}} \approx 7.26$, the same as before here only because $(a - E)(c + E) = 0.75 = ac$ for this particular $E$.
+</Solution>
+</WorkedExample>
+
+<Callout kind="ee" title="Why an EE cares: laser relaxation oscillations">
+A semiconductor laser is a predator–prey system. The carrier density $N$ (prey) is pumped by the drive current; photons $S$ (predators) multiply by stimulated emission at a rate proportional to $NS$ and consume carriers as they do. The rate equations $N^{\prime} = P - N/\tau_n - gNS$, $S^{\prime} = gNS - S/\tau_p$ have the logistic-prey structure: the operating point is a **stable spiral**, and a step in drive current produces damped **relaxation oscillations** in the light output at a few gigahertz. Their frequency, the square root of the Jacobian's determinant, sets the fastest rate at which you can directly modulate the laser in a fiber link, and their damping is the trace. The same eigenvalue computation you do here is how optical-transmitter datasheets are derived.
+</Callout>
+
+<Callout kind="warning">
+- **Trusting a linear center.** $\lambda = \pm i\sqrt{ac}$ proves nothing about the nonlinear system; the conserved quantity is what makes the coexistence point a center.
+- **Swapping the coordinates of the equilibrium.** Prey at equilibrium is $c/d$, from the **predator** equation; predators are $a/b$, from the prey equation.
+- **Dropping the product rule in the Jacobian.** $\partial_x(ax - bxy) = a - by$, not $a$.
+- **Using $2\pi/\sqrt{ac}$ for large cycles.** It is the small-amplitude limit; big cycles take longer.
+- **Forgetting to check that the logistic coexistence point is in the quadrant.** If $c/d > a/\sigma$ it has $y^* < 0$ and the predators go extinct.
+</Callout>
+
+<Callout kind="tip" title="Log coordinates make it a Hamiltonian system">
+Set $p = \ln x$ and $q = \ln y$. Then $p^{\prime} = a - be^{q}$ and $q^{\prime} = -c + de^{p}$, which is exactly $p^{\prime} = -\partial \mathcal H/\partial q$, $q^{\prime} = \partial \mathcal H/\partial p$ for $\mathcal H = de^{p} - cp + be^{q} - aq$, the conserved quantity rewritten. So Lotka–Volterra is a disguised frictionless mechanical system, which explains both the closed orbits and why they are fragile: any small "friction" (logistic prey) makes them spiral. Pushing the other way, replacing $bxy$ by a saturating predation rate $\frac{bxy}{1 + hx}$ (Holling type II) can make the equilibrium **unstable** when the carrying capacity is large and produce a limit cycle: the **paradox of enrichment**.
+</Callout>
+
+## Further reading
+
+- Jiří Lebl, *Notes on Diffy Qs*, [§8.2 Stability and classification of isolated critical points](https://www.jirka.org/diffyqs/html/nlinstability_section.html), which treats Lotka–Volterra through the Jacobian and its conserved quantity.
+- Boyce and DiPrima, *Elementary Differential Equations*, §9.5 (predator–prey equations), including the period $2\pi/\sqrt{ac}$ and the amplitude and phase of small oscillations.
+- Harvard Math 1b handout, [*Fishing and the Volterra principle*](https://abel.math.harvard.edu/archive/1b_fall_02/handouts/fishing.pdf): the D'Ancona story and the effect of harvesting on the averages.
+- Steven Strogatz, *Nonlinear Dynamics and Chaos*, §6.5 and §6.6 (conservative and reversible systems): why a conserved quantity with a strict minimum gives a nonlinear center.
