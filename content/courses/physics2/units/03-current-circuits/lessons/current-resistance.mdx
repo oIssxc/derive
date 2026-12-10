@@ -1,8 +1,165 @@
 ---
 id: physics2.current-resistance
 title: Current, resistivity and Ohm's law
-status: planned
+status: ready
 prerequisites:
   - physics2.electric-potential
-estMinutes: 25
+estMinutes: 50
+description: Define current as the rate of charge flow, connect it to the slow drift of electrons, and compute resistance from a material's resistivity and shape, including tapered and radial conductors by integration.
+flags: [important-ee]
+summary:
+  - label: Current and charge
+    tex: 'I = \frac{dQ}{dt},\qquad Q = \int_{t_1}^{t_2} I(t)\,dt'
+  - label: Current density and drift velocity
+    tex: 'J = \frac{I}{A} = nqv_d,\qquad I = \int \vec J\cdot d\vec A'
+  - label: Microscopic Ohm's law
+    tex: '\vec J = \sigma\vec E = \frac{\vec E}{\rho}'
+  - label: Resistance of a uniform conductor
+    tex: 'R = \frac{\rho L}{A}'
+  - label: Ohm's law
+    tex: 'V = IR'
+  - label: Temperature dependence
+    tex: '\rho = \rho_0\left[1 + \alpha(T - T_0)\right],\qquad R = R_0\left[1 + \alpha(T - T_0)\right]'
+  - label: Nonuniform conductor
+    tex: 'R = \int \frac{\rho\,dx}{A(x)}\ \ (\text{slices in series}),\qquad R_{\text{shell}} = \frac{\rho\ln(b/a)}{2\pi L}'
 ---
+
+## The idea: charge on the move, and what slows it down
+
+Until now charges sat still and conductors held no field inside. Connect a battery to a wire and that changes: the battery keeps a potential difference across the wire, a field appears inside the metal, and the free electrons start to move. The **current** is how much charge crosses a cross-section each second, measured in amperes ($1\ \text{A} = 1\ \text{C/s}$).
+
+Here is the surprise: the electrons themselves are slow. In a household copper wire carrying $20$ A they drift at well under a millimetre per second. They bump constantly into the vibrating ion lattice, so instead of accelerating they settle into a small average **drift velocity** on top of their fast random thermal motion. The lamp lights almost instantly anyway because the field travels down the wire at nearly the speed of light and sets every electron moving at once, like water in a hose that is already full.
+
+Those collisions are also what **resistance** is. A material with frequent collisions has high **resistivity** $\rho$, a property of the material alone. How much a particular piece resists depends on its shape as well: a long thin wire resists more than a short fat one. Think of $R$ as "resistivity times length, per area of path".
+
+<Definition term="Current and current density">
+The current through a surface is the rate at which charge crosses it,
+$$
+I = \frac{dQ}{dt}, \qquad\text{so}\qquad Q = \int_{t_1}^{t_2} I(t)\,dt .
+$$
+The **current density** $\vec J$ (A/m²) is current per unit perpendicular area, pointing the way positive charge moves; in general $I = \int \vec J\cdot d\vec A$, and for a uniform flow $J = I/A$. With $n$ carriers per cubic metre, each of charge $q$, drifting at $v_d$,
+$$
+J = nqv_d .
+$$
+Copper has about one free electron per atom, $n = 8.49\times10^{28}\ \text{m}^{-3}$. Conventional current points opposite to the electrons' drift.
+</Definition>
+
+<Definition term="Resistivity and resistance">
+In an ohmic material the current density is proportional to the field, $\vec J = \sigma\vec E$, where $\sigma$ is the **conductivity** and $\rho = 1/\sigma$ the **resistivity** (Ω·m). For a uniform conductor of length $L$ and cross-sectional area $A$ this gives
+$$
+R = \frac{V}{I} = \frac{\rho L}{A}.
+$$
+Typical values at $20^\circ$C: copper $1.68\times10^{-8}$, aluminium $2.65\times10^{-8}$, nichrome $1.00\times10^{-6}$, carbon (graphite) about $3.5\times10^{-5}$ Ω·m.
+</Definition>
+
+<Theorem name="Ohm's law">
+For an ohmic device the current is proportional to the voltage across it, $V = IR$, with $R$ independent of $V$. This is an empirical property of many materials (metals at fixed temperature, carbon-film resistors), not a law of nature: diodes, lamps and transistors are non-ohmic, and for them $R = V/I$ changes with the operating point.
+</Theorem>
+
+<Definition term="Temperature coefficient of resistivity">
+Over a moderate range, the resistivity of a metal rises roughly linearly with temperature,
+$$
+\rho = \rho_0\left[1 + \alpha(T - T_0)\right],
+$$
+and since $L$ and $A$ barely change, $R = R_0[1 + \alpha(T - T_0)]$. For copper and aluminium $\alpha \approx 3.9\times10^{-3}\ \text{K}^{-1}$; for nichrome only $4\times10^{-4}\ \text{K}^{-1}$, which is why heater elements use it. Semiconductors and carbon have $\alpha < 0$.
+</Definition>
+
+<KeyIdea>Current is charge per second, carried by slowly drifting electrons ($J = nqv_d$); resistance $R = \rho L/A$ combines a material property with a shape, and for any shape you add up thin slices with an integral.</KeyIdea>
+
+### How to solve these
+
+1. **Charge or current?** If $Q(t)$ is given, differentiate to get $I$. If $I(t)$ is given, integrate to get the charge (the area under the $I$-$t$ graph).
+2. **Drift velocity**: find $A$ from the diameter (watch radius vs diameter and mm² vs m²), then $v_d = I/(nqA)$.
+3. **Uniform conductor**: $R = \rho L/A$, then Ohm's law for $V$ or $I$.
+4. **Nonuniform conductor**: decide the direction of current flow. Slice **perpendicular** to the current so each slice is a thin resistor $dR = \rho\,ds/A(s)$, and the slices are in series, so $R = \int dR$. For radial flow between cylinders, the slice is a thin shell of area $2\pi rL$.
+5. **Temperature**: use $R = R_0[1+\alpha\Delta T]$; a change of $1$ K equals a change of $1^\circ$C.
+6. **Check**: limits (a tapered rod with equal ends must give $\rho L/A$) and units (Ω·m · m / m² = Ω).
+
+## Worked examples
+
+<WorkedExample title="Charge from a decaying current pulse">
+A camera flash capacitor discharges through the tube with current $I(t) = (2.40\ \text{A})\,e^{-t/\tau}$, $\tau = 1.50$ ms. How much charge passes through the tube in the first $3.00$ ms, and how much in total?
+
+<Solution>
+Charge is the integral of current over time:
+$$
+Q = \int_0^{T} I_0 e^{-t/\tau}\,dt = I_0\tau\left(1 - e^{-T/\tau}\right).
+$$
+With $T/\tau = 2.00$,
+$$
+Q = (2.40)(1.50\times10^{-3})(1 - e^{-2}) = (3.60\times10^{-3})(0.8647) = 3.11\times10^{-3}\ \text{C} = 3.11\ \text{mC}.
+$$
+Letting $T \to \infty$ gives the total, $I_0\tau = 3.60$ mC, which is the charge the capacitor started with. After two time constants, $86\,\%$ of it has already passed.
+</Solution>
+</WorkedExample>
+
+<WorkedExample title="Drift speed and voltage drop in house wiring">
+A 12-gauge copper wire (diameter $2.05$ mm) carries $20.0$ A to a workshop $30.0$ m from the panel. Find (a) the current density, (b) the drift velocity, and (c) the voltage drop over the round trip of $60.0$ m.
+
+<Solution>
+(a) The area is $A = \pi(1.025\times10^{-3})^2 = 3.30\times10^{-6}\ \text{m}^2$, so
+$$
+J = \frac{I}{A} = \frac{20.0}{3.30\times10^{-6}} = 6.06\times10^{6}\ \text{A/m}^2 .
+$$
+(b) From $J = nqv_d$:
+$$
+v_d = \frac{J}{nq} = \frac{6.06\times10^{6}}{(8.49\times10^{28})(1.602\times10^{-19})} = 4.45\times10^{-4}\ \text{m/s},
+$$
+less than half a millimetre per second. An electron would need about $37$ hours to walk the $60$ m loop.
+
+(c) $R = \rho L/A = (1.68\times10^{-8})(60.0)/(3.30\times10^{-6}) = 0.305\ \Omega$, so the drop is $V = IR = (20.0)(0.305) = 6.11$ V, about $5\,\%$ of a $120$ V supply. Electrical codes recommend keeping branch-circuit drop near $3\,\%$, which is why long runs use a heavier gauge.
+</Solution>
+</WorkedExample>
+
+<WorkedExample title="A tapered carbon rod (integrating slices)">
+A carbon rod ($\rho = 3.5\times10^{-5}$ Ω·m) of length $L = 4.00$ cm is a truncated cone: its radius grows linearly from $a = 1.00$ mm at one end to $b = 3.00$ mm at the other. Current flows along the axis. Find its resistance.
+
+<Solution>
+Slice the rod perpendicular to the axis. The slice at position $x$ has radius $r(x) = a + (b-a)x/L$ and thickness $dx$; it is a tiny resistor $dR = \rho\,dx/(\pi r^2)$, and all slices carry the same current, so they add in series:
+$$
+R = \int_0^L \frac{\rho\,dx}{\pi\left[a + (b-a)x/L\right]^2}.
+$$
+Substitute $u = a + (b-a)x/L$, $dx = L\,du/(b-a)$:
+$$
+R = \frac{\rho L}{\pi(b-a)}\int_a^b \frac{du}{u^2} = \frac{\rho L}{\pi(b-a)}\left(\frac1a - \frac1b\right) = \frac{\rho L}{\pi ab}.
+$$
+Numbers: $R = \dfrac{(3.5\times10^{-5})(0.0400)}{\pi(1.00\times10^{-3})(3.00\times10^{-3})} = 0.149\ \Omega$.
+
+Check: if $a = b$ the formula becomes $\rho L/(\pi a^2)$, the uniform result. Note the answer is the uniform formula with the **geometric mean** area $\pi ab$, not the average area: the thin end dominates.
+</Solution>
+</WorkedExample>
+
+<WorkedExample title="Reading a platinum temperature sensor">
+A Pt100 sensor has $R_0 = 100.0\ \Omega$ at $0^\circ$C and $\alpha = 3.85\times10^{-3}\ \text{K}^{-1}$. In a process pipe it reads $119.4\ \Omega$. What is the temperature?
+
+<Solution>
+Solve $R = R_0[1 + \alpha(T - 0^\circ\text{C})]$ for $T$:
+$$
+T = \frac{R/R_0 - 1}{\alpha} = \frac{1.194 - 1}{3.85\times10^{-3}\ \text{K}^{-1}} = 50.4^\circ\text{C}.
+$$
+Each degree changes the reading by only $0.385\ \Omega$, so the lead wires (a few tenths of an ohm) would cause an error of about a degree. That is why industrial RTDs use three- or four-wire connections that cancel the lead resistance.
+</Solution>
+</WorkedExample>
+
+<Callout kind="ee" title="Resistance is designed, not just tolerated">
+Everything in this lesson shows up on a circuit board. A PCB trace is a thin copper slab: $1$ oz copper is $35\ \mu$m thick, so a $0.25$ mm wide trace has about $\rho/(wt) \approx 2\ \Omega$ per metre, enough to matter for a power rail. Engineers quote **sheet resistance** $R_s = \rho/t$ in "ohms per square", since any square of the film has the same resistance whatever its size; thin-film resistors and IC resistors are laid out by counting squares. **Strain gauges** exploit $R = \rho L/A$: stretching a wire at constant volume raises $L$ and lowers $A$, so $R \propto L^2$ and $\Delta R/R \approx 2\,\Delta L/L$ (gauge factor about 2). And RTDs, thermistors and current-sense shunts turn $R(T)$ and $V = IR$ into measurements.
+</Callout>
+
+<Callout kind="tip" title="Slice perpendicular to the current, and suspect the thin end">
+For any nonuniform conductor, the slices must be equipotential surfaces, perpendicular to the current: then they are in series and $R = \int \rho\,ds/A$. Slicing the other way gives parallel strips and the integral of conductances instead. Two quick checks: the formula must reduce to $\rho L/A$ when the shape becomes uniform, and the answer must lie between $\rho L/A_{\max}$ and $\rho L/A_{\min}$. For radial leakage through a coaxial insulator, the shells have area $2\pi rL$ and $R = \rho\ln(b/a)/(2\pi L)$: a longer cable has **less** leakage resistance, because the paths are in parallel along its length.
+</Callout>
+
+<Callout kind="warning">
+- Using the diameter instead of the radius in $A = \pi r^2$, or forgetting $1\ \text{mm}^2 = 10^{-6}\ \text{m}^2$.
+- Thinking electrons race through the wire at the speed of light; the signal does, the electrons drift at fractions of a mm/s.
+- Writing $R = \rho A/L$: longer means more resistance, wider means less.
+- Treating $V = IR$ as true for every device; a lamp's filament resistance rises several-fold as it heats.
+- Using the average area for a tapered conductor instead of integrating.
+- Using $Q = It$ when the current varies; integrate $I(t)$.
+</Callout>
+
+## Further reading
+
+- OpenStax, *University Physics Volume 2*, [§9.3 Resistivity and Resistance](https://openstax.org/books/university-physics-volume-2/pages/9-3-resistivity-and-resistance): the resistivity table, temperature coefficients, and the coaxial-cable integral.
+- OpenStax, *University Physics Volume 2*, [Chapter 9 Key Equations](https://openstax.org/books/university-physics-volume-2/pages/9-key-equations): current, drift velocity, current density and Ohm's law in one list.
+- LibreTexts mirror of OpenStax, [9.4 Resistivity and Resistance](https://phys.libretexts.org/Bookshelves/University_Physics/University_Physics_(OpenStax)/University_Physics_II_-_Thermodynamics_Electricity_and_Magnetism_(OpenStax)/09:_Current_and_Resistance/9.04:_Resistivity_and_Resistance): the same material with worked examples on filaments and wires.

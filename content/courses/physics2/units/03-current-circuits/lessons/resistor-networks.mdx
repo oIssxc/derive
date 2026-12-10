@@ -1,8 +1,151 @@
 ---
 id: physics2.resistor-networks
 title: Series and parallel resistor networks
-status: planned
+status: ready
 prerequisites:
   - physics2.power-emf
-estMinutes: 25
+estMinutes: 50
+description: Reduce series, parallel and ladder networks to one equivalent resistance, design voltage and current dividers, and predict how ammeters and voltmeters disturb the circuits they measure.
+flags: [important-ee]
+summary:
+  - label: Series (same current)
+    tex: 'R_{\text{eq}} = R_1 + R_2 + \cdots + R_n'
+  - label: Parallel (same voltage)
+    tex: '\frac{1}{R_{\text{eq}}} = \frac{1}{R_1} + \frac{1}{R_2} + \cdots,\qquad R_1\parallel R_2 = \frac{R_1R_2}{R_1 + R_2}'
+  - label: Voltage divider
+    tex: 'V_{\text{out}} = V_{\text{in}}\,\frac{R_2}{R_1 + R_2}'
+  - label: Current divider
+    tex: 'I_1 = I\,\frac{R_2}{R_1 + R_2}'
+  - label: Infinite ladder (series R1, shunt R2)
+    tex: 'R_{\text{eq}} = R_1 + R_2\parallel R_{\text{eq}} \;\Rightarrow\; R_{\text{eq}} = \frac{R_1 + \sqrt{R_1^2 + 4R_1R_2}}{2}'
+  - label: Meter conversions
+    tex: 'R_{\text{shunt}} = \frac{I_gR_g}{I - I_g},\qquad R_{\text{mult}} = \frac{V}{I_g} - R_g'
 ---
+
+## The idea: one path or many
+
+Resistors can share a current or share a voltage, and almost every circuit is built from those two patterns.
+
+In **series**, there is one path: the same charges pass through every resistor in turn, so the current is the same in each and the voltage drops add up. More resistors in a row means a harder path, so resistances add.
+
+In **parallel**, the resistors connect the same two nodes, so each has the same voltage across it and the currents add. Each new branch is an extra lane on the highway: the combination is always **less** than the smallest branch. It is conductances ($G = 1/R$) that add in parallel.
+
+A complicated network is solved by spotting a pure series pair or a pure parallel pair, replacing it with one resistor, and repeating until one resistor is left. Then you walk back out to find each current and voltage. Networks that never reduce this way (bridges, for example) need Kirchhoff's rules, in the next lesson.
+
+<Theorem name="Series and parallel combinations">
+Resistors in series carry the same current and have
+$$
+R_{\text{eq}} = R_1 + R_2 + \cdots + R_n .
+$$
+Resistors in parallel have the same voltage and
+$$
+\frac{1}{R_{\text{eq}}} = \frac{1}{R_1} + \frac{1}{R_2} + \cdots + \frac{1}{R_n}, \qquad\text{for two: } R_{\text{eq}} = \frac{R_1R_2}{R_1 + R_2}.
+$$
+Both follow from conservation of energy (voltage drops around a loop add to the source) and of charge (currents into a node equal currents out).
+</Theorem>
+
+<Definition term="Voltage and current dividers">
+Two resistors in series across $V_{\text{in}}$ split the voltage in proportion to resistance: $V_2 = V_{\text{in}}R_2/(R_1 + R_2)$. Two resistors in parallel fed a total current $I$ split it in **inverse** proportion: $I_1 = IR_2/(R_1 + R_2)$, so the smaller resistor takes the larger current.
+</Definition>
+
+<Definition term="Ammeters and voltmeters">
+An **ammeter** goes in series with the element and should have a resistance much smaller than the circuit's. A **voltmeter** goes in parallel with the element and should have a resistance much larger than it. A moving-coil meter with full-scale current $I_g$ and coil resistance $R_g$ becomes an ammeter with a parallel **shunt** $R_s = I_gR_g/(I - I_g)$, or a voltmeter with a series **multiplier** $R_m = V/I_g - R_g$. Every real meter changes the circuit a little; that change is the **loading error**.
+</Definition>
+
+<KeyIdea>Series elements share a current and add resistances; parallel elements share a voltage and add conductances; reduce the network pair by pair, then work back out to find every current.</KeyIdea>
+
+### How to solve these
+
+1. **Label the nodes.** Two resistors are in parallel only if both ends connect to the **same two nodes**; they are in series only if no other branch leaves the node between them.
+2. **Reduce from the far end** of the network toward the source, redrawing after each step.
+3. **Find the total current** from the source, $I = V/R_{\text{eq}}$.
+4. **Walk back out**: a series resistor sees the full current; a parallel group sees the same voltage. Use the divider formulas to save steps.
+5. **Check** with power: $\sum I^2R$ over all resistors must equal $VI$ from the source. And $R_{\text{par}} <$ smallest branch, $R_{\text{ser}} >$ largest element.
+
+## Worked examples
+
+<WorkedExample title="Reduce and expand a combination">
+A $24.0$ V source drives $R_1 = 4.00\ \Omega$ in series with a parallel pair $R_2 = 6.00\ \Omega$ and $R_3 = 12.0\ \Omega$. Find the equivalent resistance and the current in each resistor.
+
+<Solution>
+The parallel pair: $R_{23} = (6.00)(12.0)/(18.0) = 4.00\ \Omega$. In series with $R_1$: $R_{\text{eq}} = 8.00\ \Omega$.
+
+Total current: $I = 24.0/8.00 = 3.00$ A, all through $R_1$, which drops $12.0$ V. The remaining $12.0$ V is across both parallel resistors:
+$$
+I_2 = \frac{12.0}{6.00} = 2.00\ \text{A},\qquad I_3 = \frac{12.0}{12.0} = 1.00\ \text{A}.
+$$
+Checks: $I_2 + I_3 = 3.00$ A (charge conservation), and the powers $36 + 24 + 12 = 72$ W equal $VI = (24.0)(3.00)$.
+</Solution>
+</WorkedExample>
+
+<WorkedExample title="A sensor divider loaded by an ADC">
+A $5.00$ V supply feeds a divider of two $10.0$ kΩ resistors, giving $2.50$ V at the midpoint. The midpoint is read by an analog-to-digital converter whose input acts like a $100$ kΩ resistor to ground. What voltage does the ADC actually see?
+
+<Solution>
+The ADC input is in parallel with the lower resistor:
+$$
+R_{\text{low}} = \frac{(10.0)(100)}{110} = 9.09\ \text{k}\Omega .
+$$
+The divider is now $10.0$ kΩ over $9.09$ kΩ:
+$$
+V_{\text{out}} = 5.00\,\frac{9.09}{10.0 + 9.09} = 2.38\ \text{V},
+$$
+$4.8\,\%$ low. With a $10$ MΩ input the error would be under $0.05\,\%$. The rule of thumb: keep the load at least $100$ times the divider's Thevenin resistance ($R_1\parallel R_2 = 5.00$ kΩ here), or buffer the divider with an op-amp.
+</Solution>
+</WorkedExample>
+
+<WorkedExample title="Current divides to minimise heating (calculus)">
+A total current $I = 3.00$ A enters a parallel pair $R_1 = 2.00\ \Omega$, $R_2 = 6.00\ \Omega$. Show that the split given by the current divider is the one that makes the total power dissipated as small as possible.
+
+<Solution>
+Let $I_1$ flow through $R_1$ and $I - I_1$ through $R_2$. The total heating is
+$$
+P(I_1) = I_1^2R_1 + (I - I_1)^2R_2 .
+$$
+Set the derivative to zero:
+$$
+\frac{dP}{dI_1} = 2I_1R_1 - 2(I - I_1)R_2 = 0 \;\Rightarrow\; I_1 = I\,\frac{R_2}{R_1 + R_2} = 3.00\cdot\frac{6.00}{8.00} = 2.25\ \text{A}.
+$$
+The second derivative $2(R_1 + R_2) > 0$ confirms a minimum. That is exactly the current-divider result, and the condition $I_1R_1 = (I - I_1)R_2$ says the two branches have equal voltage. The minimum power is $(2.25)^2(2.00) + (0.75)^2(6.00) = 13.5$ W $= I^2(R_1\parallel R_2)$. This is a small case of a general theorem: in a resistor network the currents arrange themselves to minimise total dissipation.
+</Solution>
+</WorkedExample>
+
+<WorkedExample title="An infinite ladder">
+A ladder network repeats forever: each rung adds a series resistor $R_1$ followed by a shunt resistor $R_2$ to the return line. With $R_1 = R_2 = 1.00$ kΩ, what is the input resistance?
+
+<Solution>
+Adding one more rung to an infinite ladder leaves it unchanged, so the input resistance satisfies
+$$
+R_{\text{eq}} = R_1 + \frac{R_2R_{\text{eq}}}{R_2 + R_{\text{eq}}}.
+$$
+Multiply out: $R_{\text{eq}}^2 - R_1R_{\text{eq}} - R_1R_2 = 0$, so taking the positive root,
+$$
+R_{\text{eq}} = \frac{R_1 + \sqrt{R_1^2 + 4R_1R_2}}{2} = \frac{1 + \sqrt5}{2}\ \text{k}\Omega = 1.62\ \text{k}\Omega,
+$$
+the golden ratio. A finite ladder converges to this quickly: four rungs (ending in a shunt) already give $1.619$ kΩ, within $0.1\,\%$, because each extra rung's effect is shrunk by the divider in front of it. Ladders model long cables and transmission lines, and the R-2R ladder is the core of many digital-to-analog converters.
+</Solution>
+</WorkedExample>
+
+<Callout kind="ee" title="Dividers, shunts and loading are everyday EE">
+A voltage divider is the most common circuit there is: it sets transistor bias points, scales a $12$ V battery down to an ADC's $3.3$ V range, and turns a thermistor or photoresistor into a voltage. Current-sense **shunts** (milliohm resistors in series with a load) let a microcontroller measure motor or battery current from a tiny voltage drop, and they are the same idea as the ammeter shunt. And loading is why datasheets list input and output impedances: a digital multimeter's $10$ MΩ input is harmless on a $1$ kΩ circuit but badly loads a $10$ MΩ one, and an oscilloscope probe's $1$ MΩ is worse still.
+</Callout>
+
+<Callout kind="tip" title="Two fast checks: the product-over-sum and the halving rule">
+Two equal resistors in parallel give half of one; $n$ equal ones give $R/n$. For unequal pairs, product over sum is fastest, and the answer must be smaller than the smaller resistor, which catches most arithmetic slips. A large resistor in parallel with a small one barely changes it: $1\ \text{k}\Omega \parallel 100\ \text{k}\Omega \approx 990\ \Omega$. To judge meter loading, compare the meter resistance with the **Thevenin resistance seen at the measured node**, not with the resistor it touches: in a divider that is $R_1\parallel R_2$.
+</Callout>
+
+<Callout kind="warning">
+- Calling two resistors "in parallel" because they are drawn side by side; check that both ends share the same two nodes.
+- Adding resistances in parallel, or forgetting to invert $1/R_{\text{eq}}$ at the end.
+- Using the full source voltage across a resistor that shares the voltage with others in series.
+- Connecting an ammeter in parallel (it shorts the element and may blow the meter's fuse) or a voltmeter in series.
+- Forgetting that the voltmeter itself draws current, so the "measured" voltage is the loaded one.
+- Swapping $R_1$ and $R_2$ in the current divider: the current through $R_1$ uses $R_2$ on top.
+</Callout>
+
+## Further reading
+
+- OpenStax, *University Physics Volume 2*, [§10.2 Resistors in Series and Parallel](https://openstax.org/books/university-physics-volume-2/pages/10-2-resistors-in-series-and-parallel): derivations, combination examples and a problem-solving strategy.
+- OpenStax, *College Physics*, [DC Voltmeters and Ammeters (UCF Pressbooks edition)](https://pressbooks.online.ucf.edu/algphysics/chapter/dc-voltmeters-and-ammeters/): galvanometer shunts and multipliers, and why meters disturb circuits.
+- Kuphaldt, *Lessons in Electric Circuits*, [Voltmeter Impact on Measured Circuit](https://workforce.libretexts.org/Bookshelves/Electronics_Technology/Electric_Circuits_I_-_Direct_Current_(Kuphaldt)/08%3A_DC_Metering_Circuits/8.03%3A_Voltmeter_Impact_on_Measured_Circuit): worked loading-error cases with high-resistance dividers.
+- HyperPhysics, [Moving Coil Meters](https://hyperphysics.gsu.edu/hbase/magnetic/movcoil.html): how a galvanometer is turned into an ammeter or voltmeter.

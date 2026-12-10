@@ -1,8 +1,143 @@
 ---
 id: physics2.power-emf
 title: Electrical power, EMF and internal resistance
-status: planned
+status: ready
 prerequisites:
   - physics2.current-resistance
-estMinutes: 25
+estMinutes: 45
+description: Compute the power delivered and dissipated in circuits, model a real source as an EMF with internal resistance, derive the maximum power transfer condition with calculus, and turn battery ratings in mAh into charge and energy.
+flags: [important-ee]
+summary:
+  - label: Electrical power
+    tex: 'P = IV = I^2R = \frac{V^2}{R}'
+  - label: Terminal voltage of a real source
+    tex: 'V_{\text{terminal}} = \varepsilon - Ir'
+  - label: Current from a source into a load
+    tex: 'I = \frac{\varepsilon}{R + r}'
+  - label: Power to a load
+    tex: 'P_L = \frac{\varepsilon^2 R}{(R + r)^2},\qquad \eta = \frac{R}{R + r}'
+  - label: Maximum power transfer
+    tex: 'R = r \;\Rightarrow\; P_{\max} = \frac{\varepsilon^2}{4r},\ \eta = 50\,\%'
+  - label: Battery capacity and energy
+    tex: 'Q = (\text{capacity in A}\cdot\text{h})(3600\ \text{s/h}),\qquad E = QV_{\text{nom}}'
 ---
+
+## The idea: a pump with friction inside
+
+A battery is a charge pump. Chemistry inside it does work on each coulomb, lifting it to a higher potential: that work per coulomb is the **electromotive force** (EMF) $\varepsilon$, measured in volts despite its old name. Outside, the charge flows "downhill" through the load, giving up that energy as heat, light or motion.
+
+Real pumps have friction. The electrolyte and electrodes have their own **internal resistance** $r$, so when current flows some of the EMF is used up inside the battery and the voltage at the terminals sags. Crank a car engine on a cold morning and the headlights dim: the starter draws hundreds of amperes, and $Ir$ eats several volts. Nothing about the EMF changed; the battery is simply losing more voltage inside itself.
+
+Energy per second is the other half of the story. Each coulomb that drops through a potential difference $V$ gives up $V$ joules, and $I$ coulombs pass each second, so the power is $P = IV$. In a resistor, Ohm's law turns this into $I^2R$ or $V^2/R$: all of it becomes heat (Joule heating).
+
+<Definition term="Electromotive force and internal resistance">
+The **EMF** $\varepsilon$ of a source is the work it does per unit charge moving charge from its negative to its positive terminal. A real source behaves like an ideal EMF in series with an internal resistance $r$. When it delivers current $I$,
+$$
+V_{\text{terminal}} = \varepsilon - Ir .
+$$
+With no current (open circuit), the terminals show the full EMF. Driving a load $R$, the current is $I = \varepsilon/(R + r)$.
+</Definition>
+
+<Theorem name="Power in circuit elements">
+The power delivered to any element with voltage $V$ across it and current $I$ through it is $P = IV$. For a resistor,
+$$
+P = IV = I^2R = \frac{V^2}{R}.
+$$
+A source with EMF $\varepsilon$ supplies $\varepsilon I$; of that, $I^2r$ heats the source and $I^2R$ reaches the load.
+</Theorem>
+
+<Theorem name="Maximum power transfer">
+A source $(\varepsilon, r)$ delivers the most power to a resistive load when $R = r$. Then $P_{\max} = \varepsilon^2/(4r)$, and the efficiency $\eta = R/(R + r)$ is only $50\,\%$.
+</Theorem>
+
+<KeyIdea>A real source is an ideal EMF behind an internal resistance, so its terminal voltage sags as $\varepsilon - Ir$; power is $IV$, and a load gets the most power when it matches $r$, at the cost of wasting half of it.</KeyIdea>
+
+### How to solve these
+
+1. **Draw the source as $\varepsilon$ in series with $r$.** The load sits across the terminals.
+2. **Find the current first**, $I = \varepsilon/(R + r)$ (the whole loop), then the terminal voltage $\varepsilon - Ir = IR$.
+3. **Pick the power formula that uses what you know**: $I^2R$ when the current is shared (series), $V^2/R$ when the voltage is fixed (parallel across a supply).
+4. **Two measurements of $V$ and $I$** give two equations $V = \varepsilon - Ir$: the slope of $V$ versus $I$ is $-r$, the intercept is $\varepsilon$.
+5. **Energy** is power times time, or $\int P\,dt$ if the power varies. For batteries, $1$ A·h $= 3600$ C, and energy $=$ charge $\times$ nominal voltage; $1$ W·h $= 3600$ J.
+
+## Worked examples
+
+<WorkedExample title="A heater on a sagging line">
+A space heater is rated $1500$ W at $120$ V. (a) What current does it draw and what is its resistance? (b) During a brownout the outlet voltage drops to $110$ V. Treating the resistance as fixed, what power does it produce?
+
+<Solution>
+(a) $I = P/V = 1500/120 = 12.5$ A, and $R = V/I = 120/12.5 = 9.60\ \Omega$ (or $R = V^2/P$).
+
+(b) With $R$ fixed, use $P = V^2/R$:
+$$
+P = \frac{(110)^2}{9.60} = 1.26\times10^{3}\ \text{W}.
+$$
+An $8.3\,\%$ voltage drop cost $16\,\%$ of the power, because $P \propto V^2$. (In reality the element cools slightly and its resistance falls, so the drop is a bit smaller.)
+</Solution>
+</WorkedExample>
+
+<WorkedExample title="Cranking a car engine">
+A car battery has $\varepsilon = 12.6$ V and internal resistance $r = 0.0200\ \Omega$. The starter motor draws $150$ A. Find the terminal voltage, the power delivered to the starter circuit, and the power wasted inside the battery.
+
+<Solution>
+$$
+V_{\text{terminal}} = \varepsilon - Ir = 12.6 - (150)(0.0200) = 9.60\ \text{V}.
+$$
+Power out of the terminals: $P = IV = (150)(9.60) = 1.44\times10^{3}$ W. Power heating the battery: $I^2r = (150)^2(0.0200) = 450$ W. The chemistry supplies $\varepsilon I = 1890$ W in total, and $1440 + 450 = 1890$, as energy conservation demands. A cold battery has a larger $r$, so the terminal voltage can fall below what the engine computer needs, which is why a weak battery causes resets and clicks rather than slow cranking alone.
+</Solution>
+</WorkedExample>
+
+<WorkedExample title="Deriving maximum power transfer">
+A $9.00$ V source has internal resistance $2.00\ \Omega$. For what load resistance is the load power greatest, and what is that power?
+
+<Solution>
+The load power as a function of $R$ is
+$$
+P(R) = I^2R = \frac{\varepsilon^2R}{(R + r)^2}.
+$$
+Differentiate with the quotient rule:
+$$
+\frac{dP}{dR} = \varepsilon^2\,\frac{(R + r)^2 - 2R(R + r)}{(R + r)^4} = \varepsilon^2\,\frac{r - R}{(R + r)^3}.
+$$
+This is zero only at $R = r$, positive for $R < r$ and negative for $R > r$, so $R = r$ is the maximum. Then
+$$
+P_{\max} = \frac{\varepsilon^2 r}{(2r)^2} = \frac{\varepsilon^2}{4r} = \frac{(9.00)^2}{4(2.00)} = 10.1\ \text{W}.
+$$
+The source also dissipates $10.1$ W internally, so the efficiency is $50\,\%$. Limits check: $R \to 0$ gives a large current but no voltage across the load; $R \to \infty$ gives full voltage but no current; both give zero power.
+</Solution>
+</WorkedExample>
+
+<WorkedExample title="What a phone battery rating means">
+A phone battery is rated $4500$ mAh at a nominal $3.85$ V. (a) How much charge can it deliver? (b) How much energy does it store, in W·h and in joules? (c) How long does it last at an average draw of $0.750$ W?
+
+<Solution>
+(a) $4500$ mAh $= 4.50$ A·h $= (4.50\ \text{A})(3600\ \text{s}) = 1.62\times10^{4}$ C. The mAh rating is a **charge**, not an energy.
+
+(b) Energy $=$ charge $\times$ voltage: $E = (4.50\ \text{A·h})(3.85\ \text{V}) = 17.3$ W·h $= 6.24\times10^{4}$ J.
+
+(c) $t = E/P = 17.3/0.750 = 23.1$ h. Comparing batteries by mAh alone is only fair at the same voltage; airline limits (usually $100$ W·h) and laptop specs therefore quote watt-hours.
+</Solution>
+</WorkedExample>
+
+<Callout kind="ee" title="Matching versus efficiency: two different design goals">
+Maximum power transfer is the right goal when the signal is weak and every microwatt counts: antennas, RF amplifiers and transmission lines are matched (typically to $50\ \Omega$) so that the load equals the source impedance, and audio amplifiers were once matched to speakers for the same reason. It is the **wrong** goal for power systems. A utility generator matched to its load would waste half its output in its own windings; instead grids run with load resistance far above source resistance, for efficiencies above $95\,\%$. The same $I^2R$ logic is why transmission runs at hundreds of kilovolts: for a fixed delivered power $P = IV$, raising $V$ tenfold cuts $I$ tenfold and line loss $I^2R_{\text{line}}$ a hundredfold.
+</Callout>
+
+<Callout kind="tip" title="Find r from the short-circuit current, or from the sag">
+Two numbers characterise any linear source: the open-circuit voltage ($= \varepsilon$) and the short-circuit current ($\varepsilon/r$). Their ratio is $r$. You rarely want to short a battery, so measure the sag instead: if the terminal voltage drops by $\Delta V$ when the current rises by $\Delta I$, then $r = \Delta V/\Delta I$. This is exactly how battery testers and "internal resistance" readings on chargers work, and it is the seed of Thevenin's theorem: any linear network of sources and resistors looks, from two terminals, like one $\varepsilon$ and one $r$.
+</Callout>
+
+<Callout kind="warning">
+- Treating EMF as a force; it is energy per charge, in volts.
+- Assuming the terminal voltage always equals the EMF; it does only when no current flows.
+- Using $P = V^2/R$ with the EMF when the voltage across $R$ is the terminal voltage.
+- Calling mAh an energy; multiply by the voltage to get W·h.
+- Believing maximum power transfer means maximum efficiency; at $R = r$ the efficiency is only $50\,\%$.
+- Forgetting the power dissipated inside the source when checking energy conservation.
+</Callout>
+
+## Further reading
+
+- OpenStax, *University Physics Volume 2*, [§10.1 Electromotive Force](https://openstax.org/books/university-physics-volume-2/pages/10-1-electromotive-force): EMF, internal resistance, terminal voltage and battery testers.
+- OpenStax, *University Physics Volume 2*, [Chapter 10 Summary](https://openstax.org/books/university-physics-volume-2/pages/10-summary): the key results on sources, power and networks in one place.
+- OpenStax, *University Physics Volume 2*, [Chapter 9 Key Equations](https://openstax.org/books/university-physics-volume-2/pages/9-key-equations): the power formulas $P = IV = I^2R = V^2/R$.
