@@ -1,10 +1,155 @@
 ---
 id: signals.elementary-signals
 title: Steps, impulses, exponentials and sinusoids
-status: planned
+status: ready
 prerequisites:
   - signals.signal-transformations
   - diffeq.dirac-delta
   - precalc.complex-polar-form
-estMinutes: 35
+estMinutes: 45
+description: The building-block signals (unit step, ramp, rectangular pulse, unit impulse, real and complex exponentials, sinusoids) in continuous and discrete time, and how to use them to write and manipulate other signals.
+flags: [important-ee]
+summary:
+  - label: Step, ramp and impulse
+    tex: 'r(t) = t\,u(t),\quad \frac{d}{dt}r = u,\quad \frac{d}{dt}u = \delta,\quad u(t) = \int_{-\infty}^{t}\delta(\tau)\,d\tau'
+  - label: Sifting property
+    tex: '\int_{-\infty}^{\infty} x(t)\,\delta(t - t_0)\,dt = x(t_0),\qquad x(t)\delta(t - t_0) = x(t_0)\delta(t - t_0)'
+  - label: Scaling an impulse
+    tex: '\delta(at + b) = \frac{1}{\lvert a\rvert}\,\delta\!\left(t + \tfrac{b}{a}\right)'
+  - label: Complex exponential
+    tex: 'e^{st} = e^{\sigma t}\left(\cos\omega t + j\sin\omega t\right),\quad s = \sigma + j\omega'
+  - label: Discrete-time impulse and step
+    tex: '\delta[n] = u[n] - u[n - 1],\qquad u[n] = \sum_{k=0}^{\infty}\delta[n - k]'
+  - label: DT frequencies repeat
+    tex: 'e^{j(\Omega + 2\pi)n} = e^{j\Omega n}\quad (n \in \mathbb{Z})'
 ---
+
+## A small alphabet of signals
+
+Almost every signal you will analyze is built from a handful of elementary ones: switch things on with **steps**, describe short bursts with **impulses**, describe natural responses with **exponentials**, and describe oscillations with **sinusoids**, all of which unify into the single **complex exponential** $e^{st}$. Learn these well and the rest of the course is combinations of them.
+
+## Steps, ramps, pulses
+
+<Definition term="Unit step, ramp and rectangular pulse">
+$$
+u(t) = \begin{cases}1 & t > 0\\ 0 & t < 0\end{cases},\qquad r(t) = t\,u(t),\qquad \operatorname{rect}(t) = \begin{cases}1 & \lvert t\rvert < \tfrac12\\ 0 & \lvert t\rvert > \tfrac12\end{cases}.
+$$
+In discrete time, $u[n] = 1$ for $n \ge 0$ and $0$ for $n < 0$ (no ambiguity at $n = 0$).
+</Definition>
+
+The value of $u(0)$ is a matter of convention and never affects an integral. Multiplying by a step **switches a signal on**: $e^{-t}u(t)$ is zero before $t = 0$. A difference of steps **gates** a signal to an interval: $u(t - a) - u(t - b)$ is $1$ on $a < t < b$, so $\operatorname{rect}(t) = u\left(t + \frac12\right) - u\left(t - \frac12\right)$.
+
+**Writing piecewise signals with steps.** Read the graph left to right, and at each breakpoint add a step (for a jump) or a ramp (for a change in slope) of the right size. A staircase that is $2$ on $[0, 1)$ and $1$ on $[1, 3)$ is $2u(t) - u(t - 1) - u(t - 3)$: jump up $2$, down $1$, down $1$.
+
+## The unit impulse
+
+<Definition term="Unit impulse (Dirac delta)">
+$\delta(t)$ is the idealized pulse of zero width and unit area: the limit of $\frac{1}{\varepsilon}[u(t) - u(t - \varepsilon)]$ as $\varepsilon \to 0$. It is defined by what it does inside an integral:
+$$
+\int_{-\infty}^{\infty}x(t)\,\delta(t - t_0)\,dt = x(t_0)\quad\text{for every } x \text{ continuous at } t_0.
+$$
+In discrete time, $\delta[n] = 1$ at $n = 0$ and $0$ elsewhere: an ordinary sequence, no limits needed.
+</Definition>
+
+The properties that do all the work:
+
+- **Sifting:** the integral above, and its product form $x(t)\delta(t - t_0) = x(t_0)\delta(t - t_0)$.
+- **Running integral and derivative:** $\int_{-\infty}^t\delta(\tau)\,d\tau = u(t)$, so $\frac{d}{dt}u(t) = \delta(t)$. A jump of size $J$ at $t_0$ differentiates to $J\delta(t - t_0)$.
+- **Scaling:** $\delta(at) = \frac{1}{\lvert a\rvert}\delta(t)$. Compressing a unit-area pulse by $a$ makes it $\lvert a\rvert$ times narrower, so its area shrinks by $\lvert a\rvert$.
+- **Discrete versions:** $\delta[n] = u[n] - u[n - 1]$ and $u[n] = \sum_{k\ge0}\delta[n - k]$; $\sum_n x[n]\delta[n - n_0] = x[n_0]$.
+
+<Theorem name="Impulse of a function">
+If $g$ has simple zeros $t_1, \ldots, t_m$, then
+$$
+\delta(g(t)) = \sum_{k=1}^{m}\frac{\delta(t - t_k)}{\lvert g^{\prime}(t_k)\rvert}.
+$$
+</Theorem>
+
+Near each zero, $g(t) \approx g^{\prime}(t_k)(t - t_k)$, and the scaling rule does the rest.
+
+## Exponentials and sinusoids
+
+<Definition term="Complex exponential signal">
+$x(t) = Ce^{st}$ with complex $C = Ae^{j\phi}$ and $s = \sigma + j\omega$:
+$$
+Ce^{st} = Ae^{\sigma t}\left[\cos(\omega t + \phi) + j\sin(\omega t + \phi)\right].
+$$
+</Definition>
+
+This one formula covers everything:
+
+- $\omega = 0$: a **real exponential** $Ae^{\sigma t}$, growing ($\sigma > 0$), constant ($\sigma = 0$) or decaying ($\sigma < 0$), with time constant $\tau = 1/\lvert\sigma\rvert$.
+- $\sigma = 0$: a **pure sinusoid** (a rotating phasor) of frequency $\omega$ and period $2\pi/\lvert\omega\rvert$.
+- Both nonzero: a **damped (or growing) sinusoid**, oscillating inside the envelope $\pm Ae^{\sigma t}$.
+
+Real sinusoids are sums of complex ones (Euler): $A\cos(\omega t + \phi) = \frac{A}{2}e^{j\phi}e^{j\omega t} + \frac{A}{2}e^{-j\phi}e^{-j\omega t}$. And a sum $a\cos\omega t + b\sin\omega t$ of the same frequency is a single sinusoid $R\cos(\omega t - \theta)$ with $R = \sqrt{a^2 + b^2}$ and $\theta = \operatorname{atan2}(b, a)$: add the phasors.
+
+**Discrete time.** $x[n] = Cz^n$ with $z = re^{j\Omega}$ gives $Cr^ne^{j\Omega n}$: decaying if $r < 1$, oscillating at $\Omega$ rad/sample. The surprise is that **DT frequencies are only defined modulo $2\pi$**: $e^{j(\Omega + 2\pi)n} = e^{j\Omega n}e^{j2\pi n} = e^{j\Omega n}$ for integer $n$. The highest frequency a DT signal can have is $\Omega = \pi$ (alternating signs, $(-1)^n$).
+
+<KeyIdea>Steps switch, impulses sample, and complex exponentials $e^{st}$ (or $z^n$) describe every natural response; real sinusoids and real exponentials are special cases.</KeyIdea>
+
+## Worked examples
+
+<WorkedExample title="Sifting with a scaled impulse">
+Evaluate $\displaystyle\int_{-\infty}^{\infty}(t^2 + 3)\,\delta(3t - 6)\,dt$.
+
+<Solution>
+First rewrite the impulse: $\delta(3t - 6) = \delta(3(t - 2)) = \frac13\delta(t - 2)$. Then sift:
+$$
+\int_{-\infty}^{\infty}(t^2 + 3)\cdot\tfrac13\delta(t - 2)\,dt = \tfrac13(4 + 3) = \tfrac73.
+$$
+Sifting at $t = 2$ without the $\frac13$ gives $7$, the classic error.
+</Solution>
+</WorkedExample>
+
+<WorkedExample title="Build a signal from steps and ramps, then differentiate">
+Let $x(t)$ rise linearly from $0$ at $t = 0$ to $2$ at $t = 1$, stay at $2$ until $t = 3$, then drop to $0$. Write $x$ with ramps and steps and find $x^{\prime}(t)$.
+
+<Solution>
+Slope $2$ starts at $t = 0$: $2r(t)$. At $t = 1$ the slope returns to $0$: subtract $2r(t - 1)$. At $t = 3$ the value jumps down by $2$: subtract $2u(t - 3)$.
+$$
+x(t) = 2r(t) - 2r(t - 1) - 2u(t - 3),\qquad x^{\prime}(t) = 2u(t) - 2u(t - 1) - 2\delta(t - 3).
+$$
+The derivative is a pulse of height $2$ on $(0, 1)$ (the slope) plus an impulse of area $-2$ at the jump.
+</Solution>
+</WorkedExample>
+
+<WorkedExample title="An underdamped RLC response">
+After a switch closes, the capacitor voltage of a series RLC circuit is $v(t) = 12e^{-200t}\cos(1500t)\,u(t)$ V. Identify $s$, the envelope time constant, and the oscillation frequency in hertz.
+
+<Solution>
+$v = \operatorname{Re}\{12e^{st}\}u(t)$ with $s = -200 + j1500$. The envelope $12e^{-200t}$ has time constant $\tau = \frac{1}{200}$ s $= 5$ ms and is below $1\%$ of its start after about $4.6\tau \approx 23$ ms. The oscillation is at $1500$ rad/s $= \frac{1500}{2\pi} \approx 239$ Hz, so about $5.5$ cycles are visible before the response dies away. The poles of the circuit are exactly $s$ and $\bar s$.
+</Solution>
+</WorkedExample>
+
+<WorkedExample title="Two DT sinusoids that are the same signal">
+Show that $x_1[n] = \cos\left(\frac{7\pi}{4}n\right)$ and $x_2[n] = \cos\left(\frac{\pi}{4}n\right)$ are identical sequences.
+
+<Solution>
+$\frac{7\pi}{4} = 2\pi - \frac{\pi}{4}$, so $\cos\left(\frac{7\pi}{4}n\right) = \cos\left(2\pi n - \frac{\pi}{4}n\right) = \cos\left(-\frac{\pi}{4}n\right) = \cos\left(\frac{\pi}{4}n\right)$, using $\cos(2\pi n - \theta) = \cos\theta$ for integer $n$. The "fast" cosine is indistinguishable from a slow one once sampled: this is aliasing, in its purest form.
+</Solution>
+</WorkedExample>
+
+<Callout kind="ee" title="Why an EE cares">
+- **The impulse response.** Feed a system $\delta(t)$ and the output $h(t)$ characterizes it completely (next unit). Sifting is the reason: every signal is a continuum of weighted impulses, $x(t) = \int x(\tau)\delta(t - \tau)\,d\tau$.
+- **$e^{st}$ are eigenfunctions.** An LTI system's response to $e^{st}$ is $H(s)e^{st}$, the same signal times a complex gain. That single fact is the foundation of phasors, Laplace transforms and Fourier analysis.
+- **Switching transients.** Closing a switch is $u(t)$; the inrush current through a capacitor charged by a voltage step is an impulse in the ideal model, which is why real circuits need series resistance.
+</Callout>
+
+<Callout kind="warning">
+- Forgetting the $\frac{1}{\lvert a\rvert}$ when sifting with $\delta(at - b)$, or sifting at $t = b$ instead of $t = b/a$.
+- Writing $x(t)\delta(t - t_0) = x(t)$. The product is $x(t_0)\delta(t - t_0)$, an impulse, not the signal.
+- Treating $\delta(0)$ as a number. $\delta(t)$ only has meaning under an integral (or as a limit); $\delta[n]$, on the other hand, really is the number $1$ at $n = 0$.
+- Assuming higher $\Omega$ means faster oscillation in discrete time. Beyond $\Omega = \pi$ the sequence slows down again.
+</Callout>
+
+<Callout kind="tip" title="Differentiate piecewise signals by inspection">
+For a piecewise-smooth signal, $x^{\prime}(t)$ is the ordinary derivative on each piece **plus** an impulse $J\,\delta(t - t_k)$ at every jump of size $J$. Read jumps straight off the graph (up is positive). This is far faster than differentiating a step expression term by term, and it is exactly what the "generalized derivative" of distribution theory says. It also gives a quick way to compute convolutions with piecewise-linear signals: differentiate twice until only impulses remain.
+</Callout>
+
+## Further reading
+
+- Alan V. Oppenheim, [MIT RES.6-007 *Signals and Systems*](https://ocw.mit.edu/courses/res-6-007-signals-and-systems-spring-2011/pages/readings/), lectures 2–3 (complex exponentials, step and impulse), and Oppenheim–Willsky §1.3–1.4.
+- MIT OCW, [6.011 course notes, ch. 2](https://ocw.mit.edu/courses/6-011-introduction-to-communication-control-and-signal-processing-spring-2010/4599f6cff8a3890477f4c4986db032a2_MIT6_011S10_chap02.pdf): signals and impulses, with careful treatment of the delta.
+- Carnegie Mellon ECE, [notes on delta functions](https://course.ece.cmu.edu/~ece491/lectures/L04/deltafunctions_ADSP.pdf): sifting, scaling and $\delta(g(t))$.
+- Steven W. Smith, [*The Scientist and Engineer's Guide to DSP*, ch. 6](https://www.dspguide.com/ch6.htm): the discrete delta function and impulse response in practice.

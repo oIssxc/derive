@@ -1,0 +1,463 @@
+topic: signals.z-transform
+problems:
+  - id: signals.z-transform.p01
+    difficulty: 1
+    statement: 'Find the z-transform and ROC of the finite sequence $x[n] = \delta[n] + 2\delta[n - 1] + 3\delta[n - 2]$.'
+    hints:
+      - >-
+        Use the definition directly; each $\delta[n - k]$ contributes $z^{-k}$.
+      - >-
+        A finite sum converges everywhere it is defined; check where a negative power of $z$ blows up.
+    steps:
+      - math: 'X(z) = \sum_{n=0}^{2}x[n]z^{-n} = 1 + 2z^{-1} + 3z^{-2}'
+        why: Only three terms are nonzero.
+        check:
+          type: z-transform
+          n: n
+          z: z
+          x: 'n + 1'
+          stop: 2
+          X: '1 + 2/z + 3/z**2'
+      - math: '= \frac{z^2 + 2z + 3}{z^2}'
+        why: Multiply top and bottom by $z^2$ to see the double pole at the origin.
+        check:
+          type: equal
+          lhs: '1 + 2/z + 3/z**2'
+          rhs: '(z**2 + 2*z + 3)/z**2'
+          vars: [z]
+      - math: '\text{ROC: } z \ne 0'
+        why: The only trouble is $z^{-1}$ and $z^{-2}$ at the origin; at $z = \infty$ the transform tends to $1$.
+    answer: '$X(z) = 1 + 2z^{-1} + 3z^{-2}$, ROC: all $z \ne 0$'
+    commonMistakes:
+      - >-
+        Writing $1 + 2z + 3z^2$; the definition uses $z^{-n}$, so delays are negative powers.
+      - >-
+        Giving an ROC of the form $\lvert z\rvert > r$ with $r > 0$; finite sequences converge everywhere except possibly $0$ and $\infty$.
+    verify:
+      type: z-transform
+      n: n
+      z: z
+      x: 'n + 1'
+      stop: 2
+      X: '1 + 2/z + 3/z**2'
+
+  - id: signals.z-transform.p02
+    difficulty: 1
+    statement: 'Find the z-transform and ROC of $x[n] = (0.5)^nu[n]$.'
+    hints:
+      - >-
+        The sum $\sum_{n\ge0}(0.5z^{-1})^n$ is geometric.
+      - >-
+        It converges when $\lvert 0.5z^{-1}\rvert < 1$.
+    steps:
+      - math: 'X(z) = \sum_{n=0}^{\infty}\left(0.5z^{-1}\right)^n'
+        why: $u[n]$ starts the sum at $n = 0$; combine the powers.
+      - math: '= \frac{1}{1 - 0.5z^{-1}} = \frac{z}{z - 0.5}'
+        why: Geometric series with ratio $0.5z^{-1}$.
+        expr: 'z/(z - Rational(1, 2))'
+      - math: '\lvert 0.5z^{-1}\rvert < 1 \iff \lvert z\rvert > 0.5'
+        why: A right-sided sequence converges outside a circle through its pole.
+    answer: '$X(z) = \dfrac{z}{z - 0.5}$, $\lvert z\rvert > 0.5$'
+    commonMistakes:
+      - >-
+        Stating the ROC as $\lvert z\rvert < 0.5$, which belongs to the left-sided sequence $-(0.5)^nu[-n - 1]$.
+      - >-
+        Writing $\frac{1}{z - 0.5}$, which is the transform of the delayed sequence $(0.5)^{n - 1}u[n - 1]$.
+    verify:
+      type: z-transform
+      n: n
+      z: z
+      x: '(1/2)**n'
+      X: 'z/(z - 1/2)'
+
+  - id: signals.z-transform.p03
+    difficulty: 1
+    statement: 'Find the z-transform and ROC of $x[n] = 3(0.2)^nu[n] - 2u[n]$.'
+    hints:
+      - >-
+        Linearity: transform each term with the geometric pair.
+      - >-
+        The ROC is the intersection of the two ROCs.
+    steps:
+      - math: '3(0.2)^nu[n] \leftrightarrow \frac{3z}{z - 0.2},\ \lvert z\rvert > 0.2;\qquad 2u[n] \leftrightarrow \frac{2z}{z - 1},\ \lvert z\rvert > 1'
+        why: The pair $a^nu[n] \leftrightarrow z/(z - a)$ with $a = 0.2$ and $a = 1$.
+        check:
+          type: z-transform
+          n: n
+          z: z
+          x: '3*(1/5)**n'
+          X: '3*z/(z - 1/5)'
+      - math: 'X(z) = \frac{3z}{z - 0.2} - \frac{2z}{z - 1} = \frac{z(z - 2.6)}{(z - 0.2)(z - 1)}'
+        why: Common denominator; $3(z - 1) - 2(z - 0.2) = z - 2.6$.
+        expr: 'z*(z - 13/5)/((z - 1/5)*(z - 1))'
+      - math: '\text{ROC: } \lvert z\rvert > 1'
+        why: Both series must converge, so take the outside of the larger pole radius.
+    answer: '$X(z) = \dfrac{3z}{z - 0.2} - \dfrac{2z}{z - 1} = \dfrac{z(z - 2.6)}{(z - 0.2)(z - 1)}$, $\lvert z\rvert > 1$'
+    commonMistakes:
+      - >-
+        Taking the ROC $\lvert z\rvert > 0.2$; the step part needs $\lvert z\rvert > 1$.
+      - >-
+        Combining with the wrong sign: $3(z - 1) - 2(z - 0.2) = z - 2.6$, not $z - 3.4$.
+    verify:
+      type: z-transform
+      n: n
+      z: z
+      x: '3*(1/5)**n - 2'
+      X: '3*z/(z - 1/5) - 2*z/(z - 1)'
+
+  - id: signals.z-transform.p04
+    difficulty: 2
+    statement: 'Find the z-transform and ROC of the left-sided sequence $x[n] = -3^nu[-n - 1]$.'
+    hints:
+      - >-
+        The sequence is nonzero for $n \le -1$. Substitute $m = -n$.
+      - >-
+        You get $-\sum_{m=1}^{\infty}(z/3)^m$, a geometric series in $z/3$.
+    steps:
+      - math: 'X(z) = -\sum_{n=-\infty}^{-1}3^nz^{-n} = -\sum_{m=1}^{\infty}\left(\frac z3\right)^m'
+        why: With $m = -n$, $3^nz^{-n} = (z/3)^m$, and $m$ runs from $1$ to $\infty$.
+      - math: '= -\frac{z/3}{1 - z/3} = \frac{z}{z - 3}'
+        why: >-
+          Geometric series starting at $m = 1$: first term over one minus ratio.
+        expr: 'z/(z - 3)'
+      - math: '\text{ROC: } \lvert z\rvert < 3'
+        why: >-
+          The series converges when $\lvert z/3\rvert < 1$: inside the pole circle, as for every left-sided sequence.
+    answer: '$X(z) = \dfrac{z}{z - 3}$, $\lvert z\rvert < 3$'
+    commonMistakes:
+      - >-
+        Starting the sum at $m = 0$, which adds a spurious constant.
+      - >-
+        Dropping the ROC, so the answer is indistinguishable from the right-sided $3^nu[n]$.
+    verify:
+      type: z-transform
+      n: n
+      z: z
+      x: '-3**n'
+      start: -300
+      stop: -1
+      X: 'z/(z - 3)'
+      at: [0.5, 1.2, -0.7]
+
+  - id: signals.z-transform.p05
+    difficulty: 2
+    statement: 'Use the differentiation property $nx[n] \leftrightarrow -z\,\frac{dX}{dz}$ to find the z-transform of $x[n] = n(0.5)^nu[n]$.'
+    hints:
+      - >-
+        Start from $(0.5)^nu[n] \leftrightarrow \frac{z}{z - 0.5}$.
+      - >-
+        $\frac{d}{dz}\frac{z}{z - a} = \frac{-a}{(z - a)^2}$.
+    steps:
+      - math: 'G(z) = \frac{z}{z - 0.5},\qquad \lvert z\rvert > 0.5'
+        why: The base geometric pair.
+      - math: '\frac{dG}{dz} = \frac{(z - 0.5) - z}{(z - 0.5)^2} = \frac{-0.5}{(z - 0.5)^2}'
+        why: Quotient rule.
+        check:
+          type: derivative
+          var: z
+          f: 'z/(z - 1/2)'
+          answer: '-(1/2)/(z - 1/2)**2'
+          domain: [1, 3]
+      - math: 'X(z) = -z\frac{dG}{dz} = \frac{0.5z}{(z - 0.5)^2},\qquad \lvert z\rvert > 0.5'
+        why: Multiplying by $n$ in time is $-z\,d/dz$ in z; the ROC does not change, and the pole becomes a double pole.
+        expr: '(1/2)*z/(z - 1/2)**2'
+    answer: '$X(z) = \dfrac{0.5z}{(z - 0.5)^2}$, $\lvert z\rvert > 0.5$'
+    commonMistakes:
+      - >-
+        Forgetting the minus sign or the factor $z$ in $-z\,dX/dz$.
+      - >-
+        Differentiating with respect to $n$.
+    verify:
+      type: z-transform
+      n: n
+      z: z
+      x: 'n*(1/2)**n'
+      X: '(1/2)*z/(z - 1/2)**2'
+
+  - id: signals.z-transform.p06
+    difficulty: 2
+    statement: 'Find the z-transform of the damped cosine $x[n] = (0.9)^n\cos(\pi n/3)u[n]$ and locate its poles.'
+    hints:
+      - >-
+        Write $\cos(\pi n/3) = \tfrac12\left(e^{j\pi n/3} + e^{-j\pi n/3}\right)$: two geometric sequences with ratios $0.9e^{\pm j\pi/3}$.
+      - >-
+        Or use the table entry with $r = 0.9$, $\Omega_0 = \pi/3$, $\cos\Omega_0 = \tfrac12$.
+    steps:
+      - math: 'X(z) = \frac12\left(\frac{z}{z - 0.9e^{j\pi/3}} + \frac{z}{z - 0.9e^{-j\pi/3}}\right)'
+        why: Linearity on the two complex geometric sequences.
+      - math: '= \frac{z\left(z - 0.9\cos\frac\pi3\right)}{z^2 - 1.8z\cos\frac\pi3 + 0.81} = \frac{z(z - 0.45)}{z^2 - 0.9z + 0.81}'
+        why: Common denominator $(z - p)(z - \bar p) = z^2 - 2\,\mathrm{Re}(p)z + \lvert p\rvert^2$.
+        expr: 'z*(z - 9/20)/(z**2 - 9*z/10 + 81/100)'
+      - math: 'p = 0.9e^{\pm j\pi/3},\qquad \text{ROC: } \lvert z\rvert > 0.9'
+        why: The poles sit at radius $r = 0.9$ (the decay) and angle $\pm\Omega_0$ (the oscillation frequency).
+        check:
+          type: solve
+          var: z
+          equation: 'z**2 - 9*z/10 + 81/100 = 0'
+          domain: complex
+          solutions: ['9/20 + 9*sqrt(3)*I/20', '9/20 - 9*sqrt(3)*I/20']
+    answer: '$X(z) = \dfrac{z(z - 0.45)}{z^2 - 0.9z + 0.81}$, poles $0.9e^{\pm j\pi/3}$, ROC $\lvert z\rvert > 0.9$'
+    commonMistakes:
+      - >-
+        Using $\sin$ instead of $\cos$ in the numerator term, or putting $r^2$ in the numerator.
+      - >-
+        Placing the poles at radius $0.81$; $0.81 = r^2$ is the constant term, the radius is $r = 0.9$.
+    verify:
+      type: z-transform
+      n: n
+      z: z
+      x: '(9/10)**n*cos(pi*n/3)'
+      X: 'z*(z - 9/20)/(z**2 - 9*z/10 + 81/100)'
+
+  - id: signals.z-transform.p07
+    difficulty: 2
+    statement: 'Find the z-transform and ROC of the two-sided sequence $x[n] = (1/3)^{\lvert n\rvert}$.'
+    hints:
+      - >-
+        Split into $n \ge 0$, where $x = (1/3)^n$, and $n \le -1$, where $x = 3^n$.
+      - >-
+        $3^nu[-n - 1] = -\left(-3^nu[-n - 1]\right) \leftrightarrow -\frac{z}{z - 3}$ for $\lvert z\rvert < 3$.
+    steps:
+      - math: '\sum_{n=0}^{\infty}(1/3)^nz^{-n} = \frac{z}{z - 1/3},\qquad \lvert z\rvert > \tfrac13'
+        why: The causal half.
+        check:
+          type: z-transform
+          n: n
+          z: z
+          x: '(1/3)**n'
+          X: 'z/(z - 1/3)'
+      - math: '\sum_{n=-\infty}^{-1}3^nz^{-n} = \sum_{m=1}^{\infty}\left(\frac z3\right)^m = -\frac{z}{z - 3},\qquad \lvert z\rvert < 3'
+        why: The anticausal half, by the left-sided pair (note the sign).
+        check:
+          type: z-transform
+          n: n
+          z: z
+          x: '3**n'
+          start: -300
+          stop: -1
+          X: '-z/(z - 3)'
+          at: [0.5, 1.2, -0.7]
+      - math: 'X(z) = \frac{z}{z - 1/3} - \frac{z}{z - 3} = \frac{-\tfrac83z}{(z - \tfrac13)(z - 3)},\qquad \tfrac13 < \lvert z\rvert < 3'
+        why: Add on the ring where both converge. The unit circle is inside the ring, so the DTFT exists.
+        expr: '(-8*z/3)/((z - 1/3)*(z - 3))'
+    answer: '$X(z) = \dfrac{z}{z - 1/3} - \dfrac{z}{z - 3}$, ROC $\tfrac13 < \lvert z\rvert < 3$'
+    commonMistakes:
+      - >-
+        Treating $(1/3)^{\lvert n\rvert}$ as causal and answering $\frac{z}{z - 1/3}$.
+      - >-
+        Getting the sign of the anticausal term wrong: $3^nu[-n - 1]$ has transform $-\frac{z}{z - 3}$.
+    verify:
+      type: z-transform
+      n: n
+      z: z
+      x: '(1/3)**Abs(n)'
+      start: -300
+      X: 'z/(z - 1/3) - z/(z - 3)'
+      at: [1.5, -2, 0.8]
+
+  - id: signals.z-transform.p08
+    difficulty: 2
+    statement: 'A digital thermometer smooths its readings with a filter whose impulse response is $h[n] = (0.5)^nu[n]$. The input is a unit step $x[n] = u[n]$. Find $Y(z) = X(z)H(z)$, and confirm it is the transform of the step response $y[n] = 2 - (0.5)^n$, $n \ge 0$.'
+    hints:
+      - >-
+        Convolution in time is multiplication of z-transforms.
+      - >-
+        Transform $2u[n] - (0.5)^nu[n]$ with linearity and compare.
+    steps:
+      - math: 'Y(z) = \frac{z}{z - 1}\cdot\frac{z}{z - 0.5} = \frac{z^2}{(z - 1)(z - 0.5)},\qquad \lvert z\rvert > 1'
+        why: Convolution property; the ROC is the intersection.
+        expr: 'z**2/((z - 1)*(z - 1/2))'
+      - math: 'y[n] = \sum_{k=0}^{n}(0.5)^k = 2 - (0.5)^n'
+        why: The step response is the running sum of $h$, a finite geometric sum.
+        check:
+          type: dt-convolution
+          n: n
+          x: '1'
+          h: '(1/2)**n'
+          answer: '2 - (1/2)**n'
+      - math: '\frac{2z}{z - 1} - \frac{z}{z - 0.5} = \frac{2z(z - 0.5) - z(z - 1)}{(z - 1)(z - 0.5)} = \frac{z^2}{(z - 1)(z - 0.5)}'
+        why: Linearity on $y$ gives the same $Y(z)$.
+        check:
+          type: equal
+          lhs: '2*z/(z - 1) - z/(z - 1/2)'
+          rhs: 'z**2/((z - 1)*(z - 1/2))'
+          vars: [z]
+          domain: [2, 5]
+    answer: '$Y(z) = \dfrac{z^2}{(z - 1)(z - 0.5)}$, $\lvert z\rvert > 1$; $y[n] = 2 - (0.5)^n$ settles at $2$'
+    commonMistakes:
+      - >-
+        Adding the transforms instead of multiplying them.
+      - >-
+        Giving the ROC $\lvert z\rvert > 0.5$; the step input needs $\lvert z\rvert > 1$.
+    verify:
+      type: z-transform
+      n: n
+      z: z
+      x: '2 - (1/2)**n'
+      X: 'z**2/((z - 1)*(z - 1/2))'
+
+  - id: signals.z-transform.p09
+    difficulty: 3
+    statement: 'A causal sequence has $X(z) = \dfrac{2z^2 - 0.5z}{(z - 1)(z - 0.5)}$. Without inverting, use the initial- and final-value theorems to find $x[0]$ and $\lim_{n\to\infty}x[n]$. Then check both against $x[n] = 3 - (0.5)^n$.'
+    hints:
+      - >-
+        Initial value: $x[0] = \lim_{z\to\infty}X(z)$.
+      - >-
+        Final value: $\lim_{z\to1}(z - 1)X(z)$, allowed because the only other pole, $0.5$, is inside the unit circle.
+    steps:
+      - math: 'x[0] = \lim_{z\to\infty}\frac{2z^2 - 0.5z}{z^2 - 1.5z + 0.5} = 2'
+        why: Ratio of leading coefficients of equal-degree polynomials.
+        part: 0
+        expr: 'Limit((2*z**2 - z/2)/((z - 1)*(z - 1/2)), z, oo)'
+      - math: '\lim_{z\to1}(z - 1)X(z) = \frac{2 - 0.5}{1 - 0.5} = 3'
+        why: The factor $z - 1$ cancels the pole at $1$; evaluate the rest at $z = 1$.
+        part: 1
+        expr: 'Limit((2*z**2 - z/2)/(z - 1/2), z, 1)'
+      - math: 'x[n] = 3 - (0.5)^n:\quad x[0] = 2,\quad x[n] \to 3'
+        why: Consistent. The transform of this $x$ is indeed $X(z)$ (checked).
+        check:
+          type: z-transform
+          n: n
+          z: z
+          x: '3 - (1/2)**n'
+          X: '(2*z**2 - z/2)/((z - 1)*(z - 1/2))'
+    answer: '$x[0] = 2$, $\lim_{n\to\infty}x[n] = 3$'
+    commonMistakes:
+      - >-
+        Applying the final-value theorem when $(z - 1)X(z)$ still has a pole on or outside the unit circle; then the limit does not exist.
+      - >-
+        Using $\lim_{z\to0}$ for the initial value (that is the continuous-time habit $s\to\infty$ misremembered).
+    verify:
+      type: multi
+      parts:
+        - type: value
+          expr: 'Limit((2*z**2 - z/2)/((z - 1)*(z - 1/2)), z, oo)'
+          value: 2
+        - type: value
+          expr: 'Limit((2*z**2 - z/2)/(z - 1/2), z, 1)'
+          value: 3
+
+  - id: signals.z-transform.p10
+    difficulty: 3
+    statement: 'Find the z-transform of the truncated exponential $x[n] = (0.5)^n$ for $0 \le n \le 3$ (zero elsewhere) in closed form, and explain why it has no pole at $z = 0.5$.'
+    hints:
+      - >-
+        Finite geometric sum: $\sum_{n=0}^{3}r^n = \frac{1 - r^4}{1 - r}$ with $r = 0.5z^{-1}$.
+      - >-
+        Factor $z^4 - 0.0625 = (z - 0.5)(z^3 + 0.5z^2 + 0.25z + 0.125)$.
+    steps:
+      - math: 'X(z) = \sum_{n=0}^{3}\left(0.5z^{-1}\right)^n = \frac{1 - 0.0625z^{-4}}{1 - 0.5z^{-1}}'
+        why: Four terms of a geometric series with ratio $0.5z^{-1}$.
+        expr: '(1 - z**(-4)/16)/(1 - 1/(2*z))'
+      - math: '= \frac{z^4 - 0.0625}{z^3(z - 0.5)}'
+        why: Multiply top and bottom by $z^4$.
+        expr: '(z**4 - 1/16)/(z**3*(z - 1/2))'
+      - math: '= \frac{z^3 + 0.5z^2 + 0.25z + 0.125}{z^3}'
+        why: The numerator has a zero at $z = 0.5$ that cancels the apparent pole. What is left is $1 + 0.5z^{-1} + 0.25z^{-2} + 0.125z^{-3}$, a finite sequence, whose only pole is at the origin.
+        expr: '(z**3 + z**2/2 + z/4 + 1/8)/z**3'
+    answer: '$X(z) = \dfrac{1 - 0.0625z^{-4}}{1 - 0.5z^{-1}} = 1 + 0.5z^{-1} + 0.25z^{-2} + 0.125z^{-3}$, ROC $z \ne 0$; the zero at $0.5$ cancels the pole'
+    commonMistakes:
+      - >-
+        Reporting a pole at $z = 0.5$ and an ROC $\lvert z\rvert > 0.5$; a finite sequence has no poles except at $0$ or $\infty$.
+      - >-
+        Using $1 - r^3$ in the numerator for four terms.
+    verify:
+      type: z-transform
+      n: n
+      z: z
+      x: '(1/2)**n'
+      stop: 3
+      X: '(1 - z**(-4)/16)/(1 - 1/(2*z))'
+      at: [0.3, 0.5001, -1.7, 2.5]
+
+  - id: signals.z-transform.p11
+    difficulty: 3
+    statement: 'An ADC samples the discharge of an RC circuit, $v(t) = 5e^{-t/\tau}$ V with $\tau = 1$ ms, every $T = 0.1$ ms. (a) Find $V(z)$ for $v[n] = v(nT)$. (b) Show that its pole is $e^{s_pT}$, where $s_p$ is the circuit''s s-plane pole, and give it to four decimals.'
+    hints:
+      - >-
+        $v[n] = 5\left(e^{-T/\tau}\right)^n$ is geometric with ratio $a = e^{-0.1}$.
+      - >-
+        The circuit's Laplace transform $\frac{5}{s + 1/\tau}$ has its pole at $s_p = -1000\ \text{s}^{-1}$.
+    steps:
+      - math: 'v[n] = 5\left(e^{-0.1}\right)^nu[n]'
+        why: $nT/\tau = 0.1n$, and $e^{-0.1n} = (e^{-0.1})^n$.
+      - math: 'V(z) = \frac{5z}{z - e^{-0.1}},\qquad \lvert z\rvert > e^{-0.1}'
+        why: The geometric pair with $a = e^{-0.1}$.
+        part: 0
+        expr: '5*z/(z - exp(-1/10))'
+      - math: 'e^{s_pT} = e^{-1000\cdot 0.0001} = e^{-0.1} \approx 0.9048'
+        why: Sampling maps an s-plane pole $s_p$ to the z-plane pole $e^{s_pT}$; a stable pole ($s_p < 0$) lands inside the unit circle.
+        part: 1
+        expr: 'exp(-1000*0.0001)'
+    answer: '(a) $V(z) = \dfrac{5z}{z - e^{-0.1}}$, $\lvert z\rvert > e^{-0.1}$; (b) pole $e^{s_pT} = e^{-0.1} \approx 0.9048$'
+    commonMistakes:
+      - >-
+        Writing the pole as $1 - T/\tau = 0.9$; that is only the first-order (Euler) approximation of $e^{-T/\tau}$.
+      - >-
+        Using $t$ in ms and $\tau$ in s, which gives a ratio off by a factor of $1000$.
+    verify:
+      type: multi
+      parts:
+        - type: z-transform
+          n: n
+          z: z
+          x: '5*exp(-n/10)'
+          X: '5*z/(z - exp(-1/10))'
+        - type: value
+          expr: 'exp(-1000*0.0001)'
+          value: '0.904837'
+          tol: 0.000001
+
+  - id: signals.z-transform.p12
+    difficulty: 3
+    statement: 'The expression $X(z) = \dfrac{z}{z - 0.5} + \dfrac{z}{z + 2}$ can belong to three different sequences. List the three possible ROCs, give the sequence for each, and say which sequence has a DTFT.'
+    hints:
+      - >-
+        The poles $0.5$ and $-2$ split the plane into $\lvert z\rvert < 0.5$, $0.5 < \lvert z\rvert < 2$ and $\lvert z\rvert > 2$.
+      - >-
+        Outside a pole, use the right-sided pair $a^nu[n]$; inside it, the left-sided pair $-a^nu[-n - 1]$.
+    steps:
+      - math: '\lvert z\rvert > 2:\quad x[n] = \left[(0.5)^n + (-2)^n\right]u[n]'
+        why: Outside both poles both terms are right-sided. The $(-2)^n$ term grows, so this signal is unbounded.
+        part: 0
+        expr: 'z/(z - 1/2) + z/(z + 2)'
+      - math: '0.5 < \lvert z\rvert < 2:\quad x[n] = (0.5)^nu[n] - (-2)^nu[-n - 1]'
+        why: Outside the pole at $0.5$ (right-sided), inside the pole at $-2$ (left-sided). This ring contains $\lvert z\rvert = 1$.
+        part: 1
+        expr: 'z/(z - 1/2) + z/(z + 2)'
+      - math: '\lvert z\rvert < 0.5:\quad x[n] = -\left[(0.5)^n + (-2)^n\right]u[-n - 1]'
+        why: Inside both poles both terms are left-sided; $(0.5)^n$ blows up as $n \to -\infty$.
+        part: 2
+        expr: 'z/(z - 1/2) + z/(z + 2)'
+      - math: '\text{DTFT exists only for the ring } 0.5 < \lvert z\rvert < 2'
+        why: The DTFT is $X$ on the unit circle, so the unit circle must be in the ROC.
+    answer: '$\lvert z\rvert > 2$: $[(0.5)^n + (-2)^n]u[n]$; $0.5 < \lvert z\rvert < 2$: $(0.5)^nu[n] - (-2)^nu[-n - 1]$ (the one with a DTFT); $\lvert z\rvert < 0.5$: $-[(0.5)^n + (-2)^n]u[-n - 1]$'
+    commonMistakes:
+      - >-
+        Listing only the causal answer.
+      - >-
+        Choosing the ROC by the pole magnitudes but forgetting the minus sign that comes with each left-sided term.
+    verify:
+      type: multi
+      parts:
+        - type: z-transform
+          n: n
+          z: z
+          x: '(1/2)**n + (-2)**n'
+          X: 'z/(z - 1/2) + z/(z + 2)'
+          at: [3.7, -4.2, 5]
+        - type: z-transform
+          n: n
+          z: z
+          x: 'Piecewise(((1/2)**n, n >= 0), (-(-2)**n, True))'
+          start: -300
+          X: 'z/(z - 1/2) + z/(z + 2)'
+          at: [1, -1.3, 0.8]
+        - type: z-transform
+          n: n
+          z: z
+          x: '-(1/2)**n - (-2)**n'
+          start: -300
+          stop: -1
+          X: 'z/(z - 1/2) + z/(z + 2)'
+          at: [0.2, -0.3, 0.1]

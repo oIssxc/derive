@@ -1,0 +1,443 @@
+topic: signals.spectral-leakage-windowing
+problems:
+  - id: signals.spectral-leakage-windowing.p01
+    difficulty: 1
+    statement: 'A data logger samples at $f_s = 1000$ Hz and takes $N = 200$-point DFTs with no window. In units of bins, where does (a) a $125$ Hz tone fall, and (b) a $127.5$ Hz tone? Which one leaks?'
+    hints:
+      - >-
+        The tone sits at $f N/f_s$ bins. Leakage happens when this is not an integer.
+      - >-
+        An integer number of bins means an integer number of cycles in the record.
+    steps:
+      - math: '\Delta f = \frac{f_s}{N} = \frac{1000}{200} = 5\ \text{Hz}'
+        why: The bin spacing, one over the record length of $0.2$ s.
+        check:
+          type: value
+          expr: '1000/200'
+          value: 5
+      - math: '\frac{125}{5} = 25'
+        why: Exactly bin 25, i.e. exactly 25 cycles in the record. The periodic extension is seamless, so there is no leakage.
+        part: 0
+        expr: '125*200/1000'
+      - math: '\frac{127.5}{5} = 25.5'
+        why: >-
+          Halfway between bins 25 and 26: 25.5 cycles, a jump at the wrap-around, the worst case for leakage and scalloping.
+        part: 1
+        expr: '127.5*200/1000'
+    answer: '(a) bin $25$ exactly: no leakage; (b) $25.5$ bins: halfway between bins, maximum leakage'
+    commonMistakes:
+      - >-
+        Thinking leakage depends on how high the frequency is; it depends only on the fractional part of $fN/f_s$.
+      - >-
+        Using $f_s/2$ as the span of the $N$ bins.
+    verify:
+      type: multi
+      parts:
+        - type: value
+          expr: '125*200/1000'
+          value: 25
+        - type: value
+          expr: '127.5*200/1000'
+          value: '25.5'
+
+  - id: signals.spectral-leakage-windowing.p02
+    difficulty: 1
+    statement: 'Write out the periodic Hann window for $N = 8$, $w[n] = \tfrac12 - \tfrac12\cos(2\pi n/8)$, and compute its coherent gain $\text{CG} = \frac1N\sum_n w[n]$.'
+    hints:
+      - >-
+        The cosine takes the values $1, \tfrac{\sqrt2}{2}, 0, -\tfrac{\sqrt2}{2}, -1, \dots$ at $n = 0, 1, 2, 3, 4, \dots$
+      - >-
+        A full period of $\cos(2\pi n/N)$ sums to zero, so only the constant $\tfrac12$ survives.
+    steps:
+      - math: 'w = \left[0,\ \tfrac{2 - \sqrt2}{4},\ \tfrac12,\ \tfrac{2 + \sqrt2}{4},\ 1,\ \tfrac{2 + \sqrt2}{4},\ \tfrac12,\ \tfrac{2 - \sqrt2}{4}\right]'
+        why: Evaluate; the window starts at $0$, peaks at $1$ in the middle, and is symmetric about $n = 4$.
+        check:
+          type: value
+          expr: 'Rational(1, 2) - cos(2*pi*3/8)/2'
+          value: '(2 + sqrt(2))/4'
+      - math: '\sum_{n=0}^{7}w[n] = 8\cdot\tfrac12 - \tfrac12\sum_{n=0}^{7}\cos\frac{2\pi n}{8} = 4 - 0 = 4'
+        why: The cosine samples over a whole period cancel.
+        check:
+          type: value
+          expr: 'Sum(Rational(1, 2) - cos(2*pi*n/8)/2, (n, 0, 7))'
+          value: 4
+      - math: '\text{CG} = \frac48 = \tfrac12'
+        why: Divide by $N$. A Hann-windowed on-bin tone reads half as tall as without a window.
+        expr: 'Rational(4, 8)'
+    answer: '$\text{CG} = \tfrac12$'
+    commonMistakes:
+      - >-
+        Using the symmetric form $\cos(2\pi n/(N - 1))$; that window is for filter design and gives a slightly different sum.
+      - >-
+        Concluding that the window loses half the signal power; CG is an amplitude factor for a tone, not a power ratio.
+    verify:
+      type: value
+      expr: 'Sum(Rational(1, 2) - cos(2*pi*n/8)/2, (n, 0, 7))/8'
+      value: '1/2'
+
+  - id: signals.spectral-leakage-windowing.p03
+    difficulty: 1
+    statement: 'With a rectangular window and large $N$, a tone exactly halfway between two bins reads $\lvert X\rvert \approx N\left\lvert\frac{\sin(\pi/2)}{\pi/2}\right\rvert$ in the nearest bin instead of $N$. Find this scalloping loss in dB.'
+    hints:
+      - >-
+        The ratio is $\frac{\sin(\pi/2)}{\pi/2} = \frac{2}{\pi}$.
+      - >-
+        Amplitude ratios convert to decibels with $20\log_{10}$.
+    steps:
+      - math: '\frac{\lvert X\rvert}{N} = \frac{\sin(\pi/2)}{\pi/2} = \frac2\pi \approx 0.6366'
+        why: Put $\nu = \tfrac12$ into the large-$N$ Dirichlet magnitude $\lvert\sin\pi\nu/(\pi\nu)\rvert$.
+        check:
+          type: value
+          expr: 'sin(pi/2)/(pi/2)'
+          value: '2/pi'
+      - math: '20\log_{10}\frac2\pi \approx -3.92\ \text{dB}'
+        why: The bin reads about $3.9$ dB low, purely because of where the tone landed.
+        expr: '20*log(2/pi, 10)'
+    answer: 'About $-3.92$ dB'
+    commonMistakes:
+      - >-
+        Using $10\log_{10}$, which is for power ratios, and getting $-1.96$ dB.
+      - >-
+        Thinking the loss is the leakage into other bins; the energy is not lost, it is spread out.
+    verify:
+      type: value
+      expr: '20*log(2/pi, 10)'
+      value: '-3.92'
+      tol: 0.005
+
+  - id: signals.spectral-leakage-windowing.p04
+    difficulty: 2
+    statement: 'Show that the 8-point DFT of the periodic Hann window $w[n] = \tfrac12 - \tfrac12\cos(2\pi n/8)$ is $W = [4, -2, 0, 0, 0, 0, 0, -2]$.'
+    hints:
+      - >-
+        Write the cosine as two complex exponentials that sit exactly on bins 1 and $N - 1$.
+      - >-
+        An on-bin exponential $c\,e^{j2\pi mn/N}$ contributes $Nc$ to bin $m$ only.
+    steps:
+      - math: 'w[n] = \tfrac12 - \tfrac14e^{j2\pi n/8} - \tfrac14e^{j2\pi\cdot 7n/8}'
+        why: Euler, and $e^{-j2\pi n/8} = e^{j2\pi\cdot 7n/8}$ for integer $n$.
+        check:
+          type: value
+          expr: 'Rational(1, 2) - exp(I*2*pi*5/8)/4 - exp(I*2*pi*7*5/8)/4'
+          value: 'Rational(1, 2) - cos(2*pi*5/8)/2'
+      - math: 'W[0] = 8\cdot\tfrac12 = 4,\qquad W[1] = W[7] = 8\cdot\left(-\tfrac14\right) = -2'
+        why: Each on-bin exponential gives $N$ times its coefficient in its own bin.
+        check:
+          type: value
+          expr: '8*(-Rational(1, 4))'
+          value: -2
+      - math: 'W[k] = 0,\quad k = 2, \dots, 6'
+        why: No other exponentials are present. This three-bin pattern is why Hann windowing is a 3-tap filter across bins.
+    answer: '$W = [4, -2, 0, 0, 0, 0, 0, -2]$'
+    commonMistakes:
+      - >-
+        Getting $+2$ in bins 1 and 7; the cosine has a minus sign in front.
+      - >-
+        Expecting leakage into many bins; the periodic Hann window is itself exactly on-bin.
+    verify:
+      type: dft
+      x: ['1/2 - cos(0)/2', '1/2 - cos(2*pi/8)/2', '1/2 - cos(4*pi/8)/2', '1/2 - cos(6*pi/8)/2', '1/2 - cos(8*pi/8)/2', '1/2 - cos(10*pi/8)/2', '1/2 - cos(12*pi/8)/2', '1/2 - cos(14*pi/8)/2']
+      X: ['4', '-2', '0', '0', '0', '0', '0', '-2']
+
+  - id: signals.spectral-leakage-windowing.p05
+    difficulty: 2
+    statement: 'The tone $x[n] = 2\cos(2\pi\cdot 2n/8)$ has 8-point DFT $X[2] = X[6] = 8$, zero elsewhere. Find the DFT of the Hann-windowed record $w[n]x[n]$ with $w[n] = \tfrac12 - \tfrac12\cos(2\pi n/8)$.'
+    hints:
+      - >-
+        Use the frequency-domain form $X_w[k] = \tfrac12X[k] - \tfrac14X[k - 1] - \tfrac14X[k + 1]$.
+      - >-
+        Each nonzero bin spreads into itself and its two neighbours.
+    steps:
+      - math: 'X_w[k] = \tfrac12X[k] - \tfrac14X[k - 1] - \tfrac14X[k + 1]'
+        why: Multiplying by $w$ in time is circular convolution with $\tfrac1N W = [\tfrac12, -\tfrac14, 0, \dots, -\tfrac14]$ in frequency.
+      - math: 'X_w[1] = -2,\quad X_w[2] = 4,\quad X_w[3] = -2'
+        why: Around bin 2; only $X[2] = 8$ is nonzero nearby.
+        check:
+          type: value
+          expr: 'Rational(1, 2)*8'
+          value: 4
+      - math: 'X_w[5] = -2,\quad X_w[6] = 4,\quad X_w[7] = -2,\quad X_w[0] = X_w[4] = 0'
+        why: The same pattern around bin 6; bins 0 and 4 have no nonzero neighbour.
+    answer: '$X_w = [0, -2, 4, -2, 0, -2, 4, -2]$'
+    commonMistakes:
+      - >-
+        Forgetting the coherent gain: the peak drops from $8$ to $4$.
+      - >-
+        Adding the side bins with a plus sign.
+    verify:
+      type: dft
+      x: ['(1/2 - cos(0)/2)*2*cos(0)', '(1/2 - cos(2*pi/8)/2)*2*cos(pi/2)', '(1/2 - cos(4*pi/8)/2)*2*cos(pi)', '(1/2 - cos(6*pi/8)/2)*2*cos(3*pi/2)', '(1/2 - cos(8*pi/8)/2)*2*cos(2*pi)', '(1/2 - cos(10*pi/8)/2)*2*cos(5*pi/2)', '(1/2 - cos(12*pi/8)/2)*2*cos(3*pi)', '(1/2 - cos(14*pi/8)/2)*2*cos(7*pi/2)']
+      X: ['0', '-2', '4', '-2', '0', '-2', '4', '-2']
+
+  - id: signals.spectral-leakage-windowing.p06
+    difficulty: 2
+    statement: 'A motor-vibration monitor takes a $2048$-point FFT of a Hann-windowed accelerometer record. A tone that falls on a bin shows $\lvert X_w[k_0]\rvert = 1536$. (a) What is the amplitude of the vibration (in g)? (b) What peak would the same signal give with a Hamming window, $\text{CG} = 0.54$?'
+    hints:
+      - >-
+        For a real tone $A\cos(\cdot)$ on a bin, $\lvert X_w[k_0]\rvert = \frac{N A}{2}\text{CG}$.
+      - >-
+        Hann has $\text{CG} = 0.5$.
+    steps:
+      - math: '\lvert X_w[k_0]\rvert = \frac{NA}{2}\,\text{CG}'
+        why: The cosine splits into two half-amplitude exponentials; each gives $N\cdot\frac A2$ without a window, scaled by the window's average value.
+      - math: 'A = \frac{2\cdot 1536}{2048\cdot 0.5} = 3\ \text{g}'
+        why: Solve for $A$ with $\text{CG} = 0.5$.
+        part: 0
+        expr: '2*1536/(2048*Rational(1, 2))'
+      - math: '\lvert X_w\rvert_{\text{Hamming}} = \frac{2048\cdot 3}{2}\cdot 0.54 = 1658.88'
+        why: Same tone, different window average.
+        part: 1
+        expr: '2048*3/2*0.54'
+    answer: '(a) $A = 3$ g; (b) about $1658.9$'
+    commonMistakes:
+      - >-
+        Dividing by $N$ only, reporting $0.75$ g: both the factor $2$ (two-sided spectrum) and the coherent gain are missing.
+      - >-
+        Correcting by the ENBW instead of the coherent gain.
+    verify:
+      type: multi
+      parts:
+        - type: value
+          expr: '2*1536/(2048*Rational(1, 2))'
+          value: 3
+        - type: value
+          expr: '2048*3/2*Rational(54, 100)'
+          value: '1658.88'
+
+  - id: signals.spectral-leakage-windowing.p07
+    difficulty: 2
+    statement: 'The equivalent noise bandwidth of a window is $\text{ENBW} = \dfrac{N\sum w[n]^2}{\left(\sum w[n]\right)^2}$ bins. (a) Compute it for the periodic Hann window with $N = 8$. (b) An audio analyzer uses a Hann-windowed $4096$-point FFT at $f_s = 48$ kHz. What is the noise bandwidth of each bin in Hz?'
+    hints:
+      - >-
+        You already know $\sum w = N/2$. For $\sum w^2$ expand $\left(\tfrac12 - \tfrac12\cos\theta\right)^2$ and use $\cos^2\theta = \tfrac12 + \tfrac12\cos 2\theta$.
+      - >-
+        One bin is $f_s/N$ Hz wide.
+    steps:
+      - math: 'w^2 = \tfrac14 - \tfrac12\cos\theta + \tfrac14\cos^2\theta = \tfrac38 - \tfrac12\cos\theta + \tfrac18\cos 2\theta'
+        why: Square and reduce the power; over a full period the cosines sum to zero.
+      - math: '\sum_{n=0}^{7}w[n]^2 = 8\cdot\tfrac38 = 3'
+        why: Only the constant term survives the sum.
+        check:
+          type: value
+          expr: 'Sum((Rational(1, 2) - cos(2*pi*n/8)/2)**2, (n, 0, 7))'
+          value: 3
+      - math: '\text{ENBW} = \frac{8\cdot 3}{4^2} = 1.5\ \text{bins}'
+        why: Plug in $\sum w = 4$.
+        part: 0
+        expr: '8*3/4**2'
+      - math: '1.5\cdot\frac{48\,000}{4096} = 1.5\cdot 11.71875 \approx 17.58\ \text{Hz}'
+        why: Each Hann bin collects noise as if it were a brick-wall filter $1.5$ bins wide.
+        part: 1
+        expr: '1.5*48000/4096'
+    answer: '(a) $1.5$ bins; (b) about $17.58$ Hz'
+    commonMistakes:
+      - >-
+        Confusing ENBW with the main-lobe width ($4$ bins null to null for Hann).
+      - >-
+        Using $\sum w^2/N$ alone, which ignores the normalization by the signal gain.
+    verify:
+      type: multi
+      parts:
+        - type: value
+          expr: '8*Sum((Rational(1, 2) - cos(2*pi*n/8)/2)**2, (n, 0, 7))/Sum(Rational(1, 2) - cos(2*pi*n/8)/2, (n, 0, 7))**2'
+          value: '3/2'
+        - type: value
+          expr: 'Rational(3, 2)*48000/4096'
+          value: '17.578125'
+
+  - id: signals.spectral-leakage-windowing.p08
+    difficulty: 2
+    statement: 'Compute exactly the 4-point DFT of the off-bin complex tone $x[n] = e^{j\pi n/4}$ (half a bin above bin 0), $n = 0, 1, 2, 3$, and compare the magnitudes of the bins.'
+    hints:
+      - >-
+        $X[k] = \sum_{n=0}^{3}r^n$ with $r = e^{j\pi n/4}$-style ratio $r = e^{j\pi(1 - 2k)/4}$; use the finite geometric sum.
+      - >-
+        $r^4 = e^{j\pi(1 - 2k)} = -1$ for every integer $k$.
+    steps:
+      - math: 'X[k] = \sum_{n=0}^{3}e^{j\pi n/4}e^{-j\pi kn/2} = \sum_{n=0}^{3}\left(e^{j\pi(1 - 2k)/4}\right)^n'
+        why: Combine the two exponentials into one ratio per bin.
+      - math: 'X[k] = \frac{1 - r^4}{1 - r} = \frac{2}{1 - e^{j\pi(1 - 2k)/4}}'
+        why: Finite geometric sum with $r^4 = -1$. The numerator never vanishes, so every bin is nonzero.
+        check:
+          type: value
+          expr: '1 + exp(I*pi/4) + exp(I*pi/2) + exp(3*I*pi/4)'
+          value: '2/(1 - exp(I*pi/4))'
+      - math: '\lvert X[0]\rvert = \lvert X[1]\rvert = \frac{1}{\sin(\pi/8)} \approx 2.61,\qquad \lvert X[2]\rvert = \lvert X[3]\rvert = \frac{1}{\sin(3\pi/8)} \approx 1.08'
+        why: $\lvert 1 - e^{j\phi}\rvert = 2\lvert\sin(\phi/2)\rvert$. The two nearest bins share the peak (below the on-bin value $4$), and the far bins catch leakage.
+        check:
+          type: value
+          expr: 'Abs(2/(1 - exp(-3*I*pi/4)))'
+          value: '1/sin(3*pi/8)'
+    answer: '$X[k] = \dfrac{2}{1 - e^{j\pi(1 - 2k)/4}}$; $\lvert X[0]\rvert = \lvert X[1]\rvert \approx 2.61$, $\lvert X[2]\rvert = \lvert X[3]\rvert \approx 1.08$'
+    commonMistakes:
+      - >-
+        Expecting a single nonzero bin; only tones with a whole number of cycles in the record do that.
+      - >-
+        Using the infinite geometric formula $\frac{1}{1 - r}$.
+    verify:
+      type: dft
+      x: ['1', 'exp(I*pi/4)', 'exp(I*pi/2)', 'exp(3*I*pi/4)']
+      X: ['2/(1 - exp(I*pi/4))', '2/(1 - exp(-I*pi/4))', '2/(1 - exp(-3*I*pi/4))', '2/(1 - exp(-5*I*pi/4))']
+
+  - id: signals.spectral-leakage-windowing.p09
+    difficulty: 3
+    statement: 'A strong tone is half a bin off a bin centre. A second tone $50$ dB weaker sits $\nu = 6.5$ bins away. Using the large-$N$ leakage levels $\dfrac{1}{\pi\nu}$ (rectangular) and $\dfrac{1}{\pi\nu(\nu^2 - 1)}$ (Hann), both relative to each window''s own peak, find the leakage level in dB at the weak tone for each window. Which window reveals it?'
+    hints:
+      - >-
+        Convert each ratio with $20\log_{10}$ and compare with $-50$ dB.
+      - >-
+        The weak tone is visible when it sits above the strong tone's leakage skirt.
+    steps:
+      - math: '\text{Rect: } \frac{1}{6.5\pi} = 0.0490 \Rightarrow -26.2\ \text{dB}'
+        why: Rectangular sidelobes fall only like $1/\nu$ (6 dB per octave).
+        part: 0
+        expr: '20*log(1/(pi*6.5), 10)'
+      - math: '\text{Hann: } \frac{1}{6.5\pi(6.5^2 - 1)} = \frac{1}{6.5\pi\cdot 41.25} \Rightarrow -58.5\ \text{dB}'
+        why: Hann sidelobes fall like $1/\nu^3$ (18 dB per octave) because the window and its first derivative are continuous at the wrap-around.
+        part: 1
+        expr: '20*log(1/(pi*6.5*(6.5**2 - 1)), 10)'
+      - math: '-50 > -58.5\ \text{(Hann: visible)},\qquad -50 < -26.2\ \text{(rect: buried)}'
+        why: With Hann the weak tone stands about $8.5$ dB above the skirt; with no window it is $24$ dB below it.
+    answer: 'Rectangular: about $-26.2$ dB (weak tone hidden); Hann: about $-58.5$ dB (weak tone visible, about $8.5$ dB above the leakage)'
+    commonMistakes:
+      - >-
+        Comparing against the first sidelobe level ($-13$ or $-31$ dB) instead of the leakage at the weak tone's distance.
+      - >-
+        Expecting zero-padding to lower the skirt; only the window does.
+    verify:
+      type: multi
+      parts:
+        - type: value
+          expr: '20*log(1/(pi*Rational(13, 2)), 10)'
+          value: '-26.2013'
+          tol: 0.0001
+        - type: value
+          expr: '20*log(1/(pi*Rational(13, 2)*(Rational(13, 2)**2 - 1)), 10)'
+          value: '-58.5097'
+          tol: 0.0001
+
+  - id: signals.spectral-leakage-windowing.p10
+    difficulty: 3
+    statement: 'An ADC test samples at $f_s = 48$ kHz and records $N = 4096$ samples. For coherent sampling the test tone must complete a whole, odd, prime number $M$ of cycles in the record. (a) Which prime $M$ gives the tone closest to $1$ kHz? (b) What is the exact test frequency? (c) In which bin does the third harmonic land?'
+    hints:
+      - >-
+        Coherent sampling means $f_0 = M f_s/N$, so $M = f_0N/f_s$ rounded to a suitable integer.
+      - >-
+        $1000\cdot 4096/48000 \approx 85.3$; look at the primes on either side.
+    steps:
+      - math: 'M_{\text{ideal}} = \frac{1000\cdot 4096}{48\,000} = 85.33'
+        why: Number of cycles of a 1 kHz tone in the $85.3$ ms record.
+        check:
+          type: value
+          expr: '1000*4096/48000'
+          value: '256/3'
+      - math: '\text{primes near } 85.3:\ 83\ (\text{off by } 2.33),\ 89\ (\text{off by } 3.67) \Rightarrow M = 83'
+        why: $85 = 5\cdot 17$ and $87 = 3\cdot 29$ are not prime. A prime (and so odd, and coprime to $N = 2^{12}$) cycle count makes every sample hit a different phase of the sine, exercising many ADC codes, and puts the harmonics in distinct bins.
+        part: 0
+        expr: '83'
+      - math: 'f_0 = \frac{83\cdot 48\,000}{4096} = 972.65625\ \text{Hz}'
+        why: The tone is now exactly on bin 83, so no window is needed and there is no leakage.
+        part: 1
+        expr: '83*48000/4096'
+      - math: '3M = 249'
+        why: The $k$th harmonic of an on-bin tone is on bin $kM$ (folded into $0 \dots N/2$ if it exceeds $N/2 = 2048$); $249$ is well inside.
+        part: 2
+        expr: '3*83'
+    answer: '(a) $M = 83$; (b) $f_0 = 972.65625$ Hz; (c) bin $249$'
+    commonMistakes:
+      - >-
+        Choosing $M = 85$, which is not prime.
+      - >-
+        Rounding the test frequency to $973$ Hz on the generator; even $0.3$ Hz off makes the tone leak.
+    verify:
+      type: multi
+      parts:
+        - type: value
+          expr: '83'
+          value: 83
+        - type: value
+          expr: '83*48000/4096'
+          value: '972.65625'
+        - type: value
+          expr: '3*83'
+          value: 249
+
+  - id: signals.spectral-leakage-windowing.p11
+    difficulty: 3
+    statement: 'Two equal-amplitude tones $40$ Hz apart are sampled at $f_s = 10$ kHz. Assume a window resolves two equal tones when they are at least half its null-to-null main-lobe width apart: $1$ bin for rectangular, $2$ bins for Hann. Find the smallest power-of-two $N$ (all real data) for (a) rectangular and (b) Hann, and (c) the Hann record length in ms.'
+    hints:
+      - >-
+        Convert the separation to bins: $40/\Delta f = 40N/f_s$.
+      - >-
+        Hann needs $40N/f_s \ge 2$.
+    steps:
+      - math: '\text{Rect: } \frac{40N}{10\,000} \ge 1 \Rightarrow N \ge 250 \Rightarrow N = 256'
+        why: The next power of two up.
+        part: 0
+        expr: '2**ceiling(log(250, 2))'
+      - math: '\text{Hann: } \frac{40N}{10\,000} \ge 2 \Rightarrow N \ge 500 \Rightarrow N = 512'
+        why: The wider main lobe of Hann costs a factor of two in record length.
+        part: 1
+        expr: '2**ceiling(log(500, 2))'
+      - math: 'T = \frac{512}{10\,000}\ \text{s} = 51.2\ \text{ms}'
+        why: Resolution is bought with observation time.
+        part: 2
+        expr: '1000*512/10000'
+    answer: '(a) $N = 256$; (b) $N = 512$; (c) $51.2$ ms'
+    commonMistakes:
+      - >-
+        Using the same $N$ for both windows; windows trade resolution for leakage.
+      - >-
+        Zero-padding a 256-sample record to 512 and expecting Hann to resolve the tones.
+    verify:
+      type: multi
+      parts:
+        - type: value
+          expr: '2**ceiling(log(250, 2))'
+          value: 256
+        - type: value
+          expr: '2**ceiling(log(500, 2))'
+          value: 512
+        - type: value
+          expr: '1000*512/10000'
+          value: '51.2'
+
+  - id: signals.spectral-leakage-windowing.p12
+    difficulty: 3
+    statement: 'The 4-point DFT of $x = [1, 2, 3, 4]$ is $X = [10,\ -2 + 2j,\ -2,\ -2 - 2j]$. Using only these bins, find the DFT of the Hann-windowed record ($N = 4$ periodic Hann, $w = [0, \tfrac12, 1, \tfrac12]$), then confirm it by transforming $w[n]x[n]$ directly.'
+    hints:
+      - >-
+        $X_w[k] = \tfrac12X[k] - \tfrac14\left(X[k - 1] + X[k + 1]\right)$, indices mod 4.
+      - >-
+        For $k = 0$ the neighbours are $X[3]$ and $X[1]$.
+    steps:
+      - math: 'X_w[0] = 5 - \tfrac14\left((-2 - 2j) + (-2 + 2j)\right) = 5 + 1 = 6'
+        why: Apply the three-tap rule; the neighbours wrap around.
+        check:
+          type: value
+          expr: '10/2 - ((-2 - 2*I) + (-2 + 2*I))/4'
+          value: 6
+      - math: 'X_w[1] = (-1 + j) - \tfrac14(10 - 2) = -3 + j,\qquad X_w[3] = \overline{X_w[1]} = -3 - j'
+        why: Neighbours of bin 1 are bins 0 and 2; the windowed record is real, so the spectrum stays conjugate symmetric.
+        check:
+          type: value
+          expr: '(-2 + 2*I)/2 - (10 + (-2))/4'
+          value: '-3 + I'
+      - math: 'X_w[2] = -1 - \tfrac14\left((-2 + 2j) + (-2 - 2j)\right) = 0'
+        why: Neighbours of bin 2 are bins 1 and 3.
+        check:
+          type: value
+          expr: '-2/2 - ((-2 + 2*I) + (-2 - 2*I))/4'
+          value: 0
+      - math: 'w[n]x[n] = [0, 1, 3, 2] \xrightarrow{\text{DFT}} [6,\ -3 + j,\ 0,\ -3 - j]'
+        why: Direct check; e.g. bin 1 is $0 + 1(-j) + 3(-1) + 2(j) = -3 + j$.
+    answer: '$X_w = [6,\ -3 + j,\ 0,\ -3 - j]$'
+    commonMistakes:
+      - >-
+        Forgetting the wrap-around and leaving out $X[3]$ when computing $X_w[0]$.
+      - >-
+        Using $+\tfrac14$ for the neighbours (that would be multiplying by $\tfrac12 + \tfrac12\cos$, a window that is largest at the ends).
+    verify:
+      type: dft
+      x: ['0', '1', '3', '2']
+      X: ['6', '-3 + I', '0', '-3 - I']

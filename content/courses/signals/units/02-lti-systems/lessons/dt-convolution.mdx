@@ -1,9 +1,156 @@
 ---
 id: signals.dt-convolution
 title: Discrete-time convolution
-status: planned
+status: ready
 prerequisites:
   - signals.system-properties
   - calc2.series-basics
-estMinutes: 35
+estMinutes: 50
+description: Build every discrete-time LTI output from shifted, scaled copies of the impulse response, and compute the convolution sum by the table, flip-and-slide and closed-form (geometric series) methods.
+flags: [important-ee]
+summary:
+  - label: Convolution sum
+    tex: 'y[n] = (x * h)[n] = \sum_{k=-\infty}^{\infty}x[k]\,h[n - k] = \sum_{k=-\infty}^{\infty}h[k]\,x[n - k]'
+  - label: Impulse decomposition
+    tex: 'x[n] = \sum_{k}x[k]\,\delta[n - k]\ \Rightarrow\ y[n] = \sum_k x[k]\,h[n - k]'
+  - label: Length and support
+    tex: 'x \text{ on } [N_1, N_2],\ h \text{ on } [M_1, M_2]\ \Rightarrow\ y \text{ on } [N_1 + M_1,\ N_2 + M_2]'
+  - label: Shift and identity
+    tex: 'x[n] * \delta[n - n_0] = x[n - n_0],\qquad x * u = \sum_{k \le n}x[k]'
+  - label: Two geometric sequences
+    tex: 'a^nu[n] * b^nu[n] = \frac{a^{n+1} - b^{n+1}}{a - b}\,u[n]\ (a \neq b),\qquad a^nu * a^nu = (n + 1)a^nu[n]'
+  - label: Sum check
+    tex: '\sum_n y[n] = \Big(\sum_n x[n]\Big)\Big(\sum_n h[n]\Big)'
 ---
+
+## One measurement predicts every output
+
+Suppose a discrete-time system is **linear** and **time-invariant**, and you know its response to a single unit impulse $\delta[n]$:
+$$
+\delta[n] \ \longmapsto\ h[n] \qquad\text{(the impulse response)}.
+$$
+Time invariance says a delayed impulse gives a delayed response, $\delta[n - k] \mapsto h[n - k]$. Linearity says a scaled impulse gives a scaled response, $x[k]\,\delta[n - k] \mapsto x[k]\,h[n - k]$. And **any** input is a sum of scaled, delayed impulses: one impulse per sample,
+$$
+x[n] = \sum_{k}x[k]\,\delta[n - k].
+$$
+Adding up the responses gives the output for any input. That sum is convolution.
+
+<Theorem name="The convolution sum">
+If an LTI system has impulse response $h[n]$, its output for input $x[n]$ is
+$$
+y[n] = \sum_{k=-\infty}^{\infty}x[k]\,h[n - k] = (x * h)[n].
+$$
+</Theorem>
+
+Read it two ways. **Input side:** each input sample $x[k]$ launches a copy of $h$ starting at time $k$, scaled by $x[k]$; the output is the overlap of all the copies. **Output side:** to get the single value $y[n]$, flip $h$ to get $h[-k]$, slide it right by $n$ to get $h[n - k]$, multiply sample by sample with $x[k]$, and add.
+
+## Three ways to compute it
+
+**1. Superposition table (short finite signals).** Write one row per input sample, each a shifted, scaled copy of $h$, then add the columns. For $x = [1, 2, 3]$ and $h = [1, 1]$ (both starting at $n = 0$):
+
+| $n$ | 0 | 1 | 2 | 3 |
+| --- | --- | --- | --- | --- |
+| $x[0]\,h[n]$ | 1 | 1 | | |
+| $x[1]\,h[n - 1]$ | | 2 | 2 | |
+| $x[2]\,h[n - 2]$ | | | 3 | 3 |
+| $y[n]$ | 1 | 3 | 5 | 3 |
+
+This is exactly long multiplication of the polynomials $1 + 2z + 3z^2$ and $1 + z$, without carries: $(1 + 2z + 3z^2)(1 + z) = 1 + 3z + 5z^2 + 3z^3$.
+
+**2. Flip and slide (one value at a time, or piecewise answers).** Plot $x[k]$, plot the flipped $h[n - k]$, and for each $n$ add the products where they overlap. The overlap changes character at a few values of $n$ (no overlap, partial overlap, full overlap), which is where the answer's cases come from.
+
+**3. Closed form (infinite signals).** Insert the formulas, let the steps fix the summation limits, and sum a finite geometric series. For causal $x$ and $h$, $u[k]$ forces $k \ge 0$ and $u[n - k]$ forces $k \le n$, so
+$$
+y[n] = \sum_{k=0}^{n}x[k]\,h[n - k]\quad (n \ge 0),\qquad y[n] = 0\quad (n < 0).
+$$
+
+<Definition term="Support and length">
+If $x$ is nonzero only for $N_1 \le n \le N_2$ and $h$ only for $M_1 \le n \le M_2$, then $y = x * h$ is zero outside $N_1 + M_1 \le n \le N_2 + M_2$. Lengths add minus one: $L_y = L_x + L_h - 1$.
+</Definition>
+
+## Properties
+
+- **Commutative:** $x * h = h * x$ (substitute $m = n - k$). Flip whichever signal is simpler.
+- **Associative:** $(x * h_1) * h_2 = x * (h_1 * h_2)$: two systems in cascade act like one with impulse response $h_1 * h_2$, in either order.
+- **Distributive:** $x * (h_1 + h_2) = x * h_1 + x * h_2$: systems in parallel add their impulse responses.
+- **Identity and shift:** $x * \delta = x$ and $x * \delta[n - n_0] = x[n - n_0]$. Convolving with a shifted impulse is a delay.
+- **Accumulator:** $x * u = \sum_{k\le n}x[k]$, the running sum.
+
+<KeyIdea>An LTI output is a sum of copies of the impulse response, one per input sample, each delayed to that sample's time and scaled by its value.</KeyIdea>
+
+## Worked examples
+
+<WorkedExample title="A finite convolution by table">
+Find $y = x * h$ for $x = [2, -1, 3]$ on $n = 0, 1, 2$ and $h = [1, 2, 1]$ on $n = 0, 1, 2$.
+
+<Solution>
+Rows: $2h[n] = [2, 4, 2]$ starting at $0$; $-h[n - 1] = [-1, -2, -1]$ starting at $1$; $3h[n - 2] = [3, 6, 3]$ starting at $2$. Adding columns:
+$$
+y[0] = 2,\quad y[1] = 4 - 1 = 3,\quad y[2] = 2 - 2 + 3 = 3,\quad y[3] = -1 + 6 = 5,\quad y[4] = 3,
+$$
+so $y = [2, 3, 3, 5, 3]$ on $n = 0, \ldots, 4$, with length $3 + 3 - 1 = 5$. Sum check: $\sum y = 16 = (\sum x)(\sum h) = 4\cdot 4$. Had a column been added wrongly (say $y[3] = 4$), the check would have shown $15 \neq 16$ at once.
+</Solution>
+</WorkedExample>
+
+<WorkedExample title="Two geometric sequences">
+Find $y[n] = \left(\tfrac12\right)^nu[n] * \left(\tfrac13\right)^nu[n]$.
+
+<Solution>
+For $n \ge 0$,
+$$
+y[n] = \sum_{k=0}^{n}\left(\tfrac12\right)^k\left(\tfrac13\right)^{n-k} = \left(\tfrac13\right)^n\sum_{k=0}^{n}\left(\tfrac32\right)^k = \left(\tfrac13\right)^n\frac{\left(\tfrac32\right)^{n+1} - 1}{\tfrac32 - 1}.
+$$
+Simplify: $y[n] = 2\left[\tfrac32\left(\tfrac12\right)^n - \left(\tfrac13\right)^n\right] = \left[3\left(\tfrac12\right)^n - 2\left(\tfrac13\right)^n\right]u[n]$. Check: $y[0] = 3 - 2 = 1 = x[0]h[0]$, and $y[1] = \frac32 - \frac23 = \frac56 = \frac13 + \frac12$. 
+</Solution>
+</WorkedExample>
+
+<WorkedExample title="A pulse into a first-order filter">
+A digital low-pass filter has $h[n] = \left(\tfrac12\right)^nu[n]$. Find its response to the 4-sample pulse $x[n] = u[n] - u[n - 4]$.
+
+<Solution>
+Flip and slide: the sum runs over $k$ where both $x[k] \neq 0$ ($0 \le k \le 3$) and $h[n - k] \neq 0$ ($k \le n$).
+
+- $n < 0$: no overlap, $y = 0$.
+- $0 \le n \le 3$ (partial overlap): $y[n] = \sum_{k=0}^{n}\left(\tfrac12\right)^{n-k} = \sum_{m=0}^{n}\left(\tfrac12\right)^m = 2 - \left(\tfrac12\right)^n$.
+- $n \ge 4$ (full overlap): $y[n] = \sum_{k=0}^{3}\left(\tfrac12\right)^{n-k} = \left(\tfrac12\right)^n(1 + 2 + 4 + 8) = 15\left(\tfrac12\right)^n$.
+
+The output charges toward $2$ while the pulse is on and then decays at the filter's own rate. At $n = 3$ both formulas would give $\frac{15}{8}$, a useful continuity check.
+</Solution>
+</WorkedExample>
+
+<WorkedExample title="A savings account as an LTI system">
+A balance earns $1\%$ per month: $y[n] = 1.01\,y[n - 1] + x[n]$, where $x[n]$ is the deposit in month $n$. Find the impulse response, then the balance after deposits of $100$ dollars every month starting at $n = 0$.
+
+<Solution>
+A single deposit of $1$ at $n = 0$ grows to $1.01^n$: $h[n] = 1.01^nu[n]$. For $x[n] = 100u[n]$,
+$$
+y[n] = 100\sum_{k=0}^{n}1.01^{n-k} = 100\,\frac{1.01^{n+1} - 1}{0.01} = 10^4\left(1.01^{n+1} - 1\right).
+$$
+After $n = 11$ (twelve deposits) the balance is $10^4(1.01^{12} - 1) \approx 1268.25$ dollars: the familiar annuity formula is a convolution.
+</Solution>
+</WorkedExample>
+
+<Callout kind="ee" title="Why an EE cares">
+- **Every FIR filter is a convolution.** A digital filter with taps $b_0, \ldots, b_M$ computes $y[n] = \sum_k b_kx[n - k]$: its impulse response is the list of taps. Audio equalizers, image blurs and moving averages are all this one loop.
+- **Cost.** Direct convolution of lengths $N$ and $M$ takes about $NM$ multiplications; for long signals it is computed with the FFT instead (fast convolution), which you will meet with the DFT.
+- **Multipath channels.** A wireless channel with a direct path and echoes is $h[n] = \sum a_i\delta[n - d_i]$; the received signal is the transmitted one convolved with it, and an equalizer tries to undo that convolution.
+</Callout>
+
+<Callout kind="warning">
+- Forgetting to flip: $\sum x[k]h[n + k]$ is a **correlation**, not a convolution. They agree only when $h$ is symmetric.
+- Getting the summation limits wrong for causal signals. Both $u[k]$ and $u[n - k]$ restrict $k$: $0 \le k \le n$.
+- Dropping the $u[n]$ from the answer. $a^nu[n] * b^nu[n]$ is zero for $n < 0$; the formula alone is not.
+- Misplacing the start of a finite output: it starts at the sum of the start indices, not always at $n = 0$.
+- Using $\frac{a^{n+1} - b^{n+1}}{a - b}$ when $a = b$. The repeated case is $(n + 1)a^n u[n]$.
+</Callout>
+
+<Callout kind="tip" title="Two free checks: sums and polynomials">
+Summing the convolution sum over all $n$ separates it: $\sum_ny[n] = \left(\sum_kx[k]\right)\left(\sum_mh[m]\right)$. One multiplication checks a whole table, and it also gives the **DC gain**: a filter whose taps sum to $1$ leaves constant signals unchanged. More generally $\sum_n y[n]r^{-n} = X(r)H(r)$ for any $r$ where the sums converge, so you can test with $r = -1$ (alternating sums) to catch errors that the plain sum misses. Underneath both checks is the fact that convolution **is** polynomial multiplication: finite sequences are the coefficient lists of polynomials, which is the seed of the z-transform.
+</Callout>
+
+## Further reading
+
+- Alan V. Oppenheim and Alan S. Willsky, *Signals and Systems*, 2nd ed., §2.1 (the convolution sum); lecture 4 of [MIT RES.6-007](https://ocw.mit.edu/courses/res-6-007-signals-and-systems-spring-2011/).
+- Carnegie Mellon ECE, [notes on discrete convolution](https://course.ece.cmu.edu/~ece491/lectures/R01/ConvolutionNotes.pdf): the table and flip-and-slide methods side by side.
+- Brian Evans, UT Austin, [convolution of exponential sequences](https://users.ece.utexas.edu/~bevans/courses/signals/handouts/Appendix%20F%20Convolution%20Exp%20Sequences.pdf): the geometric-series derivations in full.
+- Steven W. Smith, [*The Scientist and Engineer's Guide to DSP*, ch. 6](https://www.dspguide.com/ch6.htm): convolution from the input side and the output side, with pictures.

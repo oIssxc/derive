@@ -1,0 +1,495 @@
+topic: signals.sampling-theorem
+problems:
+  - id: signals.sampling-theorem.p01
+    difficulty: 1
+    statement: 'Find the Nyquist rate, in hertz, of $x(t) = \cos(200\pi t) + 3\sin(500\pi t)$.'
+    hints:
+      - >-
+        Convert each angular frequency to hertz with $f = \omega/(2\pi)$ and keep the largest.
+      - >-
+        The Nyquist rate is twice the highest frequency present.
+    steps:
+      - math: 'f_1 = \frac{200\pi}{2\pi} = 100\ \text{Hz},\qquad f_2 = \frac{500\pi}{2\pi} = 250\ \text{Hz}'
+        why: Each sinusoid $\cos(\omega t)$ sits at a single frequency $\omega$ rad/s; divide by $2\pi$ for hertz.
+        check:
+          type: value
+          expr: '500*pi/(2*pi)'
+          value: 250
+      - math: 'f_M = 250\ \text{Hz}'
+        why: The spectrum of a sum is the sum of the spectra, so the band ends at the faster tone. Amplitudes do not matter.
+      - math: 'f_{\text{Nyquist}} = 2f_M = 500\ \text{Hz}'
+        why: The theorem requires $f_s > 2f_M$; the boundary value $2f_M$ is the Nyquist rate.
+        expr: '2*250'
+    answer: '$500$ Hz'
+    commonMistakes:
+      - >-
+        Answering $500\pi$ (doubling the angular frequency without converting to hertz) and calling it hertz.
+      - >-
+        Letting the amplitude $3$ influence the answer; only frequency matters.
+    verify:
+      type: value
+      expr: '2*500*pi/(2*pi)'
+      value: 500
+
+  - id: signals.sampling-theorem.p02
+    difficulty: 1
+    statement: 'An ADC takes one sample every $T = 0.1$ ms. Find (a) the sampling rate $f_s$ in Hz, (b) $\omega_s$ in rad/s, and (c) the highest frequency, in Hz, that a signal may contain if it is to be recovered exactly.'
+    hints:
+      - >-
+        $f_s = 1/T$ and $\omega_s = 2\pi f_s$.
+      - >-
+        Recovery needs $f_M < f_s/2$.
+    steps:
+      - math: 'f_s = \frac{1}{10^{-4}\ \text{s}} = 10\,000\ \text{Hz}'
+        why: One sample per $T$ seconds is $1/T$ samples per second.
+        check:
+          type: value
+          expr: '1/(1.0e-4)'
+          value: 10000
+      - math: '\omega_s = 2\pi f_s = 2\pi\times 10^4 \approx 6.28\times 10^4\ \text{rad/s}'
+        why: Convert cycles per second to radians per second.
+        check:
+          type: value
+          expr: '2*pi*10000'
+          value: '20000*pi'
+      - math: 'f_M < \frac{f_s}{2} = 5000\ \text{Hz}'
+        why: The Nyquist frequency $f_s/2$ is the upper limit; strictly below it, the spectral copies do not overlap.
+    answer: '(a) $10$ kHz, (b) $2\pi\times10^4$ rad/s, (c) anything below $5$ kHz'
+    commonMistakes:
+      - >-
+        Reading $0.1$ ms as $10^{-3}$ s.
+      - >-
+        Giving $10$ kHz as the highest frequency; the limit is half the sampling rate.
+    verify:
+      type: multi
+      parts:
+        - type: value
+          expr: '1/(1.0e-4)'
+          value: 10000
+        - type: value
+          expr: '2*pi/(1.0e-4)'
+          value: '20000*pi'
+        - type: value
+          expr: '(1/(1.0e-4))/2'
+          value: 5000
+
+  - id: signals.sampling-theorem.p03
+    difficulty: 1
+    statement: 'A signal $x(t)$ is bandlimited to $4$ kHz. What is the Nyquist rate of $y(t) = x^2(t)$?'
+    hints:
+      - >-
+        Multiplication in time is convolution in frequency.
+      - >-
+        Convolving a spectrum on $[-4, 4]$ kHz with itself gives a spectrum on $[-8, 8]$ kHz.
+    steps:
+      - math: 'Y(\omega) = \frac{1}{2\pi}X(\omega) * X(\omega)'
+        why: The multiplication property of the Fourier transform.
+      - math: 'f_M(y) = 4 + 4 = 8\ \text{kHz}'
+        why: The convolution of two functions supported on $[-a, a]$ and $[-b, b]$ is supported on $[-(a + b), a + b]$.
+        check:
+          type: value
+          expr: '4 + 4'
+          value: 8
+      - math: 'f_{\text{Nyquist}} = 2\times 8 = 16\ \text{kHz}'
+        why: Twice the new highest frequency.
+        expr: '16'
+    answer: '$16$ kHz'
+    commonMistakes:
+      - >-
+        Keeping $8$ kHz, as if squaring did nothing to the spectrum. A nonlinearity creates new frequencies.
+      - >-
+        Answering $8$ kHz: that is the new bandwidth, not the Nyquist rate.
+    verify:
+      type: value
+      expr: '2*(4 + 4)'
+      value: 16
+
+  - id: signals.sampling-theorem.p04
+    difficulty: 2
+    statement: 'Find the Fourier transform of $x(t) = \dfrac{\sin(20\pi t)}{\pi t}$, and from it the Nyquist rate in hertz.'
+    hints:
+      - >-
+        This is the standard sinc pair: an ideal low-pass spectrum transforms to a sinc.
+      - >-
+        Check it with the inverse transform: $\frac{1}{2\pi}\int_{-W}^{W}e^{j\omega t}\,d\omega = \frac{\sin Wt}{\pi t}$.
+    steps:
+      - math: '\frac{1}{2\pi}\int_{-W}^{W}e^{j\omega t}\,d\omega = \frac{e^{jWt} - e^{-jWt}}{2\pi jt} = \frac{\sin Wt}{\pi t}'
+        why: Inverse transform of a rectangle of height 1 on $\lvert\omega\rvert < W$; Euler's formula turns the difference of exponentials into a sine.
+      - math: 'X(\omega) = \begin{cases}1, & \lvert\omega\rvert < 20\pi\\ 0, & \lvert\omega\rvert > 20\pi\end{cases}'
+        why: Match $W = 20\pi$. The signal is bandlimited with $\omega_M = 20\pi$ rad/s.
+        check:
+          type: fourier-transform
+          t: t
+          w: w
+          x: 'sin(20*pi*t)/(pi*t)'
+          X: '1'
+          lower: '-20*pi'
+          upper: '20*pi'
+          inverse: true
+      - math: 'f_M = \frac{20\pi}{2\pi} = 10\ \text{Hz},\qquad f_{\text{Nyquist}} = 20\ \text{Hz}'
+        why: Convert to hertz, then double.
+        expr: '20'
+    answer: '$X(\omega) = 1$ for $\lvert\omega\rvert < 20\pi$, $0$ otherwise; Nyquist rate $20$ Hz'
+    commonMistakes:
+      - >-
+        Thinking the sinc has infinite bandwidth because it lasts forever in time. It is the time-limited signals that are not bandlimited.
+      - >-
+        Answering $20\pi$ Hz; $20\pi$ is in rad/s and is the band edge, not twice it.
+    verify:
+      type: multi
+      parts:
+        - type: value
+          expr: '2*20*pi/(2*pi)'
+          value: 20
+        - type: fourier-transform
+          t: t
+          w: w
+          x: 'sin(20*pi*t)/(pi*t)'
+          X: '1'
+          lower: '-20*pi'
+          upper: '20*pi'
+          inverse: true
+
+  - id: signals.sampling-theorem.p05
+    difficulty: 2
+    statement: '$x(t)$ is bandlimited to $2$ kHz and $h(t)$ is bandlimited to $5$ kHz. Find the Nyquist rates of (a) $x(t) * h(t)$ and (b) $x(t)h(t)$.'
+    hints:
+      - >-
+        Convolution in time multiplies spectra; multiplication in time convolves them.
+      - >-
+        A product of spectra is zero wherever either factor is zero.
+    steps:
+      - math: 'x * h \leftrightarrow X(\omega)H(\omega),\quad \text{zero for } \lvert f\rvert > \min(2, 5) = 2\ \text{kHz}'
+        why: The product vanishes outside the narrower band.
+        check:
+          type: value
+          expr: 'Min(2, 5)'
+          value: 2
+      - math: 'f_{\text{Nyquist}}(x * h) = 4\ \text{kHz}'
+        why: Twice the band edge.
+      - math: 'xh \leftrightarrow \frac{1}{2\pi}X * H,\quad \text{zero for } \lvert f\rvert > 2 + 5 = 7\ \text{kHz}'
+        why: Convolving supports adds their half-widths.
+        check:
+          type: value
+          expr: '2 + 5'
+          value: 7
+      - math: 'f_{\text{Nyquist}}(xh) = 14\ \text{kHz}'
+        why: Twice the band edge.
+    answer: '(a) $4$ kHz, (b) $14$ kHz'
+    commonMistakes:
+      - >-
+        Swapping the rules: convolution narrows (minimum), multiplication widens (sum).
+      - >-
+        Using the larger bandwidth $5$ kHz for the convolution.
+    verify:
+      type: multi
+      parts:
+        - type: value
+          expr: '2*Min(2000, 5000)'
+          value: 4000
+        - type: value
+          expr: '2*(2000 + 5000)'
+          value: 14000
+
+  - id: signals.sampling-theorem.p06
+    difficulty: 2
+    statement: 'A signal bandlimited to $3$ kHz is sampled at $f_s = 8$ kHz by an impulse train. Between which two frequencies (in Hz) may the cutoff $f_c$ of the ideal reconstruction low-pass filter be placed, and what passband gain must the filter have if $T$ is the sampling period?'
+    hints:
+      - >-
+        Sketch $X_p$: copies of the $[-3, 3]$ kHz band centred at $0, \pm 8, \pm 16, \dots$ kHz.
+      - >-
+        The filter must keep the copy at 0 and reject the one at $8$ kHz, whose lower edge is $8 - 3$ kHz.
+    steps:
+      - math: 'X_p(\omega) = \frac1T\sum_k X(\omega - k\omega_s)'
+        why: Sampling copies the spectrum to every multiple of the sampling frequency and scales it by $1/T$.
+      - math: 'f_M < f_c < f_s - f_M'
+        why: The original band ends at $f_M$, the first copy begins at $f_s - f_M$; the filter edge goes in the empty gap.
+      - math: '3000\ \text{Hz} < f_c < 5000\ \text{Hz}'
+        why: Substitute $f_M = 3$ kHz and $f_s = 8$ kHz. The guard band is $2$ kHz wide because $f_s$ exceeds the Nyquist rate by $2$ kHz.
+        check:
+          type: value
+          expr: '8000 - 3000'
+          value: 5000
+      - math: 'H = T'
+        why: The gain cancels the $1/T$ factor so that the copy at zero is exactly $X(\omega)$.
+    answer: '$3000\ \text{Hz} < f_c < 5000\ \text{Hz}$, gain $T$'
+    commonMistakes:
+      - >-
+        Insisting on $f_c = f_s/2 = 4$ kHz. That is the natural choice, but any cutoff in the guard band works.
+      - >-
+        Forgetting the gain $T$; with unit gain the reconstruction is scaled by $1/T$.
+    verify:
+      type: multi
+      parts:
+        - type: value
+          expr: '3000'
+          value: 3000
+        - type: value
+          expr: '8000 - 3000'
+          value: 5000
+
+  - id: signals.sampling-theorem.p07
+    difficulty: 2
+    statement: 'Compact-disc audio is sampled at $44.1$ kHz with $16$-bit samples on two channels. (a) What is the highest frequency, in Hz, that can be represented? (b) If the audio band is $0$ to $20$ kHz, at what frequency (Hz) does the first spectral copy of that band begin? (c) What is the raw data rate in bits per second?'
+    hints:
+      - >-
+        (a) is the Nyquist frequency $f_s/2$.
+      - >-
+        (b) The copy centred at $f_s$ extends down to $f_s - 20$ kHz. (c) samples per second times bits per sample times channels.
+    steps:
+      - math: '\frac{f_s}{2} = \frac{44\,100}{2} = 22\,050\ \text{Hz}'
+        why: The Nyquist frequency bounds the representable band.
+        check:
+          type: value
+          expr: '44100/2'
+          value: 22050
+      - math: 'f_s - 20\,000 = 24\,100\ \text{Hz}'
+        why: The image of the band at $f_s$ spans $24.1$ to $64.1$ kHz. The anti-aliasing and reconstruction filters must pass 20 kHz and reject 24.1 kHz, a narrow transition band.
+        check:
+          type: value
+          expr: '44100 - 20000'
+          value: 24100
+      - math: '44\,100 \times 16 \times 2 = 1\,411\,200\ \text{bit/s}'
+        why: Each second carries 44 100 samples on each of two channels, at 16 bits each.
+        check:
+          type: value
+          expr: '44100*16*2'
+          value: 1411200
+    answer: '(a) $22\,050$ Hz, (b) $24\,100$ Hz, (c) $1\,411\,200$ bit/s'
+    commonMistakes:
+      - >-
+        Answering $44.1$ kHz for (a); the sampling rate is twice the highest representable frequency.
+      - >-
+        Forgetting the factor $2$ for stereo in (c).
+    verify:
+      type: multi
+      parts:
+        - type: value
+          expr: '44100/2'
+          value: 22050
+        - type: value
+          expr: '44100 - 20000'
+          value: 24100
+        - type: value
+          expr: '44100*16*2'
+          value: 1411200
+
+  - id: signals.sampling-theorem.p08
+    difficulty: 2
+    statement: 'Find the Nyquist rate in hertz of $y(t) = \dfrac{\sin(20\pi t)}{\pi t}\cos(100\pi t)$.'
+    hints:
+      - >-
+        The sinc factor is bandlimited to $10$ Hz. Multiplying by $\cos(100\pi t)$ shifts that band.
+      - >-
+        Modulation: $x(t)\cos\omega_0t \leftrightarrow \frac12[X(\omega - \omega_0) + X(\omega + \omega_0)]$.
+    steps:
+      - math: '\frac{\sin(20\pi t)}{\pi t} \leftrightarrow \text{rect on } \lvert\omega\rvert < 20\pi\quad(10\ \text{Hz})'
+        why: The sinc pair from the previous problems.
+      - math: 'Y(\omega) = \tfrac12\left[X(\omega - 100\pi) + X(\omega + 100\pi)\right]'
+        why: The modulation property moves each copy to $\pm 50$ Hz.
+      - math: 'f_M = 50 + 10 = 60\ \text{Hz}'
+        why: The shifted band occupies $40$ to $60$ Hz, so the highest frequency is $60$ Hz.
+        check:
+          type: value
+          expr: '100*pi/(2*pi) + 20*pi/(2*pi)'
+          value: 60
+      - math: 'f_{\text{Nyquist}} = 120\ \text{Hz}'
+        why: Twice the highest frequency (for ordinary low-pass sampling).
+        expr: '120'
+    answer: '$120$ Hz'
+    commonMistakes:
+      - >-
+        Adding $\omega$ values and forgetting to convert: $120\pi$ is rad/s, not hertz.
+      - >-
+        Using only the carrier ($100$ Hz Nyquist rate) and ignoring the width of the message band.
+    verify:
+      type: value
+      expr: '2*(100*pi + 20*pi)/(2*pi)'
+      value: 120
+
+  - id: signals.sampling-theorem.p09
+    difficulty: 2
+    statement: 'A portable ECG records a signal bandlimited (after its analog filter) to $150$ Hz, sampling at $500$ Hz. (a) Is the rate adequate, and by what factor does it exceed the Nyquist rate? (b) How many samples does a $1$-minute recording hold? (c) At what discrete-time frequency $\Omega$ (rad/sample, as a multiple of $\pi$) does $60$ Hz power-line hum appear in the samples?'
+    hints:
+      - >-
+        Nyquist rate $= 2\times 150$ Hz.
+      - >-
+        Discrete frequency $\Omega = \omega T = 2\pi f/f_s$.
+    steps:
+      - math: 'f_{\text{Nyquist}} = 300\ \text{Hz} < 500\ \text{Hz},\qquad \frac{500}{300} = \frac53'
+        why: The rate exceeds twice the band edge, so the signal is recoverable with a $200$ Hz guard band.
+        check:
+          type: value
+          expr: '500/(2*150)'
+          value: '5/3'
+      - math: '500 \times 60 = 30\,000\ \text{samples}'
+        why: Samples per second times seconds.
+        check:
+          type: value
+          expr: '500*60'
+          value: 30000
+      - math: '\Omega = 2\pi\frac{60}{500} = 0.24\pi\ \text{rad/sample}'
+        why: A tone at $f$ Hz sampled at $f_s$ becomes $\cos(2\pi (f/f_s) n)$; the digital frequency is the fraction of the sampling rate, times $2\pi$.
+        check:
+          type: value
+          expr: '2*pi*60/500'
+          value: '0.24*pi'
+    answer: '(a) yes, $5/3$ of the Nyquist rate; (b) $30\,000$ samples; (c) $\Omega = 0.24\pi$'
+    commonMistakes:
+      - >-
+        Writing $\Omega = 2\pi\cdot 60$; the discrete frequency is per sample, so divide by $f_s$.
+      - >-
+        Comparing $500$ Hz with $150$ Hz instead of with $2\times150$ Hz.
+    verify:
+      type: multi
+      parts:
+        - type: value
+          expr: '500/(2*150)'
+          value: '5/3'
+        - type: value
+          expr: '500*60'
+          value: 30000
+        - type: value
+          expr: '2*pi*60/500'
+          value: '6*pi/25'
+
+  - id: signals.sampling-theorem.p10
+    difficulty: 3
+    statement: 'The triangular spectrum $X(\omega) = 1 - \dfrac{\lvert\omega\rvert}{6\pi}$ for $\lvert\omega\rvert < 6\pi$ (zero elsewhere) is impulse-train sampled with period $T = 0.25$ s. Compute $X_p(0)$ and $X_p(4\pi)$, and explain whether $x(t)$ can be recovered.'
+    hints:
+      - >-
+        $\omega_s = 2\pi/T = 8\pi$ and $X_p(\omega) = \frac1T\sum_k X(\omega - k\omega_s)$. Only copies whose support contains $\omega$ contribute.
+      - >-
+        At $\omega = 4\pi$, both the $k = 0$ and the $k = 1$ copies are nonzero.
+    steps:
+      - math: '\omega_s = \frac{2\pi}{0.25} = 8\pi < 2\omega_M = 12\pi'
+        why: Below the Nyquist rate, so the copies will overlap.
+        check:
+          type: value
+          expr: '2*pi/0.25'
+          value: '8*pi'
+      - math: 'X_p(0) = 4\left[X(0) + X(\pm 8\pi)\right] = 4[1 + 0] = 4'
+        why: The neighbours centred at $\pm 8\pi$ end at $\pm 2\pi$, so they do not reach $\omega = 0$.
+        check:
+          type: value
+          expr: '4*(1 + 0)'
+          value: 4
+      - math: 'X_p(4\pi) = 4\left[X(4\pi) + X(4\pi - 8\pi)\right] = 4\left[\tfrac13 + \tfrac13\right] = \tfrac83'
+        why: $X(4\pi) = 1 - \frac{4\pi}{6\pi} = \frac13$, and the $k = 1$ copy contributes $X(-4\pi) = \frac13$. The copy with $k = -1$ is evaluated at $12\pi$, where $X = 0$.
+        check:
+          type: value
+          expr: '4*((1 - 4*pi/(6*pi)) + (1 - Abs(4*pi - 8*pi)/(6*pi)))'
+          value: '8/3'
+      - math: 'X_p(\omega) \ne \tfrac1T X(\omega) \text{ for } 2\pi < \lvert\omega\rvert < 6\pi'
+        why: The tails overlap on that range and add. Once added, the two contributions cannot be told apart, so no filter recovers $x(t)$.
+    answer: '$X_p(0) = 4$, $X_p(4\pi) = \tfrac83$; not recoverable, because $\omega_s = 8\pi < 12\pi$ and the copies overlap'
+    commonMistakes:
+      - >-
+        Forgetting the $1/T = 4$ scale factor.
+      - >-
+        Including only the $k = 0$ copy and getting $\tfrac43$ at $4\pi$, which is exactly the aliasing error.
+    verify:
+      type: multi
+      parts:
+        - type: value
+          expr: '4*(1 + 0)'
+          value: 4
+        - type: value
+          expr: '4*((1 - 4*pi/(6*pi)) + (1 - Abs(4*pi - 8*pi)/(6*pi)))'
+          value: '8/3'
+
+  - id: signals.sampling-theorem.p11
+    difficulty: 3
+    statement: 'A radio receiver delivers an intermediate-frequency signal occupying $20 \le \lvert f\rvert \le 25$ kHz. (a) What sampling rate would ordinary low-pass sampling require? (b) Using bandpass sampling with $f_s = 2f_H/m$, $m$ an integer at most $f_H/B$, find the smallest usable rate. (c) Check that at this rate the copies of the positive and negative bands do not overlap in $[0, f_s]$.'
+    hints:
+      - >-
+        $f_H = 25$ kHz and $B = f_H - f_L = 5$ kHz.
+      - >-
+        The largest allowed $m$ is $\lfloor f_H/B\rfloor = 5$. For (c), shift the band $[20, 25]$ and the band $[-25, -20]$ by multiples of $f_s$ into $[0, f_s]$.
+    steps:
+      - math: 'f_s > 2f_H = 50\ \text{kHz}'
+        why: Low-pass sampling treats the whole $0$ to $25$ kHz range as signal.
+        check:
+          type: value
+          expr: '2*25000'
+          value: 50000
+      - math: 'm_{\max} = \left\lfloor\frac{25}{5}\right\rfloor = 5,\qquad f_s = \frac{2\cdot 25}{5} = 10\ \text{kHz}'
+        why: The bandpass condition puts the band edges exactly between multiples of $f_s/2$; a larger $m$ gives a lower rate.
+        check:
+          type: value
+          expr: '2*25000/floor(25000/5000)'
+          value: 10000
+      - math: '[20, 25] - 2(10) = [0, 5],\qquad [-25, -20] + 3(10) = [5, 10]'
+        why: In $[0, f_s]$ the positive band lands on $[0, 5]$ kHz and the negative band on $[5, 10]$ kHz. They touch but do not overlap, so the band is recoverable (with a bandpass reconstruction filter).
+        check:
+          type: value
+          expr: '-20000 + 3*10000'
+          value: 10000
+    answer: '(a) more than $50$ kHz; (b) $10$ kHz; (c) the copies occupy $[0, 5]$ and $[5, 10]$ kHz without overlap'
+    commonMistakes:
+      - >-
+        Assuming every rate above $2B = 10$ kHz works. Rates between the allowed bands (for instance $11$ kHz) fold the band onto itself.
+      - >-
+        Using $f_L$ instead of $f_H$ in $2f_H/m$.
+    verify:
+      type: multi
+      parts:
+        - type: value
+          expr: '2*25000'
+          value: 50000
+        - type: value
+          expr: '2*25000/floor(25000/5000)'
+          value: 10000
+
+  - id: signals.sampling-theorem.p12
+    difficulty: 3
+    statement: 'Let $x(t) = \left(\dfrac{\sin 2\pi t}{\pi t}\right)^{2}$. (a) Show that $X(\omega) = 2\left(1 - \dfrac{\lvert\omega\rvert}{4\pi}\right)$ for $\lvert\omega\rvert < 4\pi$ and $0$ otherwise. (b) Find the Nyquist rate in Hz. (c) If $x$ is sampled at only $f_s = 3$ Hz and reconstructed with an ideal low-pass of cutoff $f_s/2$, over what range of frequencies (in Hz) is the output corrupted by aliasing?'
+    hints:
+      - >-
+        $\frac{\sin 2\pi t}{\pi t}$ has a rectangular spectrum of height 1 on $\lvert\omega\rvert < 2\pi$. Squaring convolves the rectangle with itself.
+      - >-
+        With $\omega_s = 6\pi$ the copy centred at $6\pi$ reaches down to $6\pi - 4\pi = 2\pi$.
+    steps:
+      - math: 'X(\omega) = \frac{1}{2\pi}\,\text{rect} * \text{rect} = \frac{1}{2\pi}(4\pi - \lvert\omega\rvert),\quad \lvert\omega\rvert < 4\pi'
+        why: The convolution of two unit rectangles of width $4\pi$ is a triangle of height $4\pi$ and half-width $4\pi$; the multiplication property supplies the $\frac{1}{2\pi}$. This equals $2\left(1 - \frac{\lvert\omega\rvert}{4\pi}\right)$.
+        check:
+          type: fourier-transform
+          t: t
+          w: w
+          x: '(sin(2*pi*t)/(pi*t))**2'
+          X: '2*(1 - Abs(w)/(4*pi))'
+          at: [0.5, 2.0, 7.0, -3.0]
+          tol: 1.0e-4
+      - math: 'f_M = \frac{4\pi}{2\pi} = 2\ \text{Hz},\qquad f_{\text{Nyquist}} = 4\ \text{Hz}'
+        why: The band ends at $4\pi$ rad/s.
+        expr: '4'
+      - math: 'X(\omega - 6\pi) \ne 0 \text{ for } 2\pi < \omega < 10\pi'
+        why: At $f_s = 3$ Hz the first copy starts at $\omega_s - \omega_M = 6\pi - 4\pi = 2\pi$ rad/s (1 Hz), and its mirror image is the copy at $-6\pi$.
+        check:
+          type: value
+          expr: '(6*pi - 4*pi)/(2*pi)'
+          value: 1
+      - math: '1\ \text{Hz} < \lvert f\rvert < 1.5\ \text{Hz}'
+        why: The filter keeps $\lvert f\rvert < 1.5$ Hz; inside that, the overlap begins at $1$ Hz. Below $1$ Hz the output is still exact.
+    answer: '(a) as stated; (b) $4$ Hz; (c) $1 < \lvert f\rvert < 1.5$ Hz'
+    commonMistakes:
+      - >-
+        Taking the bandwidth of $x$ to be $1$ Hz, the bandwidth of the unsquared sinc.
+      - >-
+        Concluding that undersampling corrupts the whole band; only the overlap region is damaged.
+    verify:
+      type: multi
+      parts:
+        - type: value
+          expr: '2*(4*pi/(2*pi))'
+          value: 4
+        - type: fourier-transform
+          t: t
+          w: w
+          x: '(sin(2*pi*t)/(pi*t))**2'
+          X: '2*(1 - Abs(w)/(4*pi))'
+          at: [0.5, 2.0, 7.0, -3.0]
+          tol: 1.0e-4
+        - type: value
+          expr: '(6*pi - 4*pi)/(2*pi)'
+          value: 1

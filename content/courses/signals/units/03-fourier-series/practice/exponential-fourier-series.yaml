@@ -1,0 +1,475 @@
+topic: signals.exponential-fourier-series
+problems:
+  - id: signals.exponential-fourier-series.p01
+    difficulty: 1
+    statement: 'Find the fundamental frequency and all nonzero exponential Fourier coefficients of $x(t) = 2 + 6\cos \pi t + 4\sin 2\pi t$.'
+    hints:
+      - >-
+        No integral is needed: rewrite each cosine and sine with Euler's formula and read off the coefficient of each $e^{jn\omega_0 t}$.
+      - >-
+        The frequencies $\pi$ and $2\pi$ are the first and second harmonics of $\omega_0 = \pi$. Use $\sin\theta = \frac{e^{j\theta} - e^{-j\theta}}{2j}$.
+    steps:
+      - math: '\omega_0 = \pi,\qquad T = \frac{2\pi}{\omega_0} = 2'
+        why: The fundamental is the largest frequency of which every term is a whole multiple. Here $\pi = 1\cdot\pi$ and $2\pi = 2\cdot\pi$.
+      - math: '6\cos\pi t = 3e^{j\pi t} + 3e^{-j\pi t}'
+        why: Euler's formula splits a cosine into two equal halves at $\pm\omega$, so $c_{\pm1} = 3$.
+        check:
+          type: value
+          expr: '(3*exp(I*pi*Rational(3,10)) + 3*exp(-I*pi*Rational(3,10))) - 6*cos(pi*Rational(3,10))'
+          value: 0
+      - math: '4\sin 2\pi t = \frac{4}{2j}\left(e^{j2\pi t} - e^{-j2\pi t}\right) = -2j\,e^{j2\pi t} + 2j\,e^{-j2\pi t}'
+        why: Since $\frac{1}{j} = -j$, the sine gives $c_2 = -2j$ and $c_{-2} = 2j$. Conjugate pairs, as for every real signal.
+        check:
+          type: value
+          expr: '(-2*I*exp(I*2*pi*Rational(3,10)) + 2*I*exp(-I*2*pi*Rational(3,10))) - 4*sin(2*pi*Rational(3,10))'
+          value: 0
+      - math: 'c_0 = 2,\quad c_{\pm1} = 3,\quad c_2 = -2j,\quad c_{-2} = 2j'
+        why: The constant is the DC coefficient. All other $c_n$ are zero.
+    answer: '$\omega_0 = \pi$ rad/s; $c_0 = 2$, $c_{\pm1} = 3$, $c_2 = -2j$, $c_{-2} = 2j$, all others $0$'
+    commonMistakes:
+      - >-
+        Writing $c_1 = 6$: the amplitude of the cosine is shared equally between $c_1$ and $c_{-1}$.
+      - >-
+        Getting the sign of $c_{\pm2}$ backwards; $\frac{1}{2j} = -\frac{j}{2}$.
+    verify:
+      type: fourier-coeffs
+      t: t
+      x: '2 + 6*cos(pi*t) + 4*sin(2*pi*t)'
+      T: 2
+      c0: 2
+      cn: 'Piecewise((3, Eq(Abs(n), 1)), (-2*I, Eq(n, 2)), (2*I, Eq(n, -2)), (0, True))'
+
+  - id: signals.exponential-fourier-series.p02
+    difficulty: 1
+    statement: 'The signal $x(t) = \cos 4t + \sin 6t$ is periodic. Find its fundamental period $T$, its fundamental frequency $\omega_0$, and its nonzero coefficients $c_n$.'
+    hints:
+      - >-
+        $\omega_0$ is the greatest common divisor of the frequencies present.
+      - >-
+        $\gcd(4, 6) = 2$, so $4 = 2\omega_0$ and $6 = 3\omega_0$: the terms are the 2nd and 3rd harmonics. There is no first harmonic.
+    steps:
+      - math: '\omega_0 = \gcd(4, 6) = 2,\qquad T = \frac{2\pi}{2} = \pi'
+        why: Both terms repeat after $\pi$ seconds ($\cos 4t$ twice, $\sin 6t$ three times) and no shorter time works for both.
+        check:
+          type: value
+          expr: '(cos(4*(Rational(7,10) + pi)) + sin(6*(Rational(7,10) + pi))) - (cos(4*Rational(7,10)) + sin(6*Rational(7,10)))'
+          value: 0
+      - math: '\cos 4t = \tfrac12 e^{j2\omega_0 t} + \tfrac12 e^{-j2\omega_0 t}'
+        why: The cosine sits at harmonic $n = \pm2$, so $c_{\pm2} = \frac12$.
+      - math: '\sin 6t = \tfrac{1}{2j}\left(e^{j3\omega_0 t} - e^{-j3\omega_0 t}\right) \Rightarrow c_3 = -\tfrac{j}{2},\ c_{-3} = \tfrac{j}{2}'
+        why: The sine sits at harmonic $n = \pm3$; dividing by $2j$ is multiplying by $-\frac{j}{2}$.
+    answer: '$T = \pi$, $\omega_0 = 2$; $c_{\pm2} = \frac12$, $c_3 = -\frac{j}{2}$, $c_{-3} = \frac{j}{2}$'
+    commonMistakes:
+      - >-
+        Taking $\omega_0 = 4$ (the lowest frequency present). Then $6$ is not a whole multiple of $\omega_0$.
+      - >-
+        Labelling the coefficients by rad/s ($c_4$, $c_6$) instead of by harmonic number.
+    verify:
+      type: fourier-coeffs
+      t: t
+      x: 'cos(4*t) + sin(6*t)'
+      T: pi
+      c0: 0
+      cn: 'Piecewise((Rational(1, 2), Eq(Abs(n), 2)), (-I/2, Eq(n, 3)), (I/2, Eq(n, -3)), (0, True))'
+
+  - id: signals.exponential-fourier-series.p03
+    difficulty: 1
+    statement: 'A periodic signal has $\omega_0 = 5$ rad/s and nonzero coefficients $c_0 = 1$, $c_1 = 2e^{j\pi/3}$, $c_{-1} = 2e^{-j\pi/3}$. Write $x(t)$ as a real sinusoid plus a constant.'
+    hints:
+      - >-
+        Pair $c_1e^{j\omega_0 t}$ with $c_{-1}e^{-j\omega_0 t}$: they are complex conjugates, so their sum is twice the real part.
+      - >-
+        $2\operatorname{Re}\left(2e^{j\pi/3}e^{j5t}\right) = 4\cos\left(5t + \frac\pi3\right)$.
+    steps:
+      - math: 'x(t) = 1 + 2e^{j(5t + \pi/3)} + 2e^{-j(5t + \pi/3)}'
+        why: Substitute the coefficients into the synthesis sum and combine exponents.
+        expr: '1 + 2*exp(I*(5*t + pi/3)) + 2*exp(-I*(5*t + pi/3))'
+      - math: 'x(t) = 1 + 4\cos\left(5t + \frac\pi3\right)'
+        why: $e^{j\theta} + e^{-j\theta} = 2\cos\theta$. The amplitude is $2\lvert c_1\rvert$ and the phase is $\angle c_1$.
+        expr: '1 + 4*cos(5*t + pi/3)'
+    answer: '$x(t) = 1 + 4\cos\left(5t + \dfrac{\pi}{3}\right)$'
+    commonMistakes:
+      - >-
+        Giving the amplitude as $\lvert c_1\rvert = 2$ instead of $2\lvert c_1\rvert = 4$.
+      - >-
+        Writing $\cos(5t - \pi/3)$: the phase of $c_1$ (positive harmonic) is the phase of the cosine.
+    verify:
+      type: equal
+      lhs: '1 + 2*exp(I*(5*t + pi/3)) + 2*exp(-I*(5*t + pi/3))'
+      rhs: '1 + 4*cos(5*t + pi/3)'
+      vars: [t]
+      domain: [-2, 2]
+
+  - id: signals.exponential-fourier-series.p04
+    difficulty: 1
+    statement: 'Find the exponential Fourier coefficients of the sawtooth $x(t) = t$ for $-1 < t < 1$, extended with period $T = 2$.'
+    hints:
+      - >-
+        $\omega_0 = \pi$. The signal is odd, so expect purely imaginary $c_n$ and $c_0 = 0$.
+      - >-
+        Integrate $\frac12\int_{-1}^{1} t\,e^{-jn\pi t}\,dt$ by parts with $u = t$, $dv = e^{-jn\pi t}\,dt$.
+    steps:
+      - math: 'c_0 = \frac12\int_{-1}^{1} t\,dt = 0'
+        why: An odd function has zero average over a symmetric period.
+        check:
+          type: fourier-coeffs
+          t: t
+          x: 't'
+          T: 2
+          c0: 0
+      - math: 'c_n = \frac12\left[\frac{t\,e^{-jn\pi t}}{-jn\pi}\right]_{-1}^{1} + \frac{1}{2jn\pi}\int_{-1}^{1}e^{-jn\pi t}\,dt'
+        why: Integration by parts; $v = \frac{e^{-jn\pi t}}{-jn\pi}$. The remaining integral of a whole number of periods of $e^{-jn\pi t}$ is $0$ for $n \ne 0$.
+      - math: 'c_n = \frac{1}{-2jn\pi}\left(e^{-jn\pi} + e^{jn\pi}\right) = \frac{(-1)^n}{-jn\pi} = \frac{j(-1)^n}{n\pi}'
+        why: The boundary term at $t = \pm1$ gives $e^{\mp jn\pi} = (-1)^n$ twice. Then $\frac{1}{-j} = j$.
+        check:
+          type: value
+          expr: 'Integral(t*exp(-I*3*pi*t), (t, -1, 1))/2'
+          value: 'I*(-1)**3/(3*pi)'
+    answer: '$c_0 = 0$, $c_n = \dfrac{j(-1)^n}{n\pi}$ for $n \ne 0$'
+    commonMistakes:
+      - >-
+        Dropping the $\frac1T = \frac12$ in front of the integral.
+      - >-
+        Sign error in $\frac{1}{-j}$; it equals $+j$.
+    verify:
+      type: fourier-coeffs
+      t: t
+      x: 't'
+      T: 2
+      c0: 0
+      cn: 'I*(-1)**n/(n*pi)'
+
+  - id: signals.exponential-fourier-series.p05
+    difficulty: 2
+    statement: 'A digital line is high ($x = 1$) for $0 < t < 1$ ms and low ($x = 0$) for $1 < t < 4$ ms, repeating every $4$ ms. Measuring time in ms, find $c_0$ and $c_n$, and say which harmonics are missing.'
+    hints:
+      - >-
+        $T = 4$, so $\omega_0 = \pi/2$ rad/ms. Integrate over $0 < t < 4$, where only $0 < t < 1$ contributes.
+      - >-
+        $c_n = \frac14\int_0^1 e^{-jn\pi t/2}\,dt$. Factor $e^{-jn\pi/4}$ out of $1 - e^{-jn\pi/2}$ to get the magnitude.
+    steps:
+      - math: 'c_0 = \frac14\int_0^1 1\,dt = \frac14'
+        why: The DC value is height times duty cycle, $1\cdot\frac14$.
+        check:
+          type: fourier-coeffs
+          t: t
+          x: 'Piecewise((1, t < 1), (0, True))'
+          T: 4
+          start: 0
+          c0: '1/4'
+      - math: 'c_n = \frac14\cdot\frac{1 - e^{-jn\pi/2}}{jn\pi/2} = \frac{1 - e^{-jn\pi/2}}{2jn\pi}'
+        why: Antiderivative of $e^{-jn\omega_0 t}$ is $\frac{e^{-jn\omega_0 t}}{-jn\omega_0}$; evaluate from $0$ to $1$.
+      - math: 'c_n = e^{-jn\pi/4}\,\frac{\sin(n\pi/4)}{n\pi},\qquad \lvert c_n\rvert = \frac{\lvert\sin(n\pi/4)\rvert}{n\pi}'
+        why: $1 - e^{-j2\theta} = e^{-j\theta}\cdot 2j\sin\theta$ with $\theta = n\pi/4$. The pulse is not centred at $t = 0$, so a linear phase factor appears; the magnitude is the same sinc envelope as for a centred pulse.
+        check:
+          type: value
+          expr: '(1 - exp(-I*3*pi/2))/(2*I*3*pi) - exp(-I*3*pi/4)*sin(3*pi/4)/(3*pi)'
+          value: 0
+      - math: 'c_n = 0 \text{ for } n = \pm4, \pm8, \dots'
+        why: $\sin(n\pi/4) = 0$ exactly when $n$ is a multiple of $4 = T/\tau$, the reciprocal of the duty cycle.
+    answer: '$c_0 = \frac14$, $c_n = \dfrac{1 - e^{-jn\pi/2}}{2jn\pi} = e^{-jn\pi/4}\dfrac{\sin(n\pi/4)}{n\pi}$; every 4th harmonic is missing'
+    commonMistakes:
+      - >-
+        Using $\omega_0 = 2\pi\cdot 4$ or $\omega_0 = 4$; it is $\frac{2\pi}{T} = \frac{\pi}{2}$ rad/ms.
+      - >-
+        Expecting real coefficients: only a pulse centred on $t = 0$ (an even signal) has real $c_n$.
+    verify:
+      type: fourier-coeffs
+      t: t
+      x: 'Piecewise((1, t < 1), (0, True))'
+      T: 4
+      start: 0
+      c0: '1/4'
+      cn: '(1 - exp(-I*n*pi/2))/(2*I*n*pi)'
+
+  - id: signals.exponential-fourier-series.p06
+    difficulty: 2
+    statement: 'Find the exponential Fourier series of the triangle wave $x(t) = \lvert t\rvert$ for $-1 < t < 1$, period $T = 2$.'
+    hints:
+      - >-
+        The signal is even, so the coefficients are real: $c_n = \frac2T\int_0^{T/2}x(t)\cos(n\omega_0 t)\,dt = \int_0^1 t\cos(n\pi t)\,dt$.
+      - >-
+        Integrate by parts. The boundary term vanishes because $\sin n\pi = 0$.
+    steps:
+      - math: 'c_0 = \frac12\int_{-1}^{1}\lvert t\rvert\,dt = \frac12'
+        why: The average height of a triangle that goes from $0$ to $1$.
+        check:
+          type: fourier-coeffs
+          t: t
+          x: 'Abs(t)'
+          T: 2
+          c0: '1/2'
+      - math: 'c_n = \int_0^1 t\cos n\pi t\,dt = \left[\frac{t\sin n\pi t}{n\pi}\right]_0^1 - \int_0^1\frac{\sin n\pi t}{n\pi}\,dt'
+        why: Even symmetry folds the period onto $[0, 1]$ (the $\frac12$ and the factor $2$ cancel); then parts with $u = t$.
+      - math: 'c_n = \frac{\cos n\pi - 1}{n^2\pi^2} = \frac{(-1)^n - 1}{n^2\pi^2}'
+        why: The boundary term is $0$; integrating $-\sin$ gives $+\cos$ over $n^2\pi^2$.
+        check:
+          type: definite
+          var: t
+          integrand: 't*cos(3*pi*t)'
+          lower: 0
+          upper: 1
+          value: '-2/(9*pi**2)'
+      - math: 'x(t) = \frac12 - \sum_{n\ \text{odd}}\frac{2}{n^2\pi^2}e^{jn\pi t} = \frac12 - \frac{4}{\pi^2}\sum_{n = 1, 3, 5, \dots}\frac{\cos n\pi t}{n^2}'
+        why: Even $n \ne 0$ give zero, odd $n$ give $-\frac{2}{n^2\pi^2}$; pairing $\pm n$ doubles each to a cosine.
+    answer: '$c_0 = \frac12$, $c_n = \dfrac{(-1)^n - 1}{n^2\pi^2}$ (that is $-\frac{2}{n^2\pi^2}$ for odd $n$, $0$ for even $n \ne 0$)'
+    commonMistakes:
+      - >-
+        Forgetting $c_0$: the general formula gives $\frac00$ at $n = 0$.
+      - >-
+        Using the full-period integral with $\lvert t\rvert$ replaced by $t$, which gives the coefficients of the sawtooth instead.
+    verify:
+      type: fourier-coeffs
+      t: t
+      x: 'Abs(t)'
+      T: 2
+      c0: '1/2'
+      cn: '((-1)**n - 1)/(n**2*pi**2)'
+
+  - id: signals.exponential-fourier-series.p07
+    difficulty: 2
+    statement: 'A full-wave rectifier turns $\sin t$ into $x(t) = \lvert\sin t\rvert$. Find the period of the output, its DC value, and its exponential Fourier coefficients.'
+    hints:
+      - >-
+        Flipping the negative halves makes the output repeat every $\pi$, so $\omega_0 = 2$: the ripple is at twice the input frequency.
+      - >-
+        On $0 < t < \pi$, $x = \sin t$. Write $\sin t = \frac{e^{jt} - e^{-jt}}{2j}$ and integrate against $e^{-j2nt}$.
+    steps:
+      - math: 'T = \pi,\quad \omega_0 = 2,\qquad c_0 = \frac1\pi\int_0^\pi \sin t\,dt = \frac2\pi'
+        why: The DC value of a full-wave rectified sine is $\frac{2}{\pi}V_m \approx 0.637V_m$.
+        check:
+          type: fourier-coeffs
+          t: t
+          x: 'sin(t)'
+          T: pi
+          start: 0
+          c0: '2/pi'
+      - math: 'c_n = \frac1\pi\int_0^\pi \sin t\,e^{-j2nt}\,dt = \frac{1}{2j\pi}\int_0^\pi\left(e^{j(1 - 2n)t} - e^{-j(1 + 2n)t}\right)dt'
+        why: Euler's formula turns the product into two exponentials.
+      - math: 'c_n = \frac{1}{2j\pi}\left(\frac{-2}{j(1 - 2n)} - \frac{2}{j(1 + 2n)}\right) = \frac{2}{\pi(1 - 4n^2)}'
+        why: At $t = \pi$, $e^{j(1 \mp 2n)\pi} = -1$, so each bracket is $\frac{-2}{\pm j(\cdot)}$. Combine over the common denominator $1 - 4n^2$.
+        check:
+          type: value
+          expr: 'Integral(sin(t)*exp(-I*4*t), (t, 0, pi))/pi'
+          value: '2/(pi*(1 - 16))'
+    answer: '$T = \pi$, $\omega_0 = 2$; $c_n = \dfrac{2}{\pi(1 - 4n^2)}$ for all $n$ (so $c_0 = \frac2\pi$)'
+    commonMistakes:
+      - >-
+        Keeping $T = 2\pi$ from the input. The rectified output has half the period.
+      - >-
+        Expecting odd harmonics only; a full-wave rectified sine has none of the input frequency at all, only multiples of $2$ rad/s.
+    verify:
+      type: fourier-coeffs
+      t: t
+      x: 'sin(t)'
+      T: pi
+      start: 0
+      c0: '2/pi'
+      cn: '2/(pi*(1 - 4*n**2))'
+
+  - id: signals.exponential-fourier-series.p08
+    difficulty: 2
+    statement: 'A relaxation oscillator produces a periodic capacitor voltage that, over each period $0 < t < 1$ (in ms), is $x(t) = e^{-t}$, and then resets. Find its exponential Fourier coefficients.'
+    hints:
+      - >-
+        $T = 1$, $\omega_0 = 2\pi$. Combine the two exponentials: $e^{-t}e^{-j2\pi nt} = e^{-(1 + j2\pi n)t}$.
+      - >-
+        At $t = 1$, $e^{-j2\pi n} = 1$, which simplifies the upper limit.
+    steps:
+      - math: 'c_n = \int_0^1 e^{-(1 + j2\pi n)t}\,dt = \frac{1 - e^{-(1 + j2\pi n)}}{1 + j2\pi n}'
+        why: With $T = 1$ the prefactor is $1$; integrate the single exponential.
+      - math: 'c_n = \frac{1 - e^{-1}}{1 + j2\pi n}'
+        why: $e^{-j2\pi n} = 1$ for every integer $n$.
+        check:
+          type: value
+          expr: 'Integral(exp(-t)*exp(-I*2*pi*2*t), (t, 0, 1))'
+          value: '(1 - exp(-1))/(1 + I*4*pi)'
+      - math: 'c_0 = 1 - e^{-1} \approx 0.632,\qquad \lvert c_n\rvert = \frac{1 - e^{-1}}{\sqrt{1 + 4\pi^2n^2}}'
+        why: The same formula covers $n = 0$ here. The magnitudes fall like $1/n$, the signature of the jump at each reset.
+        check:
+          type: fourier-coeffs
+          t: t
+          x: 'exp(-t)'
+          T: 1
+          start: 0
+          c0: '1 - exp(-1)'
+    answer: '$c_n = \dfrac{1 - e^{-1}}{1 + j2\pi n}$'
+    commonMistakes:
+      - >-
+        Integrating over $-\frac12 < t < \frac12$ with the formula $e^{-t}$ there; the formula is valid only on $0 < t < 1$.
+      - >-
+        Leaving $e^{-j2\pi n}$ unsimplified, or setting it to $(-1)^n$.
+    verify:
+      type: fourier-coeffs
+      t: t
+      x: 'exp(-t)'
+      T: 1
+      start: 0
+      c0: '1 - exp(-1)'
+      cn: '(1 - exp(-1))/(1 + 2*pi*I*n)'
+
+  - id: signals.exponential-fourier-series.p09
+    difficulty: 2
+    statement: 'A $2\pi$-periodic signal has $c_n = \dfrac{1}{1 + jn}$ for all $n$. Find the coefficients $a_n$, $b_n$ of its real series $x(t) = \frac{a_0}{2} + \sum_{n \ge 1}\left(a_n\cos nt + b_n\sin nt\right)$.'
+    hints:
+      - >-
+        Use $a_n = 2\operatorname{Re}c_n$ and $b_n = -2\operatorname{Im}c_n$ (for $n \ge 0$).
+      - >-
+        Rationalise: $\frac{1}{1 + jn} = \frac{1 - jn}{1 + n^2}$.
+    steps:
+      - math: 'c_n = \frac{1 - jn}{1 + n^2}'
+        why: Multiply top and bottom by the conjugate $1 - jn$.
+        check:
+          type: value
+          expr: '1/(1 + 3*I) - (1 - 3*I)/10'
+          value: 0
+      - math: 'a_n = 2\operatorname{Re}c_n = \frac{2}{1 + n^2},\qquad b_n = -2\operatorname{Im}c_n = \frac{2n}{1 + n^2}'
+        why: From $c_n = \frac{a_n - jb_n}{2}$. In particular $\frac{a_0}{2} = c_0 = 1$.
+        check:
+          type: equal
+          lhs: '2*1/(1 + n**2)'
+          rhs: '2/(1 + n**2)'
+          vars: [n]
+          domain: [1, 8]
+      - math: 'x(t) = 1 + \sum_{n\ge1}\frac{2\cos nt + 2n\sin nt}{1 + n^2}'
+        why: Assemble the real series. Check that $c_{-n} = \frac{1}{1 - jn} = \overline{c_n}$, so the signal is real.
+    answer: '$a_n = \dfrac{2}{1 + n^2}$ (so $a_0 = 2$), $b_n = \dfrac{2n}{1 + n^2}$'
+    commonMistakes:
+      - >-
+        Forgetting the factor $2$, or the minus sign in $b_n = -2\operatorname{Im}c_n$.
+      - >-
+        Writing $a_0 = c_0$; with the $\frac{a_0}{2}$ convention, $a_0 = 2c_0$.
+    verify:
+      type: multi
+      parts:
+        - type: equal
+          lhs: '2*(1/(1 + n**2))'
+          rhs: '(1/(1 + I*n) + 1/(1 - I*n))'
+          vars: [n]
+          domain: [0.5, 6]
+        - type: equal
+          lhs: '2*n/(1 + n**2)'
+          rhs: '-2*(1/(1 + I*n) - 1/(1 - I*n))/(2*I)'
+          vars: [n]
+          domain: [0.5, 6]
+
+  - id: signals.exponential-fourier-series.p10
+    difficulty: 3
+    statement: 'A half-wave rectifier outputs $x(t) = \cos t$ when $\cos t > 0$ and $0$ otherwise (period $2\pi$). Find all its exponential Fourier coefficients.'
+    hints:
+      - >-
+        Over $-\pi < t < \pi$ the output is nonzero only on $\lvert t\rvert < \frac\pi2$. Write $\cos t = \frac{e^{jt} + e^{-jt}}{2}$.
+      - >-
+        The integral $\int_{-\pi/2}^{\pi/2}e^{j(1 - n)t}\,dt = \frac{2\sin\left((1 - n)\pi/2\right)}{1 - n}$ breaks down at $n = 1$: do $n = \pm1$ separately.
+    steps:
+      - math: 'c_0 = \frac{1}{2\pi}\int_{-\pi/2}^{\pi/2}\cos t\,dt = \frac1\pi'
+        why: The DC output of a half-wave rectifier is $V_m/\pi$.
+        check:
+          type: fourier-coeffs
+          t: t
+          x: 'Piecewise((cos(t), Abs(t) < pi/2), (0, True))'
+          T: 2*pi
+          c0: '1/pi'
+      - math: 'c_{\pm1} = \frac{1}{2\pi}\int_{-\pi/2}^{\pi/2}\cos^2 t\,dt = \frac14'
+        why: For $n = \pm1$ one of the two exponentials becomes the constant $\frac12$.
+        check:
+          type: definite
+          var: t
+          integrand: 'cos(t)**2/(2*pi)'
+          lower: '-pi/2'
+          upper: 'pi/2'
+          value: '1/4'
+      - math: 'c_n = \frac{1}{4\pi}\left[\frac{2\sin\frac{(1 - n)\pi}{2}}{1 - n} + \frac{2\sin\frac{(1 + n)\pi}{2}}{1 + n}\right] = \frac{\cos(n\pi/2)}{\pi(1 - n^2)},\quad n \ne \pm1'
+        why: $\sin\left(\frac\pi2 \mp \frac{n\pi}{2}\right) = \cos\frac{n\pi}{2}$, and $\frac{1}{1 - n} + \frac{1}{1 + n} = \frac{2}{1 - n^2}$.
+        check:
+          type: value
+          expr: 'Integral(cos(t)*exp(-I*2*t), (t, -pi/2, pi/2))/(2*pi)'
+          value: '1/(3*pi)'
+      - math: 'c_n = 0 \text{ for odd } n \ne \pm1'
+        why: $\cos(n\pi/2) = 0$ for odd $n$. Apart from the fundamental, a half-wave rectifier produces only even harmonics.
+    answer: '$c_{\pm1} = \frac14$, and $c_n = \dfrac{\cos(n\pi/2)}{\pi(1 - n^2)}$ for $n \ne \pm1$ (so $c_0 = \frac1\pi$, $c_{\pm2} = \frac{1}{3\pi}$, odd $n \ne \pm1$ give $0$)'
+    commonMistakes:
+      - >-
+        Plugging $n = 1$ into the general formula and declaring it undefined. Compute the special case directly (or take the limit, which also gives $\frac14$).
+      - >-
+        Integrating $\cos t$ over the whole period; the rectifier output is zero for $\lvert t\rvert > \pi/2$.
+    verify:
+      type: fourier-coeffs
+      t: t
+      x: 'Piecewise((cos(t), Abs(t) < pi/2), (0, True))'
+      T: 2*pi
+      c0: '1/pi'
+      cn: 'Piecewise((Rational(1, 4), Eq(Abs(n), 1)), (cos(n*pi/2)/(pi*(1 - n**2)), True))'
+
+  - id: signals.exponential-fourier-series.p11
+    difficulty: 3
+    statement: 'A PWM gate drive is a pulse train of height $A = 5$ V and duty cycle $\frac13$, centred on $t = 0$, with period $T = 1$ (time in ms). Find $c_0$ and $c_n$, the amplitude of the sinusoid at the fundamental, and which harmonics vanish.'
+    hints:
+      - >-
+        The pulse is on for $\lvert t\rvert < \frac16$. Even signal: real coefficients.
+      - >-
+        For a centred pulse of width $\tau$, $c_n = \frac{A}{n\pi}\sin\frac{n\pi\tau}{T}$. Amplitude of the $n$-th harmonic sinusoid is $2\lvert c_n\rvert$.
+    steps:
+      - math: 'c_0 = A\,\frac{\tau}{T} = \frac53\ \text{V}'
+        why: DC value is height times duty cycle.
+        check:
+          type: fourier-coeffs
+          t: t
+          x: 'Piecewise((5, Abs(t) < Rational(1, 6)), (0, True))'
+          T: 1
+          c0: '5/3'
+      - math: 'c_n = 5\int_{-1/6}^{1/6}e^{-j2\pi nt}\,dt = \frac{5\sin(n\pi/3)}{n\pi}'
+        why: $\int_{-a}^{a}e^{-j\omega t}dt = \frac{2\sin\omega a}{\omega}$ with $\omega = 2\pi n$ and $a = \frac16$.
+      - math: '2\lvert c_1\rvert = \frac{10\sin(\pi/3)}{\pi} = \frac{5\sqrt3}{\pi} \approx 2.76\ \text{V}'
+        why: The fundamental sinusoid has amplitude twice $\lvert c_1\rvert$.
+        check:
+          type: value
+          expr: '2*5*sin(pi/3)/pi'
+          value: 2.7566
+          tol: 0.0001
+      - math: 'c_n = 0 \text{ for } n = \pm3, \pm6, \dots'
+        why: $\sin(n\pi/3) = 0$ when $n$ is a multiple of $T/\tau = 3$.
+    answer: '$c_0 = \frac53$ V, $c_n = \dfrac{5\sin(n\pi/3)}{n\pi}$; fundamental amplitude $\frac{5\sqrt3}{\pi} \approx 2.76$ V; harmonics $3, 6, 9, \dots$ vanish'
+    commonMistakes:
+      - >-
+        Using pulse width $\frac13$ as the half-width; the limits are $\pm\frac16$.
+      - >-
+        Reporting $\lvert c_1\rvert \approx 1.38$ V as the amplitude of the fundamental.
+    verify:
+      type: fourier-coeffs
+      t: t
+      x: 'Piecewise((5, Abs(t) < Rational(1, 6)), (0, True))'
+      T: 1
+      c0: '5/3'
+      cn: '5*sin(n*pi/3)/(n*pi)'
+
+  - id: signals.exponential-fourier-series.p12
+    difficulty: 3
+    statement: 'A $2\pi$-periodic signal has $c_n = \left(\tfrac12\right)^{\lvert n\rvert}$ for every integer $n$. Sum the series to find $x(t)$ in closed form.'
+    hints:
+      - >-
+        Split the sum into $n \ge 0$ and $n < 0$; each is a geometric series in $\frac12 e^{\pm jt}$.
+      - >-
+        $\sum_{n\ge0}\left(\frac{e^{jt}}{2}\right)^n = \frac{1}{1 - e^{jt}/2}$. Add the conjugate series (which starts at $n = 1$) and put everything over $\left\lvert 1 - \frac{e^{jt}}{2}\right\rvert^2 = \frac54 - \cos t$.
+    steps:
+      - math: 'x(t) = \sum_{n=0}^{\infty}\left(\frac{e^{jt}}{2}\right)^n + \sum_{n=1}^{\infty}\left(\frac{e^{-jt}}{2}\right)^n'
+        why: $r^{\lvert n\rvert}e^{jnt}$ splits into two geometric series with ratio of modulus $\frac12 < 1$, so both converge.
+      - math: 'x(t) = \frac{1}{1 - \frac12 e^{jt}} + \frac{\frac12 e^{-jt}}{1 - \frac12 e^{-jt}}'
+        why: Geometric sums $\frac{1}{1 - q}$ and $\frac{q}{1 - q}$.
+        expr: '1/(1 - exp(I*t)/2) + (exp(-I*t)/2)/(1 - exp(-I*t)/2)'
+      - math: 'x(t) = \frac{1 - \frac14}{\frac54 - \cos t} = \frac{3}{5 - 4\cos t}'
+        why: Common denominator $(1 - \frac12 e^{jt})(1 - \frac12 e^{-jt}) = \frac54 - \cos t$; the numerator collapses to $1 - \frac14$. (This is the Poisson kernel.)
+        expr: '3/(5 - 4*cos(t))'
+    answer: '$x(t) = \dfrac{3}{5 - 4\cos t}$'
+    commonMistakes:
+      - >-
+        Counting $n = 0$ in both halves, which gives an extra $1$.
+      - >-
+        Leaving the answer complex: the coefficients are conjugate-symmetric, so $x(t)$ must be real.
+    verify:
+      type: fourier-coeffs
+      t: t
+      x: '3/(5 - 4*cos(t))'
+      T: 2*pi
+      c0: 1
+      cn: '(Rational(1, 2))**Abs(n)'

@@ -1,9 +1,126 @@
 ---
 id: signals.aliasing-reconstruction
 title: Aliasing and reconstruction
-status: planned
+status: ready
 prerequisites:
   - signals.sampling-theorem
   - signals.filters
-estMinutes: 35
+estMinutes: 45
+description: Predict the alias of an undersampled sinusoid, design the anti-aliasing filter that prevents it, and compare ideal, zero-order-hold and linear reconstruction in time and frequency.
+flags: [important-ee]
+summary:
+  - label: Alias of a sampled tone
+    tex: 'f_{\text{alias}} = \lvert f - k f_s\rvert,\quad k = \operatorname{round}(f/f_s),\qquad 0 \le f_{\text{alias}} \le \tfrac{f_s}{2}'
+  - label: Discrete frequency is defined mod 2π
+    tex: '\cos\left((\Omega + 2\pi k)n + \varphi\right) = \cos(\Omega n + \varphi),\qquad \cos(-\Omega n + \varphi) = \cos(\Omega n - \varphi)'
+  - label: Ideal (sinc) interpolation
+    tex: 'x_r(t) = \sum_n x[n]\,\operatorname{sinc}\!\left(\frac{t - nT}{T}\right)'
+  - label: Zero-order hold
+    tex: 'H_0(\omega) = T e^{-j\omega T/2}\,\frac{\sin(\omega T/2)}{\omega T/2},\qquad \left\lvert\frac{H_0}{T}\right\rvert_{f = f_s/2} = \frac{2}{\pi} \approx -3.9\ \text{dB}'
+  - label: Linear interpolation (first-order hold)
+    tex: 'h_1(t) = 1 - \frac{\lvert t\rvert}{T}\ (\lvert t\rvert < T),\qquad H_1(\omega) = T\left(\frac{\sin(\omega T/2)}{\omega T/2}\right)^2'
 ---
+
+## When copies collide
+
+The previous lesson showed that sampling copies the spectrum to every multiple of $\omega_s$. If the signal has content above $\omega_s/2$, a neighbouring copy spills into the band $\lvert\omega\rvert < \omega_s/2$ that the reconstruction filter keeps. That spilled content comes out of the filter at the wrong frequency, masquerading as something it is not. It has taken an **alias**.
+
+For a single sinusoid the bookkeeping is easy. Sampling $\cos(2\pi f t + \varphi)$ at $f_s$ gives
+$$
+x[n] = \cos\left(2\pi\frac{f}{f_s}n + \varphi\right).
+$$
+Adding any integer multiple of $f_s$ to $f$ adds a multiple of $2\pi n$ to the angle and changes nothing. So $f$, $f \pm f_s$, $f \pm 2f_s, \dots$ all produce the same samples, and since cosine is even, so do $-f$ and its shifts. Among all these candidates there is exactly one in $[0, f_s/2]$, and that is the one an ideal reconstruction filter produces.
+
+<AliasingDemo f={7} fs={10} />
+
+Drag $f$ slowly from 0 upwards at a fixed $f_s$. The reconstructed frequency rises with $f$ until $f_s/2$, then *falls* back to 0 at $f = f_s$, rises again, and so on: the frequency axis is folded like an accordion at every multiple of $f_s/2$.
+
+<Theorem name="Alias of a sampled sinusoid">
+Sampling $\cos(2\pi ft + \varphi)$ at rate $f_s$ and reconstructing with an ideal low-pass of cutoff $f_s/2$ produces $\cos(2\pi f_at \pm \varphi)$ with
+$$
+f_a = \lvert f - kf_s\rvert,\qquad k = \text{the integer nearest } f/f_s.
+$$
+The sign of the phase is $+$ if $f - kf_s \ge 0$ and $-$ if it is negative (a negative frequency reflects as a positive one with conjugated phase). For a sine the same rule applies to $\sin$, and the negative case flips its sign.
+</Theorem>
+
+Folding also explains the **wagon-wheel effect** in films: a camera at 24 frames per second samples a spoked wheel, and when the spoke-passing rate is just below a multiple of 24 Hz the alias is a small *negative* frequency, so the wheel seems to turn slowly backwards.
+
+## Preventing aliasing
+
+Once two frequencies have produced the same samples, nothing done to the samples can separate them. Aliasing has to be prevented before the sampler, with an analog **anti-aliasing filter**: a low-pass that removes everything that could fold into the band of interest. If the useful band is $0$ to $f_B$, the dangerous inputs are those that alias into $[0, f_B]$, the lowest of which is $f_s - f_B$. So the filter must pass $f_B$ and strongly attenuate everything from $f_s - f_B$ up. The gap between them is the filter's transition band, and raising $f_s$ (oversampling) widens it and makes the filter cheap.
+
+<KeyIdea>Aliasing is decided at the instant of sampling. The only cure is to remove high frequencies before the sampler, or to sample faster.</KeyIdea>
+
+## Reconstruction in practice
+
+The ideal reconstruction filter has impulse response $\operatorname{sinc}(t/T)$, which is infinitely long and non-causal. Real digital-to-analog converters use simpler interpolators. Each one is "an impulse at every sample, convolved with an interpolating pulse $h(t)$", so the output spectrum is $H(\omega)$ times the periodic spectrum $X_p(\omega)$.
+
+<Definition term="Zero-order hold (ZOH)">
+Hold each sample constant for one period: $h_0(t) = 1$ for $0 \le t < T$. Its transform is
+$$
+H_0(\omega) = \int_0^T e^{-j\omega t}\,dt = Te^{-j\omega T/2}\frac{\sin(\omega T/2)}{\omega T/2}.
+$$
+</Definition>
+
+The staircase output of a ZOH has two flaws visible in $H_0$. The gain **droops** across the band: at the Nyquist frequency $\omega = \pi/T$ it is $\frac{\sin(\pi/2)}{\pi/2} = \frac2\pi$ of its DC value ($-3.9$ dB). And $H_0$ does not vanish above $\omega_s/2$, so the spectral images are only partly suppressed (the first null is at $\omega_s$). Practical DACs follow the hold with an analog smoothing filter, and often pre-distort the digital signal with an inverse-sinc ("$x/\sin x$") equalizer to cancel the droop. The factor $e^{-j\omega T/2}$ is a half-sample delay: the staircase lags the signal by $T/2$.
+
+Linear interpolation (the **first-order hold**, connect the dots) uses the triangle $h_1(t) = 1 - \lvert t\rvert/T$ on $\lvert t\rvert < T$. The triangle is a rectangle convolved with itself (divided by $T$), so $H_1(\omega) = T\left(\frac{\sin(\omega T/2)}{\omega T/2}\right)^2$: real (zero phase, but non-causal), and twice as good in dB at rejecting images, at the cost of twice the droop.
+
+## Worked examples
+
+<WorkedExample title="A tone above the Nyquist frequency">
+A $7$ Hz cosine is sampled at $10$ Hz. What frequency comes out of an ideal reconstruction, and what about $13$ Hz and $27$ Hz tones?
+
+<Solution>
+$f_s/2 = 5$ Hz. For $7$ Hz the nearest multiple of $10$ is $10$: $f_a = \lvert 7 - 10\rvert = 3$ Hz. For $13$ Hz, $\lvert 13 - 10\rvert = 3$ Hz. For $27$ Hz the nearest multiple is $30$: $\lvert 27 - 30\rvert = 3$ Hz. All three produce exactly the samples of a $3$ Hz cosine, $\cos(0.6\pi n)$, and are indistinguishable after sampling.
+</Solution>
+</WorkedExample>
+
+<WorkedExample title="The phase flips on a negative alias">
+Find the reconstructed signal when $x(t) = \cos(2\pi\cdot 7t + \pi/3)$ is sampled at $f_s = 10$ Hz.
+
+<Solution>
+$x[n] = \cos(1.4\pi n + \pi/3)$. Subtract $2\pi n$: $\cos(-0.6\pi n + \pi/3) = \cos(0.6\pi n - \pi/3)$, using that cosine is even. So the output is $\cos(2\pi\cdot 3t - \pi/3)$: frequency $3$ Hz and the phase *negated*. A sinusoid phase-locked to a reference therefore appears to run backwards in phase after aliasing, which is the same mechanism as the backward-turning wagon wheel.
+</Solution>
+</WorkedExample>
+
+<WorkedExample title="Anti-aliasing filter for an audio interface">
+An audio interface samples at $48$ kHz and is meant to capture $0$ to $20$ kHz. A switching power supply nearby radiates a $30$ kHz tone. Where does it appear in the recording without filtering, and what must the anti-aliasing filter do?
+
+<Solution>
+$\lvert 30 - 48\rvert = 18$ kHz: the interference lands squarely in the audio band as an audible $18$ kHz whine. The lowest input frequency that can alias into $0$ to $20$ kHz is $48 - 20 = 28$ kHz, so the analog filter must pass up to $20$ kHz flat and attenuate everything above $28$ kHz below the noise floor (about $96$ dB for 16-bit audio). That is an extremely steep filter. Modern converters instead sample at several MHz with a gentle analog filter, then low-pass and decimate digitally: the "delta-sigma" approach.
+</Solution>
+</WorkedExample>
+
+<WorkedExample title="Droop of a zero-order hold">
+A DAC with a zero-order hold runs at $f_s = 48$ kHz. By how many dB is a $20$ kHz tone attenuated relative to DC, and what equalizer gain corrects it?
+
+<Solution>
+$\frac{\omega T}{2} = \pi\frac{f}{f_s} = \pi\cdot\frac{20}{48} = 1.309$. The relative gain is $\frac{\sin 1.309}{1.309} = 0.738$, or $20\log_{10}0.738 = -2.64$ dB. An inverse-sinc digital equalizer with gain $1/0.738 = 1.355$ at $20$ kHz (and $1$ at DC) flattens the response.
+</Solution>
+</WorkedExample>
+
+<Callout kind="ee" title="Why an EE cares">
+- Data acquisition: every ADC front end has an anti-aliasing filter, and its corner frequency, order and the sampling rate are designed together. Aliased noise is indistinguishable from signal.
+- Instrumentation traps: a digital scope set to a slow time base samples slowly, and a fast signal can show up as a convincing, completely wrong, slow waveform. Always sanity-check against the sample rate.
+- Stroboscopic tachometers and sampling oscilloscopes use aliasing *on purpose*: a deliberately slow sampling of a fast periodic signal displays it in slow motion.
+- DAC design: the zero-order hold droop and its images drive the choice of reconstruction filter and the inverse-sinc compensation in every audio and RF transmitter chain.
+</Callout>
+
+<Callout kind="warning">
+- The alias is $\lvert f - kf_s\rvert$ for the *nearest* multiple $kf_s$, not simply $f - f_s$. A $27$ Hz tone at $f_s = 10$ Hz aliases to $3$ Hz, not $17$ Hz.
+- A digital low-pass filter after the ADC does not remove aliasing; the aliases are already inside its passband.
+- When the alias offset $f - kf_s$ is negative, the phase changes sign. Forgetting this gives the right frequency and the wrong waveform.
+- A zero-order hold is not an ideal reconstruction: it droops by up to $3.9$ dB at $f_s/2$ and leaves images above $f_s/2$.
+</Callout>
+
+<Callout kind="tip" title="The folding strip">
+Write the frequency axis on a strip of paper, marked at $0, f_s/2, f_s, 3f_s/2, \dots$, and fold it like an accordion at each mark so that every panel lies on top of $[0, f_s/2]$. Any frequency's alias is the point it lands on. This picture also shows at a glance which input bands must be filtered out: everything that lands on top of your band of interest.
+</Callout>
+
+## Further reading
+
+- MIT OCW RES.6-007, [*Signals and Systems*, Lecture 16: Sampling](https://ocw.mit.edu/courses/res-6-007-signals-and-systems-spring-2011/bee6d28bf21c34b6d2329dc62321cbf9_MITRES_6_007S11_lec16.pdf) (Oppenheim): aliasing, zero-order and first-order hold.
+- MIT sigproc, [*Sampling and Aliasing* recitation](https://sigproc.mit.edu/_static/spring26/recitations/Sampling_and_Aliasing.pdf).
+- Steven W. Smith, [*The Scientist and Engineer's Guide to DSP*, ch. 3: ADC and DAC](https://www.dspguide.com/ch3.htm): anti-alias filters, the zero-order hold and its droop.
+- Oppenheim and Willsky, *Signals and Systems*, 2nd ed., §7.2–7.3.

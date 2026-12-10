@@ -1,8 +1,133 @@
 ---
 id: signals.dft-fft
 title: The DFT and the FFT
-status: planned
+status: ready
 prerequisites:
   - signals.dtft
-estMinutes: 35
+estMinutes: 50
+description: Compute the N-point discrete Fourier transform, read its bins as samples of the DTFT, use circular convolution and zero-padding correctly, and see how the FFT cuts the cost from N² to N log N.
+flags: [important-ee]
+summary:
+  - label: DFT and inverse DFT
+    tex: 'X[k] = \sum_{n=0}^{N-1}x[n]e^{-j2\pi kn/N},\qquad x[n] = \frac1N\sum_{k=0}^{N-1}X[k]e^{j2\pi kn/N}'
+  - label: Bins are DTFT samples
+    tex: 'X[k] = X(e^{j\Omega})\big\rvert_{\Omega = 2\pi k/N},\qquad f_k = k\frac{f_s}{N},\quad \Delta f = \frac{f_s}{N} = \frac{1}{NT}'
+  - label: Real signals
+    tex: 'x \text{ real} \Rightarrow X[N - k] = \overline{X[k]}'
+  - label: Circular convolution
+    tex: '(x \circledast h)[n] = \sum_{m=0}^{N-1}x[m]h[(n - m) \bmod N] \leftrightarrow X[k]H[k]'
+  - label: Linear convolution by FFT
+    tex: 'N \ge L + M - 1 \text{ (zero-pad both)}'
+  - label: Radix-2 FFT butterfly
+    tex: 'X[k] = G[k] + W_N^kH[k],\quad X[k + \tfrac N2] = G[k] - W_N^kH[k],\quad W_N = e^{-j2\pi/N}'
 ---
+
+## A transform a computer can actually compute
+
+The DTFT takes an infinite sum and returns a function of a continuous frequency. A computer can do neither. The **discrete Fourier transform** keeps only what is computable: $N$ samples in, $N$ frequency values out. It is the transform that every spectrum analyzer, audio codec, OFDM modem and MRI scanner actually runs, almost always through the fast algorithm called the FFT.
+
+<Definition term="N-point DFT">
+For $x[0], \dots, x[N - 1]$, with $W_N = e^{-j2\pi/N}$,
+$$
+X[k] = \sum_{n=0}^{N-1}x[n]W_N^{kn},\qquad k = 0, 1, \dots, N - 1,
+$$
+and the inverse is $x[n] = \frac1N\sum_{k=0}^{N-1}X[k]W_N^{-kn}$.
+</Definition>
+
+Two readings of the same formula:
+
+1. **Samples of the DTFT.** If $x$ is zero outside $0 \le n \le N - 1$, its DTFT is $\sum_{n=0}^{N-1}x[n]e^{-j\Omega n}$, and $X[k]$ is exactly this at the $N$ equally spaced frequencies $\Omega_k = 2\pi k/N$. For data sampled at $f_s$, bin $k$ sits at $f_k = kf_s/N$ Hz; the **bin spacing** is $\Delta f = f_s/N = 1/(NT)$, one over the record length.
+2. **Fourier series of a periodic sequence.** The inverse formula builds a sequence with period $N$. The DFT silently treats the $N$ samples as one period of a periodic signal. That is the source of every "circular" effect below, and of leakage in the next lesson.
+
+The bins $k > N/2$ are the negative frequencies: $W_N^{kn} = W_N^{-(N - k)n}$, so bin $N - k$ is frequency $-kf_s/N$. For a **real** signal, $X[N - k] = \overline{X[k]}$, and only bins $0$ to $N/2$ carry independent information.
+
+<KeyIdea>The DFT samples the DTFT of one record at $N$ evenly spaced frequencies, and in doing so pretends the record repeats forever. Shifts and convolutions become circular.</KeyIdea>
+
+## Circular convolution and how to avoid it
+
+Multiplying two DFTs, $Y[k] = X[k]H[k]$, corresponds to the **circular** convolution $\sum_mx[m]h[(n - m)\bmod N]$: the tail of the ordinary (linear) convolution, which would extend past $n = N - 1$, wraps around and adds onto the beginning. To compute a linear convolution of an $L$-point and an $M$-point sequence by FFT, zero-pad both to a length $N \ge L + M - 1$; then there is nothing to wrap. This is how long FIR filters are run in practice (overlap-add and overlap-save do it block by block).
+
+**Zero-padding** a single signal before the DFT just samples the same DTFT more densely. It makes plots smoother and helps locate peaks, but it does not separate two tones that are closer than about $1/(NT)$: resolution is set by how long you recorded, not by how many zeros you appended.
+
+## The fast Fourier transform
+
+Computed directly, each of the $N$ outputs needs $N$ complex multiplications: $N^2$ in all. For $N = 2^m$, the Cooley–Tukey radix-2 FFT splits the sum into even- and odd-indexed samples:
+$$
+X[k] = \sum_{r=0}^{N/2-1}x[2r]W_{N/2}^{rk} + W_N^k\sum_{r=0}^{N/2-1}x[2r + 1]W_{N/2}^{rk} = G[k] + W_N^kH[k],
+$$
+where $G$ and $H$ are $N/2$-point DFTs. Since $G$ and $H$ have period $N/2$ and $W_N^{k + N/2} = -W_N^k$, the same two numbers give two outputs, the **butterfly**:
+$$
+X[k] = G[k] + W_N^kH[k],\qquad X[k + N/2] = G[k] - W_N^kH[k].
+$$
+Recursing down to 2-point DFTs takes $\log_2N$ stages of $N/2$ butterflies, so about $\frac N2\log_2N$ complex multiplications. For $N = 1024$ that is $5120$ instead of $1\,048\,576$, a factor of about $200$. The input order after all the even/odd splits is **bit-reversed** (index $6 = 110_2$ goes to position $011_2 = 3$ for $N = 8$).
+
+## Worked examples
+
+<WorkedExample title="A 4-point DFT by hand">
+Compute the DFT of $x = [1, 2, 3, 4]$.
+
+<Solution>
+For $N = 4$, $W_4 = e^{-j\pi/2} = -j$, so the powers $W_4^{kn}$ cycle through $1, -j, -1, j$.
+$$
+\begin{aligned}
+X[0] &= 1 + 2 + 3 + 4 = 10,\\
+X[1] &= 1 + 2(-j) + 3(-1) + 4(j) = -2 + 2j,\\
+X[2] &= 1 - 2 + 3 - 4 = -2,\\
+X[3] &= 1 + 2(j) + 3(-1) + 4(-j) = -2 - 2j.
+\end{aligned}
+$$
+$X[0]$ is the sum of the samples (DC). $X[3] = \overline{X[1]}$ because $x$ is real, and $X[2]$, the Nyquist bin, is real.
+</Solution>
+</WorkedExample>
+
+<WorkedExample title="The same transform as an FFT">
+Compute the DFT of $[1, 2, 3, 4]$ with one radix-2 butterfly stage.
+
+<Solution>
+Evens $[1, 3]$: a 2-point DFT is a sum and a difference, $G = [4, -2]$. Odds $[2, 4]$: $H = [6, -2]$. Twiddles $W_4^0 = 1$, $W_4^1 = -j$:
+$$
+X[0] = 4 + 6 = 10,\quad X[2] = 4 - 6 = -2,\quad X[1] = -2 + (-j)(-2) = -2 + 2j,\quad X[3] = -2 - (-j)(-2) = -2 - 2j.
+$$
+The same answer with 1 nontrivial multiplication instead of 16.
+</Solution>
+</WorkedExample>
+
+<WorkedExample title="Frequency of a bin">
+Vibration data sampled at $f_s = 2048$ Hz is analyzed with a $4096$-point FFT. What is the bin spacing, which bin holds $60$ Hz, and how long is the record?
+
+<Solution>
+$\Delta f = 2048/4096 = 0.5$ Hz. $60$ Hz is bin $k = 60/0.5 = 120$ (and its mirror is bin $4096 - 120 = 3976$). The record is $N/f_s = 2$ s long, consistent with $\Delta f = 1/(2\ \text{s})$. To resolve lines $0.1$ Hz apart would need a $10$ s record, whatever the FFT size.
+</Solution>
+</WorkedExample>
+
+<WorkedExample title="Circular versus linear convolution">
+Let $x = [1, 2, 3, 4]$ and $h = [1, 1]$. Compare the linear convolution with the 4-point circular convolution obtained from $\text{IDFT}(X[k]H[k])$.
+
+<Solution>
+Linear: $y = [1, 3, 5, 7, 4]$ (5 points). With $N = 4$ there is no room for the last value, so it wraps onto index 0: circular result $[1 + 4, 3, 5, 7] = [5, 3, 5, 7]$. Zero-padding both to $N = 5$ (or the FFT-friendly $N = 8$) gives the linear result exactly.
+</Solution>
+</WorkedExample>
+
+<Callout kind="ee" title="Why an EE cares">
+- **Spectrum analysis:** every digital oscilloscope's FFT mode and every software spectrum analyzer is a windowed FFT, and the bin spacing $f_s/N$ is the resolution bandwidth you read on screen.
+- **OFDM** (Wi-Fi, LTE, 5G, DSL, digital TV) puts one data symbol on each DFT bin: the transmitter runs an inverse FFT, the receiver an FFT. Circular convolution is why these systems prepend a *cyclic prefix*: it makes the channel's linear convolution look circular, so each bin sees a single complex gain.
+- **Fast filtering:** long FIR filters (reverb, beamforming) are cheaper by FFT than by direct convolution once they exceed a few dozen taps.
+</Callout>
+
+<Callout kind="warning">
+- Bin $k$ is at $kf_s/N$, not at $k$ Hz, and bins above $N/2$ are negative frequencies.
+- Multiplying DFTs gives *circular* convolution. Without enough zero-padding the result is wrong at the start of the record.
+- Zero-padding interpolates the spectrum but does not improve resolution.
+- Normalization conventions differ: this course (and MATLAB, NumPy) puts $\frac1N$ in the inverse. A tone $A\cos(2\pi k_0n/N)$ gives $\lvert X[k_0]\rvert = NA/2$, not $A$.
+</Callout>
+
+<Callout kind="tip" title="Two real FFTs for the price of one">
+If $x$ and $y$ are real, compute the single complex FFT $Z$ of $z = x + jy$. Then $X[k] = \frac12\left(Z[k] + \overline{Z[N - k]}\right)$ and $Y[k] = \frac{1}{2j}\left(Z[k] - \overline{Z[N - k]}\right)$, by the conjugate symmetry of real-signal spectra. Audio and measurement software uses this trick (and its cousin, an $N$-point real FFT from an $N/2$-point complex one) to halve the work.
+</Callout>
+
+## Further reading
+
+- Julius O. Smith III, [*Mathematics of the Discrete Fourier Transform*](https://ccrma.stanford.edu/~jos/mdft/), CCRMA, Stanford.
+- Steven W. Smith, [*The Scientist and Engineer's Guide to DSP*, ch. 12: The fast Fourier transform](https://dspguide.com/ch12/2.htm).
+- MIT OCW 2.161, [*Signal Processing: Continuous and Discrete*, notes on the FFT](https://ocw.mit.edu/courses/2-161-signal-processing-continuous-and-discrete-fall-2008/2b3897bb64743815afae1543066ed4ff_fft.pdf).
+- J. W. Cooley and J. W. Tukey, "An algorithm for the machine calculation of complex Fourier series", *Mathematics of Computation* 19 (1965), 297–301.

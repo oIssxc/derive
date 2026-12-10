@@ -1,8 +1,149 @@
 ---
 id: signals.sampling-theorem
 title: The sampling theorem
-status: planned
+status: ready
 prerequisites:
   - signals.ft-properties
-estMinutes: 35
+estMinutes: 45
+description: Model sampling as multiplication by an impulse train, see the spectrum repeat every sampling frequency, and find the rate at which a bandlimited signal can be recovered exactly.
+flags: [important-ee]
+summary:
+  - label: Impulse-train sampling
+    tex: 'x_p(t) = x(t)\sum_{n=-\infty}^{\infty}\delta(t - nT) = \sum_n x(nT)\,\delta(t - nT)'
+  - label: Spectrum of the sampled signal
+    tex: 'X_p(\omega) = \frac{1}{T}\sum_{k=-\infty}^{\infty} X(\omega - k\omega_s),\qquad \omega_s = \frac{2\pi}{T} = 2\pi f_s'
+  - label: Sampling theorem
+    tex: 'X(\omega) = 0 \text{ for } \lvert\omega\rvert > \omega_M \text{ and } \omega_s > 2\omega_M \Rightarrow x(t) \text{ is determined by } x(nT)'
+  - label: Reconstruction filter
+    tex: 'H(\omega) = T \text{ for } \lvert\omega\rvert < \omega_c,\quad \omega_M < \omega_c < \omega_s - \omega_M'
+  - label: Bandwidth rules
+    tex: 'x_1x_2:\ \omega_{M1} + \omega_{M2},\qquad x_1 * x_2:\ \min(\omega_{M1}, \omega_{M2}),\qquad x^{\prime}:\ \omega_M'
+  - label: Continuous to discrete frequency
+    tex: '\Omega = \omega T = 2\pi\frac{f}{f_s}\ \text{rad/sample}'
 ---
+
+## Why a list of numbers can be a whole signal
+
+Every digital system, from a phone's microphone to an oscilloscope, stores a continuous signal $x(t)$ as a list of samples $x[n] = x(nT)$, taken every $T$ seconds (the **sampling period**; $f_s = 1/T$ is the **sampling rate** in samples per second and $\omega_s = 2\pi/T$ is the same rate in rad/s). Between the samples the values are simply thrown away. It seems obvious that this loses information. The surprise of the sampling theorem is that, for a signal with no content above some frequency, nothing at all is lost, provided the samples come fast enough.
+
+The reason is visible in the frequency domain. A signal that contains no frequencies above $\omega_M$ cannot wiggle arbitrarily between samples: to turn around it needs time, roughly half a period of its fastest component. Samples taken faster than twice per period of that component pin the curve down completely.
+
+Conventions in this course: $j = \sqrt{-1}$, the Fourier transform is $X(\omega) = \int x(t)e^{-j\omega t}\,dt$ with $\omega$ in rad/s, and discrete-time frequency is written $\Omega$ (rad/sample).
+
+## Sampling as multiplication by an impulse train
+
+The cleanest model multiplies $x(t)$ by a train of unit impulses spaced $T$ apart:
+$$
+x_p(t) = x(t)\,p(t),\qquad p(t) = \sum_{n=-\infty}^{\infty}\delta(t - nT).
+$$
+By the sifting property each impulse picks out one value, so $x_p(t) = \sum_n x(nT)\delta(t - nT)$: the impulse weights are exactly the samples. All of the information in $x_p$ is the list $x[n]$.
+
+The impulse train is periodic with period $T$, and every one of its Fourier series coefficients is $c_k = \frac1T$. Its transform is therefore another impulse train, in frequency:
+$$
+P(\omega) = \frac{2\pi}{T}\sum_{k}\delta(\omega - k\omega_s).
+$$
+Multiplication in time is convolution in frequency (divided by $2\pi$), and convolving with a shifted impulse just shifts. So
+$$
+X_p(\omega) = \frac{1}{2\pi}X(\omega) * P(\omega) = \frac1T\sum_{k=-\infty}^{\infty}X(\omega - k\omega_s).
+$$
+
+<KeyIdea>Sampling in time makes the spectrum periodic in frequency: the original spectrum, scaled by $1/T$, is copied to every multiple of $\omega_s$. Recovery is possible exactly when the copies do not overlap.</KeyIdea>
+
+<AliasingDemo f={3} fs={10} />
+
+Try the widget with the spectrum view: the bold lines at $\pm f$ are the original, the grey lines are the copies at $\pm f + kf_s$. While $f < f_s/2$, the shaded band around zero contains only the original pair.
+
+## The theorem
+
+<Definition term="Bandlimited signal, Nyquist rate">
+$x(t)$ is **bandlimited** to $\omega_M$ if $X(\omega) = 0$ for $\lvert\omega\rvert > \omega_M$. The **Nyquist rate** is $2\omega_M$ (in Hz, $2f_M$), the smallest sampling rate the theorem allows. Half the sampling rate, $\omega_s/2$, is called the **Nyquist frequency** (or folding frequency) of a sampler.
+</Definition>
+
+<Theorem name="Sampling theorem (Shannon, Nyquist, Kotelnikov, Whittaker)">
+Let $x(t)$ be bandlimited to $\omega_M$ and sampled with $\omega_s > 2\omega_M$. Then $x(t)$ is uniquely determined by its samples $x(nT)$. It is recovered by passing $x_p(t)$ through an ideal low-pass filter with gain $T$ and any cutoff $\omega_c$ with $\omega_M < \omega_c < \omega_s - \omega_M$. With $\omega_c = \omega_s/2$ this gives the interpolation formula
+$$
+x(t) = \sum_{n=-\infty}^{\infty}x(nT)\,\operatorname{sinc}\!\left(\frac{t - nT}{T}\right),\qquad \operatorname{sinc}u = \frac{\sin\pi u}{\pi u}.
+$$
+</Theorem>
+
+Why the cutoff range: the original copy occupies $\lvert\omega\rvert \le \omega_M$; the nearest neighbour, centred at $\omega_s$, starts at $\omega_s - \omega_M$. Any filter edge in the gap between them keeps one and rejects the other. The gain $T$ undoes the $1/T$ in $X_p$.
+
+The strict inequality matters. At exactly $\omega_s = 2\omega_M$ a component at $\omega_M$ can be sampled at its zero crossings and vanish: $\sin(\omega_M t)$ sampled at $t = n\pi/\omega_M$ gives all zeros.
+
+### How fast do I have to sample? Bandwidth rules
+
+Most problems reduce to finding $\omega_M$ from what was done to signals of known bandwidth:
+
+- **Sum** $x_1 + x_2$: the larger of the two bandwidths.
+- **Product** $x_1(t)x_2(t)$: the spectra convolve, so the bandwidths **add**. In particular $x^2(t)$ has twice the bandwidth of $x(t)$, and $x(t)\cos\omega_0t$ reaches $\omega_M + \omega_0$.
+- **Convolution** $x_1 * x_2$: the spectra multiply, so the result is limited by the **smaller** bandwidth.
+- **Derivative, delay, LTI filtering**: never create new frequencies, so the bandwidth cannot grow.
+- **Time scaling** $x(at)$: bandwidth scales to $a\,\omega_M$.
+
+## Worked examples
+
+<WorkedExample title="Nyquist rate of a sum of tones">
+Find the Nyquist rate of $x(t) = 4\cos(600\pi t) - \sin(1500\pi t) + 2$.
+
+<Solution>
+The components are at $\omega = 600\pi$ rad/s (300 Hz), $1500\pi$ rad/s (750 Hz), and DC. The highest is $f_M = 750$ Hz, so the Nyquist rate is $2f_M = 1500$ Hz, or $\omega = 3000\pi$ rad/s. Any $f_s > 1500$ Hz allows exact reconstruction. At exactly $1500$ Hz the $\sin(1500\pi t)$ term would be sampled at $t = n/1500$, where $\sin(\pi n) = 0$: it would disappear.
+</Solution>
+</WorkedExample>
+
+<WorkedExample title="Squaring doubles the bandwidth">
+$x(t)$ is bandlimited to $2$ kHz. Find the Nyquist rate of (a) $x(t - 3)$, (b) $x^2(t)$, (c) $x(t)\cos(2\pi\cdot 10^4 t)$, (d) $x(t) * \frac{\sin(2000\pi t)}{\pi t}$.
+
+<Solution>
+(a) A delay multiplies $X$ by $e^{-j3\omega}$: same band, Nyquist rate $4$ kHz.
+
+(b) $x^2 \leftrightarrow \frac{1}{2\pi}X * X$, which extends to $2 + 2 = 4$ kHz: Nyquist rate $8$ kHz.
+
+(c) Modulation shifts the band to $10 \pm 2$ kHz, so the highest frequency is $12$ kHz: Nyquist rate $24$ kHz (for ordinary low-pass sampling; see the tip below for something better).
+
+(d) $\frac{\sin(2000\pi t)}{\pi t}$ is an ideal low-pass with cutoff $1$ kHz. Convolution multiplies spectra, so the result is limited to $\min(2, 1) = 1$ kHz: Nyquist rate $2$ kHz.
+</Solution>
+</WorkedExample>
+
+<WorkedExample title="Audio on a compact disc">
+CD audio is sampled at $44.1$ kHz with 16-bit samples in stereo. What is the highest frequency that can be represented, how wide is the transition band left for the anti-aliasing filter if the audio band is taken as 20 kHz, and what is the raw bit rate?
+
+<Solution>
+The Nyquist frequency is $f_s/2 = 22.05$ kHz. The first spectral copy of a 20 kHz band starts at $44.1 - 20 = 24.1$ kHz, so the analog filter in front of the converter must pass 20 kHz and fully reject everything above $24.1$ kHz (strictly, everything above $22.05$ kHz that could fold back into the audio band): a transition band of about $2$ to $4$ kHz, which is why early CD players needed steep, high-order analog filters. The bit rate is $44\,100 \times 16 \times 2 = 1\,411\,200$ bits per second, about $1.41$ Mbit/s.
+</Solution>
+</WorkedExample>
+
+<WorkedExample title="Evaluating the replicated spectrum">
+$X(\omega) = 1 - \lvert\omega\rvert/(6\pi)$ for $\lvert\omega\rvert < 6\pi$ (zero elsewhere) is sampled with $T = 0.25$ s. Find $X_p(4\pi)$, and decide whether $x$ can be recovered.
+
+<Solution>
+$\omega_s = 2\pi/T = 8\pi$, but $2\omega_M = 12\pi$: the rate is too low. At $\omega = 4\pi$ the copies with $k = 0$ and $k = 1$ both contribute:
+$$
+X_p(4\pi) = \frac1T\left[X(4\pi) + X(4\pi - 8\pi)\right] = 4\left[\tfrac13 + \tfrac13\right] = \tfrac83 .
+$$
+Without overlap the value would have been $\frac43$. The overlapping tails add, and no filter can separate them afterwards: this is aliasing, the subject of the next lesson.
+</Solution>
+</WorkedExample>
+
+<Callout kind="ee" title="Why an EE cares">
+- Every ADC datasheet quotes a sampling rate, and every data-acquisition design starts with "what is the highest frequency present, including noise?". An **anti-aliasing filter** before the converter enforces the bandlimit the theorem assumes.
+- The theorem sets the cost of digitizing: the data rate is proportional to bandwidth. A 20 MHz wide Wi-Fi channel needs tens of millions of complex samples per second; audio needs tens of thousands.
+- Oscilloscope "sample rate" and "bandwidth" specs are tied together by this lesson: a scope typically samples at 2.5 to 5 times its analog bandwidth to leave room for a realizable filter.
+</Callout>
+
+<Callout kind="warning">
+- Mixing hertz and rad/s: $\omega_s = 2\pi f_s$. "Sample above $2\omega_M$" with $\omega_M$ in rad/s and $f_s$ in Hz is off by $2\pi$.
+- The bound is strict. Sampling a sinusoid at exactly twice its frequency can return all zeros.
+- The theorem needs the signal to be bandlimited *before* sampling. Real signals and noise are not, which is why the analog anti-aliasing filter is not optional: you cannot remove aliasing with digital processing after the fact.
+- Products widen the band. A squarer, a rectifier or any nonlinearity inside the signal chain raises the required sampling rate.
+</Callout>
+
+<Callout kind="tip" title="Bandpass sampling: you may need far less than twice the top frequency">
+For a signal confined to $f_L \le \lvert f\rvert \le f_H$ with bandwidth $B = f_H - f_L$, the relevant number is $B$, not $f_H$. Sampling at $f_s = 2f_H/m$ works whenever $m$ is an integer with $m \le f_H/B$, so the smallest usable rate is $2f_H/\lfloor f_H/B\rfloor$, which approaches $2B$. Radio receivers exploit this ("undersampling" or "IF sampling"): a 5 kHz wide channel at 20 to 25 kHz can be sampled at 10 kHz, and the copies land neatly side by side in baseband.
+</Callout>
+
+## Further reading
+
+- MIT OCW 6.003, [*Signals and Systems*, Fall 2011, Lecture 21: Sampling](https://www.ocw.mit.edu/courses/6-003-signals-and-systems-fall-2011/12e6e5d7567fca2e993ef8563fef5a60_MIT6_003F11_lec21.pdf): impulse-train sampling and the reconstruction filter.
+- MIT 6.003 (sigproc.mit.edu), [*Sampling and Aliasing* handout](https://sigproc.mit.edu/_static/fall25/lectures/Sampling_and_Aliasing-handout.pdf): a modern take with many pictures.
+- Steven W. Smith, [*The Scientist and Engineer's Guide to DSP*, ch. 3: ADC and DAC](https://www.dspguide.com/ch3.htm): the practical side, including anti-alias filters.
+- Oppenheim and Willsky, *Signals and Systems*, 2nd ed., §7.1–7.2.

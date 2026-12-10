@@ -293,6 +293,10 @@ case("system-props squarer and advance",
      {"type": "system-props", "var": "n", "discrete": True, "system": "x(n + 1)**2", "linear": False, "causal": False},
      {"type": "system-props", "var": "n", "discrete": True, "system": "x(n + 1)**2", "causal": True})
 
+case("z-transform two-sided (ROC an annulus)",
+     {"type": "z-transform", "n": "n", "z": "z", "x": "(1/3)**Abs(n)", "start": -300, "X": "z/(z - 1/3) - z/(z - 3)", "at": [1.5, -2, 0.8]},
+     {"type": "z-transform", "n": "n", "z": "z", "x": "(1/3)**Abs(n)", "start": -300, "X": "z/(z - 1/3) + z/(z - 3)", "at": [1.5, -2, 0.8]})
+
 
 def step_cases() -> list[tuple[str, dict, bool]]:
     """Walkthrough step chains: a correct intermediate expression passes; a wrong one fails."""

@@ -1,10 +1,143 @@
 ---
 id: signals.exponential-fourier-series
 title: The exponential Fourier series
-status: planned
+status: ready
 prerequisites:
   - diffeq.fourier-series
   - calc2.eulers-formula
   - signals.elementary-signals
-estMinutes: 35
+estMinutes: 50
+description: Write any reasonable periodic signal as a sum of complex exponentials at the harmonics of its fundamental, compute the coefficients c_n from one period, and read magnitude and phase line spectra.
+flags: [important-ee]
+summary:
+  - label: Synthesis equation
+    tex: 'x(t) = \sum_{n=-\infty}^{\infty} c_n e^{jn\omega_0 t},\qquad \omega_0 = \frac{2\pi}{T}'
+  - label: Analysis equation
+    tex: 'c_n = \frac1T\int_{T} x(t)\,e^{-jn\omega_0 t}\,dt'
+  - label: DC term
+    tex: 'c_0 = \frac1T\int_T x(t)\,dt = \text{average value}'
+  - label: Real signals
+    tex: 'c_{-n} = \overline{c_n},\qquad x(t) = c_0 + \sum_{n\ge1} 2\lvert c_n\rvert\cos\left(n\omega_0 t + \angle c_n\right)'
+  - label: Link to the trig series
+    tex: 'c_n = \frac{a_n - jb_n}{2},\qquad a_n = 2\operatorname{Re}c_n,\quad b_n = -2\operatorname{Im}c_n'
 ---
+
+## Periodic signals are built from harmonics
+
+A signal is **periodic** with period $T$ if $x(t + T) = x(t)$ for all $t$; the smallest such $T > 0$ is the **fundamental period**, and $\omega_0 = 2\pi/T$ is the **fundamental frequency** in rad/s. The building blocks that share this period are the **harmonics**
+$$
+e^{jn\omega_0 t} = \cos n\omega_0 t + j\sin n\omega_0 t,\qquad n = 0, \pm1, \pm2, \dots
+$$
+Each one repeats every $T$ (the $n$-th repeats $n$ times per period). Joseph Fourier's claim, made precise in the 19th century, is that essentially any periodic signal an engineer meets is a weighted sum of these.
+
+**Conventions for this course.** We write $j = \sqrt{-1}$, use radian frequency $\omega$, and write the series in the exponential form below (as in Oppenheim and Willsky and MIT 6.003). In the Diff Eq course you used the real form $\frac{a_0}{2} + \sum (a_n\cos + b_n\sin)$; the two carry exactly the same information.
+
+<Definition term="Exponential Fourier series">
+If $x(t)$ is periodic with period $T$ and $\omega_0 = 2\pi/T$, its exponential Fourier series is
+$$
+x(t) = \sum_{n=-\infty}^{\infty} c_n e^{jn\omega_0 t} \qquad\text{(synthesis)},
+$$
+with coefficients
+$$
+c_n = \frac1T\int_{t_0}^{t_0 + T} x(t)\,e^{-jn\omega_0 t}\,dt \qquad\text{(analysis)},
+$$
+where the integral may be taken over **any** interval of length $T$.
+</Definition>
+
+Why the analysis formula works: the harmonics are **orthogonal** over a period,
+$$
+\frac1T\int_T e^{jk\omega_0 t}\,e^{-jn\omega_0 t}\,dt = \begin{cases}1, & k = n\\ 0, & k \ne n,\end{cases}
+$$
+because for $k \ne n$ you integrate $e^{j(k - n)\omega_0 t}$ over a whole number of its own periods. Multiply the synthesis sum by $e^{-jn\omega_0 t}$, average over a period, and every term but the $n$-th dies. That is the same "project onto a basis vector" idea as finding the components of a vector with dot products.
+
+<KeyIdea>$c_n$ is the average of $x(t)$ after the $n$-th harmonic has been spun backwards: $c_n = \langle x(t)e^{-jn\omega_0 t}\rangle$. It tells you how much of the frequency $n\omega_0$ is in the signal (magnitude) and where its peaks sit in time (phase).</KeyIdea>
+
+## Reading the coefficients
+
+- $c_0 = \frac1T\int_T x\,dt$ is the **DC value** (average). Always compute it separately: formulas for $c_n$ often divide by $n$.
+- For a **real** signal, $c_{-n} = \overline{c_n}$, so the pair $c_ne^{jn\omega_0 t} + c_{-n}e^{-jn\omega_0 t} = 2\operatorname{Re}\left(c_ne^{jn\omega_0 t}\right)$ is a real sinusoid of amplitude $2\lvert c_n\rvert$ and phase $\angle c_n$. Negative frequencies are bookkeeping: they are the conjugate halves that make each cosine real.
+- **Even** real signals have real $c_n$ (pure cosines); **odd** real signals have purely imaginary $c_n$ (pure sines).
+- Plotting $\lvert c_n\rvert$ and $\angle c_n$ against $n\omega_0$ gives the **line spectrum** of the signal: lines only at the harmonics, because a periodic signal contains nothing else.
+
+<Theorem name="Dirichlet conditions (convergence)">
+If $x$ is absolutely integrable over a period and has finitely many extrema and finitely many jump discontinuities per period, the series converges to $x(t)$ wherever $x$ is continuous and to the midpoint $\frac12\left[x(t^-) + x(t^+)\right]$ at a jump. Near a jump the partial sums overshoot by about $9\%$ of the jump no matter how many terms are kept (the **Gibbs phenomenon**).
+</Theorem>
+
+<FourierSeriesBuilder wave="square" n={7} />
+
+Watch the harmonic amplitudes in the bottom panel: the square wave's fall like $1/n$ (it has jumps), the triangle's like $1/n^2$ (continuous, with corners). Smoothness in time means fast decay in frequency.
+
+## Worked examples
+
+<WorkedExample title="By inspection: a trig polynomial">
+Find the exponential Fourier coefficients of $x(t) = 1 + 4\cos 3t - 2\sin 6t$.
+
+<Solution>
+The frequencies $3$ and $6$ are harmonics of $\omega_0 = 3$, so $T = 2\pi/3$. No integrals are needed; rewrite with Euler's formula:
+$$
+x(t) = 1 + 2e^{j3t} + 2e^{-j3t} - \frac{2}{2j}\left(e^{j6t} - e^{-j6t}\right) = 1 + 2e^{j3t} + 2e^{-j3t} + je^{j6t} - je^{-j6t}.
+$$
+So $c_0 = 1$, $c_{\pm1} = 2$, $c_2 = j$, $c_{-2} = -j$, and every other $c_n = 0$. Check: $c_{-2} = \overline{c_2}$, as it must be for a real signal. Note that $c_1$ is the coefficient of $e^{j\omega_0 t} = e^{j3t}$: the index counts harmonics, not rad/s.
+</Solution>
+</WorkedExample>
+
+<WorkedExample title="The square wave">
+Let $x(t) = 1$ for $0 < t < 1$ and $x(t) = -1$ for $-1 < t < 0$, extended with period $T = 2$. Find $c_n$.
+
+<Solution>
+$\omega_0 = 2\pi/2 = \pi$, and $c_0 = 0$ (equal positive and negative areas). For $n \ne 0$,
+$$
+c_n = \frac12\left[\int_0^1 e^{-jn\pi t}\,dt - \int_{-1}^0 e^{-jn\pi t}\,dt\right] = \frac12\cdot\frac{(1 - e^{-jn\pi}) - (e^{jn\pi} - 1)}{jn\pi} = \frac{1 - (-1)^n}{jn\pi}.
+$$
+So $c_n = \frac{2}{jn\pi} = -\frac{2j}{n\pi}$ for odd $n$ and $0$ for even $n \ne 0$. The coefficients are purely imaginary (odd signal) and only odd harmonics appear (half-wave symmetry). Pairing $\pm n$: $2\operatorname{Re}\left(-\frac{2j}{n\pi}e^{jn\pi t}\right) = \frac{4}{n\pi}\sin n\pi t$, the familiar $\frac4\pi\sum_{n\ \text{odd}}\frac{\sin n\pi t}{n}$.
+</Solution>
+</WorkedExample>
+
+<WorkedExample title="A rectangular pulse train (clock signal)">
+A clock line carries pulses of height $A$ and width $\tau$, centered at $t = 0$, repeating every $T$. Find $c_n$ and describe the spectrum for a 25% duty cycle.
+
+<Solution>
+Integrate over $-T/2 < t < T/2$, where $x = A$ only for $\lvert t\rvert < \tau/2$:
+$$
+c_n = \frac AT\int_{-\tau/2}^{\tau/2} e^{-jn\omega_0 t}\,dt = \frac{A}{T}\cdot\frac{2\sin(n\omega_0\tau/2)}{n\omega_0} = \frac{A}{n\pi}\sin\left(\frac{n\pi\tau}{T}\right),
+$$
+and $c_0 = A\tau/T$ (height times duty cycle). The coefficients are real because the pulse is even. With $\tau/T = 1/4$: $c_n = \frac{A}{n\pi}\sin\frac{n\pi}{4}$, so $c_4 = c_8 = \dots = 0$. The envelope is a sinc shape whose first zero is at $n = T/\tau$: narrower pulses push spectral energy to higher harmonics, which is why fast clock edges radiate interference far above the clock frequency.
+</Solution>
+</WorkedExample>
+
+<WorkedExample title="Half-wave rectifier output">
+A half-wave rectifier passes the positive half of $V_m\cos\omega_0 t$ and blocks the negative half. Find the DC component and the first-harmonic coefficient of the output.
+
+<Solution>
+Over $-T/2 < t < T/2$ the output is $V_m\cos\omega_0 t$ for $\lvert \omega_0 t\rvert < \pi/2$ and $0$ otherwise. Substituting $\theta = \omega_0 t$ (so $\frac{dt}{T} = \frac{d\theta}{2\pi}$):
+$$
+c_0 = \frac{V_m}{2\pi}\int_{-\pi/2}^{\pi/2}\cos\theta\,d\theta = \frac{V_m}{\pi},\qquad c_1 = \frac{V_m}{2\pi}\int_{-\pi/2}^{\pi/2}\cos^2\theta\,d\theta = \frac{V_m}{4}.
+$$
+So a DC voltmeter reads $V_m/\pi \approx 0.318V_m$, and the output contains a fundamental $2c_1\cos\omega_0 t = \frac{V_m}{2}\cos\omega_0 t$ that the smoothing filter after the rectifier has to remove.
+</Solution>
+</WorkedExample>
+
+<Callout kind="ee" title="Why an EE cares">
+- A spectrum analyzer on a periodic signal shows exactly these lines: one per harmonic, of height set by $\lvert c_n\rvert$. Reading a square-wave clock on one, you see only odd harmonics falling at $-20$ dB per decade.
+- Power electronics lives on Fourier series: rectifier ripple, inverter harmonics and PWM spectra are all computed this way.
+- The series turns a periodic input into a list of sinusoids, and an LTI system treats each sinusoid independently. That is the method of the next two lessons.
+</Callout>
+
+<Callout kind="warning">
+- Forgetting the $\frac1T$ in front of the analysis integral, or using $\frac2T$ (that belongs to $a_n$ and $b_n$ of the real series).
+- Dividing by $n$ and then setting $n = 0$: compute $c_0$ separately as the average.
+- Mixing up $c_n$ and the amplitude: the sinusoid at $n\omega_0$ has amplitude $2\lvert c_n\rvert$, not $\lvert c_n\rvert$.
+- Using the wrong $\omega_0$. With $T = 2$, $\omega_0 = \pi$, not $2$.
+- Simplifying $e^{-jn\pi} = (-1)^n$ is right; $e^{-jn\pi/2}$ is $(-j)^n$, not $(-1)^{n/2}$ for odd $n$.
+</Callout>
+
+<Callout kind="tip" title="Let symmetry do half the work">
+Before integrating, look for symmetry. Even signal: $c_n$ real, $c_n = \frac2T\int_0^{T/2}x(t)\cos n\omega_0 t\,dt$. Odd signal: $c_n = -\frac{2j}{T}\int_0^{T/2}x(t)\sin n\omega_0 t\,dt$. **Half-wave symmetry** $x(t + T/2) = -x(t)$ (a shift by half a period flips the sign) kills every even harmonic, including DC, which is why symmetric square and triangle waves contain only odd harmonics. Distortion that breaks half-wave symmetry (a clipped-on-one-side amplifier) is what creates even harmonics.
+</Callout>
+
+## Further reading
+
+- Alan V. Oppenheim, MIT RES.6-007 *Signals and Systems*, [Lecture 7: Continuous-time Fourier series](https://ocw.mit.edu/courses/res-6-007-signals-and-systems-spring-2011/24eca8c9c36bf5931c022e17fd44dbfc_MITRES_6_007S11_lec07.pdf).
+- MIT 6.300 *Signal Processing*, [Continuous-time Fourier series lecture notes](https://sigproc.mit.edu/_static/fall25/lectures/Continuous-Time_Fourier_Series.pdf).
+- MIT ES.1803, [Fourier series using complex exponentials](https://ocw.mit.edu/courses/es-1803-differential-equations-spring-2024/resources/mites_1803_s24_fourier_complex_pdf): the bridge from the real form you know.
+- Oppenheim and Willsky, *Signals and Systems*, 2nd ed., §3.3–3.4; Lathi, *Linear Systems and Signals*, ch. 6.

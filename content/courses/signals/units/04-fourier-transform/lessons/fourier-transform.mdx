@@ -1,9 +1,133 @@
 ---
 id: signals.fourier-transform
 title: The continuous-time Fourier transform
-status: planned
+status: ready
 prerequisites:
   - signals.exponential-fourier-series
   - calc2.improper-integrals
-estMinutes: 35
+estMinutes: 50
+description: Let the period of a Fourier series grow without bound to get the Fourier transform, compute transforms of pulses and exponentials from the definition, and read magnitude and phase spectra of aperiodic signals.
+flags: [important-ee]
+summary:
+  - label: Analysis (forward transform)
+    tex: 'X(\omega) = \int_{-\infty}^{\infty}x(t)\,e^{-j\omega t}\,dt'
+  - label: Synthesis (inverse transform)
+    tex: 'x(t) = \frac{1}{2\pi}\int_{-\infty}^{\infty}X(\omega)\,e^{j\omega t}\,d\omega'
+  - label: Decaying exponential
+    tex: 'e^{-at}u(t) \longleftrightarrow \frac{1}{a + j\omega}\quad(a > 0)'
+  - label: Rectangular pulse of width τ
+    tex: '\text{rect}(t/\tau) \longleftrightarrow \frac{2\sin(\omega\tau/2)}{\omega} = \tau\,\frac{\sin(\omega\tau/2)}{\omega\tau/2}'
+  - label: Generalized pairs
+    tex: '\delta(t) \leftrightarrow 1,\qquad 1 \leftrightarrow 2\pi\delta(\omega),\qquad e^{j\omega_0 t} \leftrightarrow 2\pi\delta(\omega - \omega_0)'
+  - label: Area rules
+    tex: 'X(0) = \int x(t)\,dt,\qquad x(0) = \frac{1}{2\pi}\int X(\omega)\,d\omega'
 ---
+
+## From lines to a continuum
+
+A periodic signal has a **line spectrum**: harmonics at $n\omega_0$ with weights $c_n$. Most signals an engineer meets are not periodic (a single radar pulse, a spoken word, the transient after a switch closes). The trick is to view a single pulse $x(t)$ as one period of a periodic signal $\tilde x(t)$ whose period $T$ we let grow.
+
+Compute the coefficients of $\tilde x$ over a period that contains the whole pulse:
+$$
+c_n = \frac1T\int_{-T/2}^{T/2}x(t)e^{-jn\omega_0 t}\,dt = \frac1T X(n\omega_0),\qquad X(\omega) := \int_{-\infty}^{\infty}x(t)e^{-j\omega t}\,dt .
+$$
+So the coefficients are **samples of one fixed function** $X(\omega)$, scaled by $\frac1T$, taken every $\omega_0 = 2\pi/T$. As $T \to \infty$ the samples crowd together, each line shrinks to zero height, but $Tc_n$ traces out the smooth envelope $X(\omega)$. The synthesis sum $\sum c_ne^{jn\omega_0 t} = \frac{1}{2\pi}\sum X(n\omega_0)e^{jn\omega_0 t}\,\omega_0$ is a Riemann sum, and it becomes an integral.
+
+<Definition term="Fourier transform">
+The (continuous-time) Fourier transform of $x(t)$ and its inverse are
+$$
+X(\omega) = \int_{-\infty}^{\infty}x(t)\,e^{-j\omega t}\,dt,\qquad x(t) = \frac{1}{2\pi}\int_{-\infty}^{\infty}X(\omega)\,e^{j\omega t}\,d\omega .
+$$
+We write $x(t) \longleftrightarrow X(\omega)$. Conventions in this course: $j = \sqrt{-1}$, $\omega$ in rad/s, and the $\frac{1}{2\pi}$ sits on the inverse (as in Oppenheim–Willsky and MIT 6.003). In hertz, $X(f) = \int x(t)e^{-j2\pi ft}\,dt$ and the inverse has no $2\pi$ factor at all.
+</Definition>
+
+$X(\omega)$ is complex: $\lvert X(\omega)\rvert$ is the **magnitude spectrum** (how much of each frequency) and $\angle X(\omega)$ the **phase spectrum** (how each frequency is aligned in time). Unlike $c_n$, $X(\omega)$ is a *density*: it has units of (signal units)$\cdot$s, and the amount of signal in a band is an integral over that band.
+
+<Theorem name="Existence (Dirichlet conditions)">
+If $\int_{-\infty}^{\infty}\lvert x(t)\rvert\,dt < \infty$ and $x$ has finitely many extrema and finitely many finite jumps in any bounded interval, then $X(\omega)$ exists, is continuous and tends to $0$ as $\lvert\omega\rvert \to \infty$, and the inverse integral returns $x(t)$ at points of continuity and the midpoint of the jump at a jump. Finite-energy signals ($\int\lvert x\rvert^2 < \infty$) also have transforms, in a mean-square sense.
+</Theorem>
+
+Signals like $1$, $\cos\omega_0 t$ or $u(t)$ are neither absolutely integrable nor of finite energy, but they get **generalized transforms** containing impulses. The key one comes from reading the inverse transform backwards: if $X(\omega) = 2\pi\delta(\omega - \omega_0)$ then $x(t) = \frac{1}{2\pi}\cdot2\pi e^{j\omega_0 t}$. Hence
+$$
+e^{j\omega_0 t} \longleftrightarrow 2\pi\delta(\omega - \omega_0),\qquad \cos\omega_0 t \longleftrightarrow \pi\left[\delta(\omega - \omega_0) + \delta(\omega + \omega_0)\right],\qquad \delta(t) \longleftrightarrow 1 .
+$$
+A periodic signal's transform is a train of impulses of area $2\pi c_n$ at $n\omega_0$: the Fourier series is a special case of the transform.
+
+<KeyIdea>The Fourier transform is the envelope of the Fourier series coefficients in the limit of an infinite period: $Tc_n \to X(\omega)$ at $\omega = n\omega_0$.</KeyIdea>
+
+## Two quick facts you will use constantly
+
+- **Areas.** Set $\omega = 0$ in the forward transform and $t = 0$ in the inverse: $X(0) = \int x(t)\,dt$ and $x(0) = \frac{1}{2\pi}\int X(\omega)\,d\omega$. These catch errors in seconds.
+- **Real signals.** If $x$ is real then $X(-\omega) = \overline{X(\omega)}$: the magnitude spectrum is even and the phase spectrum is odd. If moreover $x$ is even, $X$ is real and even; if $x$ is odd, $X$ is purely imaginary and odd.
+
+## Worked examples
+
+<WorkedExample title="The one-sided exponential">
+Find the transform of $x(t) = e^{-at}u(t)$, $a > 0$, and its magnitude and phase.
+
+<Solution>
+$$
+X(\omega) = \int_0^\infty e^{-at}e^{-j\omega t}\,dt = \left[\frac{e^{-(a + j\omega)t}}{-(a + j\omega)}\right]_0^\infty = \frac{1}{a + j\omega},
+$$
+because $\lvert e^{-(a + j\omega)t}\rvert = e^{-at} \to 0$. Then $\lvert X\rvert = \frac{1}{\sqrt{a^2 + \omega^2}}$ and $\angle X = -\arctan\frac{\omega}{a}$. The magnitude falls to $\frac{1}{\sqrt2}$ of its peak at $\omega = a$: a faster decay (larger $a$) means a wider spectrum. Checks: $X(0) = \frac1a = \int_0^\infty e^{-at}\,dt$. ✓ The magnitude is even and the phase odd, as they must be for a real signal.
+</Solution>
+</WorkedExample>
+
+<WorkedExample title="The rectangular pulse and the sinc">
+Find the transform of the pulse $x(t) = 1$ for $\lvert t\rvert < \tau/2$, $0$ otherwise.
+
+<Solution>
+$$
+X(\omega) = \int_{-\tau/2}^{\tau/2}e^{-j\omega t}\,dt = \frac{e^{-j\omega\tau/2} - e^{j\omega\tau/2}}{-j\omega} = \frac{2\sin(\omega\tau/2)}{\omega} .
+$$
+It is real and even (the pulse is real and even), equals $\tau$ at $\omega = 0$ (the area), and has zeros at $\omega = \frac{2\pi k}{\tau}$, $k = \pm1, \pm2, \dots$. Most of the energy lies in the main lobe $\lvert\omega\rvert < \frac{2\pi}{\tau}$: **halving the pulse width doubles the bandwidth**. That reciprocal spreading is the time–bandwidth trade-off behind everything from data rates to the uncertainty principle.
+</Solution>
+</WorkedExample>
+
+<WorkedExample title="The two-sided exponential">
+Find the transform of $x(t) = e^{-a\lvert t\rvert}$, $a > 0$.
+
+<Solution>
+Split at $0$:
+$$
+X(\omega) = \int_{-\infty}^0 e^{(a - j\omega)t}\,dt + \int_0^\infty e^{-(a + j\omega)t}\,dt = \frac{1}{a - j\omega} + \frac{1}{a + j\omega} = \frac{2a}{a^2 + \omega^2} .
+$$
+Real and even, as predicted. Check with the inverse area rule: $\frac{1}{2\pi}\int_{-\infty}^{\infty}\frac{2a}{a^2 + \omega^2}\,d\omega = \frac{1}{2\pi}\cdot2a\cdot\frac{\pi}{a} = 1 = x(0)$. ✓ The shape $\frac{2a}{a^2 + \omega^2}$ is the Lorentzian line shape of spectroscopy.
+</Solution>
+</WorkedExample>
+
+<WorkedExample title="Bandwidth of an RC circuit's impulse response (applied)">
+An RC low-pass circuit with $R = 1\ \text{k}\Omega$, $C = 1\ \mu\text{F}$ has impulse response $h(t) = \frac{1}{RC}e^{-t/RC}u(t)$. Find $H(\omega)$ and the frequency at which $\lvert H\rvert$ is $3$ dB below its DC value.
+
+<Solution>
+With $a = \frac{1}{RC} = 1000\ \text{s}^{-1}$, the first example gives
+$$
+H(\omega) = \frac{a}{a + j\omega} = \frac{1}{1 + j\omega RC} .
+$$
+$\lvert H\rvert = 1/\sqrt{1 + (\omega RC)^2}$ equals $1/\sqrt2$ (that is $-3$ dB) at $\omega = \frac{1}{RC} = 1000$ rad/s, or $f = \frac{1000}{2\pi} \approx 159$ Hz. The same number is the time constant's reciprocal: a circuit that forgets its input in about $1$ ms passes frequencies up to about $1000$ rad/s. The transform of the impulse response *is* the frequency response, a fact the next lessons build on.
+</Solution>
+</WorkedExample>
+
+<Callout kind="ee" title="Why an EE cares">
+- Spectrum analyzers, FCC emission masks and channel allocations are all statements about $\lvert X(\omega)\rvert$.
+- The time–bandwidth trade-off of the pulse example sets how fast you can signal through a channel of given bandwidth: a pulse of width $\tau$ needs roughly $1/\tau$ Hz.
+- The transform of an impulse response is the frequency response, so the whole of filter design lives on this page.
+</Callout>
+
+<Callout kind="warning">
+- Keep track of the convention. In $\omega$ (rad/s) the inverse has $\frac{1}{2\pi}$; in $f$ (Hz) neither direction does. Mixing them gives errors of exactly $2\pi$.
+- $e^{-at}u(t)$ only has a transform when $a > 0$; $e^{at}u(t)$ with $a > 0$ does not (it is not even a generalized one).
+- The sign in the exponent: forward is $e^{-j\omega t}$, inverse is $e^{+j\omega t}$.
+- "sinc" is defined two ways ($\frac{\sin x}{x}$ in many math books, $\frac{\sin\pi x}{\pi x}$ in Oppenheim and MATLAB). Write the sine out when in doubt.
+</Callout>
+
+<Callout kind="tip" title="Transform of a pulse from its corners">
+For a piecewise-linear pulse, differentiate twice: the second derivative is a set of impulses at the corners, each of which transforms to a single exponential. Dividing by $(j\omega)^2$ gives the transform without a single integration by parts. For the triangle $1 - \lvert t\rvert$ on $\lvert t\rvert < 1$, $x^{\prime\prime} = \delta(t + 1) - 2\delta(t) + \delta(t - 1)$, so $X = \frac{e^{j\omega} - 2 + e^{-j\omega}}{(j\omega)^2} = \frac{2 - 2\cos\omega}{\omega^2} = \frac{4\sin^2(\omega/2)}{\omega^2}$.
+</Callout>
+
+## Further reading
+
+- MIT OCW RES.6-007 (Oppenheim), [Lecture 8: the continuous-time Fourier transform](https://ocw.mit.edu/courses/res-6-007-signals-and-systems-spring-2011/3730bb94a928490f9726ff18b8760e67_MITRES_6_007S11_lec08.pdf).
+- MIT OCW 6.003 Fall 2011 (Freeman), [Lecture 16: Fourier transform](https://www.ocw.mit.edu/courses/6-003-signals-and-systems-fall-2011/d74bab2dfa6e465d61fed45763d50528_MIT6_003F11_lec16.pdf).
+- Brad Osgood, Stanford EE261, [The Fourier Transform and its Applications, lecture 6](https://see.stanford.edu/materials/lsoftaee261/transcripts/TheFourierTransformAndItsApplications-Lecture06.html).
+- Oppenheim and Willsky, *Signals and Systems*, §4.1–4.2; Lathi, *Linear Systems and Signals*, §7.1–7.2.

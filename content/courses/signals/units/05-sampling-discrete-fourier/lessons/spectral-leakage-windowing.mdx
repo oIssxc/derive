@@ -1,8 +1,138 @@
 ---
 id: signals.spectral-leakage-windowing
 title: Spectral leakage and windowing
-status: planned
+status: ready
 prerequisites:
   - signals.dft-fft
-estMinutes: 35
+estMinutes: 45
+description: Explain why a tone that does not fit a whole number of cycles in the record spreads over many DFT bins, and choose and correct for a window (rectangular, Hann, Hamming, Blackman, flat-top) to trade resolution against leakage.
+flags: [important-ee]
+summary:
+  - label: Off-bin tone, rectangular window
+    tex: 'x[n] = e^{j2\pi(k_0 + \delta)n/N} \Rightarrow \lvert X[k]\rvert = \left\lvert\frac{\sin\pi(k_0 + \delta - k)}{\sin\left(\pi(k_0 + \delta - k)/N\right)}\right\rvert'
+  - label: Windowing multiplies in time, convolves in frequency
+    tex: 'x_w[n] = w[n]x[n] \leftrightarrow X_w(e^{j\Omega}) = \frac{1}{2\pi}\int_{-\pi}^{\pi}X(e^{j\theta})W(e^{j(\Omega - \theta)})\,d\theta'
+  - label: Hann window (periodic)
+    tex: 'w[n] = \tfrac12 - \tfrac12\cos\frac{2\pi n}{N},\qquad X_w[k] = \tfrac12X[k] - \tfrac14X[k - 1] - \tfrac14X[k + 1]'
+  - label: Coherent gain and noise bandwidth
+    tex: '\text{CG} = \frac1N\sum_n w[n],\qquad \text{ENBW} = \frac{N\sum_n w[n]^2}{\left(\sum_n w[n]\right)^2}\ \text{bins}'
+  - label: Amplitude of a windowed tone
+    tex: 'A \approx \frac{2\lvert X_w[k_0]\rvert}{N\cdot\text{CG}}'
 ---
+
+## One tone, many bins
+
+The previous lesson ended with a warning: the DFT treats the $N$ samples as one period of a periodic signal. Take a pure tone that completes exactly $8$ cycles in a $64$-sample record. Repeated end to end, the record is the same smooth sinusoid, and the DFT puts all its energy in bins $8$ and $56$. Now let it complete $8.5$ cycles. Repeated end to end, the record has a jump where the end meets the start, and a jump needs every frequency to build it. The DFT now shows energy in *every* bin, falling off slowly on both sides of $8.5$. That spreading is **spectral leakage**.
+
+The same thing in the frequency domain: recording only $N$ samples multiplies the endless tone by a rectangular window $w[n] = 1$ for $0 \le n \le N - 1$. Multiplication in time is convolution in frequency, so the tone's spectral line is replaced by a copy of the window's DTFT, the Dirichlet kernel
+$$
+W_R(e^{j\Omega}) = e^{-j\Omega(N - 1)/2}\frac{\sin(N\Omega/2)}{\sin(\Omega/2)}.
+$$
+The DFT samples that copy at the bin frequencies $\Omega_k = 2\pi k/N$. If the tone sits exactly on a bin, every other sample lands on a zero of the kernel and the leakage is invisible. If it sits between bins, the samples catch the sidelobes.
+
+<Theorem name="DFT of an off-bin complex tone">
+Let $x[n] = e^{j2\pi(k_0 + \delta)n/N}$, $n = 0, \dots, N - 1$, with $k_0$ an integer and $0 \le \delta < 1$. Then
+$$
+X[k] = \sum_{n=0}^{N-1}e^{j2\pi(k_0 + \delta - k)n/N} = e^{j\pi\nu(N - 1)/N}\frac{\sin(\pi\nu)}{\sin(\pi\nu/N)},\qquad \nu = k_0 + \delta - k.
+$$
+For $\delta = 0$ this is $N$ at $k = k_0$ and $0$ elsewhere. For $\delta \ne 0$ it is nonzero in every bin, and for $N$ large, $\lvert X[k]\rvert \approx N\left\lvert\dfrac{\sin\pi\nu}{\pi\nu}\right\rvert$: the leakage decays only like $1/\lvert\nu\rvert$, about $6$ dB per octave.
+</Theorem>
+
+Two numbers describe the damage, both worst at $\delta = \tfrac12$:
+
+- **Scalloping loss.** The tallest bin is $N\,\dfrac{1}{N\sin(\pi/2N)} \approx \dfrac{2}{\pi}N$ instead of $N$: the tone reads $20\log_{10}(2/\pi) = -3.92$ dB too low.
+- **Sidelobes.** The highest sidelobe of the Dirichlet kernel is about $-13$ dB below the main lobe. Any weaker tone nearby, say $40$ dB down, is buried in the strong tone's skirt.
+
+<KeyIdea>Leakage is not an error in the FFT: it is the spectrum of the window you looked through. Changing the window changes the leakage.</KeyIdea>
+
+## Windows: taper the ends
+
+A **window** $w[n]$ multiplies the record before the DFT so that the samples go smoothly to zero at both ends; the periodic extension then has no jump. Its DTFT has a wider main lobe (a tone spreads over more bins near its true frequency) but much lower and faster-falling sidelobes (almost nothing leaks far away).
+
+<Definition term="Hann window">
+The periodic Hann (raised-cosine) window of length $N$ is
+$$
+w[n] = \tfrac12 - \tfrac12\cos\frac{2\pi n}{N} = \tfrac12 - \tfrac14e^{j2\pi n/N} - \tfrac14e^{-j2\pi n/N},\qquad n = 0, \dots, N - 1.
+$$
+Its DFT is $[\tfrac N2, -\tfrac N4, 0, \dots, 0, -\tfrac N4]$, so windowing in time is a three-tap filter across the bins:
+$$
+X_w[k] = \tfrac12X[k] - \tfrac14X[k - 1] - \tfrac14X[k + 1]\quad(\text{indices mod } N).
+$$
+</Definition>
+
+The "periodic" form (divide by $N$) is the right one for spectrum analysis; the "symmetric" form (divide by $N - 1$, so that $w[N - 1] = 0$ too) is used for FIR filter design. Every textbook window comes in both versions.
+
+The standard figures of merit (from F. J. Harris's 1978 survey, the reference for all of this) for a few windows:
+
+| Window | Highest sidelobe | Sidelobe fall-off | Main lobe, null to null | Coherent gain | ENBW (bins) | Scalloping loss |
+| --- | --- | --- | --- | --- | --- | --- |
+| Rectangular | $-13$ dB | $6$ dB/octave | $2$ bins | $1.00$ | $1.00$ | $3.92$ dB |
+| Hann | $-31$ dB | $18$ dB/octave | $4$ bins | $0.50$ | $1.50$ | $1.42$ dB |
+| Hamming | $-43$ dB | $6$ dB/octave | $4$ bins | $0.54$ | $1.36$ | $1.78$ dB |
+| Blackman | $-58$ dB | $18$ dB/octave | $6$ bins | $0.42$ | $1.73$ | $1.10$ dB |
+| Flat-top | about $-90$ dB | | about $10$ bins | about $0.22$ | about $3.8$ | under $0.02$ dB |
+
+- **Coherent gain** $\text{CG} = \frac1N\sum w[n]$ is how much the window shrinks a tone's peak. Divide it out to read amplitudes: an on-bin tone $A\cos(\cdot)$ gives $\lvert X_w[k_0]\rvert = \frac{NA}{2}\text{CG}$.
+- **Equivalent noise bandwidth** $\text{ENBW} = N\sum w^2/(\sum w)^2$ says how much broadband noise each bin collects compared with a rectangular window. It matters when measuring noise floors and SNR.
+
+How to choose: to separate two tones of similar size that are close together, use the narrow main lobe of the rectangular or Hann window. To see a weak tone near a strong one, use low sidelobes (Hann, Blackman, or a Kaiser window tuned to the dynamic range). To measure an amplitude accurately when the frequency is not on a bin, use a flat-top window. When in doubt, Hann is the default in nearly every analyzer.
+
+## Worked examples
+
+<WorkedExample title="Scalloping loss of the rectangular window">
+A tone of amplitude $1$ falls exactly halfway between two bins of a $64$-point DFT ($\delta = \tfrac12$). How far below its on-bin value does the tallest bin read?
+
+<Solution>
+With $\nu = \tfrac12$ in the theorem, $\lvert X\rvert = \dfrac{\sin(\pi/2)}{\sin(\pi/128)} = \dfrac{1}{0.024541} = 40.75$ for a complex tone, against $64$ if it were on a bin. The ratio is $0.6367$, very close to $2/\pi$, so the loss is $20\log_{10}0.6367 = -3.92$ dB. A spectrum analyzer with no window can misread a tone's level by almost $4$ dB depending only on where it lands between bins.
+</Solution>
+</WorkedExample>
+
+<WorkedExample title="The Hann window as a three-tap smoother">
+An on-bin tone $x[n] = \cos(2\pi\cdot 3n/16)$ has 16-point DFT $X[3] = X[13] = 8$ and zero elsewhere. Find the DFT after a periodic Hann window.
+
+<Solution>
+Apply $X_w[k] = \tfrac12X[k] - \tfrac14X[k - 1] - \tfrac14X[k + 1]$. Around bin $3$: $X_w[2] = -2$, $X_w[3] = 4$, $X_w[4] = -2$; around bin $13$: $X_w[12] = -2$, $X_w[13] = 4$, $X_w[14] = -2$. Everything else stays $0$. The window has halved the peak (coherent gain $0.5$) and spread the line over three bins, the price of the wider main lobe; in exchange, an off-bin tone would now leak with sidelobes below $-31$ dB instead of $-13$ dB.
+</Solution>
+</WorkedExample>
+
+<WorkedExample title="Reading an amplitude from a windowed FFT">
+A $1024$-point FFT of a Hann-windowed record of a vibration sensor shows a peak of magnitude $640$ at an on-bin frequency. What is the amplitude of the vibration signal (in the sensor's units)?
+
+<Solution>
+For a real tone $A\cos(\cdot)$ the peak is $\frac{NA}{2}\text{CG}$, with $\text{CG} = 0.5$ for Hann. So $A = \dfrac{2\cdot 640}{1024\cdot 0.5} = 2.5$. Forgetting the coherent gain would report $1.25$, a factor-of-two error that shows up surprisingly often in lab reports.
+</Solution>
+</WorkedExample>
+
+<WorkedExample title="A weak tone near a strong one">
+A strong tone is half a bin off a bin centre, and a tone $60$ dB weaker sits $10.5$ bins away. Can a rectangular window show it? A Hann window?
+
+<Solution>
+Rectangular: the leakage $10.5$ bins away is about $\dfrac{1}{\pi\cdot 10.5}$ of the peak, $20\log_{10}(0.0303) = -30$ dB. The weak tone at $-60$ dB is $30$ dB under the skirt: invisible.
+
+Hann: its kernel is the Dirichlet kernel combined as $\tfrac12D(\nu) - \tfrac14D(\nu - 1) - \tfrac14D(\nu + 1)$. At half-integer $\nu$ the large-$N$ magnitude, relative to the Hann peak $\tfrac12$, works out to $\dfrac{1}{\pi\nu(\nu^2 - 1)}$; at $\nu = 10.5$ that is $2.8\times10^{-4}$, or $-71$ dB. The weak tone now stands $11$ dB above the leakage and is clearly visible.
+</Solution>
+</WorkedExample>
+
+<Callout kind="ee" title="Why an EE cares">
+- **Spectrum analyzers and scopes** let you pick the window (often labelled Hann, flat-top, Blackman-Harris, uniform). Flat-top is for amplitude calibration, Hann for general use, uniform only for signals that are exactly periodic in the record or for transients that fit inside it.
+- **ADC testing** (IEEE 1241) measures SNR and distortion from an FFT of a sampled sine wave. Test engineers choose the frequency so the record holds an exact, odd (often prime) number of cycles: *coherent sampling*. Then there is no leakage, no window is needed, and every harmonic lands in its own bin.
+- **Radar and sonar** range-Doppler processing windows every FFT so a strong target's sidelobes do not hide a small one, accepting the wider main lobe.
+</Callout>
+
+<Callout kind="warning">
+- Zero-padding does **not** reduce leakage: it samples the same leaky spectrum more densely. Only the window shape changes the leakage.
+- A windowed peak must be corrected by the coherent gain; noise-floor readings must be corrected by the ENBW. They are different corrections.
+- Windowing widens the main lobe. Two equal tones one bin apart that a rectangular window just separates can merge under Hann or Blackman.
+- Use the periodic window for spectrum analysis; the symmetric one (with $N - 1$ in the denominator) is for filter design and gives a slightly wrong DFT pattern.
+</Callout>
+
+<Callout kind="tip" title="Window after the fact, in the frequency domain">
+You do not have to recompute the FFT to try a Hann window. Because the Hann window is three exponentials, the windowed spectrum is $\tfrac12X[k] - \tfrac14\left(X[k - 1] + X[k + 1]\right)$, a three-term combination of bins you already have. Hamming ($0.54$, $-0.23$, $-0.23$) and Blackman (five terms) work the same way. Measurement code uses this to show several windows of the same capture at almost no cost.
+</Callout>
+
+## Further reading
+
+- F. J. Harris, "On the use of windows for harmonic analysis with the discrete Fourier transform", *Proceedings of the IEEE* 66 (1978), 51–83; a public report version is on [DTIC](https://apps.dtic.mil/sti/pdfs/ADA034956.pdf).
+- TU Berlin, [*Window functions and spectral analysis*](https://commit-web.commit.tu-berlin.de/en/book/sci-python/chapter/ch07/section/s03), with Python examples.
+- Steven W. Smith, [*The Scientist and Engineer's Guide to DSP*, ch. 9: Applications of the DFT](https://www.dspguide.com/ch9/1.htm).
+- MIT 6.003, [*Signal Processing* lecture notes on the DFT](https://sigproc.mit.edu/_static/fall25/lectures/Discrete_Fourier_Transform_2-handout.pdf).

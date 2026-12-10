@@ -1,8 +1,145 @@
 ---
 id: signals.ft-properties
 title: Fourier transform properties and pairs
-status: planned
+status: ready
 prerequisites:
   - signals.fourier-transform
-estMinutes: 35
+  - signals.ct-convolution
+estMinutes: 55
+description: Build new transforms from a short table of pairs with the shift, scaling, modulation, differentiation, duality, convolution and Parseval properties, instead of integrating every time.
+flags: [important-ee]
+summary:
+  - label: Time shift and frequency shift
+    tex: 'x(t - t_0) \leftrightarrow e^{-j\omega t_0}X(\omega),\qquad e^{j\omega_0 t}x(t) \leftrightarrow X(\omega - \omega_0)'
+  - label: Scaling
+    tex: 'x(at) \leftrightarrow \frac{1}{\lvert a\rvert}X\left(\frac{\omega}{a}\right)'
+  - label: Differentiation
+    tex: '\frac{dx}{dt} \leftrightarrow j\omega X(\omega),\qquad t\,x(t) \leftrightarrow j\frac{dX}{d\omega}'
+  - label: Convolution and multiplication
+    tex: 'x * h \leftrightarrow X(\omega)H(\omega),\qquad x(t)p(t) \leftrightarrow \frac{1}{2\pi}X * P'
+  - label: Duality
+    tex: 'X(t) \leftrightarrow 2\pi\,x(-\omega)'
+  - label: Parseval (energy)
+    tex: '\int_{-\infty}^{\infty}\lvert x(t)\rvert^2dt = \frac{1}{2\pi}\int_{-\infty}^{\infty}\lvert X(\omega)\rvert^2d\omega'
 ---
+
+## Work smarter than the integral
+
+Computing $\int x(t)e^{-j\omega t}\,dt$ from scratch every time is slow and error-prone. In practice engineers know about ten pairs by heart and a dozen properties that transform the pairs. Every property below follows from a one-line change of variables in the definition, so it is worth deriving each once and then trusting it.
+
+<Theorem name="Core properties">
+Let $x \leftrightarrow X$ and $h \leftrightarrow H$. Then
+- **Linearity:** $ax + bh \leftrightarrow aX + bH$.
+- **Time shift:** $x(t - t_0) \leftrightarrow e^{-j\omega t_0}X(\omega)$. A delay leaves $\lvert X\rvert$ alone and adds the linear phase $-\omega t_0$.
+- **Frequency shift (modulation):** $e^{j\omega_0 t}x(t) \leftrightarrow X(\omega - \omega_0)$, so $x(t)\cos\omega_0 t \leftrightarrow \frac12\left[X(\omega - \omega_0) + X(\omega + \omega_0)\right]$.
+- **Scaling:** $x(at) \leftrightarrow \frac{1}{\lvert a\rvert}X\left(\frac{\omega}{a}\right)$. Compress in time, stretch in frequency. $a = -1$ gives reversal, $x(-t) \leftrightarrow X(-\omega)$.
+- **Differentiation:** $x^{\prime}(t) \leftrightarrow j\omega X(\omega)$; and in frequency, $t\,x(t) \leftrightarrow j\,X^{\prime}(\omega)$.
+- **Integration:** $\int_{-\infty}^t x(\tau)\,d\tau \leftrightarrow \frac{X(\omega)}{j\omega} + \pi X(0)\delta(\omega)$.
+- **Convolution:** $(x * h)(t) \leftrightarrow X(\omega)H(\omega)$.
+- **Multiplication:** $x(t)p(t) \leftrightarrow \frac{1}{2\pi}(X * P)(\omega)$.
+- **Duality:** if $x(t) \leftrightarrow X(\omega)$ then $X(t) \leftrightarrow 2\pi x(-\omega)$.
+- **Conjugate symmetry:** $x$ real $\Rightarrow X(-\omega) = \overline{X(\omega)}$.
+</Theorem>
+
+Two derivations to make the rest feel obvious. **Time shift:** in $\int x(t - t_0)e^{-j\omega t}\,dt$ put $u = t - t_0$; the exponential becomes $e^{-j\omega u}e^{-j\omega t_0}$ and the constant comes out. **Convolution:** $\int\!\!\int x(\tau)h(t - \tau)e^{-j\omega t}\,d\tau\,dt$; put $t = \tau + v$ and the double integral factors into $\int x(\tau)e^{-j\omega\tau}d\tau\cdot\int h(v)e^{-j\omega v}dv$. That second derivation is the reason the frequency domain exists: **convolution becomes multiplication**.
+
+<Theorem name="Parseval's theorem (Rayleigh's energy theorem)">
+For a finite-energy signal,
+$$
+E = \int_{-\infty}^{\infty}\lvert x(t)\rvert^2\,dt = \frac{1}{2\pi}\int_{-\infty}^{\infty}\lvert X(\omega)\rvert^2\,d\omega .
+$$
+$\frac{1}{2\pi}\lvert X(\omega)\rvert^2$ is the **energy spectral density**: the energy in a band is its integral over that band.
+</Theorem>
+
+## A working table of pairs
+
+| Signal $x(t)$ | Transform $X(\omega)$ |
+| --- | --- |
+| $\delta(t)$ | $1$ |
+| $1$ | $2\pi\delta(\omega)$ |
+| $e^{-at}u(t)$, $a > 0$ | $\frac{1}{a + j\omega}$ |
+| $t\,e^{-at}u(t)$, $a > 0$ | $\frac{1}{(a + j\omega)^2}$ |
+| $e^{-a\lvert t\rvert}$, $a > 0$ | $\frac{2a}{a^2 + \omega^2}$ |
+| pulse: $1$ for $\lvert t\rvert < \tau/2$ | $\frac{2\sin(\omega\tau/2)}{\omega}$ |
+| $\frac{\sin Wt}{\pi t}$ | $1$ for $\lvert\omega\rvert < W$, else $0$ |
+| $e^{-t^2/2}$ | $\sqrt{2\pi}\,e^{-\omega^2/2}$ |
+| $\cos\omega_0 t$ | $\pi[\delta(\omega - \omega_0) + \delta(\omega + \omega_0)]$ |
+| $u(t)$ | $\frac{1}{j\omega} + \pi\delta(\omega)$ |
+| $\operatorname{sgn}(t)$ | $\frac{2}{j\omega}$ |
+
+<KeyIdea>Reduce every transform to a known pair plus a chain of properties: shift, scale, modulate, differentiate. Integrate only as a last resort.</KeyIdea>
+
+## Worked examples
+
+<WorkedExample title="A delayed, stretched pulse">
+Find the transform of $y(t) = 1$ for $1 < t < 5$, $0$ otherwise.
+
+<Solution>
+$y$ is a pulse of width $\tau = 4$ centred at $t_0 = 3$: $y(t) = p(t - 3)$ where $p \leftrightarrow \frac{2\sin2\omega}{\omega}$. The time shift gives
+$$
+Y(\omega) = e^{-j3\omega}\,\frac{2\sin 2\omega}{\omega} .
+$$
+The magnitude is the same as for the centred pulse; the delay only adds phase $-3\omega$. Check: $Y(0) = 4$, the area. ✓
+</Solution>
+</WorkedExample>
+
+<WorkedExample title="Duality turns a Lorentzian into an exponential">
+Find the transform of $x(t) = \frac{1}{1 + t^2}$.
+
+<Solution>
+From the table, $e^{-\lvert t\rvert} \leftrightarrow \frac{2}{1 + \omega^2}$. Duality with $x(t) = e^{-\lvert t\rvert}$: the signal $\frac{2}{1 + t^2}$ has transform $2\pi e^{-\lvert-\omega\rvert} = 2\pi e^{-\lvert\omega\rvert}$. Divide by $2$:
+$$
+\frac{1}{1 + t^2} \longleftrightarrow \pi e^{-\lvert\omega\rvert} .
+$$
+Doing this integral directly needs contour integration; duality makes it a one-liner. Notice the corner of $e^{-\lvert\omega\rvert}$ at $\omega = 0$: a smooth signal can have a transform with a kink, and vice versa.
+</Solution>
+</WorkedExample>
+
+<WorkedExample title="Convolution by multiplication (applied)">
+A first-order sensor with $h(t) = 3e^{-3t}u(t)$ receives the input $x(t) = e^{-t}u(t)$. Find the output $y = x * h$.
+
+<Solution>
+Multiply transforms and split:
+$$
+Y(\omega) = \frac{1}{1 + j\omega}\cdot\frac{3}{3 + j\omega} = \frac{3/2}{1 + j\omega} - \frac{3/2}{3 + j\omega},
+$$
+so $y(t) = \frac32\left(e^{-t} - e^{-3t}\right)u(t)$. Doing the convolution integral $\int_0^t e^{-\tau}3e^{-3(t - \tau)}\,d\tau$ gives the same answer, but the frequency-domain route scales to cascades of many stages where the time-domain route does not.
+</Solution>
+</WorkedExample>
+
+<WorkedExample title="Energy bandwidth of a pulse (applied)">
+What fraction of the energy of $x(t) = e^{-at}u(t)$ lies in the band $\lvert\omega\rvert < a$?
+
+<Solution>
+Time side: $E = \int_0^\infty e^{-2at}\,dt = \frac{1}{2a}$. Frequency side, using $\lvert X\rvert^2 = \frac{1}{a^2 + \omega^2}$:
+$$
+E_{\text{band}} = \frac{1}{2\pi}\int_{-a}^{a}\frac{d\omega}{a^2 + \omega^2} = \frac{1}{2\pi}\cdot\frac{2}{a}\arctan1 = \frac{1}{4a} .
+$$
+Exactly half the energy is below the $3$ dB frequency $a$. Capturing $90\%$ needs $\frac{2}{\pi}\arctan\frac{W}{a} = 0.9$, so $W = a\tan(0.45\pi) \approx 6.3a$: the slowly decaying $1/\omega$ tail (caused by the jump at $t = 0$) costs a lot of bandwidth.
+</Solution>
+</WorkedExample>
+
+<Callout kind="ee" title="Why an EE cares">
+- The convolution property is why filters are designed by shaping $H(\omega)$: the output spectrum is just $X(\omega)H(\omega)$.
+- The modulation property is AM radio, mixers and frequency translation in every receiver.
+- The time-shift property says a pure delay has linear phase. Filters with linear phase (constant group delay) preserve pulse shapes, which matters for data links and audio.
+- Parseval lets you compute noise power, signal energy in a channel or the energy a filter rejects directly from spectra.
+</Callout>
+
+<Callout kind="warning">
+- Scaling: $x(at) \leftrightarrow \frac{1}{\lvert a\rvert}X(\omega/a)$, not $aX(a\omega)$. Check with the area rule: the area of $x(at)$ is $\frac{1}{\lvert a\rvert}$ times the area of $x$.
+- Shift then scale is not scale then shift: $x(at - b) = x\left(a(t - b/a)\right)$ gives the phase $e^{-j\omega b/a}$.
+- Multiplication in time gives convolution in frequency **with a $\frac{1}{2\pi}$** in the $\omega$ convention.
+- Duality reverses the frequency axis: $2\pi x(-\omega)$, which matters for signals that are not even.
+</Callout>
+
+<Callout kind="tip" title="Moments from derivatives at zero">
+Since $t\,x(t) \leftrightarrow jX^{\prime}(\omega)$, the first moment is $\int t\,x(t)\,dt = jX^{\prime}(0)$, and the "centre of mass" of a pulse is $jX^{\prime}(0)/X(0)$. For a causal $e^{-at}u(t)$ this gives $\frac{1}{a}$, the time constant. More generally, the **group delay** $-\frac{d}{d\omega}\angle H$ at $\omega = 0$ equals the centroid of a positive impulse response: you can read a system's average delay straight off its phase plot.
+</Callout>
+
+## Further reading
+
+- MIT OCW RES.6-007 (Oppenheim), [Lecture 9: Fourier transform properties](https://ocw.mit.edu/courses/res-6-007-signals-and-systems-spring-2011/403577752d3007ed4ea30e8c61cf90d7_MITRES_6_007S11_lec09.pdf).
+- Paul Cuff, Princeton ELE 301, [Fourier transform properties](https://www.princeton.edu/~cuff/ele301/files/lecture8_4.pdf).
+- Purdue EE 301, [Fourier transform properties and pairs table](https://engineering.purdue.edu/%7Emikedz/ee301/FourierTransformPropertiesTable.pdf).
+- Oppenheim and Willsky, *Signals and Systems*, §4.3–4.6 and Tables 4.1–4.2.

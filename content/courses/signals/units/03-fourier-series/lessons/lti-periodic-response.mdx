@@ -1,9 +1,122 @@
 ---
 id: signals.lti-periodic-response
 title: LTI response to periodic inputs
-status: planned
+status: ready
 prerequisites:
   - signals.fourier-series-properties
   - signals.impulse-response
-estMinutes: 35
+  - diffeq.transfer-functions
+estMinutes: 50
+description: Complex exponentials pass through LTI systems unchanged except for a complex gain, so a periodic input with coefficients c_n produces the periodic steady-state output with coefficients H(jnω₀)c_n.
+flags: [important-ee]
+summary:
+  - label: Eigenfunction property
+    tex: 'e^{j\omega t} \;\longrightarrow\; H(j\omega)\,e^{j\omega t},\qquad H(j\omega) = \int_{-\infty}^{\infty}h(\tau)e^{-j\omega\tau}\,d\tau'
+  - label: From a transfer function
+    tex: 'H(j\omega) = H(s)\big|_{s = j\omega}\quad(\text{stable system})'
+  - label: Periodic input, periodic output
+    tex: 'x = \sum c_n e^{jn\omega_0 t} \;\longrightarrow\; y = \sum H(jn\omega_0)\,c_n\,e^{jn\omega_0 t}'
+  - label: One real harmonic
+    tex: 'A\cos(n\omega_0 t + \phi) \to A\lvert H(jn\omega_0)\rvert\cos\left(n\omega_0 t + \phi + \angle H(jn\omega_0)\right)'
+  - label: DC
+    tex: 'd_0 = H(0)\,c_0'
 ---
+
+## Exponentials go in, the same exponentials come out
+
+Feed $x(t) = e^{j\omega t}$ into an LTI system with impulse response $h$. The convolution integral gives
+$$
+y(t) = \int_{-\infty}^{\infty}h(\tau)e^{j\omega(t - \tau)}\,d\tau = \underbrace{\left(\int_{-\infty}^{\infty}h(\tau)e^{-j\omega\tau}\,d\tau\right)}_{H(j\omega)}e^{j\omega t}.
+$$
+The output is the input times a complex number that depends only on the frequency. In linear-algebra language, complex exponentials are **eigenfunctions** of every LTI system and $H(j\omega)$ is the eigenvalue. No other family of signals has this property for all LTI systems at once, and that is the whole reason Fourier analysis is the natural language of linear systems.
+
+<Definition term="Frequency response">
+For a stable LTI system with impulse response $h(t)$, the **frequency response** is $H(j\omega) = \int_{-\infty}^{\infty}h(\tau)e^{-j\omega\tau}\,d\tau$. If the system is described by a transfer function $H(s)$ whose poles all lie in the left half-plane, then $H(j\omega)$ is $H(s)$ evaluated at $s = j\omega$.
+</Definition>
+
+## Periodic inputs
+
+A periodic input is a sum of exponentials at the harmonics, and the system is linear, so each harmonic is scaled by its own eigenvalue:
+
+<Theorem name="LTI response to a periodic input">
+If a stable LTI system with frequency response $H(j\omega)$ is driven by the periodic input $x(t) = \sum_n c_ne^{jn\omega_0 t}$ (for all time, or for long enough that transients have died out), the output is periodic with the same period and
+$$
+y(t) = \sum_{n=-\infty}^{\infty} d_n e^{jn\omega_0 t},\qquad d_n = H(jn\omega_0)\,c_n.
+$$
+</Theorem>
+
+So a system acts on a line spectrum by multiplying each line by a complex gain: magnitudes are scaled by $\lvert H(jn\omega_0)\rvert$, phases are shifted by $\angle H(jn\omega_0)$. For a real system, $H(-j\omega) = \overline{H(j\omega)}$, so the output coefficients keep the conjugate symmetry and $y$ is real. In real form, the $n$-th harmonic $A\cos(n\omega_0 t + \phi)$ leaves as $A\lvert H\rvert\cos(n\omega_0 t + \phi + \angle H)$.
+
+In Diff Eq language: for a stable ODE driven by a periodic forcing, the output $y = \sum H(jn\omega_0)c_ne^{jn\omega_0 t}$ is the **periodic steady-state solution**. Every other solution differs from it by a homogeneous solution, which decays. That is the method of undetermined coefficients done for infinitely many harmonics at once.
+
+<KeyIdea>Periodic in, periodic out: decompose the input into harmonics, multiply the $n$-th by $H(jn\omega_0)$, and add the results back up.</KeyIdea>
+
+## Worked examples
+
+<WorkedExample title="A trig-polynomial input">
+Find the steady-state output of $y^{\prime} + y = x(t)$ for $x(t) = 2 + \cos t$.
+
+<Solution>
+$H(s) = \frac{1}{s + 1}$, a stable pole at $-1$. The input has a DC term and the frequency $\omega = 1$:
+$$
+H(0) = 1,\qquad H(j1) = \frac{1}{1 + j} = \frac{1}{\sqrt2}e^{-j\pi/4}.
+$$
+So $y_{ss}(t) = 2 + \frac{1}{\sqrt2}\cos\left(t - \frac\pi4\right) = 2 + \frac12\cos t + \frac12\sin t$. Substituting back: $y^{\prime} + y = -\frac12\sin t + \frac12\cos t + 2 + \frac12\cos t + \frac12\sin t = 2 + \cos t$. ✓
+</Solution>
+</WorkedExample>
+
+<WorkedExample title="A square wave through an RC low-pass filter">
+A $\pm1$ V square wave of period $2\pi$ ms (so $\omega_0 = 1$ rad/ms) drives an RC low-pass filter with $RC = 1$ ms, $H(j\omega) = \frac{1}{1 + j\omega RC}$. Find the output coefficients and the amplitudes of the first three nonzero output harmonics.
+
+<Solution>
+The input (odd square wave) has $c_n = \frac{2}{jn\pi}$ for odd $n$, so its $n$-th harmonic has amplitude $\frac{4}{n\pi}$. The output coefficients are
+$$
+d_n = \frac{c_n}{1 + jn} = \frac{2}{jn\pi(1 + jn)}\quad (n\ \text{odd}).
+$$
+Amplitudes $2\lvert d_n\rvert = \frac{4}{n\pi\sqrt{1 + n^2}}$: $0.900$ V at $n = 1$, $0.134$ V at $n = 3$, $0.050$ V at $n = 5$. In the input the ratio of 3rd to 1st harmonic was $\frac13$; at the output it is about $0.15$. The filter rounds the corners into exponential charge/discharge curves because it attenuates high harmonics more, and it also delays each harmonic by a different phase $-\arctan n$.
+</Solution>
+</WorkedExample>
+
+<WorkedExample title="A resonant system picks out one harmonic">
+A lightly damped oscillator $y^{\prime\prime} + 0.2y^{\prime} + 9y = x(t)$ is driven by the $\pm1$ square wave of period $2\pi$. Which harmonic dominates the steady-state output?
+
+<Solution>
+$H(jn) = \frac{1}{9 - n^2 + 0.2jn}$. Output amplitudes $\frac{4}{n\pi}\lvert H(jn)\rvert$:
+$$
+n = 1:\ \frac{4}{\pi}\cdot\frac{1}{\lvert 8 + 0.2j\rvert} \approx 0.159,\qquad n = 3:\ \frac{4}{3\pi}\cdot\frac{1}{0.6} \approx 0.707,\qquad n = 5:\ \frac{4}{5\pi}\cdot\frac{1}{\lvert -16 + j\rvert} \approx 0.016.
+$$
+The resonance at $\omega = 3$ boosts the third harmonic by a factor of more than $10$ relative to its neighbours, so the output looks almost like a pure sinusoid at three times the drive frequency. Periodic forcing can resonate with a *harmonic* even when the fundamental is far from resonance: bridges, engine mounts and power transformers have all been damaged this way.
+</Solution>
+</WorkedExample>
+
+<WorkedExample title="An echo cancels odd harmonics">
+The system $y(t) = x(t) + x(t - T/2)$ is driven by a $T$-periodic input. Find $H(jn\omega_0)$ and the output when the input is the triangle wave $x(t) = \lvert t\rvert$ on $-1 < t < 1$, $T = 2$.
+
+<Solution>
+$h(t) = \delta(t) + \delta(t - T/2)$, so $H(j\omega) = 1 + e^{-j\omega T/2}$ and $H(jn\omega_0) = 1 + e^{-jn\pi} = 1 + (-1)^n$: $2$ for even $n$, $0$ for odd $n$. The triangle has $c_0 = \frac12$ and only odd harmonics otherwise, so every harmonic is cancelled except DC: $d_0 = 2\cdot\frac12 = 1$, and $y(t) = 1$. Directly: on $0 < t < 1$, $\lvert t\rvert + \lvert t - 1\rvert = t + (1 - t) = 1$. ✓
+</Solution>
+</WorkedExample>
+
+<Callout kind="ee" title="Why an EE cares">
+- Every filter on a periodic waveform (power-supply smoothing after a rectifier, anti-alias filters on a PWM output, an LC tank turning a transistor's pulse current into a clean sine in a class-C amplifier or oscillator) is designed with $d_n = H(jn\omega_0)c_n$.
+- The DC term passes with gain $H(0)$, so a low-pass filter after a PWM stage outputs the duty-cycle average: that is how a microcontroller makes an "analog" voltage.
+- Harmonic resonance is why power engineers worry about the 5th and 7th harmonics of 60 Hz drawn by rectifier loads interacting with power-factor capacitors.
+</Callout>
+
+<Callout kind="warning">
+- Evaluate $H$ at $jn\omega_0$, not at $jn$ (unless $\omega_0 = 1$).
+- The result is the **steady state**. It needs a stable system; for an unstable one (or a pole exactly on the imaginary axis at a harmonic frequency) there is no periodic steady state.
+- Do not multiply magnitudes and forget phases: the output waveform depends on $\angle H(jn\omega_0)$ too. Only the power (Parseval) ignores phase.
+- A real system has $H(-j\omega) = \overline{H(j\omega)}$; use it to get $d_{-n} = \overline{d_n}$ instead of computing twice.
+</Callout>
+
+<Callout kind="tip" title="Check with a time-domain periodic solution">
+For a first-order system driven by a piecewise-constant input (square wave, PWM), the exact steady state is a chain of exponential arcs. On each interval $y = y_\infty + (y_{\text{start}} - y_\infty)e^{-t/\tau}$, and periodicity (or half-wave symmetry, $y(t + T/2) = -y(t)$) gives the starting values without any series at all. Comparing that closed form with the first few terms of $\sum H(jn\omega_0)c_ne^{jn\omega_0 t}$ is a strong check on a homework answer.
+</Callout>
+
+## Further reading
+
+- UC Berkeley EECS 20N (Lee and Varaiya), [Frequency domain: LTI systems and Fourier series](https://ptolemy.berkeley.edu/eecs20/week10/freqdomain.html).
+- John Barry, Georgia Tech ECE 3084, [Lecture 9: Fourier series and LTI systems](https://barry.ece.gatech.edu/3084/lectures/lec9.pdf).
+- Fred Nicolls, University of Cape Town EEE2047S, [Fourier series and the RC low-pass filter](https://www.dip.ee.uct.ac.za/~nicolls/lectures/eee2047s/notes/XX_fs_rclpf_notes_2up.pdf).
+- Oppenheim and Willsky, *Signals and Systems*, §3.2 and §3.8 (eigenfunctions and filtering); Lathi, *Linear Systems and Signals*, §6.4.

@@ -1,0 +1,531 @@
+topic: signals.dtft
+problems:
+  - id: signals.dtft.p01
+    difficulty: 1
+    statement: 'Find the DTFT of $x[n] = \delta[n] + 2\delta[n - 1] + \delta[n - 2]$ and write it as a linear-phase factor times a real amplitude.'
+    hints:
+      - >-
+        Each $\delta[n - k]$ transforms to $e^{-j\Omega k}$.
+      - >-
+        Factor out $e^{-j\Omega}$ (the centre of symmetry) and use $e^{j\Omega} + e^{-j\Omega} = 2\cos\Omega$.
+    steps:
+      - math: 'X(e^{j\Omega}) = 1 + 2e^{-j\Omega} + e^{-j2\Omega}'
+        why: Linearity and the shift property, term by term.
+      - math: '= e^{-j\Omega}\left(e^{j\Omega} + 2 + e^{-j\Omega}\right) = e^{-j\Omega}(2 + 2\cos\Omega)'
+        why: Factor out the centre index $n = 1$; the bracket pairs into a cosine and is real.
+        check:
+          type: dtft
+          n: n
+          w: w
+          x: '2 - Abs(n - 1)'
+          stop: 2
+          X: 'exp(-I*w)*(2 + 2*cos(w))'
+      - math: '\lvert X\rvert = 2 + 2\cos\Omega,\qquad \angle X = -\Omega'
+        why: $2 + 2\cos\Omega \ge 0$, so it is the magnitude; the phase is linear, a one-sample delay.
+    answer: '$X(e^{j\Omega}) = e^{-j\Omega}(2 + 2\cos\Omega)$'
+    commonMistakes:
+      - >-
+        Using $e^{+j\Omega k}$ for a delay; the DTFT kernel is $e^{-j\Omega n}$.
+      - >-
+        Writing the magnitude as $1 + 2\cos\Omega$, losing the factor from the middle sample.
+    verify:
+      type: dtft
+      n: n
+      w: w
+      x: '2 - Abs(n - 1)'
+      stop: 2
+      X: '1 + 2*exp(-I*w) + exp(-2*I*w)'
+
+  - id: signals.dtft.p02
+    difficulty: 1
+    statement: 'Find the DTFT of $x[n] = (0.5)^n u[n]$ and its values at $\Omega = 0$ and $\Omega = \pi$.'
+    hints:
+      - >-
+        Write the sum as a geometric series in $r = 0.5e^{-j\Omega}$.
+      - >-
+        $\lvert r\rvert = 0.5 < 1$, so it converges to $\frac{1}{1 - r}$.
+    steps:
+      - math: 'X = \sum_{n=0}^{\infty}\left(0.5e^{-j\Omega}\right)^n'
+        why: $u[n]$ starts the sum at $0$, and $(0.5)^ne^{-j\Omega n}$ is a single power.
+      - math: 'X(e^{j\Omega}) = \frac{1}{1 - 0.5e^{-j\Omega}}'
+        why: Geometric series with ratio of modulus $0.5$.
+        check:
+          type: dtft
+          n: n
+          w: w
+          x: '(1/2)**n'
+          X: '1/(1 - exp(-I*w)/2)'
+      - math: 'X(e^{j0}) = 2,\qquad X(e^{j\pi}) = \frac{1}{1.5} = \frac23'
+        why: $e^{-j0} = 1$ and $e^{-j\pi} = -1$. More gain at DC than at Nyquist, so this sequence is low-pass.
+        check:
+          type: value
+          expr: '1/(1 - exp(-I*pi)/2)'
+          value: '2/3'
+    answer: '$X(e^{j\Omega}) = \dfrac{1}{1 - 0.5e^{-j\Omega}}$; $X(e^{j0}) = 2$, $X(e^{j\pi}) = \tfrac23$'
+    commonMistakes:
+      - >-
+        Writing $\frac{1}{1 - 0.5e^{j\Omega}}$ (sign of the exponent).
+      - >-
+        Using $\frac{1}{1 + 0.5}$ at $\Omega = 0$.
+    verify:
+      type: dtft
+      n: n
+      w: w
+      x: '(1/2)**n'
+      X: '1/(1 - exp(-I*w)/2)'
+
+  - id: signals.dtft.p03
+    difficulty: 1
+    statement: 'Find the DTFT of the 4-point pulse $x[n] = u[n] - u[n - 4]$ in closed form, and evaluate it at $\Omega = 0$ and $\Omega = \pi/2$.'
+    hints:
+      - >-
+        Finite geometric sum: $\sum_{n=0}^{N-1}r^n = \frac{1 - r^N}{1 - r}$ with $r = e^{-j\Omega}$.
+      - >-
+        At $\Omega = 0$ just count the samples.
+    steps:
+      - math: 'X(e^{j\Omega}) = \sum_{n=0}^{3}e^{-j\Omega n} = \frac{1 - e^{-j4\Omega}}{1 - e^{-j\Omega}}'
+        why: The pulse is 1 for $n = 0, 1, 2, 3$.
+        check:
+          type: dtft
+          n: n
+          w: w
+          x: '1'
+          stop: 3
+          X: '(1 - exp(-4*I*w))/(1 - exp(-I*w))'
+      - math: '= e^{-j3\Omega/2}\frac{\sin 2\Omega}{\sin(\Omega/2)}'
+        why: Factor $e^{-j2\Omega}$ from the top and $e^{-j\Omega/2}$ from the bottom; each bracket becomes $2j\sin$. This is the Dirichlet kernel with $N = 4$.
+        check:
+          type: dtft
+          n: n
+          w: w
+          x: '1'
+          stop: 3
+          X: 'exp(-3*I*w/2)*sin(2*w)/sin(w/2)'
+      - math: 'X(e^{j0}) = 4,\qquad X(e^{j\pi/2}) = 0'
+        why: At DC the sum of four ones; at $\Omega = \pi/2$, $\sin 2\Omega = \sin\pi = 0$ (the four terms $1, -j, -1, j$ cancel).
+        check:
+          type: value
+          expr: '1 + exp(-I*pi/2) + exp(-I*pi) + exp(-3*I*pi/2)'
+          value: 0
+    answer: '$X(e^{j\Omega}) = e^{-j3\Omega/2}\dfrac{\sin 2\Omega}{\sin(\Omega/2)}$; $X(e^{j0}) = 4$, $X(e^{j\pi/2}) = 0$'
+    commonMistakes:
+      - >-
+        Using the infinite geometric formula $\frac{1}{1 - e^{-j\Omega}}$, which does not converge and ignores the end of the pulse.
+      - >-
+        Evaluating the closed form at $\Omega = 0$ as $0/0$ and stopping; take the limit or count samples.
+    verify:
+      type: dtft
+      n: n
+      w: w
+      x: '1'
+      stop: 3
+      X: 'exp(-3*I*w/2)*sin(2*w)/sin(w/2)'
+      at: [0.3, 1.1, 2.4, -0.9]
+
+  - id: signals.dtft.p04
+    difficulty: 2
+    statement: 'Find the DTFT of $x[n] = (0.8)^{n - 2}u[n - 2]$.'
+    hints:
+      - >-
+        This is $g[n - 2]$ with $g[n] = (0.8)^nu[n]$.
+      - >-
+        A delay by $2$ multiplies the transform by $e^{-j2\Omega}$.
+    steps:
+      - math: 'g[n] = (0.8)^nu[n] \leftrightarrow \frac{1}{1 - 0.8e^{-j\Omega}}'
+        why: The geometric pair with $a = 0.8$.
+        check:
+          type: dtft
+          n: n
+          w: w
+          x: '(4/5)**n'
+          X: '1/(1 - 4*exp(-I*w)/5)'
+      - math: 'x[n] = g[n - 2] \Rightarrow X(e^{j\Omega}) = \frac{e^{-j2\Omega}}{1 - 0.8e^{-j\Omega}}'
+        why: The time-shift property. The magnitude is unchanged; only a linear phase $-2\Omega$ is added.
+    answer: '$X(e^{j\Omega}) = \dfrac{e^{-j2\Omega}}{1 - 0.8e^{-j\Omega}}$'
+    commonMistakes:
+      - >-
+        Treating $(0.8)^{n-2}$ as $(0.8)^n$ times a constant and also shifting, which double-counts the factor $0.8^{-2}$.
+      - >-
+        Shifting with $e^{+j2\Omega}$.
+    verify:
+      type: dtft
+      n: n
+      w: w
+      x: '(4/5)**(n - 2)'
+      start: 2
+      X: 'exp(-2*I*w)/(1 - 4*exp(-I*w)/5)'
+
+  - id: signals.dtft.p05
+    difficulty: 2
+    statement: 'Find the DTFT of the two-sided sequence $x[n] = (0.5)^{\lvert n\rvert}$ and show it is real and even.'
+    hints:
+      - >-
+        Split the sum at $n = 0$: a causal part $\sum_{n\ge0}$ and an anticausal part $\sum_{n<0}$.
+      - >-
+        The anticausal part is $\sum_{m\ge1}(0.5e^{j\Omega})^m = \frac{0.5e^{j\Omega}}{1 - 0.5e^{j\Omega}}$.
+    steps:
+      - math: 'X = \frac{1}{1 - 0.5e^{-j\Omega}} + \frac{0.5e^{j\Omega}}{1 - 0.5e^{j\Omega}}'
+        why: Two geometric series, both with ratio of modulus $0.5$.
+      - math: '(1 - 0.5e^{-j\Omega})(1 - 0.5e^{j\Omega}) = 1.25 - \cos\Omega'
+        why: Multiply out; $e^{j\Omega} + e^{-j\Omega} = 2\cos\Omega$.
+        check:
+          type: equal
+          lhs: '(1 - exp(-I*w)/2)*(1 - exp(I*w)/2)'
+          rhs: '5/4 - cos(w)'
+          vars: [w]
+      - math: 'X(e^{j\Omega}) = \frac{0.75}{1.25 - \cos\Omega}'
+        why: The numerator over the common denominator is $1 - 0.25 = 0.75$. The result depends on $\Omega$ only through $\cos\Omega$, so it is real and even.
+        check:
+          type: dtft
+          n: n
+          w: w
+          x: '(1/2)**Abs(n)'
+          start: -200
+          stop: 200
+          X: '(3/4)/(5/4 - cos(w))'
+    answer: '$X(e^{j\Omega}) = \dfrac{0.75}{1.25 - \cos\Omega}$'
+    commonMistakes:
+      - >-
+        Counting the $n = 0$ term in both halves (getting an extra $+1$).
+      - >-
+        Using $a^{-n}$ for negative $n$ with the wrong sign in the exponent of $e^{j\Omega}$.
+    verify:
+      type: dtft
+      n: n
+      w: w
+      x: '(1/2)**Abs(n)'
+      start: -200
+      stop: 200
+      X: '(3/4)/(5/4 - cos(w))'
+
+  - id: signals.dtft.p06
+    difficulty: 2
+    statement: 'Use the differentiation-in-frequency property, $nx[n] \leftrightarrow j\dfrac{dX}{d\Omega}$, to find the DTFT of $y[n] = n(0.5)^nu[n]$.'
+    hints:
+      - >-
+        Start from $X = \frac{1}{1 - 0.5e^{-j\Omega}}$.
+      - >-
+        $\frac{d}{d\Omega}(1 - 0.5e^{-j\Omega}) = 0.5je^{-j\Omega}$.
+    steps:
+      - math: '\frac{dX}{d\Omega} = -\frac{0.5je^{-j\Omega}}{(1 - 0.5e^{-j\Omega})^2}'
+        why: Chain rule on $(1 - 0.5e^{-j\Omega})^{-1}$.
+        check:
+          type: derivative
+          var: w
+          f: '1/(1 - exp(-I*w)/2)'
+          answer: '-(I*exp(-I*w)/2)/(1 - exp(-I*w)/2)**2'
+      - math: 'Y = j\frac{dX}{d\Omega} = \frac{0.5e^{-j\Omega}}{(1 - 0.5e^{-j\Omega})^2}'
+        why: $j\cdot(-j) = 1$.
+        check:
+          type: dtft
+          n: n
+          w: w
+          x: 'n*(1/2)**n'
+          X: '(exp(-I*w)/2)/(1 - exp(-I*w)/2)**2'
+      - math: 'Y(e^{j0}) = \frac{0.5}{0.25} = 2'
+        why: A quick check against $\sum n(0.5)^n = \frac{0.5}{(1 - 0.5)^2} = 2$.
+        check:
+          type: series-sum
+          term: 'n*(1/2)**n'
+          index: n
+          start: 0
+          value: 2
+    answer: '$Y(e^{j\Omega}) = \dfrac{0.5e^{-j\Omega}}{(1 - 0.5e^{-j\Omega})^{2}}$'
+    commonMistakes:
+      - >-
+        Dropping the factor $j$ in the property, which leaves a stray $-j$.
+      - >-
+        Forgetting the chain-rule factor $-j$ from differentiating $e^{-j\Omega}$.
+    verify:
+      type: dtft
+      n: n
+      w: w
+      x: 'n*(1/2)**n'
+      X: '(exp(-I*w)/2)/(1 - exp(-I*w)/2)**2'
+
+  - id: signals.dtft.p07
+    difficulty: 2
+    statement: 'A temperature sensor is sampled at $30$ Hz, and the readings are smoothed with the 3-point average $y[n] = \frac13(x[n] + x[n - 1] + x[n - 2])$. (a) Find $H(e^{j\Omega})$. (b) Which input frequency, in Hz, is removed completely? (c) What is the gain at the Nyquist frequency $15$ Hz?'
+    hints:
+      - >-
+        Factor out $e^{-j\Omega}$: $H = \frac13e^{-j\Omega}(1 + 2\cos\Omega)$.
+      - >-
+        Solve $1 + 2\cos\Omega = 0$ for $0 < \Omega < \pi$, then $f = \Omega f_s/(2\pi)$.
+    steps:
+      - math: 'H(e^{j\Omega}) = \tfrac13\left(1 + e^{-j\Omega} + e^{-j2\Omega}\right) = \tfrac13e^{-j\Omega}(1 + 2\cos\Omega)'
+        why: The impulse response is three samples of $\frac13$; factor the centre sample.
+        check:
+          type: dtft
+          n: n
+          w: w
+          x: '1/3'
+          stop: 2
+          X: 'exp(-I*w)*(1 + 2*cos(w))/3'
+      - math: '\cos\Omega = -\tfrac12 \Rightarrow \Omega = \tfrac{2\pi}{3},\qquad f = \tfrac{2\pi/3}{2\pi}\cdot 30 = 10\ \text{Hz}'
+        why: A $10$ Hz input has a period of exactly $3$ samples, and the three samples in every window sum to zero.
+        check:
+          type: value
+          expr: '(2*pi/3)/(2*pi)*30'
+          value: 10
+      - math: '\lvert H(e^{j\pi})\rvert = \tfrac13\lvert 1 - 2\rvert = \tfrac13'
+        why: At $\Omega = \pi$, $\cos\pi = -1$. A moving average is a poor low-pass beyond its null; the gain comes back up.
+        check:
+          type: value
+          expr: 'Abs((1 + exp(-I*pi) + exp(-2*I*pi))/3)'
+          value: '1/3'
+    answer: '(a) $H = \tfrac13e^{-j\Omega}(1 + 2\cos\Omega)$; (b) $10$ Hz; (c) $\tfrac13$'
+    commonMistakes:
+      - >-
+        Converting $\Omega = 2\pi/3$ to hertz without the factor $f_s/(2\pi)$.
+      - >-
+        Assuming the gain keeps falling all the way to $\Omega = \pi$; the moving average has sidelobes.
+    verify:
+      type: multi
+      parts:
+        - type: dtft
+          n: n
+          w: w
+          x: '1/3'
+          stop: 2
+          X: 'exp(-I*w)*(1 + 2*cos(w))/3'
+        - type: value
+          expr: '(2*pi/3)/(2*pi)*30'
+          value: 10
+        - type: value
+          expr: 'Abs((1 + exp(-I*pi) + exp(-2*I*pi))/3)'
+          value: '1/3'
+
+  - id: signals.dtft.p08
+    difficulty: 2
+    statement: 'For the system $y[n] - 0.5y[n - 1] = x[n]$, find $H(e^{j\Omega})$, the impulse response, and $\lvert H\rvert$ at $\Omega = 0$ and $\Omega = \pi$. Is it low-pass or high-pass?'
+    hints:
+      - >-
+        DTFT both sides with the shift property: $Y - 0.5e^{-j\Omega}Y = X$.
+      - >-
+        Compare with the geometric pair to read off $h[n]$.
+    steps:
+      - math: 'H(e^{j\Omega}) = \frac{1}{1 - 0.5e^{-j\Omega}}'
+        why: Solve for $Y/X$.
+      - math: 'h[n] = (0.5)^nu[n]'
+        why: The geometric pair, read backwards.
+        check:
+          type: dtft
+          n: n
+          w: w
+          x: '(1/2)**n'
+          X: '1/(1 - exp(-I*w)/2)'
+      - math: '\lvert H(e^{j0})\rvert = 2,\qquad \lvert H(e^{j\pi})\rvert = \tfrac23'
+        why: >-
+          $1 - 0.5 = 0.5$ and $1 + 0.5 = 1.5$. More gain at DC: low-pass.
+        check:
+          type: value
+          expr: 'Abs(1/(1 - exp(-I*pi)/2))'
+          value: '2/3'
+    answer: '$H = \dfrac{1}{1 - 0.5e^{-j\Omega}}$, $h[n] = (0.5)^nu[n]$, gains $2$ and $\tfrac23$: low-pass'
+    commonMistakes:
+      - >-
+        Moving $0.5y[n - 1]$ to the right with the wrong sign, which gives $1 + 0.5e^{-j\Omega}$ and a high-pass.
+      - >-
+        Evaluating at $\Omega = \pi$ with $e^{-j\pi} = 1$.
+    verify:
+      type: multi
+      parts:
+        - type: dtft
+          n: n
+          w: w
+          x: '(1/2)**n'
+          X: '1/(1 - exp(-I*w)/2)'
+        - type: value
+          expr: 'Abs(1/(1 - exp(-I*0)/2))'
+          value: 2
+        - type: value
+          expr: 'Abs(1/(1 - exp(-I*pi)/2))'
+          value: '2/3'
+
+  - id: signals.dtft.p09
+    difficulty: 2
+    statement: 'Audio sampled at $8$ kHz passes through $y[n] = x[n] + x[n - 1]$. Find the steady-state output for a $2$ kHz tone $x[n] = \cos(\pi n/2)$.'
+    hints:
+      - >-
+        $\Omega_0 = 2\pi\cdot 2/8 = \pi/2$. Evaluate $H(e^{j\Omega}) = 1 + e^{-j\Omega}$ there.
+      - >-
+        $1 - j = \sqrt2e^{-j\pi/4}$.
+    steps:
+      - math: 'H(e^{j\pi/2}) = 1 + e^{-j\pi/2} = 1 - j'
+        why: $e^{-j\pi/2} = -j$.
+        check:
+          type: dtft
+          n: n
+          w: w
+          x: '1'
+          stop: 1
+          X: '1 + exp(-I*w)'
+      - math: '\lvert H\rvert = \sqrt2,\qquad \angle H = -\tfrac\pi4'
+        why: Polar form of $1 - j$.
+        check:
+          type: value
+          expr: 'atan2(-sin(pi/2), 1 + cos(pi/2))'
+          value: '-pi/4'
+      - math: 'y[n] = \sqrt2\cos\left(\tfrac{\pi n}{2} - \tfrac\pi4\right)'
+        why: Sinusoidal steady state. Check $n = 1$ directly; $x[1] + x[0] = 0 + 1 = 1 = \sqrt2\cos\frac\pi4$.
+    answer: '$y[n] = \sqrt2\cos\left(\dfrac{\pi n}{2} - \dfrac{\pi}{4}\right)$'
+    commonMistakes:
+      - >-
+        Using $\Omega_0 = 2\pi\cdot 2000$; the discrete frequency is relative to the sampling rate.
+      - >-
+        Adding the phase $+\pi/4$.
+    verify:
+      type: value
+      expr: 'Sum((cos(pi*n/2) + cos(pi*(n - 1)/2) - sqrt(2)*cos(pi*n/2 - pi/4))**2, (n, 1, 12))'
+      value: 0
+
+  - id: signals.dtft.p10
+    difficulty: 3
+    statement: 'An ideal discrete-time low-pass filter has $H(e^{j\Omega}) = 1$ for $\lvert\Omega\rvert < \pi/4$ and $0$ for $\pi/4 < \lvert\Omega\rvert \le \pi$. Find its impulse response $h[n]$, the value $h[0]$, and $h[2]$. Is the filter causal?'
+    hints:
+      - >-
+        Use the synthesis integral $h[n] = \frac{1}{2\pi}\int_{-\pi/4}^{\pi/4}e^{j\Omega n}\,d\Omega$.
+      - >-
+        For $n \ne 0$ the integral is $\frac{e^{j\pi n/4} - e^{-j\pi n/4}}{2\pi jn}$.
+    steps:
+      - math: 'h[n] = \frac{1}{2\pi}\int_{-\pi/4}^{\pi/4}e^{j\Omega n}\,d\Omega = \frac{\sin(\pi n/4)}{\pi n}'
+        why: Integrate the exponential and use $e^{j\theta} - e^{-j\theta} = 2j\sin\theta$.
+        check:
+          type: value
+          expr: 'Integral(cos(3*w), (w, -pi/4, pi/4))/(2*pi)'
+          value: 'sin(3*pi/4)/(3*pi)'
+      - math: 'h[0] = \frac{1}{2\pi}\cdot\frac{\pi}{2} = \frac14'
+        why: At $n = 0$ the integrand is $1$ and the integral is the width of the passband; this is also the limit of the sinc.
+        check:
+          type: value
+          expr: 'Integral(1, (w, -pi/4, pi/4))/(2*pi)'
+          value: '1/4'
+      - math: 'h[2] = \frac{\sin(\pi/2)}{2\pi} = \frac{1}{2\pi}'
+        why: Substitute $n = 2$.
+        check:
+          type: value
+          expr: 'Integral(cos(2*w), (w, -pi/4, pi/4))/(2*pi)'
+          value: '1/(2*pi)'
+      - math: 'h[-1] = \frac{\sin(-\pi/4)}{-\pi} \ne 0 \Rightarrow \text{not causal}'
+        why: The impulse response is even and extends to $n \to -\infty$. Practical FIR filters truncate and delay it, the windowing method of the digital-filters lesson.
+    answer: '$h[n] = \dfrac{\sin(\pi n/4)}{\pi n}$, $h[0] = \tfrac14$, $h[2] = \tfrac{1}{2\pi}$; not causal'
+    commonMistakes:
+      - >-
+        Forgetting the $\frac{1}{2\pi}$ in the synthesis formula.
+      - >-
+        Writing $h[0] = 0$ from $\sin 0 = 0$, ignoring the $0/0$ limit.
+    verify:
+      type: multi
+      parts:
+        - type: value
+          expr: 'Integral(1, (w, -pi/4, pi/4))/(2*pi)'
+          value: '1/4'
+        - type: value
+          expr: 'Integral(cos(2*w), (w, -pi/4, pi/4))/(2*pi)'
+          value: '1/(2*pi)'
+
+  - id: signals.dtft.p11
+    difficulty: 3
+    statement: 'Verify Parseval''s relation for $x[n] = (0.5)^nu[n]$: compute $\sum_n\lvert x[n]\rvert^2$ directly, then compute $\frac{1}{2\pi}\int_{-\pi}^{\pi}\lvert X(e^{j\Omega})\rvert^2\,d\Omega$.'
+    hints:
+      - >-
+        The time-domain sum is geometric with ratio $0.25$.
+      - >-
+        $\lvert X\rvert^2 = \frac{1}{1.25 - \cos\Omega}$, and $\frac{1}{2\pi}\int_{-\pi}^{\pi}\frac{d\Omega}{a - \cos\Omega} = \frac{1}{\sqrt{a^2 - 1}}$ for $a > 1$.
+    steps:
+      - math: '\sum_{n=0}^{\infty}(0.25)^n = \frac{1}{1 - 0.25} = \frac43'
+        why: $\lvert x[n]\rvert^2 = (0.5)^{2n} = (0.25)^n$.
+        check:
+          type: series-sum
+          term: '(1/4)**n'
+          index: n
+          start: 0
+          value: '4/3'
+      - math: '\lvert X(e^{j\Omega})\rvert^2 = \frac{1}{(1 - 0.5e^{-j\Omega})(1 - 0.5e^{j\Omega})} = \frac{1}{1.25 - \cos\Omega}'
+        why: $\lvert X\rvert^2 = X\overline X$; multiply out as in the two-sided problem.
+        check:
+          type: equal
+          lhs: '1/((1 - exp(-I*w)/2)*(1 - exp(I*w)/2))'
+          rhs: '1/(5/4 - cos(w))'
+          vars: [w]
+      - math: '\frac{1}{2\pi}\int_{-\pi}^{\pi}\frac{d\Omega}{1.25 - \cos\Omega} = \frac{1}{\sqrt{1.25^2 - 1}} = \frac{1}{0.75} = \frac43'
+        why: The standard integral with $a = 1.25$; both sides agree, as Parseval promises.
+        check:
+          type: definite
+          var: w
+          integrand: '1/(2*pi*(5/4 - cos(w)))'
+          lower: '-pi'
+          upper: 'pi'
+          value: '4/3'
+    answer: 'Both sides equal $\tfrac43$'
+    commonMistakes:
+      - >-
+        Squaring the sum instead of summing the squares.
+      - >-
+        Omitting the $\frac{1}{2\pi}$ on the frequency side (giving $\frac{8\pi}{3}$).
+    verify:
+      type: multi
+      parts:
+        - type: series-sum
+          term: '(1/4)**n'
+          index: n
+          start: 0
+          value: '4/3'
+        - type: definite
+          var: w
+          integrand: '1/(2*pi*(5/4 - cos(w)))'
+          lower: '-pi'
+          upper: 'pi'
+          value: '4/3'
+
+  - id: signals.dtft.p12
+    difficulty: 3
+    statement: 'A pressure sensor sampled at $f_s = 100$ Hz is smoothed by the exponential filter $y[n] = 0.9\,y[n - 1] + 0.1\,x[n]$. (a) Find $H(e^{j\Omega})$ and its DC gain. (b) Find the half-power (−3 dB) frequency in Hz, where $\lvert H\rvert^2 = \frac12$.'
+    hints:
+      - >-
+        $H = \frac{0.1}{1 - 0.9e^{-j\Omega}}$, so $\lvert H\rvert^2 = \frac{0.01}{1.81 - 1.8\cos\Omega}$.
+      - >-
+        Set it equal to $\frac12$: $1.81 - 1.8\cos\Omega = 0.02$. Then convert $\Omega$ to hertz.
+    steps:
+      - math: 'H(e^{j\Omega}) = \frac{0.1}{1 - 0.9e^{-j\Omega}},\qquad H(e^{j0}) = \frac{0.1}{0.1} = 1'
+        why: Transform the difference equation. The weights $0.1$ and $0.9$ sum to one, which is exactly what makes the DC gain $1$.
+        check:
+          type: dtft
+          n: n
+          w: w
+          x: '(1/10)*(9/10)**n'
+          X: '(1/10)/(1 - 9*exp(-I*w)/10)'
+      - math: '\lvert H\rvert^2 = \frac{0.01}{1 - 1.8\cos\Omega + 0.81}'
+        why: $\lvert 1 - ae^{-j\Omega}\rvert^2 = 1 - 2a\cos\Omega + a^2$.
+        check:
+          type: equal
+          lhs: 'Abs((1/10)/(1 - 9*exp(-I*w)/10))**2'
+          rhs: '(1/100)/(181/100 - 9*cos(w)/5)'
+          vars: [w]
+      - math: '\cos\Omega_c = \frac{1.79}{1.8} \Rightarrow \Omega_c = 0.1055\ \text{rad/sample}'
+        why: From $1.81 - 1.8\cos\Omega = 0.02$.
+        check:
+          type: value
+          expr: 'acos(179/180)'
+          value: 0.10551
+          tol: 1.0e-4
+      - math: 'f_c = \frac{\Omega_c}{2\pi}f_s = \frac{0.1055}{2\pi}\cdot 100 \approx 1.68\ \text{Hz}'
+        why: Convert rad/sample to hertz.
+    answer: '(a) $H = \dfrac{0.1}{1 - 0.9e^{-j\Omega}}$, DC gain $1$; (b) $f_c \approx 1.68$ Hz'
+    commonMistakes:
+      - >-
+        Setting $\lvert H\rvert = \frac12$ instead of $\lvert H\rvert^2 = \frac12$ for the −3 dB point.
+      - >-
+        Leaving the answer in rad/sample when hertz was asked.
+    verify:
+      type: multi
+      parts:
+        - type: value
+          expr: 'acos(179/180)/(2*pi)*100'
+          value: 1.6784
+          tol: 1.0e-3
+        - type: dtft
+          n: n
+          w: w
+          x: '(1/10)*(9/10)**n'
+          X: '(1/10)/(1 - 9*exp(-I*w)/10)'

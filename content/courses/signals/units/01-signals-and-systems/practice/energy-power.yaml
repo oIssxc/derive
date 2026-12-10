@@ -1,0 +1,437 @@
+topic: signals.energy-power
+problems:
+  - id: signals.energy-power.p01
+    difficulty: 1
+    statement: 'Find the energy of the rectangular pulse $x(t) = 3\left[u(t) - u(t - 2)\right]$.'
+    hints:
+      - >-
+        Energy is the area under $\lvert x(t)\rvert^2$.
+      - >-
+        $x^2 = 9$ on $0 < t < 2$ and $0$ elsewhere.
+    steps:
+      - math: '\lvert x(t)\rvert^2 = 9\quad (0 < t < 2),\qquad 0\ \text{otherwise}'
+        why: Square the signal first. The pulse has height $3$, so its square has height $9$.
+      - math: 'E_x = \int_0^2 9\,dt = 18'
+        why: Integrate the square over the only interval where it is nonzero.
+        expr: '9*2'
+    answer: '$E_x = 18$'
+    commonMistakes:
+      - >-
+        Integrating $x$ instead of $x^2$ and getting $6$ (the area of the pulse, not its energy).
+      - >-
+        Writing $E = \infty$ because the signal is defined for all $t$; it is zero outside $(0, 2)$.
+    verify:
+      type: definite
+      var: t
+      integrand: '(3*(Heaviside(t) - Heaviside(t - 2)))**2'
+      lower: -1
+      upper: 3
+      value: 18
+
+  - id: signals.energy-power.p02
+    difficulty: 1
+    statement: 'Find the energy of $x(t) = e^{-2t}u(t)$, and say whether it is an energy signal or a power signal.'
+    hints:
+      - >-
+        The step makes the signal zero for $t < 0$, so integrate from $0$ to $\infty$.
+      - >-
+        $\lvert x\rvert^2 = e^{-4t}$ for $t > 0$.
+    steps:
+      - math: 'E_x = \int_0^{\infty}e^{-4t}\,dt'
+        why: Square the signal; the exponent doubles from $-2t$ to $-4t$.
+        expr: 'Integral(exp(-4*t), (t, 0, oo))'
+      - math: '= \left[-\tfrac14 e^{-4t}\right]_0^{\infty} = \tfrac14'
+        why: The improper integral converges because the exponent is negative.
+        expr: '1/4'
+      - math: 'P_x = \lim_{T\to\infty}\frac{E_x}{2T} = 0'
+        why: Finite energy spread over an ever longer window averages to zero, so $x$ is an energy signal.
+        check:
+          type: limit
+          var: T
+          expr: '(1/4)/(2*T)'
+          to: oo
+          value: 0
+    answer: '$E_x = \tfrac14$; an energy signal ($P_x = 0$)'
+    commonMistakes:
+      - >-
+        Forgetting to square and getting $\frac12$.
+      - >-
+        Concluding that a signal defined for all $t \ge 0$ must have infinite energy.
+    verify:
+      type: improper
+      var: t
+      integrand: 'exp(-4*t)'
+      lower: 0
+      upper: oo
+      value: '1/4'
+
+  - id: signals.energy-power.p03
+    difficulty: 1
+    statement: 'Find the average power of $x(t) = 5\cos\left(100t + \tfrac{\pi}{3}\right)$ by averaging $x^2$ over one period.'
+    hints:
+      - >-
+        For a periodic signal, $P = \frac{1}{T_0}\int_{T_0}x^2\,dt$ with $T_0 = 2\pi/100$.
+      - >-
+        Use $\cos^2\theta = \frac12(1 + \cos 2\theta)$; the $\cos 2\theta$ part averages to zero over a period.
+    steps:
+      - math: 'T_0 = \frac{2\pi}{100} = \frac{\pi}{50}'
+        why: The period depends only on the frequency $100$ rad/s.
+        check:
+          type: value
+          expr: '2*pi/100'
+          value: 'pi/50'
+      - math: 'x^2 = 25\cos^2\left(100t + \tfrac{\pi}{3}\right) = \tfrac{25}{2} + \tfrac{25}{2}\cos\left(200t + \tfrac{2\pi}{3}\right)'
+        why: The half-angle identity splits $x^2$ into a constant and an oscillation at twice the frequency.
+        check:
+          type: equal
+          lhs: '(5*cos(100*t + pi/3))**2'
+          rhs: '25/2 + 25/2*cos(200*t + 2*pi/3)'
+          domain: [-1, 1]
+      - math: 'P_x = \frac{1}{T_0}\int_0^{T_0}x^2\,dt = \frac{25}{2}'
+        why: The oscillating term completes two full cycles over $T_0$ and integrates to zero, leaving the constant. The phase never matters.
+        expr: '25/2'
+    answer: '$P_x = \dfrac{25}{2} = 12.5$'
+    commonMistakes:
+      - >-
+        Answering $25$ (the peak of $x^2$) instead of its average.
+      - >-
+        Thinking the phase $\pi/3$ or the frequency changes the power.
+    verify:
+      type: definite
+      var: t
+      integrand: '(5*cos(100*t + pi/3))**2/(pi/50)'
+      lower: 0
+      upper: 'pi/50'
+      value: '25/2'
+
+  - id: signals.energy-power.p04
+    difficulty: 1
+    statement: 'Find the energy of the discrete-time signal $x[n] = \left(\tfrac12\right)^n u[n]$.'
+    hints:
+      - >-
+        $E = \sum_n \lvert x[n]\rvert^2$, and the step makes the sum start at $n = 0$.
+      - >-
+        $\lvert x[n]\rvert^2 = \left(\frac14\right)^n$: a geometric series.
+    steps:
+      - math: 'E_x = \sum_{n=0}^{\infty}\left(\tfrac12\right)^{2n} = \sum_{n=0}^{\infty}\left(\tfrac14\right)^n'
+        why: Squaring $\left(\frac12\right)^n$ squares the ratio.
+        expr: 'Sum((1/4)**n, (n, 0, oo))'
+      - math: '= \frac{1}{1 - \tfrac14} = \frac43'
+        why: Geometric series $\sum_{n\ge0}r^n = \frac{1}{1 - r}$ for $\lvert r\rvert < 1$.
+        expr: '4/3'
+    answer: '$E_x = \dfrac43$'
+    commonMistakes:
+      - >-
+        Summing $\left(\frac12\right)^n$ without squaring and getting $2$.
+      - >-
+        Starting the sum at $n = 1$ and losing the $n = 0$ term.
+    verify:
+      type: series-sum
+      term: '(1/4)**n'
+      index: n
+      start: 0
+      value: '4/3'
+
+  - id: signals.energy-power.p05
+    difficulty: 2
+    statement: 'Show that the unit step $u(t)$ is a power signal and find its average power.'
+    hints:
+      - >-
+        Its energy is clearly infinite. Use the limit definition of power with the symmetric window $[-T, T]$.
+      - >-
+        Only the part of the window with $t > 0$ contributes: $\int_{-T}^{T}u^2\,dt = T$.
+    steps:
+      - math: 'E = \int_0^{\infty}1\,dt = \infty'
+        why: The step never dies out, so it is not an energy signal.
+      - math: '\int_{-T}^{T}u^2(t)\,dt = \int_0^{T}1\,dt = T'
+        why: $u^2 = u$, and $u$ is zero on the left half of the window.
+        check:
+          type: equal
+          lhs: 'Integral(Heaviside(t), (t, 0, T))'
+          rhs: 'T'
+          vars: [T]
+          domain: [1, 10]
+      - math: 'P = \lim_{T\to\infty}\frac{T}{2T} = \frac12'
+        why: Divide by the window length $2T$. The ratio is $\frac12$ for every $T$, so the limit is $\frac12$, finite and nonzero.
+        expr: 'Limit(T/(2*T), T, oo)'
+    answer: '$P = \tfrac12$ (a power signal, $E = \infty$)'
+    commonMistakes:
+      - >-
+        Using the one-sided average $\frac1T\int_0^T$ and getting $P = 1$.
+      - >-
+        Concluding that only periodic signals can be power signals.
+    verify:
+      type: equal
+      lhs: 'Integral(Heaviside(t), (t, -T, T))/(2*T)'
+      rhs: '1/2'
+      vars: [T]
+      domain: [1, 50]
+
+  - id: signals.energy-power.p06
+    difficulty: 2
+    statement: 'A voltage $v(t) = 1 + 2\cos 3t + 4\sin 5t$ V is applied to a $1\ \Omega$ reference load. Find the average power delivered and the RMS voltage.'
+    hints:
+      - >-
+        The three terms have different frequencies ($0$, $3$ and $5$ rad/s), so their powers add.
+      - >-
+        DC contributes $C^2$; each sinusoid contributes $A^2/2$.
+    steps:
+      - math: 'P_{\text{DC}} = 1^2 = 1,\quad P_{3} = \tfrac{2^2}{2} = 2,\quad P_{5} = \tfrac{4^2}{2} = 8'
+        why: The power of each component on its own. A sine has the same power as a cosine.
+        check:
+          type: value
+          expr: '1 + 2**2/2 + 4**2/2'
+          value: 11
+      - math: 'P = 1 + 2 + 8 = 11\ \text{W}'
+        why: Cross terms such as $2\cdot 2\cos 3t\cdot 4\sin 5t$ average to zero over the common period $2\pi$, so the powers add.
+        expr: '11'
+      - math: 'v_{\text{rms}} = \sqrt{P} = \sqrt{11} \approx 3.32\ \text{V}'
+        why: Into $1\ \Omega$, power equals the mean square, and RMS is its square root.
+        check:
+          type: value
+          expr: 'sqrt(11)'
+          value: '3.31662479'
+          tol: 1.0e-8
+    answer: '$P = 11$ W, $v_{\text{rms}} = \sqrt{11} \approx 3.32$ V'
+    commonMistakes:
+      - >-
+        Adding the amplitudes and squaring: $(1 + 2 + 4)^2/2$.
+      - >-
+        Giving the DC term power $\frac12$ like a sinusoid; a constant $C$ has power $C^2$.
+    verify:
+      type: definite
+      var: t
+      integrand: '(1 + 2*cos(3*t) + 4*sin(5*t))**2/(2*pi)'
+      lower: 0
+      upper: '2*pi'
+      value: 11
+
+  - id: signals.energy-power.p07
+    difficulty: 2
+    statement: 'Find the energy of $x(t) = t\,e^{-t}u(t)$.'
+    hints:
+      - >-
+        $E = \int_0^\infty t^2e^{-2t}\,dt$. Integrate by parts twice, or use $\int_0^\infty t^ne^{-at}\,dt = \frac{n!}{a^{n+1}}$.
+      - >-
+        Here $n = 2$ and $a = 2$.
+    steps:
+      - math: 'E_x = \int_0^{\infty}t^2e^{-2t}\,dt'
+        why: >-
+          Square the signal: $(te^{-t})^2 = t^2e^{-2t}$.
+        expr: 'Integral(t**2*exp(-2*t), (t, 0, oo))'
+      - math: '\int_0^{\infty}t^ne^{-at}\,dt = \frac{n!}{a^{n+1}}'
+        why: The gamma-function integral (repeated integration by parts). It is also the Laplace transform of $t^n$ evaluated at $s = a$.
+        check:
+          type: improper
+          var: t
+          integrand: 't**2*exp(-2*t)'
+          lower: 0
+          upper: oo
+          value: '2/8'
+      - math: 'E_x = \frac{2!}{2^3} = \frac14'
+        why: Substitute $n = 2$, $a = 2$.
+        expr: '1/4'
+    answer: '$E_x = \tfrac14$'
+    commonMistakes:
+      - >-
+        Using $a = 1$ (the decay rate of $x$) instead of $a = 2$ (the decay rate of $x^2$).
+      - >-
+        Writing $\frac{n!}{a^n}$ and getting $\frac12$.
+    verify:
+      type: improper
+      var: t
+      integrand: 't**2*exp(-2*t)'
+      lower: 0
+      upper: oo
+      value: '1/4'
+
+  - id: signals.energy-power.p08
+    difficulty: 2
+    statement: 'After a switch opens, the voltage across a $10\ \Omega$ resistor is $v(t) = 20e^{-50t}$ V for $t \ge 0$. How much energy does the resistor dissipate in total?'
+    hints:
+      - >-
+        Physical energy is $\int_0^\infty \frac{v^2}{R}\,dt$: the signal energy of $v$ divided by $R$.
+      - >-
+        The signal energy of $V_0e^{-at}u(t)$ is $\frac{V_0^2}{2a}$.
+    steps:
+      - math: 'E_v = \int_0^{\infty}400\,e^{-100t}\,dt = \frac{400}{100} = 4\ \text{V}^2\text{s}'
+        why: Signal energy of $v$ (the $1\ \Omega$ normalization). The squared exponential decays at $100$ per second.
+        check:
+          type: improper
+          var: t
+          integrand: '400*exp(-100*t)'
+          lower: 0
+          upper: oo
+          value: 4
+      - math: 'W = \frac{E_v}{R} = \frac{V_0^2}{2aR} = \frac{4}{10} = 0.4\ \text{J}'
+        why: Power in a resistor is $v^2/R$, so the physical energy is the signal energy divided by $R$.
+        expr: 'V0**2/(2*a*R)'
+    answer: '$W = 0.4$ J'
+    commonMistakes:
+      - >-
+        Multiplying by $R$ instead of dividing ($v^2/R$, not $v^2R$).
+      - >-
+        Using the decay rate $50$ instead of $100$ for $v^2$, which doubles the answer.
+    verify:
+      type: quantity
+      given: {V0: '20 V', a: '50 1/s', R: '10 Ohm'}
+      expr: 'V0**2/(2*a*R)'
+      answer: '0.4 J'
+
+  - id: signals.energy-power.p09
+    difficulty: 2
+    statement: 'A wall outlet supplies $v(t) = 170\cos(377t)$ V. Find the average power delivered to a $50\ \Omega$ heater, and the RMS voltage.'
+    hints:
+      - >-
+        A sinusoid of amplitude $A$ has mean square $A^2/2$.
+      - >-
+        Average physical power is $\frac{\overline{v^2}}{R} = \frac{A^2}{2R}$.
+    steps:
+      - math: '\overline{v^2} = \frac{170^2}{2} = 14450\ \text{V}^2'
+        why: Signal power (mean square) of a sinusoid; the frequency $377$ rad/s ($60$ Hz) does not enter.
+        check:
+          type: value
+          expr: '170**2/2'
+          value: 14450
+      - math: 'v_{\text{rms}} = \frac{170}{\sqrt2} \approx 120\ \text{V}'
+        why: RMS is the square root of the mean square; this is the familiar "120 V".
+        check:
+          type: value
+          expr: '170/sqrt(2)'
+          value: '120.2081528'
+          tol: 1.0e-8
+      - math: 'P = \frac{\overline{v^2}}{R} = \frac{14450}{50} = 289\ \text{W}'
+        why: Divide the mean square by the resistance.
+        expr: 'Vp**2/(2*R)'
+    answer: '$P = 289$ W, $v_{\text{rms}} \approx 120$ V'
+    commonMistakes:
+      - >-
+        Using the peak: $170^2/50 = 578$ W, twice the true average.
+      - >-
+        Dividing the peak by $2$ instead of $\sqrt2$ to get the RMS value.
+    verify:
+      type: quantity
+      given: {Vp: '170 V', R: '50 Ohm'}
+      expr: 'Vp**2/(2*R)'
+      answer: '289 W'
+
+  - id: signals.energy-power.p10
+    difficulty: 3
+    statement: 'Show that $x(t) = \dfrac{1}{\sqrt t}\,u(t - 1)$ is neither an energy signal nor a power signal, by finding $E_x$ and $P_x$.'
+    hints:
+      - >-
+        $\lvert x\rvert^2 = \frac1t$ for $t > 1$. Is $\int_1^\infty \frac{dt}{t}$ finite?
+      - >-
+        For the power, $\int_{-T}^{T}\lvert x\rvert^2\,dt = \ln T$ for $T > 1$. Divide by $2T$ and let $T \to \infty$.
+    steps:
+      - math: 'E_x = \int_1^{\infty}\frac{dt}{t} = \lim_{T\to\infty}\ln T = \infty'
+        why: The $p$-integral with $p = 1$ diverges, so $x$ is not an energy signal.
+        check:
+          type: improper
+          var: t
+          integrand: '1/t'
+          lower: 1
+          upper: oo
+          diverges: true
+      - math: '\int_{-T}^{T}\lvert x(t)\rvert^2\,dt = \int_1^{T}\frac{dt}{t} = \ln T\quad (T > 1)'
+        why: Only $1 < t < T$ contributes.
+        check:
+          type: equal
+          lhs: 'Integral(1/t, (t, 1, T))'
+          rhs: 'log(T)'
+          vars: [T]
+          domain: [2, 20]
+      - math: 'P_x = \lim_{T\to\infty}\frac{\ln T}{2T} = 0'
+        why: The logarithm grows more slowly than any power of $T$ (L'Hôpital gives $\lim\frac{1}{2T} = 0$). Infinite energy with zero power means neither class.
+        check:
+          type: limit
+          var: T
+          expr: 'log(T)/(2*T)'
+          to: oo
+          value: 0
+    answer: '$E_x = \infty$ and $P_x = 0$: neither an energy nor a power signal'
+    commonMistakes:
+      - >-
+        Assuming infinite energy forces a positive power. The energy can grow too slowly (here like $\ln T$) for the average to stay positive.
+      - >-
+        Squaring $t^{-1/2}$ as $t^{-1/4}$.
+    verify:
+      type: multi
+      parts:
+        - type: improper
+          var: t
+          integrand: '1/t'
+          lower: 1
+          upper: oo
+          diverges: true
+        - type: limit
+          var: T
+          expr: 'log(T)/(2*T)'
+          to: oo
+          value: 0
+
+  - id: signals.energy-power.p11
+    difficulty: 3
+    statement: 'Let $x(t) = 2e^{-t}u(t)$. Find $E_x$, then use the scaling rule to find the energy of $y(t) = 3x(2t - 5)$, and confirm by integrating $\lvert y\rvert^2$ directly.'
+    hints:
+      - >-
+        For $y(t) = A\,x(at - b)$, $E_y = \frac{\lvert A\rvert^2}{\lvert a\rvert}E_x$.
+      - >-
+        Directly, $y(t) = 6e^{-(2t - 5)}$ for $t > \frac52$, so $\lvert y\rvert^2 = 36e^{-2(2t - 5)}$.
+    steps:
+      - math: 'E_x = \int_0^{\infty}4e^{-2t}\,dt = 2'
+        why: The energy of $Ae^{-at}u(t)$ is $\frac{A^2}{2a}$ with $A = 2$, $a = 1$.
+        check:
+          type: improper
+          var: t
+          integrand: '4*exp(-2*t)'
+          lower: 0
+          upper: oo
+          value: 2
+      - math: 'E_y = \frac{3^2}{2}\cdot 2 = 9'
+        why: Amplitude $3$ multiplies energy by $9$; compressing time by $2$ halves it; the shift does nothing.
+        expr: '9'
+      - math: 'E_y = \int_{5/2}^{\infty}36e^{-2(2t - 5)}\,dt = 36\cdot\frac{1}{4} = 9'
+        why: Direct check. The pulse now starts at $t = \frac52$ and decays at rate $4$ in $\lvert y\rvert^2$; substituting $\tau = 2t - 5$ gives the same factor $\frac12$.
+        expr: 'Integral(36*exp(-2*(2*t - 5)), (t, 5/2, oo))'
+    answer: '$E_x = 2$, $E_y = 9$'
+    commonMistakes:
+      - >-
+        Multiplying by $\lvert a\rvert$ instead of dividing: a compressed signal lasts less long, so it has less energy.
+      - >-
+        Scaling energy by $\lvert A\rvert = 3$ instead of $\lvert A\rvert^2 = 9$.
+    verify:
+      type: improper
+      var: t
+      integrand: '(3*2*exp(-(2*t - 5)))**2'
+      lower: '5/2'
+      upper: oo
+      value: 9
+
+  - id: signals.energy-power.p12
+    difficulty: 3
+    statement: 'A digital oscillator outputs the periodic sequence $x[n] = 1 + \cos\left(\tfrac{\pi}{2}n\right)$. Find its average power by averaging over one period, and check the result with the "powers add" rule.'
+    hints:
+      - >-
+        The period is $N_0 = 4$. List $x[0], x[1], x[2], x[3]$.
+      - >-
+        The values are $2, 1, 0, 1$. Average their squares.
+    steps:
+      - math: 'x[0..3] = 2,\ 1,\ 0,\ 1'
+        why: $\cos\left(\frac{\pi}{2}n\right)$ cycles through $1, 0, -1, 0$.
+      - math: 'P_x = \frac{1}{4}\left(4 + 1 + 0 + 1\right) = \frac{3}{2}'
+        why: For a periodic sequence the power is the mean of $\lvert x[n]\rvert^2$ over one period.
+        expr: 'Sum((1 + cos(pi*n/2))**2, (n, 0, 3))/4'
+      - math: 'P_x = 1^2 + \frac{1^2}{2} = \frac32'
+        why: DC power plus sinusoid power, since $\Omega = \frac{\pi}{2}$ is neither $0$ nor $\pi$ and the cross term averages to zero over a period.
+        expr: '1 + 1/2'
+    answer: '$P_x = \dfrac32$'
+    commonMistakes:
+      - >-
+        Dividing by $3$ (the number of nonzero samples) instead of the period $4$.
+      - >-
+        Applying $\frac{A^2}{2}$ to a DT sinusoid at $\Omega = \pi$, where the power is $A^2$; here $\Omega = \pi/2$ and $\frac{A^2}{2}$ is correct.
+    verify:
+      type: value
+      expr: 'Sum((1 + cos(pi*n/2))**2, (n, 0, 3))/4'
+      value: '3/2'

@@ -1,0 +1,406 @@
+topic: signals.signal-transformations
+problems:
+  - id: signals.signal-transformations.p01
+    difficulty: 1
+    statement: 'Let $x(t) = u(t) - u(t - 2)$, a unit pulse on $0 \le t < 2$. Write $y(t) = x(t - 3)$ with step functions and state where it is nonzero.'
+    hints:
+      - >-
+        Replace every $t$ in $x(t)$ by $t - 3$.
+      - >-
+        A minus sign inside the argument means a delay: the pulse moves right.
+    steps:
+      - math: 'y(t) = u(t - 3) - u(t - 3 - 2) = u(t - 3) - u(t - 5)'
+        why: Substitute $t - 3$ for $t$ in both steps.
+        expr: 'Heaviside(t - 3) - Heaviside(t - 5)'
+      - math: '3 \le t < 5'
+        why: Landmark check. The leading edge at $0$ moves to $0 + 3$, the trailing edge at $2$ moves to $2 + 3$.
+        check:
+          type: solve
+          var: t
+          equation: 't - 3 = 2'
+          solutions: ['5']
+    answer: '$y(t) = u(t - 3) - u(t - 5)$, nonzero on $3 \le t < 5$'
+    commonMistakes:
+      - >-
+        Moving the pulse left to $[-3, -1)$.
+      - >-
+        Shifting only one of the two steps.
+    verify:
+      type: equal
+      lhs: 'Heaviside(t - 3) - Heaviside(t - 3 - 2)'
+      rhs: 'Heaviside(t - 3) - Heaviside(t - 5)'
+      domain: [-2, 8]
+
+  - id: signals.signal-transformations.p02
+    difficulty: 1
+    statement: 'Let $x(t) = t\,[u(t) - u(t - 1)]$, a ramp segment on $0 \le t < 1$. Find $y(t) = x(-t)$ and describe it.'
+    hints:
+      - >-
+        Replace $t$ by $-t$ everywhere, including inside the steps.
+      - >-
+        $u(-t) - u(-t - 1)$ is $1$ exactly when $-1 < t \le 0$.
+    steps:
+      - math: 'y(t) = -t\,[u(-t) - u(-t - 1)]'
+        why: Direct substitution.
+      - math: 'u(-t) - u(-t - 1) = u(t + 1) - u(t)'
+        why: Both sides equal $1$ for $-1 < t < 0$ and $0$ elsewhere.
+        check:
+          type: equal
+          lhs: 'Heaviside(-t) - Heaviside(-t - 1)'
+          rhs: 'Heaviside(t + 1) - Heaviside(t)'
+          domain: [-3, 3]
+      - math: 'y(t) = -t\,[u(t + 1) - u(t)]'
+        why: A ramp on $-1 < t \le 0$ that falls from $1$ at $t = -1$ to $0$ at $t = 0$, the mirror image of $x$.
+        expr: '-t*(Heaviside(t + 1) - Heaviside(t))'
+    answer: '$y(t) = -t\,[u(t + 1) - u(t)]$, the mirror image on $-1 < t \le 0$'
+    commonMistakes:
+      - >-
+        Writing $-t[u(t) - u(t - 1)]$, which flips the graph upside down instead of left to right.
+      - >-
+        Reversing the steps but not the factor $t$.
+    verify:
+      type: equal
+      lhs: '(-t)*(Heaviside(-t) - Heaviside(-t - 1))'
+      rhs: '-t*(Heaviside(t + 1) - Heaviside(t))'
+      domain: [-3, 3]
+
+  - id: signals.signal-transformations.p03
+    difficulty: 1
+    statement: 'Let $x[n] = \{\underline{1}, 2, 3\}$ (the underline marks $n = 0$; all other samples are $0$). Find $y[n] = x[n - 2]$ as a list starting at $n = 0$, and show that it equals $x[n] * \delta[n - 2]$.'
+    hints:
+      - >-
+        $y[n]$ takes the value that $x$ had two samples earlier.
+      - >-
+        $y[2] = x[0]$, $y[3] = x[1]$, $y[4] = x[2]$.
+    steps:
+      - math: 'y[0] = x[-2] = 0,\quad y[1] = x[-1] = 0'
+        why: Before the delayed signal starts there is nothing.
+      - math: 'y[2] = 1,\quad y[3] = 2,\quad y[4] = 3'
+        why: Each sample moves two places to the right.
+      - math: 'x[n] * \delta[n - 2] = \sum_k x[k]\,\delta[n - 2 - k] = x[n - 2]'
+        why: The sifting property of the discrete impulse. A delay is an LTI system whose impulse response is $\delta[n - 2]$.
+    answer: '$y[n] = \{\underline{0}, 0, 1, 2, 3\}$'
+    commonMistakes:
+      - >-
+        Shifting left, giving samples at $n = -2, -1, 0$.
+    verify:
+      type: dt-convolution
+      x: [1, 2, 3]
+      h: [0, 0, 1]
+      y: [0, 0, 1, 2, 3]
+
+  - id: signals.signal-transformations.p04
+    difficulty: 1
+    statement: 'A signal $x(t)$ has its peak at $t = 4$ and is zero outside $0 \le t \le 6$. Where is the peak of $y(t) = x(3 - 2t)$, and on what interval is $y$ nonzero?'
+    hints:
+      - >-
+        Use landmarks: the feature of $x$ at $t_1$ appears in $y$ where $3 - 2t = t_1$.
+      - >-
+        Solve $3 - 2t = 4$, $3 - 2t = 0$ and $3 - 2t = 6$.
+    steps:
+      - math: '3 - 2t = 4 \Rightarrow t = -\tfrac12'
+        why: The peak lands where the argument equals $4$.
+        expr: '-1/2'
+      - math: '3 - 2t = 0 \Rightarrow t = \tfrac32,\qquad 3 - 2t = 6 \Rightarrow t = -\tfrac32'
+        why: The endpoints of the support. The negative coefficient of $t$ swaps them, so the left end of $x$ becomes the right end of $y$.
+        check:
+          type: solve
+          var: t
+          equation: '3 - 2*t = 6'
+          solutions: ['-3/2']
+    answer: 'Peak at $t = -\tfrac12$; $y$ is nonzero on $-\tfrac32 \le t \le \tfrac32$'
+    commonMistakes:
+      - >-
+        Applying the operations in the wrong order, for example shifting by $3$ after scaling.
+      - >-
+        Forgetting that the reversal swaps the endpoints.
+    verify:
+      type: solve
+      var: t
+      equation: '3 - 2*t = 4'
+      solutions: ['-1/2']
+
+  - id: signals.signal-transformations.p05
+    difficulty: 2
+    statement: 'With $x(t) = u(t) - u(t - 2)$, find $y(t) = x(2t - 4)$. Do it twice: shifting first, and scaling first.'
+    hints:
+      - >-
+        Shift first: $v(t) = x(t - 4)$, then $y(t) = v(2t)$.
+      - >-
+        Scale first: $w(t) = x(2t)$, then $y(t) = w(t - 2)$, since $2t - 4 = 2(t - 2)$.
+    steps:
+      - math: 'v(t) = x(t - 4) = u(t - 4) - u(t - 6),\qquad y(t) = v(2t) = u(2t - 4) - u(2t - 6)'
+        why: Shift then scale. Replacing $t$ by $2t$ compresses $[4, 6)$ to $[2, 3)$.
+        expr: 'Heaviside(2*t - 4) - Heaviside(2*t - 6)'
+      - math: 'w(t) = x(2t) = u(t) - u(t - 1),\qquad y(t) = w(t - 2) = u(t - 2) - u(t - 3)'
+        why: Scale then shift by $b/a = 4/2 = 2$. Since $u(2t - c) = u(t - c/2)$, both routes agree.
+        expr: 'Heaviside(t - 2) - Heaviside(t - 3)'
+      - math: '2t - 4 = 0 \Rightarrow t = 2,\qquad 2t - 4 = 2 \Rightarrow t = 3'
+        why: Landmark check on the two edges.
+        check:
+          type: solve
+          var: t
+          equation: '2*t - 4 = 2'
+          solutions: ['3']
+    answer: '$y(t) = u(t - 2) - u(t - 3)$, a unit pulse on $2 \le t < 3$'
+    commonMistakes:
+      - >-
+        Scaling to $[0, 1)$ and then shifting by $4$, which gives $[4, 5)$.
+      - >-
+        Stretching instead of compressing: $x(2t)$ is half as wide.
+    verify:
+      type: equal
+      lhs: 'Heaviside(2*t - 4) - Heaviside(2*t - 4 - 2)'
+      rhs: 'Heaviside(t - 2) - Heaviside(t - 3)'
+      domain: [-1, 6]
+
+  - id: signals.signal-transformations.p06
+    difficulty: 2
+    statement: 'With $x(t) = u(t) - u(t - 2)$, find $y(t) = x\left(1 - \tfrac{t}{2}\right)$ as a difference of steps.'
+    hints:
+      - >-
+        $y(t) = 1$ exactly when $0 \le 1 - \frac t2 < 2$.
+      - >-
+        Solve the two inequalities for $t$; dividing by the negative coefficient flips them.
+    steps:
+      - math: '0 \le 1 - \tfrac t2 < 2 \iff -2 < t \le 2'
+        why: From $1 - \frac t2 \ge 0$ we get $t \le 2$, and from $1 - \frac t2 < 2$ we get $t > -2$.
+        check:
+          type: inequality
+          var: t
+          lhs: '1 - t/2'
+          rel: '<'
+          rhs: '2'
+          answer: 'Interval.open(-2, oo)'
+      - math: 'y(t) = u(t + 2) - u(t - 2)'
+        why: A unit pulse of width $4$ centered at the origin (the endpoint values do not matter for a pulse). It is twice as wide as $x$ because of the factor $\frac12$, and reversed, which for a flat pulse is invisible.
+        expr: 'Heaviside(t + 2) - Heaviside(t - 2)'
+    answer: '$y(t) = u(t + 2) - u(t - 2)$'
+    commonMistakes:
+      - >-
+        Forgetting to flip the inequalities when dividing by $-\frac12$.
+      - >-
+        Compressing instead of stretching: $x(t/2)$ is twice as wide.
+    verify:
+      type: equal
+      lhs: 'Heaviside(1 - t/2) - Heaviside(1 - t/2 - 2)'
+      rhs: 'Heaviside(t + 2) - Heaviside(t - 2)'
+      domain: [-5, 5]
+
+  - id: signals.signal-transformations.p07
+    difficulty: 2
+    statement: 'You are told that $y(t) = x(3t + 6)$. Express $x(t)$ in terms of $y$. Then check your formula on the test signal $x(t) = \sin t$.'
+    hints:
+      - >-
+        Let $s = 3t + 6$ and solve for $t$ in terms of $s$.
+      - >-
+        $t = \frac{s - 6}{3}$, so $x(s) = y\left(\frac{s - 6}{3}\right)$.
+    steps:
+      - math: 's = 3t + 6 \iff t = \frac{s - 6}{3}'
+        why: Invert the affine map of the time axis.
+        check:
+          type: solve
+          var: t
+          equation: '3*t + 6 = 0'
+          solutions: ['-2']
+      - math: 'x(t) = y\left(\frac{t - 6}{3}\right) = y\left(\frac{t}{3} - 2\right)'
+        why: Rename $s$ back to $t$. To undo a compression by $3$ we stretch by $3$, and to undo the advance we delay.
+      - math: 'y(t) = \sin(3t + 6) \Rightarrow y\left(\frac{t - 6}{3}\right) = \sin\left(3\cdot\frac{t - 6}{3} + 6\right) = \sin t'
+        why: The test signal comes back unchanged, so the inverse map is right.
+        check:
+          type: equal
+          lhs: 'sin(3*((t - 6)/3) + 6)'
+          rhs: 'sin(t)'
+          domain: [-5, 5]
+    answer: '$x(t) = y\left(\dfrac{t - 6}{3}\right)$'
+    commonMistakes:
+      - >-
+        Writing $x(t) = y(3t - 6)$ (undoing the shift but not the scaling correctly).
+      - >-
+        Writing $x(t) = y\left(\frac t3 - 6\right)$: the shift must be divided by $3$ too.
+    verify:
+      type: equal
+      lhs: 'sin(3*((t - 6)/3) + 6)'
+      rhs: 'sin(t)'
+      domain: [-5, 5]
+
+  - id: signals.signal-transformations.p08
+    difficulty: 2
+    statement: 'A data logger samples a discharging capacitor every $1$ ms, giving $x[n] = 5(0.8)^n u[n]$ volts. To save memory it keeps only every other sample, $y[n] = x[2n]$. Find $y[n]$ and the decay factor per stored sample. What happens to the samples with odd $n$?'
+    hints:
+      - >-
+        Substitute $2n$ for $n$: $(0.8)^{2n} = \left((0.8)^2\right)^n$.
+      - >-
+        $u[2n] = u[n]$ for integers $n$.
+    steps:
+      - math: 'y[n] = 5(0.8)^{2n}u[2n] = 5(0.64)^n u[n]'
+        why: Power rule for exponents, and $2n \ge 0$ exactly when $n \ge 0$.
+        expr: '5*(64/100)**n'
+      - math: '\text{decay per stored sample} = 0.64'
+        why: Each stored sample is $2$ ms after the previous one, so the decay factor is $(0.8)^2$.
+        check:
+          type: value
+          expr: '(8/10)**2'
+          value: '16/25'
+      - math: 'x[1], x[3], x[5], \ldots\ \text{are discarded}'
+        why: Decimation is not invertible in general. Here the signal is a known exponential, so nothing essential is lost, but for an arbitrary signal those samples cannot be recovered from $y$.
+    answer: '$y[n] = 5(0.64)^n u[n]$; decay factor $0.64$ per stored sample; odd-index samples are lost'
+    commonMistakes:
+      - >-
+        Writing $y[n] = 5(1.6)^n u[n]$ by multiplying $0.8$ by $2$.
+      - >-
+        Writing $y[n] = 5(0.8)^{n/2}$, which is the formula for stretching, not decimating.
+    verify:
+      type: equal
+      lhs: '5*(8/10)**(2*n)'
+      rhs: '5*(64/100)**n'
+      domain: [0, 10]
+
+  - id: signals.signal-transformations.p09
+    difficulty: 2
+    statement: 'A microphone is $25.725$ m from a large wall and records a short click $x(t) = u(t) - u(t - 0.01)$ (seconds) together with its echo, which returns at half amplitude. The speed of sound is $343$ m/s. Find the echo delay $t_0$ and write the recorded signal $y(t)$ with step functions.'
+    hints:
+      - >-
+        The echo travels to the wall and back: an extra $2 \times 25.725$ m.
+      - >-
+        $y(t) = x(t) + 0.5\,x(t - t_0)$.
+    steps:
+      - math: 't_0 = \frac{2(25.725)}{343} = 0.15\ \text{s}'
+        why: Delay = extra path length divided by speed.
+        check:
+          type: value
+          expr: '2*25.725/343'
+          value: '0.15'
+      - math: 'y(t) = x(t) + 0.5\,x(t - 0.15)'
+        why: The echo is a delayed, scaled copy of the click.
+      - math: 'y(t) = u(t) - u(t - 0.01) + 0.5\left[u(t - 0.15) - u(t - 0.16)\right]'
+        why: Substitute $t - 0.15$ into both steps of $x$. Two separate pulses, the second at half height on $[0.15, 0.16)$.
+        expr: 'Heaviside(t) - Heaviside(t - 0.01) + 0.5*(Heaviside(t - 0.15) - Heaviside(t - 0.16))'
+    answer: '$t_0 = 0.15$ s; $y(t) = u(t) - u(t - 0.01) + 0.5[u(t - 0.15) - u(t - 0.16)]$'
+    commonMistakes:
+      - >-
+        Using the one-way distance, which gives $0.075$ s.
+      - >-
+        Writing the echo as $0.5\,x(t + 0.15)$, which would arrive before the click.
+    verify:
+      type: equal
+      lhs: '(Heaviside(t) - Heaviside(t - 0.01)) + 0.5*(Heaviside(t - 0.15) - Heaviside(t - 0.15 - 0.01))'
+      rhs: 'Heaviside(t) - Heaviside(t - 0.01) + 0.5*(Heaviside(t - 0.15) - Heaviside(t - 0.16))'
+      domain: [-0.05, 0.3]
+
+  - id: signals.signal-transformations.p10
+    difficulty: 3
+    statement: 'A $10$ s recording $x(t)$, nonzero only for $0 \le t \le 10$, is played backwards at double speed, starting at $t = 0$. Find $a$ and $b$ so that the playback is $y(t) = x(at + b)$, and find when it ends. Check with $x(t) = t(10 - t)$ on $[0, 10]$: what is $y(1)$?'
+    hints:
+      - >-
+        Backwards and twice as fast means $a = -2$. Then choose $b$ so that the end of the recording ($t_1 = 10$) plays at $t = 0$.
+      - >-
+        Solve $a\cdot 0 + b = 10$.
+    steps:
+      - math: 'a = -2,\qquad b = 10,\qquad y(t) = x(10 - 2t)'
+        why: The negative sign reverses, $\lvert a\rvert = 2$ doubles the speed, and $y(0) = x(10)$ starts with the last moment of the recording.
+      - math: '10 - 2t = 0 \Rightarrow t = 5\ \text{s}'
+        why: >-
+          The beginning of the recording ($t_1 = 0$) is heard last, after $5$ s: half the original length.
+        check:
+          type: solve
+          var: t
+          equation: '10 - 2*t = 0'
+          solutions: ['5']
+      - math: 'y(1) = x(8) = 8(10 - 8) = 16'
+        why: One second into playback we hear what was recorded at $8$ s.
+        check:
+          type: value
+          expr: '(10 - 2*1)*(10 - (10 - 2*1))'
+          value: 16
+    answer: '$y(t) = x(10 - 2t)$, ending at $t = 5$ s; $y(1) = 16$'
+    commonMistakes:
+      - >-
+        Writing $y(t) = x(-2t + 5)$, mixing up the shift before and after scaling.
+      - >-
+        Writing $x(-t/2 + 10)$, which plays backwards at half speed.
+    verify:
+      type: multi
+      parts:
+        - type: solve
+          var: t
+          equation: '10 - 2*t = 0'
+          solutions: ['5']
+        - type: value
+          expr: '(10 - 2*1)*(10 - (10 - 2*1))'
+          value: 16
+
+  - id: signals.signal-transformations.p11
+    difficulty: 3
+    statement: 'Let $\Lambda(t) = \max(0, 1 - \lvert t\rvert)$ be the unit triangle. Write $y(t) = 1 + 2\Lambda\left(\tfrac{t}{2} - 1\right)$ as a piecewise function and give its peak.'
+    hints:
+      - >-
+        Landmarks of $\Lambda$: $-1$, $0$ and $1$. Solve $\frac t2 - 1 = t_1$ for each.
+      - >-
+        They map to $t = 0, 2, 4$. Then scale the height by $2$ and add $1$.
+    steps:
+      - math: '\tfrac t2 - 1 = -1, 0, 1 \Rightarrow t = 0, 2, 4'
+        why: Time transformation first (it acts only on the horizontal axis).
+        check:
+          type: solve
+          var: t
+          equation: 't/2 - 1 = 1'
+          solutions: ['4']
+      - math: '\Lambda\left(\tfrac t2 - 1\right) = \begin{cases} t/2 & 0 \le t < 2 \\ 2 - t/2 & 2 \le t < 4 \\ 0 & \text{otherwise}\end{cases}'
+        why: A triangle of width $4$ and height $1$, peaked at $t = 2$.
+        check:
+          type: equal
+          lhs: 'Max(0, 1 - Abs(t/2 - 1))'
+          rhs: 'Piecewise((0, t < 0), (t/2, t < 2), (2 - t/2, t < 4), (0, True))'
+          domain: [-2, 6]
+      - math: 'y(t) = \begin{cases} 1 + t & 0 \le t < 2 \\ 5 - t & 2 \le t < 4 \\ 1 & \text{otherwise}\end{cases}'
+        why: Amplitude operations last. The peak is $1 + 2\cdot1 = 3$ at $t = 2$; the baseline is $1$.
+        expr: 'Piecewise((1, t < 0), (1 + t, t < 2), (5 - t, t < 4), (1, True))'
+    answer: '$y = 1 + t$ on $[0, 2)$, $5 - t$ on $[2, 4)$, $1$ elsewhere; peak $3$ at $t = 2$'
+    commonMistakes:
+      - >-
+        Placing the peak at $t = 1$ (shifting by $1$ after stretching instead of by $2$).
+      - >-
+        Adding the offset $1$ only where the triangle is nonzero.
+    verify:
+      type: equal
+      lhs: '1 + 2*Max(0, 1 - Abs(t/2 - 1))'
+      rhs: 'Piecewise((1, t < 0), (1 + t, t < 2), (5 - t, t < 4), (1, True))'
+      domain: [-2, 6]
+
+  - id: signals.signal-transformations.p12
+    difficulty: 3
+    statement: 'A system produces $y(t) = x(4 - 2t)$, and the measured output is the pulse $y(t) = u(t - 1) - u(t - 3)$. Find the input $x(t)$.'
+    hints:
+      - >-
+        Invert the map: with $s = 4 - 2t$, $t = \frac{4 - s}{2}$, so $x(s) = y\left(\frac{4 - s}{2}\right)$.
+      - >-
+        $y = 1$ for $1 < t < 3$. Find the $s$-interval that maps there.
+    steps:
+      - math: 'x(t) = y\left(\frac{4 - t}{2}\right) = u\left(\frac{4 - t}{2} - 1\right) - u\left(\frac{4 - t}{2} - 3\right)'
+        why: Solve $s = 4 - 2t$ for $t$ and substitute.
+        expr: 'Heaviside((4 - t)/2 - 1) - Heaviside((4 - t)/2 - 3)'
+      - math: '1 < \frac{4 - t}{2} < 3 \iff -2 < t < 2'
+        why: Multiply by $2$ to get $2 < 4 - t < 6$, then subtract $4$ and negate (flipping the inequalities).
+        check:
+          type: inequality
+          var: t
+          lhs: '(4 - t)/2'
+          rel: '>'
+          rhs: '1'
+          answer: 'Interval.open(-oo, 2)'
+      - math: 'x(t) = u(t + 2) - u(t - 2)'
+        why: >-
+          A unit pulse of width $4$ centered at $0$. Check: $x(4 - 2t) = 1$ when $-2 < 4 - 2t < 2$, i.e. $1 < t < 3$.
+        expr: 'Heaviside(t + 2) - Heaviside(t - 2)'
+    answer: '$x(t) = u(t + 2) - u(t - 2)$'
+    commonMistakes:
+      - >-
+        Applying the same transformation again, $y(4 - 2t)$, instead of its inverse.
+      - >-
+        Forgetting that the factor $2$ means $x$ is twice as wide as $y$.
+    verify:
+      type: equal
+      lhs: 'Heaviside((4 - t)/2 - 1) - Heaviside((4 - t)/2 - 3)'
+      rhs: 'Heaviside(t + 2) - Heaviside(t - 2)'
+      domain: [-4, 4]

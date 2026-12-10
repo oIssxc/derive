@@ -1,0 +1,429 @@
+topic: signals.dt-convolution
+problems:
+  - id: signals.dt-convolution.p01
+    difficulty: 1
+    statement: 'Convolve $x = [1, 2, 3]$ with $h = [1, 1]$, both starting at $n = 0$.'
+    hints:
+      - >-
+        Make a table: one row per input sample, each a shifted copy of $h$ scaled by that sample.
+      - >-
+        The output has length $3 + 2 - 1 = 4$ and starts at $n = 0$.
+    steps:
+      - math: 'x[0]h[n] = [1, 1],\quad x[1]h[n - 1] = [\,\cdot, 2, 2],\quad x[2]h[n - 2] = [\,\cdot, \cdot, 3, 3]'
+        why: Each input sample launches a copy of the impulse response at its own time.
+      - math: 'y = [1,\ 1 + 2,\ 2 + 3,\ 3] = [1, 3, 5, 3]'
+        why: Add the columns. Sum check $\sum y = 12 = 6\cdot 2$.
+        check:
+          type: value
+          expr: '1 + 3 + 5 + 3'
+          value: '6*2'
+    answer: '$y = [1, 3, 5, 3]$ on $n = 0, 1, 2, 3$'
+    commonMistakes:
+      - >-
+        Multiplying sample by sample, $[1\cdot1, 2\cdot1]$, which is not convolution.
+      - >-
+        Stopping at length $3$ and losing the last sample $y[3] = 3$.
+    verify:
+      type: dt-convolution
+      x: [1, 2, 3]
+      h: [1, 1]
+      y: [1, 3, 5, 3]
+
+  - id: signals.dt-convolution.p02
+    difficulty: 1
+    statement: 'Let $x = [2, -1, 4]$ on $n = 0, 1, 2$. Find $x[n] * \delta[n - 2]$.'
+    hints:
+      - >-
+        Convolving with a shifted impulse shifts the signal.
+      - >-
+        $x[n] * \delta[n - n_0] = x[n - n_0]$.
+    steps:
+      - math: 'x[n] * \delta[n - 2] = \sum_k x[k]\,\delta[n - 2 - k] = x[n - 2]'
+        why: The impulse is nonzero only at $k = n - 2$, so the sum picks out one term (sifting).
+      - math: 'y = [0, 0, 2, -1, 4]\ \text{on } n = 0, \ldots, 4'
+        why: The signal moves two samples to the right; $y[0] = y[1] = 0$.
+        check:
+          type: dt-convolution
+          x: [2, -1, 4]
+          h: [0, 0, 1]
+          y: [0, 0, 2, -1, 4]
+    answer: '$x[n - 2] = [0, 0, 2, -1, 4]$ on $n = 0, \ldots, 4$'
+    commonMistakes:
+      - >-
+        Shifting left (to $x[n + 2]$) instead of right.
+    verify:
+      type: dt-convolution
+      x: [2, -1, 4]
+      h: [0, 0, 1]
+      y: [0, 0, 2, -1, 4]
+
+  - id: signals.dt-convolution.p03
+    difficulty: 1
+    statement: 'Find $u[n] * u[n]$.'
+    hints:
+      - >-
+        For causal signals, $y[n] = \sum_{k=0}^{n}x[k]h[n - k]$ for $n \ge 0$.
+      - >-
+        Every term in the sum is $1$. How many terms are there?
+    steps:
+      - math: 'y[n] = \sum_{k=-\infty}^{\infty}u[k]\,u[n - k] = \sum_{k=0}^{n}1\quad (n \ge 0)'
+        why: $u[k]$ needs $k \ge 0$ and $u[n - k]$ needs $k \le n$; for $n < 0$ no $k$ satisfies both, so $y = 0$.
+        check:
+          type: value
+          expr: 'Sum(1, (k, 0, 5))'
+          value: 6
+      - math: 'y[n] = (n + 1)\,u[n]'
+        why: There are $n + 1$ integers from $0$ to $n$. A running sum of a step is a ramp.
+        check:
+          type: dt-convolution
+          n: n
+          x: '1'
+          h: '1'
+          answer: 'n + 1'
+    answer: '$u[n] * u[n] = (n + 1)\,u[n]$'
+    commonMistakes:
+      - >-
+        Answering $n\,u[n]$: the sum from $0$ to $n$ has $n + 1$ terms ($y[0] = 1$).
+    verify:
+      type: dt-convolution
+      n: n
+      x: '1'
+      h: '1'
+      answer: 'n + 1'
+      upto: 10
+
+  - id: signals.dt-convolution.p04
+    difficulty: 1
+    statement: 'The signal $x = [1, 1, 1, 1]$ is nonzero on $n = -1, 0, 1, 2$, and $h = [1, 2, 1]$ is nonzero on $n = 0, 1, 2$. On which $n$ is $y = x * h$ nonzero, and what are its values?'
+    hints:
+      - >-
+        The output starts at the sum of the start indices and has length $L_x + L_h - 1$.
+      - >-
+        Compute the values with a table as if both started at $0$, then place them.
+    steps:
+      - math: 'n_{\text{start}} = -1 + 0 = -1,\quad L_y = 4 + 3 - 1 = 6,\quad n_{\text{end}} = 2 + 2 = 4'
+        why: Support of a convolution is the sum of the supports.
+        check:
+          type: value
+          expr: '4 + 3 - 1'
+          value: 6
+      - math: '[1, 1, 1, 1] * [1, 2, 1] = [1, 3, 4, 4, 3, 1]'
+        why: Each output is a sum of up to three neighboring $x$ samples weighted $1, 2, 1$. Sum check $16 = 4\cdot 4$.
+        check:
+          type: dt-convolution
+          x: [1, 1, 1, 1]
+          h: [1, 2, 1]
+          y: [1, 3, 4, 4, 3, 1]
+      - math: 'y[-1], \ldots, y[4] = 1, 3, 4, 4, 3, 1'
+        why: Shifting $x$ left by one shifts the output left by one (time invariance), so the list starts at $n = -1$.
+    answer: '$y$ is nonzero on $-1 \le n \le 4$: $y = [1, 3, 4, 4, 3, 1]$ starting at $n = -1$'
+    commonMistakes:
+      - >-
+        Starting the output at $n = 0$ out of habit.
+    verify:
+      type: dt-convolution
+      x: [1, 1, 1, 1]
+      h: [1, 2, 1]
+      y: [1, 3, 4, 4, 3, 1]
+
+  - id: signals.dt-convolution.p05
+    difficulty: 2
+    statement: 'Find the step response of the filter $h[n] = \left(\tfrac12\right)^nu[n]$, that is, $y = u * h$.'
+    hints:
+      - >-
+        $y[n] = \sum_{k=0}^{n}\left(\frac12\right)^k$ for $n \ge 0$: a finite geometric series.
+      - >-
+        $\sum_{k=0}^{n}r^k = \frac{1 - r^{n+1}}{1 - r}$.
+    steps:
+      - math: 'y[n] = \sum_{k=0}^{n}h[k]\,u[n - k] = \sum_{k=0}^{n}\left(\tfrac12\right)^k'
+        why: The step response is the running sum of the impulse response.
+        check:
+          type: value
+          expr: 'Sum((1/2)**k, (k, 0, 3))'
+          value: '15/8'
+      - math: '= \frac{1 - \left(\tfrac12\right)^{n+1}}{1 - \tfrac12} = 2 - \left(\tfrac12\right)^n,\quad n \ge 0'
+        why: Finite geometric series. The output rises from $y[0] = 1$ toward the DC gain $\sum h = 2$.
+        check:
+          type: dt-convolution
+          n: n
+          x: '1'
+          h: '(1/2)**n'
+          answer: '2 - (1/2)**n'
+    answer: '$y[n] = \left[2 - \left(\tfrac12\right)^n\right]u[n]$'
+    commonMistakes:
+      - >-
+        Using the infinite-series sum $2$ for every $n$; the sum stops at $k = n$.
+      - >-
+        Writing $2 - \left(\frac12\right)^{n+1}$ (an off-by-one in the exponent).
+    verify:
+      type: dt-convolution
+      n: n
+      x: '1'
+      h: '(1/2)**n'
+      answer: '2 - (1/2)**n'
+      upto: 10
+
+  - id: signals.dt-convolution.p06
+    difficulty: 2
+    statement: 'Find $y[n] = \left(\tfrac12\right)^nu[n] * \left(\tfrac13\right)^nu[n]$ in closed form.'
+    hints:
+      - >-
+        Factor $\left(\frac13\right)^n$ out of the sum; what is left is geometric with ratio $\frac{1/2}{1/3} = \frac32$.
+      - >-
+        Or use $a^nu * b^nu = \frac{a^{n+1} - b^{n+1}}{a - b}u[n]$.
+    steps:
+      - math: 'y[n] = \sum_{k=0}^{n}\left(\tfrac12\right)^k\left(\tfrac13\right)^{n-k} = \left(\tfrac13\right)^n\sum_{k=0}^{n}\left(\tfrac32\right)^k'
+        why: Pull out the factor that does not depend on $k$.
+        check:
+          type: value
+          expr: 'Sum((1/2)**k*(1/3)**(4 - k), (k, 0, 4))'
+          value: '(1/3)**4*Sum((3/2)**k, (k, 0, 4))'
+      - math: '= \frac{\left(\tfrac12\right)^{n+1} - \left(\tfrac13\right)^{n+1}}{\tfrac12 - \tfrac13} = 6\left[\left(\tfrac12\right)^{n+1} - \left(\tfrac13\right)^{n+1}\right]'
+        why: Sum the geometric series and simplify, which reproduces the general formula.
+        check:
+          type: equal
+          lhs: '6*((1/2)**(n + 1) - (1/3)**(n + 1))'
+          rhs: '3*(1/2)**n - 2*(1/3)**n'
+          vars: [n]
+          domain: [0, 10]
+      - math: 'y[n] = \left[3\left(\tfrac12\right)^n - 2\left(\tfrac13\right)^n\right]u[n]'
+        why: Check $y[0] = 1$ and $y[1] = \frac12 + \frac13 = \frac56$.
+        check:
+          type: value
+          expr: '3*(1/2) - 2*(1/3)'
+          value: '5/6'
+    answer: '$y[n] = \left[3\left(\tfrac12\right)^n - 2\left(\tfrac13\right)^n\right]u[n]$'
+    commonMistakes:
+      - >-
+        Multiplying the two sequences ($\left(\frac16\right)^n$) instead of convolving them.
+    verify:
+      type: dt-convolution
+      n: n
+      x: '(1/2)**n'
+      h: '(1/3)**n'
+      answer: '3*(1/2)**n - 2*(1/3)**n'
+      upto: 10
+
+  - id: signals.dt-convolution.p07
+    difficulty: 2
+    statement: 'A 3-point moving-average filter $h = \left[\tfrac13, \tfrac13, \tfrac13\right]$ (on $n = 0, 1, 2$) smooths the sensor readings $x = [3, 6, 9, 6, 3]$ (on $n = 0, \ldots, 4$). Find the output.'
+    hints:
+      - >-
+        Each output is the average of the current and two previous inputs (zeros before $n = 0$ and after $n = 4$).
+      - >-
+        The output has length $5 + 3 - 1 = 7$.
+    steps:
+      - math: 'y[n] = \tfrac13\left(x[n] + x[n - 1] + x[n - 2]\right)'
+        why: Convolution with three equal taps is a causal running average.
+      - math: 'y[0] = 1,\ y[1] = 3,\ y[2] = 6,\ y[3] = 7,\ y[4] = 6,\ y[5] = 3,\ y[6] = 1'
+        why: For example $y[3] = \frac13(6 + 9 + 6) = 7$. The ramp-up and ramp-down at the ends are the filter filling with and draining of data.
+        check:
+          type: value
+          expr: '(6 + 9 + 6)/3'
+          value: 7
+      - math: '\textstyle\sum y = 27 = \left(\sum x\right)\left(\sum h\right) = 27\cdot 1'
+        why: Sum check; the taps sum to $1$, so the filter has unit DC gain.
+        check:
+          type: value
+          expr: '1 + 3 + 6 + 7 + 6 + 3 + 1'
+          value: 27
+    answer: '$y = [1, 3, 6, 7, 6, 3, 1]$ on $n = 0, \ldots, 6$'
+    commonMistakes:
+      - >-
+        Producing only $5$ outputs and ignoring the transients at the ends.
+    verify:
+      type: dt-convolution
+      x: [3, 6, 9, 6, 3]
+      h: ['1/3', '1/3', '1/3']
+      y: [1, 3, 6, 7, 6, 3, 1]
+
+  - id: signals.dt-convolution.p08
+    difficulty: 2
+    statement: 'A savings account pays $1\%$ per month: $y[n] = 1.01\,y[n - 1] + x[n]$. Find the impulse response $h[n]$, then the balance $y[n]$ when $100$ dollars is deposited every month starting at $n = 0$ ($x[n] = 100u[n]$). What is the balance right after the 12th deposit?'
+    hints:
+      - >-
+        A single deposit of $1$ at $n = 0$ just compounds: $h[n] = 1.01^nu[n]$.
+      - >-
+        $y[n] = 100\sum_{k=0}^{n}1.01^{n-k}$, a geometric series.
+    steps:
+      - math: 'h[n] = 1.01^n\,u[n]'
+        why: Put $x = \delta$ with the account initially empty; each month multiplies the balance by $1.01$.
+      - math: 'y[n] = 100\sum_{m=0}^{n}1.01^m = 100\,\frac{1.01^{n+1} - 1}{0.01} = 10^4\left(1.01^{n+1} - 1\right)'
+        why: Substitute $m = n - k$ and sum the finite geometric series. This is the annuity formula.
+        check:
+          type: dt-convolution
+          n: n
+          x: '100'
+          h: '(101/100)**n'
+          answer: '10000*((101/100)**(n + 1) - 1)'
+      - math: 'y[11] = 10^4\left(1.01^{12} - 1\right) \approx 1268.25'
+        why: The 12th deposit is at $n = 11$.
+        check:
+          type: value
+          expr: '10000*((101/100)**12 - 1)'
+          value: '1268.250301'
+          tol: 1.0e-6
+    answer: '$h[n] = 1.01^nu[n]$, $y[n] = 10^4\left(1.01^{n+1} - 1\right)u[n]$; about $1268.25$ dollars after 12 deposits'
+    commonMistakes:
+      - >-
+        Using $1.01^{12}$ for twelve deposits but then counting from $n = 1$; the 12th deposit is at $n = 11$.
+    verify:
+      type: dt-convolution
+      n: n
+      x: '100'
+      h: '(101/100)**n'
+      answer: '10000*((101/100)**(n + 1) - 1)'
+      upto: 12
+
+  - id: signals.dt-convolution.p09
+    difficulty: 2
+    statement: 'Find $y[n] = (0.8)^nu[n] * (0.8)^nu[n]$.'
+    hints:
+      - >-
+        The general formula divides by $a - b = 0$ here. Go back to the sum.
+      - >-
+        Every term of $\sum_{k=0}^{n}(0.8)^k(0.8)^{n-k}$ equals $(0.8)^n$.
+    steps:
+      - math: 'y[n] = \sum_{k=0}^{n}(0.8)^k(0.8)^{n-k} = \sum_{k=0}^{n}(0.8)^n'
+        why: The exponents add to $n$ in every term.
+        check:
+          type: value
+          expr: 'Sum((4/5)**k*(4/5)**(3 - k), (k, 0, 3))'
+          value: '4*(4/5)**3'
+      - math: 'y[n] = (n + 1)(0.8)^n\,u[n]'
+        why: $n + 1$ equal terms. The factor $n + 1$ is the discrete cousin of the $t e^{-at}$ that a repeated pole produces in continuous time.
+        check:
+          type: dt-convolution
+          n: n
+          x: '(4/5)**n'
+          h: '(4/5)**n'
+          answer: '(n + 1)*(4/5)**n'
+    answer: '$y[n] = (n + 1)(0.8)^n\,u[n]$'
+    commonMistakes:
+      - >-
+        Applying $\frac{a^{n+1} - b^{n+1}}{a - b}$ with $a = b$, which is $\frac00$.
+      - >-
+        Writing $n(0.8)^n$ and losing the $k = 0$ term.
+    verify:
+      type: dt-convolution
+      n: n
+      x: '(4/5)**n'
+      h: '(4/5)**n'
+      answer: '(n + 1)*(4/5)**n'
+      upto: 10
+
+  - id: signals.dt-convolution.p10
+    difficulty: 3
+    statement: 'A first-order digital filter with $h[n] = \left(\tfrac12\right)^nu[n]$ is driven by the 4-sample pulse $x[n] = u[n] - u[n - 4]$. Find $y[n]$ for all $n$.'
+    hints:
+      - >-
+        Flip and slide: the overlap of $x[k]$ (nonzero on $0 \le k \le 3$) and $h[n - k]$ (nonzero for $k \le n$) changes at $n = 3$.
+      - >-
+        For $0 \le n \le 3$ sum $k = 0..n$; for $n \ge 4$ sum $k = 0..3$.
+    steps:
+      - math: 'n < 0:\quad y[n] = 0'
+        why: The flipped impulse response does not reach the pulse yet.
+      - math: '0 \le n \le 3:\quad y[n] = \sum_{k=0}^{n}\left(\tfrac12\right)^{n-k} = 2 - \left(\tfrac12\right)^n'
+        why: Partial overlap. Substituting $m = n - k$ gives the step response of the filter.
+        check:
+          type: dt-convolution
+          n: n
+          x: '1'
+          h: '(1/2)**n'
+          answer: '2 - (1/2)**n'
+          upto: 3
+      - math: 'n \ge 4:\quad y[n] = \sum_{k=0}^{3}\left(\tfrac12\right)^{n-k} = \left(\tfrac12\right)^n(1 + 2 + 4 + 8) = 15\left(\tfrac12\right)^n'
+        why: Full overlap; the four input samples each contribute a decaying tail. Check at $n = 4$, $15/16 = y[3]/2$.
+        check:
+          type: value
+          expr: 'Sum((1/2)**(4 - k), (k, 0, 3))'
+          value: '15/16'
+    answer: '$y[n] = 0$ for $n < 0$; $2 - \left(\tfrac12\right)^n$ for $0 \le n \le 3$; $15\left(\tfrac12\right)^n$ for $n \ge 4$'
+    commonMistakes:
+      - >-
+        Using one formula for all $n \ge 0$; the summation limits change once the pulse ends.
+      - >-
+        Putting the breakpoint at $n = 4$ in the first case; the last input sample is at $n = 3$.
+    verify:
+      type: dt-convolution
+      n: n
+      x: 'Piecewise((1, n <= 3), (0, True))'
+      h: '(1/2)**n'
+      answer: 'Piecewise((2 - (1/2)**n, n <= 3), (15*(1/2)**n, True))'
+      upto: 12
+
+  - id: signals.dt-convolution.p11
+    difficulty: 3
+    statement: 'A digital channel has impulse response $h = [1, \tfrac12]$ (a direct path and a half-strength echo one sample later). The receiver sees $y = \left[2, 2, \tfrac72, \tfrac32\right]$ on $n = 0, \ldots, 3$. Recover the transmitted $x$ (deconvolution).'
+    hints:
+      - >-
+        Lengths: $L_y = L_x + L_h - 1$, so $x$ has $3$ samples. Write $y[n] = x[n] + \frac12x[n - 1]$.
+      - >-
+        Solve forward: $x[n] = y[n] - \frac12x[n - 1]$, starting with $x[0] = y[0]$.
+    steps:
+      - math: 'y[n] = x[n] + \tfrac12\,x[n - 1],\qquad L_x = 4 - 2 + 1 = 3'
+        why: Convolution with two taps written as an equation in the unknown samples.
+      - math: 'x[0] = 2,\quad x[1] = 2 - \tfrac12(2) = 1,\quad x[2] = \tfrac72 - \tfrac12(1) = 3'
+        why: Each new unknown appears with coefficient $h[0] = 1$, so it can be solved one at a time (this is why $h[0] \neq 0$ matters).
+        check:
+          type: value
+          expr: '7/2 - (2 - 2/2)/2'
+          value: 3
+      - math: 'y[3] = \tfrac12\,x[2] = \tfrac32\ \checkmark'
+        why: The last output is a consistency check; it confirms $x$ has only three samples.
+        check:
+          type: dt-convolution
+          x: [2, 1, 3]
+          h: [1, '1/2']
+          y: [2, 2, '7/2', '3/2']
+    answer: '$x = [2, 1, 3]$ on $n = 0, 1, 2$'
+    commonMistakes:
+      - >-
+        Dividing $y$ by $h$ sample by sample; convolution is not undone by pointwise division in time.
+    verify:
+      type: dt-convolution
+      x: [2, 1, 3]
+      h: [1, '1/2']
+      y: [2, 2, '7/2', '3/2']
+
+  - id: signals.dt-convolution.p12
+    difficulty: 3
+    statement: 'Find $y[n] = \left(\tfrac12\right)^nu[n] * u[n - 2]$.'
+    hints:
+      - >-
+        $u[n - 2] = u[n] * \delta[n - 2]$, so the answer is the step response of $\left(\frac12\right)^nu[n]$ delayed by $2$.
+      - >-
+        The step response is $\left[2 - \left(\frac12\right)^n\right]u[n]$.
+    steps:
+      - math: 'u[n - 2] = u[n] * \delta[n - 2]'
+        why: A shifted step is a step convolved with a shifted impulse.
+      - math: 'y[n] = \left(\left(\tfrac12\right)^nu[n] * u[n]\right) * \delta[n - 2] = s[n - 2]'
+        why: >-
+          Associativity and commutativity: delay the step response $s[n]$ by $2$.
+        check:
+          type: dt-convolution
+          n: n
+          x: '(1/2)**n'
+          h: '1'
+          answer: '2 - (1/2)**n'
+      - math: 'y[n] = \left[2 - \left(\tfrac12\right)^{n-2}\right]u[n - 2]'
+        why: Replace $n$ by $n - 2$ everywhere, including in the step. So $y[0] = y[1] = 0$ and $y[2] = 1$.
+        check:
+          type: dt-convolution
+          n: n
+          x: '(1/2)**n'
+          h: 'Piecewise((0, n < 2), (1, True))'
+          answer: 'Piecewise((0, n < 2), (2 - (1/2)**(n - 2), True))'
+    answer: '$y[n] = \left[2 - \left(\tfrac12\right)^{n-2}\right]u[n - 2]$'
+    commonMistakes:
+      - >-
+        Shifting the formula but not the step, giving nonzero values at $n = 0, 1$.
+      - >-
+        Writing $2 - \left(\frac12\right)^n$ times $u[n - 2]$ (shifting only the step).
+    verify:
+      type: dt-convolution
+      n: n
+      x: '(1/2)**n'
+      h: 'Piecewise((0, n < 2), (1, True))'
+      answer: 'Piecewise((0, n < 2), (2 - (1/2)**(n - 2), True))'
+      upto: 12

@@ -1,0 +1,530 @@
+topic: signals.system-properties
+problems:
+  - id: signals.system-properties.p01
+    difficulty: 1
+    statement: 'Is the system $y(t) = 3x(t) + 2$ linear? Is it time-invariant?'
+    hints:
+      - >-
+        A linear system must map the zero input to the zero output.
+      - >-
+        For time invariance, compare the response to $x(t - t_0)$ with $y(t - t_0)$.
+    steps:
+      - math: 'x = 0\ \Rightarrow\ y = 2 \neq 0'
+        why: Setting $a = b = 0$ in the superposition test shows every linear system sends $0$ to $0$. This one does not, so it is not linear.
+        check:
+          type: system-props
+          var: t
+          system: '3*x(t) + 2'
+          linear: false
+      - math: 'x(t - t_0) \mapsto 3x(t - t_0) + 2 = y(t - t_0)'
+        why: The rule has no explicit $t$ outside $x$, so shifting the input simply shifts the output. It is time-invariant.
+        check:
+          type: system-props
+          var: t
+          system: '3*x(t) + 2'
+          time-invariant: true
+    answer: 'Not linear (it is affine: $0 \mapsto 2$); time-invariant'
+    commonMistakes:
+      - >-
+        Calling it linear because $3x + 2$ is a straight-line graph. In systems language that is incrementally linear, not linear.
+    verify:
+      type: system-props
+      var: t
+      system: '3*x(t) + 2'
+      linear: false
+      time-invariant: true
+      causal: true
+      memoryless: true
+
+  - id: signals.system-properties.p02
+    difficulty: 1
+    statement: 'Classify the ideal delay $y(t) = x(t - 2)$: is it memoryless, causal, linear, time-invariant?'
+    hints:
+      - >-
+        Which input time does $y(t_0)$ use?
+      - >-
+        $y(t_0) = x(t_0 - 2)$, a value from $2$ seconds ago.
+    steps:
+      - math: 'y(t_0) = x(t_0 - 2)'
+        why: The output uses the input $2$ s in the past. That is memory, but only of the past, so the system is causal and not memoryless.
+        check:
+          type: system-props
+          var: t
+          system: 'x(t - 2)'
+          causal: true
+          memoryless: false
+      - math: 'a x_1 + b x_2 \mapsto a x_1(t - 2) + b x_2(t - 2)'
+        why: Delaying a combination equals combining the delays, so it is linear.
+        check:
+          type: system-props
+          var: t
+          system: 'x(t - 2)'
+          linear: true
+      - math: 'x(t - t_0) \mapsto x(t - t_0 - 2) = y(t - t_0)'
+        why: Two delays commute, so it is time-invariant. The ideal delay is the simplest LTI system with memory.
+        check:
+          type: system-props
+          var: t
+          system: 'x(t - 2)'
+          time-invariant: true
+    answer: 'Has memory, causal, linear, time-invariant'
+    commonMistakes:
+      - >-
+        Calling a delay memoryless because it does not change the shape of the signal. It needs to store $2$ s of input.
+    verify:
+      type: system-props
+      var: t
+      system: 'x(t - 2)'
+      linear: true
+      time-invariant: true
+      causal: true
+      memoryless: false
+
+  - id: signals.system-properties.p03
+    difficulty: 1
+    statement: 'Classify the first-difference system $y[n] = x[n] - x[n - 1]$.'
+    hints:
+      - >-
+        Look at which samples are used and whether $n$ appears outside $x[\cdot]$.
+      - >-
+        It uses the current and the previous sample, combined linearly with constant coefficients.
+    steps:
+      - math: 'y[n_0] \text{ uses } x[n_0],\ x[n_0 - 1]'
+        why: The previous sample means memory; no future samples means causal.
+        check:
+          type: system-props
+          var: n
+          system: 'x(n) - x(n - 1)'
+          discrete: true
+          causal: true
+          memoryless: false
+      - math: 'x[n - n_0] \mapsto x[n - n_0] - x[n - n_0 - 1] = y[n - n_0]'
+        why: Constant coefficients and pure shifts make it time-invariant; a difference of linear terms is linear.
+        check:
+          type: system-props
+          var: n
+          system: 'x(n) - x(n - 1)'
+          discrete: true
+          linear: true
+          time-invariant: true
+    answer: 'LTI, causal, with memory'
+    commonMistakes:
+      - >-
+        Treating the minus sign as a source of nonlinearity. Subtracting values of $x$ with fixed coefficients is still linear.
+    verify:
+      type: system-props
+      var: n
+      system: 'x(n) - x(n - 1)'
+      discrete: true
+      linear: true
+      time-invariant: true
+      causal: true
+      memoryless: false
+
+  - id: signals.system-properties.p04
+    difficulty: 1
+    statement: 'Show that $y(t) = t\,x(t)$ is linear but not time-invariant.'
+    hints:
+      - >-
+        For linearity, put $ax_1 + bx_2$ into the rule.
+      - >-
+        For time invariance, compute the response to $x(t - t_0)$ and compare it with $y(t - t_0) = (t - t_0)x(t - t_0)$.
+    steps:
+      - math: 'T\{ax_1 + bx_2\} = t\,(ax_1 + bx_2) = a\,t x_1 + b\,t x_2'
+        why: Multiplication by a fixed function of time distributes over the combination.
+        check:
+          type: system-props
+          var: t
+          system: 't*x(t)'
+          linear: true
+      - math: 'x(t - t_0) \mapsto t\,x(t - t_0) \neq (t - t_0)\,x(t - t_0) = y(t - t_0)'
+        why: The gain $t$ stays tied to the clock while the input moves. They differ by $t_0x(t - t_0)$, so the system is time-varying.
+        check:
+          type: equal
+          lhs: 't*exp(-(t - 1)**2) - (t - 1)*exp(-(t - 1)**2)'
+          rhs: 'exp(-(t - 1)**2)'
+          domain: [-3, 3]
+      - math: 'y(t_0) = t_0\,x(t_0)'
+        why: Only the present input value is used, so it is memoryless (and therefore causal).
+        check:
+          type: system-props
+          var: t
+          system: 't*x(t)'
+          time-invariant: false
+          memoryless: true
+    answer: 'Linear, time-varying, memoryless, causal'
+    commonMistakes:
+      - >-
+        Writing $y(t - t_0) = t\,x(t - t_0)$: every $t$ in the rule must be replaced, including the gain.
+    verify:
+      type: system-props
+      var: t
+      system: 't*x(t)'
+      linear: true
+      time-invariant: false
+      causal: true
+      memoryless: true
+
+  - id: signals.system-properties.p05
+    difficulty: 2
+    statement: 'An RF power meter uses a square-law detector, $y(t) = x^2(t)$. Is it linear? Time-invariant? Memoryless? BIBO stable?'
+    hints:
+      - >-
+        Test homogeneity: what does the input $2x$ produce?
+      - >-
+        For stability, bound $\lvert y\rvert$ when $\lvert x\rvert \le B$.
+    steps:
+      - math: '2x \mapsto 4x^2 \neq 2x^2'
+        why: Doubling the input quadruples the output, so homogeneity fails and the detector is nonlinear (which is exactly why it can measure power).
+        check:
+          type: system-props
+          var: t
+          system: 'x(t)**2'
+          linear: false
+      - math: 'x(t - t_0) \mapsto x^2(t - t_0) = y(t - t_0)'
+        why: >-
+          No explicit time dependence: time-invariant. Only $x(t)$ is used: memoryless.
+        check:
+          type: system-props
+          var: t
+          system: 'x(t)**2'
+          time-invariant: true
+          memoryless: true
+      - math: '\lvert x\rvert \le B\ \Rightarrow\ \lvert y\rvert \le B^2'
+        why: A bounded input gives a bounded output, so it is BIBO stable. Stability does not need linearity.
+    answer: 'Nonlinear, time-invariant, memoryless (so causal), BIBO stable'
+    commonMistakes:
+      - >-
+        Checking additivity with $x_2 = 0$ only; the cross term $2x_1x_2$ shows up only for two nonzero inputs.
+    verify:
+      type: system-props
+      var: t
+      system: 'x(t)**2'
+      linear: false
+      time-invariant: true
+      causal: true
+      memoryless: true
+
+  - id: signals.system-properties.p06
+    difficulty: 2
+    statement: 'Classify the time-reversal system $y(t) = x(-t)$: memoryless, causal, linear, time-invariant?'
+    hints:
+      - >-
+        Evaluate $y(-1)$: which input time does it need?
+      - >-
+        For time invariance, compare the response to $x(t - t_0)$, which is $x(-t - t_0)$, with $y(t - t_0) = x(-(t - t_0))$.
+    steps:
+      - math: 'y(-1) = x(1)'
+        why: The output at $t = -1$ needs the input at the future time $t = 1$, so the system is not causal, and it has memory.
+        check:
+          type: system-props
+          var: t
+          system: 'x(-t)'
+          causal: false
+          memoryless: false
+      - math: 'x(t - t_0) \mapsto x(-t - t_0),\qquad y(t - t_0) = x(-t + t_0)'
+        why: Delaying the input advances the output. The two agree only for $t_0 = 0$, so the system is time-varying.
+        check:
+          type: system-props
+          var: t
+          system: 'x(-t)'
+          time-invariant: false
+      - math: 'ax_1 + bx_2 \mapsto ax_1(-t) + bx_2(-t)'
+        why: Relocating values of the input is linear.
+        check:
+          type: system-props
+          var: t
+          system: 'x(-t)'
+          linear: true
+    answer: 'Linear, not time-invariant, not causal, has memory'
+    commonMistakes:
+      - >-
+        Writing $y(t - t_0) = x(-t - t_0)$ by shifting inside the argument instead of replacing $t$ by $t - t_0$.
+      - >-
+        Calling it causal because it uses $x$ at "$-t$", which sounds like the past. For $t < 0$, $-t$ is in the future.
+    verify:
+      type: system-props
+      var: t
+      system: 'x(-t)'
+      linear: true
+      time-invariant: false
+      causal: false
+      memoryless: false
+
+  - id: signals.system-properties.p07
+    difficulty: 2
+    statement: 'An AM transmitter forms $y(t) = x(t)\cos(10^4 t)$ from the audio message $x(t)$. Classify the modulator (memoryless, causal, linear, time-invariant) and show it is BIBO stable.'
+    hints:
+      - >-
+        Multiplication by a fixed known function of time: think of $t\,x(t)$.
+      - >-
+        Delay the message by $t_0$. Does the carrier move with it?
+    steps:
+      - math: 'ax_1 + bx_2 \mapsto (ax_1 + bx_2)\cos(10^4 t) = ay_1 + by_2'
+        why: Multiplying by a fixed function distributes over the combination, so the modulator is linear.
+        check:
+          type: system-props
+          var: t
+          system: 'x(t)*cos(10000*t)'
+          linear: true
+      - math: 'x(t - t_0) \mapsto x(t - t_0)\cos(10^4 t) \neq x(t - t_0)\cos(10^4(t - t_0))'
+        why: The carrier stays on the clock while the message moves, so the modulator is time-varying. (This is why modulation can shift a spectrum, which no LTI system can do.)
+        check:
+          type: system-props
+          var: t
+          system: 'x(t)*cos(10000*t)'
+          time-invariant: false
+      - math: '\lvert y(t)\rvert = \lvert x(t)\rvert\,\lvert\cos(10^4 t)\rvert \le B_x'
+        why: The carrier has magnitude at most $1$, so a bounded message gives a bounded output. It uses only $x(t)$ at the same instant, so it is memoryless and causal.
+        check:
+          type: system-props
+          var: t
+          system: 'x(t)*cos(10000*t)'
+          memoryless: true
+          causal: true
+    answer: 'Linear, time-varying, memoryless, causal, BIBO stable'
+    commonMistakes:
+      - >-
+        Calling the modulator nonlinear because it involves a product. The product is with a fixed carrier, not with another copy of $x$.
+    verify:
+      type: system-props
+      var: t
+      system: 'x(t)*cos(10000*t)'
+      linear: true
+      time-invariant: false
+      causal: true
+      memoryless: true
+
+  - id: signals.system-properties.p08
+    difficulty: 2
+    statement: 'A weather station smooths hourly temperature readings with the centered average $y[n] = \tfrac13\left(x[n - 1] + x[n] + x[n + 1]\right)$. Classify it, and give a causal version that can run in real time.'
+    hints:
+      - >-
+        Which sample makes it non-causal?
+      - >-
+        Delaying the whole output by one sample removes the look-ahead.
+    steps:
+      - math: 'x[n - n_0] \mapsto \tfrac13\left(x[n - 1 - n_0] + x[n - n_0] + x[n + 1 - n_0]\right) = y[n - n_0]'
+        why: Constant weights and pure shifts make the system linear and time-invariant.
+        check:
+          type: system-props
+          var: n
+          system: '(x(n - 1) + x(n) + x(n + 1))/3'
+          discrete: true
+          linear: true
+          time-invariant: true
+      - math: 'y[n] \text{ uses } x[n + 1]'
+        why: The next hour's reading is needed, so the system is not causal (and it has memory).
+        check:
+          type: system-props
+          var: n
+          system: '(x(n - 1) + x(n) + x(n + 1))/3'
+          discrete: true
+          causal: false
+          memoryless: false
+      - math: 'y_c[n] = y[n - 1] = \tfrac13\left(x[n - 2] + x[n - 1] + x[n]\right)'
+        why: The one-sample-delayed average uses only present and past readings, so it is causal, at the cost of one hour of latency.
+        check:
+          type: system-props
+          var: n
+          system: '(x(n - 2) + x(n - 1) + x(n))/3'
+          discrete: true
+          causal: true
+    answer: 'LTI, non-causal, with memory, stable; causal version $y_c[n] = \tfrac13\left(x[n - 2] + x[n - 1] + x[n]\right)$'
+    commonMistakes:
+      - >-
+        Thinking that averaging makes a system nonlinear. Averaging with fixed weights is linear.
+    verify:
+      type: system-props
+      var: n
+      system: '(x(n - 1) + x(n) + x(n + 1))/3'
+      discrete: true
+      linear: true
+      time-invariant: true
+      causal: false
+      memoryless: false
+
+  - id: signals.system-properties.p09
+    difficulty: 2
+    statement: 'A room adds an echo: $y(t) = x(t) + 0.5\,x(t - 0.2)$, with $t$ in seconds. Classify it, find an output bound for $\lvert x\rvert \le B$, and say whether it is invertible.'
+    hints:
+      - >-
+        The echo is a sum of two delayed copies with constant gains.
+      - >-
+        For the bound, use the triangle inequality. For invertibility, solve for $x(t)$ in terms of $y(t)$ and $x(t - 0.2)$ and iterate.
+    steps:
+      - math: 'y(t_0) \text{ uses } x(t_0),\ x(t_0 - 0.2)'
+        why: >-
+          Present and past only: causal, with memory. Constant gains and pure delays: LTI.
+        check:
+          type: system-props
+          var: t
+          system: 'x(t) + x(t - 1/5)/2'
+          linear: true
+          time-invariant: true
+          causal: true
+          memoryless: false
+      - math: '\lvert y\rvert \le \lvert x(t)\rvert + 0.5\lvert x(t - 0.2)\rvert \le 1.5B'
+        why: Triangle inequality; a bounded input gives a bounded output, so the room is BIBO stable.
+        check:
+          type: value
+          expr: '1 + 1/2'
+          value: '3/2'
+      - math: 'x(t) = y(t) - 0.5\,x(t - 0.2) = y(t) - 0.5\,y(t - 0.2) + 0.25\,y(t - 0.4) - \cdots'
+        why: Back-substituting gives a convergent series (the echo gain $0.5 < 1$), so the input can be recovered from the output and the system is invertible. Echo cancellers implement this inverse.
+    answer: 'LTI, causal, with memory, BIBO stable ($\lvert y\rvert \le 1.5B$), invertible'
+    commonMistakes:
+      - >-
+        Bounding the output by $B$ instead of $1.5B$; the echo can add to the direct sound.
+    verify:
+      type: system-props
+      var: t
+      system: 'x(t) + x(t - 1/5)/2'
+      linear: true
+      time-invariant: true
+      causal: true
+      memoryless: false
+
+  - id: signals.system-properties.p10
+    difficulty: 3
+    statement: 'The downsampler $y[n] = x[2n]$ keeps every other sample. Show that it is linear but neither time-invariant nor causal, and that it is not invertible.'
+    hints:
+      - >-
+        For time invariance, compare the response to $x[n - 1]$ with $y[n - 1]$.
+      - >-
+        For causality, look at $y[3]$. For invertibility, find a nonzero input with zero output.
+    steps:
+      - math: 'x[n - 1] \mapsto x[2n - 1],\qquad y[n - 1] = x[2n - 2]'
+        why: A one-sample delay of the input picks out the odd samples instead of a shifted copy of the even ones. The two differ, so the system is time-varying.
+        check:
+          type: system-props
+          var: n
+          system: 'x(2*n)'
+          discrete: true
+          time-invariant: false
+      - math: 'y[3] = x[6]'
+        why: The output at time $3$ needs the input at time $6$, in the future. Not causal.
+        check:
+          type: system-props
+          var: n
+          system: 'x(2*n)'
+          discrete: true
+          causal: false
+          linear: true
+      - math: 'x[n] = \delta[n - 1]\ \Rightarrow\ y[n] = \delta[2n - 1] = 0\ \text{for all } n'
+        why: >-
+          $2n - 1$ is never $0$, so this nonzero input gives the zero output, which the zero input also gives. Two inputs, one output: not invertible.
+    answer: 'Linear; not time-invariant, not causal, not invertible'
+    commonMistakes:
+      - >-
+        Thinking a delay of one input sample delays the output by one sample; for a downsampler it delays the output by half a sample, which does not exist.
+      - >-
+        Calling it causal because no future index appears explicitly; $2n > n$ for $n > 0$.
+    verify:
+      type: system-props
+      var: n
+      system: 'x(2*n)'
+      discrete: true
+      linear: true
+      time-invariant: false
+      causal: false
+      memoryless: false
+
+  - id: signals.system-properties.p11
+    difficulty: 3
+    statement: 'Classify $y(t) = x(t)\,x(t - 1)$ (memoryless, causal, linear, time-invariant), giving a counterexample for every property that fails.'
+    hints:
+      - >-
+        For linearity, try the constant input $x = 1$ and then $x = 2$.
+      - >-
+        For time invariance, note that the input appears only as $x(t)$ and $x(t - 1)$, and $t$ appears nowhere else.
+    steps:
+      - math: 'x = 1 \mapsto y = 1,\qquad x = 2 \mapsto y = 4 \neq 2'
+        why: Homogeneity fails, so the system is nonlinear.
+        check:
+          type: system-props
+          var: t
+          system: 'x(t)*x(t - 1)'
+          linear: false
+      - math: 'x(t - t_0) \mapsto x(t - t_0)\,x(t - 1 - t_0) = y(t - t_0)'
+        why: >-
+          Only shifts of $t$ inside $x$, no explicit $t$: time-invariant.
+        check:
+          type: system-props
+          var: t
+          system: 'x(t)*x(t - 1)'
+          time-invariant: true
+      - math: 'y(t_0) \text{ uses } x(t_0) \text{ and } x(t_0 - 1)'
+        why: >-
+          It needs the value $1$ s ago: memory, but causal.
+        check:
+          type: system-props
+          var: t
+          system: 'x(t)*x(t - 1)'
+          causal: true
+          memoryless: false
+    answer: 'Nonlinear, time-invariant, causal, with memory'
+    commonMistakes:
+      - >-
+        Testing linearity only for additivity with special inputs that happen to work. A single failing pair is a proof of nonlinearity; a few passing pairs prove nothing.
+    verify:
+      type: system-props
+      var: t
+      system: 'x(t)*x(t - 1)'
+      linear: false
+      time-invariant: true
+      causal: true
+      memoryless: false
+
+  - id: signals.system-properties.p12
+    difficulty: 3
+    statement: 'The even-part extractor is $y(t) = \tfrac12\left[x(t) + x(-t)\right]$. Classify it (memoryless, causal, linear, time-invariant) and decide whether it is invertible.'
+    hints:
+      - >-
+        It is a combination of the identity and time reversal. Which properties survive?
+      - >-
+        For invertibility, find a nonzero input whose even part is zero.
+    steps:
+      - math: 'ax_1 + bx_2 \mapsto a\,\tfrac12[x_1(t) + x_1(-t)] + b\,\tfrac12[x_2(t) + x_2(-t)]'
+        why: A sum of linear systems is linear.
+        check:
+          type: system-props
+          var: t
+          system: '(x(t) + x(-t))/2'
+          linear: true
+      - math: 'y(-2) = \tfrac12[x(-2) + x(2)]'
+        why: >-
+          The output at $t = -2$ needs the future value $x(2)$: not causal, and it has memory.
+        check:
+          type: system-props
+          var: t
+          system: '(x(t) + x(-t))/2'
+          causal: false
+          memoryless: false
+      - math: 'x(t - t_0) \mapsto \tfrac12[x(t - t_0) + x(-t - t_0)] \neq y(t - t_0) = \tfrac12[x(t - t_0) + x(-t + t_0)]'
+        why: The reversed term moves the wrong way, so the system is time-varying. (It treats $t = 0$ as special, the center of symmetry.)
+        check:
+          type: system-props
+          var: t
+          system: '(x(t) + x(-t))/2'
+          time-invariant: false
+      - math: 'x(t) = t e^{-t^2}\ \Rightarrow\ y(t) = 0'
+        why: >-
+          Every odd signal has zero even part, so it is indistinguishable from the zero input: the system is not invertible.
+        check:
+          type: equal
+          lhs: '(t*exp(-t**2) + (-t)*exp(-(-t)**2))/2'
+          rhs: '0'
+          domain: [-3, 3]
+    answer: 'Linear; not time-invariant, not causal, has memory, not invertible'
+    commonMistakes:
+      - >-
+        Assuming a sum of an LTI system (the identity) and another system is LTI. Time reversal spoils time invariance for the sum.
+    verify:
+      type: system-props
+      var: t
+      system: '(x(t) + x(-t))/2'
+      linear: true
+      time-invariant: false
+      causal: false
+      memoryless: false

@@ -1,8 +1,136 @@
 ---
 id: signals.fourier-series-properties
 title: Fourier series properties and Parseval
-status: planned
+status: ready
 prerequisites:
   - signals.exponential-fourier-series
-estMinutes: 35
+  - signals.signal-transformations
+estMinutes: 50
+description: Get new Fourier series from known ones with the shift, reversal, scaling, differentiation and multiplication properties, and count average power harmonic by harmonic with Parseval's relation.
+flags: [important-ee]
+summary:
+  - label: Time shift
+    tex: 'x(t - t_0) \longleftrightarrow c_n e^{-jn\omega_0 t_0}'
+  - label: Time reversal and scaling
+    tex: 'x(-t) \longleftrightarrow c_{-n},\qquad x(at)\ (a > 0) \longleftrightarrow c_n\ \text{at}\ \omega_0 \to a\omega_0'
+  - label: Differentiation
+    tex: '\frac{dx}{dt} \longleftrightarrow jn\omega_0\,c_n'
+  - label: Multiplication
+    tex: 'x(t)y(t) \longleftrightarrow \sum_{k} c_k d_{n-k}'
+  - label: Parseval
+    tex: 'P = \frac1T\int_T \lvert x(t)\rvert^2\,dt = \sum_{n=-\infty}^{\infty}\lvert c_n\rvert^2'
 ---
+
+## Why properties beat integrals
+
+Every Fourier coefficient can be computed from the analysis integral, but most of the time you should not. Engineers keep a short list of series they know by heart (square wave, pulse train, impulse train, sawtooth) and a short list of **properties** that say how the coefficients change when the signal is shifted, flipped, stretched, differentiated or multiplied. Combining the two gives new series in a line or two and, just as important, tells you *why* the spectrum looks the way it does.
+
+Throughout, $x(t) \longleftrightarrow c_n$ means "$x$ is $T$-periodic with exponential Fourier coefficients $c_n$", $\omega_0 = 2\pi/T$, and $y(t) \longleftrightarrow d_n$ is a second signal with the same period.
+
+## The property table
+
+<Theorem name="Fourier series properties">
+| Signal | Coefficients | Comment |
+| --- | --- | --- |
+| $Ax(t) + By(t)$ | $Ac_n + Bd_n$ | linearity |
+| $x(t - t_0)$ | $e^{-jn\omega_0 t_0}c_n$ | magnitude unchanged, linear phase |
+| $e^{jM\omega_0 t}x(t)$ | $c_{n - M}$ | frequency shift: the spectrum slides $M$ places |
+| $x(-t)$ | $c_{-n}$ | time reversal |
+| $x(at)$, $a > 0$ | $c_n$, with fundamental $a\omega_0$ | same list, new frequencies |
+| $\overline{x(t)}$ | $\overline{c_{-n}}$ | so real $x$ has $c_{-n} = \overline{c_n}$ |
+| $x^{\prime}(t)$ | $jn\omega_0\,c_n$ | high harmonics amplified |
+| $\int_{-\infty}^t x$ (needs $c_0 = 0$) | $\dfrac{c_n}{jn\omega_0}$, $n \ne 0$ | high harmonics attenuated |
+| $x(t)y(t)$ | $\sum_k c_kd_{n - k}$ | discrete convolution of the lists |
+| $\frac1T\int_T x(\tau)y(t - \tau)\,d\tau$ | $c_nd_n$ | periodic convolution |
+</Theorem>
+
+Each line follows from the analysis integral by a substitution. For the shift, put $u = t - t_0$:
+$$
+\frac1T\int_T x(t - t_0)e^{-jn\omega_0 t}\,dt = e^{-jn\omega_0 t_0}\cdot\frac1T\int_T x(u)e^{-jn\omega_0 u}\,du.
+$$
+For the derivative, differentiate the synthesis sum term by term: $\frac{d}{dt}c_ne^{jn\omega_0 t} = jn\omega_0c_ne^{jn\omega_0 t}$. (Term-by-term differentiation is legitimate when the result is itself a valid series, possibly one containing impulses.)
+
+<KeyIdea>Shifting in time only rotates the phases; differentiating multiplies by $jn\omega_0$, which is why sharp edges and corners mean strong high harmonics.</KeyIdea>
+
+## Parseval: power, harmonic by harmonic
+
+<Theorem name="Parseval's relation for Fourier series">
+If $x$ is $T$-periodic with coefficients $c_n$, its average power is
+$$
+P = \frac1T\int_T \lvert x(t)\rvert^2\,dt = \sum_{n=-\infty}^{\infty} \lvert c_n\rvert^2.
+$$
+</Theorem>
+
+Proof sketch: write $\lvert x\rvert^2 = x\bar x = \sum_k\sum_n c_k\overline{c_n}e^{j(k - n)\omega_0 t}$ and average over a period; orthogonality keeps only the $k = n$ terms. Physically: the harmonics are orthogonal, so their powers simply add, with no cross terms. For a real signal the $n$-th harmonic pair is a sinusoid of amplitude $2\lvert c_n\rvert$, whose power is $\frac{(2\lvert c_n\rvert)^2}{2} = 2\lvert c_n\rvert^2$, the same as the $\pm n$ terms of the sum.
+
+## Worked examples
+
+<WorkedExample title="Shifting a square wave">
+The odd square wave $s(t)$ ($+1$ on $0 < t < 1$, $-1$ on $-1 < t < 0$, $T = 2$) has $c_n = \frac{1 - (-1)^n}{jn\pi}$. Find the coefficients of the even square wave $x(t) = s\left(t + \frac12\right)$, which is $+1$ for $\lvert t\rvert < \frac12$.
+
+<Solution>
+With $t_0 = -\frac12$ and $\omega_0 = \pi$, the shift property multiplies by $e^{-jn\pi(-1/2)} = e^{jn\pi/2} = j^n$:
+$$
+x \longleftrightarrow j^n\,\frac{1 - (-1)^n}{jn\pi} = \frac{2j^{n-1}}{n\pi}\ (n\ \text{odd}).
+$$
+For $n = 1$: $\frac{2}{\pi}$; $n = 3$: $\frac{2j^2}{3\pi} = -\frac{2}{3\pi}$; $n = -1$: $\frac{2j^{-2}}{-\pi} = \frac{2}{\pi}$. The coefficients are now real (the new wave is even), with alternating signs, and $\lvert c_n\rvert$ did not change: shifting never changes the magnitude spectrum.
+</Solution>
+</WorkedExample>
+
+<WorkedExample title="A triangle wave by differentiation">
+Let $x(t)$ be the triangle wave with $x(t) = 1 - 2\lvert t\rvert$ on $-\frac12 < t < \frac12$, period $T = 1$. Find its coefficients without integrating by parts.
+
+<Solution>
+$x^{\prime}(t)$ is a square wave: $+2$ on $-\frac12 < t < 0$ and $-2$ on $0 < t < \frac12$. That is $-2$ times an odd unit square wave of period $1$, whose coefficients (by the same computation as above, with $\omega_0 = 2\pi$) are $\frac{1 - (-1)^n}{jn\pi}$. So $x^{\prime} \longleftrightarrow -\frac{2(1 - (-1)^n)}{jn\pi}$. Dividing by $jn\omega_0 = j2\pi n$:
+$$
+c_n = \frac{-2(1 - (-1)^n)}{jn\pi\cdot j2\pi n} = \frac{1 - (-1)^n}{n^2\pi^2} = \frac{2}{n^2\pi^2}\ (n\ \text{odd}),
+$$
+and $c_0 = \frac12$ (the average height of the triangle), which the derivative cannot tell us and must be found directly. The $1/n^2$ decay appears automatically: one integration of a $1/n$ spectrum.
+</Solution>
+</WorkedExample>
+
+<WorkedExample title="Parseval sums a series">
+Use the sawtooth $x(t) = t$ on $-1 < t < 1$ ($T = 2$, $c_n = \frac{j(-1)^n}{n\pi}$, $c_0 = 0$) to find $\sum_{n=1}^{\infty}\frac{1}{n^2}$.
+
+<Solution>
+Average power from the time side: $P = \frac12\int_{-1}^{1}t^2\,dt = \frac13$. From the coefficients: $\sum_{n \ne 0}\lvert c_n\rvert^2 = 2\sum_{n=1}^\infty\frac{1}{n^2\pi^2}$. Setting them equal,
+$$
+\frac{2}{\pi^2}\sum_{n=1}^\infty\frac1{n^2} = \frac13 \quad\Longrightarrow\quad \sum_{n=1}^\infty\frac{1}{n^2} = \frac{\pi^2}{6}.
+$$
+</Solution>
+</WorkedExample>
+
+<WorkedExample title="Capacitor current from a triangle voltage">
+A $1\ \mu$F capacitor is driven by a triangle-wave voltage whose coefficients are $V_n = \frac{2}{n^2\pi^2}$ V for odd $n$ (the previous example, period $T = 1$ ms, so $\omega_0 = 2\pi\times10^3$ rad/s). Find the coefficients $I_n$ of the current and the amplitude of its fundamental.
+
+<Solution>
+$i = C\frac{dv}{dt}$, so the differentiation property gives
+$$
+I_n = C\cdot jn\omega_0\cdot V_n = 10^{-6}\cdot jn\cdot2\pi\cdot10^3\cdot\frac{2}{n^2\pi^2} = \frac{4j\times10^{-3}}{n\pi}\ \text{A}\quad(n\ \text{odd}).
+$$
+The current is a square wave (of course: the voltage slope is piecewise constant), and its harmonics fall only like $1/n$. The fundamental has amplitude $2\lvert I_1\rvert = \frac{8}{\pi}$ mA $\approx 2.55$ mA.
+</Solution>
+</WorkedExample>
+
+<Callout kind="ee" title="Why an EE cares">
+- Parseval is how you budget power: the fraction of a signal's power in the passband of a filter, the power wasted in harmonics, the THD of an amplifier (next lessons) are all sums of $\lvert c_n\rvert^2$.
+- The derivative property explains EMI. A trapezoidal clock edge has a spectrum that falls at $-20$ dB/decade up to a corner set by the period and at $-40$ dB/decade beyond a corner set by the rise time; slowing the edges is the standard fix for radiated emissions.
+- Multiplication becomes convolution of spectra: mixing, chopping and modulation all spread a spectrum into copies around new centre frequencies.
+</Callout>
+
+<Callout kind="warning">
+- The time-shift factor depends on $n$: $e^{-jn\omega_0t_0}$, not $e^{-j\omega_0 t_0}$.
+- The integration property needs $c_0 = 0$; otherwise the running integral grows and is not periodic. And the derivative trick never gives $c_0$: compute it directly.
+- Time scaling keeps the coefficients and changes the frequencies. Do not also rescale $c_n$.
+- In Parseval, sum over **both** positive and negative $n$ (or double the positive sum for a real signal and add $\lvert c_0\rvert^2$ once).
+</Callout>
+
+<Callout kind="tip" title="Differentiate down to impulses">
+For any piecewise-linear periodic signal (trapezoids, triangles, staircases), differentiate until you reach impulses. An impulse train of area $A$ at $t = t_k$ (period $T$) has coefficients $\frac{A}{T}e^{-jn\omega_0 t_k}$ with no integral at all, and each differentiation is undone by dividing by $jn\omega_0$. Each jump in $x$ contributes $\frac{\text{jump}}{T}e^{-jn\omega_0 t_k}$ to the coefficients of $x^{\prime}$; each kink contributes to $x^{\prime\prime}$. This is how a spectrum's high-frequency roll-off is read straight off the waveform's worst discontinuity.
+</Callout>
+
+## Further reading
+
+- Alan V. Oppenheim, MIT RES.6-007, [Lecture 9: Fourier transform properties](https://ocw.mit.edu/courses/res-6-007-signals-and-systems-spring-2011/403577752d3007ed4ea30e8c61cf90d7_MITRES_6_007S11_lec09.pdf), with the parallel Fourier series table in Oppenheim and Willsky §3.5 (Table 3.1).
+- Baraniuk et al., *Signals and Systems*, [Properties of the CTFS](https://eng.libretexts.org/Bookshelves/Electrical_Engineering/Signal_Processing_and_Modeling/Signals_and_Systems_(Baraniuk_et_al.)/06%3A_Continuous_Time_Fourier_Series_(CTFS)/6.04%3A_Properties_of_the_CTFS) (LibreTexts).
+- Jeffrey Fessler, University of Michigan EECS 316, [summary of transform properties](https://web.eecs.umich.edu/~fessler/course/316/summary2.pdf).

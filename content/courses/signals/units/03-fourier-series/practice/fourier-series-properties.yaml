@@ -1,0 +1,425 @@
+topic: signals.fourier-series-properties
+problems:
+  - id: signals.fourier-series-properties.p01
+    difficulty: 1
+    statement: 'The triangle wave $x(t) = \lvert t\rvert$ on $-1 < t < 1$ (period $2$) has $c_0 = \frac12$ and $c_n = \dfrac{(-1)^n - 1}{n^2\pi^2}$. Find the coefficients of $y(t) = x\left(t - \tfrac12\right)$.'
+    hints:
+      - >-
+        Time shift: $x(t - t_0) \longleftrightarrow e^{-jn\omega_0 t_0}c_n$.
+      - >-
+        Here $\omega_0 = \pi$ and $t_0 = \frac12$, so the factor is $e^{-jn\pi/2} = (-j)^n$.
+    steps:
+      - math: '\omega_0 = \frac{2\pi}{2} = \pi,\qquad t_0 = \tfrac12'
+        why: Read the period and the delay.
+      - math: 'd_n = e^{-jn\pi/2}\,\frac{(-1)^n - 1}{n^2\pi^2},\qquad d_0 = c_0 = \tfrac12'
+        why: The shift multiplies each coefficient by a phase factor that grows linearly with $n$. At $n = 0$ the factor is $1$, so the average is unchanged.
+        check:
+          type: value
+          expr: '(Integral((Rational(1, 2) - t)*exp(-I*pi*t), (t, -Rational(1, 2), Rational(1, 2))) + Integral((t - Rational(1, 2))*exp(-I*pi*t), (t, Rational(1, 2), Rational(3, 2))))/2'
+          value: 'exp(-I*pi/2)*(-2)/pi**2'
+      - math: '\lvert d_n\rvert = \lvert c_n\rvert'
+        why: A delay changes only phases; the magnitude spectrum is identical.
+    answer: '$d_0 = \frac12$, $d_n = e^{-jn\pi/2}\dfrac{(-1)^n - 1}{n^2\pi^2} = (-j)^n\dfrac{(-1)^n - 1}{n^2\pi^2}$'
+    commonMistakes:
+      - >-
+        Using $e^{-j\omega_0 t_0}$ for every $n$; the phase factor is $e^{-jn\omega_0 t_0}$.
+      - >-
+        Using $e^{+jn\omega_0 t_0}$ for a delay. A delay $t - t_0$ with $t_0 > 0$ gives a negative exponent.
+    verify:
+      type: fourier-coeffs
+      t: t
+      x: 'Abs(t - Rational(1, 2))'
+      T: 2
+      start: '-1/2'
+      c0: '1/2'
+      cn: 'exp(-I*n*pi/2)*((-1)**n - 1)/(n**2*pi**2)'
+
+  - id: signals.fourier-series-properties.p02
+    difficulty: 1
+    statement: 'The sawtooth $x(t) = t$ on $-1 < t < 1$ (period $2$) has $c_n = \dfrac{j(-1)^n}{n\pi}$. Find the period, fundamental frequency and coefficients of $y(t) = x(3t)$.'
+    hints:
+      - >-
+        Time scaling by $a > 0$ keeps the list of coefficients and multiplies the fundamental frequency by $a$.
+      - >-
+        $y$ repeats when $3t$ advances by $2$, so its period is $\frac23$.
+    steps:
+      - math: 'T_y = \frac{2}{3},\qquad \omega_{0,y} = \frac{2\pi}{2/3} = 3\pi'
+        why: Compressing time by $3$ shortens the period by $3$ and raises every harmonic frequency by $3$.
+      - math: 'd_n = c_n = \frac{j(-1)^n}{n\pi}'
+        why: Substituting $u = 3t$ in the analysis integral of $y$ reproduces exactly the integral for $c_n$.
+        check:
+          type: value
+          expr: 'Integral(3*t*exp(-I*2*3*pi*t), (t, -Rational(1, 3), Rational(1, 3)))*Rational(3, 2)'
+          value: 'I/(2*pi)'
+    answer: '$T = \frac23$, $\omega_0 = 3\pi$, $d_n = \dfrac{j(-1)^n}{n\pi}$ (unchanged)'
+    commonMistakes:
+      - >-
+        Dividing the coefficients by $3$. Scaling changes where the spectral lines are, not their heights.
+      - >-
+        Getting the period $6$ instead of $\frac23$.
+    verify:
+      type: fourier-coeffs
+      t: t
+      x: '3*t'
+      T: '2/3'
+      c0: 0
+      cn: 'I*(-1)**n/(n*pi)'
+
+  - id: signals.fourier-series-properties.p03
+    difficulty: 1
+    statement: 'Use Parseval''s relation to find the average power of $x(t) = 1 + 4\cos\left(5t + \tfrac\pi3\right)$.'
+    hints:
+      - >-
+        The nonzero coefficients are $c_0 = 1$ and $c_{\pm1} = 2e^{\pm j\pi/3}$.
+      - >-
+        $P = \sum\lvert c_n\rvert^2$; phases do not matter.
+    steps:
+      - math: 'c_0 = 1,\qquad \lvert c_{\pm1}\rvert = 2'
+        why: A cosine of amplitude $4$ splits into two halves of magnitude $2$.
+      - math: 'P = \lvert c_0\rvert^2 + \lvert c_1\rvert^2 + \lvert c_{-1}\rvert^2 = 1 + 4 + 4 = 9'
+        why: The harmonics are orthogonal, so powers add. Equivalently, DC power $1$ plus sinusoid power $\frac{4^2}{2} = 8$.
+        expr: '1 + 4 + 4'
+    answer: '$P = 9$'
+    commonMistakes:
+      - >-
+        Computing $(1 + 4)^2/2$ or adding amplitudes before squaring: there are no cross terms between different harmonics.
+      - >-
+        Counting the sinusoid power as $4^2 = 16$ instead of $\frac{4^2}{2}$.
+    verify:
+      type: value
+      expr: '(5/(2*pi))*Integral((1 + 4*cos(5*t + pi/3))**2, (t, 0, 2*pi/5))'
+      value: 9
+
+  - id: signals.fourier-series-properties.p04
+    difficulty: 1
+    statement: 'The signal $x(t) = e^{-t}$ on $0 < t < 1$ (period $1$) has $c_n = \dfrac{1 - e^{-1}}{1 + j2\pi n}$. Find the coefficients of $y(t) = x(-t)$, and check that $y$ is still real.'
+    hints:
+      - >-
+        Time reversal: $x(-t) \longleftrightarrow c_{-n}$.
+      - >-
+        Replace $n$ by $-n$ in the formula.
+    steps:
+      - math: 'd_n = c_{-n} = \frac{1 - e^{-1}}{1 - j2\pi n}'
+        why: Substituting $u = -t$ in the analysis integral turns $e^{-jn\omega_0 t}$ into $e^{-j(-n)\omega_0 u}$.
+        check:
+          type: value
+          expr: 'Integral(exp(t)*exp(-I*2*pi*2*t), (t, -1, 0))'
+          value: '(1 - exp(-1))/(1 - 4*pi*I)'
+      - math: 'd_{-n} = \frac{1 - e^{-1}}{1 + j2\pi n} = \overline{d_n}'
+        why: Conjugate symmetry still holds, so $y$ is real, as it must be (it is $e^{t}$ on $-1 < t < 0$).
+    answer: '$d_n = \dfrac{1 - e^{-1}}{1 - j2\pi n}$'
+    commonMistakes:
+      - >-
+        Conjugating instead of reversing. For a real signal the two agree, which is why both are fine here; for a complex signal they differ.
+      - >-
+        Negating the coefficients ($-c_n$), which is what negating the signal does, not reversing it.
+    verify:
+      type: fourier-coeffs
+      t: t
+      x: 'exp(t)'
+      T: 1
+      start: -1
+      c0: '1 - exp(-1)'
+      cn: '(1 - exp(-1))/(1 - 2*pi*I*n)'
+
+  - id: signals.fourier-series-properties.p05
+    difficulty: 2
+    statement: 'Starting from the triangle wave $x(t) = \lvert t\rvert$ ($-1 < t < 1$, period $2$, $c_n = \frac{(-1)^n - 1}{n^2\pi^2}$), use the differentiation property to find the coefficients of the square wave $\operatorname{sgn}(t)$ on $-1 < t < 1$, period $2$.'
+    hints:
+      - >-
+        $\frac{d}{dt}\lvert t\rvert = \operatorname{sgn}(t)$ on $-1 < t < 1$, and the triangle has no jumps, so its derivative has no impulses.
+      - >-
+        Multiply each $c_n$ by $jn\omega_0 = jn\pi$.
+    steps:
+      - math: 'x^{\prime}(t) = \operatorname{sgn}(t) \text{ (a square wave of period 2)}'
+        why: The slope of the triangle is $-1$ then $+1$; the kinks at $t = 0$ and $t = \pm1$ become jumps.
+      - math: 'd_n = jn\pi\cdot\frac{(-1)^n - 1}{n^2\pi^2} = \frac{j\left((-1)^n - 1\right)}{n\pi}'
+        why: Differentiation multiplies the $n$-th coefficient by $jn\omega_0$.
+        check:
+          type: value
+          expr: 'I*3*pi*((-1)**3 - 1)/(9*pi**2)'
+          value: '-2*I/(3*pi)'
+      - math: 'd_0 = 0'
+        why: The derivative of a periodic signal always has zero average (consistent with $jn\omega_0 c_n = 0$ at $n = 0$).
+    answer: '$d_0 = 0$, $d_n = \dfrac{j\left((-1)^n - 1\right)}{n\pi}$ (that is $-\frac{2j}{n\pi}$ for odd $n$)'
+    commonMistakes:
+      - >-
+        Multiplying by $jn$ instead of $jn\omega_0$ (here $\omega_0 = \pi$).
+      - >-
+        Dividing instead of multiplying: integration divides by $jn\omega_0$, differentiation multiplies.
+    verify:
+      type: fourier-coeffs
+      t: t
+      x: 'sign(t)'
+      T: 2
+      c0: 0
+      cn: 'I*((-1)**n - 1)/(n*pi)'
+
+  - id: signals.fourier-series-properties.p06
+    difficulty: 2
+    statement: 'The $\pm1$ square wave has $\lvert c_n\rvert = \frac{2}{n\pi}$ for odd $n$ and $0$ otherwise. Find its average power and the fraction of the power carried by the fundamental alone.'
+    hints:
+      - >-
+        Time side: $\lvert x\rvert^2 = 1$ everywhere, so $P = 1$.
+      - >-
+        The fundamental is the pair $n = \pm1$: power $2\lvert c_1\rvert^2$.
+    steps:
+      - math: 'P = \frac1T\int_T 1\,dt = 1'
+        why: The square wave has constant magnitude $1$.
+      - math: 'P_1 = \lvert c_1\rvert^2 + \lvert c_{-1}\rvert^2 = 2\left(\frac{2}{\pi}\right)^2 = \frac{8}{\pi^2} \approx 0.811'
+        why: The sinusoid at the fundamental has amplitude $2\lvert c_1\rvert = \frac{4}{\pi}$, so power $\frac{(4/\pi)^2}{2} = \frac{8}{\pi^2}$.
+        check:
+          type: value
+          expr: '8/pi**2'
+          value: 0.8106
+          tol: 0.0001
+      - math: '\frac{P_1}{P} \approx 81.1\%'
+        why: The remaining $19\%$ is spread over the odd harmonics $3, 5, 7, \dots$, and Parseval says it sums to $1 - \frac8{\pi^2}$.
+        check:
+          type: series-sum
+          term: '8/(pi**2*(2*k - 1)**2)'
+          index: k
+          start: 2
+          value: '1 - 8/pi**2'
+    answer: '$P = 1$; the fundamental carries $\frac{8}{\pi^2} \approx 81.1\%$'
+    commonMistakes:
+      - >-
+        Using only $\lvert c_1\rvert^2$ and forgetting the $n = -1$ term (giving $40.5\%$).
+      - >-
+        Using the amplitude $\frac{4}{\pi}$ squared without dividing by $2$.
+    verify:
+      type: multi
+      parts:
+        - type: value
+          expr: '(1/2)*Integral(1, (t, -1, 1))'
+          value: 1
+        - type: value
+          expr: '2*(2/pi)**2'
+          value: '8/pi**2'
+
+  - id: signals.fourier-series-properties.p07
+    difficulty: 2
+    statement: 'Apply Parseval to the triangle wave $x(t) = \lvert t\rvert$ on $-1 < t < 1$ (period $2$, $c_0 = \frac12$, $c_n = -\frac{2}{n^2\pi^2}$ for odd $n$, $0$ for even $n \ne 0$) to find $\displaystyle\sum_{n\ \text{odd}}\frac{1}{n^4} = 1 + \frac1{3^4} + \frac1{5^4} + \cdots$.'
+    hints:
+      - >-
+        Time side: $P = \frac12\int_{-1}^1 t^2\,dt$.
+      - >-
+        Coefficient side: $\lvert c_0\rvert^2 + 2\sum_{n\ \text{odd} > 0}\frac{4}{n^4\pi^4}$.
+    steps:
+      - math: 'P = \frac12\int_{-1}^{1}t^2\,dt = \frac13'
+        why: Average of $\lvert x\rvert^2$ over one period.
+        check:
+          type: definite
+          var: t
+          integrand: 't**2/2'
+          lower: -1
+          upper: 1
+          value: '1/3'
+      - math: '\frac13 = \frac14 + \frac{8}{\pi^4}\sum_{n\ \text{odd}}\frac{1}{n^4}'
+        why: The DC term contributes $\left(\frac12\right)^2$; each odd $\pm n$ pair contributes $2\cdot\frac{4}{n^4\pi^4}$.
+      - math: '\sum_{n\ \text{odd}}\frac{1}{n^4} = \frac{\pi^4}{8}\cdot\frac1{12} = \frac{\pi^4}{96}'
+        why: Solve for the sum.
+        expr: 'pi**4/96'
+    answer: '$\dfrac{\pi^4}{96}$'
+    commonMistakes:
+      - >-
+        Forgetting the DC power $\frac14$, which gives $\frac{\pi^4}{24}$.
+      - >-
+        Using $\lvert c_n\rvert$ instead of $\lvert c_n\rvert^2$.
+    verify:
+      type: series-sum
+      term: '1/(2*k - 1)**4'
+      index: k
+      start: 1
+      value: 'pi**4/96'
+
+  - id: signals.fourier-series-properties.p08
+    difficulty: 2
+    statement: 'An op-amp integrator with $v_o(t) = -\frac{1}{RC}\int v_{in}\,dt$ and $RC = 1$ ms is driven by a $\pm1$ V square wave, $+1$ for $0 < t < \frac12$ and $-1$ for $-\frac12 < t < 0$ (time in ms, period $1$), with coefficients $c_n = \frac{1 - (-1)^n}{jn\pi}$. Assuming the output has no DC offset, find its coefficients and identify the waveform.'
+    hints:
+      - >-
+        Integration divides by $jn\omega_0$; here $\omega_0 = 2\pi$ rad/ms and there is the extra factor $-\frac{1}{RC} = -1$.
+      - >-
+        $j\cdot j = -1$ turns the imaginary coefficients real: the output is even.
+    steps:
+      - math: 'd_n = -\frac{c_n}{jn\omega_0} = -\frac{1 - (-1)^n}{jn\pi\cdot j2\pi n}'
+        why: Integration property (valid because the square wave has $c_0 = 0$), times $-\frac{1}{RC}$.
+      - math: 'd_n = \frac{1 - (-1)^n}{2\pi^2 n^2},\qquad d_0 = 0'
+        why: $j^2 = -1$ cancels the minus sign. Only odd harmonics, falling like $1/n^2$.
+        check:
+          type: value
+          expr: '-(1 - (-1)**3)/(I*3*pi*I*2*pi*3)'
+          value: '1/(9*pi**2)'
+      - math: 'v_o(t) = \tfrac14 - \lvert t\rvert,\quad -\tfrac12 < t < \tfrac12'
+        why: The output ramps down while the input is $+1$ and up while it is $-1$, a zero-mean triangle wave of peak-to-peak $\frac12$ V.
+        check:
+          type: fourier-coeffs
+          t: t
+          x: 'Rational(1, 4) - Abs(t)'
+          T: 1
+          c0: 0
+    answer: '$d_n = \dfrac{1 - (-1)^n}{2\pi^2n^2}$, $d_0 = 0$: a triangle wave $v_o = \frac14 - \lvert t\rvert$ V on $\lvert t\rvert < \frac12$ ms'
+    commonMistakes:
+      - >-
+        Leaving out $\omega_0 = 2\pi$ (time in ms, period $1$).
+      - >-
+        Dropping the inverting sign of the integrator, which flips the triangle upside down.
+    verify:
+      type: fourier-coeffs
+      t: t
+      x: 'Rational(1, 4) - Abs(t)'
+      T: 1
+      c0: 0
+      cn: '(1 - (-1)**n)/(2*pi**2*n**2)'
+
+  - id: signals.fourier-series-properties.p09
+    difficulty: 2
+    statement: 'A $1\ \Omega$ resistor carries the sawtooth current $i(t) = t$ A on $-1 < t < 1$ s (period $2$, $c_n = \frac{j(-1)^n}{n\pi}$). What percentage of the average power is delivered by the first three harmonics?'
+    hints:
+      - >-
+        Total power: $\frac12\int_{-1}^1 t^2\,dt = \frac13$ W.
+      - >-
+        The first three harmonics contribute $\sum_{n = \pm1, \pm2, \pm3}\lvert c_n\rvert^2 = \frac{2}{\pi^2}\left(1 + \frac14 + \frac19\right)$.
+    steps:
+      - math: 'P = \frac12\int_{-1}^{1}t^2\,dt = \frac13\ \text{W}'
+        why: Power in $1\ \Omega$ is the mean square current.
+        check:
+          type: definite
+          var: t
+          integrand: 't**2/2'
+          lower: -1
+          upper: 1
+          value: '1/3'
+      - math: 'P_{1..3} = \frac{2}{\pi^2}\left(1 + \frac14 + \frac19\right) = \frac{49}{18\pi^2} \approx 0.2758\ \text{W}'
+        why: $\lvert c_n\rvert^2 = \frac{1}{n^2\pi^2}$, counted for $\pm n$.
+        check:
+          type: value
+          expr: '2*(1 + Rational(1, 4) + Rational(1, 9))/pi**2'
+          value: '49/(18*pi**2)'
+      - math: '\frac{P_{1..3}}{P} = \frac{49}{6\pi^2} \approx 82.7\%'
+        why: Divide by the total. The slow $1/n$ decay of the sawtooth spectrum leaves about $17\%$ of the power above the third harmonic.
+        expr: '49/(6*pi**2)'
+    answer: '$\dfrac{49}{6\pi^2} \approx 82.7\%$'
+    commonMistakes:
+      - >-
+        Forgetting the negative-$n$ terms, which halves the harmonic power.
+      - >-
+        Comparing with the peak power $1$ W instead of the average $\frac13$ W.
+    verify:
+      type: value
+      expr: '(2*(1 + Rational(1, 4) + Rational(1, 9))/pi**2)/Rational(1, 3)'
+      value: '49/(6*pi**2)'
+
+  - id: signals.fourier-series-properties.p10
+    difficulty: 3
+    statement: 'Find the exponential Fourier coefficients of the trapezoid wave of period $4$ given on $-2 < t < 2$ by $x(t) = 1$ for $\lvert t\rvert < 1$ and $x(t) = 2 - \lvert t\rvert$ for $1 \le \lvert t\rvert < 2$, by differentiating twice down to impulses.'
+    hints:
+      - >-
+        $x^{\prime\prime}$ is a train of impulses at the corners, with area equal to the change of slope there: $-1$ at $t = \pm1$ and $+2$ at $t = 2$ (once per period).
+      - >-
+        An impulse of area $A$ at $t_k$ contributes $\frac{A}{T}e^{-jn\omega_0 t_k}$. Then divide by $(jn\omega_0)^2 = -n^2\omega_0^2$, with $\omega_0 = \frac\pi2$. Find $c_0$ separately.
+    steps:
+      - math: 'x^{\prime\prime}(t) = -\delta(t - 1) - \delta(t + 1) + 2\delta(t - 2)\quad(\text{one period})'
+        why: The slope goes $+1 \to 0$ at $t = -1$, $0 \to -1$ at $t = 1$, and $-1 \to +1$ at $t = \pm2$ (the same point of the periodic signal).
+      - math: 'e_n = \frac14\left(-e^{-jn\pi/2} - e^{jn\pi/2} + 2e^{-jn\pi}\right) = \frac{(-1)^n - \cos(n\pi/2)}{2}'
+        why: Impulse-train coefficients need no integral; $e^{\pm jn\pi/2}$ pair into a cosine.
+      - math: 'c_n = \frac{e_n}{(jn\omega_0)^2} = -\frac{4}{n^2\pi^2}\cdot\frac{(-1)^n - \cos(n\pi/2)}{2} = \frac{2\left(\cos(n\pi/2) - (-1)^n\right)}{n^2\pi^2}'
+        why: Undo the two derivatives by dividing twice by $jn\omega_0$, $\omega_0 = \frac{2\pi}{4}$.
+        check:
+          type: value
+          expr: '(Integral((2 + t)*exp(-I*pi*t/2), (t, -2, -1)) + Integral(exp(-I*pi*t/2), (t, -1, 1)) + Integral((2 - t)*exp(-I*pi*t/2), (t, 1, 2)))/4'
+          value: '2*(0 + 1)/pi**2'
+      - math: 'c_0 = \frac14\int_{-2}^{2}x\,dt = \frac14(2 + 1) = \frac34'
+        why: The derivative method loses the average; the area is the rectangle $2$ plus two triangles of area $\frac12$.
+        check:
+          type: fourier-coeffs
+          t: t
+          x: 'Piecewise((1, Abs(t) < 1), (2 - Abs(t), True))'
+          T: 4
+          c0: '3/4'
+    answer: '$c_0 = \frac34$, $c_n = \dfrac{2\left(\cos(n\pi/2) - (-1)^n\right)}{n^2\pi^2}$ for $n \ne 0$'
+    commonMistakes:
+      - >-
+        Counting the corners at $t = 2$ and $t = -2$ as two separate impulses; they are the same point of the periodic wave.
+      - >-
+        Forgetting that $(jn\omega_0)^2$ is negative.
+    verify:
+      type: fourier-coeffs
+      t: t
+      x: 'Piecewise((1, Abs(t) < 1), (2 - Abs(t), True))'
+      T: 4
+      c0: '3/4'
+      cn: '2*(cos(n*pi/2) - (-1)**n)/(n**2*pi**2)'
+
+  - id: signals.fourier-series-properties.p11
+    difficulty: 3
+    statement: 'A chopper multiplies the $\pm1$ square wave $s(t) = \operatorname{sgn}(t)$ on $-1 < t < 1$ (period $2$, $c_k = \frac{1 - (-1)^k}{jk\pi}$, $c_0 = 0$) by $2\cos\pi t$. Find the coefficients $d_n$ of $y(t) = 2s(t)\cos\pi t$.'
+    hints:
+      - >-
+        $2\cos\pi t = e^{j\pi t} + e^{-j\pi t}$, and multiplying by $e^{\pm j\omega_0 t}$ shifts the coefficient list: $d_n = c_{n-1} + c_{n+1}$.
+      - >-
+        $c_k \ne 0$ only for odd $k$, so $d_n \ne 0$ only for even $n$. Combine $\frac{2}{j(n-1)\pi} + \frac{2}{j(n+1)\pi}$.
+    steps:
+      - math: 'd_n = c_{n-1} + c_{n+1}'
+        why: Frequency-shift property applied to each exponential of the cosine (equivalently, convolution of the list $c_k$ with the list $1$ at $k = \pm1$).
+      - math: 'n\ \text{odd}:\ d_n = 0 \qquad(n \pm 1\ \text{even})'
+        why: The square wave has no even harmonics and no DC.
+      - math: 'n\ \text{even}:\ d_n = \frac{2}{j\pi}\left(\frac{1}{n - 1} + \frac{1}{n + 1}\right) = -\frac{4jn}{\pi(n^2 - 1)}'
+        why: Both neighbours are odd. Common denominator $n^2 - 1$; $\frac1j = -j$.
+        check:
+          type: value
+          expr: '(Integral(2*cos(pi*t)*exp(-I*2*pi*t), (t, 0, 1)) - Integral(2*cos(pi*t)*exp(-I*2*pi*t), (t, -1, 0)))/2'
+          value: '-8*I/(3*pi)'
+      - math: 'd_0 = 0'
+        why: The formula gives $0$ at $n = 0$, matching the odd symmetry of $y$.
+    answer: '$d_n = -\dfrac{4jn}{\pi(n^2 - 1)}$ for even $n$, $d_n = 0$ for odd $n$'
+    commonMistakes:
+      - >-
+        Multiplying coefficients pointwise ($c_n\cdot1$): multiplication in time is convolution of coefficient lists.
+      - >-
+        Shifting only one way ($c_{n-1}$); a real cosine has both $e^{j\pi t}$ and $e^{-j\pi t}$.
+    verify:
+      type: fourier-coeffs
+      t: t
+      x: 'sign(t)*2*cos(pi*t)'
+      T: 2
+      c0: 0
+      cn: 'Piecewise((0, Eq(Abs(n), 1)), ((1 + (-1)**n)/2*(-4*I*n/(pi*(n**2 - 1))), True))'
+
+  - id: signals.fourier-series-properties.p12
+    difficulty: 3
+    statement: 'Let $x(t) = t$ on $-1 < t < 1$ (period $2$, $c_n = \frac{j(-1)^n}{n\pi}$, $c_0 = 0$). Find the coefficients of the periodic self-convolution $y(t) = \frac12\int_{-1}^{1}x(\tau)\,x(t - \tau)\,d\tau$, and identify $y(t)$ on $0 \le t \le 2$ using $\sum_{n\ge1}\frac{\cos n\theta}{n^2} = \frac{\pi^2}{6} - \frac{\pi\theta}{2} + \frac{\theta^2}{4}$ for $0 \le \theta \le 2\pi$.'
+    hints:
+      - >-
+        Periodic convolution (with the $\frac1T$) multiplies coefficients: $d_n = c_n^2$.
+      - >-
+        $d_n = -\frac{1}{n^2\pi^2}$, real and even, so $y(t) = -\frac{2}{\pi^2}\sum_{n\ge1}\frac{\cos n\pi t}{n^2}$. Put $\theta = \pi t$.
+    steps:
+      - math: 'd_n = c_n^2 = \left(\frac{j(-1)^n}{n\pi}\right)^2 = -\frac{1}{n^2\pi^2},\qquad d_0 = 0'
+        why: Periodic convolution property; $j^2 = -1$ and $(-1)^{2n} = 1$.
+        check:
+          type: value
+          expr: '(I*(-1)**3/(3*pi))**2'
+          value: '-1/(9*pi**2)'
+      - math: 'y(t) = -\frac{2}{\pi^2}\sum_{n=1}^{\infty}\frac{\cos n\pi t}{n^2}'
+        why: Pair $\pm n$; real even coefficients give a cosine series.
+      - math: 'y(t) = -\frac{2}{\pi^2}\left(\frac{\pi^2}{6} - \frac{\pi^2 t}{2} + \frac{\pi^2t^2}{4}\right) = -\frac13 + t - \frac{t^2}{2},\quad 0 \le t \le 2'
+        why: Substitute $\theta = \pi t \in [0, 2\pi]$ into the given sum. Check $y(0) = -\frac13 = -\frac12\int_{-1}^1\tau^2\,d\tau$, as it should since $x$ is odd.
+        check:
+          type: value
+          expr: '-(1/2)*Integral(t**2, (t, -1, 1))'
+          value: '-1/3'
+    answer: '$d_n = -\dfrac{1}{n^2\pi^2}$ ($d_0 = 0$); $y(t) = -\frac13 + t - \frac{t^2}{2}$ on $0 \le t \le 2$, repeated with period $2$'
+    commonMistakes:
+      - >-
+        Convolving the coefficient lists; that is what multiplication in time does. Convolution in time multiplies the lists.
+      - >-
+        Leaving out the $\frac1T$ in the periodic convolution, which would give $d_n = Tc_n^2$.
+    verify:
+      type: fourier-coeffs
+      t: t
+      x: '-Rational(1, 3) + t - t**2/2'
+      T: 2
+      start: 0
+      c0: 0
+      cn: '-1/(n**2*pi**2)'

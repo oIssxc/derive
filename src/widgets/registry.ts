@@ -102,4 +102,6 @@ export const WIDGETS = {
   ThinLens: lazyWidget('ThinLens', () => import('./ThinLens')),
   DoubleSlit: lazyWidget('DoubleSlit', () => import('./DoubleSlit')),
   Polarizer: lazyWidget('Polarizer', () => import('./Polarizer')),
+  AliasingDemo: lazyWidget('AliasingDemo', () => import('./AliasingDemo')),
+  ZPlaneExplorer: lazyWidget('ZPlaneExplorer', () => import('./ZPlaneExplorer')),
 };

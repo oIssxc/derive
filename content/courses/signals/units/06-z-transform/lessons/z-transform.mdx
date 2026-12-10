@@ -1,9 +1,146 @@
 ---
 id: signals.z-transform
 title: The z-transform
-status: planned
+status: ready
 prerequisites:
   - signals.dt-convolution
+  - signals.dtft
   - calc2.series-basics
-estMinutes: 35
+estMinutes: 50
+description: Define the z-transform of a sequence and its region of convergence, compute the standard pairs, and use linearity, shifting, scaling, differentiation and convolution to transform new sequences without summing.
+flags: [important-ee]
+summary:
+  - label: Definition
+    tex: 'X(z) = \sum_{n=-\infty}^{\infty}x[n]z^{-n},\qquad \text{ROC} = \left\{z : \textstyle\sum\lvert x[n]z^{-n}\rvert < \infty\right\}'
+  - label: Geometric pairs
+    tex: 'a^nu[n] \leftrightarrow \frac{z}{z - a},\ \lvert z\rvert > \lvert a\rvert;\qquad -a^nu[-n - 1] \leftrightarrow \frac{z}{z - a},\ \lvert z\rvert < \lvert a\rvert'
+  - label: Shift and convolution
+    tex: 'x[n - n_0] \leftrightarrow z^{-n_0}X(z),\qquad x * h \leftrightarrow X(z)H(z)'
+  - label: Scaling and differentiation
+    tex: 'a^nx[n] \leftrightarrow X(z/a),\qquad nx[n] \leftrightarrow -z\frac{dX}{dz}'
+  - label: Link to the DTFT and the Laplace transform
+    tex: 'X(e^{j\Omega}) = X(z)\big\rvert_{z = e^{j\Omega}}\ (\text{unit circle in ROC}),\qquad z = e^{sT}'
 ---
+
+## From the DTFT to the z-plane
+
+The DTFT $\sum x[n]e^{-j\Omega n}$ fails for sequences that grow, or even for $u[n]$, because the sum does not converge. The fix is the same one the Laplace transform applies to the continuous-time Fourier transform: multiply by a decaying factor $r^{-n}$ before transforming. Writing $z = re^{j\Omega}$ for the combination gives the **z-transform**, a function on the complex plane. On the unit circle $\lvert z\rvert = 1$ it is the DTFT; inside or outside, it is the DTFT of a damped or boosted copy of the signal.
+
+<Definition term="z-transform and region of convergence">
+The (bilateral) z-transform of a sequence $x[n]$ is
+$$
+X(z) = \sum_{n=-\infty}^{\infty}x[n]z^{-n},
+$$
+defined for the complex $z$ where the sum converges absolutely: the **region of convergence** (ROC). The ROC is always a ring $r_1 < \lvert z\rvert < r_2$ centred at the origin (possibly including $0$ or $\infty$). For causal signals, $x[n] = 0$ for $n < 0$, the sum starts at $n = 0$ (the **unilateral** transform), and the ROC is the outside of a circle.
+</Definition>
+
+Because $z^{-n}$ is a power series in $z^{-1}$, every z-transform is a Laurent series, and almost every one you will meet is a ratio of polynomials. Its **poles** never lie in the ROC: a pole is exactly where the series blows up.
+
+## The geometric pair, two ways
+
+The workhorse is a geometric series. For $x[n] = a^nu[n]$,
+$$
+X(z) = \sum_{n=0}^{\infty}\left(az^{-1}\right)^n = \frac{1}{1 - az^{-1}} = \frac{z}{z - a},\qquad \lvert z\rvert > \lvert a\rvert.
+$$
+For the **left-sided** sequence $x[n] = -a^nu[-n - 1]$ (nonzero for $n \le -1$),
+$$
+X(z) = -\sum_{n=-\infty}^{-1}a^nz^{-n} = -\sum_{m=1}^{\infty}\left(a^{-1}z\right)^m = -\frac{a^{-1}z}{1 - a^{-1}z} = \frac{z}{z - a},\qquad \lvert z\rvert < \lvert a\rvert.
+$$
+Same formula, different ROC, different signal. **A z-transform without its ROC is not a complete answer.** Right-sided signals have ROCs outside the outermost pole; left-sided ones inside the innermost pole; two-sided ones a ring between poles.
+
+<KeyIdea>The algebraic expression $X(z)$ says which exponentials make up the signal; the ROC says in which direction in time each one runs.</KeyIdea>
+
+## Table of pairs and properties
+
+| Sequence | $X(z)$ | ROC |
+| --- | --- | --- |
+| $\delta[n]$ | $1$ | all $z$ |
+| $\delta[n - n_0]$ | $z^{-n_0}$ | all $z$ except $0$ (if $n_0 > 0$) |
+| $u[n]$ | $\dfrac{z}{z - 1}$ | $\lvert z\rvert > 1$ |
+| $a^nu[n]$ | $\dfrac{z}{z - a}$ | $\lvert z\rvert > \lvert a\rvert$ |
+| $-a^nu[-n - 1]$ | $\dfrac{z}{z - a}$ | $\lvert z\rvert < \lvert a\rvert$ |
+| $na^nu[n]$ | $\dfrac{az}{(z - a)^2}$ | $\lvert z\rvert > \lvert a\rvert$ |
+| $r^n\cos(\Omega_0n)u[n]$ | $\dfrac{z(z - r\cos\Omega_0)}{z^2 - 2rz\cos\Omega_0 + r^2}$ | $\lvert z\rvert > r$ |
+| $r^n\sin(\Omega_0n)u[n]$ | $\dfrac{rz\sin\Omega_0}{z^2 - 2rz\cos\Omega_0 + r^2}$ | $\lvert z\rvert > r$ |
+
+Properties (ROC at least the intersection, unless noted):
+
+- **Linearity:** $\alpha x + \beta y \leftrightarrow \alpha X + \beta Y$.
+- **Time shift:** $x[n - n_0] \leftrightarrow z^{-n_0}X(z)$. A delay by one sample is multiplication by $z^{-1}$: the reason a delay block in a filter diagram is labelled $z^{-1}$.
+- **Exponential scaling:** $a^nx[n] \leftrightarrow X(z/a)$; poles move from $p$ to $ap$ and the ROC scales by $\lvert a\rvert$.
+- **Differentiation:** $nx[n] \leftrightarrow -z\,\dfrac{dX}{dz}$. This gives the $na^nu[n]$ row.
+- **Time reversal:** $x[-n] \leftrightarrow X(1/z)$, ROC inverted.
+- **Convolution:** $(x * h)[n] \leftrightarrow X(z)H(z)$. Convolution becomes multiplication, exactly as with Laplace.
+- **Initial value** (causal $x$): $x[0] = \lim_{z\to\infty}X(z)$. **Final value**: if the poles of $(z - 1)X(z)$ are inside the unit circle, $\lim_{n\to\infty}x[n] = \lim_{z\to1}(z - 1)X(z)$.
+
+The bridge to continuous time: sampling $e^{s_0t}$ every $T$ seconds gives $\left(e^{s_0T}\right)^n$, a pole at $z = e^{s_0T}$. The left half of the s-plane maps inside the unit circle, the $j\omega$-axis onto it.
+
+## Worked examples
+
+<WorkedExample title="A finite sequence">
+Find the z-transform and ROC of $x[n] = 2\delta[n + 1] + 3\delta[n] - \delta[n - 2]$.
+
+<Solution>
+Term by term, $X(z) = 2z + 3 - z^{-2}$. The term $2z$ blows up at $z = \infty$ and $-z^{-2}$ at $z = 0$, so the ROC is $0 < \lvert z\rvert < \infty$. Every finite-length sequence has an ROC that is the whole plane, except possibly $0$ and $\infty$.
+</Solution>
+</WorkedExample>
+
+<WorkedExample title="A two-sided sequence and its ring">
+Find $X(z)$ and the ROC of $x[n] = (0.5)^nu[n] - 2^nu[-n - 1]$.
+
+<Solution>
+The first term gives $\dfrac{z}{z - 0.5}$ for $\lvert z\rvert > 0.5$; the second is the left-sided pair with $a = 2$, giving $\dfrac{z}{z - 2}$ for $\lvert z\rvert < 2$. Both converge in the ring $0.5 < \lvert z\rvert < 2$:
+$$
+X(z) = \frac{z}{z - 0.5} + \frac{z}{z - 2} = \frac{z(2z - 2.5)}{(z - 0.5)(z - 2)},\qquad 0.5 < \lvert z\rvert < 2.
+$$
+The unit circle lies in the ROC, so this sequence has a DTFT. Note that $x[n]$ itself is positive: $-2^nu[-n - 1]$ has a minus sign, but the pair already includes it.
+</Solution>
+</WorkedExample>
+
+<WorkedExample title="Using properties instead of sums">
+Find the z-transform of $y[n] = (n + 1)(0.8)^nu[n]$.
+
+<Solution>
+Split $y[n] = n(0.8)^nu[n] + (0.8)^nu[n]$ and use the table:
+$$
+Y(z) = \frac{0.8z}{(z - 0.8)^2} + \frac{z}{z - 0.8} = \frac{0.8z + z(z - 0.8)}{(z - 0.8)^2} = \frac{z^2}{(z - 0.8)^2},\qquad \lvert z\rvert > 0.8.
+$$
+A double pole at $0.8$ always means a factor $n$ multiplying $(0.8)^n$ in time. In fact $Y = \left(\frac{z}{z - 0.8}\right)^2$, so $y$ is also $(0.8)^nu[n]$ convolved with itself.
+</Solution>
+</WorkedExample>
+
+<WorkedExample title="A savings account">
+A deposit of $100$ dollars is made every month into an account that pays $0.5\%$ per month, starting with an empty account. The balance obeys $b[n] = 1.005\,b[n - 1] + 100$ for $n \ge 0$. Find $B(z)$.
+
+<Solution>
+The deposits are $100u[n]$. Transforming, with $b[-1] = 0$, $B(z) = 1.005z^{-1}B(z) + \dfrac{100z}{z - 1}$, so
+$$
+B(z) = \frac{100z}{z - 1}\cdot\frac{1}{1 - 1.005z^{-1}} = \frac{100z^2}{(z - 1)(z - 1.005)},\qquad \lvert z\rvert > 1.005.
+$$
+The pole at $1.005$, outside the unit circle, is the compound growth; the pole at $1$ is the steady stream of deposits. The inverse-transform lesson turns this back into the familiar annuity formula. The convolution reading is direct too: each deposit grows as $(1.005)^n$, and the balance is the deposits convolved with that impulse response.
+</Solution>
+</WorkedExample>
+
+<Callout kind="ee" title="Why an EE cares">
+- The z-transform is to digital filters what the Laplace transform is to analog circuits: it turns difference equations into algebra, and its poles and zeros describe the filter at a glance.
+- The block labelled $z^{-1}$ in every DSP diagram, FPGA filter and microcontroller loop is one sample of delay, a register.
+- Digital control (motor drives, switching-power-supply controllers) designs in the z-plane; $z = e^{sT}$ is how an analog prototype's poles are moved to their digital places.
+</Callout>
+
+<Callout kind="warning">
+- Always state the ROC. $\frac{z}{z - a}$ alone does not determine the signal.
+- Sign of the exponent: the definition uses $z^{-n}$. A delay is $z^{-1}$, not $z$.
+- The left-sided pair $-a^nu[-n - 1]$ carries its own minus sign and starts at $n = -1$, not $0$.
+- A pole is never inside the ROC. If your ROC contains a pole, the ROC is wrong.
+</Callout>
+
+<Callout kind="tip" title="Write in z, compute in z to the minus one">
+For tables and partial fractions, the form $\dfrac{1}{1 - az^{-1}}$ (powers of $z^{-1}$) reads directly as a difference equation: the denominator $1 - az^{-1}$ means $y[n] - ay[n - 1]$. The form $\dfrac{z}{z - a}$ (powers of $z$) is better for finding poles and zeros. Switching between them is just multiplying top and bottom by a power of $z$; MATLAB's `filter` and SciPy's `lfilter` take coefficients in powers of $z^{-1}$.
+</Callout>
+
+## Further reading
+
+- MIT OCW 6.003 (Fall 2011), [lecture 5: Z transform](https://www.ocw.mit.edu/courses/6-003-signals-and-systems-fall-2011/64490a008c1c5c25c86044351465abf7_MIT6_003F11_lec05.pdf), and [homework 3](https://www.ocw.mit.edu/courses/6-003-signals-and-systems-fall-2011/6b10f97f90329f99831806ddc4b9dc9f_MIT6_003F11_hw03.pdf).
+- MIT OCW RES.6-008, [*Digital Signal Processing*, lecture 6: the z-transform](https://ocw.mit.edu/courses/res-6-008-digital-signal-processing-spring-2011/2ace34fb24e07ad7a22a92aa26ed3e5b_MITRES_6_008S11_lec06.pdf) (Oppenheim).
+- Julius O. Smith III, [*Introduction to Digital Filters with Audio Applications*](https://ccrma.stanford.edu/~jos/filters/), CCRMA, Stanford (the z-transform and transfer-function chapters).
+- A. V. Oppenheim and A. S. Willsky, *Signals and Systems*, 2nd ed., ch. 10 (the z-transform).

@@ -1,0 +1,491 @@
+topic: signals.lti-periodic-response
+problems:
+  - id: signals.lti-periodic-response.p01
+    difficulty: 1
+    statement: 'Find the steady-state output of the system $y^{\prime} + y = x(t)$ when $x(t) = 2 + \cos t$.'
+    hints:
+      - >-
+        $H(s) = \frac{1}{s + 1}$ is stable. Treat the DC term and the sinusoid separately.
+      - >-
+        DC gain $H(0) = 1$; at $\omega = 1$, $H(j) = \frac{1}{1 + j}$, magnitude $\frac{1}{\sqrt2}$, phase $-\frac\pi4$.
+    steps:
+      - math: 'H(0) = 1 \Rightarrow \text{DC output } 2'
+        why: A constant input $c_0$ leaves as $H(0)c_0$.
+        check:
+          type: ode
+          var: t
+          func: y
+          ode: "y' + y = 2"
+          solution: '2'
+      - math: 'H(j1) = \frac{1}{1 + j} = \frac{1}{\sqrt2}e^{-j\pi/4}'
+        why: Evaluate the transfer function on the imaginary axis at the input frequency.
+        check:
+          type: value
+          expr: 'Abs(1/(1 + I))'
+          value: '1/sqrt(2)'
+      - math: 'y_{ss}(t) = 2 + \frac{1}{\sqrt2}\cos\left(t - \frac\pi4\right) = 2 + \frac12\cos t + \frac12\sin t'
+        why: Scale the cosine by $\lvert H\rvert$ and shift it by $\angle H$; expand with the angle-difference formula.
+        check:
+          type: equal
+          lhs: '2 + cos(t - pi/4)/sqrt(2)'
+          rhs: '2 + cos(t)/2 + sin(t)/2'
+          vars: [t]
+          domain: [-3, 3]
+    answer: '$y_{ss}(t) = 2 + \dfrac{1}{\sqrt2}\cos\left(t - \dfrac\pi4\right) = 2 + \frac12\cos t + \frac12\sin t$'
+    commonMistakes:
+      - >-
+        Adding the phase instead of subtracting: $\angle\frac{1}{1 + j} = -\frac\pi4$.
+      - >-
+        Applying $\lvert H(j)\rvert$ to the DC term too; each frequency gets its own gain.
+    verify:
+      type: ode
+      var: t
+      func: y
+      ode: "y' + y = 2 + cos(t)"
+      solution: '2 + cos(t)/2 + sin(t)/2'
+
+  - id: signals.lti-periodic-response.p02
+    difficulty: 1
+    statement: 'A system has impulse response $h(t) = e^{-2t}u(t)$. Compute its frequency response $H(j\omega)$ from the definition, and find the output when the input is $e^{j3t}$ for all $t$.'
+    hints:
+      - >-
+        $H(j\omega) = \int_0^\infty e^{-2\tau}e^{-j\omega\tau}\,d\tau$.
+      - >-
+        The exponential is an eigenfunction: the output is $H(j3)e^{j3t}$.
+    steps:
+      - math: 'H(j\omega) = \int_0^\infty e^{-(2 + j\omega)\tau}\,d\tau = \frac{1}{2 + j\omega}'
+        why: The integral converges because $\operatorname{Re}(2 + j\omega) = 2 > 0$.
+        check:
+          type: fourier-transform
+          t: t
+          w: w
+          x: 'exp(-2*t)'
+          X: '1/(2 + I*w)'
+          lower: 0
+      - math: 'y(t) = H(j3)e^{j3t} = \frac{e^{j3t}}{2 + 3j} = \frac{2 - 3j}{13}e^{j3t}'
+        why: Plug the input frequency $\omega = 3$ into $H$. Rationalise by multiplying by $\frac{2 - 3j}{2 - 3j}$.
+        check:
+          type: value
+          expr: '1/(2 + 3*I) - (2 - 3*I)/13'
+          value: 0
+    answer: '$H(j\omega) = \dfrac{1}{2 + j\omega}$; $y(t) = \dfrac{e^{j3t}}{2 + 3j} = \dfrac{2 - 3j}{13}e^{j3t}$'
+    commonMistakes:
+      - >-
+        Integrating from $-\infty$; $h$ is zero for $t < 0$ (causal).
+      - >-
+        Expecting the output to contain other frequencies; an LTI system cannot create new frequencies.
+    verify:
+      type: fourier-transform
+      t: t
+      w: w
+      x: 'exp(-2*t)'
+      X: '1/(2 + I*w)'
+      lower: 0
+      at: [3, 1.3, -0.8]
+
+  - id: signals.lti-periodic-response.p03
+    difficulty: 1
+    statement: 'A system obeys $y^{\prime} + 2y = 4x$. Find the steady-state output for $x(t) = 1 + \cos 2t$.'
+    hints:
+      - >-
+        $H(s) = \frac{4}{s + 2}$; $H(0) = 2$.
+      - >-
+        $H(j2) = \frac{4}{2 + 2j} = \sqrt2e^{-j\pi/4}$.
+    steps:
+      - math: 'H(0)\cdot 1 = 2'
+        why: DC gain times DC input.
+      - math: 'H(j2) = \frac{4}{2 + 2j} = \frac{2}{1 + j} = 1 - j = \sqrt2\,e^{-j\pi/4}'
+        why: Multiply by $\frac{1 - j}{1 - j}$; magnitude $\sqrt2$, angle $-\frac\pi4$.
+        check:
+          type: value
+          expr: '4/(2 + 2*I)'
+          value: '1 - I'
+      - math: 'y_{ss} = 2 + \sqrt2\cos\left(2t - \frac\pi4\right) = 2 + \cos 2t + \sin 2t'
+        why: Scale and shift the cosine, then expand.
+        check:
+          type: equal
+          lhs: '2 + sqrt(2)*cos(2*t - pi/4)'
+          rhs: '2 + cos(2*t) + sin(2*t)'
+          vars: [t]
+          domain: [-3, 3]
+    answer: '$y_{ss}(t) = 2 + \sqrt2\cos\left(2t - \dfrac\pi4\right) = 2 + \cos 2t + \sin 2t$'
+    commonMistakes:
+      - >-
+        Forgetting the gain $4$ in the numerator of $H$.
+      - >-
+        Using $H(j1)$ for the $\cos 2t$ term.
+    verify:
+      type: ode
+      var: t
+      func: y
+      ode: "y' + 2*y = 4*(1 + cos(2*t))"
+      solution: '2 + cos(2*t) + sin(2*t)'
+
+  - id: signals.lti-periodic-response.p04
+    difficulty: 2
+    statement: 'A $\pm1$ V square wave of period $2\pi$ ms ($c_n = \frac{2}{jn\pi}$ for odd $n$, $0$ otherwise) drives an RC low-pass filter with $RC = 1$ ms, so $H(j\omega) = \frac{1}{1 + j\omega}$ with $\omega$ in rad/ms. Find the output coefficients $d_n$ and the amplitudes of the output fundamental and third harmonic.'
+    hints:
+      - >-
+        $\omega_0 = 1$ rad/ms, so $d_n = H(jn)c_n = \frac{c_n}{1 + jn}$.
+      - >-
+        Amplitude of the $n$-th harmonic sinusoid is $2\lvert d_n\rvert = \frac{4}{n\pi\sqrt{1 + n^2}}$.
+    steps:
+      - math: 'd_n = \frac{2}{jn\pi(1 + jn)}\quad(n\ \text{odd}),\qquad d_n = 0\ (n\ \text{even})'
+        why: Multiply each input line by the filter gain at that harmonic.
+      - math: '2\lvert d_1\rvert = \frac{4}{\pi\sqrt2} \approx 0.900\ \text{V}'
+        why: >-
+          $\lvert H(j1)\rvert = \frac{1}{\sqrt2}$ ($-3$ dB): the fundamental sits at the filter corner.
+        check:
+          type: value
+          expr: '2*Abs(2/(I*pi*(1 + I)))'
+          value: 0.9003
+          tol: 0.0001
+      - math: '2\lvert d_3\rvert = \frac{4}{3\pi\sqrt{10}} \approx 0.134\ \text{V}'
+        why: $\lvert H(j3)\rvert = \frac{1}{\sqrt{10}}$, so the third harmonic, already $\frac13$ of the fundamental at the input, is cut further.
+        check:
+          type: value
+          expr: '2*Abs(2/(I*3*pi*(1 + 3*I)))'
+          value: 0.1342
+          tol: 0.0001
+    answer: '$d_n = \dfrac{2}{jn\pi(1 + jn)}$ for odd $n$; fundamental $\approx 0.900$ V, third harmonic $\approx 0.134$ V'
+    commonMistakes:
+      - >-
+        Reporting $\lvert d_n\rvert$ as the sinusoid amplitude (off by a factor of $2$).
+      - >-
+        Applying the gain to the amplitude $\frac{4}{n\pi}$ with $\lvert H(j\omega_0)\rvert$ for every $n$.
+    verify:
+      type: multi
+      parts:
+        - type: value
+          expr: '2*Abs(2/(I*pi*(1 + I)))'
+          value: '4/(pi*sqrt(2))'
+        - type: value
+          expr: '2*Abs(2/(I*3*pi*(1 + 3*I)))'
+          value: '4/(3*pi*sqrt(10))'
+
+  - id: signals.lti-periodic-response.p05
+    difficulty: 2
+    statement: 'Find the periodic steady-state solution of $y^{\prime} + 2y = 3 + 4\sin 2t$.'
+    hints:
+      - >-
+        $H(s) = \frac{1}{s + 2}$. A sine is handled like a cosine: $\sin(\omega t) \to \lvert H\rvert\sin(\omega t + \angle H)$.
+      - >-
+        $H(j2) = \frac{1}{2 + 2j} = \frac{1}{2\sqrt2}e^{-j\pi/4}$.
+    steps:
+      - math: 'H(0)\cdot3 = \frac32'
+        why: DC part of the response.
+      - math: 'H(j2) = \frac{1}{2\sqrt2}e^{-j\pi/4}'
+        why: $\lvert 2 + 2j\rvert = 2\sqrt2$ and $\angle(2 + 2j) = \frac\pi4$.
+        check:
+          type: value
+          expr: 'Abs(1/(2 + 2*I))'
+          value: '1/(2*sqrt(2))'
+      - math: 'y_{ss} = \frac32 + \sqrt2\sin\left(2t - \frac\pi4\right) = \frac32 + \sin 2t - \cos 2t'
+        why: Amplitude $4\cdot\frac{1}{2\sqrt2} = \sqrt2$, phase lag $\frac\pi4$; expand $\sin(a - b)$.
+        check:
+          type: equal
+          lhs: '3/2 + sqrt(2)*sin(2*t - pi/4)'
+          rhs: '3/2 + sin(2*t) - cos(2*t)'
+          vars: [t]
+          domain: [-3, 3]
+    answer: '$y_{ss}(t) = \frac32 + \sqrt2\sin\left(2t - \frac\pi4\right) = \frac32 + \sin 2t - \cos 2t$'
+    commonMistakes:
+      - >-
+        Converting the sine to a cosine incorrectly; keeping it a sine and shifting its phase avoids the issue.
+      - >-
+        Including a transient $Ce^{-2t}$ in a steady-state answer.
+    verify:
+      type: ode
+      var: t
+      func: y
+      ode: "y' + 2*y = 3 + 4*sin(2*t)"
+      solution: '3/2 + sin(2*t) - cos(2*t)'
+
+  - id: signals.lti-periodic-response.p06
+    difficulty: 2
+    statement: 'The sawtooth $x(t) = t$ on $-\pi < t < \pi$ (period $2\pi$) has $c_n = \frac{j(-1)^n}{n}$, $c_0 = 0$. It passes through an ideal low-pass filter with gain $1$ for $\lvert\omega\rvert < 4$ and $0$ otherwise. Find the output.'
+    hints:
+      - >-
+        $\omega_0 = 1$, so the filter keeps harmonics $n = \pm1, \pm2, \pm3$ and removes the rest.
+      - >-
+        Pair $\pm n$: $c_ne^{jnt} + c_{-n}e^{-jnt} = 2\operatorname{Re}(c_ne^{jnt}) = \frac{2(-1)^{n+1}}{n}\sin nt$.
+    steps:
+      - math: 'd_n = c_n\ (\lvert n\rvert \le 3),\qquad d_n = 0\ (\lvert n\rvert \ge 4)'
+        why: $H(jn) = 1$ when $\lvert n\rvert < 4$ and $0$ otherwise.
+        check:
+          type: fourier-coeffs
+          t: t
+          x: 't'
+          T: 2*pi
+          c0: 0
+          cn: 'I*(-1)**n/n'
+      - math: '2\operatorname{Re}\left(\frac{j(-1)^n}{n}e^{jnt}\right) = -\frac{2(-1)^n}{n}\sin nt'
+        why: $\operatorname{Re}(je^{j\theta}) = -\sin\theta$.
+      - math: 'y(t) = 2\sin t - \sin 2t + \tfrac23\sin 3t'
+        why: Add $n = 1, 2, 3$. This is the 3-term partial sum of the sawtooth series, with visible ripple and Gibbs overshoot near $t = \pm\pi$.
+    answer: '$y(t) = 2\sin t - \sin 2t + \frac23\sin 3t$'
+    commonMistakes:
+      - >-
+        Keeping $n = 4$ (the cutoff is strict) or dropping $n = 3$.
+      - >-
+        Getting the alternating signs wrong; check with $y^{\prime}(0) = 2 - 2 + 2 = 2 > 0$, matching the rising sawtooth.
+    verify:
+      type: fourier-coeffs
+      t: t
+      x: '2*sin(t) - sin(2*t) + 2*sin(3*t)/3'
+      T: 2*pi
+      c0: 0
+      cn: 'Piecewise((I*(-1)**n/n, Abs(n) < 4), (0, True))'
+
+  - id: signals.lti-periodic-response.p07
+    difficulty: 2
+    statement: 'A series RLC band-pass filter (output across $R$) has $H(s) = \dfrac{0.1s}{s^2 + 0.1s + 1}$ ($s$ in rad/ms). It is driven by a $\pm1$ V square wave of period $2\pi$ ms (harmonic amplitudes $\frac{4}{n\pi}$ for odd $n$). Find the output amplitudes at the fundamental and the third harmonic.'
+    hints:
+      - >-
+        $\omega_0 = 1$ is the centre frequency, where $H(j1) = \frac{0.1j}{1 - 1 + 0.1j} = 1$.
+      - >-
+        $H(j3) = \frac{0.3j}{-8 + 0.3j}$.
+    steps:
+      - math: 'H(j1) = 1 \Rightarrow \text{fundamental amplitude } \frac4\pi \approx 1.273\ \text{V}'
+        why: At resonance the $L$ and $C$ impedances cancel and all of the input appears across $R$.
+        check:
+          type: value
+          expr: '0.1*I/(-1 + 0.1*I + 1)'
+          value: 1
+      - math: '\lvert H(j3)\rvert = \frac{0.3}{\sqrt{64 + 0.09}} \approx 0.0375'
+        why: Off resonance the reactance $\omega L - \frac{1}{\omega C}$ dominates.
+        check:
+          type: value
+          expr: 'Abs(0.3*I/(-8 + 0.3*I))'
+          value: 0.03747
+          tol: 0.00001
+      - math: '\frac{4}{3\pi}\cdot 0.0375 \approx 0.0159\ \text{V}'
+        why: >-
+          The third harmonic is now about $1.25\%$ of the fundamental instead of $33\%$: the filter turns the square wave into a nearly pure sine.
+        check:
+          type: value
+          expr: '4/(3*pi)*Abs(0.3*I/(-8 + 0.3*I))'
+          value: 0.0159
+          tol: 0.0001
+    answer: 'Fundamental $\frac4\pi \approx 1.27$ V; third harmonic $\approx 0.0159$ V'
+    commonMistakes:
+      - >-
+        Using $H(j3)$ with $s = 3$ instead of $s = 3j$.
+      - >-
+        Forgetting that the input harmonic amplitude itself falls as $\frac{4}{n\pi}$.
+    verify:
+      type: multi
+      parts:
+        - type: value
+          expr: '4/pi*Abs(0.1*I/(-1 + 0.1*I + 1))'
+          value: '4/pi'
+        - type: value
+          expr: '4/(3*pi)*Abs(0.3*I/(-8 + 0.3*I))'
+          value: 0.015904
+          tol: 0.000001
+
+  - id: signals.lti-periodic-response.p08
+    difficulty: 2
+    statement: 'The system $y(t) = x(t) + x(t - 1)$ is driven by the triangle wave $x(t) = \lvert t\rvert$ on $-1 < t < 1$, period $2$ ($c_0 = \frac12$, $c_n = \frac{(-1)^n - 1}{n^2\pi^2}$). Find $H(jn\omega_0)$ and the output.'
+    hints:
+      - >-
+        $h(t) = \delta(t) + \delta(t - 1)$, so $H(j\omega) = 1 + e^{-j\omega}$. Here $\omega_0 = \pi$.
+      - >-
+        $H(jn\pi) = 1 + (-1)^n$. Which coefficients of the triangle survive?
+    steps:
+      - math: 'H(jn\pi) = 1 + e^{-jn\pi} = 1 + (-1)^n'
+        why: A delay of half a period multiplies harmonic $n$ by $(-1)^n$.
+      - math: 'd_n = \left(1 + (-1)^n\right)c_n = 0\ (n \ne 0),\qquad d_0 = 2\cdot\tfrac12 = 1'
+        why: Odd $n$ are killed by $H = 0$; even $n \ne 0$ have $c_n = 0$ already.
+      - math: 'y(t) = 1'
+        why: Only DC survives. Check on $0 < t < 1$, where $\lvert t\rvert + \lvert t - 1\rvert = 1$.
+        check:
+          type: equal
+          lhs: 'Abs(t) + Abs(t - 1)'
+          rhs: '1'
+          vars: [t]
+          domain: [0.05, 0.95]
+    answer: '$H(jn\pi) = 1 + (-1)^n$; $y(t) = 1$'
+    commonMistakes:
+      - >-
+        Using $\omega_0 = 1$, which gives $1 + e^{-jn}$ and no cancellation.
+      - >-
+        Forgetting that DC is doubled, $H(0) = 2$.
+    verify:
+      type: fourier-coeffs
+      t: t
+      x: 'Abs(t) + Piecewise((Abs(t - 1), t > 0), (Abs(t + 1), True))'
+      T: 2
+      c0: 1
+      cn: '0'
+
+  - id: signals.lti-periodic-response.p09
+    difficulty: 3
+    statement: 'A $\pm1$ square wave of period $2\pi$ ($+1$ on $0 < t < \pi$) drives $y^{\prime} + y = x$. Find the periodic steady state in closed form by using half-wave symmetry, and check it against $d_n = \frac{c_n}{1 + jn}$ with $c_n = \frac{1 - (-1)^n}{jn\pi}$.'
+    hints:
+      - >-
+        On $0 < t < \pi$ the solution is $y = 1 - Ae^{-t}$. On $-\pi < t < 0$ it is the negative of the shifted arc, $y = -1 + Ae^{-(t + \pi)}$.
+      - >-
+        Half-wave symmetry gives $y(0) = -y(\pi)$: $1 - A = -(1 - Ae^{-\pi})$.
+    steps:
+      - math: 'y = 1 - Ae^{-t}\quad(0 < t < \pi)'
+        why: With input $1$, the solution approaches $y_\infty = 1$ exponentially with time constant $1$.
+        check:
+          type: ode
+          var: t
+          func: y
+          ode: "y' + y = 1"
+          solution: '1 - C1*exp(-t)'
+      - math: '1 - A = -1 + Ae^{-\pi} \Rightarrow A = \frac{2}{1 + e^{-\pi}}'
+        why: The input satisfies $x(t + \pi) = -x(t)$, so the steady state does too; continuity at $t = 0$ then fixes $A$.
+        check:
+          type: solve
+          var: A
+          equation: '1 - A = -(1 - A*exp(-pi))'
+          solutions: ['2/(1 + exp(-pi))']
+      - math: 'y(t) = \begin{cases}1 - Ae^{-t}, & 0 < t < \pi\\ -1 + Ae^{-(t + \pi)}, & -\pi < t < 0\end{cases}'
+        why: The negative half is the positive half shifted by $\pi$ and negated.
+      - math: 'd_n = \frac{1 - (-1)^n}{jn\pi(1 + jn)}'
+        why: The Fourier coefficients of this closed form match $H(jn)c_n$, as they must.
+    answer: '$y = 1 - \dfrac{2e^{-t}}{1 + e^{-\pi}}$ on $0 < t < \pi$ and $y = -1 + \dfrac{2e^{-(t + \pi)}}{1 + e^{-\pi}}$ on $-\pi < t < 0$; its coefficients are $\dfrac{1 - (-1)^n}{jn\pi(1 + jn)}$'
+    commonMistakes:
+      - >-
+        Using $y(0) = 0$ or $y(0) = -1$ as an initial condition; the steady state is fixed by periodicity, not by an initial value.
+      - >-
+        Forgetting the shift $t + \pi$ in the second arc.
+    verify:
+      type: fourier-coeffs
+      t: t
+      x: 'Piecewise((1 - 2/(1 + exp(-pi))*exp(-t), t > 0), (-1 + 2/(1 + exp(-pi))*exp(-(t + pi)), True))'
+      T: 2*pi
+      c0: 0
+      cn: '(1 - (-1)**n)/(I*n*pi*(1 + I*n))'
+
+  - id: signals.lti-periodic-response.p10
+    difficulty: 3
+    statement: 'A full-wave rectified 60 Hz sine, $x(t) = V_m\lvert\sin(2\pi\cdot60\,t)\rvert$, has $c_0 = \frac{2V_m}{\pi}$ and $c_{\pm1} = -\frac{2V_m}{3\pi}$ at the ripple frequency $120$ Hz. It is smoothed by an RC low-pass filter. Choose $RC$ so that the $120$ Hz ripple amplitude at the output is $1\%$ of the DC output.'
+    hints:
+      - >-
+        DC output is $H(0)c_0 = c_0$. The ripple sinusoid amplitude is $2\lvert c_1\rvert\cdot\lvert H(j\omega_1)\rvert$ with $\omega_1 = 2\pi\cdot120$.
+      - >-
+        The ratio is $\frac{2/3}{\sqrt{1 + (\omega_1RC)^2}} = 0.01$.
+    steps:
+      - math: '\frac{2\lvert c_1\rvert}{c_0} = \frac{4V_m/(3\pi)}{2V_m/\pi} = \frac23'
+        why: Before filtering, the ripple is $67\%$ of the DC.
+      - math: '\frac{2/3}{\sqrt{1 + (\omega_1RC)^2}} = 0.01 \Rightarrow \omega_1RC = \sqrt{(200/3)^2 - 1} \approx 66.66'
+        why: The filter gain at $120$ Hz must be $\frac{0.01}{2/3} = 0.015$.
+        check:
+          type: value
+          expr: 'sqrt((200/3)**2 - 1)'
+          value: 66.659
+          tol: 0.001
+      - math: 'RC = \frac{66.66}{2\pi\cdot120} \approx 0.0884\ \text{s}'
+        why: For example $R = 8.84\ \text{k}\Omega$ with $C = 10\ \mu$F. Higher harmonics ($240$ Hz, ...) are both smaller and more attenuated, so the $120$ Hz term sets the spec.
+        expr: 'sqrt((200/3)**2 - 1)/(2*pi*120)'
+    answer: '$RC \approx 0.0884$ s ($88.4$ ms)'
+    commonMistakes:
+      - >-
+        Designing for 60 Hz: the full-wave rectifier output has no 60 Hz component.
+      - >-
+        Comparing the ripple with $V_m$ instead of with the DC output $\frac{2V_m}{\pi}$.
+    verify:
+      type: value
+      expr: 'sqrt((200/3)**2 - 1)/(2*pi*120)'
+      value: 0.08841
+      tol: 0.00001
+
+  - id: signals.lti-periodic-response.p11
+    difficulty: 3
+    statement: 'A lightly damped mass-spring system $y^{\prime\prime} + 0.2y^{\prime} + 9y = x(t)$ is driven by a $\pm1$ square-wave force of period $2\pi$ (harmonic amplitudes $\frac{4}{n\pi}$, odd $n$). Find the steady-state amplitudes of the 1st, 3rd and 5th harmonics of the displacement. Which one dominates?'
+    hints:
+      - >-
+        $H(jn) = \frac{1}{9 - n^2 + 0.2jn}$, so $\lvert H(jn)\rvert = \frac{1}{\sqrt{(9 - n^2)^2 + 0.04n^2}}$.
+      - >-
+        At $n = 3$ the real part vanishes: $\lvert H(j3)\rvert = \frac{1}{0.6}$.
+    steps:
+      - math: 'n = 1:\ \frac4\pi\cdot\frac{1}{\sqrt{64 + 0.04}} \approx 0.159'
+        why: The fundamental is far below resonance; gain about $\frac18$.
+        check:
+          type: value
+          expr: '4/pi*Abs(1/(8 + 0.2*I))'
+          value: 0.15911
+          tol: 0.00001
+      - math: 'n = 3:\ \frac{4}{3\pi}\cdot\frac{1}{0.6} \approx 0.707'
+        why: The third harmonic sits exactly at the natural frequency $\omega_n = 3$, where only damping limits the gain.
+        check:
+          type: value
+          expr: '4/(3*pi)*Abs(1/(0.6*I))'
+          value: 0.70736
+          tol: 0.00001
+      - math: 'n = 5:\ \frac{4}{5\pi}\cdot\frac{1}{\sqrt{256 + 1}} \approx 0.0159'
+        why: Far above resonance the mass dominates and the gain falls like $\frac{1}{n^2}$.
+        check:
+          type: value
+          expr: '4/(5*pi)*Abs(1/(-16 + I))'
+          value: 0.015885
+          tol: 0.00001
+    answer: '$\approx 0.159$, $0.707$, $0.0159$: the third harmonic dominates, so the mass oscillates mainly at $3$ rad/s'
+    commonMistakes:
+      - >-
+        Assuming the fundamental always dominates; resonance can amplify a harmonic far above it.
+      - >-
+        Dropping the damping term at $n = 3$, which gives an infinite (meaningless) answer.
+    verify:
+      type: multi
+      parts:
+        - type: value
+          expr: '4/pi*Abs(1/(9 - 1 + 0.2*I))'
+          value: 0.15911
+          tol: 0.00001
+        - type: value
+          expr: '4/(3*pi)*Abs(1/(9 - 9 + 0.6*I))'
+          value: 0.70736
+          tol: 0.00001
+        - type: value
+          expr: '4/(5*pi)*Abs(1/(9 - 25 + 1.0*I))'
+          value: 0.015885
+          tol: 0.00001
+
+  - id: signals.lti-periodic-response.p12
+    difficulty: 3
+    statement: 'A capacitor in an RC circuit, $y^{\prime} + y = x(t)$, receives a brief charging pulse once every $2\pi$ seconds, modelled as the impulse train $x(t) = \sum_k\delta(t - 2\pi k)$. Find the output coefficients and the periodic steady state $y(t)$ on $0 < t < 2\pi$.'
+    hints:
+      - >-
+        An impulse train of period $T$ has $c_n = \frac1T$ for every $n$. So $d_n = \frac{1}{2\pi(1 + jn)}$.
+      - >-
+        In time: between pulses $y$ decays like $e^{-t}$; each pulse adds a jump of $1$. Periodicity gives $y(0^+) = y(2\pi^-) + 1$.
+    steps:
+      - math: 'c_n = \frac{1}{2\pi}\int_{-\pi}^{\pi}\delta(t)e^{-jnt}\,dt = \frac{1}{2\pi}'
+        why: Sifting property; every harmonic is present with equal weight.
+      - math: 'd_n = \frac{H(jn)}{2\pi} = \frac{1}{2\pi(1 + jn)}'
+        why: Multiply by $H(jn) = \frac{1}{1 + jn}$.
+      - math: 'y = Be^{-t}\ (0 < t < 2\pi),\qquad B = Be^{-2\pi} + 1 \Rightarrow B = \frac{1}{1 - e^{-2\pi}}'
+        why: Each impulse raises $y$ by its area $1$; in steady state the decay over one period is exactly replaced.
+        check:
+          type: solve
+          var: B
+          equation: 'B = B*exp(-2*pi) + 1'
+          solutions: ['1/(1 - exp(-2*pi))']
+      - math: 'y(t) = \frac{e^{-t}}{1 - e^{-2\pi}},\quad 0 < t < 2\pi'
+        why: Its Fourier coefficients equal $d_n$, a good cross-check of both methods.
+        check:
+          type: fourier-coeffs
+          t: t
+          x: 'exp(-t)/(1 - exp(-2*pi))'
+          T: 2*pi
+          start: 0
+          c0: '1/(2*pi)'
+    answer: '$d_n = \dfrac{1}{2\pi(1 + jn)}$; $y(t) = \dfrac{e^{-t}}{1 - e^{-2\pi}}$ on $0 < t < 2\pi$, repeated'
+    commonMistakes:
+      - >-
+        Taking $c_n = 1$; the impulse train coefficients are $\frac1T$.
+      - >-
+        Using $y(0) = 1$ (the response to a single impulse) instead of the periodic value $\frac{1}{1 - e^{-2\pi}}$, which includes the leftovers of all earlier pulses.
+    verify:
+      type: fourier-coeffs
+      t: t
+      x: 'exp(-t)/(1 - exp(-2*pi))'
+      T: 2*pi
+      start: 0
+      c0: '1/(2*pi)'
+      cn: '1/(2*pi*(1 + I*n))'

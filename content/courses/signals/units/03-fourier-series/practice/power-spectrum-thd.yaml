@@ -1,0 +1,509 @@
+topic: signals.power-spectrum-thd
+problems:
+  - id: signals.power-spectrum-thd.p01
+    difficulty: 1
+    statement: 'Find the RMS value of $v(t) = 4 + 6\cos t + 2\sin 3t$.'
+    hints:
+      - >-
+        The harmonics are orthogonal, so their powers add: $V_{\text{rms}}^2 = A_0^2 + \sum A_n^2/2$.
+      - >-
+        Here $A_0 = 4$, $A_1 = 6$, $A_3 = 2$. A sine counts the same as a cosine.
+    steps:
+      - math: 'A_0^2 = 16,\qquad \frac{A_1^2}{2} = 18,\qquad \frac{A_3^2}{2} = 2'
+        why: DC power is $A_0^2$ with no factor $\frac12$; each sinusoid of amplitude $A$ contributes $A^2/2$.
+      - math: 'V_{\text{rms}}^2 = 16 + 18 + 2 = 36'
+        why: Parseval. No cross terms survive the averaging because different harmonics are orthogonal over a period.
+        check:
+          type: value
+          expr: 'Integral((4 + 6*cos(t) + 2*sin(3*t))**2, (t, 0, 2*pi))/(2*pi)'
+          value: 36
+      - math: 'V_{\text{rms}} = 6'
+        why: Take the square root.
+        expr: 'sqrt(36)'
+    answer: '$V_{\text{rms}} = 6$'
+    commonMistakes:
+      - >-
+        Adding RMS values linearly: $4 + \frac{6}{\sqrt2} + \frac{2}{\sqrt2} \approx 9.66$ is wrong; they add in quadrature.
+      - >-
+        Halving the DC power too, giving $\sqrt{28}$.
+    verify:
+      type: value
+      expr: 'sqrt(Integral((4 + 6*cos(t) + 2*sin(3*t))**2, (t, 0, 2*pi))/(2*pi))'
+      value: 6
+
+  - id: signals.power-spectrum-thd.p02
+    difficulty: 1
+    statement: 'An amplifier output is $v(t) = 10\cos\omega_0 t + 2\cos 3\omega_0 t + \cos 5\omega_0 t$ V. Find its total harmonic distortion.'
+    hints:
+      - >-
+        $\text{THD} = \sqrt{A_2^2 + A_3^2 + \cdots}/A_1$.
+      - >-
+        The harmonics are $A_3 = 2$ and $A_5 = 1$; the fundamental is $A_1 = 10$.
+    steps:
+      - math: '\sqrt{A_3^2 + A_5^2} = \sqrt{4 + 1} = \sqrt5'
+        why: The harmonic amplitudes combine in quadrature (their RMS values do, and the common $1/\sqrt2$ cancels in the ratio).
+        check:
+          type: value
+          expr: 'sqrt(2**2 + 1**2)'
+          value: 'sqrt(5)'
+      - math: '\text{THD} = \frac{\sqrt5}{10} \approx 0.224 = 22.4\%'
+        why: Divide by the fundamental amplitude.
+        expr: 'sqrt(5)/10'
+    answer: '$\text{THD} = \dfrac{\sqrt5}{10} \approx 22.4\%$'
+    commonMistakes:
+      - >-
+        Adding amplitudes: $(2 + 1)/10 = 30\%$ is too large.
+      - >-
+        Dividing by the total RMS instead of the fundamental (that is $\text{THD}_R \approx 21.8\%$).
+    verify:
+      type: value
+      expr: 'sqrt((Integral((10*cos(t) + 2*cos(3*t) + cos(5*t))**2, (t, 0, 2*pi))/(2*pi) - 50)/50)'
+      value: 'sqrt(5)/10'
+
+  - id: signals.power-spectrum-thd.p03
+    difficulty: 1
+    statement: 'Sketch (list) the two-sided power spectrum $\lvert c_n\rvert^2$ of $x(t) = 1 + 3\sin 2t + 2\cos 4t$ and find the total average power.'
+    hints:
+      - >-
+        Write each term with exponentials: $\sin\theta = \frac{e^{j\theta} - e^{-j\theta}}{2j}$, $\cos\theta = \frac{e^{j\theta} + e^{-j\theta}}{2}$.
+      - >-
+        $\omega_0 = 2$: the sine is the first harmonic and the cosine the second.
+    steps:
+      - math: 'c_0 = 1,\qquad c_{\pm1} = \mp\frac{3j}{2},\qquad c_{\pm2} = 1'
+        why: Each sinusoid splits its amplitude equally between $\pm n$.
+        check:
+          type: fourier-coeffs
+          t: t
+          x: '1 + 3*sin(2*t) + 2*cos(4*t)'
+          T: pi
+          c0: 1
+      - math: '\lvert c_0\rvert^2 = 1,\quad \lvert c_{\pm1}\rvert^2 = \tfrac94,\quad \lvert c_{\pm2}\rvert^2 = 1'
+        why: The power spectrum is the squared magnitude; phases are discarded.
+      - math: 'P = 1 + 2\cdot\tfrac94 + 2\cdot1 = 7.5'
+        why: Sum every line, both positive and negative $n$.
+        expr: '1 + 2*Rational(9, 4) + 2'
+    answer: '$\lvert c_0\rvert^2 = 1$, $\lvert c_{\pm1}\rvert^2 = \frac94$, $\lvert c_{\pm2}\rvert^2 = 1$; $P = 7.5$'
+    commonMistakes:
+      - >-
+        Counting only $n \ge 0$ in the two-sided spectrum, giving $4.25$.
+      - >-
+        Taking $\omega_0 = 1$ and putting the sine at $n = 2$ and the cosine at $n = 4$ (the power is the same, but the spectrum is mislabelled).
+    verify:
+      type: value
+      expr: 'Integral((1 + 3*sin(2*t) + 2*cos(4*t))**2, (t, 0, pi))/pi'
+      value: '15/2'
+
+  - id: signals.power-spectrum-thd.p04
+    difficulty: 2
+    statement: 'The sawtooth $x(t) = t$ on $-1 < t < 1$ (period $2$) has $c_n = \dfrac{j(-1)^n}{n\pi}$ for $n \ne 0$. What fraction of its average power lies in harmonics $1$, $2$ and $3$?'
+    hints:
+      - >-
+        Total power from the time domain: $\frac12\int_{-1}^1t^2\,dt$.
+      - >-
+        Power in harmonic $n$ (both $\pm n$): $2\lvert c_n\rvert^2 = \frac{2}{n^2\pi^2}$.
+    steps:
+      - math: 'P = \frac12\int_{-1}^{1}t^2\,dt = \frac13'
+        why: The mean square over one period.
+        check:
+          type: definite
+          var: t
+          integrand: 't**2/2'
+          lower: -1
+          upper: 1
+          value: '1/3'
+      - math: 'c_n = \frac{j(-1)^n}{n\pi},\quad \lvert c_n\rvert^2 = \frac{1}{n^2\pi^2}'
+        why: Confirm the given coefficients; only their magnitudes matter for power.
+        check:
+          type: fourier-coeffs
+          t: t
+          x: 't'
+          T: 2
+          c0: 0
+          cn: 'I*(-1)**n/(n*pi)'
+      - math: 'P_{1..3} = \frac{2}{\pi^2}\left(1 + \frac14 + \frac19\right) = \frac{49}{18\pi^2} \approx 0.2758'
+        why: Add the pairs $n = \pm1, \pm2, \pm3$.
+        check:
+          type: value
+          expr: '2/pi**2*(1 + Rational(1, 4) + Rational(1, 9))'
+          value: '49/(18*pi**2)'
+      - math: '\frac{P_{1..3}}{P} = \frac{49}{6\pi^2} \approx 0.827'
+        why: About $83\%$ of the power is in the first three harmonics; the slow $1/n$ decay of the coefficients (caused by the jump) leaves $17\%$ in the rest.
+        expr: '49/(6*pi**2)'
+    answer: '$\dfrac{49}{6\pi^2} \approx 82.7\%$'
+    commonMistakes:
+      - >-
+        Forgetting the negative-frequency lines, which halves the fraction.
+      - >-
+        Using $\lvert c_n\rvert$ instead of $\lvert c_n\rvert^2$.
+    verify:
+      type: value
+      expr: '(2/pi**2*(1 + Rational(1, 4) + Rational(1, 9)))/(Integral(t**2, (t, -1, 1))/2)'
+      value: '49/(6*pi**2)'
+
+  - id: signals.power-spectrum-thd.p05
+    difficulty: 2
+    statement: 'Find the exact THD of the sawtooth $x(t) = t$ on $-1 < t < 1$ (period $2$) without summing an infinite series.'
+    hints:
+      - >-
+        $\text{THD}^2 = \frac{P_{\text{ac}} - P_1}{P_1}$. The sawtooth has no DC.
+      - >-
+        $P_{\text{ac}} = \frac13$ from the time domain, and $P_1 = 2\lvert c_1\rvert^2$ with $c_1 = -\frac{j}{\pi}$.
+    steps:
+      - math: 'P_{\text{ac}} = \frac13,\qquad P_1 = 2\left\lvert\frac{-j}{\pi}\right\rvert^2 = \frac{2}{\pi^2}'
+        why: Total power is the mean square; the fundamental is the pair $n = \pm1$.
+        check:
+          type: value
+          expr: 'Abs(Integral(t*exp(-I*pi*t), (t, -1, 1))/2)**2*2'
+          value: '2/pi**2'
+      - math: '\text{THD}^2 = \frac{1/3 - 2/\pi^2}{2/\pi^2} = \frac{\pi^2}{6} - 1'
+        why: Harmonic power over fundamental power.
+        check:
+          type: value
+          expr: '(Rational(1, 3) - 2/pi**2)/(2/pi**2)'
+          value: 'pi**2/6 - 1'
+      - math: '\text{THD} = \sqrt{\frac{\pi^2}{6} - 1} \approx 0.803'
+        why: >-
+          The sawtooth is far from sinusoidal: its harmonics carry $64\%$ as much power as its fundamental.
+        expr: 'sqrt(pi**2/6 - 1)'
+    answer: '$\sqrt{\pi^2/6 - 1} \approx 80.3\%$'
+    commonMistakes:
+      - >-
+        Using $P_1 = \lvert c_1\rvert^2$ (one side only), which gives $\sqrt{\pi^2/3 - 1}$.
+      - >-
+        Forgetting the square root at the end.
+    verify:
+      type: value
+      expr: 'sqrt((Integral(t**2, (t, -1, 1))/2 - 2/pi**2)/(2/pi**2))'
+      value: 'sqrt(pi**2/6 - 1)'
+
+  - id: signals.power-spectrum-thd.p06
+    difficulty: 2
+    statement: 'A function generator''s triangle wave is $x(t) = \lvert t\rvert - \tfrac12$ on $-1 < t < 1$ (period $2$), with $c_n = -\dfrac{2}{n^2\pi^2}$ for odd $n$ and $0$ for even $n$. Find its RMS value and its THD.'
+    hints:
+      - >-
+        The DC is zero (the $-\frac12$ removes it), so the RMS is $\sqrt{\frac12\int_{-1}^1(\lvert t\rvert - \frac12)^2\,dt}$.
+      - >-
+        $P_1 = 2\cdot\frac{4}{\pi^4} = \frac{8}{\pi^4}$.
+    steps:
+      - math: 'P = \frac12\int_{-1}^{1}\left(\lvert t\rvert - \tfrac12\right)^2dt = \int_0^1\left(t - \tfrac12\right)^2dt = \frac{1}{12}'
+        why: Use evenness to integrate over $[0, 1]$ only.
+        check:
+          type: definite
+          var: t
+          integrand: '(t - 1/2)**2'
+          lower: 0
+          upper: 1
+          value: '1/12'
+      - math: 'X_{\text{rms}} = \frac{1}{\sqrt{12}} = \frac{1}{2\sqrt3} \approx 0.289'
+        why: The familiar peak$/\sqrt3$ rule with peak $\frac12$.
+      - math: 'P_1 = \frac{8}{\pi^4},\qquad \text{THD} = \sqrt{\frac{1/12}{8/\pi^4} - 1} = \sqrt{\frac{\pi^4}{96} - 1} \approx 0.121'
+        why: Subtract the fundamental from the total and compare. The $1/n^2$ decay (no jumps, only kinks) makes the triangle much cleaner than the square wave.
+        check:
+          type: fourier-coeffs
+          t: t
+          x: 'Abs(t) - 1/2'
+          T: 2
+          c0: 0
+          cn: '((-1)**n - 1)/(n**2*pi**2)'
+    answer: '$X_{\text{rms}} = \dfrac{1}{2\sqrt3} \approx 0.289$; $\text{THD} = \sqrt{\pi^4/96 - 1} \approx 12.1\%$'
+    commonMistakes:
+      - >-
+        Including DC in the THD calculation (here it is zero anyway, but for $\lvert t\rvert$ it is not).
+      - >-
+        Approximating $\text{THD} \approx \lvert c_3\rvert/\lvert c_1\rvert = \frac19$ and stopping; that is $11.1\%$, close but not exact.
+    verify:
+      type: multi
+      parts:
+        - type: value
+          expr: 'sqrt(Integral((t - Rational(1, 2))**2, (t, 0, 1)))'
+          value: '1/(2*sqrt(3))'
+        - type: value
+          expr: 'sqrt((Integral((t - Rational(1, 2))**2, (t, 0, 1)) - 8/pi**4)/(8/pi**4))'
+          value: 'sqrt(pi**4/96 - 1)'
+
+  - id: signals.power-spectrum-thd.p07
+    difficulty: 2
+    statement: 'An overdriven amplifier puts $v(t) = 10\cos\omega_0 t + 3\cos 3\omega_0 t$ V across an $8\ \Omega$ loudspeaker. Find the average power delivered, the share of it at the third harmonic, and the THD.'
+    hints:
+      - >-
+        $P = V_{\text{rms}}^2/R$, and $V_{\text{rms}}^2 = \frac{10^2}{2} + \frac{3^2}{2}$.
+      - >-
+        Each harmonic delivers its own $\frac{A_n^2}{2R}$.
+    steps:
+      - math: 'V_{\text{rms}}^2 = 50 + 4.5 = 54.5\ \text{V}^2'
+        why: Parseval for the two harmonics.
+        check:
+          type: value
+          expr: 'Integral((10*cos(t) + 3*cos(3*t))**2, (t, 0, 2*pi))/(2*pi)'
+          value: '109/2'
+      - math: 'P = \frac{54.5}{8} \approx 6.81\ \text{W},\qquad P_3 = \frac{4.5}{8} \approx 0.56\ \text{W}'
+        why: A resistor sees the power of each harmonic separately and adds them.
+        check:
+          type: value
+          expr: 'Rational(109, 2)/8'
+          value: 6.8125
+      - math: '\frac{P_3}{P} = \frac{4.5}{54.5} \approx 8.3\%,\qquad \text{THD} = \frac{3}{10} = 30\%'
+        why: Power share uses squares of amplitudes; THD is an amplitude (RMS) ratio, so the two percentages differ.
+        check:
+          type: value
+          expr: 'Rational(9, 2)/Rational(109, 2)'
+          value: '9/109'
+    answer: '$P \approx 6.81$ W, of which $0.56$ W ($8.3\%$) is at $3\omega_0$; $\text{THD} = 30\%$'
+    commonMistakes:
+      - >-
+        Using $P = A^2/R$ without the factor $\frac12$ for sinusoids.
+      - >-
+        Confusing the power fraction ($\text{THD}^2/(1 + \text{THD}^2)$) with the THD itself.
+    verify:
+      type: multi
+      parts:
+        - type: value
+          expr: 'Integral((10*cos(t) + 3*cos(3*t))**2, (t, 0, 2*pi))/(2*pi)/8'
+          value: 6.8125
+        - type: value
+          expr: 'Rational(9, 2)/Rational(109, 2)'
+          value: 0.08257
+          tol: 0.0001
+        - type: value
+          expr: 'sqrt(Rational(9, 2)/50)'
+          value: 0.3
+
+  - id: signals.power-spectrum-thd.p08
+    difficulty: 2
+    statement: 'A half-wave rectifier turns $\sin t$ into $x(t) = \sin t$ for $0 \le t < \pi$ and $0$ for $\pi \le t < 2\pi$ (period $2\pi$). Find its DC value, its RMS value, and the RMS of the ripple (everything except DC).'
+    hints:
+      - >-
+        DC is the average $\frac{1}{2\pi}\int_0^\pi\sin t\,dt$; RMS uses $\sin^2$.
+      - >-
+        Ripple power is total power minus DC power: $X_{\text{ac}}^2 = X_{\text{rms}}^2 - X_0^2$.
+    steps:
+      - math: 'X_0 = \frac{1}{2\pi}\int_0^\pi\sin t\,dt = \frac{1}{\pi} \approx 0.318'
+        why: The average value is the $n = 0$ Fourier coefficient.
+        check:
+          type: definite
+          var: t
+          integrand: 'sin(t)/(2*pi)'
+          lower: 0
+          upper: pi
+          value: '1/pi'
+      - math: 'X_{\text{rms}}^2 = \frac{1}{2\pi}\int_0^\pi\sin^2t\,dt = \frac14,\qquad X_{\text{rms}} = \frac12'
+        why: Half the period carries a full sine, whose mean square is $\frac12$; averaged with the zero half gives $\frac14$.
+        check:
+          type: definite
+          var: t
+          integrand: 'sin(t)**2/(2*pi)'
+          lower: 0
+          upper: pi
+          value: '1/4'
+      - math: 'X_{\text{ac}} = \sqrt{\frac14 - \frac1{\pi^2}} \approx 0.386'
+        why: DC and the harmonics are orthogonal, so their powers subtract cleanly. The ripple factor $X_{\text{ac}}/X_0 \approx 1.21$ shows why a raw half-wave rectifier needs a filter capacitor.
+        check:
+          type: value
+          expr: 'sqrt(Rational(1, 4) - 1/pi**2)'
+          value: 0.38559
+          tol: 0.00001
+    answer: '$X_0 = \frac1\pi \approx 0.318$, $X_{\text{rms}} = \frac12$, ripple RMS $\sqrt{\frac14 - \frac1{\pi^2}} \approx 0.386$'
+    commonMistakes:
+      - >-
+        Using $\frac{1}{\sqrt2}$ for the RMS: that is the RMS of a full sine, not of half of one.
+      - >-
+        Subtracting the RMS values ($\frac12 - \frac1\pi$) instead of the powers.
+    verify:
+      type: multi
+      parts:
+        - type: value
+          expr: 'Integral(sin(t), (t, 0, pi))/(2*pi)'
+          value: '1/pi'
+        - type: value
+          expr: 'sqrt(Integral(sin(t)**2, (t, 0, pi))/(2*pi))'
+          value: '1/2'
+        - type: value
+          expr: 'sqrt(Integral(sin(t)**2, (t, 0, pi))/(2*pi) - (Integral(sin(t), (t, 0, pi))/(2*pi))**2)'
+          value: 'sqrt(1/4 - 1/pi**2)'
+
+  - id: signals.power-spectrum-thd.p09
+    difficulty: 3
+    statement: 'Find the exact THD of the half-wave rectified sine of the previous problem ($x = \sin t$ on $[0, \pi)$, $0$ on $[\pi, 2\pi)$).'
+    hints:
+      - >-
+        You already know $P = \frac14$ and $X_0^2 = \frac{1}{\pi^2}$. You need the fundamental: $c_1 = \frac{1}{2\pi}\int_0^\pi\sin t\,e^{-jt}\,dt$.
+      - >-
+        Write $\sin t\,e^{-jt} = \frac{1 - e^{-2jt}}{2j}$; the second term integrates to zero over $[0, \pi]$.
+    steps:
+      - math: 'c_1 = \frac{1}{2\pi}\int_0^\pi\frac{1 - e^{-j2t}}{2j}\,dt = \frac{1}{2\pi}\cdot\frac{\pi}{2j} = -\frac{j}{4}'
+        why: The fundamental is half of the original sine (amplitude $A_1 = 2\lvert c_1\rvert = \frac12$), which makes sense because $x = \frac12\sin t + \frac12\lvert\sin t\rvert$.
+        check:
+          type: value
+          expr: 'Integral(sin(t)*exp(-I*t), (t, 0, pi))/(2*pi)'
+          value: '-I/4'
+      - math: 'P_1 = \frac{A_1^2}{2} = \frac18'
+        why: Power of the fundamental sinusoid.
+      - math: 'P_{\text{harm}} = P - X_0^2 - P_1 = \frac14 - \frac1{\pi^2} - \frac18 = \frac18 - \frac{1}{\pi^2}'
+        why: THD excludes both DC and the fundamental.
+        check:
+          type: value
+          expr: 'Rational(1, 4) - 1/pi**2 - Rational(1, 8)'
+          value: '1/8 - 1/pi**2'
+      - math: '\text{THD} = \sqrt{\frac{1/8 - 1/\pi^2}{1/8}} = \sqrt{1 - \frac{8}{\pi^2}} \approx 0.435'
+        why: Ratio of harmonic power to fundamental power, then the square root. The harmonics are the even ones of the full-wave rectified part $\frac12\lvert\sin t\rvert$.
+        expr: 'sqrt(1 - 8/pi**2)'
+    answer: '$\text{THD} = \sqrt{1 - 8/\pi^2} \approx 43.5\%$'
+    commonMistakes:
+      - >-
+        Leaving the DC power inside the harmonic power, which gives $\sqrt{1}$, that is $100\%$.
+      - >-
+        Taking the fundamental amplitude to be $1$ (the original sine) instead of $\frac12$.
+    verify:
+      type: value
+      expr: 'sqrt((Integral(sin(t)**2, (t, 0, pi))/(2*pi) - 1/pi**2 - 2*Abs(Integral(sin(t)*exp(-I*t), (t, 0, pi))/(2*pi))**2)/(2*Abs(Integral(sin(t)*exp(-I*t), (t, 0, pi))/(2*pi))**2))'
+      value: 'sqrt(1 - 8/pi**2)'
+
+  - id: signals.power-spectrum-thd.p10
+    difficulty: 3
+    statement: 'A 230 V RMS, 50 Hz sinusoidal supply feeds a motor drive. Its line current has a fundamental of $6$ A RMS lagging the voltage by $30^\circ$, plus a 5th harmonic of $3$ A RMS and a 7th harmonic of $2$ A RMS. Find the current THD, the RMS current, the real power, and the power factor.'
+    hints:
+      - >-
+        Harmonic RMS values add in quadrature: $I_{\text{rms}}^2 = I_1^2 + I_5^2 + I_7^2$.
+      - >-
+        With a sinusoidal voltage only the fundamental current delivers average power: $P = VI_1\cos\theta_1$.
+    steps:
+      - math: '\text{THD}_i = \frac{\sqrt{3^2 + 2^2}}{6} = \frac{\sqrt{13}}{6} \approx 0.601'
+        why: Harmonic RMS over fundamental RMS.
+        check:
+          type: value
+          expr: 'sqrt(13)/6'
+          value: 0.60093
+          tol: 0.00001
+      - math: 'I_{\text{rms}} = \sqrt{36 + 9 + 4} = 7\ \text{A}'
+        why: Parseval in RMS form.
+        check:
+          type: value
+          expr: 'sqrt(6**2 + 3**2 + 2**2)'
+          value: 7
+      - math: 'P = 230\cdot 6\cos30^\circ \approx 1195\ \text{W}'
+        why: The 5th and 7th harmonic currents are orthogonal to the 50 Hz voltage, so they average to zero power.
+        check:
+          type: value
+          expr: '230*6*cos(pi/6)'
+          value: 1195.1
+          tol: 0.1
+      - math: '\text{PF} = \frac{P}{V I_{\text{rms}}} = \frac{6\cos30^\circ}{7} \approx 0.742'
+        why: The distortion factor $\frac{6}{7} = \frac{1}{\sqrt{1 + \text{THD}^2}}$ multiplies the displacement factor $\cos30^\circ$.
+        check:
+          type: value
+          expr: 'cos(pi/6)/sqrt(1 + 13/36)'
+          value: '6*cos(pi/6)/7'
+    answer: '$\text{THD}_i \approx 60.1\%$, $I_{\text{rms}} = 7$ A, $P \approx 1195$ W, $\text{PF} \approx 0.742$'
+    commonMistakes:
+      - >-
+        Using $\text{PF} = \cos30^\circ = 0.866$: the displacement factor alone ignores the extra RMS current from harmonics.
+      - >-
+        Adding the RMS currents ($6 + 3 + 2 = 11$ A).
+    verify:
+      type: multi
+      parts:
+        - type: value
+          expr: 'sqrt(3**2 + 2**2)/6'
+          value: 'sqrt(13)/6'
+        - type: value
+          expr: 'sqrt(6**2 + 3**2 + 2**2)'
+          value: 7
+        - type: value
+          expr: '230*6*cos(pi/6)'
+          value: '690*sqrt(3)'
+        - type: value
+          expr: '230*6*cos(pi/6)/(230*7)'
+          value: '3*sqrt(3)/7'
+
+  - id: signals.power-spectrum-thd.p11
+    difficulty: 3
+    statement: 'The $\pm1$ square wave (period $2\pi$, $c_n = \frac{2}{jn\pi}$ for odd $n$) passes through an ideal low-pass filter that keeps harmonics $n \le 5$ unchanged and removes the rest. What fraction of the input power reaches the output, and what is the output THD?'
+    hints:
+      - >-
+        The output contains only $n = \pm1, \pm3, \pm5$. Each pair carries $2\lvert c_n\rvert^2 = \frac{8}{n^2\pi^2}$.
+      - >-
+        Input power is $1$. Output THD uses only the 3rd and 5th amplitudes relative to the 1st.
+    steps:
+      - math: 'P_{\text{out}} = \frac{8}{\pi^2}\left(1 + \frac19 + \frac1{25}\right) = \frac{8}{\pi^2}\cdot\frac{259}{225} \approx 0.933'
+        why: Add the three surviving pairs of lines.
+        check:
+          type: value
+          expr: '8/pi**2*(1 + Rational(1, 9) + Rational(1, 25))'
+          value: '8*259/(225*pi**2)'
+      - math: '\frac{P_{\text{out}}}{P_{\text{in}}} \approx 93.3\%'
+        why: The square wave has $P_{\text{in}} = 1$, so the filter discards under $7\%$ of the power, yet the waveform still looks visibly different (Gibbs ripples).
+      - math: '\text{THD}_{\text{out}} = \frac{\sqrt{(1/3)^2 + (1/5)^2}}{1} = \frac{\sqrt{34}}{15} \approx 0.389'
+        why: Amplitudes are proportional to $\frac1n$; the ratio cancels the common factor $\frac4\pi$. Compare $48.3\%$ for the unfiltered square wave.
+        check:
+          type: value
+          expr: 'sqrt(Rational(1, 9) + Rational(1, 25))'
+          value: 'sqrt(34)/15'
+    answer: '$P_{\text{out}}/P_{\text{in}} = \dfrac{2072}{225\pi^2} \approx 93.3\%$; $\text{THD}_{\text{out}} = \dfrac{\sqrt{34}}{15} \approx 38.9\%$'
+    commonMistakes:
+      - >-
+        Using amplitudes $\frac1n$ instead of powers $\frac1{n^2}$ for the power fraction.
+      - >-
+        Including the fundamental in the numerator of the THD.
+    verify:
+      type: multi
+      parts:
+        - type: value
+          expr: '2*Abs((Integral(exp(-I*t), (t, 0, pi)) - Integral(exp(-I*t), (t, pi, 2*pi)))/(2*pi))**2*(1 + Rational(1, 9) + Rational(1, 25))'
+          value: '2072/(225*pi**2)'
+        - type: value
+          expr: 'sqrt(Rational(1, 9) + Rational(1, 25))'
+          value: 'sqrt(34)/15'
+
+  - id: signals.power-spectrum-thd.p12
+    difficulty: 3
+    statement: 'A PWM pulse train is $1$ for $\lvert t\rvert < \tfrac18$ and $0$ for $\tfrac18 < \lvert t\rvert < \tfrac12$ (period $1$, duty $D = \tfrac14$). Its coefficients are $c_n = \dfrac{\sin(n\pi/4)}{n\pi}$. Find the DC power, the AC power, and the THD of the AC part.'
+    hints:
+      - >-
+        Total power is $D$ (the signal squared is itself). DC power is $c_0^2 = D^2$.
+      - >-
+        Fundamental power $P_1 = 2c_1^2 = 2\left(\frac{\sin(\pi/4)}{\pi}\right)^2$.
+    steps:
+      - math: 'c_n = \frac{1}{1}\int_{-1/8}^{1/8}e^{-j2\pi nt}\,dt = \frac{\sin(n\pi/4)}{n\pi},\qquad c_0 = \tfrac14'
+        why: The pulse is even, so the coefficients are real.
+        check:
+          type: fourier-coeffs
+          t: t
+          x: 'Heaviside(t + 1/8) - Heaviside(t - 1/8)'
+          T: 1
+          c0: '1/4'
+          cn: 'sin(n*pi/4)/(n*pi)'
+      - math: 'P = \frac14,\qquad P_0 = \frac1{16},\qquad P_{\text{ac}} = \frac14 - \frac1{16} = \frac{3}{16}'
+        why: The mean of $x^2 = x$ is the duty cycle; subtract the DC power.
+        check:
+          type: value
+          expr: 'Rational(1, 4) - Rational(1, 16)'
+          value: '3/16'
+      - math: 'P_1 = 2\cdot\frac{1/2}{\pi^2} = \frac{1}{\pi^2} \approx 0.101'
+        why: $\sin^2(\pi/4) = \frac12$.
+        check:
+          type: value
+          expr: '2*(sin(pi/4)/pi)**2'
+          value: '1/pi**2'
+      - math: '\text{THD} = \sqrt{\frac{3/16 - 1/\pi^2}{1/\pi^2}} = \sqrt{\frac{3\pi^2}{16} - 1} \approx 0.922'
+        why: >-
+          Harmonic power is nearly as large as fundamental power: a narrow pulse is rich in harmonics, which is why PWM outputs need filtering.
+        expr: 'sqrt(3*pi**2/16 - 1)'
+        part: 2
+    answer: '$P_0 = \frac1{16}$, $P_{\text{ac}} = \frac3{16}$, $\text{THD} = \sqrt{3\pi^2/16 - 1} \approx 92.2\%$'
+    commonMistakes:
+      - >-
+        Leaving DC in the harmonic power, which overstates the THD.
+      - >-
+        Taking the total power as $D^2$ instead of $D$.
+    verify:
+      type: multi
+      parts:
+        - type: value
+          expr: 'Integral(1, (t, -Rational(1, 8), Rational(1, 8)))**2'
+          value: '1/16'
+        - type: value
+          expr: 'Integral(1, (t, -Rational(1, 8), Rational(1, 8))) - Rational(1, 16)'
+          value: '3/16'
+        - type: value
+          expr: 'sqrt((Rational(3, 16) - 2*(sin(pi/4)/pi)**2)/(2*(sin(pi/4)/pi)**2))'
+          value: 'sqrt(3*pi**2/16 - 1)'

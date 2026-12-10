@@ -1,9 +1,148 @@
 ---
 id: signals.signal-transformations
 title: Time shifting, scaling and reversal
-status: planned
+status: ready
 prerequisites:
   - signals.signal-classification
   - precalc.transformations
-estMinutes: 35
+estMinutes: 40
+description: Shift, reverse and scale the time axis of continuous- and discrete-time signals, and sketch combined transformations like x(at + b) without sign errors.
+flags: [important-ee]
+summary:
+  - label: Time shift
+    tex: 'x(t - t_0):\ \text{delay (right) by } t_0 > 0;\qquad x(t + t_0):\ \text{advance (left)}'
+  - label: Time reversal
+    tex: 'x(-t):\ \text{mirror about } t = 0'
+  - label: Time scaling
+    tex: 'x(at):\ \lvert a\rvert > 1 \text{ compresses},\ \lvert a\rvert < 1 \text{ stretches}'
+  - label: Combined transformation
+    tex: 'x(at + b) = x\!\left(a\left(t + \tfrac{b}{a}\right)\right):\ \text{scale by } a \text{, then shift by } -\tfrac{b}{a}'
+  - label: Landmark rule
+    tex: 'x \text{ has a feature at } t_1 \Rightarrow x(at + b) \text{ has it at } t = \frac{t_1 - b}{a}'
 ---
+
+## Changing the clock, not the signal
+
+All three operations in this lesson act on the **independent variable**: they change *when* things happen, not *what* happens. If $x(t)$ is a recording, then
+
+- $x(t - 2)$ is the same recording started 2 seconds late,
+- $x(-t)$ is the recording played backwards,
+- $x(2t)$ is the recording played at double speed.
+
+The values the signal takes are the same; only the time axis is relabeled. That is why the best way to sketch a transformed signal is to ask, for each interesting point of the original, *at what new time does it happen?*
+
+## The three operations
+
+<Definition term="Time shift">
+$y(t) = x(t - t_0)$. If $t_0 > 0$ the signal is **delayed**: whatever $x$ did at time $t_1$, $y$ does at $t_1 + t_0$, so the graph moves **right**. $x(t + t_0)$ with $t_0 > 0$ is an **advance** (graph moves left). In discrete time, $x[n - n_0]$ with integer $n_0$.
+</Definition>
+
+The minus sign is the part everyone trips on: $x(t - 3)$ moves right because $y(3) = x(0)$, so the event that used to happen at $0$ now happens at $3$.
+
+<Definition term="Time reversal">
+$y(t) = x(-t)$: the mirror image about $t = 0$. In discrete time, $y[n] = x[-n]$.
+</Definition>
+
+<Definition term="Time scaling">
+$y(t) = x(at)$ with $a > 0$. If $a > 1$ the signal is **compressed** toward $t = 0$ (it plays faster); if $0 < a < 1$ it is **stretched**. A negative $a$ also reverses time. The point $t = 0$ never moves under scaling.
+</Definition>
+
+In discrete time, scaling is not reversible. **Decimation** $y[n] = x[Mn]$ keeps every $M$-th sample and throws the rest away. The "stretch" $x[n/M]$ is only defined when $n/M$ is an integer; the in-between samples must be filled in (with zeros, or by interpolation), so it is a design choice rather than a pure relabeling.
+
+## Combined transformations
+
+For $y(t) = x(at + b)$ there are two safe orders, and one unsafe one.
+
+<Theorem name="Order of operations for x(at + b)">
+Either
+
+1. **shift first, then scale:** form $v(t) = x(t + b)$, then $y(t) = v(at) = x(at + b)$; or
+2. **scale first, then shift by $b/a$:** form $w(t) = x(at)$, then $y(t) = w\left(t + \tfrac{b}{a}\right) = x(at + b)$.
+
+Scaling first and then shifting by $b$ (instead of $b/a$) is wrong: it gives $x(a(t + b)) = x(at + ab)$.
+</Theorem>
+
+The rule that sidesteps the order question entirely is to follow **landmarks**. If $x$ has a corner, an edge or a peak at $t_1$, then $y(t) = x(at + b)$ has it where the argument equals $t_1$:
+$$
+at + b = t_1 \quad\Longrightarrow\quad t = \frac{t_1 - b}{a}.
+$$
+Map the two endpoints of a pulse and its peak, connect the dots, and you are done. A negative $a$ simply swaps which endpoint lands on the left.
+
+Amplitude changes ($Ax(t) + B$) act on the vertical axis and commute with all of the above: do them last.
+
+<KeyIdea>To sketch $x(at + b)$, solve $at + b = t_1$ for each landmark $t_1$ of $x$. Every shift, flip and scale is automatically handled, including the sign of the shift and the order of operations.</KeyIdea>
+
+## Worked examples
+
+<WorkedExample title="Shift then scale, scale then shift">
+Let $x(t) = u(t) - u(t - 2)$, a unit pulse on $0 \le t < 2$. Find and sketch $y(t) = x(2t - 2)$.
+
+<Solution>
+**Shift first:** $v(t) = x(t - 2)$ is the pulse on $[2, 4)$. Then $y(t) = v(2t)$ compresses it toward the origin by $2$: $[1, 2)$.
+
+**Scale first:** $w(t) = x(2t)$ is the pulse on $[0, 1)$. Now $y(t) = x(2(t - 1)) = w(t - 1)$, so shift right by $b/a = 1$: $[1, 2)$. Same answer.
+
+**Landmarks:** $2t - 2 = 0 \Rightarrow t = 1$ and $2t - 2 = 2 \Rightarrow t = 2$. So
+$$
+y(t) = u(t - 1) - u(t - 2).
+$$
+The wrong order (scale to $[0, 1)$, then shift by $2$) would give $[2, 3)$.
+</Solution>
+</WorkedExample>
+
+<WorkedExample title="A flipped and stretched triangle">
+Let $x(t)$ be the triangle that rises from $0$ at $t = 0$ to $1$ at $t = 1$ and falls back to $0$ at $t = 3$. Sketch $y(t) = x\left(3 - \tfrac{t}{2}\right)$.
+
+<Solution>
+Landmarks of $x$: $0, 1, 3$. Solve $3 - \frac t2 = t_1$, so $t = 2(3 - t_1)$:
+$$
+t_1 = 0 \mapsto t = 6,\qquad t_1 = 1 \mapsto t = 4,\qquad t_1 = 3 \mapsto t = 0.
+$$
+So $y$ is a triangle that rises from $0$ at $t = 0$ to its peak $1$ at $t = 4$ and falls to $0$ at $t = 6$. It is reversed (the steep side is now on the right) and stretched by $2$ (total width $6$ instead of $3$).
+</Solution>
+</WorkedExample>
+
+<WorkedExample title="Decimation loses information">
+Let $x[n] = \{\underline{1}, 4, 2, 5, 3\}$ (the underline marks $n = 0$). Find $y[n] = x[2n]$ and $z[n] = x[n - 1]$.
+
+<Solution>
+$y[0] = x[0] = 1$, $y[1] = x[2] = 2$, $y[2] = x[4] = 3$, so $y[n] = \{\underline{1}, 2, 3\}$. The samples $4$ and $5$ are gone and no operation on $y$ can bring them back.
+
+$z[n] = x[n - 1]$ delays by one sample: $z = \{\underline{0}, 1, 4, 2, 5, 3\}$, nonzero for $1 \le n \le 5$. Equivalently, $z = x * \delta[n - 1]$: a delay is convolution with a shifted impulse.
+</Solution>
+</WorkedExample>
+
+<WorkedExample title="An echo from a wall">
+You clap in front of a wall $17.15$ m away; the speed of sound is $343$ m/s. The microphone hears the direct sound $x(t)$ and a reflection at $60\%$ amplitude. Model the recorded signal.
+
+<Solution>
+The reflected sound travels $2\cdot17.15 = 34.3$ m more than the direct sound, which takes $t_0 = \frac{34.3}{343} = 0.1$ s. So
+$$
+y(t) = x(t) + 0.6\,x(t - 0.1).
+$$
+If the clap is a short pulse $x(t) = u(t) - u(t - 0.02)$, the recording is a pulse of height $1$ on $[0, 0.02)$ and another of height $0.6$ on $[0.1, 0.12)$. Measuring $t_0$ is how sonar, radar and ultrasound measure distance.
+</Solution>
+</WorkedExample>
+
+<Callout kind="ee" title="Why an EE cares">
+- **Delay is everywhere.** Propagation along a cable, a radar return, a sample buffer: all are $x(t - t_0)$. In the frequency domain a delay becomes the phase factor $e^{-j\omega t_0}$, which is why linear phase means "no distortion, just delay".
+- **Scaling trades time for bandwidth.** Playing a signal at speed $a$ multiplies all its frequencies by $a$ (the chipmunk effect). Later this becomes the scaling property $x(at) \leftrightarrow \frac{1}{\lvert a\rvert}X(\omega/a)$.
+- **Decimation is the first step of multirate DSP.** It throws samples away, so it must be preceded by a low-pass filter to avoid aliasing.
+</Callout>
+
+<Callout kind="warning">
+- Moving $x(t - 3)$ to the left. Check with one point: $y(3) = x(0)$, so the origin moved to $t = 3$.
+- Scaling and then shifting by $b$ instead of $b/a$. In $x(2t - 4)$ the shift is $2$, not $4$.
+- Reversing after shifting when you meant before: $x(-t + 2)$ is $x(-(t - 2))$, the mirror image moved right by $2$, not left.
+- Treating $x[2n]$ as reversible, or forgetting that $x[n/2]$ is undefined at odd $n$.
+</Callout>
+
+<Callout kind="tip" title="Undo a transformation by solving for the argument">
+To recover $x$ from $y(t) = x(at + b)$, set $s = at + b$, solve $t = \frac{s - b}{a}$, and write $x(s) = y\left(\frac{s - b}{a}\right)$. This "inverse map" is exactly what you need in convolution, where the signal $h(t - \tau)$ is a reversed copy of $h$ shifted to $t$: as a function of $\tau$, its landmarks sit at $\tau = t - t_1$.
+</Callout>
+
+## Further reading
+
+- Baraniuk et al., [*Signals and Systems*, §1.3 Signal Operations (LibreTexts)](https://eng.libretexts.org/Bookshelves/Electrical_Engineering/Signal_Processing_and_Modeling/Signals_and_Systems_(Baraniuk_et_al.)/01%3A_Introduction_to_Signals/1.03%3A_Signal_Operations): shifting, scaling and reversal with a combined example.
+- Alan V. Oppenheim, [MIT RES.6-007 *Signals and Systems*](https://ocw.mit.edu/courses/res-6-007-signals-and-systems-spring-2011/pages/readings/), lecture 2, and Oppenheim–Willsky §1.2 (transformations of the independent variable).
+- John Barry, [Georgia Tech ECE 3084 lecture notes on signal transformations](https://barry.ece.gatech.edu/3084/lectures/lec3.pdf).

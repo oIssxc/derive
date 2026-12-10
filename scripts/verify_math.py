@@ -1794,7 +1794,9 @@ def V_z_transform(b: dict) -> Callable[[sp.Expr, dict], None]:
         if stop is not None:
             got = complex(mpmath.fsum(f(k) for k in range(start, stop + 1)))
         else:
-            got = complex(mpmath.nsum(lambda k: f(int(k)), [start, mpmath.inf]))
+            # two-sided: add the anticausal part exactly, then the causal tail with nsum
+            head = mpmath.fsum(f(k) for k in range(start, 0)) if start < 0 else 0
+            got = complex(head + mpmath.nsum(lambda k: f(int(k)), [max(start, 0), mpmath.inf]))
         exp = _cnum(X, {z: zv})
         if not _cclose(got, exp, tol):
             raise VerifyError(f"at z = {zv}: Σ x[n] z^-n ≈ {got:.8g}, stated X = {exp:.8g}")

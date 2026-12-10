@@ -1,9 +1,147 @@
 ---
 id: signals.energy-power
 title: Energy and power signals
-status: planned
+status: ready
 prerequisites:
   - signals.elementary-signals
   - calc2.improper-integrals
-estMinutes: 35
+estMinutes: 40
+description: Measure the size of a signal by its total energy or its average power, classify signals as energy signals, power signals or neither, and compute both quickly for pulses, decaying exponentials, sinusoids and periodic waveforms.
+summary:
+  - label: Energy (CT and DT)
+    tex: 'E_x = \int_{-\infty}^{\infty}\lvert x(t)\rvert^2\,dt,\qquad E_x = \sum_{n=-\infty}^{\infty}\lvert x[n]\rvert^2'
+  - label: Average power
+    tex: 'P_x = \lim_{T\to\infty}\frac{1}{2T}\int_{-T}^{T}\lvert x(t)\rvert^2\,dt,\qquad P_x = \lim_{N\to\infty}\frac{1}{2N + 1}\sum_{n=-N}^{N}\lvert x[n]\rvert^2'
+  - label: Periodic signals
+    tex: 'P_x = \frac{1}{T_0}\int_{T_0}\lvert x(t)\rvert^2\,dt = x_{\text{rms}}^2,\qquad P_{A\cos(\omega t + \phi)} = \frac{A^2}{2}'
+  - label: Sinusoids at distinct frequencies
+    tex: 'x = C_0 + \sum_k A_k\cos(\omega_k t + \phi_k)\ \Rightarrow\ P_x = C_0^2 + \sum_k \frac{A_k^2}{2}'
+  - label: Amplitude and time scaling
+    tex: 'y(t) = A\,x(at - b)\ \Rightarrow\ E_y = \frac{\lvert A\rvert^2}{\lvert a\rvert}E_x'
 ---
+
+## How big is a signal?
+
+A signal can be large for a short time or small forever. To compare them we need a single number, and the natural one comes from circuits: a voltage $v(t)$ across a $1\ \Omega$ resistor delivers instantaneous power $v^2(t)$. Integrating that over all time gives the **total energy**; averaging it over all time gives the **average power**. Signal processing keeps the same definitions with the resistor normalized to $1\ \Omega$, and uses $\lvert x\rvert^2$ so that complex signals work too.
+
+Two kinds of signal emerge:
+
+- **Pulses and transients** (a rectangular pulse, $e^{-t}u(t)$) have finite energy. Averaged over an infinitely long time, that finite energy is spread to nothing, so their power is $0$.
+- **Persistent signals** (a sinusoid, a DC level, a square wave, $u(t)$) carry infinite total energy, but a finite, nonzero average power.
+
+## Definitions
+
+<Definition term="Energy and power of a signal">
+The **energy** of $x$ is
+$$
+E_x = \int_{-\infty}^{\infty}\lvert x(t)\rvert^2\,dt \qquad\text{or}\qquad E_x = \sum_{n=-\infty}^{\infty}\lvert x[n]\rvert^2,
+$$
+and its **average power** is
+$$
+P_x = \lim_{T\to\infty}\frac{1}{2T}\int_{-T}^{T}\lvert x(t)\rvert^2\,dt \qquad\text{or}\qquad P_x = \lim_{N\to\infty}\frac{1}{2N + 1}\sum_{n=-N}^{N}\lvert x[n]\rvert^2.
+$$
+$x$ is an **energy signal** if $0 < E_x < \infty$ (then $P_x = 0$), and a **power signal** if $0 < P_x < \infty$ (then $E_x = \infty$).
+</Definition>
+
+The two classes are exclusive: if $E_x$ is finite, then $P_x \le \lim E_x/(2T) = 0$; if $P_x > 0$, then the energy over $[-T, T]$ grows like $2TP_x$ and $E_x = \infty$. But they are **not exhaustive**. A signal can be **neither**: the ramp $r(t)$ has $E = \infty$ and $P = \infty$, and $t^{-1/2}u(t - 1)$ has $E = \int_1^\infty dt/t = \infty$ yet $P = \lim \frac{\ln T}{2T} = 0$.
+
+<Theorem name="Power of a periodic signal">
+If $x$ has period $T_0$, the limit in the definition of power equals the average over any one period:
+$$
+P_x = \frac{1}{T_0}\int_{t_0}^{t_0 + T_0}\lvert x(t)\rvert^2\,dt = x_{\text{rms}}^2 .
+$$
+In discrete time, with period $N_0$, $P_x = \frac{1}{N_0}\sum_{n = n_0}^{n_0 + N_0 - 1}\lvert x[n]\rvert^2$.
+</Theorem>
+
+The window $[-T, T]$ contains about $2T/T_0$ whole periods, each contributing the same energy, plus a partial period whose contribution is bounded and is crushed by the $\frac{1}{2T}$. This is why the power of a periodic signal is its **mean square**, the square of its RMS value.
+
+<RmsExplorer wave="sine" />
+
+## Rules that save integration
+
+**Sinusoids.** $A\cos(\omega t + \phi)$ has power $\frac{A^2}{2}$ for any $\omega \neq 0$ and any phase, because $\cos^2 = \frac12(1 + \cos 2\theta)$ and the oscillating half averages to zero. A complex exponential $Ce^{j\omega t}$ has $\lvert x\rvert^2 = \lvert C\rvert^2$ constant, so $P = \lvert C\rvert^2$.
+
+**Sums at different frequencies.** For $x = x_1 + x_2$, $\lvert x\rvert^2 = \lvert x_1\rvert^2 + \lvert x_2\rvert^2 + 2\operatorname{Re}(x_1\bar x_2)$. When $x_1$ and $x_2$ are sinusoids at different frequencies (or a sinusoid and a constant), the cross term averages to zero and **powers add**. At the *same* frequency they do not: $\cos t + \cos t$ has power $2$, not $1$. Combine same-frequency terms into one phasor first.
+
+**Scaling and shifting.** Substituting $\tau = at - b$ in the energy integral gives
+$$
+y(t) = A\,x(at - b)\quad\Longrightarrow\quad E_y = \frac{\lvert A\rvert^2}{\lvert a\rvert}E_x .
+$$
+Shifting changes nothing; compressing in time ($\lvert a\rvert > 1$) reduces energy because the signal lasts less long; amplitude scales energy by $\lvert A\rvert^2$. Power behaves even more simply: $P_y = \lvert A\rvert^2 P_x$ for any $a \neq 0$, since squeezing a persistent signal does not change its average.
+
+<KeyIdea>Energy is the area under $\lvert x\rvert^2$; power is the long-run average height of $\lvert x\rvert^2$. Finite energy forces zero power, and nonzero power forces infinite energy.</KeyIdea>
+
+## Worked examples
+
+<WorkedExample title="A decaying exponential pulse">
+Find the energy and power of $x(t) = 4e^{-3t}u(t)$.
+
+<Solution>
+$$
+E_x = \int_0^{\infty}16e^{-6t}\,dt = \frac{16}{6} = \frac{8}{3}.
+$$
+The energy is finite and nonzero, so $x$ is an energy signal and $P_x = 0$. In general $Ae^{-at}u(t)$ with $a > 0$ has $E = \frac{A^2}{2a}$: halving the decay rate doubles the energy.
+</Solution>
+</WorkedExample>
+
+<WorkedExample title="The unit step is a power signal">
+Classify $u(t)$.
+
+<Solution>
+$E = \int_0^\infty 1\,dt = \infty$, so it is not an energy signal. For the power, only the half of the window with $t > 0$ contributes:
+$$
+P = \lim_{T\to\infty}\frac{1}{2T}\int_{0}^{T}1\,dt = \lim_{T\to\infty}\frac{T}{2T} = \frac12 .
+$$
+So $u(t)$ is a power signal with $P = \frac12$, even though it is not periodic. The symmetric window matters: a one-sided average $\frac1T\int_0^T$ would give $1$.
+</Solution>
+</WorkedExample>
+
+<WorkedExample title="Power in a signal with DC and two tones">
+A sensor output is $v(t) = 2 + 3\cos(100t) - 4\sin(250t + 1)$ V, measured across a $1\ \Omega$ reference load. Find its average power and RMS value.
+
+<Solution>
+The three terms have different frequencies ($0$, $100$ and $250$ rad/s), so their cross terms average to zero and powers add:
+$$
+P = 2^2 + \frac{3^2}{2} + \frac{4^2}{2} = 4 + 4.5 + 8 = 16.5\ \text{W},\qquad v_{\text{rms}} = \sqrt{16.5} \approx 4.06\ \text{V}.
+$$
+Note that a true-RMS meter reads $4.06$ V, while the DC reading is only $2$ V: most of the power is in the AC tones.
+</Solution>
+</WorkedExample>
+
+<WorkedExample title="Energy under a time compression">
+$x(t)$ has energy $E_x = 5$. Find the energy of $y(t) = -2x(4t + 7)$.
+
+<Solution>
+With $A = -2$ and $a = 4$: $E_y = \frac{\lvert -2\rvert^2}{4}\cdot 5 = 5$. The doubled amplitude multiplies energy by $4$, and the compression by $4$ divides it by $4$; the shift by $7$ and the sign do nothing.
+</Solution>
+</WorkedExample>
+
+## Discrete time
+
+The same ideas hold with sums. $x[n] = a^nu[n]$ with $\lvert a\rvert < 1$ has $E = \sum_{n\ge0}\lvert a\rvert^{2n} = \frac{1}{1 - \lvert a\rvert^2}$, a geometric series. A DT sinusoid $A\cos(\Omega n + \phi)$ with $\Omega \neq 0, \pi$ has power $\frac{A^2}{2}$, while $A\cos(\pi n) = A(-1)^n$ has power $A^2$ (its square is the constant $A^2$, with no oscillating half to average away). For a periodic sequence, just average $\lvert x[n]\rvert^2$ over one period.
+
+<Callout kind="ee" title="Why an EE cares">
+- **Power ratings and RMS.** Average power into a resistor $R$ is $P_x/R$ for a voltage signal, and the $120$ V of a wall outlet is an RMS value: the peak is $120\sqrt2 \approx 170$ V because a sinusoid's power is $A^2/2$.
+- **Signal-to-noise ratio.** SNR in dB is $10\log_{10}(P_{\text{signal}}/P_{\text{noise}})$: both are power signals, and the "powers add" rule is how you budget noise from independent sources.
+- **Pulses in communication.** A radar or digital-communication pulse is an energy signal; detection performance depends on the received pulse **energy** divided by the noise power density, not on its peak.
+- **Parseval preview.** Later you will compute the same energy or power from the spectrum: $P = \sum\lvert c_n\rvert^2$ for Fourier series and $E = \frac{1}{2\pi}\int\lvert X(\omega)\rvert^2\,d\omega$ for transforms.
+</Callout>
+
+<Callout kind="warning">
+- Forgetting to square: energy is $\int\lvert x\rvert^2$, not $\int\lvert x\rvert$ or $\int x$. A signal that is negative half the time still has positive energy.
+- Using a one-sided window $\frac{1}{T}\int_0^T$ for signals that are zero for $t < 0$: the definition is symmetric, which is why $P_{u(t)} = \frac12$.
+- Adding powers of two sinusoids at the **same** frequency. Combine them into one sinusoid first.
+- Assuming every signal is either an energy signal or a power signal. Ramps and slowly decaying tails like $t^{-1/2}$ are neither.
+- Getting the scaling rule backwards: $x(2t)$ has **half** the energy of $x(t)$, not double.
+</Callout>
+
+<Callout kind="tip" title="Mean square of a straight-line segment">
+On a segment where a signal goes linearly from value $a$ to value $b$, the average of $x^2$ is $\frac{a^2 + ab + b^2}{3}$, whatever the segment's length. A triangle or sawtooth from $0$ to $A$ gives $\frac{A^2}{3}$ at once, so its RMS is $\frac{A}{\sqrt3}$; a trapezoidal waveform is just a time-weighted average of these segment values and flat parts. This turns most "power of a piecewise-linear wave" problems into arithmetic.
+</Callout>
+
+## Further reading
+
+- Alan V. Oppenheim and Alan S. Willsky, *Signals and Systems*, 2nd ed., §1.1.2 (signal energy and power); the matching lectures are in [MIT RES.6-007](https://ocw.mit.edu/courses/res-6-007-signals-and-systems-spring-2011/).
+- Duke University, [Energy and Power Signals](https://pundit.pratt.duke.edu/wiki/Energy_and_Power_Signals): short notes with worked classifications.
+- Fawwaz Ulaby and Andrew Yagle, [*Signals and Systems: Theory and Applications*](https://services.publishing.umich.edu/Books/S/Signals-and-Systems), §1-5 (signal power and energy), free from the authors.
+- Steven W. Smith, [*The Scientist and Engineer's Guide to DSP*, ch. 2](https://www.dspguide.com/ch2/2.htm): mean, standard deviation and RMS of sampled signals.

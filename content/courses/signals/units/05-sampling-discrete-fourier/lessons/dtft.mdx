@@ -1,9 +1,150 @@
 ---
 id: signals.dtft
 title: The discrete-time Fourier transform
-status: planned
+status: ready
 prerequisites:
   - signals.dt-convolution
   - signals.fourier-transform
-estMinutes: 35
+  - signals.sampling-theorem
+estMinutes: 50
+description: Represent a discrete-time signal as a 2π-periodic spectrum, compute the standard DTFT pairs, and use the frequency response of a discrete LTI system to predict its effect on sinusoids.
+flags: [important-ee]
+summary:
+  - label: DTFT and its inverse
+    tex: 'X(e^{j\Omega}) = \sum_{n=-\infty}^{\infty}x[n]e^{-j\Omega n},\qquad x[n] = \frac{1}{2\pi}\int_{-\pi}^{\pi}X(e^{j\Omega})e^{j\Omega n}\,d\Omega'
+  - label: Geometric pair
+    tex: 'a^n u[n] \leftrightarrow \frac{1}{1 - ae^{-j\Omega}},\quad \lvert a\rvert < 1'
+  - label: Rectangular pulse (length N)
+    tex: 'u[n] - u[n - N] \leftrightarrow e^{-j\Omega(N - 1)/2}\frac{\sin(N\Omega/2)}{\sin(\Omega/2)}'
+  - label: Shift and convolution
+    tex: 'x[n - n_0] \leftrightarrow e^{-j\Omega n_0}X,\qquad x * h \leftrightarrow X(e^{j\Omega})H(e^{j\Omega})'
+  - label: Sinusoidal steady state
+    tex: 'x[n] = \cos(\Omega_0 n) \Rightarrow y[n] = \lvert H(e^{j\Omega_0})\rvert\cos\left(\Omega_0 n + \angle H(e^{j\Omega_0})\right)'
+  - label: Parseval
+    tex: '\sum_n \lvert x[n]\rvert^2 = \frac{1}{2\pi}\int_{-\pi}^{\pi}\lvert X(e^{j\Omega})\rvert^2\,d\Omega'
 ---
+
+## A spectrum for sequences
+
+A discrete-time signal $x[n]$ is a list of numbers indexed by the integers. Like a continuous signal it can be built from complex exponentials, but with one twist: in discrete time, $e^{j\Omega n}$ and $e^{j(\Omega + 2\pi)n}$ are the *same sequence*, because $e^{j2\pi n} = 1$ for every integer $n$. So the only distinct frequencies are those in one interval of length $2\pi$, usually $-\pi < \Omega \le \pi$. Frequency $\Omega = 0$ is DC (a constant sequence), and $\Omega = \pi$ is the fastest possible oscillation, $e^{j\pi n} = (-1)^n$, which flips sign every sample.
+
+That is the whole difference from the continuous Fourier transform: the analysis is a sum instead of an integral, and the spectrum lives on a circle instead of a line.
+
+Conventions: $j = \sqrt{-1}$; $\Omega$ is discrete-time frequency in radians per sample. Writing the transform as $X(e^{j\Omega})$ (as Oppenheim and Willsky do) reminds you that it is a function of the point $e^{j\Omega}$ on the unit circle, and anticipates the z-transform, where $z = e^{j\Omega}$.
+
+<Definition term="Discrete-time Fourier transform">
+For a sequence with $\sum_n\lvert x[n]\rvert < \infty$,
+$$
+X(e^{j\Omega}) = \sum_{n=-\infty}^{\infty}x[n]e^{-j\Omega n},\qquad x[n] = \frac{1}{2\pi}\int_{-\pi}^{\pi}X(e^{j\Omega})e^{j\Omega n}\,d\Omega .
+$$
+$X(e^{j\Omega})$ is always periodic in $\Omega$ with period $2\pi$. The synthesis integral may be taken over any interval of length $2\pi$.
+</Definition>
+
+Read the analysis formula as a Fourier series in reverse: $X(e^{j\Omega})$ is a periodic function of $\Omega$ whose Fourier coefficients are the samples $x[n]$. Every fact about Fourier series has a DTFT twin.
+
+<KeyIdea>Discrete time makes frequency periodic. The DTFT is a $2\pi$-periodic function of $\Omega$, and everything you need is in $-\pi < \Omega \le \pi$, with low frequencies near $0$ and the highest at $\pm\pi$.</KeyIdea>
+
+## The pairs worth memorizing
+
+- **Impulse:** $\delta[n] \leftrightarrow 1$. A delayed impulse $\delta[n - n_0] \leftrightarrow e^{-j\Omega n_0}$: flat magnitude, linear phase.
+- **Decaying exponential:** for $\lvert a\rvert < 1$, the geometric series gives
+$$
+\sum_{n=0}^{\infty}a^ne^{-j\Omega n} = \sum_{n=0}^{\infty}\left(ae^{-j\Omega}\right)^n = \frac{1}{1 - ae^{-j\Omega}}.
+$$
+For $0 < a < 1$ it peaks at $\Omega = 0$ (value $\frac{1}{1 - a}$) and dips at $\Omega = \pi$ ($\frac{1}{1 + a}$): a low-pass sequence. For $-1 < a < 0$ the signs alternate and it is high-pass.
+- **Rectangular pulse** of length $N$: a finite geometric sum, $\frac{1 - e^{-j\Omega N}}{1 - e^{-j\Omega}}$, which factors into the **Dirichlet kernel** $e^{-j\Omega(N - 1)/2}\frac{\sin(N\Omega/2)}{\sin(\Omega/2)}$. Its main lobe has height $N$ and zeros at $\Omega = 2\pi k/N$; it is the discrete cousin of the sinc, and it is the shape behind spectral leakage.
+- **Ideal low-pass:** $X = 1$ on $\lvert\Omega\rvert < W$ inverts to $\frac{\sin Wn}{\pi n}$ (value $W/\pi$ at $n = 0$).
+
+The properties are the familiar ones: linearity; a shift by $n_0$ multiplies by $e^{-j\Omega n_0}$; modulation $e^{j\Omega_0n}x[n] \leftrightarrow X(e^{j(\Omega - \Omega_0)})$; convolution becomes multiplication; differentiation in frequency gives $nx[n] \leftrightarrow j\frac{dX}{d\Omega}$; and for real $x$, $X(e^{-j\Omega}) = \overline{X(e^{j\Omega})}$, so the magnitude is even and the phase odd.
+
+## Frequency response of a discrete LTI system
+
+A discrete LTI system with impulse response $h[n]$ maps $x$ to $y = h * x$, so $Y = HX$ with
+$$
+H(e^{j\Omega}) = \sum_n h[n]e^{-j\Omega n},
+$$
+the **frequency response**. The input $e^{j\Omega_0n}$ is an eigenfunction: $y[n] = H(e^{j\Omega_0})e^{j\Omega_0n}$. For a real system and a cosine input this becomes the sinusoidal steady state rule in the summary: scale by $\lvert H\rvert$ and shift by $\angle H$, both evaluated at the input frequency.
+
+For a difference equation $\sum_k a_ky[n - k] = \sum_k b_kx[n - k]$, the shift property gives $H(e^{j\Omega}) = \frac{\sum_k b_ke^{-j\Omega k}}{\sum_k a_ke^{-j\Omega k}}$ immediately.
+
+## Connection to sampling
+
+If $x[n] = x_c(nT)$ are samples of a continuous signal, the DTFT is the spectrum of the impulse-sampled signal with the frequency axis rescaled by $\Omega = \omega T$:
+$$
+X(e^{j\Omega}) = \frac1T\sum_{k}X_c\!\left(\frac{\Omega - 2\pi k}{T}\right).
+$$
+The periodicity in $\Omega$ is the same thing as the spectral copies of the sampling lesson, and $\Omega = \pi$ corresponds to the Nyquist frequency $f_s/2$.
+
+## Worked examples
+
+<WorkedExample title="A three-point moving average">
+Find the frequency response of $y[n] = \frac13(x[n] + x[n - 1] + x[n - 2])$, its gain at $\Omega = 0$ and $\Omega = \pi$, and the frequency it blocks completely.
+
+<Solution>
+$h = \frac13(\delta[n] + \delta[n - 1] + \delta[n - 2])$, so
+$$
+H(e^{j\Omega}) = \tfrac13\left(1 + e^{-j\Omega} + e^{-j2\Omega}\right) = \tfrac13e^{-j\Omega}\left(e^{j\Omega} + 1 + e^{-j\Omega}\right) = \tfrac13e^{-j\Omega}(1 + 2\cos\Omega).
+$$
+$H(e^{j0}) = 1$: constants pass. $\lvert H(e^{j\pi})\rvert = \frac13\lvert 1 - 2\rvert = \frac13$. It is zero where $\cos\Omega = -\frac12$, at $\Omega = \frac{2\pi}{3}$: a sinusoid with period exactly 3 samples averages to zero. The factor $e^{-j\Omega}$ is a one-sample delay, the centre of the averaging window.
+</Solution>
+</WorkedExample>
+
+<WorkedExample title="A first-order recursive filter">
+Find and sketch $\lvert H(e^{j\Omega})\rvert$ for $y[n] - 0.8y[n - 1] = x[n]$.
+
+<Solution>
+Taking the DTFT of both sides, $Y(1 - 0.8e^{-j\Omega}) = X$, so
+$$
+H(e^{j\Omega}) = \frac{1}{1 - 0.8e^{-j\Omega}},\qquad \lvert H\rvert^2 = \frac{1}{1 - 1.6\cos\Omega + 0.64}.
+$$
+At $\Omega = 0$, $\lvert H\rvert = \frac{1}{0.2} = 5$; at $\Omega = \pi$, $\lvert H\rvert = \frac{1}{1.8} \approx 0.56$. A smooth low-pass with a 19 dB difference between DC and Nyquist; the impulse response is $h[n] = 0.8^nu[n]$, matching the geometric pair.
+</Solution>
+</WorkedExample>
+
+<WorkedExample title="A two-sided exponential">
+Find the DTFT of $x[n] = a^{\lvert n\rvert}$ with $0 < a < 1$.
+
+<Solution>
+Split into $n \ge 0$ and $n < 0$:
+$$
+X = \sum_{n=0}^{\infty}a^ne^{-j\Omega n} + \sum_{m=1}^{\infty}a^me^{j\Omega m} = \frac{1}{1 - ae^{-j\Omega}} + \frac{ae^{j\Omega}}{1 - ae^{j\Omega}}.
+$$
+Over a common denominator, $(1 - ae^{-j\Omega})(1 - ae^{j\Omega}) = 1 - 2a\cos\Omega + a^2$, and the numerator simplifies to $1 - a^2$:
+$$
+X(e^{j\Omega}) = \frac{1 - a^2}{1 - 2a\cos\Omega + a^2}.
+$$
+Real and even, as it must be for a real, even sequence.
+</Solution>
+</WorkedExample>
+
+<WorkedExample title="A tone through a digital filter">
+Audio sampled at $8$ kHz passes through $y[n] = x[n] + x[n - 1]$. Find the output for a $2$ kHz tone $x[n] = \cos(\pi n/2)$.
+
+<Solution>
+$\Omega_0 = 2\pi\cdot\frac{2}{8} = \frac\pi2$. $H(e^{j\Omega}) = 1 + e^{-j\Omega}$, so $H(e^{j\pi/2}) = 1 - j = \sqrt2e^{-j\pi/4}$. Hence $y[n] = \sqrt2\cos\left(\frac{\pi n}{2} - \frac\pi4\right)$: a gain of $3$ dB and a delay of half a sample. Check at $n = 1$: $x[1] + x[0] = 0 + 1 = 1$ and $\sqrt2\cos(\pi/4) = 1$.
+</Solution>
+</WorkedExample>
+
+<Callout kind="ee" title="Why an EE cares">
+- The DTFT is the frequency response of every digital filter: the audio equalizer in a phone, the decimation filter inside an ADC, the channel equalizer in a modem. Specs such as "passband ripple below 0.1 dB up to $0.4\pi$" are statements about $\lvert H(e^{j\Omega})\rvert$.
+- It is the bridge between analog specs and digital implementation: a cutoff of $f_c$ Hz at sampling rate $f_s$ becomes $\Omega_c = 2\pi f_c/f_s$.
+- What a spectrum analyzer or an FFT displays is a sampled version of the DTFT of a windowed signal, which is the subject of the next two lessons.
+</Callout>
+
+<Callout kind="warning">
+- The DTFT is periodic: a filter that "passes high frequencies" passes frequencies near $\Omega = \pi$, not "large $\Omega$". $\Omega = 2\pi$ is DC again.
+- $a^nu[n]$ has a DTFT only when $\lvert a\rvert < 1$. For $\lvert a\rvert \ge 1$ the sum diverges, and the z-transform is needed.
+- Do not confuse $\Omega$ (rad/sample) with $\omega$ (rad/s); $\Omega = \omega T$.
+- The DTFT of a finite sequence is a continuous function of $\Omega$. Computers evaluate it only at a finite grid of frequencies; that sampling is the DFT.
+</Callout>
+
+<Callout kind="tip" title="Factor out the centre of symmetry">
+For a symmetric finite sequence, factor out $e^{-j\Omega M}$ where $M$ is the centre index, then pair terms with Euler's formula: $e^{j\Omega k} + e^{-j\Omega k} = 2\cos k\Omega$. The result is (real amplitude) $\times$ (linear phase), which gives the magnitude and the phase at a glance. This is exactly why symmetric FIR filters have linear phase.
+</Callout>
+
+## Further reading
+
+- MIT OCW RES.6-007, [*Signals and Systems*](https://ocw.mit.edu/courses/res-6-007-signals-and-systems-spring-2011/) (Oppenheim), Lectures 10–12: the discrete-time Fourier transform and its properties.
+- Julius O. Smith III, [*Mathematics of the Discrete Fourier Transform*](https://ccrma.stanford.edu/~jos/mdft/), CCRMA, Stanford: the DTFT and DFT with audio applications.
+- Steven W. Smith, [*The Scientist and Engineer's Guide to DSP*, ch. 10: Fourier transform properties](https://www.dspguide.com/ch10.htm).
+- Oppenheim and Willsky, *Signals and Systems*, 2nd ed., ch. 5.

@@ -1,8 +1,145 @@
 ---
 id: signals.power-spectrum-thd
 title: Power spectrum, RMS and harmonic distortion
-status: planned
+status: ready
 prerequisites:
   - signals.fourier-series-properties
-estMinutes: 35
+  - signals.lti-periodic-response
+estMinutes: 45
+description: Use Parseval to split the power of a periodic signal harmonic by harmonic, compute RMS values from line spectra, and measure how far a waveform is from a pure sine with total harmonic distortion and power factor.
+flags: [important-ee]
+summary:
+  - label: Power spectrum (Parseval)
+    tex: 'P = \frac1T\int_T \lvert x(t)\rvert^2\,dt = \sum_{n=-\infty}^{\infty}\lvert c_n\rvert^2'
+  - label: RMS from harmonic amplitudes
+    tex: 'X_{\text{rms}} = \sqrt{A_0^2 + \sum_{n\ge1}\frac{A_n^2}{2}},\qquad A_0 = c_0,\ A_n = 2\lvert c_n\rvert'
+  - label: Total harmonic distortion
+    tex: '\text{THD} = \frac{\sqrt{\sum_{n\ge2}A_n^2}}{A_1} = \sqrt{\frac{P_{\text{ac}} - P_1}{P_1}}'
+  - label: Power factor, sine voltage
+    tex: '\text{PF} = \frac{\cos\theta_1}{\sqrt{1 + \text{THD}_i^2}}'
+  - label: Crest factor
+    tex: '\text{CF} = \frac{\lvert x\rvert_{\max}}{X_{\text{rms}}}'
 ---
+
+## Where the power lives
+
+Parseval's relation from the last lesson says the average power of a periodic signal is the sum of the powers of its harmonics:
+$$
+P = \frac1T\int_T \lvert x(t)\rvert^2\,dt = \sum_{n=-\infty}^{\infty}\lvert c_n\rvert^2 .
+$$
+Read the right side as a *bar chart* of $\lvert c_n\rvert^2$ against frequency $n\omega_0$: that chart is the **power spectrum**. It answers the questions an engineer actually asks of a waveform: how much of the heating in a resistor is caused by the 3rd harmonic, what fraction of a square wave's power a filter will pass, how "dirty" a supposedly sinusoidal voltage is.
+
+For a real signal $c_{-n} = \overline{c_n}$, so the lines at $\pm n$ have equal height. It is usually easier to fold them together and work with the one-sided **harmonic amplitudes**
+$$
+x(t) = A_0 + \sum_{n\ge1}A_n\cos(n\omega_0 t + \phi_n),\qquad A_0 = c_0,\quad A_n = 2\lvert c_n\rvert .
+$$
+A sinusoid of amplitude $A_n$ has power $A_n^2/2$ (the pair $\lvert c_n\rvert^2 + \lvert c_{-n}\rvert^2 = 2\cdot\frac{A_n^2}{4}$), and DC has power $A_0^2$.
+
+<Theorem name="RMS of a periodic signal">
+If $x(t) = A_0 + \sum_{n\ge1}A_n\cos(n\omega_0 t + \phi_n)$ with $\sum A_n^2 < \infty$, then
+$$
+X_{\text{rms}}^2 = P = A_0^2 + \sum_{n\ge1}\frac{A_n^2}{2} = X_0^2 + X_{1,\text{rms}}^2 + X_{2,\text{rms}}^2 + \cdots,
+$$
+where $X_{n,\text{rms}} = A_n/\sqrt2$. The RMS values of the harmonics add like the sides of a right triangle (in quadrature), **not** linearly, and the phases $\phi_n$ play no role.
+</Theorem>
+
+That last point is worth repeating: two waveforms with the same amplitude spectrum and scrambled phases look completely different on an oscilloscope, but they heat a resistor identically. Power is phase-blind.
+
+<RmsExplorer wave="square" />
+
+Try the square, triangle and sawtooth in the explorer above and compare the RMS values with $V_p$, $V_p/\sqrt3$, $V_p/\sqrt3$: those numbers are exactly the sums of the harmonic powers you will compute below.
+
+## Measuring distortion
+
+A power amplifier, a transformer or an inverter is supposed to produce a sine at the fundamental. Whatever lands at $2\omega_0, 3\omega_0, \dots$ is **harmonic distortion**.
+
+<Definition term="Total harmonic distortion">
+For a periodic signal with harmonic amplitudes $A_1, A_2, \dots$, the total harmonic distortion (relative to the fundamental) is
+$$
+\text{THD} = \frac{\sqrt{A_2^2 + A_3^2 + A_4^2 + \cdots}}{A_1} = \frac{\sqrt{\sum_{n\ge2}X_{n,\text{rms}}^2}}{X_{1,\text{rms}}}.
+$$
+Squared, it is the ratio of harmonic power to fundamental power. DC is not counted. Some instruments instead report $\text{THD}_R$, the harmonic RMS divided by the *total* RMS; the two are related by $\text{THD}_R = \text{THD}/\sqrt{1 + \text{THD}^2}$.
+</Definition>
+
+Because $\sum_{n\ge2}A_n^2/2 = P_{\text{ac}} - P_1$ (total AC power minus fundamental power), you rarely need to sum an infinite series: compute the total power once from the time domain, subtract the fundamental, and divide.
+
+<KeyIdea>Get the total power from the time domain, the fundamental from one Fourier coefficient, and the distortion is whatever is left over.</KeyIdea>
+
+## Power factor with distorted current
+
+In power systems the voltage is close to a sine $v = \sqrt2V\cos\omega_0 t$, but nonlinear loads (rectifiers, LED drivers, motor drives) draw a distorted current $i(t) = \sum I_n\sqrt2\cos(n\omega_0 t - \theta_n)$. Orthogonality of the harmonics means only the current's **fundamental** carries average power: $P = V I_1\cos\theta_1$. The power factor is real power over apparent power,
+$$
+\text{PF} = \frac{P}{V I_{\text{rms}}} = \underbrace{\frac{I_1}{I_{\text{rms}}}}_{\text{distortion factor}}\cdot\underbrace{\cos\theta_1}_{\text{displacement factor}} = \frac{\cos\theta_1}{\sqrt{1 + \text{THD}_i^2}} .
+$$
+Harmonic current increases the RMS current (so the wiring heats more) without delivering any average power.
+
+## Worked examples
+
+<WorkedExample title="THD of a square wave">
+Find the THD of the $\pm1$ square wave, whose nonzero coefficients are $c_n = \frac{2}{jn\pi}$ for odd $n$.
+
+<Solution>
+The amplitudes are $A_n = \frac{4}{n\pi}$ for odd $n$. Total power: $\lvert x\rvert^2 = 1$, so $P = 1$ and there is no DC. Fundamental power: $P_1 = \frac{A_1^2}{2} = \frac{8}{\pi^2} \approx 0.8106$. Then
+$$
+\text{THD} = \sqrt{\frac{P - P_1}{P_1}} = \sqrt{\frac{\pi^2}{8} - 1} \approx 0.483 = 48.3\%.
+$$
+No infinite sum was needed: Parseval did it for us. (As a check, $\sum_{n\ \text{odd}\ge3}\frac{1}{n^2} = \frac{\pi^2}{8} - 1$.)
+</Solution>
+</WorkedExample>
+
+<WorkedExample title="RMS of a signal with DC and two harmonics">
+A sensor voltage is $v(t) = 2 + 3\cos(100\pi t) + \cos(300\pi t + 1)$ V. Find its RMS value and its THD.
+
+<Solution>
+$A_0 = 2$, $A_1 = 3$, $A_3 = 1$. Then
+$$
+V_{\text{rms}} = \sqrt{2^2 + \frac{3^2}{2} + \frac{1^2}{2}} = \sqrt{4 + 4.5 + 0.5} = 3\ \text{V},\qquad \text{THD} = \frac{A_3}{A_1} = \frac13 \approx 33\%.
+$$
+The phase $1$ rad on the third harmonic affects neither answer.
+</Solution>
+</WorkedExample>
+
+<WorkedExample title="A filter cleans up a square wave (applied)">
+A $\pm5$ V, 1 kHz square wave drives a first-order RC low-pass filter with corner frequency 1 kHz, $H(j\omega) = \frac{1}{1 + j\omega/\omega_c}$, $\omega_c = 2\pi\cdot1000$. Estimate the output THD using the 3rd and 5th harmonics.
+
+<Solution>
+At the $n$-th harmonic $\omega/\omega_c = n$, so $\lvert H\rvert = 1/\sqrt{1 + n^2}$. Output amplitudes, proportional to $\frac{1}{n\sqrt{1 + n^2}}$:
+$$
+n = 1:\ \frac{1}{\sqrt2} = 0.707,\qquad n = 3:\ \frac{1}{3\sqrt{10}} = 0.105,\qquad n = 5:\ \frac{1}{5\sqrt{26}} = 0.039 .
+$$
+$\text{THD} \approx \frac{\sqrt{0.105^2 + 0.039^2}}{0.707} \approx 0.159$. The filter has cut the distortion from $48\%$ to about $16\%$ (keeping more harmonics only adds a little: they fall off like $1/n^2$).
+</Solution>
+</WorkedExample>
+
+<WorkedExample title="Power factor of a rectifier load (applied)">
+A 120 V RMS sinusoidal supply feeds a rectifier whose line current has fundamental $I_1 = 8$ A RMS lagging the voltage by $20^\circ$ and THD $80\%$. Find the RMS current, the real power and the power factor.
+
+<Solution>
+$I_{\text{rms}} = I_1\sqrt{1 + \text{THD}^2} = 8\sqrt{1.64} \approx 10.24$ A. Only the fundamental delivers power: $P = 120\cdot8\cos20^\circ \approx 902$ W. Then $\text{PF} = \frac{P}{120\cdot10.24} = \frac{\cos20^\circ}{\sqrt{1.64}} \approx 0.734$. Without the harmonics the power factor would have been $\cos20^\circ = 0.940$.
+</Solution>
+</WorkedExample>
+
+<Callout kind="ee" title="Why an EE cares">
+- Audio amplifier data sheets quote THD (often "THD+N", with noise) at rated power: $0.1\%$ is good, $10\%$ is the usual definition of "clipping".
+- IEEE 519 limits the current harmonics a facility may inject into the grid, and IEC 61000-3-2 limits them for appliances; that is why every laptop charger over 75 W has a power-factor-correction stage.
+- Triplen harmonics (3rd, 9th, ...) from single-phase loads add in the neutral of a three-phase system instead of cancelling, so neutrals in office buildings can carry more current than the phases.
+- A cheap "average-responding" meter assumes a sine and scales the rectified average by $1.11$; on a distorted waveform only a true-RMS meter gives $\sqrt{\sum X_n^2}$.
+</Callout>
+
+<Callout kind="warning">
+- Harmonic RMS values add in **quadrature**: $X_{\text{rms}} = \sqrt{X_0^2 + X_1^2 + \cdots}$, never $X_0 + X_1 + \cdots$.
+- A sinusoid of amplitude $A$ has power $A^2/2$, but DC of value $A_0$ has power $A_0^2$ (no $\frac12$).
+- With the two-sided spectrum, count both $c_n$ and $c_{-n}$; with one-sided amplitudes $A_n = 2\lvert c_n\rvert$, do not double again.
+- THD excludes DC, and THD (relative to the fundamental) can exceed $100\%$; $\text{THD}_R$ cannot.
+</Callout>
+
+<Callout kind="tip" title="The closed-form shortcut">
+For waveforms with simple shapes, $\text{THD} = \sqrt{P_{\text{ac}}/P_1 - 1}$ gives exact answers that would otherwise need an infinite sum: square wave $\sqrt{\pi^2/8 - 1} \approx 48.3\%$, sawtooth $\sqrt{\pi^2/6 - 1} \approx 80.3\%$, triangle $\sqrt{\pi^4/96 - 1} \approx 12.1\%$. Turning it around, any waveform you can integrate in closed form also hands you the sum of a series ($\sum 1/n^2$, $\sum 1/n^4$, ...) for free.
+</Callout>
+
+## Further reading
+
+- MIT OCW 6.622 Power Electronics (Perreault), [Lecture 4: power factor and harmonics](https://live.ocw.mit.edu/courses/6-622-power-electronics-spring-2023/mit6_622_s23_lec04.pdf).
+- MIT OCW 6.334 Power Electronics, [Chapter 3 notes on harmonics and distortion](https://ocw.mit.edu/courses/6-334-power-electronics-spring-2007/7f8d6364d64a634bcdd8001871d28952_ch3.pdf).
+- EE Power, [Total harmonic distortion and power factor calculation](https://eepower.com/technical-articles/total-harmonic-distortion-thd-and-power-factor-calculation/).
+- Lathi, *Linear Systems and Signals*, §6.3 (Parseval and the power spectrum); Oppenheim and Willsky, *Signals and Systems*, §3.5.

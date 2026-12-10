@@ -1,8 +1,149 @@
 ---
 id: signals.system-properties
 title: System properties
-status: planned
+status: ready
 prerequisites:
   - signals.elementary-signals
-estMinutes: 35
+estMinutes: 45
+description: Decide whether a system is memoryless, causal, linear, time-invariant, BIBO stable and invertible, using the definitions as tests and counterexamples as proofs.
+flags: [important-ee]
+summary:
+  - label: Linearity (superposition)
+    tex: 'T\{a x_1 + b x_2\} = a\,T\{x_1\} + b\,T\{x_2\}\ \text{ for all } x_1, x_2, a, b'
+  - label: Time invariance
+    tex: 'x(t) \mapsto y(t)\ \Rightarrow\ x(t - t_0) \mapsto y(t - t_0)\ \text{ for every } t_0'
+  - label: Causality and memory
+    tex: 'y(t_0) \text{ depends only on } x(t),\ t \le t_0\ \text{(causal)};\quad \text{only on } x(t_0)\ \text{(memoryless)}'
+  - label: BIBO stability
+    tex: '\lvert x(t)\rvert \le B_x\ \forall t\ \Rightarrow\ \lvert y(t)\rvert \le B_y\ \forall t'
+  - label: Zero in, zero out
+    tex: 'T \text{ linear}\ \Rightarrow\ T\{0\} = 0'
 ---
+
+## A system is a rule
+
+A **system** maps an input signal to an output signal, $y = T\{x\}$. It might be a circuit, a filter in code, a motor, or a formula such as $y(t) = x(t - 2) + t\,x(t)$. Before computing anything, we classify the rule by a few yes/no properties. They matter because the most powerful tools of the course (convolution, frequency response, Fourier and Laplace transforms) apply exactly to the systems that are **linear and time-invariant (LTI)**, and because causality and stability decide whether a design can be built and whether it is safe to switch on.
+
+Every property is a "for all" statement. To prove a property, argue for arbitrary inputs; to disprove it, **one counterexample is enough**. In what follows, $x$ is the input and $y$ the output; discrete-time versions replace $t$ by $n$.
+
+## The properties
+
+<Definition term="Memoryless (static)">
+$y(t_0)$ depends only on $x(t_0)$, for every $t_0$. Examples: a resistor $v = Ri$, a squarer $y = x^2$, a gain that changes with time $y = t\,x(t)$. A system with memory uses past or future input values: $x(t - 1)$, $\int^t x$, $x(2t)$.
+</Definition>
+
+<Definition term="Causal">
+$y(t_0)$ depends only on $x(t)$ for $t \le t_0$: the present and the past, never the future. Equivalently, if two inputs agree up to time $t_0$, the outputs agree up to $t_0$.
+</Definition>
+
+Every memoryless system is causal. Real-time physical systems are causal; systems that process recorded data (image filters, offline audio, a centered moving average of last month's prices) need not be.
+
+<Definition term="Linear">
+$T\{a x_1 + b x_2\} = a\,T\{x_1\} + b\,T\{x_2\}$ for all inputs and all constants. This combines **additivity** and **homogeneity** (scaling).
+</Definition>
+
+A quick necessary test: a linear system maps the zero input to the zero output (take $a = 0$). So $y = 3x + 2$ is **not** linear, even though its graph is a line; it is *incrementally linear* (linear plus a constant offset).
+
+<Definition term="Time-invariant">
+If $x(t)$ produces $y(t)$, then $x(t - t_0)$ produces $y(t - t_0)$ for every shift $t_0$. The rule does not change with the clock.
+</Definition>
+
+**The standard test.** Let $x_2(t) = x(t - t_0)$. Compute the response $y_2(t)$ by putting $x_2$ into the rule, then compare with $y(t - t_0)$, which you get by replacing **every** $t$ in the formula for $y$ by $t - t_0$. Explicit $t$'s in the rule (like the $t$ in $t\,x(t)$ or the $\cos\omega_c t$ of a modulator) and time scalings (like $x(2t)$ or $x(-t)$) are the usual reasons the two disagree.
+
+<Definition term="BIBO stable">
+Every bounded input gives a bounded output: if $\lvert x(t)\rvert \le B_x$ for all $t$, then $\lvert y(t)\rvert \le B_y$ for all $t$, for some finite $B_y$.
+</Definition>
+
+To prove stability, bound $\lvert y\rvert$ using $\lvert x\rvert \le B_x$. To disprove it, find one bounded input with an unbounded output: $x = 1$ into $y = t\,x(t)$ gives $y = t$, so a time-varying gain $t$ is unstable; the accumulator $y[n] = \sum_{k\le n}x[k]$ turns the bounded $u[n]$ into the ramp $(n + 1)u[n]$.
+
+<Definition term="Invertible">
+Distinct inputs give distinct outputs, so $x$ can be recovered from $y$. $y = 2x(t - 3)$ is invertible ($x(t) = \frac12 y(t + 3)$); $y = x^2$ is not ($x$ and $-x$ give the same output); $y[n] = x[2n]$ (keep the even samples) is not, since the odd samples are lost.
+</Definition>
+
+<KeyIdea>Test a property by its definition, with the shifted or combined input pushed through the rule, and disprove it with one concrete counterexample. LTI is the property pair that unlocks the rest of the course.</KeyIdea>
+
+## Worked examples
+
+<WorkedExample title="A time-varying gain">
+Classify $y(t) = t\,x(t)$.
+
+<Solution>
+- **Memoryless:** yes, $y(t_0) = t_0x(t_0)$ uses only $x(t_0)$. Hence also **causal**.
+- **Linear:** $T\{ax_1 + bx_2\} = t(ax_1 + bx_2) = a\,tx_1 + b\,tx_2$. Yes.
+- **Time-invariant:** the response to $x(t - t_0)$ is $t\,x(t - t_0)$, but $y(t - t_0) = (t - t_0)\,x(t - t_0)$. These differ, so **no**.
+- **Stable:** $x = 1$ gives $y = t$, unbounded. **No.**
+- **Invertible:** no, because $y(0) = 0$ whatever $x(0)$ is. (Away from $t = 0$ you could divide by $t$, but one lost value is enough.)
+</Solution>
+</WorkedExample>
+
+<WorkedExample title="Time reversal and time compression">
+Classify $y(t) = x(-t)$ and $y(t) = x(2t)$.
+
+<Solution>
+Both are **linear** (the rule only relocates values of $x$) and both have **memory**.
+
+**Causality.** $x(-t)$ at $t = -1$ needs $x(1)$, the future; $x(2t)$ at $t = 1$ needs $x(2)$. Neither is causal.
+
+**Time invariance**, for $x(2t)$: shifting the input gives $x_2(t) = x(t - t_0)$, so the output is $x_2(2t) = x(2t - t_0)$. But $y(t - t_0) = x(2(t - t_0)) = x(2t - 2t_0)$. Different, so not TI. Similarly $x(-t)$ responds to the shifted input with $x(-t - t_0)$ while $y(t - t_0) = x(-t + t_0)$. The trap is to shift inside the argument of $x$ instead of replacing $t$.
+
+Both are **stable** (the output takes only values the input takes) and **invertible** ($x(t) = y(-t)$, $x(t) = y(t/2)$).
+</Solution>
+</WorkedExample>
+
+<WorkedExample title="An AM modulator">
+A radio transmitter multiplies the message $x(t)$ by a carrier: $y(t) = x(t)\cos(\omega_ct)$. Which properties hold?
+
+<Solution>
+**Linear:** yes, multiplication by a fixed function distributes over sums and scalars. **Memoryless and causal:** yes. **Time-invariant:** no; delaying the message by $t_0$ gives $x(t - t_0)\cos\omega_ct$, while $y(t - t_0) = x(t - t_0)\cos\omega_c(t - t_0)$. The carrier does not move with the message. **Stable:** yes, $\lvert y\rvert \le \lvert x\rvert \le B_x$. **Invertible:** not from $y$ alone (the zeros of the cosine erase information), though a receiver recovers $x$ for a bandlimited message.
+
+This is why modulation is a time-varying operation and creates new frequencies, something no LTI system can do.
+</Solution>
+</WorkedExample>
+
+<WorkedExample title="A discrete-time smoother">
+A data logger smooths readings with $y[n] = \frac13\left(x[n + 1] + x[n] + x[n - 1]\right)$. Classify it.
+
+<Solution>
+**Linear** and **time-invariant**: replacing $x[\cdot]$ by $x[\cdot - n_0]$ gives $\frac13(x[n + 1 - n_0] + x[n - n_0] + x[n - 1 - n_0]) = y[n - n_0]$. **Memory:** yes. **Causal:** no, it uses $x[n + 1]$. **Stable:** $\lvert y[n]\rvert \le \frac13(3B_x) = B_x$. Delaying the output by one sample, $y[n] = \frac13(x[n] + x[n - 1] + x[n - 2])$, makes it causal at the cost of one sample of latency: the usual fix for a real-time filter.
+</Solution>
+</WorkedExample>
+
+## A quick-reference table
+
+| System | Memoryless | Causal | Linear | TI | BIBO stable |
+| --- | --- | --- | --- | --- | --- |
+| $y = x(t - 2)$ | no | yes | yes | yes | yes |
+| $y = 3x(t) + 2$ | yes | yes | no | yes | yes |
+| $y = x^2(t)$ | yes | yes | no | yes | yes |
+| $y = t\,x(t)$ | yes | yes | yes | no | no |
+| $y = x(2t)$ | no | no | yes | no | yes |
+| $y[n] = \sum_{k \le n}x[k]$ | no | yes | yes | yes | no |
+| $y = \frac{dx}{dt}$ | no | yes | yes | yes | no |
+
+The differentiator is unstable because a bounded input such as $\sin(t^2)$ has the unbounded derivative $2t\cos(t^2)$.
+
+<Callout kind="ee" title="Why an EE cares">
+- **LTI is the contract for the rest of the course.** Circuits of $R$, $L$, $C$ and op-amps with fixed values are LTI (from rest). Then one measurement, the impulse response, predicts the output for every input.
+- **Nonlinearity is not a bug in every case.** Mixers, rectifiers and detectors are nonlinear on purpose, because only a nonlinear or time-varying system can create frequencies that are not in the input.
+- **Causality is a design limit.** A real-time filter cannot look ahead, which is why ideal "brick-wall" filters (non-causal) can only be approximated, and why offline processing can do things live processing cannot.
+- **Stability is safety.** An unstable amplifier or control loop turns a small, bounded disturbance into an output that grows until something saturates or breaks.
+</Callout>
+
+<Callout kind="warning">
+- Calling $y = ax + b$ linear because its graph is a line. With $b \neq 0$, zero input gives nonzero output.
+- Testing time invariance by shifting $t$ inside $x$ only: for $y = x(2t)$, $y(t - t_0)$ is $x(2t - 2t_0)$, not $x(2t - t_0)$.
+- Deciding causality from the formula's look instead of the times it uses: $y(t) = x(t)\cos(t + 1)$ is causal (the $t + 1$ is not inside $x$), while $y(t) = x(t + 1)$ is not.
+- Concluding stability from one nice input. Stability is a statement about **every** bounded input.
+- Thinking that "time-varying" means "the input changes with time". It means the **rule** changes with time.
+</Callout>
+
+<Callout kind="tip" title="Look for the two tell-tale signs of time variation">
+A system written as a formula is time-invariant exactly when $t$ (or $n$) appears **only** inside arguments of the form $x(t - \text{constant})$ (or $x[n - \text{constant}]$), with no other explicit $t$ anywhere and no scaling or reversal of $t$. Any coefficient like $t$, $\cos\omega_c t$ or $e^{-t}$ outside $x$, and any argument like $x(2t)$, $x(-t)$ or $x(t^2)$, breaks it. Similarly, a formula is linear when every term is exactly one value of $x$ times something that does not depend on $x$: no constants added, no powers, products or functions of $x$. These two scans settle most textbook exercises in seconds; fall back on the definition only for the doubtful cases.
+</Callout>
+
+## Further reading
+
+- Alan V. Oppenheim and Alan S. Willsky, *Signals and Systems*, 2nd ed., §1.5–1.6 (system interconnections and basic properties); lecture 2 of [MIT RES.6-007](https://ocw.mit.edu/courses/res-6-007-signals-and-systems-spring-2011/).
+- Deepa Kundur, University of Toronto, [System properties](https://www.comm.utoronto.ca/~dkundur/course_info/signals/notes/Kundur_SystemProperties.pdf): careful notes with many test-by-definition examples.
+- John Barry, Georgia Tech ECE 3084, [lecture on system properties](https://barry.ece.gatech.edu/3084/lectures/lec4.pdf).
+- Duke University, [System Properties](https://pundit.pratt.duke.edu/wiki/System_Properties): a compact checklist with examples.

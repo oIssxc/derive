@@ -1,9 +1,153 @@
 ---
 id: signals.signal-classification
 title: Classifying signals
-status: planned
+status: ready
 prerequisites:
   - precalc.transformations
   - calc2.eulers-formula
-estMinutes: 35
+estMinutes: 40
+description: Sort signals into continuous- or discrete-time, real or complex, even or odd, periodic or aperiodic, and split any signal into its even and odd parts.
+flags: [important-ee]
+summary:
+  - label: Continuous vs discrete time
+    tex: 'x(t),\ t \in \mathbb{R}\qquad\text{vs}\qquad x[n],\ n \in \mathbb{Z}'
+  - label: Even and odd parts
+    tex: 'x_e(t) = \tfrac12\left[x(t) + x(-t)\right],\quad x_o(t) = \tfrac12\left[x(t) - x(-t)\right]'
+  - label: Periodic (continuous time)
+    tex: 'x(t + T) = x(t)\ \forall t,\qquad \cos(\omega_0 t + \phi):\ T_0 = \frac{2\pi}{\omega_0}'
+  - label: Periodic (discrete time)
+    tex: 'e^{j\Omega_0 n}\ \text{periodic} \iff \frac{\Omega_0}{2\pi} = \frac{k}{N}\ \text{rational};\ N_0 = \text{smallest such } N'
+  - label: Sum of periodic signals
+    tex: 'T_0 = \operatorname{lcm}(T_1, T_2)\ \text{exists} \iff T_1/T_2 \in \mathbb{Q}'
 ---
+
+## What is a signal?
+
+A **signal** is a function that carries information: a voltage on a wire, the pressure at a microphone, the pixel values in a row of an image, the daily closing price of a stock. Mathematically it is just a function of an independent variable that we call time, even when it is not.
+
+Before we can say anything useful about how a system treats a signal, we need a vocabulary for what kind of signal it is. Each label below is a yes/no question you can ask about any signal, and each one later buys you a shortcut: even signals have real cosine-only spectra, periodic signals have Fourier series, causal signals have one-sided Laplace transforms, and so on.
+
+**Conventions for this course.** We write $j = \sqrt{-1}$ (engineers reserve $i$ for current). Continuous-time signals use parentheses and $t$; discrete-time signals use square brackets and $n$. Radian frequency is $\omega$ (rad/s) in continuous time and $\Omega$ (rad/sample) in discrete time.
+
+## The main labels
+
+<Definition term="Continuous-time and discrete-time signals">
+A **continuous-time (CT)** signal $x(t)$ is defined for every real $t$. A **discrete-time (DT)** signal $x[n]$ is defined only at integers $n$; between integers it is not zero, it is *undefined*. Sampling a CT signal every $T_s$ seconds gives the DT signal $x[n] = x(nT_s)$.
+</Definition>
+
+Two related but different labels: **analog** vs **digital** refers to the *amplitude* (continuous values vs a finite set of levels), while CT vs DT refers to the *time axis*. A sampled-and-held voltage before the quantizer is DT but analog; the bits leaving an ADC are DT and digital.
+
+Other labels you will use constantly:
+
+- **Real or complex.** $\cos\omega_0 t$ is real; $e^{j\omega_0 t} = \cos\omega_0 t + j\sin\omega_0 t$ is complex. Complex signals are not exotic: they are the bookkeeping device that makes Fourier analysis work.
+- **Deterministic or random.** A deterministic signal is a known function; a random signal (noise, speech you have not heard yet) is modeled by probability. This course is about deterministic signals.
+- **Causal, anticausal, two-sided.** A signal is **causal** if $x(t) = 0$ for $t < 0$ (it "starts" at $t = 0$), **anticausal** if it is zero for $t > 0$.
+- **Finite or infinite duration**, and **bounded** ($\lvert x(t)\rvert \le M$ for all $t$) or not.
+
+## Even and odd signals
+
+<Definition term="Even and odd signals">
+$x$ is **even** if $x(-t) = x(t)$ for all $t$ (mirror symmetric about $t = 0$) and **odd** if $x(-t) = -x(t)$ (symmetric through the origin). The same definitions hold for $x[n]$.
+</Definition>
+
+An odd signal must vanish at the origin: $x(0) = -x(0)$ forces $x(0) = 0$. Most signals are neither even nor odd, but every signal splits uniquely into one of each.
+
+<Theorem name="Even–odd decomposition">
+Every signal is the sum of an even part and an odd part,
+$$
+x(t) = x_e(t) + x_o(t),\qquad x_e(t) = \frac{x(t) + x(-t)}{2},\qquad x_o(t) = \frac{x(t) - x(-t)}{2}.
+$$
+</Theorem>
+
+Check: $x_e(-t) = x_e(t)$ and $x_o(-t) = -x_o(t)$ directly from the formulas, and they add to $x(t)$. The product rules work like the signs $+1$ (even) and $-1$ (odd): even $\times$ even and odd $\times$ odd are even, even $\times$ odd is odd. So $t\cos t$ is odd and $t\sin t$ is even.
+
+For a complex signal the useful symmetry includes a conjugate: $x$ is **conjugate symmetric** if $x(-t) = x^*(t)$. A real even signal is conjugate symmetric, and this is exactly the symmetry that real signals' Fourier transforms have.
+
+## Periodic signals
+
+<Definition term="Periodic signal">
+A CT signal is **periodic** with period $T > 0$ if $x(t + T) = x(t)$ for every $t$. The smallest such $T$ is the **fundamental period** $T_0$, and $\omega_0 = 2\pi/T_0$ is the fundamental frequency. A DT signal is periodic with period $N$ (a positive integer) if $x[n + N] = x[n]$ for every $n$.
+</Definition>
+
+For a sinusoid $A\cos(\omega_0 t + \phi)$ the fundamental period is $T_0 = 2\pi/\omega_0$; the amplitude and phase do not matter. A constant is periodic with every period and has no fundamental period.
+
+**Sums.** $x_1 + x_2$ with periods $T_1$ and $T_2$ is periodic when some time is a whole number of both periods: $T = mT_1 = kT_2$. That needs $T_1/T_2 = k/m$ to be **rational**, and then the fundamental period is the least common multiple. Example: $\cos 2t + \sin 3t$ has periods $\pi$ and $2\pi/3$; the ratio is $3/2$, and $T_0 = 2\pi$ (two cycles of the first, three of the second). By contrast, $\cos t + \cos\pi t$ is not periodic at all: the ratio $\pi$ is irrational, so the two never line up again.
+
+### Discrete time is different
+
+In discrete time, $N$ must be an integer, and that changes everything.
+
+<Theorem name="Periodicity of a discrete-time sinusoid">
+$e^{j\Omega_0 n}$ (and $\cos(\Omega_0 n + \phi)$) is periodic exactly when $\Omega_0/(2\pi)$ is rational. If $\Omega_0/(2\pi) = k/N$ in lowest terms, the fundamental period is $N$ samples.
+</Theorem>
+
+The reason: $e^{j\Omega_0(n + N)} = e^{j\Omega_0 n}$ needs $\Omega_0N = 2\pi k$ for an integer $k$, so $N = 2\pi k/\Omega_0$ must be an integer for some $k$. Thus $\cos(n/2)$ is **not periodic** even though $\cos(t/2)$ is: its samples never repeat exactly. And $\cos(3\pi n/8)$ has $\Omega_0/(2\pi) = 3/16$, so $N_0 = 16$: one DT period contains $k = 3$ cycles of the underlying cosine.
+
+<KeyIdea>Every signal is an even part plus an odd part; a sum of sinusoids is periodic only when all its periods are rational multiples of each other; and a discrete-time sinusoid is periodic only when $\Omega_0/2\pi$ is a fraction.</KeyIdea>
+
+## Worked examples
+
+<WorkedExample title="Even and odd parts of a polynomial">
+Find the even and odd parts of $x(t) = t^3 + 2t^2 - t + 5$.
+
+<Solution>
+$x(-t) = -t^3 + 2t^2 + t + 5$. Then
+$$
+x_e(t) = \frac{x(t) + x(-t)}{2} = 2t^2 + 5,\qquad x_o(t) = \frac{x(t) - x(-t)}{2} = t^3 - t.
+$$
+For a polynomial, the even part is the even powers and the odd part is the odd powers. The general formula is what you use when the signal is not a polynomial.
+</Solution>
+</WorkedExample>
+
+<WorkedExample title="A causal exponential is neither even nor odd">
+Decompose $x(t) = e^{-t}u(t)$, where $u(t)$ is the unit step.
+
+<Solution>
+$x(-t) = e^{t}u(-t)$, which lives on $t < 0$. So
+$$
+x_e(t) = \tfrac12\left[e^{-t}u(t) + e^{t}u(-t)\right] = \tfrac12 e^{-\lvert t\rvert},\qquad
+x_o(t) = \tfrac12\left[e^{-t}u(t) - e^{t}u(-t)\right] = \tfrac12\operatorname{sgn}(t)\,e^{-\lvert t\rvert}.
+$$
+Picture it: the even part is a symmetric "tent" of exponentials at half height, the odd part flips the left half upside down. Adding them cancels everything for $t < 0$ and doubles it for $t > 0$.
+</Solution>
+</WorkedExample>
+
+<WorkedExample title="Period of a two-tone signal">
+Find the fundamental period of $x(t) = 4\cos\left(\tfrac{2\pi}{3}t\right) + \sin\left(\tfrac{\pi}{2}t\right)$.
+
+<Solution>
+The periods are $T_1 = \frac{2\pi}{2\pi/3} = 3$ and $T_2 = \frac{2\pi}{\pi/2} = 4$. Their ratio $3/4$ is rational, and the least common multiple is $T_0 = 12$: four cycles of the first tone and three of the second.
+</Solution>
+</WorkedExample>
+
+<WorkedExample title="Sampling power-line hum">
+A 60 Hz hum $x(t) = \cos(2\pi\cdot60\,t)$ is sampled at $f_s = 8$ kHz. Is the sampled signal periodic, and with what period?
+
+<Solution>
+$x[n] = x(n/f_s) = \cos\left(2\pi\frac{60}{8000}n\right) = \cos\left(\frac{3\pi}{200}n\right)$. Then $\frac{\Omega_0}{2\pi} = \frac{60}{8000} = \frac{3}{400}$ in lowest terms, so $N_0 = 400$ samples, containing $3$ cycles of hum. Check: $400$ samples at $8$ kHz is $50$ ms, which is exactly three periods of $\frac{1}{60}$ s. In general a sampled sinusoid is periodic exactly when $f_0/f_s$ is rational, and $N_0$ is the denominator in lowest terms.
+</Solution>
+</WorkedExample>
+
+<Callout kind="ee" title="Why an EE cares">
+- **Symmetry halves the work.** An even real signal has a purely real Fourier transform and a cosine-only Fourier series; an odd one is purely imaginary and sine-only. Spotting symmetry before integrating cuts every Fourier computation in half.
+- **Periodicity decides the tool.** Periodic signals get Fourier *series* (discrete spectra, harmonics of $\omega_0$); aperiodic ones get the Fourier *transform*. The DT periodicity rule is why a DFT of a tone that does not fit a whole number of cycles in the window "leaks" into neighboring bins.
+- **Causality is physical.** A real-time system's impulse response must be causal; that is the signal-level fact behind the one-sided Laplace and $z$-transforms.
+</Callout>
+
+<Callout kind="warning">
+- Taking $\cos(\Omega_0 n)$ to be periodic with period $2\pi/\Omega_0$ when that is not an integer. In DT the period must be an integer number of samples; $\cos(n/2)$ has no period at all.
+- Forgetting that $x_e$ and $x_o$ use $x(-t)$, not $-x(t)$. For $e^{-t}u(t)$ the reflection moves the signal to the left half-line.
+- Saying a sum of periodic signals is always periodic. $\cos t + \cos\pi t$ is not.
+- Confusing analog/digital (amplitude) with continuous/discrete time (time axis).
+</Callout>
+
+<Callout kind="tip" title="Read the DT period off the reduced fraction">
+Write the DT frequency as $\Omega_0 = 2\pi\frac{k}{N}$ with $k/N$ in lowest terms. The denominator $N$ is the period in samples and the numerator $k$ is how many cycles of the underlying cosine fit in that period. For a sum of DT sinusoids, reduce each fraction and take the least common multiple of the denominators. Doing it this way avoids the common error of using the unreduced fraction (e.g. $\frac{6}{32}$ instead of $\frac{3}{16}$), which gives a multiple of the true period.
+</Callout>
+
+## Further reading
+
+- MIT OpenCourseWare, [6.003 *Signals and Systems*, Fall 2011](https://ocw.mit.edu/courses/6-003-signals-and-systems-fall-2011/): lecture 1 introduces CT and DT signals and the course conventions.
+- Alan V. Oppenheim, [*Signals and Systems* (MIT RES.6-007)](https://ocw.mit.edu/courses/res-6-007-signals-and-systems-spring-2011/): lectures 2–3 on signal classes, even/odd decomposition and DT periodicity; Oppenheim–Willsky §1.1–1.3.
+- Baraniuk et al., [*Signals and Systems*, ch. 1 (LibreTexts)](https://eng.libretexts.org/Bookshelves/Electrical_Engineering/Signal_Processing_and_Modeling/Signals_and_Systems_(Baraniuk_et_al.)/01%3A_Introduction_to_Signals): signal classifications with short examples.
+- Fawwaz Ulaby and Andrew Yagle, [*Signals and Systems: Theory and Applications*](https://services.publishing.umich.edu/Books/S/Signals-and-Systems) (free from Michigan Publishing), ch. 1.

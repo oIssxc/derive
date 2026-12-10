@@ -1,0 +1,465 @@
+topic: signals.dft-fft
+problems:
+  - id: signals.dft-fft.p01
+    difficulty: 1
+    statement: 'Compute the 4-point DFT of $x = [1, 1, 0, 0]$.'
+    hints:
+      - >-
+        For $N = 4$, $W_4 = e^{-j\pi/2} = -j$, so $W_4^{kn}$ is one of $1, -j, -1, j$.
+      - >-
+        Only $n = 0$ and $n = 1$ contribute, so $X[k] = 1 + (-j)^k$.
+    steps:
+      - math: 'X[k] = \sum_{n=0}^{3}x[n](-j)^{kn} = 1 + (-j)^k'
+        why: Plug the definition; the zero samples drop out and $W_4^{k\cdot 1} = (-j)^k$.
+      - math: 'X[0] = 2,\quad X[1] = 1 - j,\quad X[2] = 0,\quad X[3] = 1 + j'
+        why: Powers of $-j$ are $1, -j, -1, j$ for $k = 0, 1, 2, 3$.
+        check:
+          type: value
+          expr: '1 + (-I)**3'
+          value: '1 + I'
+      - math: 'X[3] = \overline{X[1]}'
+        why: The input is real, so the spectrum is conjugate symmetric; this is a free check on the arithmetic.
+        check:
+          type: value
+          expr: 'Abs(1 + I) - Abs(1 - I)'
+          value: 0
+    answer: '$X = [2,\ 1 - j,\ 0,\ 1 + j]$'
+    commonMistakes:
+      - >-
+        Using $W_4 = e^{+j\pi/2} = j$, which gives the conjugated (inverse-direction) answer $[2, 1 + j, 0, 1 - j]$.
+      - >-
+        Dividing by $N$ in the forward transform; in this course the $\frac1N$ belongs to the inverse.
+    verify:
+      type: dft
+      x: ['1', '1', '0', '0']
+      X: ['2', '1 - I', '0', '1 + I']
+
+  - id: signals.dft-fft.p02
+    difficulty: 1
+    statement: 'An audio signal sampled at $f_s = 8000$ Hz is analyzed with a $256$-point FFT. Find (a) the bin spacing $\Delta f$, (b) the bin index $k$ that holds $1$ kHz, (c) the index of its negative-frequency mirror, and (d) the record length in milliseconds.'
+    hints:
+      - >-
+        Bin $k$ sits at $f_k = kf_s/N$, and the record lasts $N/f_s$ seconds.
+      - >-
+        Negative frequency $-f_k$ lives in bin $N - k$.
+    steps:
+      - math: '\Delta f = \frac{f_s}{N} = \frac{8000}{256} = 31.25\ \text{Hz}'
+        why: The $N$ bins split the full sampling band $[0, f_s)$ evenly.
+        part: 0
+        expr: '8000/256'
+      - math: 'k = \frac{1000}{31.25} = 32'
+        why: Divide the frequency by the bin spacing; it lands exactly on a bin.
+        part: 1
+        expr: '1000/(8000/256)'
+      - math: 'N - k = 256 - 32 = 224'
+        why: Bins above $N/2 = 128$ are negative frequencies; $W_N^{(N - k)n} = W_N^{-kn}$.
+        part: 2
+        expr: '256 - 32'
+      - math: 'T_{\text{rec}} = \frac{N}{f_s} = \frac{256}{8000}\ \text{s} = 32\ \text{ms}'
+        why: The record length is $1/\Delta f$, a useful cross-check.
+        part: 3
+        expr: '1000*256/8000'
+    answer: '(a) $31.25$ Hz; (b) $k = 32$; (c) $k = 224$; (d) $32$ ms'
+    commonMistakes:
+      - >-
+        Thinking bin $k$ is at $k$ Hz.
+      - >-
+        Using $f_s/2$ instead of $f_s$ in the spacing; the $N$ bins cover the whole band from $0$ to $f_s$, the top half being negative frequencies.
+    verify:
+      type: multi
+      parts:
+        - type: value
+          expr: '8000/256'
+          value: '31.25'
+        - type: value
+          expr: '1000*256/8000'
+          value: 32
+        - type: value
+          expr: '256 - 1000*256/8000'
+          value: 224
+        - type: value
+          expr: '1000*256/8000'
+          value: 32
+
+  - id: signals.dft-fft.p03
+    difficulty: 1
+    statement: 'Compute the 4-point DFT of $x = [2, -1, 2, -1]$ and explain which bins are nonzero.'
+    hints:
+      - >-
+        Write $x[n] = \tfrac12 + \tfrac32(-1)^n$: a DC part plus an alternating part.
+      - >-
+        $(-1)^n = e^{j\pi n} = W_4^{-2n}$ lives entirely in bin $k = 2$.
+    steps:
+      - math: 'X[0] = 2 - 1 + 2 - 1 = 2'
+        why: Bin 0 is the plain sum of the samples (DC times $N$).
+      - math: 'X[1] = 2 + (-1)(-j) + 2(-1) + (-1)(j) = 0,\qquad X[3] = \overline{X[1]} = 0'
+        why: Use the powers $1, -j, -1, j$; the real parts and the imaginary parts both cancel.
+        check:
+          type: value
+          expr: '2 + (-1)*(-I) + 2*(-1) + (-1)*I'
+          value: 0
+      - math: 'X[2] = 2 + 1 + 2 + 1 = 6'
+        why: $W_4^{2n} = (-1)^n$ flips the sign of the odd samples, which are $-1$, so every term adds.
+        check:
+          type: value
+          expr: '2 - (-1) + 2 - (-1)'
+          value: 6
+    answer: '$X = [2, 0, 6, 0]$: a DC term and a Nyquist-frequency term ($k = N/2$) only'
+    commonMistakes:
+      - >-
+        Expecting a peak at $k = 1$ because the signal oscillates; an alternating sequence is the fastest possible oscillation and sits at $k = N/2$.
+      - >-
+        Forgetting that $X[0] = N\cdot\text{mean}$, not the mean.
+    verify:
+      type: dft
+      x: ['2', '-1', '2', '-1']
+      X: ['2', '0', '6', '0']
+
+  - id: signals.dft-fft.p04
+    difficulty: 2
+    statement: 'Find the 4-point sequence $x[n]$ whose DFT is $X = [0, 2, 0, 2]$.'
+    hints:
+      - >-
+        Use the inverse DFT, $x[n] = \frac14\sum_kX[k]e^{j2\pi kn/4}$, keeping the $\frac1N$.
+      - >-
+        Bins 1 and 3 are a conjugate pair: $e^{j\pi n/2} + e^{j3\pi n/2} = e^{j\pi n/2} + e^{-j\pi n/2}$.
+    steps:
+      - math: 'x[n] = \frac14\left(2e^{j\pi n/2} + 2e^{j3\pi n/2}\right)'
+        why: Only bins 1 and 3 are nonzero; the inverse kernel is $e^{+j2\pi kn/N}$.
+      - math: '= \frac12\left(e^{j\pi n/2} + e^{-j\pi n/2}\right) = \cos\frac{\pi n}{2}'
+        why: $e^{j3\pi n/2} = e^{-j\pi n/2}$ because $e^{j2\pi n} = 1$; then Euler's formula.
+        check:
+          type: value
+          expr: '(2*exp(I*pi*2/2) + 2*exp(3*I*pi*2/2))/4'
+          value: '-1'
+      - math: 'x = [1, 0, -1, 0]'
+        why: Evaluate $\cos(\pi n/2)$ at $n = 0, 1, 2, 3$.
+    answer: '$x[n] = \cos(\pi n/2)$, that is $x = [1, 0, -1, 0]$'
+    commonMistakes:
+      - >-
+        Dropping the $\frac1N$ and getting $[4, 0, -4, 0]$.
+      - >-
+        Reading bin 3 as a separate tone at three times the frequency instead of the negative-frequency partner of bin 1.
+    verify:
+      type: dft
+      x: ['1', '0', '-1', '0']
+      X: ['0', '2', '0', '2']
+
+  - id: signals.dft-fft.p05
+    difficulty: 2
+    statement: 'The 4-point DFT of $x = [1, 2, 0, -1]$ is $X = [2,\ 1 - 3j,\ 0,\ 1 + 3j]$. Without recomputing from scratch, find the DFT of the circularly shifted sequence $y[n] = x[(n - 1) \bmod 4] = [-1, 1, 2, 0]$.'
+    hints:
+      - >-
+        Circular shift property: $x[(n - m) \bmod N] \leftrightarrow W_N^{km}X[k]$.
+      - >-
+        Here $m = 1$ and $W_4^{k} = (-j)^k$.
+    steps:
+      - math: 'Y[k] = W_4^{k}X[k] = (-j)^kX[k]'
+        why: A circular delay by one sample multiplies bin $k$ by a phase $e^{-j2\pi k/4}$; magnitudes are unchanged.
+      - math: 'Y[1] = (-j)(1 - 3j) = -3 - j,\qquad Y[3] = (j)(1 + 3j) = -3 + j'
+        why: $(-j)^1 = -j$ and $(-j)^3 = j$; multiply out with $j^2 = -1$.
+        check:
+          type: value
+          expr: '(-I)*(1 - 3*I)'
+          value: '-3 - I'
+      - math: 'Y[0] = 2,\qquad Y[2] = (-1)\cdot 0 = 0'
+        why: DC is unaffected by a shift; bin 2 was zero and stays zero.
+    answer: '$Y = [2,\ -3 - j,\ 0,\ -3 + j]$'
+    commonMistakes:
+      - >-
+        Using $W_N^{-km}$ (an advance) for a delay.
+      - >-
+        Treating the shift as linear and appending a zero, which gives a 5-point sequence and a different transform.
+    verify:
+      type: dft
+      x: ['-1', '1', '2', '0']
+      X: ['2', '-3 - I', '0', '-3 + I']
+
+  - id: signals.dft-fft.p06
+    difficulty: 2
+    statement: 'Find the 8-point DFT of $x[n] = 2 + 3\cos(\pi n/4)$, $n = 0, \dots, 7$, without summing 64 terms.'
+    hints:
+      - >-
+        $\pi n/4 = 2\pi\cdot 1\cdot n/8$: the cosine completes exactly one cycle in the record.
+      - >-
+        Write $3\cos(\pi n/4) = \tfrac32 e^{j2\pi n/8} + \tfrac32 e^{-j2\pi n/8}$ and use $\sum_{n=0}^{N-1}e^{j2\pi(m - k)n/N} = N\delta[k - m]$.
+    steps:
+      - math: 'x[n] = 2 + \tfrac32 e^{j2\pi\cdot 1\cdot n/8} + \tfrac32 e^{j2\pi\cdot 7\cdot n/8}'
+        why: Euler's formula, then $e^{-j2\pi n/8} = e^{j2\pi\cdot 7n/8}$ to put the negative frequency in bin 7.
+        check:
+          type: value
+          expr: '2 + Rational(3, 2)*exp(I*2*pi*3/8) + Rational(3, 2)*exp(I*2*pi*7*3/8)'
+          value: '2 + 3*cos(3*pi/4)'
+      - math: 'X[k] = N\cdot(\text{coefficient of } e^{j2\pi kn/N}) '
+        why: Comparing with the inverse DFT $x[n] = \frac1N\sum X[k]e^{j2\pi kn/N}$, each exponential that is exactly on a bin contributes $N$ times its coefficient to that bin and nothing elsewhere.
+      - math: 'X[0] = 16,\quad X[1] = X[7] = 12,\quad X[k] = 0 \text{ otherwise}'
+        why: $8\cdot 2 = 16$ and $8\cdot\tfrac32 = 12$.
+        check:
+          type: value
+          expr: '8*Rational(3, 2)'
+          value: 12
+    answer: '$X = [16, 12, 0, 0, 0, 0, 0, 12]$'
+    commonMistakes:
+      - >-
+        Expecting $\lvert X[1]\rvert = 3$ (the amplitude); a tone $A\cos(2\pi k_0n/N)$ gives $NA/2$ in each of its two bins.
+      - >-
+        Putting the negative-frequency half at bin $-1$ instead of bin $N - 1 = 7$.
+    verify:
+      type: dft
+      x: ['2 + 3*cos(0)', '2 + 3*cos(pi/4)', '2 + 3*cos(pi/2)', '2 + 3*cos(3*pi/4)', '2 + 3*cos(pi)', '2 + 3*cos(5*pi/4)', '2 + 3*cos(3*pi/2)', '2 + 3*cos(7*pi/4)']
+      X: ['16', '12', '0', '0', '0', '0', '0', '12']
+
+  - id: signals.dft-fft.p07
+    difficulty: 2
+    statement: 'A real 4-point sequence has $X[0] = 8$, $X[1] = 2 - 2j$ and $X[2] = 0$. Find $X[3]$ and then $x[n]$.'
+    hints:
+      - >-
+        A real sequence has $X[N - k] = \overline{X[k]}$.
+      - >-
+        Then apply $x[n] = \frac14\sum_kX[k]j^{kn}$, since $e^{j2\pi kn/4} = j^{kn}$.
+    steps:
+      - math: 'X[3] = \overline{X[1]} = 2 + 2j'
+        why: Conjugate symmetry with $N - 1 = 3$.
+        check:
+          type: value
+          expr: 'Abs(2 + 2*I) - Abs(2 - 2*I)'
+          value: 0
+      - math: 'x[n] = \frac14\left(8 + (2 - 2j)j^n + (2 + 2j)(-j)^n\right) = 2 + \mathrm{Re}\!\left[(1 - j)j^n\right]'
+        why: The inverse DFT; the two conjugate terms add to twice a real part, so $x$ comes out real.
+      - math: 'x[0] = \tfrac{12}{4} = 3,\quad x[1] = \tfrac{8 + (2j + 2) + (-2j + 2)}{4} = 3,\quad x[2] = \tfrac{8 - 4}{4} = 1,\quad x[3] = 1'
+        why: Evaluate with $j^n = 1, j, -1, -j$; e.g. at $n = 1$, $(2 - 2j)j = 2 + 2j$ and $(2 + 2j)(-j) = 2 - 2j$.
+        check:
+          type: value
+          expr: '(8 + (2 - 2*I)*I + (2 + 2*I)*(-I))/4'
+          value: 3
+    answer: '$X[3] = 2 + 2j$; $x = [3, 3, 1, 1]$'
+    commonMistakes:
+      - >-
+        Setting $X[3] = X[1]$ (no conjugate), which makes $x$ complex.
+      - >-
+        Forgetting the factor $\frac14$ in the inverse.
+    verify:
+      type: dft
+      x: ['3', '3', '1', '1']
+      X: ['8', '2 - 2*I', '0', '2 + 2*I']
+
+  - id: signals.dft-fft.p08
+    difficulty: 2
+    statement: 'A real-time spectrum display computes a $4096$-point DFT of each block. Count the complex multiplications for (a) the direct sum, $N^2$, and (b) a radix-2 FFT, $\frac N2\log_2N$, and (c) give the speed-up factor to the nearest whole number.'
+    hints:
+      - >-
+        $4096 = 2^{12}$, so the FFT has $12$ stages.
+      - >-
+        Each stage has $N/2 = 2048$ butterflies with one twiddle multiplication each.
+    steps:
+      - math: 'N^2 = 4096^2 = 16\,777\,216'
+        why: Each of the $N$ outputs is a sum of $N$ products.
+        part: 0
+        expr: '4096**2'
+      - math: '\log_2 4096 = 12,\qquad \tfrac N2\log_2N = 2048\cdot 12 = 24\,576'
+        why: The even/odd split halves the length each time, from $4096$ down to $1$ in $12$ stages.
+        part: 1
+        expr: '2048*12'
+      - math: '\frac{16\,777\,216}{24\,576} = \frac{2N}{\log_2N} = \frac{8192}{12} \approx 683'
+        why: The ratio simplifies to $2N/\log_2N$, which grows almost linearly with $N$.
+        part: 2
+        expr: '4096**2/(2048*12)'
+    answer: '(a) $16\,777\,216$; (b) $24\,576$; (c) about $683$ times faster'
+    commonMistakes:
+      - >-
+        Using $N\log_{10}N$ or $N\ln N$; the radix-2 count uses $\log_2$ and $N/2$ butterflies per stage.
+      - >-
+        Concluding the FFT is an approximation; it computes exactly the same numbers, just with shared partial sums.
+    verify:
+      type: multi
+      parts:
+        - type: value
+          expr: '4096**2'
+          value: 16777216
+        - type: value
+          expr: '4096/2*log(4096, 2)'
+          value: 24576
+        - type: value
+          expr: '4096**2/(4096/2*log(4096, 2))'
+          value: '8192/12'
+
+  - id: signals.dft-fft.p09
+    difficulty: 3
+    statement: 'A vibration engineer samples at $f_s = 8000$ Hz and must distinguish two tones at $1000$ Hz and $1010$ Hz. (a) What record length $T$ is needed, using the rule $\Delta f \approx 1/T$? (b) How many samples is that? (c) If the FFT size must be a power of two and every sample is real data, what is the smallest usable $N$, and what is its bin spacing? (d) A colleague instead records $256$ samples and zero-pads to $4096$. What resolution do they really have?'
+    hints:
+      - >-
+        Resolution is set by how long you listened: you need $1/T \le 10$ Hz.
+      - >-
+        Zero-padding samples the same DTFT more densely; the main-lobe width of the record still scales like $f_s/N_{\text{data}}$.
+    steps:
+      - math: 'T \ge \frac{1}{1010 - 1000} = 0.1\ \text{s}'
+        why: Two lines are separable roughly when they are at least one bin, $1/T$, apart.
+        part: 0
+        expr: '1/(1010 - 1000)'
+      - math: 'N_{\text{data}} = f_sT = 8000\cdot 0.1 = 800'
+        why: Samples = rate times duration.
+        part: 1
+        expr: '8000/10'
+      - math: 'N = 1024,\qquad \Delta f = \frac{8000}{1024} = 7.8125\ \text{Hz}'
+        why: The next power of two above $800$ is $2^{10}$; recording $1024$ real samples gives $T = 0.128$ s, better than needed.
+        part: 3
+        expr: '8000/1024'
+      - math: '\Delta f_{\text{true}} \approx \frac{f_s}{256} = 31.25\ \text{Hz}'
+        why: Only $256/8000 = 32$ ms of data was recorded. The padded FFT has $1.95$ Hz bins, but they only interpolate a spectrum whose peaks are about $31$ Hz wide, so the two tones merge into one.
+        part: 4
+        expr: '8000/256'
+    answer: '(a) $0.1$ s; (b) $800$ samples; (c) $N = 1024$ with $\Delta f = 7.8125$ Hz; (d) about $31.25$ Hz: the tones are not resolved despite the $4096$-point FFT'
+    commonMistakes:
+      - >-
+        Believing that zero-padding to a big $N$ improves resolution; it only makes the plot smoother.
+      - >-
+        Rounding $800$ down to $512$, which gives only $64$ ms of data and $15.6$ Hz resolution.
+    verify:
+      type: multi
+      parts:
+        - type: value
+          expr: '1/(1010 - 1000)'
+          value: '0.1'
+        - type: value
+          expr: '8000*Rational(1, 10)'
+          value: 800
+        - type: value
+          expr: '2**ceiling(log(800, 2))'
+          value: 1024
+        - type: value
+          expr: '8000/1024'
+          value: '7.8125'
+        - type: value
+          expr: '8000/256'
+          value: '31.25'
+
+  - id: signals.dft-fft.p10
+    difficulty: 3
+    statement: 'Let $x = [1, 2, 1]$ and $h = [1, -1, 2]$. (a) Find the linear convolution $y = x * h$. (b) Find the result of computing $\text{IDFT}_4(X[k]H[k])$ with 4-point DFTs. (c) What is the smallest DFT length that reproduces (a)?'
+    hints:
+      - >-
+        The linear convolution of a 3-point and a 3-point sequence has $3 + 3 - 1 = 5$ points.
+      - >-
+        With $N = 4$ the fifth value has nowhere to go: it wraps onto index $0$.
+    steps:
+      - math: 'y = [1,\ 1,\ 1,\ 3,\ 2]'
+        why: >-
+          Slide and sum: $y[0] = 1$, $y[1] = -1 + 2$, $y[2] = 2 - 2 + 1$, $y[3] = 4 - 1$, $y[4] = 2$.
+        check:
+          type: dt-convolution
+          x: ['1', '2', '1']
+          h: ['1', '-1', '2']
+          y: ['1', '1', '1', '3', '2']
+      - math: 'y_4 = [1 + 2,\ 1,\ 1,\ 3] = [3, 1, 1, 3]'
+        why: Multiplying 4-point DFTs gives the 4-point circular convolution, which is the linear result with $y[4]$ aliased onto $y[0]$.
+      - math: 'X = [4, -2j, 0, 2j],\ H = [2, -1 + j, 4, -1 - j],\ XH = [8,\ 2 + 2j,\ 0,\ 2 - 2j] = \text{DFT}_4[3, 1, 1, 3]'
+        why: A direct check in the frequency domain that the circular result is right.
+        check:
+          type: dft
+          x: ['3', '1', '1', '3']
+          X: ['8', '2 + 2*I', '0', '2 - 2*I']
+      - math: 'N \ge L + M - 1 = 5'
+        why: Zero-pad both sequences to at least $5$ points (in practice to $8$, a power of two) so nothing wraps.
+    answer: '(a) $[1, 1, 1, 3, 2]$; (b) $[3, 1, 1, 3]$; (c) $N = 5$'
+    commonMistakes:
+      - >-
+        Assuming FFT multiplication always gives linear convolution; it gives circular convolution of length $N$.
+      - >-
+        Choosing $N = \max(L, M) = 3$, which wraps two values.
+    verify:
+      type: multi
+      parts:
+        - type: dt-convolution
+          x: ['1', '2', '1']
+          h: ['1', '-1', '2']
+          y: ['1', '1', '1', '3', '2']
+        - type: dft
+          x: ['3', '1', '1', '3']
+          X: ['(4)*(2)', '(-2*I)*(-1 + I)', '0*4', '(2*I)*(-1 - I)']
+        - type: value
+          expr: '3 + 3 - 1'
+          value: 5
+
+  - id: signals.dft-fft.p11
+    difficulty: 3
+    statement: 'Use one radix-2 decimation-in-time stage to compute the 8-point DFT of $x = [1, 1, 1, 1, 0, 0, 0, 0]$.'
+    hints:
+      - >-
+        Split into evens $[1, 1, 0, 0]$ and odds $[1, 1, 0, 0]$; both 4-point DFTs are the same.
+      - >-
+        Butterfly: $X[k] = G[k] + W_8^kH[k]$, $X[k + 4] = G[k] - W_8^kH[k]$, with $W_8 = e^{-j\pi/4} = \frac{\sqrt2}{2}(1 - j)$.
+    steps:
+      - math: 'G = H = \text{DFT}_4[1, 1, 0, 0] = [2,\ 1 - j,\ 0,\ 1 + j]'
+        why: Both halves happen to be $[1, 1, 0, 0]$; this 4-point DFT is a small direct computation.
+        check:
+          type: dft
+          x: ['1', '1', '0', '0']
+          X: ['2', '1 - I', '0', '1 + I']
+      - math: 'W_8^0 = 1,\ W_8^1 = \tfrac{\sqrt2}{2}(1 - j),\ W_8^2 = -j,\ W_8^3 = -\tfrac{\sqrt2}{2}(1 + j)'
+        why: The twiddle factors are the 8th roots of unity going clockwise.
+        check:
+          type: value
+          expr: 'exp(-3*I*pi/4)'
+          value: '-sqrt(2)/2*(1 + I)'
+      - math: 'X[0] = 2 + 2 = 4,\quad X[4] = 2 - 2 = 0,\quad X[2] = 0,\quad X[6] = 0'
+        why: $G[0] = H[0] = 2$, and $G[2] = H[2] = 0$ make bins 2 and 6 vanish.
+      - math: 'X[1] = (1 - j)\left(1 + \tfrac{\sqrt2}{2}(1 - j)\right) = 1 - j(1 + \sqrt2)'
+        why: Factor out $G[1] = H[1] = 1 - j$; $(1 - j)^2 = -2j$ gives $1 - j - \sqrt2 j$.
+        check:
+          type: value
+          expr: '(1 - I) + exp(-I*pi/4)*(1 - I)'
+          value: '1 - I*(1 + sqrt(2))'
+      - math: 'X[3] = (1 + j)\left(1 - \tfrac{\sqrt2}{2}(1 + j)\right) = 1 - j(\sqrt2 - 1),\quad X[5] = \overline{X[3]},\ X[7] = \overline{X[1]}'
+        why: Same pattern with $W_8^3$; the remaining bins follow by conjugate symmetry ($x$ is real), or from the minus side of the butterflies.
+        check:
+          type: value
+          expr: '(1 + I) + exp(-3*I*pi/4)*(1 + I)'
+          value: '1 - I*(sqrt(2) - 1)'
+    answer: '$X = [4,\ 1 - j(1 + \sqrt2),\ 0,\ 1 - j(\sqrt2 - 1),\ 0,\ 1 + j(\sqrt2 - 1),\ 0,\ 1 + j(1 + \sqrt2)]$'
+    commonMistakes:
+      - >-
+        Applying the twiddle to $G$ instead of $H$ (the odd-indexed half carries $W_N^k$).
+      - >-
+        Using $W_8 = e^{-j\pi/8}$; the 8-point twiddle is $e^{-j2\pi/8}$.
+    verify:
+      type: dft
+      x: ['1', '1', '1', '1', '0', '0', '0', '0']
+      X: ['4', '1 - I*(1 + sqrt(2))', '0', '1 - I*(sqrt(2) - 1)', '0', '1 + I*(sqrt(2) - 1)', '0', '1 + I*(1 + sqrt(2))']
+
+  - id: signals.dft-fft.p12
+    difficulty: 3
+    statement: 'A sensor is sampled at $800$ Hz and a $16$-point FFT returns $X[0] = 32$, $X[3] = -40j$, $X[13] = 40j$ and zero in every other bin. Find $x[n]$ as a formula, and the analog frequency (in Hz) and amplitude of the tone.'
+    hints:
+      - >-
+        Bins 3 and 13 are a conjugate pair: together they make one real sinusoid at $3f_s/N$.
+      - >-
+        $\frac1N\left(Ae^{j\phi}e^{j2\pi kn/N} + Ae^{-j\phi}e^{-j2\pi kn/N}\right) = \frac{2A}{N}\cos\!\left(\frac{2\pi kn}{N} + \phi\right)$.
+    steps:
+      - math: '\frac{X[0]}{N} = \frac{32}{16} = 2'
+        why: The DC bin divided by $N$ is the mean of the signal.
+        check:
+          type: value
+          expr: '32/16'
+          value: 2
+      - math: '-40j = 40e^{-j\pi/2} \Rightarrow \frac{2\cdot 40}{16}\cos\!\left(\frac{3\pi n}{8} - \frac{\pi}{2}\right) = 5\sin\frac{3\pi n}{8}'
+        why: Magnitude $40$, phase $-\pi/2$; $2\pi\cdot 3/16 = 3\pi/8$, and $\cos(\theta - \pi/2) = \sin\theta$.
+        check:
+          type: value
+          expr: '(-40*I*exp(I*2*pi*3*1/16) + 40*I*exp(I*2*pi*13*1/16))/16'
+          value: '5*sin(3*pi/8)'
+      - math: 'f = \frac{3f_s}{N} = \frac{3\cdot 800}{16} = 150\ \text{Hz}'
+        why: Bin $k$ sits at $kf_s/N$.
+        check:
+          type: value
+          expr: '3*800/16'
+          value: 150
+    answer: '$x[n] = 2 + 5\sin(3\pi n/8)$: a $150$ Hz tone of amplitude $5$ on a DC offset of $2$'
+    commonMistakes:
+      - >-
+        Reading the amplitude as $40$ or $40/16$; the pair contributes $2\lvert X[k]\rvert/N = 5$.
+      - >-
+        Treating bin 13 as a separate tone at $650$ Hz; above $N/2$ it is the negative frequency $-150$ Hz.
+    verify:
+      type: dft
+      x: ['2 + 5*sin(3*pi*0/8)', '2 + 5*sin(3*pi*1/8)', '2 + 5*sin(3*pi*2/8)', '2 + 5*sin(3*pi*3/8)', '2 + 5*sin(3*pi*4/8)', '2 + 5*sin(3*pi*5/8)', '2 + 5*sin(3*pi*6/8)', '2 + 5*sin(3*pi*7/8)', '2 + 5*sin(3*pi*8/8)', '2 + 5*sin(3*pi*9/8)', '2 + 5*sin(3*pi*10/8)', '2 + 5*sin(3*pi*11/8)', '2 + 5*sin(3*pi*12/8)', '2 + 5*sin(3*pi*13/8)', '2 + 5*sin(3*pi*14/8)', '2 + 5*sin(3*pi*15/8)']
+      X: ['32', '0', '0', '-40*I', '0', '0', '0', '0', '0', '0', '0', '0', '0', '40*I', '0', '0']

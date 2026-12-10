@@ -1,0 +1,500 @@
+topic: signals.fourier-transform
+problems:
+  - id: signals.fourier-transform.p01
+    difficulty: 1
+    statement: 'Find the Fourier transform of $x(t) = e^{-3t}u(t)$, and give $\lvert X(\omega)\rvert$ and $\angle X(\omega)$.'
+    hints:
+      - >-
+        $x$ is zero for $t < 0$, so integrate from $0$ to $\infty$.
+      - >-
+        Combine the exponentials: $e^{-3t}e^{-j\omega t} = e^{-(3 + j\omega)t}$.
+    steps:
+      - math: 'X(\omega) = \int_0^\infty e^{-(3 + j\omega)t}\,dt'
+        why: Substitute into the definition and use $u(t) = 0$ for $t < 0$.
+      - math: '= \left[\frac{e^{-(3 + j\omega)t}}{-(3 + j\omega)}\right]_0^\infty = \frac{1}{3 + j\omega}'
+        why: The upper limit vanishes because $\lvert e^{-(3 + j\omega)t}\rvert = e^{-3t} \to 0$; the oscillating factor has magnitude $1$.
+        check:
+          type: fourier-transform
+          t: t
+          w: w
+          x: 'exp(-3*t)'
+          X: '1/(3 + I*w)'
+          lower: 0
+      - math: '\lvert X\rvert = \frac{1}{\sqrt{9 + \omega^2}},\qquad \angle X = -\arctan\frac{\omega}{3}'
+        why: For $\frac{1}{a + jb}$ the magnitude is $\frac{1}{\sqrt{a^2 + b^2}}$ and the angle is minus the angle of the denominator.
+        check:
+          type: equal
+          lhs: 'Abs(1/(3 + I*w))'
+          rhs: '1/sqrt(9 + w**2)'
+          vars: [w]
+          domain: [-5, 5]
+    answer: '$X(\omega) = \dfrac{1}{3 + j\omega}$, $\lvert X\rvert = \dfrac{1}{\sqrt{9 + \omega^2}}$, $\angle X = -\arctan(\omega/3)$'
+    commonMistakes:
+      - >-
+        Integrating from $-\infty$: the unit step makes the signal zero there.
+      - >-
+        Writing $\frac{1}{3 - j\omega}$ by using $e^{+j\omega t}$ in the forward transform.
+    verify:
+      type: fourier-transform
+      t: t
+      w: w
+      x: 'exp(-3*t)'
+      X: '1/(3 + I*w)'
+      lower: 0
+
+  - id: signals.fourier-transform.p02
+    difficulty: 1
+    statement: 'Find the Fourier transform of the rectangular pulse $x(t) = 1$ for $\lvert t\rvert < 2$, $0$ otherwise. Where are its first zeros?'
+    hints:
+      - >-
+        Integrate $e^{-j\omega t}$ from $-2$ to $2$.
+      - >-
+        $e^{j\theta} - e^{-j\theta} = 2j\sin\theta$.
+    steps:
+      - math: 'X(\omega) = \int_{-2}^{2}e^{-j\omega t}\,dt = \frac{e^{-j2\omega} - e^{j2\omega}}{-j\omega}'
+        why: Antiderivative of $e^{-j\omega t}$ is $\frac{e^{-j\omega t}}{-j\omega}$ (for $\omega \ne 0$).
+      - math: '= \frac{2\sin 2\omega}{\omega}'
+        why: The numerator is $-2j\sin2\omega$; divide by $-j\omega$.
+        check:
+          type: fourier-transform
+          t: t
+          w: w
+          x: '1'
+          X: '2*sin(2*w)/w'
+          lower: -2
+          upper: 2
+      - math: 'X(0) = 4,\qquad \text{first zeros at } \omega = \pm\frac{\pi}{2}'
+        why: At $\omega = 0$ the limit is the pulse area $4$. Zeros occur where $\sin2\omega = 0$, $\omega \ne 0$.
+        check:
+          type: limit
+          var: w
+          expr: '2*sin(2*w)/w'
+          to: 0
+          value: 4
+    answer: '$X(\omega) = \dfrac{2\sin 2\omega}{\omega}$ (with $X(0) = 4$); first zeros at $\omega = \pm\pi/2$'
+    commonMistakes:
+      - >-
+        Getting $\frac{\sin 2\omega}{\omega}$ by dropping the factor $2$ from $e^{j\theta} - e^{-j\theta} = 2j\sin\theta$.
+      - >-
+        Putting the first zero at $\omega = \pi$ (that is for a pulse of total width $2$, not $4$).
+    verify:
+      type: fourier-transform
+      t: t
+      w: w
+      x: '1'
+      X: '2*sin(2*w)/w'
+      lower: -2
+      upper: 2
+
+  - id: signals.fourier-transform.p03
+    difficulty: 1
+    statement: 'Find the Fourier transform of $x(t) = e^{-2\lvert t\rvert}$ and check your answer with the area rule $X(0) = \int x\,dt$.'
+    hints:
+      - >-
+        Split the integral at $t = 0$: $e^{2t}$ on the left, $e^{-2t}$ on the right.
+      - >-
+        Each half is a one-sided exponential: $\frac{1}{2 - j\omega}$ and $\frac{1}{2 + j\omega}$.
+    steps:
+      - math: 'X(\omega) = \int_{-\infty}^{0}e^{(2 - j\omega)t}\,dt + \int_0^{\infty}e^{-(2 + j\omega)t}\,dt = \frac{1}{2 - j\omega} + \frac{1}{2 + j\omega}'
+        why: Both integrals converge because the real parts of the exponents push toward $0$ at $\mp\infty$.
+      - math: '= \frac{4}{4 + \omega^2}'
+        why: Common denominator $(2 - j\omega)(2 + j\omega) = 4 + \omega^2$. The result is real and even because $x$ is real and even.
+        check:
+          type: value
+          expr: '1/(2 - I*w) + 1/(2 + I*w) - 4/(4 + w**2)'
+          value: 0
+      - math: 'X(0) = 1 = \int_{-\infty}^{\infty}e^{-2\lvert t\rvert}\,dt = 2\cdot\tfrac12'
+        why: The area check passes.
+        check:
+          type: improper
+          var: t
+          integrand: '2*exp(-2*t)'
+          lower: 0
+          upper: oo
+          value: 1
+    answer: '$X(\omega) = \dfrac{4}{4 + \omega^2}$'
+    commonMistakes:
+      - >-
+        Using $e^{-2t}$ on both sides, which blows up as $t \to -\infty$.
+      - >-
+        Expecting a complex answer: an even real signal has a real transform.
+    verify:
+      type: fourier-transform
+      t: t
+      w: w
+      x: 'exp(-2*Abs(t))'
+      X: '4/(4 + w**2)'
+
+  - id: signals.fourier-transform.p04
+    difficulty: 2
+    statement: 'Find the Fourier transform of $x(t) = t\,e^{-t}u(t)$ directly from the definition.'
+    hints:
+      - >-
+        Integrate by parts with $u = t$ and $dv = e^{-(1 + j\omega)t}\,dt$.
+      - >-
+        Or use $\int_0^\infty t\,e^{-st}\,dt = \frac{1}{s^2}$ with $s = 1 + j\omega$.
+    steps:
+      - math: 'X(\omega) = \int_0^\infty t\,e^{-(1 + j\omega)t}\,dt'
+        why: Write the definition; let $s = 1 + j\omega$, which has positive real part.
+      - math: '= \left[-\frac{t\,e^{-st}}{s}\right]_0^\infty + \frac1s\int_0^\infty e^{-st}\,dt = 0 + \frac{1}{s}\cdot\frac1s'
+        why: Integration by parts. The boundary term vanishes at both ends since $t\,e^{-t} \to 0$.
+      - math: 'X(\omega) = \frac{1}{(1 + j\omega)^2}'
+        why: Substitute $s = 1 + j\omega$. This is the Laplace transform $\frac{1}{(s + 1)^2}$ evaluated on $s = j\omega$, which is allowed because the region of convergence $\operatorname{Re}s > -1$ contains the imaginary axis.
+        check:
+          type: laplace
+          t: t
+          s: s
+          f: 't*exp(-t)'
+          F: '1/(s + 1)**2'
+    answer: '$X(\omega) = \dfrac{1}{(1 + j\omega)^2}$'
+    commonMistakes:
+      - >-
+        Writing $\frac{1}{1 + (j\omega)^2} = \frac{1}{1 - \omega^2}$: the square belongs to the whole denominator.
+      - >-
+        Losing the boundary term sign in integration by parts.
+    verify:
+      type: fourier-transform
+      t: t
+      w: w
+      x: 't*exp(-t)'
+      X: '1/(1 + I*w)**2'
+      lower: 0
+
+  - id: signals.fourier-transform.p05
+    difficulty: 2
+    statement: 'Find the Fourier transform of the odd signal $x(t) = e^{-t}u(t) - e^{t}u(-t)$. Is it real, imaginary, or neither?'
+    hints:
+      - >-
+        Transform each piece: the right half gives $\frac{1}{1 + j\omega}$; the left half is its mirror image.
+      - >-
+        $\int_{-\infty}^0 e^{t}e^{-j\omega t}\,dt = \frac{1}{1 - j\omega}$.
+    steps:
+      - math: 'X(\omega) = \frac{1}{1 + j\omega} - \frac{1}{1 - j\omega}'
+        why: Linearity, with the left-sided exponential integrated from $-\infty$ to $0$.
+      - math: '= \frac{(1 - j\omega) - (1 + j\omega)}{1 + \omega^2} = \frac{-2j\omega}{1 + \omega^2}'
+        why: Common denominator.
+        check:
+          type: value
+          expr: '1/(1 + I*w) - 1/(1 - I*w) + 2*I*w/(1 + w**2)'
+          value: 0
+      - math: '\text{purely imaginary and odd}'
+        why: A real odd signal always has a purely imaginary odd transform, because the cosine part of $e^{-j\omega t}$ integrates to zero against it.
+    answer: '$X(\omega) = \dfrac{-2j\omega}{1 + \omega^2}$, purely imaginary (and odd)'
+    commonMistakes:
+      - >-
+        Adding the two transforms instead of subtracting.
+      - >-
+        Getting $\frac{1}{1 + j\omega}$ for the left half too (the left half needs $1 - j\omega$).
+    verify:
+      type: fourier-transform
+      t: t
+      w: w
+      x: 'exp(-t)*Heaviside(t) - exp(t)*Heaviside(-t)'
+      X: '-2*I*w/(1 + w**2)'
+
+  - id: signals.fourier-transform.p06
+    difficulty: 2
+    statement: 'Find the Fourier transform of the triangular pulse $x(t) = 1 - \lvert t\rvert$ for $\lvert t\rvert < 1$, $0$ otherwise.'
+    hints:
+      - >-
+        The pulse is real and even, so $X(\omega) = 2\int_0^1(1 - t)\cos\omega t\,dt$.
+      - >-
+        Integrate by parts once; the boundary terms at $t = 1$ vanish because $1 - t = 0$ there.
+    steps:
+      - math: 'X(\omega) = 2\int_0^1(1 - t)\cos\omega t\,dt'
+        why: For an even signal the $\sin$ part of $e^{-j\omega t}$ cancels and the two halves are equal.
+      - math: '= 2\left[\frac{(1 - t)\sin\omega t}{\omega}\right]_0^1 + \frac{2}{\omega}\int_0^1\sin\omega t\,dt = \frac{2(1 - \cos\omega)}{\omega^2}'
+        why: Parts with $u = 1 - t$, $dv = \cos\omega t\,dt$. The boundary term is $0$ at both ends.
+        check:
+          type: definite
+          var: t
+          integrand: '2*(1 - t)*cos(3*t)'
+          lower: 0
+          upper: 1
+          value: '2*(1 - cos(3))/9'
+      - math: '= \frac{4\sin^2(\omega/2)}{\omega^2}'
+        why: >-
+          Half-angle identity $1 - \cos\omega = 2\sin^2(\omega/2)$. The square of a sinc is no accident: the triangle is a pulse convolved with itself.
+        check:
+          type: equal
+          lhs: '2*(1 - cos(w))/w**2'
+          rhs: '4*sin(w/2)**2/w**2'
+          vars: [w]
+          domain: [0.3, 6]
+    answer: '$X(\omega) = \dfrac{2(1 - \cos\omega)}{\omega^2} = \dfrac{4\sin^2(\omega/2)}{\omega^2}$'
+    commonMistakes:
+      - >-
+        Forgetting the factor $2$ from the two halves.
+      - >-
+        Leaving the answer with $j$s: an even real signal has a real transform.
+    verify:
+      type: fourier-transform
+      t: t
+      w: w
+      x: '1 - Abs(t)'
+      X: '4*sin(w/2)**2/w**2'
+      lower: -1
+      upper: 1
+
+  - id: signals.fourier-transform.p07
+    difficulty: 2
+    statement: 'An ideal low-pass spectrum is $X(\omega) = 1$ for $\lvert\omega\rvert < 2$ and $0$ otherwise. Find $x(t)$ from the inverse transform, and its value at $t = 0$.'
+    hints:
+      - >-
+        $x(t) = \frac{1}{2\pi}\int_{-2}^{2}e^{j\omega t}\,d\omega$.
+      - >-
+        This is the pulse calculation with the roles of $t$ and $\omega$ exchanged.
+    steps:
+      - math: 'x(t) = \frac{1}{2\pi}\left[\frac{e^{j\omega t}}{jt}\right]_{-2}^{2} = \frac{1}{2\pi}\cdot\frac{2j\sin2t}{jt}'
+        why: Integrate the exponential in $\omega$.
+      - math: '= \frac{\sin 2t}{\pi t}'
+        why: Simplify. The time signal is a sinc that extends over all $t$, including $t < 0$.
+        check:
+          type: fourier-transform
+          t: t
+          w: w
+          x: 'sin(2*t)/(pi*t)'
+          X: '1'
+          lower: -2
+          upper: 2
+          inverse: true
+      - math: 'x(0) = \frac{2}{\pi} = \frac{1}{2\pi}\int_{-2}^{2}1\,d\omega'
+        why: The inverse area rule agrees with the limit of $\frac{\sin2t}{\pi t}$ as $t \to 0$.
+        check:
+          type: limit
+          var: t
+          expr: 'sin(2*t)/(pi*t)'
+          to: 0
+          value: '2/pi'
+    answer: '$x(t) = \dfrac{\sin 2t}{\pi t}$, $x(0) = \dfrac{2}{\pi}$'
+    commonMistakes:
+      - >-
+        Dropping the $\frac{1}{2\pi}$ of the inverse transform, which gives $\frac{2\sin2t}{t}$.
+      - >-
+        Concluding that $x$ is zero for $t < 0$; a sinc is even and non-causal.
+    verify:
+      type: fourier-transform
+      t: t
+      w: w
+      x: 'sin(2*t)/(pi*t)'
+      X: '1'
+      lower: -2
+      upper: 2
+      inverse: true
+
+  - id: signals.fourier-transform.p08
+    difficulty: 2
+    statement: 'An RC low-pass filter with time constant $RC = 2$ ms has impulse response $h(t) = \frac{1}{RC}e^{-t/RC}u(t)$. Working in milliseconds (so $\omega$ is in rad/ms), find $H(\omega)$, its DC gain, and the frequency where $\lvert H\rvert = \frac{1}{\sqrt2}$.'
+    hints:
+      - >-
+        $h(t) = 0.5e^{-0.5t}u(t)$, a scaled one-sided exponential.
+      - >-
+        $e^{-at}u(t) \leftrightarrow \frac{1}{a + j\omega}$; multiply by $0.5$.
+    steps:
+      - math: 'H(\omega) = \frac{0.5}{0.5 + j\omega} = \frac{1}{1 + 2j\omega}'
+        why: Linearity with $a = \frac{1}{RC} = 0.5$ ms$^{-1}$.
+        check:
+          type: fourier-transform
+          t: t
+          w: w
+          x: 'exp(-t/2)/2'
+          X: '1/(1 + 2*I*w)'
+          lower: 0
+      - math: 'H(0) = 1'
+        why: The area under $h$ is $1$, so DC passes unchanged (a capacitor charges fully to a DC input).
+      - math: '\lvert H\rvert^2 = \frac{1}{1 + 4\omega^2} = \frac12 \;\Rightarrow\; \omega = 0.5\ \text{rad/ms} = 500\ \text{rad/s}'
+        why: The half-power point is $\omega = 1/RC$; in hertz that is $500/(2\pi) \approx 79.6$ Hz.
+        check:
+          type: solve
+          var: w
+          equation: '1/(1 + 4*w**2) = 1/2'
+          solutions: ['-1/2', '1/2']
+    answer: '$H(\omega) = \dfrac{1}{1 + 2j\omega}$ ($\omega$ in rad/ms), $H(0) = 1$, $\lvert H\rvert = \frac{1}{\sqrt2}$ at $\omega = 0.5$ rad/ms $= 500$ rad/s ($\approx 79.6$ Hz)'
+    commonMistakes:
+      - >-
+        Answering $\omega = 2$: the half-power frequency is $1/RC$, not $RC$.
+      - >-
+        Mixing ms and s, which is off by a factor of $1000$.
+    verify:
+      type: fourier-transform
+      t: t
+      w: w
+      x: 'exp(-t/2)/2'
+      X: '1/(1 + 2*I*w)'
+      lower: 0
+
+  - id: signals.fourier-transform.p09
+    difficulty: 3
+    statement: 'Find the Fourier transform of the damped cosine $x(t) = e^{-t}\cos(2t)\,u(t)$.'
+    hints:
+      - >-
+        Write $\cos2t = \frac{e^{j2t} + e^{-j2t}}{2}$ and transform two one-sided exponentials.
+      - >-
+        $e^{-(1 - j2)t}u(t) \leftrightarrow \frac{1}{1 + j(\omega - 2)}$.
+    steps:
+      - math: 'x(t) = \tfrac12e^{-(1 - 2j)t}u(t) + \tfrac12e^{-(1 + 2j)t}u(t)'
+        why: Euler's formula turns the damped cosine into two complex exponentials.
+      - math: 'X(\omega) = \frac{1/2}{1 + j(\omega - 2)} + \frac{1/2}{1 + j(\omega + 2)}'
+        why: Each term is $\frac{1}{a + j\omega}$ with complex $a$; the integral converges because $\operatorname{Re}a = 1 > 0$.
+        check:
+          type: fourier-transform
+          t: t
+          w: w
+          x: 'exp(-t)*exp(2*I*t)/2'
+          X: '1/(2*(1 + I*(w - 2)))'
+          lower: 0
+      - math: '= \frac{1 + j\omega}{(1 + j\omega)^2 + 4}'
+        why: Common denominator. Equivalently, $\frac{s + 1}{(s + 1)^2 + 4}$ at $s = j\omega$.
+        check:
+          type: value
+          expr: '1/(2*(1 + I*(w - 2))) + 1/(2*(1 + I*(w + 2))) - (1 + I*w)/((1 + I*w)**2 + 4)'
+          value: 0
+      - math: '\lvert X\rvert \text{ peaks near } \omega = \pm2'
+        why: The spectrum is two Lorentzian-like bumps of width about $1$ centred at the oscillation frequency, the frequency-domain picture of a ringing transient.
+    answer: '$X(\omega) = \dfrac{1 + j\omega}{(1 + j\omega)^2 + 4} = \dfrac{1 + j\omega}{5 - \omega^2 + 2j\omega}$'
+    commonMistakes:
+      - >-
+        Forgetting the factor $\frac12$ from Euler's formula.
+      - >-
+        Expanding $(1 + j\omega)^2$ as $1 + \omega^2$; it is $1 - \omega^2 + 2j\omega$.
+    verify:
+      type: fourier-transform
+      t: t
+      w: w
+      x: 'exp(-t)*cos(2*t)'
+      X: '(1 + I*w)/((1 + I*w)**2 + 4)'
+      lower: 0
+
+  - id: signals.fourier-transform.p10
+    difficulty: 3
+    statement: 'Show that the Gaussian $x(t) = e^{-t^2}$ has Fourier transform $X(\omega) = \sqrt{\pi}\,e^{-\omega^2/4}$, by completing the square in the exponent.'
+    hints:
+      - >-
+        $-t^2 - j\omega t = -\left(t + \frac{j\omega}{2}\right)^2 - \frac{\omega^2}{4}$.
+      - >-
+        Shifting the line of integration by an imaginary constant does not change $\int e^{-u^2}\,du = \sqrt\pi$ (the integrand is entire and decays).
+    steps:
+      - math: 'X(\omega) = \int_{-\infty}^{\infty}e^{-t^2 - j\omega t}\,dt'
+        why: The definition.
+      - math: '-t^2 - j\omega t = -\left(t + \tfrac{j\omega}{2}\right)^2 - \tfrac{\omega^2}{4}'
+        why: >-
+          Complete the square: $\left(t + \frac{j\omega}{2}\right)^2 = t^2 + j\omega t - \frac{\omega^2}{4}$.
+        check:
+          type: equal
+          lhs: '-(t + I*w/2)**2 - w**2/4'
+          rhs: '-t**2 - I*w*t'
+          vars: [t, w]
+      - math: 'X(\omega) = e^{-\omega^2/4}\int_{-\infty}^{\infty}e^{-(t + j\omega/2)^2}\,dt = \sqrt\pi\,e^{-\omega^2/4}'
+        why: Factor out the constant and use the Gaussian integral $\int e^{-u^2}\,du = \sqrt\pi$ (Cauchy's theorem justifies the complex shift).
+        check:
+          type: improper
+          var: t
+          integrand: 'exp(-t**2)'
+          lower: -oo
+          upper: oo
+          value: 'sqrt(pi)'
+    answer: '$X(\omega) = \sqrt{\pi}\,e^{-\omega^2/4}$'
+    commonMistakes:
+      - >-
+        Getting $e^{-\omega^2}$: the constant left over from completing the square is $\frac{\omega^2}{4}$.
+      - >-
+        Getting the sign of the leftover term wrong, giving a growing $e^{+\omega^2/4}$.
+    verify:
+      type: fourier-transform
+      t: t
+      w: w
+      x: 'exp(-t**2)'
+      X: 'sqrt(pi)*exp(-w**2/4)'
+
+  - id: signals.fourier-transform.p11
+    difficulty: 3
+    statement: 'A radar transmits a burst $x(t) = \cos(10t)$ for $\lvert t\rvert < 1$ and $0$ otherwise (time in $\mu$s, frequency in rad/$\mu$s). Find $X(\omega)$ and the width of the main lobe around $\omega = 10$.'
+    hints:
+      - >-
+        Write the cosine as two exponentials; each times the pulse of width $2$ gives a shifted sinc.
+      - >-
+        $\int_{-1}^{1}e^{-j(\omega - 10)t}\,dt = \frac{2\sin(\omega - 10)}{\omega - 10}$.
+    steps:
+      - math: 'X(\omega) = \frac12\int_{-1}^{1}\left(e^{-j(\omega - 10)t} + e^{-j(\omega + 10)t}\right)dt'
+        why: Euler's formula, then combine exponents.
+      - math: '= \frac{\sin(\omega - 10)}{\omega - 10} + \frac{\sin(\omega + 10)}{\omega + 10}'
+        why: Each integral is the pulse transform evaluated at a shifted frequency, times $\frac12$.
+        check:
+          type: fourier-transform
+          t: t
+          w: w
+          x: 'exp(10*I*t)'
+          X: '2*sin(w - 10)/(w - 10)'
+          lower: -1
+          upper: 1
+      - math: '\text{main lobe: } \lvert\omega - 10\rvert < \pi,\ \text{width } 2\pi\ \text{rad}/\mu\text{s}'
+        why: The first zeros of $\frac{\sin(\omega - 10)}{\omega - 10}$ are at $\omega - 10 = \pm\pi$. A longer burst would give a narrower lobe and better frequency (Doppler) resolution.
+        check:
+          type: solve
+          var: v
+          equation: 'sin(v) = 0'
+          solutions: ['-pi', '0', 'pi']
+          interval: 'Interval(-4, 4)'
+    answer: '$X(\omega) = \dfrac{\sin(\omega - 10)}{\omega - 10} + \dfrac{\sin(\omega + 10)}{\omega + 10}$; main lobe $10 - \pi < \omega < 10 + \pi$, width $2\pi$ rad/$\mu$s'
+    commonMistakes:
+      - >-
+        Forgetting the negative-frequency copy at $\omega = -10$.
+      - >-
+        Writing $2\frac{\sin(\omega - 10)}{\omega - 10}$ for each copy: the $\frac12$ from Euler cancels the $2$ from the pulse.
+    verify:
+      type: fourier-transform
+      t: t
+      w: w
+      x: 'cos(10*t)'
+      X: 'sin(w - 10)/(w - 10) + sin(w + 10)/(w + 10)'
+      lower: -1
+      upper: 1
+      at: [0.37, 3.1, 9.2, 11.5, -6.4]
+
+  - id: signals.fourier-transform.p12
+    difficulty: 3
+    statement: 'Two buffered RC stages in cascade have frequency response $H(\omega) = \dfrac{1}{(1 + j\omega)(2 + j\omega)}$. Find the impulse response $h(t)$ by partial fractions and the known pair $e^{-at}u(t) \leftrightarrow \frac{1}{a + j\omega}$.'
+    hints:
+      - >-
+        Treat $j\omega$ as a single variable $s$ and split $\frac{1}{(s + 1)(s + 2)}$.
+      - >-
+        Cover-up: $A = \frac{1}{2 - 1} = 1$, $B = \frac{1}{-2 + 1} = -1$.
+    steps:
+      - math: '\frac{1}{(s + 1)(s + 2)} = \frac{1}{s + 1} - \frac{1}{s + 2}'
+        why: Heaviside cover-up with $s = j\omega$.
+        check:
+          type: partial-fractions
+          var: s
+          expr: '1/((s + 1)*(s + 2))'
+          answer: '1/(s + 1) - 1/(s + 2)'
+      - math: 'h(t) = \left(e^{-t} - e^{-2t}\right)u(t)'
+        why: Invert each term with the one-sided exponential pair. Both poles are in the left half-plane, so both terms are causal decaying exponentials.
+        check:
+          type: fourier-transform
+          t: t
+          w: w
+          x: 'exp(-t) - exp(-2*t)'
+          X: '1/((1 + I*w)*(2 + I*w))'
+          lower: 0
+      - math: 'h(0) = 0,\qquad \int_0^\infty h\,dt = 1 - \tfrac12 = \tfrac12 = H(0)'
+        why: The area rule checks the DC gain. $h$ starts at zero because two first-order lags in cascade cannot respond instantly.
+        check:
+          type: improper
+          var: t
+          integrand: 'exp(-t) - exp(-2*t)'
+          lower: 0
+          upper: oo
+          value: '1/2'
+    answer: '$h(t) = \left(e^{-t} - e^{-2t}\right)u(t)$'
+    commonMistakes:
+      - >-
+        Sign error in the second coefficient (it is $-1$).
+      - >-
+        Leaving out $u(t)$, which describes a non-causal two-sided signal with a different transform.
+    verify:
+      type: fourier-transform
+      t: t
+      w: w
+      x: 'exp(-t) - exp(-2*t)'
+      X: '1/((1 + I*w)*(2 + I*w))'
+      lower: 0
