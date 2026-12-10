@@ -1,0 +1,302 @@
+topic: calc3.maxwell
+problems:
+  - id: calc3.maxwell.p01
+    difficulty: 1
+    statement: 'In a region of space the electric field is $\mathbf E = 1000\,\langle 2x,\ 3y,\ -z\rangle$ V/m (with $x, y, z$ in meters). Use Gauss''s law in differential form, $\nabla\cdot\mathbf E = \rho/\varepsilon_0$, with $\varepsilon_0 = 8.854\times10^{-12}$ C²/(N·m²), to find the charge density $\rho$.'
+    hints:
+      - >-
+        Add the three partial derivatives $\partial E_x/\partial x$, $\partial E_y/\partial y$, $\partial E_z/\partial z$.
+      - >-
+        Then multiply the divergence by $\varepsilon_0$.
+    steps:
+      - math: '\nabla\cdot\mathbf E = 1000(2 + 3 - 1) = 4000\ \text{V/m}^2'
+        why: Each component depends only on its own variable.
+        check:
+          type: value
+          expr: 'Derivative(2000*x, x) + Derivative(3000*y, y) + Derivative(-1000*z, z)'
+          value: '4000'
+      - math: '\rho = \varepsilon_0\cdot 4000 = 3.54\times10^{-8}\ \text{C/m}^3'
+        why: Solve Gauss's law for $\rho$.
+        expr: '8.854e-12*4000'
+    answer: '$\rho = 4000\,\varepsilon_0 \approx 3.54\times10^{-8}$ C/m³, the same at every point'
+    commonMistakes:
+      - >-
+        Dropping the minus sign on the $z$-component and getting $6000\,\varepsilon_0$.
+      - >-
+        Dividing by $\varepsilon_0$ instead of multiplying.
+    verify:
+      type: value
+      expr: '8.854e-12*4000'
+      value: '3.5416e-8'
+      tol: 1e-12
+
+  - id: calc3.maxwell.p02
+    difficulty: 1
+    statement: 'Which of these could be a magnetic field? $\mathbf B_1 = \langle x^2,\ -2xy,\ 3\rangle$ and $\mathbf B_2 = \langle x,\ y,\ 0\rangle$. Use $\nabla\cdot\mathbf B = 0$.'
+    hints:
+      - >-
+        Compute the divergence of each field.
+      - >-
+        A field with nonzero divergence would have field lines starting somewhere, which needs a magnetic charge.
+    steps:
+      - math: '\nabla\cdot\mathbf B_1 = 2x - 2x + 0 = 0'
+        why: $\partial(x^2)/\partial x = 2x$ and $\partial(-2xy)/\partial y = -2x$.
+        check:
+          type: equal
+          vars: [x, y, z]
+          lhs: 'Derivative(x**2, x) + Derivative(-2*x*y, y) + Derivative(3, z)'
+          rhs: '0'
+      - math: '\nabla\cdot\mathbf B_2 = 1 + 1 + 0 = 2 \ne 0'
+        why: So $\mathbf B_2$ breaks Gauss's law for magnetism.
+    answer: '$\mathbf B_1$ can be a magnetic field ($\nabla\cdot\mathbf B_1 = 0$); $\mathbf B_2$ cannot ($\nabla\cdot\mathbf B_2 = 2$).'
+    commonMistakes:
+      - >-
+        Testing the curl instead of the divergence; magnetic fields can have curl (wherever there is current).
+      - >-
+        Computing $\partial(-2xy)/\partial x$ instead of $\partial(-2xy)/\partial y$.
+    verify:
+      type: multi
+      parts:
+        - type: equal
+          vars: [x, y, z]
+          lhs: 'Derivative(x**2, x) + Derivative(-2*x*y, y) + Derivative(3, z)'
+          rhs: '0'
+        - type: value
+          expr: 'Derivative(x, x) + Derivative(y, y)'
+          value: '2'
+
+  - id: calc3.maxwell.p03
+    difficulty: 1
+    statement: 'Find $\nabla\times\mathbf E$ for $\mathbf E = \langle -y,\ x,\ 0\rangle$ and the circulation $\oint_C \mathbf E\cdot d\mathbf r$ around the unit circle in the $xy$-plane, counterclockwise. Could this be an electrostatic field (one that does not change in time)?'
+    hints:
+      - >-
+        Only the $\mathbf k$-component of the curl survives: $Q_x - P_y$.
+      - >-
+        By Stokes, the circulation is the curl's $\mathbf k$-component times the area of the unit disk.
+    steps:
+      - math: '\nabla\times\mathbf E = \langle 0,\ 0,\ 1 - (-1)\rangle = \langle 0, 0, 2\rangle'
+        why: $Q_x = 1$ and $P_y = -1$.
+      - math: '\oint_C \mathbf E\cdot d\mathbf r = \iint_D 2\,dA = 2\pi'
+        why: Stokes' theorem on the flat unit disk with upward normal.
+        expr: '2*pi'
+    answer: '$\nabla\times\mathbf E = \langle 0, 0, 2\rangle$ and the circulation is $2\pi$. It cannot be electrostatic: Faraday''s law says a static field has zero curl and zero circulation.'
+    commonMistakes:
+      - >-
+        Getting $Q_x - P_y = 1 - 1 = 0$ by dropping the minus sign in $P = -y$.
+      - >-
+        Concluding that any field with circulation is impossible; it is allowed when $\mathbf B$ is changing.
+    verify:
+      type: value
+      expr: 'Integral(sin(t)**2 + cos(t)**2, (t, 0, 2*pi))'
+      value: '2*pi'
+
+  - id: calc3.maxwell.p04
+    difficulty: 2
+    statement: 'An electric field is $\mathbf E = \langle 0,\ 0,\ \sin(x - t)\rangle$. Use Faraday''s law $\nabla\times\mathbf E = -\partial\mathbf B/\partial t$ to find $\partial\mathbf B/\partial t$, and find a magnetic field $\mathbf B$ (with no constant part) that fits.'
+    hints:
+      - >-
+        With $P = Q = 0$ and $R = \sin(x - t)$, the curl is $\langle R_y,\ -R_x,\ 0\rangle$.
+      - >-
+        Integrate $\partial B_y/\partial t$ with respect to $t$; remember $\frac{d}{dt}\sin(x - t) = -\cos(x - t)$.
+    steps:
+      - math: '\nabla\times\mathbf E = \langle 0,\ -\cos(x - t),\ 0\rangle'
+        why: $R_y = 0$ and $R_x = \cos(x - t)$.
+      - math: '\frac{\partial\mathbf B}{\partial t} = -\nabla\times\mathbf E = \langle 0,\ \cos(x - t),\ 0\rangle'
+        why: Faraday's law.
+      - math: 'B_y = \int \cos(x - t)\,dt = -\sin(x - t)'
+        why: Check by differentiating, $\partial_t(-\sin(x - t)) = \cos(x - t)$.
+        check:
+          type: equal
+          vars: [x, t]
+          lhs: 'Derivative(-sin(x - t), t)'
+          rhs: 'cos(x - t)'
+    answer: '$\dfrac{\partial\mathbf B}{\partial t} = \langle 0,\ \cos(x - t),\ 0\rangle$, and $\mathbf B = \langle 0,\ -\sin(x - t),\ 0\rangle$.'
+    commonMistakes:
+      - >-
+        Forgetting the minus sign in the middle curl component, $P_z - R_x$.
+      - >-
+        Integrating $\cos(x - t)$ in $t$ as $+\sin(x - t)$; the inner derivative is $-1$.
+    verify:
+      type: multi
+      parts:
+        - type: equal
+          vars: [x, t]
+          lhs: '-(Derivative(0, z) - Derivative(sin(x - t), x))'
+          rhs: 'cos(x - t)'
+        - type: equal
+          vars: [x, t]
+          lhs: 'Derivative(-sin(x - t), t)'
+          rhs: 'cos(x - t)'
+
+  - id: calc3.maxwell.p05
+    difficulty: 2
+    statement: 'A parallel-plate capacitor has plates of area $0.01$ m². While it charges, the uniform field between the plates grows at $dE/dt = 1.0\times10^{12}$ V/(m·s). Find the displacement current $I_d = \varepsilon_0\,d\Phi_E/dt$ between the plates, with $\varepsilon_0 = 8.854\times10^{-12}$ C²/(N·m²).'
+    hints:
+      - >-
+        The field is uniform and perpendicular to the plates, so $\Phi_E = EA$.
+      - >-
+        $I_d = \varepsilon_0 A\,dE/dt$.
+    steps:
+      - math: '\frac{d\Phi_E}{dt} = A\frac{dE}{dt} = 0.01\times10^{12} = 10^{10}\ \text{V·m/s}'
+        why: The area is fixed, so only $E$ changes.
+      - math: 'I_d = \varepsilon_0\frac{d\Phi_E}{dt} = 8.854\times10^{-12}\times10^{10} \approx 0.0885\ \text{A}'
+        why: Definition of displacement current.
+        expr: '8.854e-12*0.01*1e12'
+    answer: '$I_d \approx 0.0885$ A (about $89$ mA), equal to the current in the wires feeding the capacitor'
+    commonMistakes:
+      - >-
+        Dividing by $\varepsilon_0$ instead of multiplying, which gives an absurdly large current.
+      - >-
+        Forgetting the plate area and reporting a current density in A/m² as a current.
+    verify:
+      type: value
+      expr: '8.854e-12*0.01*1e12'
+      value: '0.08854'
+      tol: 1e-6
+
+  - id: calc3.maxwell.p06
+    difficulty: 2
+    statement: 'Show that $\mathbf B = \langle x,\ y,\ -2z\rangle$ satisfies $\nabla\cdot\mathbf B = 0$. Then find its outward flux through the top face $z = 1$ of the unit cube $0 \le x, y, z \le 1$, and use Gauss''s law for magnetism to find the total outward flux through the other five faces.'
+    hints:
+      - >-
+        On the top face the outward normal is $\mathbf k$ and $B_z = -2$.
+      - >-
+        The flux through the whole closed cube is $0$.
+    steps:
+      - math: '\nabla\cdot\mathbf B = 1 + 1 - 2 = 0'
+        why: Add the three partial derivatives.
+      - math: '\iint_{\text{top}} \mathbf B\cdot\mathbf k\,dA = \iint (-2)\,dA = -2'
+        why: The top face is a unit square and $B_z = -2$ there.
+      - math: '\text{other five faces} = 0 - (-2) = 2'
+        why: The flux out of the closed cube is $\iiint \nabla\cdot\mathbf B\,dV = 0$.
+        expr: '2'
+    answer: 'Flux through the top face is $-2$ (field enters); flux through the other five faces is $+2$.'
+    commonMistakes:
+      - >-
+        Using $z = 0$ on the top face, which gives $0$; on the top face $z = 1$.
+      - >-
+        Forgetting that the flux through the top face is negative, and answering $-2$ for the other faces.
+    verify:
+      type: value
+      expr: '-Integral(-2, (x, 0, 1), (y, 0, 1))'
+      value: '2'
+
+  - id: calc3.maxwell.p07
+    difficulty: 2
+    statement: 'Inside a conductor the steady magnetic field is $\mathbf B = b\,\langle -y,\ x,\ 0\rangle$ with $b = 0.01$ T/m. Use $\nabla\times\mathbf B = \mu_0\mathbf J$ (no changing $\mathbf E$) with $\mu_0 = 4\pi\times10^{-7}$ T·m/A to find $\mathbf J$, then find the current through a disk of radius $a = 2$ cm centered on the $z$-axis. Check with the circulation of $\mathbf B$ around its edge.'
+    hints:
+      - >-
+        The curl of $\langle -y, x, 0\rangle$ is $\langle 0, 0, 2\rangle$.
+      - >-
+        On the circle of radius $a$, $\mathbf B$ is tangent with size $ba$, so $\oint \mathbf B\cdot d\mathbf r = ba\cdot 2\pi a$.
+    steps:
+      - math: '\mathbf J = \frac{1}{\mu_0}\nabla\times\mathbf B = \frac{2b}{\mu_0}\,\mathbf k'
+        why: The current density is uniform and along the axis.
+      - math: 'I = \frac{2b}{\mu_0}\cdot\pi a^2 = \frac{2\pi b a^2}{\mu_0} = \frac{2\pi(0.01)(0.02)^2}{4\pi\times10^{-7}} = 20\ \text{A}'
+        why: Flux of a uniform $\mathbf J$ through the disk.
+        expr: '2*pi*0.01*0.02**2/(4*pi*1e-7)'
+      - math: '\oint \mathbf B\cdot d\mathbf r = 2\pi b a^2 = \mu_0 I'
+        why: The integral form of Ampere's law gives the same current.
+    answer: '$\mathbf J = \dfrac{2b}{\mu_0}\mathbf k \approx 1.59\times10^{4}\,\mathbf k$ A/m², and $I = 20$ A'
+    commonMistakes:
+      - >-
+        Taking $\nabla\times\langle -y, x, 0\rangle$ as $\langle 0, 0, 0\rangle$ by computing $Q_x - P_y = 1 - 1$.
+      - >-
+        Using the circumference $2\pi a$ instead of the area $\pi a^2$ when integrating $\mathbf J$.
+    verify:
+      type: value
+      expr: 'Integral(2*0.01/(4*pi*1e-7)*r, (r, 0, Rational(2, 100)), (theta, 0, 2*pi))'
+      value: '20'
+      tol: 1e-9
+
+  - id: calc3.maxwell.p08
+    difficulty: 3
+    statement: 'A wave in empty space has electric field $\mathbf E = \langle 0,\ E_0\sin(kx - \omega t),\ 0\rangle$. Use Faraday''s law to find the magnetic field (with no constant part). What is the ratio of the amplitudes $\lvert\mathbf B\rvert / \lvert\mathbf E\rvert$ if $\omega = ck$?'
+    hints:
+      - >-
+        With only $Q = E_y(x, t)$ nonzero, $\nabla\times\mathbf E = \langle 0,\ 0,\ \partial E_y/\partial x\rangle$.
+      - >-
+        $\partial B_z/\partial t = -kE_0\cos(kx - \omega t)$. Integrate in $t$.
+    steps:
+      - math: '\nabla\times\mathbf E = \langle 0,\ 0,\ kE_0\cos(kx - \omega t)\rangle'
+        why: $Q_x = kE_0\cos(kx - \omega t)$; the other components vanish.
+      - math: '\frac{\partial B_z}{\partial t} = -kE_0\cos(kx - \omega t) \;\Rightarrow\; B_z = \frac{kE_0}{\omega}\sin(kx - \omega t)'
+        why: Integrating, $\int\cos(kx - \omega t)\,dt = -\tfrac{1}{\omega}\sin(kx - \omega t)$.
+        check:
+          type: equal
+          lhs: 'Derivative(k*E_0/w*sin(k*x - w*t), t)'
+          rhs: '-Derivative(E_0*sin(k*x - w*t), x)'
+      - math: '\frac{\lvert\mathbf B\rvert}{\lvert\mathbf E\rvert} = \frac{k}{\omega} = \frac{1}{c}'
+        why: With $\omega = ck$.
+    answer: '$\mathbf B = \left\langle 0,\ 0,\ \dfrac{kE_0}{\omega}\sin(kx - \omega t)\right\rangle$, and $\lvert\mathbf B\rvert/\lvert\mathbf E\rvert = 1/c$'
+    commonMistakes:
+      - >-
+        Putting $\mathbf B$ along $\mathbf j$, parallel to $\mathbf E$; in a plane wave $\mathbf B$ is perpendicular to both $\mathbf E$ and the direction of travel.
+      - >-
+        Losing the sign: the minus in Faraday's law and the minus from integrating cosine cancel, so $B_z$ has the same sign as $E_y$.
+    verify:
+      type: equal
+      lhs: 'Derivative(k*E_0/w*sin(k*x - w*t), t)'
+      rhs: '-Derivative(E_0*sin(k*x - w*t), x)'
+
+  - id: calc3.maxwell.p09
+    difficulty: 3
+    statement: 'A capacitor has circular plates of radius $R = 4$ cm. While it charges, the uniform field in the gap grows at $dE/dt = 2.0\times10^{12}$ V/(m·s). Find the total displacement current, and the magnetic field at the edge of the plates ($r = R$), using the Ampere-Maxwell law with $\varepsilon_0 = 8.854\times10^{-12}$ and $\mu_0 = 4\pi\times10^{-7}$ (SI units).'
+    hints:
+      - >-
+        $I_d = \varepsilon_0\pi R^2\,dE/dt$.
+      - >-
+        On a circle of radius $R$ around the axis, $B\cdot 2\pi R = \mu_0 I_d$ (no real current crosses the gap).
+    steps:
+      - math: 'I_d = \varepsilon_0\pi R^2\frac{dE}{dt} = (8.854\times10^{-12})\pi(0.04)^2(2\times10^{12}) \approx 0.0890\ \text{A}'
+        why: Rate of change of electric flux through the plate area, times $\varepsilon_0$.
+        check:
+          type: value
+          expr: '8.854e-12*pi*0.04**2*2e12'
+          value: '0.0890101'
+          tol: 1e-6
+      - math: 'B = \frac{\mu_0 I_d}{2\pi R} = \frac{\mu_0\varepsilon_0 R}{2}\frac{dE}{dt} \approx 4.45\times10^{-7}\ \text{T}'
+        why: Ampere-Maxwell on the circle at the edge, where $\mathbf B$ is tangent with constant size.
+        expr: '4*pi*1e-7*8.854e-12*0.04/2*2e12'
+    answer: '$I_d \approx 0.089$ A and $B \approx 4.45\times10^{-7}$ T at the edge of the plates'
+    commonMistakes:
+      - >-
+        Saying $B = 0$ in the gap because no current flows there; the changing electric flux acts as a current.
+      - >-
+        Using the diameter $8$ cm as $R$.
+    verify:
+      type: value
+      expr: '4*pi*1e-7*8.854e-12*pi*0.04**2*2e12/(2*pi*0.04)'
+      value: '4.4505058e-7'
+      tol: 1e-13
+
+  - id: calc3.maxwell.p10
+    difficulty: 3
+    statement: 'In a semiconductor the current density is $\mathbf J = \langle x^2y,\ 0,\ 3z\rangle$ A/m². Use charge conservation $\nabla\cdot\mathbf J = -\partial\rho/\partial t$ to find how fast the charge density changes at the point $(1, 2, 0)$. Then use Gauss''s law to find $\nabla\cdot\left(\varepsilon_0\,\partial\mathbf E/\partial t\right)$ there, and check that $\mathbf J + \varepsilon_0\,\partial\mathbf E/\partial t$ has zero divergence, as the Ampere-Maxwell law requires.'
+    hints:
+      - >-
+        $\nabla\cdot\mathbf J = 2xy + 3$.
+      - >-
+        Gauss's law gives $\varepsilon_0\nabla\cdot\mathbf E = \rho$, so $\nabla\cdot(\varepsilon_0\,\partial\mathbf E/\partial t) = \partial\rho/\partial t$.
+    steps:
+      - math: '\nabla\cdot\mathbf J = 2xy + 0 + 3 = 2(1)(2) + 3 = 7'
+        why: Evaluate the divergence at $(1, 2, 0)$.
+        check:
+          type: value
+          expr: '(Derivative(x**2*y, x) + Derivative(3*z, z)).doit().subs({x: 1, y: 2, z: 0})'
+          value: '7'
+      - math: '\frac{\partial\rho}{\partial t} = -7\ \text{C/(m}^3\text{·s)}'
+        why: Net current flows out of every small box around the point, so charge there drains.
+        expr: '-7'
+      - math: '\nabla\cdot\left(\mathbf J + \varepsilon_0\frac{\partial\mathbf E}{\partial t}\right) = 7 + \frac{\partial\rho}{\partial t} = 7 - 7 = 0'
+        why: The displacement current density exactly cancels the divergence of $\mathbf J$.
+    answer: '$\partial\rho/\partial t = -7$ C/(m³·s); $\nabla\cdot(\varepsilon_0\,\partial\mathbf E/\partial t) = -7$, so the total has divergence $7 - 7 = 0$.'
+    commonMistakes:
+      - >-
+        Missing the minus sign in charge conservation and reporting $+7$.
+      - >-
+        Assuming $\nabla\cdot\mathbf J = 0$ always; that holds only for steady currents, which is why Ampere's original law needed the extra term.
+    verify:
+      type: value
+      expr: '-(Derivative(x**2*y, x) + Derivative(3*z, z)).doit().subs({x: 1, y: 2, z: 0})'
+      value: '-7'

@@ -1,9 +1,167 @@
 ---
 id: calc3.maxwell
 title: "Closing: vector calculus and Maxwell's equations"
-status: planned
+status: ready
 prerequisites:
   - calc3.stokes-theorem
   - calc3.divergence-theorem
 estMinutes: 25
+description: Read Maxwell's four equations in integral and differential form, use Stokes' theorem and the divergence theorem to pass between them, and see why the displacement current has to be there.
+summary:
+  - label: "Gauss's law"
+    tex: '\oiint_S \mathbf E\cdot d\mathbf S = \frac{Q_{\text{enc}}}{\varepsilon_0} \iff \nabla\cdot\mathbf E = \frac{\rho}{\varepsilon_0}'
+  - label: "Gauss's law for magnetism"
+    tex: '\oiint_S \mathbf B\cdot d\mathbf S = 0 \iff \nabla\cdot\mathbf B = 0'
+  - label: "Faraday's law"
+    tex: '\oint_C \mathbf E\cdot d\mathbf r = -\frac{d}{dt}\iint_S \mathbf B\cdot d\mathbf S \iff \nabla\times\mathbf E = -\frac{\partial\mathbf B}{\partial t}'
+  - label: "Ampere-Maxwell law"
+    tex: '\oint_C \mathbf B\cdot d\mathbf r = \mu_0 I_{\text{enc}} + \mu_0\varepsilon_0\frac{d}{dt}\iint_S \mathbf E\cdot d\mathbf S \iff \nabla\times\mathbf B = \mu_0\mathbf J + \mu_0\varepsilon_0\frac{\partial\mathbf E}{\partial t}'
+  - label: Speed of light
+    tex: 'c = \frac{1}{\sqrt{\mu_0\varepsilon_0}} \approx 3.00\times10^{8}\ \text{m/s}'
 ---
+
+## Four equations, two languages
+
+All of classical electricity and magnetism fits in four equations. Each one says something about either the **flux** of a field through a closed surface or the **circulation** of a field around a closed loop. Those are exactly the two kinds of integral this unit has built, and the two big theorems of the unit translate each statement into a statement about a single point.
+
+| Law | Integral form (a region or a loop) | Differential form (a point) | Bridge |
+|---|---|---|---|
+| Gauss | $\oiint_S \mathbf E\cdot d\mathbf S = Q_{\text{enc}}/\varepsilon_0$ | $\nabla\cdot\mathbf E = \rho/\varepsilon_0$ | Divergence theorem |
+| Gauss (magnetism) | $\oiint_S \mathbf B\cdot d\mathbf S = 0$ | $\nabla\cdot\mathbf B = 0$ | Divergence theorem |
+| Faraday | $\oint_C \mathbf E\cdot d\mathbf r = -\dfrac{d}{dt}\iint_S \mathbf B\cdot d\mathbf S$ | $\nabla\times\mathbf E = -\partial\mathbf B/\partial t$ | Stokes' theorem |
+| Ampere-Maxwell | $\oint_C \mathbf B\cdot d\mathbf r = \mu_0 I_{\text{enc}} + \mu_0\varepsilon_0\dfrac{d}{dt}\iint_S \mathbf E\cdot d\mathbf S$ | $\nabla\times\mathbf B = \mu_0\mathbf J + \mu_0\varepsilon_0\,\partial\mathbf E/\partial t$ | Stokes' theorem |
+
+In words:
+
+- **Gauss.** Electric field lines start on positive charge and end on negative charge. Divergence of $\mathbf E$ is charge density.
+- **Gauss for magnetism.** Magnetic field lines never start or end. There are no magnetic charges, so $\mathbf B$ has zero divergence everywhere.
+- **Faraday.** A changing magnetic field makes the electric field swirl. The swirl around a loop is the EMF.
+- **Ampere-Maxwell.** Currents, and changing electric fields, make the magnetic field swirl.
+
+The integral forms are what you use with symmetry to find fields (spheres, cylinders, loops). The differential forms are what you use everywhere else: in waveguides, antennas, and the solvers inside simulation software.
+
+## How the theorems convert one form into the other
+
+The recipe is the same for all four laws. Here it is for Gauss's law.
+
+1. Start from the integral form for a closed surface $S$ around a region $E$: $\oiint_S \mathbf E\cdot d\mathbf S = \dfrac{1}{\varepsilon_0}\iiint_E \rho\,dV$.
+2. Apply the divergence theorem to the left side: $\iiint_E \nabla\cdot\mathbf E\,dV = \iiint_E \dfrac{\rho}{\varepsilon_0}\,dV$.
+3. This holds for **every** region $E$, however small. Shrink $E$ to a tiny ball around a point. If the integrands differed at that point, they would differ on a small ball around it too, and the two integrals over that ball would differ. So the integrands are equal: $\nabla\cdot\mathbf E = \rho/\varepsilon_0$.
+
+For Faraday's law, use Stokes' theorem instead. The circulation $\oint_C \mathbf E\cdot d\mathbf r$ becomes $\iint_S (\nabla\times\mathbf E)\cdot d\mathbf S$, the right side is $\iint_S \left(-\partial\mathbf B/\partial t\right)\cdot d\mathbf S$ (for a surface that does not move), and since this is true for every small surface in every orientation, $\nabla\times\mathbf E = -\partial\mathbf B/\partial t$.
+
+Run the steps backward to go from the differential form to the integral form: integrate both sides over a region or surface, then apply the theorem.
+
+<KeyIdea>
+The integral form is about a whole region or loop; the differential form is the same law at a single point. The divergence theorem converts flux through a closed surface into a volume integral of divergence; Stokes' theorem converts circulation around a loop into a surface integral of curl. "True for every region" then forces "true at every point".
+</KeyIdea>
+
+## The displacement current
+
+Ampere's original law was $\nabla\times\mathbf B = \mu_0\mathbf J$. Maxwell noticed it cannot be right in general, and the proof is one line of vector calculus. The divergence of a curl is always $0$, so taking the divergence of both sides gives
+$$
+0 = \nabla\cdot(\nabla\times\mathbf B) = \mu_0\,\nabla\cdot\mathbf J.
+$$
+But charge conservation says $\nabla\cdot\mathbf J = -\partial\rho/\partial t$. That is zero only when no charge is piling up anywhere. A charging capacitor piles up charge on its plates, so the old law contradicts conservation of charge.
+
+The fix uses Gauss's law, $\rho = \varepsilon_0\nabla\cdot\mathbf E$:
+$$
+\nabla\cdot\mathbf J + \frac{\partial\rho}{\partial t} = 0 \quad\Longrightarrow\quad \nabla\cdot\left(\mathbf J + \varepsilon_0\frac{\partial\mathbf E}{\partial t}\right) = 0.
+$$
+So the combination $\mathbf J + \varepsilon_0\,\partial\mathbf E/\partial t$ always has zero divergence, and it is the right thing to put on the right side of Ampere's law. Maxwell called $\varepsilon_0\,\partial\mathbf E/\partial t$ the **displacement current density**.
+
+<Definition term="Displacement current">
+Through a surface $S$, the displacement current is
+$$
+I_d = \varepsilon_0\frac{d}{dt}\iint_S \mathbf E\cdot d\mathbf S = \varepsilon_0\frac{d\Phi_E}{dt}.
+$$
+It is not a flow of charge, but it makes a magnetic field exactly as a real current would.
+</Definition>
+
+The picture: a wire carries current $I$ into a capacitor plate. Draw a loop around the wire. Stokes' theorem lets you use any surface bounded by the loop. A flat disk is pierced by the wire and catches current $I$. A bag-shaped surface that passes between the plates is not pierced by any wire, so without the new term it would catch zero current, and the two surfaces would disagree. With the new term, the bag catches the changing electric flux between the plates, and $I_d$ equals $I$ exactly. Both surfaces now agree.
+
+## Light falls out
+
+In empty space ($\rho = 0$, $\mathbf J = \mathbf 0$), the two curl equations feed each other: a changing $\mathbf B$ makes a curling $\mathbf E$, and a changing $\mathbf E$ makes a curling $\mathbf B$. Taking the curl of Faraday's law and using the identity $\nabla\times(\nabla\times\mathbf E) = \nabla(\nabla\cdot\mathbf E) - \nabla^2\mathbf E$ with $\nabla\cdot\mathbf E = 0$ gives the wave equation
+$$
+\nabla^2\mathbf E = \mu_0\varepsilon_0\frac{\partial^2\mathbf E}{\partial t^2},
+$$
+whose waves travel at $c = 1/\sqrt{\mu_0\varepsilon_0} \approx 3.00\times10^{8}$ m/s. Maxwell computed this number from measurements of capacitors and coils, saw that it was the speed of light, and concluded that light is an electromagnetic wave. Without the displacement current there is no wave.
+
+<Callout kind="tip" title="Habits for Maxwell's equations">
+- Know which theorem goes with which law: divergence theorem for the two Gauss laws (closed surfaces), Stokes' theorem for Faraday and Ampere-Maxwell (loops and the surfaces they bound).
+- Keep the orientations matched: outward normal on closed surfaces, and the right-hand rule between a loop and its surface. The minus sign in Faraday's law (Lenz's law) only means something once the orientation is fixed.
+- A quick test for a proposed magnetic field: compute $\nabla\cdot\mathbf B$. If it is not $0$, the field is impossible.
+- In the curl laws, $\partial/\partial t$ acts on the field at a fixed point; in the integral forms with a fixed surface, $d/dt$ of the flux is the same thing.
+</Callout>
+
+## Worked examples
+
+<WorkedExample title="Can it be a magnetic field?">
+Which of these could be a magnetic field: $\mathbf B_1 = \langle y,\ z,\ x\rangle$ or $\mathbf B_2 = \langle x,\ y,\ z\rangle$ (in teslas, with $x, y, z$ in meters)? For the one that cannot, find its flux out of the unit cube $0 \le x, y, z \le 1$.
+
+<Solution>
+$\nabla\cdot\mathbf B_1 = \dfrac{\partial y}{\partial x} + \dfrac{\partial z}{\partial y} + \dfrac{\partial x}{\partial z} = 0$, so $\mathbf B_1$ passes the test.
+
+$\nabla\cdot\mathbf B_2 = 1 + 1 + 1 = 3 \ne 0$, so $\mathbf B_2$ cannot be a magnetic field. By the divergence theorem its outward flux through the unit cube is
+$$
+\oiint_S \mathbf B_2\cdot d\mathbf S = \iiint_{\text{cube}} 3\,dV = 3\ \text{Wb},
+$$
+not $0$. Lines of $\mathbf B_2$ would start inside the cube, which would need a magnetic charge.
+</Solution>
+</WorkedExample>
+
+<WorkedExample title="A plane wave and the speed of light">
+Check that $\mathbf E = E_0\cos(kz - \omega t)\,\mathbf i$ and $\mathbf B = \dfrac{E_0}{c}\cos(kz - \omega t)\,\mathbf j$ satisfy Faraday's law and the Ampere-Maxwell law in empty space, and find what this requires of $k$, $\omega$ and $c$.
+
+<Solution>
+Write $\psi = kz - \omega t$.
+
+**Faraday.** Only $E_x$ is nonzero and it depends only on $z$, so
+$$
+\nabla\times\mathbf E = \left\langle 0,\ \frac{\partial E_x}{\partial z},\ 0\right\rangle = \langle 0,\ -kE_0\sin\psi,\ 0\rangle,\qquad -\frac{\partial\mathbf B}{\partial t} = \left\langle 0,\ -\frac{\omega E_0}{c}\sin\psi,\ 0\right\rangle.
+$$
+These agree when $k = \omega/c$.
+
+**Ampere-Maxwell** (with $\mathbf J = \mathbf 0$). Only $B_y$ is nonzero, so
+$$
+\nabla\times\mathbf B = \left\langle -\frac{\partial B_y}{\partial z},\ 0,\ 0\right\rangle = \left\langle \frac{kE_0}{c}\sin\psi,\ 0,\ 0\right\rangle,\qquad \mu_0\varepsilon_0\frac{\partial\mathbf E}{\partial t} = \langle \mu_0\varepsilon_0\,\omega E_0\sin\psi,\ 0,\ 0\rangle.
+$$
+These agree when $k/c = \mu_0\varepsilon_0\,\omega$. Substituting $k = \omega/c$ gives $1/c^2 = \mu_0\varepsilon_0$, so
+$$
+c = \frac{1}{\sqrt{\mu_0\varepsilon_0}} = \frac{1}{\sqrt{(4\pi\times10^{-7})(8.854\times10^{-12})}} \approx 3.00\times10^{8}\ \text{m/s}.
+$$
+Both divergences are $0$ too, since $E_x$ does not depend on $x$ and $B_y$ does not depend on $y$. The wave moves in the $+z$ direction, with $\mathbf E$, $\mathbf B$ and the direction of travel all perpendicular.
+</Solution>
+</WorkedExample>
+
+<WorkedExample title="The magnetic field inside a charging capacitor">
+A capacitor with circular plates of radius $R = 5$ cm is charged by a steady current $I = 2$ A. Between the plates the electric field is uniform and the gap has no wire. Find the magnetic field between the plates at distance $r = 2$ cm from the axis, and at $r = 10$ cm (outside the plates).
+
+<Solution>
+The field between the plates is $E = \dfrac{Q}{\varepsilon_0\pi R^2}$, so the electric flux through the whole plate area is $\Phi_E = Q/\varepsilon_0$, and the total displacement current is
+$$
+I_d = \varepsilon_0\frac{d\Phi_E}{dt} = \frac{dQ}{dt} = I = 2\ \text{A}.
+$$
+**Inside ($r = 2$ cm).** A circle of radius $r < R$ only catches the fraction $r^2/R^2$ of that flux. By symmetry $\mathbf B$ circles the axis with constant size on the circle, so the Ampere-Maxwell law gives
+$$
+B\cdot 2\pi r = \mu_0 I\frac{r^2}{R^2}\quad\Longrightarrow\quad B = \frac{\mu_0 I r}{2\pi R^2} = \frac{(4\pi\times10^{-7})(2)(0.02)}{2\pi(0.05)^2} = 3.2\times10^{-6}\ \text{T}.
+$$
+**Outside ($r = 10$ cm).** The circle catches all of $I_d$, so $B\cdot 2\pi r = \mu_0 I$ and
+$$
+B = \frac{\mu_0 I}{2\pi r} = \frac{(2\times10^{-7})(2)}{0.1} = 4.0\times10^{-6}\ \text{T},
+$$
+exactly the field the same current makes around a wire. The changing electric field in the gap continues the current as far as the magnetic field can tell.
+</Solution>
+</WorkedExample>
+
+<Callout kind="ee" title="Maxwell's equations at work">
+- **Antennas and radio.** The displacement current term is what lets fields leave a circuit and travel as waves. Every wireless link, from Wi-Fi to radar, is a solution of the two curl equations.
+- **Circuit laws as special cases.** Kirchhoff's voltage law is Faraday's law when no changing magnetic flux threads the loop. Kirchhoff's current law is $\nabla\cdot\mathbf J = 0$, the steady case of charge conservation, which is built into the Ampere-Maxwell law.
+- **Simulation.** Field solvers for PCBs, motors and antennas (finite-element and finite-difference time-domain tools) discretize the differential forms on a mesh, and check results against the integral forms: flux through a box, EMF around a loop.
+</Callout>
+
+## Further reading
+
+- OpenStax, *Calculus Volume 3*, [§6.8 The Divergence Theorem](https://openstax.org/books/calculus-volume-3/pages/6-8-the-divergence-theorem) and [§6.7 Stokes' Theorem](https://openstax.org/books/calculus-volume-3/pages/6-7-stokes-theorem): Gauss's law and Faraday's law as applications of the two theorems.
+- MIT OpenCourseWare, [18.02SC Multivariable Calculus](https://ocw.mit.edu/courses/18-02sc-multivariable-calculus-fall-2010/): the last unit covers surface integrals in space, the divergence theorem and Stokes' theorem, with physics applications.

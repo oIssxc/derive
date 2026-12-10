@@ -1,8 +1,165 @@
 ---
 id: calc3.conservative-fields
 title: Conservative fields and potential functions
-status: planned
+status: ready
 prerequisites:
   - calc3.fundamental-theorem-line-integrals
 estMinutes: 25
+description: Test a vector field for a potential with the cross-partials (curl) test, rebuild the potential by integrating one component at a time, and use it to find the electrostatic potential of a field.
+summary:
+  - label: Cross-partials test (plane)
+    tex: '\mathbf F = \langle P, Q \rangle = \nabla f \ \Rightarrow\ \frac{\partial P}{\partial y} = \frac{\partial Q}{\partial x}'
+  - label: Curl test (space)
+    tex: 'P_y = Q_x,\quad P_z = R_x,\quad Q_z = R_y \quad(\nabla\times\mathbf F = \mathbf 0)'
+  - label: Sufficient on simply connected regions
+    tex: 'D \text{ simply connected and } P_y = Q_x \text{ on } D \ \Rightarrow\ \mathbf F = \nabla f \text{ on } D'
+  - label: Finding a potential
+    tex: 'f = \int P\,dx + g(y),\qquad g^{\prime}(y) = Q - \frac{\partial}{\partial y}\int P\,dx'
+  - label: Electrostatic potential
+    tex: '\mathbf E = -\nabla V,\qquad V(B) - V(A) = -\int_A^B \mathbf E\cdot d\mathbf r'
 ---
+
+## Two questions about a field
+
+The last lesson showed what a potential buys you: if $\mathbf F = \nabla f$, any line integral of $\mathbf F$ is just $f(\text{end}) - f(\text{start})$. That leaves two practical questions.
+
+1. Given a field $\mathbf F$, how can you tell whether it has a potential at all?
+2. If it does, how do you find $f$?
+
+A field that is the gradient of some function is called **conservative**. The name comes from mechanics: for a conservative force, kinetic plus potential energy is conserved, because the work done between two points does not depend on the route.
+
+## The cross-partials test
+
+Suppose $\mathbf F = \langle P, Q \rangle = \nabla f$ with $f$ smooth. Then $P = f_x$ and $Q = f_y$. Differentiate the first in $y$ and the second in $x$:
+$$
+P_y = f_{xy}, \qquad Q_x = f_{yx}.
+$$
+Clairaut's theorem says mixed partials are equal, so $P_y = Q_x$. That gives a test you can run in ten seconds.
+
+<Theorem name="Test for a conservative field">
+Let $\mathbf F = \langle P, Q \rangle$ have continuous first partial derivatives on an open region $D$.
+
+- If $\mathbf F$ is conservative on $D$, then $P_y = Q_x$ everywhere in $D$.
+- If $D$ is **simply connected** and $P_y = Q_x$ everywhere in $D$, then $\mathbf F$ is conservative on $D$.
+
+In space, $\mathbf F = \langle P, Q, R \rangle$ needs three matches, $P_y = Q_x$, $P_z = R_x$, $Q_z = R_y$, which together say $\nabla\times\mathbf F = \mathbf 0$.
+</Theorem>
+
+The first part is the useful "no" test: if $P_y \ne Q_x$ anywhere, stop looking for a potential. The second part is the "yes" test, and it comes with a condition on the region.
+
+<Definition term="Simply connected">
+An open region $D$ is **simply connected** if it is connected and every closed loop in $D$ can be shrunk to a point without leaving $D$. In the plane this means $D$ has no holes. A disk, a half-plane and the whole plane are simply connected. The plane with the origin removed is not: a circle around the origin cannot shrink past the missing point.
+</Definition>
+
+Why the condition? The quantity $Q_x - P_y$ measures how much the field swirls around a tiny loop at a point. If it is zero everywhere, every small loop has zero circulation, and on a region with no holes a big loop can be filled in with small ones. With a hole, a loop around the hole cannot be filled in, and the field can circulate around it even though it has no swirl anywhere you can reach. The magnetic field around a wire does exactly this. It passes the test on the punctured plane but is not conservative there. Green's theorem, two lessons on, explains it fully.
+
+<KeyIdea>
+$P_y \ne Q_x$ proves a field is **not** conservative. $P_y = Q_x$ proves it **is** conservative only on a region without holes. On a region with holes, either find a potential that works everywhere, or check the loops around each hole.
+</KeyIdea>
+
+## Finding the potential
+
+If the test passes, rebuild $f$ one variable at a time. You need $f_x = P$ and $f_y = Q$.
+
+1. Integrate $P$ with respect to $x$. The "constant" of integration can depend on $y$, so write $f = \int P\,dx + g(y)$.
+2. Differentiate this $f$ with respect to $y$ and set it equal to $Q$. This leaves an equation for $g^{\prime}(y)$ alone. (If an $x$ survives, the field was not conservative.)
+3. Integrate to get $g(y)$, and add any constant you like.
+4. Check: take $\nabla f$ and compare with $\mathbf F$.
+
+In space, the same idea takes one more round: integrate $P$ in $x$ with an unknown $g(y, z)$, match $Q$ to pin down $g$ up to an unknown $h(z)$, then match $R$.
+
+## Electrostatic potential
+
+In electrostatics the field and the voltage are tied by $\mathbf E = -\nabla V$. The minus sign is a physics convention: $\mathbf E$ points **downhill** in voltage, the way a positive charge wants to move. So $V$ is a potential for $-\mathbf E$, and the fundamental theorem reads
+$$
+V(B) - V(A) = -\int_A^B \mathbf E\cdot d\mathbf r.
+$$
+Finding $V$ from $\mathbf E$ is the same four-step recipe applied to $-\mathbf E$. The added constant is the choice of **ground**: physics only ever measures differences in $V$, so you may set $V = 0$ wherever it is convenient.
+
+<Callout kind="tip" title="Habits for potentials">
+- Run the cross-partials test before you integrate anything. It is cheap and tells you whether the rest is worth doing.
+- When you integrate in $x$, the constant is a function of the other variables, $g(y)$ or $g(y, z)$. Writing a plain $C$ loses information.
+- Do not add a term twice. A term like $xy$ shows up when you integrate $P$ in $x$ and again when you integrate $Q$ in $y$; it belongs in $f$ once.
+- Always finish by checking $\nabla f = \mathbf F$. It takes a few seconds and catches almost every slip.
+</Callout>
+
+## Worked examples
+
+<WorkedExample title="Test, then build the potential">
+(a) Show that $\mathbf F = \langle 2xy + y^2,\ x^2 + 2xy - 3 \rangle$ is conservative on the plane and find a potential. Use it to evaluate $\int_C \mathbf F\cdot d\mathbf r$ from $(0, 0)$ to $(2, 1)$.
+
+(b) Is $\mathbf G = \langle y,\ 2x \rangle$ conservative?
+
+<Solution>
+(a) $P_y = 2x + 2y$ and $Q_x = 2x + 2y$. They match, and the plane is simply connected, so $\mathbf F$ is conservative.
+
+Integrate $P$ in $x$: $f = x^2y + xy^2 + g(y)$. Then
+$$
+f_y = x^2 + 2xy + g^{\prime}(y) \stackrel{\text{set}}{=} x^2 + 2xy - 3 \ \Rightarrow\ g^{\prime}(y) = -3,\quad g(y) = -3y.
+$$
+So $f(x, y) = x^2y + xy^2 - 3y$. Check: $f_x = 2xy + y^2$, $f_y = x^2 + 2xy - 3$. Then
+$$
+\int_C \mathbf F\cdot d\mathbf r = f(2, 1) - f(0, 0) = (4 + 2 - 3) - 0 = 3.
+$$
+
+(b) $P_y = 1$ but $Q_x = 2$. They differ, so $\mathbf G$ is not conservative, on any region at all. For instance, around the unit circle counterclockwise, $\oint y\,dx + 2x\,dy = \int_0^{2\pi} (-\sin^2 t + 2\cos^2 t)\,dt = -\pi + 2\pi = \pi \ne 0$.
+</Solution>
+</WorkedExample>
+
+<WorkedExample title="A potential in three dimensions">
+Show that $\mathbf F = \langle yz + 2x,\ xz,\ xy + \cos z \rangle$ is conservative and find $\int_C \mathbf F\cdot d\mathbf r$ from $(0, 0, 0)$ to $\left(1, 2, \frac{\pi}{2}\right)$.
+
+<Solution>
+Check the three pairs:
+$$
+P_y = z = Q_x,\qquad P_z = y = R_x,\qquad Q_z = x = R_y.
+$$
+All match on all of space, so $\mathbf F$ is conservative.
+
+Integrate $P$ in $x$: $f = xyz + x^2 + g(y, z)$. Match $Q$: $f_y = xz + g_y = xz$, so $g_y = 0$ and $g = h(z)$. Match $R$: $f_z = xy + h^{\prime}(z) = xy + \cos z$, so $h(z) = \sin z$. Hence
+$$
+f(x, y, z) = xyz + x^2 + \sin z.
+$$
+The integral is
+$$
+f\left(1, 2, \tfrac{\pi}{2}\right) - f(0, 0, 0) = (1)(2)\left(\tfrac{\pi}{2}\right) + 1 + 1 - 0 = \pi + 2.
+$$
+</Solution>
+</WorkedExample>
+
+<WorkedExample title="Voltage in a coaxial cable">
+A long line charge with density $\lambda$ along the $z$-axis has field, in any plane $z = \text{const}$,
+$$
+\mathbf E = \frac{\lambda}{2\pi\varepsilon_0}\,\frac{\langle x,\ y \rangle}{x^2 + y^2}.
+$$
+Find a potential $V$ with $\mathbf E = -\nabla V$. Then find the voltage between the inner conductor of a coaxial cable (radius $a = 1$ mm) and its outer shield (radius $b = 5$ mm) when $\lambda = 1$ nC/m. Use $\dfrac{1}{2\pi\varepsilon_0} = 2k$, $k = 8.99\times10^{9}\ \text{N}\cdot\text{m}^2/\text{C}^2$.
+
+<Solution>
+Write $c = \lambda/(2\pi\varepsilon_0)$. Test first: with $P = cx/(x^2 + y^2)$ and $Q = cy/(x^2 + y^2)$,
+$$
+P_y = \frac{-2cxy}{(x^2 + y^2)^2} = Q_x.
+$$
+The field lives on the plane minus the origin, which has a hole, so the test alone is not enough. Find a potential and see if it works everywhere. We need $-V_x = cx/(x^2 + y^2)$. Integrating in $x$ gives $-V = \frac{c}{2}\ln(x^2 + y^2) + g(y)$, and matching the $y$-component gives $g^{\prime}(y) = 0$. So
+$$
+V = -\frac{c}{2}\ln(x^2 + y^2) = -c\ln r,
+$$
+which is defined at every point except the origin. A potential that works on the whole region settles it: $\mathbf E$ is conservative.
+
+The inner conductor is at the higher voltage (the field points outward, downhill):
+$$
+V(a) - V(b) = c\ln\frac{b}{a} = (2)(8.99\times10^{9})(10^{-9})\ln 5 \approx 17.98 \times 1.609 \approx 28.9\ \text{V}.
+$$
+Only the ratio $b/a$ matters. That is why coax impedance and capacitance formulas contain $\ln(b/a)$.
+</Solution>
+</WorkedExample>
+
+<Callout kind="ee" title="Why voltage exists">
+- Voltage is only well defined because a static $\mathbf E$ is conservative. If $\oint \mathbf E\cdot d\mathbf r$ were not zero, "the voltage at node A" would depend on the path you took to get there.
+- Field solvers for capacitors, cables and PCB traces usually solve for the scalar $V$ (one unknown per point) and then take $\mathbf E = -\nabla V$, instead of solving for three components of $\mathbf E$. That shortcut is only legal because $\mathbf E$ is conservative.
+- The same test applies to forces in mechanics. Gravity and spring forces pass it and have potential energies; friction and air drag do not, which is why energy lost to them never comes back.
+</Callout>
+
+## Further reading
+
+- OpenStax, *Calculus Volume 3*, [§6.3 Conservative Vector Fields](https://openstax.org/books/calculus-volume-3/pages/6-3-conservative-vector-fields): the cross-partial property, simply connected regions, and finding potential functions.
+- Paul Dawkins, [Paul's Online Notes, Calculus III: Conservative Vector Fields](https://tutorial.math.lamar.edu/Classes/CalcIII/CalcIII.aspx): more examples of building potentials, in the Line Integrals chapter.

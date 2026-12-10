@@ -1,0 +1,267 @@
+topic: calc3.change-of-variables
+problems:
+  - id: calc3.change-of-variables.p01
+    difficulty: 1
+    statement: 'Find the Jacobian $\frac{\partial(x, y)}{\partial(u, v)}$ of the linear map $x = 2u + v$, $y = u - 3v$. By what factor does this map scale areas?'
+    hints:
+      - >-
+        Put the partials in a matrix: the first row is $x_u, x_v$ and the second row is $y_u, y_v$.
+      - >-
+        The area scale factor is the absolute value of the determinant.
+    steps:
+      - math: '\det\begin{pmatrix} 2 & 1 \\ 1 & -3 \end{pmatrix} = 2(-3) - 1\cdot 1 = -7'
+        why: $x_u = 2$, $x_v = 1$, $y_u = 1$, $y_v = -3$.
+        expr: '-7'
+      - math: '\left\lvert -7\right\rvert = 7'
+        why: The sign only records that the map flips orientation.
+    answer: 'The Jacobian is $-7$; the map scales every area by a factor of $7$.'
+    commonMistakes:
+      - >-
+        Reporting the area factor as $-7$. Areas cannot be negative; use the absolute value.
+      - >-
+        Computing $2(-3) + 1\cdot 1 = -5$ by adding the cross product instead of subtracting it.
+    verify:
+      type: value
+      expr: 'Matrix([[2, 1], [1, -3]]).det()'
+      value: '-7'
+
+  - id: calc3.change-of-variables.p02
+    difficulty: 1
+    statement: 'Find the Jacobian $\frac{\partial(x, y)}{\partial(u, v)}$ of the map $x = uv$, $y = v$.'
+    hints:
+      - >-
+        Compute the four partials $x_u$, $x_v$, $y_u$, $y_v$.
+      - >-
+        $y = v$ does not depend on $u$ at all.
+    steps:
+      - math: 'x_u = v,\quad x_v = u,\quad y_u = 0,\quad y_v = 1'
+        why: Differentiate each coordinate with respect to each new variable.
+      - math: '\det\begin{pmatrix} v & u \\ 0 & 1 \end{pmatrix} = v\cdot 1 - u\cdot 0 = v'
+        why: The determinant is $x_u y_v - x_v y_u$.
+        expr: 'v'
+    answer: '$\frac{\partial(x, y)}{\partial(u, v)} = v$'
+    commonMistakes:
+      - >-
+        Getting $x_u = u$. The partial with respect to $u$ treats $v$ as a constant, so $\frac{\partial}{\partial u}(uv) = v$.
+    verify:
+      type: equal
+      lhs: 'Matrix([[Derivative(u*v, u), Derivative(u*v, v)], [Derivative(v, u), Derivative(v, v)]]).det()'
+      rhs: 'v'
+      vars: [u, v]
+      domain: [0.5, 3]
+
+  - id: calc3.change-of-variables.p03
+    difficulty: 1
+    statement: 'Use the substitution $x = 3u$, $y = 2v$ to find the area inside the ellipse $\frac{x^2}{9} + \frac{y^2}{4} = 1$.'
+    hints:
+      - >-
+        Under the substitution the ellipse becomes $u^2 + v^2 \le 1$.
+      - >-
+        The Jacobian of a stretch is the product of the stretch factors.
+    steps:
+      - math: '\frac{\partial(x, y)}{\partial(u, v)} = \det\begin{pmatrix} 3 & 0 \\ 0 & 2 \end{pmatrix} = 6'
+        why: A stretch by $3$ in one direction and $2$ in the other.
+      - math: '\text{Area} = \iint_{u^2 + v^2 \le 1} 6\,du\,dv = 6\pi'
+        why: The unit disk has area $\pi$.
+        expr: '6*pi'
+    answer: '$6\pi \approx 18.85$'
+    commonMistakes:
+      - >-
+        Forgetting the Jacobian and answering $\pi$, the area of the unit disk itself.
+      - >-
+        Using the squares $9$ and $4$ and getting $36\pi$; the semi-axes are $3$ and $2$.
+    verify:
+      type: value
+      expr: 'Integral(6*r, (r, 0, 1), (theta, 0, 2*pi))'
+      value: '6*pi'
+
+  - id: calc3.change-of-variables.p04
+    difficulty: 2
+    statement: 'Show that the Jacobian of polar coordinates, $x = r\cos\theta$, $y = r\sin\theta$, is $\frac{\partial(x, y)}{\partial(r, \theta)} = r$. Explain in one sentence why the factor grows with $r$.'
+    hints:
+      - >-
+        $x_r = \cos\theta$ and $x_\theta = -r\sin\theta$.
+      - >-
+        You will need $\cos^2\theta + \sin^2\theta = 1$.
+    steps:
+      - math: '\det\begin{pmatrix} \cos\theta & -r\sin\theta \\ \sin\theta & r\cos\theta \end{pmatrix}'
+        why: The partials with respect to $r$ go in the first column, with respect to $\theta$ in the second.
+      - math: '= r\cos^2\theta + r\sin^2\theta = r'
+        why: $x_r y_\theta - x_\theta y_r$, then the Pythagorean identity.
+        expr: 'r'
+      - math: 'dA = r\,dr\,d\theta'
+        why: A step $d\theta$ moves you along an arc of length $r\,d\theta$, which is longer the farther you are from the origin.
+    answer: '$\frac{\partial(x, y)}{\partial(r, \theta)} = r$, because a change $d\theta$ sweeps an arc of length $r\,d\theta$, so patches far from the origin are bigger.'
+    commonMistakes:
+      - >-
+        Getting $r\cos^2\theta - r\sin^2\theta = r\cos 2\theta$ by dropping the minus sign in $x_\theta = -r\sin\theta$.
+    verify:
+      type: equal
+      lhs: 'Matrix([[cos(theta), -r*sin(theta)], [sin(theta), r*cos(theta)]]).det()'
+      rhs: 'r'
+      vars: [r, theta]
+      domain: [0.1, 3]
+
+  - id: calc3.change-of-variables.p05
+    difficulty: 2
+    statement: 'Let $R$ be the parallelogram bounded by $x + y = 0$, $x + y = 2$, $x - 2y = 0$ and $x - 2y = 3$. Use $u = x + y$, $v = x - 2y$ to evaluate $\displaystyle\iint_R (x - 2y)^2\,dA$.'
+    hints:
+      - >-
+        The region becomes the rectangle $0 \le u \le 2$, $0 \le v \le 3$.
+      - >-
+        Compute $\frac{\partial(u, v)}{\partial(x, y)}$, then take the reciprocal.
+    steps:
+      - math: '\frac{\partial(u, v)}{\partial(x, y)} = \det\begin{pmatrix} 1 & 1 \\ 1 & -2 \end{pmatrix} = -3,\quad \left\lvert\frac{\partial(x, y)}{\partial(u, v)}\right\rvert = \frac13'
+        why: The Jacobians of a map and its inverse are reciprocals.
+      - math: '\iint_R (x - 2y)^2\,dA = \int_0^3\!\int_0^2 v^2\cdot\frac13\,du\,dv'
+        why: The integrand is $v^2$ and the region is a rectangle in $u, v$.
+      - math: '= \frac13\cdot 2\cdot 9 = 6'
+        why: $\int_0^2 du = 2$ and $\int_0^3 v^2\,dv = 9$.
+        expr: '6'
+    answer: '$6$'
+    commonMistakes:
+      - >-
+        Multiplying by $3$ instead of $\frac13$. The $3$ is $\frac{\partial(u, v)}{\partial(x, y)}$; the $du\,dv$ needs its reciprocal.
+      - >-
+        Keeping the limits in $x$ and $y$ after substituting.
+    verify:
+      type: value
+      expr: 'Integral(v**2/3, (u, 0, 2), (v, 0, 3))'
+      value: '6'
+
+  - id: calc3.change-of-variables.p06
+    difficulty: 2
+    statement: 'Let $R$ be the region in the first quadrant bounded by $xy = 1$, $xy = 3$, $y = x$ and $y = 2x$. Use $u = xy$, $v = \frac{y}{x}$ to evaluate $\displaystyle\iint_R xy\,dA$.'
+    hints:
+      - >-
+        The region becomes $1 \le u \le 3$, $1 \le v \le 2$.
+      - >-
+        $\frac{\partial(u, v)}{\partial(x, y)} = \frac{2y}{x}$. Write it in terms of $v$, then flip it.
+    steps:
+      - math: '\frac{\partial(u, v)}{\partial(x, y)} = \det\begin{pmatrix} y & x \\ -\frac{y}{x^2} & \frac1x \end{pmatrix} = \frac{2y}{x} = 2v'
+        why: Partials of $u = xy$ and $v = yx^{-1}$.
+      - math: '\left\lvert\frac{\partial(x, y)}{\partial(u, v)}\right\rvert = \frac{1}{2v}'
+        why: Reciprocal of the inverse Jacobian; it is positive in the first quadrant.
+      - math: '\int_1^2\!\int_1^3 \frac{u}{2v}\,du\,dv = \frac12\cdot 4\cdot\ln 2 = 2\ln 2'
+        why: $\int_1^3 u\,du = 4$ and $\int_1^2\frac{dv}{v} = \ln 2$.
+        expr: '2*log(2)'
+    answer: '$2\ln 2 \approx 1.386$'
+    commonMistakes:
+      - >-
+        Leaving the Jacobian as $\frac{x}{2y}$ and trying to integrate it in $u$ and $v$ without rewriting it as $\frac{1}{2v}$.
+      - >-
+        Using $2v$ instead of its reciprocal $\frac{1}{2v}$.
+    verify:
+      type: value
+      expr: 'Integral(u/(2*v), (u, 1, 3), (v, 1, 2))'
+      value: '2*log(2)'
+
+  - id: calc3.change-of-variables.p07
+    difficulty: 2
+    statement: 'A power-dissipating region on a circuit board is the parallelogram with corners $(0, 0)$, $(2, 1)$, $(3, 3)$ and $(1, 2)$ (in cm). The power density is $p(x, y) = x + y$ W/cm². Use $x = 2u + v$, $y = u + 2v$ with $0 \le u, v \le 1$ to find the total power.'
+    hints:
+      - >-
+        The corners $(u, v) = (1, 0)$ and $(0, 1)$ map to $(2, 1)$ and $(1, 2)$, so the unit square maps onto the parallelogram.
+      - >-
+        $x + y = 3u + 3v$.
+    steps:
+      - math: '\frac{\partial(x, y)}{\partial(u, v)} = \det\begin{pmatrix} 2 & 1 \\ 1 & 2 \end{pmatrix} = 3'
+        why: The parallelogram has area $3$ cm².
+      - math: 'P = \int_0^1\!\int_0^1 (3u + 3v)\cdot 3\,du\,dv'
+        why: Rewrite $p$ in $u, v$ and multiply by the Jacobian.
+      - math: '= 9\left(\frac12 + \frac12\right) = 9'
+        why: $\int_0^1\!\int_0^1 u\,du\,dv = \frac12$, and the same for $v$.
+        expr: '9'
+    answer: '$9$ W'
+    commonMistakes:
+      - >-
+        Forgetting the Jacobian and getting $3$ W, as if the board region had area $1$.
+      - >-
+        Writing $p = x + y$ as $u + v$ without substituting.
+    verify:
+      type: value
+      expr: 'Integral((3*u + 3*v)*3, (u, 0, 1), (v, 0, 1))'
+      value: '9'
+
+  - id: calc3.change-of-variables.p08
+    difficulty: 3
+    statement: 'A water tank is shaped like the ellipsoid $\frac{x^2}{4} + \frac{y^2}{2.25} + \frac{z^2}{1} \le 1$ (in meters). Use $x = 2u$, $y = 1.5v$, $z = w$ and then spherical coordinates in $u, v, w$ to find its volume.'
+    hints:
+      - >-
+        The stretch has Jacobian $2\cdot 1.5\cdot 1 = 3$ and turns the ellipsoid into the unit ball.
+      - >-
+        In spherical coordinates the unit ball is $0 \le \rho \le 1$ with $dV = \rho^2\sin\phi\,d\rho\,d\phi\,d\theta$.
+    steps:
+      - math: 'V = \iiint_{u^2 + v^2 + w^2 \le 1} 3\,du\,dv\,dw'
+        why: Stretch Jacobian $abc = 3$.
+      - math: '= 3\int_0^{2\pi}\!\int_0^\pi\!\int_0^1 \rho^2\sin\phi\,d\rho\,d\phi\,d\theta = 3\cdot\frac43\pi'
+        why: Two changes of variables in a row multiply their Jacobians.
+      - math: '= 4\pi \approx 12.57\ \text{m}^3'
+        why: About $12{,}600$ liters.
+        expr: '4*pi'
+    answer: '$4\pi \approx 12.57$ m³'
+    commonMistakes:
+      - >-
+        Using $a = 2.25$ instead of $b = \sqrt{2.25} = 1.5$; the denominators are squares of the semi-axes.
+      - >-
+        Dropping one of the two Jacobians (the $3$ or the $\rho^2\sin\phi$).
+    verify:
+      type: value
+      expr: 'Integral(3*rho**2*sin(phi), (rho, 0, 1), (phi, 0, pi), (theta, 0, 2*pi))'
+      value: '4*pi'
+
+  - id: calc3.change-of-variables.p09
+    difficulty: 3
+    statement: 'A thin cam plate is the ellipse $\frac{x^2}{a^2} + \frac{y^2}{b^2} \le 1$ with $a = 0.3$ m, $b = 0.2$ m and areal density $20$ kg/m². Find its moment of inertia $I_0 = \iint (x^2 + y^2)\,\delta\,dA$ about the $z$-axis, using $x = ar\cos\theta$, $y = br\sin\theta$.'
+    hints:
+      - >-
+        The Jacobian is $abr$, and the plate is $0 \le r \le 1$, $0 \le \theta \le 2\pi$.
+      - >-
+        $\int_0^{2\pi}\cos^2\theta\,d\theta = \int_0^{2\pi}\sin^2\theta\,d\theta = \pi$.
+    steps:
+      - math: 'I_0 = \int_0^{2\pi}\!\int_0^1 \delta\left(a^2r^2\cos^2\theta + b^2r^2\sin^2\theta\right)abr\,dr\,d\theta'
+        why: Substitute $x$ and $y$ and multiply by the Jacobian.
+      - math: '= \delta ab\cdot\frac14\left(\pi a^2 + \pi b^2\right) = \frac{\pi\delta ab(a^2 + b^2)}{4}'
+        why: $\int_0^1 r^3\,dr = \frac14$, then the two angle integrals.
+      - math: '= \frac{\pi(20)(0.06)(0.13)}{4} = 0.039\pi \approx 0.1225\ \text{kg}\cdot\text{m}^2'
+        why: $ab = 0.06$ and $a^2 + b^2 = 0.13$.
+        expr: '0.039*pi'
+    answer: '$I_0 = 0.039\pi \approx 0.1225$ kg·m². Since the mass is $m = \pi\delta ab$, this is $\frac14 m(a^2 + b^2)$.'
+    commonMistakes:
+      - >-
+        Using the plain polar factor $r$ instead of $abr$.
+      - >-
+        Writing $x^2 + y^2 = r^2$; with the stretched substitution it is $a^2r^2\cos^2\theta + b^2r^2\sin^2\theta$.
+    verify:
+      type: value
+      expr: 'Integral(20*(Rational(9, 100)*r**2*cos(theta)**2 + Rational(4, 100)*r**2*sin(theta)**2)*Rational(6, 100)*r, (r, 0, 1), (theta, 0, 2*pi))'
+      value: '39*pi/1000'
+
+  - id: calc3.change-of-variables.p10
+    difficulty: 3
+    statement: 'Let $R$ be the triangle with corners $(0, 0)$, $(1, 0)$ and $(0, 1)$. Evaluate $\displaystyle\iint_R e^{(y - x)/(y + x)}\,dA$ using $u = y - x$, $v = y + x$.'
+    hints:
+      - >-
+        The edge $x + y = 1$ becomes $v = 1$. The edges $x = 0$ and $y = 0$ become $u = v$ and $u = -v$.
+      - >-
+        Integrate in $u$ first, from $-v$ to $v$; $\int e^{u/v}\,du = v\,e^{u/v}$.
+    steps:
+      - math: '\frac{\partial(u, v)}{\partial(x, y)} = \det\begin{pmatrix} -1 & 1 \\ 1 & 1 \end{pmatrix} = -2,\quad \left\lvert\frac{\partial(x, y)}{\partial(u, v)}\right\rvert = \frac12'
+        why: Reciprocal of the inverse Jacobian.
+      - math: 'S:\ 0 \le v \le 1,\ -v \le u \le v'
+        why: $x = \frac{v - u}{2} \ge 0$ gives $u \le v$, and $y = \frac{u + v}{2} \ge 0$ gives $u \ge -v$.
+      - math: '\int_0^1\!\int_{-v}^{v} \frac12 e^{u/v}\,du\,dv = \int_0^1 \frac{v}{2}\left(e - e^{-1}\right)dv'
+        why: The inner integral is $v\,(e - e^{-1})$.
+      - math: '= \frac{e - e^{-1}}{4} \approx 0.588'
+        why: $\int_0^1\frac{v}{2}\,dv = \frac14$.
+        expr: '(e - exp(-1))/4'
+    answer: '$\dfrac{e - e^{-1}}{4} \approx 0.588$'
+    commonMistakes:
+      - >-
+        Integrating in $v$ first; $e^{u/v}$ has no elementary antiderivative in $v$.
+      - >-
+        Taking $0 \le u \le v$ for the region, which covers only half of the triangle.
+    verify:
+      type: value
+      expr: 'Integral(exp(u/v)/2, (u, -v, v), (v, 0, 1))'
+      value: '(E - exp(-1))/4'

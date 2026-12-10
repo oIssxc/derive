@@ -1,0 +1,406 @@
+topic: calc3.motion-in-space
+problems:
+  - id: calc3.motion-in-space.p01
+    difficulty: 1
+    statement: 'An object moves along $\mathbf r(t) = \langle 2t,\ t^2,\ \ln t \rangle$ for $t > 0$. Find its velocity, speed, and acceleration at $t = 1$.'
+    hints:
+      - >-
+        $\mathbf v = \mathbf r^{\prime}(t)$ and $\mathbf a = \mathbf r^{\prime\prime}(t)$, one component at a time.
+      - >-
+        The derivative of $\ln t$ is $\tfrac1t$, and the derivative of $\tfrac1t$ is $-\tfrac{1}{t^2}$.
+    steps:
+      - math: '\mathbf v(t) = \left\langle 2,\ 2t,\ \tfrac1t \right\rangle,\qquad \mathbf v(1) = \langle 2, 2, 1 \rangle'
+        why: Differentiate each component.
+      - math: '\lVert \mathbf v(1) \rVert = \sqrt{4 + 4 + 1} = 3'
+        why: Speed is the length of the velocity.
+        check:
+          type: value
+          expr: 'Matrix([2, 2, 1]).norm()'
+          value: '3'
+      - math: '\mathbf a(t) = \left\langle 0,\ 2,\ -\tfrac{1}{t^2} \right\rangle,\qquad \mathbf a(1) = \langle 0, 2, -1 \rangle'
+        why: Differentiate the velocity once more.
+    answer: '$\mathbf v(1) = \langle 2, 2, 1 \rangle$, speed $3$, $\mathbf a(1) = \langle 0, 2, -1 \rangle$'
+    commonMistakes:
+      - >-
+        Reporting the speed as a vector, or adding the components ($2 + 2 + 1 = 5$) instead of taking the length.
+      - >-
+        Differentiating $\tfrac1t$ to $\tfrac{1}{t^2}$ and losing the minus sign.
+    verify:
+      type: multi
+      parts:
+        - type: value
+          expr: 'Matrix([Derivative(2*t, t), Derivative(t**2, t), Derivative(log(t), t)]).subs(t, 1).doit().norm()'
+          value: '3'
+        - type: value
+          expr: 'Derivative(t**2, t, 2).subs(t, 1).doit()'
+          value: '2'
+        - type: value
+          expr: 'Derivative(log(t), t, 2).subs(t, 1).doit()'
+          value: '-1'
+
+  - id: calc3.motion-in-space.p02
+    difficulty: 1
+    statement: 'The tip of a fan blade moves on a circle of radius $0.15$ m at $1200$ rpm. Find its speed and the size of its acceleration.'
+    hints:
+      - >-
+        Convert to angular speed: $1200$ rpm is $20$ revolutions per second, so $\omega = 40\pi$ rad/s.
+      - >-
+        For uniform circular motion $v = R\omega$ and $a = \omega^2 R = \frac{v^2}{R}$.
+    steps:
+      - math: '\omega = 20 \cdot 2\pi = 40\pi\ \text{rad/s},\qquad v = R\omega = 0.15(40\pi) = 6\pi \approx 18.8\ \text{m/s}'
+        why: One revolution is $2\pi$ radians.
+        check:
+          type: value
+          expr: '0.15*40*pi'
+          value: '6*pi'
+          tol: 1e-9
+      - math: 'a = \omega^2 R = (40\pi)^2 (0.15) = 240\pi^2 \approx 2370\ \text{m/s}^2'
+        why: The speed is constant, so all of the acceleration is normal, pointing at the hub.
+        expr: '(40*pi)**2*0.15'
+    answer: 'Speed $6\pi \approx 18.8$ m/s; acceleration $240\pi^2 \approx 2370\ \text{m/s}^2$, toward the center'
+    commonMistakes:
+      - >-
+        Concluding the acceleration is zero because the speed is constant.
+      - >-
+        Using $1200$ or $20$ as $\omega$ without converting revolutions to radians.
+    verify:
+      type: value
+      expr: '(40*pi)**2*0.15'
+      value: '240*pi**2'
+      tol: 1e-9
+
+  - id: calc3.motion-in-space.p03
+    difficulty: 1
+    statement: 'Find the tangential and normal components of acceleration for the helix $\mathbf r(t) = \langle \cos t,\ \sin t,\ t \rangle$.'
+    hints:
+      - >-
+        Find the speed first. If it is constant, what is $a_T$?
+      - >-
+        Then $a_N = \sqrt{\lVert \mathbf a \rVert^2 - a_T^2}$.
+    steps:
+      - math: '\mathbf v = \langle -\sin t, \cos t, 1 \rangle,\qquad \lVert \mathbf v \rVert = \sqrt2 \;\Longrightarrow\; a_T = \frac{d}{dt}\sqrt2 = 0'
+        why: The speed does not change, so there is no tangential acceleration.
+        check:
+          type: equal
+          vars: [t]
+          lhs: 'Matrix([-sin(t), cos(t), 1]).dot(Matrix([-cos(t), -sin(t), 0]))'
+          rhs: '0'
+          domain: [0, 6]
+      - math: '\mathbf a = \langle -\cos t, -\sin t, 0 \rangle,\qquad a_N = \lVert \mathbf a \rVert = 1'
+        why: With $a_T = 0$ the whole acceleration is normal.
+    answer: '$a_T = 0$ and $a_N = 1$ for every $t$'
+    commonMistakes:
+      - >-
+        Writing $a_T = \lVert \mathbf v \rVert = \sqrt2$; $a_T$ is the rate of change of the speed, not the speed.
+      - >-
+        Giving $a_N = 0$ because the speed is constant. The path curves, so $a_N > 0$.
+    verify:
+      type: multi
+      parts:
+        - type: equal
+          vars: [t]
+          lhs: 'Matrix([-sin(t), cos(t), 1]).dot(Matrix([-cos(t), -sin(t), 0]))/sqrt(2)'
+          rhs: '0'
+          domain: [0, 6]
+        - type: equal
+          vars: [t]
+          lhs: 'Matrix([-sin(t), cos(t), 1]).cross(Matrix([-cos(t), -sin(t), 0])).norm()/sqrt(2)'
+          rhs: '1'
+          domain: [0, 6]
+
+  - id: calc3.motion-in-space.p04
+    difficulty: 2
+    statement: 'For $\mathbf r(t) = \left\langle e^t,\ e^{-t},\ \sqrt2\,t \right\rangle$, find the speed, $a_T$, and $a_N$ as functions of $t$.'
+    hints:
+      - >-
+        $\lVert \mathbf v \rVert^2 = e^{2t} + e^{-2t} + 2$ is a perfect square.
+      - >-
+        $\lVert \mathbf a \rVert^2 = e^{2t} + e^{-2t}$; use $a_N^2 = \lVert \mathbf a \rVert^2 - a_T^2$.
+    steps:
+      - math: '\mathbf v = \langle e^t, -e^{-t}, \sqrt2 \rangle,\qquad \lVert \mathbf v \rVert = \sqrt{(e^t + e^{-t})^2} = e^t + e^{-t}'
+        why: The cross term of $(e^t + e^{-t})^2$ is $2e^t e^{-t} = 2$.
+        check:
+          type: equal
+          vars: [t]
+          lhs: 'sqrt(exp(2*t) + exp(-2*t) + 2)'
+          rhs: 'exp(t) + exp(-t)'
+          domain: [-2, 2]
+      - math: 'a_T = \frac{d}{dt}(e^t + e^{-t}) = e^t - e^{-t}'
+        why: The tangential component is the rate of change of the speed.
+      - math: 'a_N^2 = (e^{2t} + e^{-2t}) - (e^t - e^{-t})^2 = 2 \;\Longrightarrow\; a_N = \sqrt2'
+        why: Here $\mathbf a = \langle e^t, e^{-t}, 0 \rangle$, and the squares cancel except for the cross term.
+        check:
+          type: equal
+          vars: [t]
+          lhs: 'exp(2*t) + exp(-2*t) - (exp(t) - exp(-t))**2'
+          rhs: '2'
+          domain: [-2, 2]
+    answer: 'Speed $e^t + e^{-t}$, $a_T = e^t - e^{-t}$, $a_N = \sqrt2$'
+    commonMistakes:
+      - >-
+        Trying to differentiate $\sqrt{e^{2t} + e^{-2t} + 2}$ directly instead of simplifying first.
+      - >-
+        Taking $a_N = \lVert \mathbf a \rVert$, which ignores the tangential part.
+    verify:
+      type: multi
+      parts:
+        - type: equal
+          vars: [t]
+          lhs: 'Matrix([exp(t), -exp(-t), sqrt(2)]).dot(Matrix([exp(t), exp(-t), 0]))/Matrix([exp(t), -exp(-t), sqrt(2)]).norm()'
+          rhs: 'exp(t) - exp(-t)'
+          domain: [-2, 2]
+        - type: equal
+          vars: [t]
+          lhs: 'Matrix([exp(t), -exp(-t), sqrt(2)]).cross(Matrix([exp(t), exp(-t), 0])).norm()/Matrix([exp(t), -exp(-t), sqrt(2)]).norm()'
+          rhs: 'sqrt(2)'
+          domain: [-2, 2]
+
+  - id: calc3.motion-in-space.p05
+    difficulty: 2
+    statement: 'At one instant a drone has velocity $\mathbf v = \langle 3, 4, 0 \rangle$ m/s and acceleration $\mathbf a = \langle 2, 1, 2 \rangle\ \text{m/s}^2$. Find $a_T$, $a_N$, and the curvature of its path at that point.'
+    hints:
+      - >-
+        $a_T = \dfrac{\mathbf v \cdot \mathbf a}{\lVert \mathbf v \rVert}$ and $a_N = \dfrac{\lVert \mathbf v \times \mathbf a \rVert}{\lVert \mathbf v \rVert}$.
+      - >-
+        Then $\kappa = \dfrac{a_N}{\lVert \mathbf v \rVert^2}$.
+    steps:
+      - math: 'a_T = \frac{6 + 4 + 0}{5} = 2\ \text{m/s}^2'
+        why: The drone is speeding up at $2$ m/s each second.
+        check:
+          type: value
+          expr: 'Matrix([3, 4, 0]).dot(Matrix([2, 1, 2]))/5'
+          value: '2'
+      - math: '\mathbf v \times \mathbf a = \langle 8, -6, -5 \rangle,\qquad a_N = \frac{\sqrt{125}}{5} = \sqrt5 \approx 2.24\ \text{m/s}^2'
+        why: 'Check: $a_T^2 + a_N^2 = 4 + 5 = 9 = \lVert \mathbf a \rVert^2$.'
+        check:
+          type: value
+          expr: 'Matrix([3, 4, 0]).cross(Matrix([2, 1, 2])).norm()/5'
+          value: 'sqrt(5)'
+      - math: '\kappa = \frac{\sqrt5}{25} \approx 0.0894\ \text{m}^{-1},\qquad \rho = \frac{25}{\sqrt5} = 5\sqrt5 \approx 11.2\ \text{m}'
+        why: From $a_N = \kappa v^2$ with $v^2 = 25$.
+    answer: '$a_T = 2\ \text{m/s}^2$, $a_N = \sqrt5 \approx 2.24\ \text{m/s}^2$, $\kappa = \tfrac{\sqrt5}{25} \approx 0.0894\ \text{m}^{-1}$'
+    commonMistakes:
+      - >-
+        Forgetting to divide $\mathbf v \cdot \mathbf a$ by the speed.
+      - >-
+        Dividing $a_N$ by $v$ instead of $v^2$ to get the curvature.
+    verify:
+      type: multi
+      parts:
+        - type: value
+          expr: 'Matrix([3, 4, 0]).dot(Matrix([2, 1, 2]))/Matrix([3, 4, 0]).norm()'
+          value: '2'
+        - type: value
+          expr: 'Matrix([3, 4, 0]).cross(Matrix([2, 1, 2])).norm()/Matrix([3, 4, 0]).norm()'
+          value: 'sqrt(5)'
+        - type: value
+          expr: 'Matrix([3, 4, 0]).cross(Matrix([2, 1, 2])).norm()/Matrix([3, 4, 0]).norm()**3'
+          value: 'sqrt(5)/25'
+
+  - id: calc3.motion-in-space.p06
+    difficulty: 2
+    statement: 'The International Space Station orbits about $420$ km above Earth''s surface. Treat the orbit as a circle of radius $R = 6.791\times10^{6}$ m and use $GM = 3.986\times10^{14}\ \text{m}^3/\text{s}^2$. Find its speed and its period in minutes.'
+    hints:
+      - >-
+        Gravity supplies the normal acceleration: $\frac{GM}{R^2} = \frac{v^2}{R}$.
+      - >-
+        The period is the circumference divided by the speed.
+    steps:
+      - math: 'v = \sqrt{\frac{GM}{R}} = \sqrt{\frac{3.986\times10^{14}}{6.791\times10^{6}}} \approx 7661\ \text{m/s}'
+        why: Solve $\frac{GM}{R^2} = \frac{v^2}{R}$ for $v$.
+        check:
+          type: value
+          expr: 'sqrt(3.986e14/6.791e6)'
+          value: '7661.29'
+          tol: 0.01
+      - math: 'T = \frac{2\pi R}{v} \approx \frac{2\pi(6.791\times10^{6})}{7661} \approx 5569\ \text{s} \approx 92.8\ \text{min}'
+        why: One lap of the circle at constant speed.
+        expr: '2*pi*6.791e6/sqrt(3.986e14/6.791e6)/60'
+    answer: 'About $7.66$ km/s, with a period of about $92.8$ minutes'
+    commonMistakes:
+      - >-
+        Using the altitude, $420$ km, as the orbit radius instead of the distance from Earth's center.
+      - >-
+        Setting $\frac{GM}{R^2} = \frac{v}{R}$ and losing the square on $v$.
+    verify:
+      type: value
+      expr: '2*pi*6.791e6/sqrt(3.986e14/6.791e6)/60'
+      value: '92.824'
+      tol: 0.001
+
+  - id: calc3.motion-in-space.p07
+    difficulty: 2
+    statement: 'A ball is launched from the ground at $25$ m/s and must land on a target $40$ m away on level ground. Ignoring air resistance and using $g = 9.8\ \text{m/s}^2$, find the two launch angles that work.'
+    hints:
+      - >-
+        The range from level ground is $\frac{v_0^2\sin 2\alpha}{g}$.
+      - >-
+        $\sin 2\alpha = c$ has two solutions with $0 < 2\alpha < 180^\circ$.
+    steps:
+      - math: '\frac{625\sin 2\alpha}{9.8} = 40 \;\Longrightarrow\; \sin 2\alpha = \frac{392}{625} = 0.6272'
+        why: Set the range formula equal to $40$ m.
+        check:
+          type: value
+          expr: '40*9.8/25**2'
+          value: '0.6272'
+          tol: 1e-12
+      - math: '2\alpha \approx 38.84^\circ \text{ or } 180^\circ - 38.84^\circ = 141.16^\circ'
+        why: Sine is positive in the first and second quadrants.
+      - math: '\alpha \approx 19.4^\circ \text{ or } \alpha \approx 70.6^\circ'
+        why: The two angles add to $90^\circ$. The steep shot stays in the air longer (about $4.8$ s against $1.7$ s).
+        check:
+          type: value
+          expr: '25**2*sin(2*(asin(0.6272)/2))/9.8'
+          value: '40'
+          tol: 1e-9
+    answer: '$\alpha \approx 19.4^\circ$ or $\alpha \approx 70.6^\circ$'
+    commonMistakes:
+      - >-
+        Finding only the low angle and missing the second solution of $\sin 2\alpha = 0.6272$.
+      - >-
+        Solving $\sin\alpha = 0.6272$ and forgetting the factor $2$ in the angle.
+    verify:
+      type: multi
+      parts:
+        - type: value
+          expr: 'asin(0.6272)/2*180/pi'
+          value: '19.4219'
+          tol: 0.0001
+        - type: value
+          expr: '90 - asin(0.6272)/2*180/pi'
+          value: '70.5781'
+          tol: 0.0001
+        - type: value
+          expr: '25**2*sin(2*(pi/2 - asin(0.6272)/2))/9.8'
+          value: '40'
+          tol: 1e-9
+
+  - id: calc3.motion-in-space.p08
+    difficulty: 3
+    statement: 'In a mass spectrometer, singly charged ions ($q = 1.602\times10^{-19}$ C) enter a uniform $0.20$ T field at $1.0\times10^{5}$ m/s, travel half a circle, and hit a detector. Carbon-12 ions have mass $1.993\times10^{-26}$ kg and carbon-14 ions $2.325\times10^{-26}$ kg. Find both radii and how far apart the two beams land.'
+    hints:
+      - >-
+        The magnetic force supplies the normal acceleration: $qvB = \frac{mv^2}{R}$, so $R = \frac{mv}{qB}$.
+      - >-
+        After half a circle each ion is one diameter, $2R$, from the entry point.
+    steps:
+      - math: 'R_{12} = \frac{(1.993\times10^{-26})(1.0\times10^{5})}{(1.602\times10^{-19})(0.20)} \approx 0.0622\ \text{m}'
+        why: Lighter ions turn more tightly.
+        check:
+          type: value
+          expr: '1.993e-26*1e5/(1.602e-19*0.20)'
+          value: '0.0622035'
+          tol: 1e-6
+      - math: 'R_{14} = \frac{(2.325\times10^{-26})(1.0\times10^{5})}{(1.602\times10^{-19})(0.20)} \approx 0.0726\ \text{m}'
+        why: Same formula, larger mass.
+        check:
+          type: value
+          expr: '2.325e-26*1e5/(1.602e-19*0.20)'
+          value: '0.0725655'
+          tol: 1e-6
+      - math: '\Delta = 2(R_{14} - R_{12}) \approx 2(0.01036) \approx 0.0207\ \text{m} \approx 2.07\ \text{cm}'
+        why: The landing points are one diameter from the entry slit.
+        expr: '2*(2.325e-26 - 1.993e-26)*1e5/(1.602e-19*0.20)'
+    answer: '$R_{12} \approx 6.22$ cm, $R_{14} \approx 7.26$ cm; the beams land about $2.07$ cm apart'
+    commonMistakes:
+      - >-
+        Using the difference in radii, about $1.04$ cm, instead of the difference in diameters.
+      - >-
+        Thinking the field speeds the ions up; the force is perpendicular to $\mathbf v$, so the speed stays $1.0\times10^{5}$ m/s.
+    verify:
+      type: value
+      expr: '2*(2.325e-26 - 1.993e-26)*1e5/(1.602e-19*0.20)'
+      value: '0.0207241'
+      tol: 1e-6
+
+  - id: calc3.motion-in-space.p09
+    difficulty: 3
+    statement: 'A particle of mass $m$ and charge $q > 0$ moves in the uniform field $\mathbf B = B\,\mathbf k$ along $\mathbf r(t) = \langle R\sin\omega t,\ R\cos\omega t,\ ut \rangle$. Find the $\omega$ for which this path satisfies Newton''s law $m\mathbf a = q\,\mathbf v \times \mathbf B$, and explain why $u$ can be any constant.'
+    hints:
+      - >-
+        $\mathbf v = \langle R\omega\cos\omega t, -R\omega\sin\omega t, u \rangle$ and $\mathbf a = -R\omega^2\langle \sin\omega t, \cos\omega t, 0 \rangle$.
+      - >-
+        $\mathbf v \times \mathbf k = \langle v_y, -v_x, 0 \rangle$.
+    steps:
+      - math: 'q\,\mathbf v \times \mathbf B = qB\langle -R\omega\sin\omega t,\ -R\omega\cos\omega t,\ 0 \rangle = -qBR\omega\langle \sin\omega t, \cos\omega t, 0 \rangle'
+        why: The force has no $z$-component, because it is perpendicular to $\mathbf B$.
+        check:
+          type: equal
+          vars: [t]
+          lhs: '(Matrix([3*2*cos(2*t), -3*2*sin(2*t), 5]).cross(Matrix([0, 0, 4])))[0]'
+          rhs: '-4*3*2*sin(2*t)'
+          domain: [0, 6]
+      - math: 'm\mathbf a = -mR\omega^2\langle \sin\omega t, \cos\omega t, 0 \rangle'
+        why: Differentiate $\mathbf r$ twice; $ut$ has second derivative $0$.
+      - math: 'mR\omega^2 = qBR\omega \;\Longrightarrow\; \omega = \frac{qB}{m}'
+        why: The $x$- and $y$-components match for all $t$ exactly when this holds ($\omega \neq 0$).
+      - math: 'm a_z = 0 = q(\mathbf v \times \mathbf B)_z'
+        why: The force never acts along the field, so the velocity $u$ along $\mathbf k$ stays whatever it was. The path is a helix.
+    answer: '$\omega = \dfrac{qB}{m}$, for any $R$ and any $u$; the field has no force along $\mathbf k$, so the drift speed $u$ is unchanged'
+    commonMistakes:
+      - >-
+        Computing $\mathbf B \times \mathbf v$ instead of $\mathbf v \times \mathbf B$, which flips the sign and gives $\omega = -\frac{qB}{m}$.
+      - >-
+        Concluding that $\omega$ depends on $R$ or on the speed; the cyclotron frequency depends only on $q$, $B$, and $m$.
+    verify:
+      type: multi
+      parts:
+        - type: equal
+          vars: [t, R, q, B, m, u]
+          lhs: 'm*Derivative(R*sin(q*B/m*t), t, 2)'
+          rhs: 'q*(Matrix([Derivative(R*sin(q*B/m*t), t), Derivative(R*cos(q*B/m*t), t), u]).cross(Matrix([0, 0, B])))[0]'
+          domain: [0.5, 2]
+        - type: equal
+          vars: [t, R, q, B, m, u]
+          lhs: 'm*Derivative(R*cos(q*B/m*t), t, 2)'
+          rhs: 'q*(Matrix([Derivative(R*sin(q*B/m*t), t), Derivative(R*cos(q*B/m*t), t), u]).cross(Matrix([0, 0, B])))[1]'
+          domain: [0.5, 2]
+        - type: equal
+          vars: [t, R, q, B, m, u]
+          lhs: 'm*Derivative(u*t, t, 2)'
+          rhs: 'q*(Matrix([Derivative(R*sin(q*B/m*t), t), Derivative(R*cos(q*B/m*t), t), u]).cross(Matrix([0, 0, B])))[2]'
+          domain: [0.5, 2]
+
+  - id: calc3.motion-in-space.p10
+    difficulty: 3
+    statement: 'A test car starts from rest on a circular track of radius $100$ m and speeds up at a steady $2\ \text{m/s}^2$ along the track. The tires can supply a total acceleration of at most $4\ \text{m/s}^2$. When is that limit reached, and how fast is the car going then?'
+    hints:
+      - >-
+        $a_T = 2$ for all $t$, the speed is $v = 2t$, and $a_N = \frac{v^2}{R} = \frac{4t^2}{100}$.
+      - >-
+        The total acceleration is $\sqrt{a_T^2 + a_N^2}$. Set it equal to $4$.
+    steps:
+      - math: 'a_T = 2,\qquad a_N = \frac{(2t)^2}{100} = \frac{t^2}{25}'
+        why: The speed grows linearly from rest; the turning part grows with the square of the speed.
+      - math: '4 + \frac{t^4}{625} = 16 \;\Longrightarrow\; t^4 = 7500 \;\Longrightarrow\; t = 7500^{1/4} \approx 9.31\ \text{s}'
+        why: Square both sides of $\sqrt{a_T^2 + a_N^2} = 4$ and take the positive root.
+        check:
+          type: value
+          expr: 'sqrt(2**2 + ((2*7500**Rational(1, 4))**2/100)**2)'
+          value: '4'
+      - math: 'v = 2t \approx 18.6\ \text{m/s}'
+        why: At that moment $a_N = \sqrt{12} \approx 3.46\ \text{m/s}^2$, so most of the grip is used for turning.
+        check:
+          type: value
+          expr: '(2*7500**Rational(1, 4))**2/100'
+          value: 'sqrt(12)'
+    answer: 'After $t = 7500^{1/4} \approx 9.31$ s, at a speed of about $18.6$ m/s'
+    commonMistakes:
+      - >-
+        Adding the components, $a_T + a_N = 4$, instead of combining them as perpendicular vectors.
+      - >-
+        Ignoring $a_N$ because the car is speeding up along the track.
+    verify:
+      type: multi
+      parts:
+        - type: value
+          expr: '7500**Rational(1, 4)'
+          value: '9.30605'
+          tol: 1e-5
+        - type: value
+          expr: 'sqrt(2**2 + ((2*7500**Rational(1, 4))**2/100)**2)'
+          value: '4'
+        - type: value
+          expr: '2*7500**Rational(1, 4)'
+          value: '18.6121'
+          tol: 1e-4

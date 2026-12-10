@@ -1,9 +1,165 @@
 ---
 id: calc3.greens-theorem
 title: Green's theorem
-status: planned
+status: ready
 prerequisites:
   - calc3.conservative-fields
   - calc3.double-integrals-general
 estMinutes: 25
+description: Green's theorem trades a line integral around a closed curve for a double integral over the region inside, in a circulation form (total curl) and a flux form (total divergence), and it explains areas by line integral, the planimeter, and the wire field.
+summary:
+  - label: Circulation form
+    tex: '\oint_C P\,dx + Q\,dy = \iint_D \left(\frac{\partial Q}{\partial x} - \frac{\partial P}{\partial y}\right) dA'
+  - label: Flux form
+    tex: '\oint_C \mathbf F\cdot\mathbf n\,ds = \oint_C P\,dy - Q\,dx = \iint_D \left(\frac{\partial P}{\partial x} + \frac{\partial Q}{\partial y}\right) dA'
+  - label: Area by line integral
+    tex: 'A = \oint_C x\,dy = -\oint_C y\,dx = \frac12\oint_C (x\,dy - y\,dx)'
+  - label: Orientation
+    tex: 'C \text{ positively oriented: counterclockwise, region } D \text{ on the left}'
+  - label: Wire field (not covered by Green on a disk around the origin)
+    tex: '\oint_{\text{circle}} \frac{-y\,dx + x\,dy}{x^2 + y^2} = 2\pi \ne 0 = \iint_D 0\,dA'
 ---
+
+## Circulation around the edge equals swirl inside
+
+Take a vector field $\mathbf F = \langle P, Q \rangle$ and a region $D$ in the plane with boundary curve $C$. The circulation $\oint_C \mathbf F\cdot d\mathbf r$ measures how much the field pushes you along as you walk around the edge. Green's theorem says you can get the same number without walking the edge at all: add up the local swirl at every point inside.
+
+The local swirl is the scalar curl $Q_x - P_y$. You met it in the cross-partials test: it is zero for conservative fields. Here is why it measures swirl. Take a tiny square with corner $(x, y)$ and sides $h$. Going counterclockwise, the bottom edge contributes about $P(x, y)\,h$ and the top edge about $-P(x, y + h)\,h$, so together they give $-\big(P(x, y + h) - P(x, y)\big)h \approx -P_y\,h^2$. The right and left edges give $Q(x + h, y)\,h - Q(x, y)\,h \approx Q_x\,h^2$. So
+$$
+\text{circulation around a tiny square} \approx (Q_x - P_y)\times\text{area}.
+$$
+Now tile $D$ with tiny squares and add their circulations. Every inside edge is shared by two squares that walk it in opposite directions, so those contributions cancel. Only the outer edges survive, and they make up $C$.
+
+<Theorem name="Green's theorem (circulation form)">
+Let $C$ be a piecewise smooth, simple closed curve, positively oriented (counterclockwise, so $D$ stays on your left), and let $D$ be the region it encloses. If $P$ and $Q$ have continuous first partial derivatives on an open region containing $D$, then
+$$
+\oint_C P\,dx + Q\,dy = \iint_D \left(\frac{\partial Q}{\partial x} - \frac{\partial P}{\partial y}\right) dA.
+$$
+</Theorem>
+
+Move the circle in the widget. With the rotation field $\langle -y, x \rangle$ the scalar curl is $1 - (-1) = 2$ everywhere, so the circulation is always $2$ times the area of the disk, no matter where you put it.
+
+<VectorField2D preset="rotation" />
+
+Green's theorem also explains the test from the last lesson. If $Q_x = P_y$ on a region without holes, then any loop in it encloses a region where the integrand is $0$, so every circulation is $0$, and the field is conservative.
+
+## The flux form
+
+Circulation adds up the part of $\mathbf F$ **along** the curve. Flux adds up the part **across** it: with $\mathbf n$ the outward unit normal,
+$$
+\oint_C \mathbf F\cdot\mathbf n\,ds
+$$
+measures how much of a flow leaves $D$ through its edge per unit time. For a counterclockwise curve, $\mathbf n\,ds = \langle dy,\ -dx \rangle$ (the tangent $\langle dx, dy \rangle$ turned a quarter turn clockwise). So the flux is $\oint_C P\,dy - Q\,dx$. Apply the circulation form to the field $\langle -Q, P \rangle$ and you get:
+
+<Theorem name="Green's theorem (flux form)">
+Under the same conditions,
+$$
+\oint_C \mathbf F\cdot\mathbf n\,ds = \oint_C P\,dy - Q\,dx = \iint_D \left(\frac{\partial P}{\partial x} + \frac{\partial Q}{\partial y}\right) dA.
+$$
+</Theorem>
+
+The integrand $P_x + Q_y$ is the **divergence**: how much the field spreads out from a point. Flow out through the edge equals the total source strength inside. The widget shows this one too: the source field $\langle x, y \rangle$ has divergence $2$.
+
+<KeyIdea>
+Green's theorem turns a boundary question into an inside question. Circulation around $C$ = total curl in $D$. Outward flux through $C$ = total divergence in $D$. Either way, a line integral you dread can become an easy double integral, and the other way around.
+</KeyIdea>
+
+## Area from a line integral
+
+Choose any field with $Q_x - P_y = 1$. Then Green's theorem says the circulation is $\iint_D 1\,dA$, the area. Three handy choices are $\langle 0, x \rangle$, $\langle -y, 0 \rangle$ and $\frac12\langle -y, x \rangle$:
+$$
+A = \oint_C x\,dy = -\oint_C y\,dx = \frac12\oint_C (x\,dy - y\,dx).
+$$
+So you can find an area by walking only its boundary. A **planimeter** does exactly this. It is a mechanical arm with a small measuring wheel; you trace the outline of a shape on a map or a drawing, and the wheel rolls only for motion perpendicular to the arm. What the wheel records is a line integral of a field with constant curl, so by Green's theorem its reading is proportional to the enclosed area. Surveyors and engineers used planimeters for a century to measure land areas, indicator diagrams in engines, and areas under recorded curves. The shoelace formula for polygon areas, and the area tools in CAD programs, are the same idea.
+
+## When Green's theorem fails: the wire field
+
+Green's theorem needs $P$ and $Q$ to be smooth on all of $D$, including points deep inside. The magnetic field around a wire shows what happens otherwise. Take
+$$
+\mathbf F = \frac{\langle -y,\ x \rangle}{x^2 + y^2},
+$$
+which is $\mathbf B$ for a current along the $z$-axis, up to the constant $\mu_0 I/(2\pi)$. Away from the origin its scalar curl is exactly $0$. But around the unit circle the field is tangent with length $1$, so the circulation is the circle's length, $2\pi$. The two sides disagree: $2\pi \ne 0$.
+
+Nothing is wrong with the theorem. The field is not defined at the origin, which sits inside the disk, so the hypothesis fails. All the circulation is concentrated at the wire, where the formulas break down.
+
+Green's theorem still helps if you cut out the origin. Let $C$ be any loop around the origin and $C_\varepsilon$ a small circle inside it. The region between them has no bad point, and its positively oriented boundary is $C$ counterclockwise plus $C_\varepsilon$ **clockwise** (so the region stays on the left). The curl is $0$ there, so
+$$
+\oint_C \mathbf F\cdot d\mathbf r - \oint_{C_\varepsilon} \mathbf F\cdot d\mathbf r = 0,
+$$
+with both loops counterclockwise. Every loop around the wire gives the same circulation as the small circle, $2\pi$. A loop that does not go around the wire gives $0$. This is Ampère's law in miniature, and it is why the cross-partials test needs a region without holes.
+
+<Callout kind="tip" title="Habits for Green's theorem">
+- Check orientation first. Counterclockwise is positive; a clockwise curve flips the sign.
+- Check smoothness inside, not just on $C$. A field that blows up at an interior point (like the wire field) breaks the theorem.
+- Pick the form by the question: "work" or "circulation" means $Q_x - P_y$; "flux", "flow out" or "across" means $P_x + Q_y$.
+- If the curl or divergence is a constant, the answer is that constant times the area. No integration needed.
+</Callout>
+
+## Worked examples
+
+<WorkedExample title="A line integral you could not do directly">
+Evaluate $\oint_C \left(y + e^{x^2}\right) dx + \left(3x + \sin y^3\right) dy$, where $C$ is the circle $x^2 + y^2 = 4$, counterclockwise.
+
+<Solution>
+Parametrizing gives integrals of $e^{4\cos^2 t}$ and $\sin(8\sin^3 t)$, which have no elementary antiderivatives. Green's theorem avoids them:
+$$
+Q_x - P_y = 3 - 1 = 2.
+$$
+The ugly parts drop out because $e^{x^2}$ does not depend on $y$ and $\sin y^3$ does not depend on $x$. So
+$$
+\oint_C \cdots = \iint_D 2\,dA = 2 \times \pi(2)^2 = 8\pi.
+$$
+</Solution>
+</WorkedExample>
+
+<WorkedExample title="Area of an ellipse by walking its edge">
+Use $A = \frac12\oint_C (x\,dy - y\,dx)$ to find the area inside the ellipse $\dfrac{x^2}{a^2} + \dfrac{y^2}{b^2} = 1$.
+
+<Solution>
+Parametrize counterclockwise: $x = a\cos t$, $y = b\sin t$, $0 \le t \le 2\pi$. Then $dx = -a\sin t\,dt$ and $dy = b\cos t\,dt$, so
+$$
+x\,dy - y\,dx = \left(ab\cos^2 t + ab\sin^2 t\right) dt = ab\,dt,
+$$
+$$
+A = \frac12\int_0^{2\pi} ab\,dt = \pi ab.
+$$
+For a circle ($a = b = r$) this is $\pi r^2$, as it should be. An elliptical pond with semi-axes $30$ m and $20$ m has area $600\pi \approx 1885\ \text{m}^2$, and a planimeter traced around a scale drawing of it would report the same number.
+</Solution>
+</WorkedExample>
+
+<WorkedExample title="Outflow of a spreading flow">
+A thin layer of fluid spreads on a plate with velocity $\mathbf v = \langle x^3,\ y^3 \rangle$ (meters per second, $x, y$ in meters). Find the rate at which fluid area leaves the unit disk, $\oint_C \mathbf v\cdot\mathbf n\,ds$.
+
+<Solution>
+Use the flux form. The divergence is $P_x + Q_y = 3x^2 + 3y^2 = 3r^2$. In polar coordinates,
+$$
+\oint_C \mathbf v\cdot\mathbf n\,ds = \int_0^{2\pi}\!\int_0^1 3r^2 \cdot r\,dr\,d\theta = 2\pi \cdot \frac34 = \frac{3\pi}{2} \approx 4.71\ \text{m}^2/\text{s}.
+$$
+Direct check: on the circle, $\oint P\,dy - Q\,dx = \int_0^{2\pi} (\cos^4 t + \sin^4 t)\,dt = \frac{3\pi}{4} + \frac{3\pi}{4} = \frac{3\pi}{2}$. Most of the outflow comes from near the rim, where $3r^2$ is largest.
+</Solution>
+</WorkedExample>
+
+<WorkedExample title="The wire field and Ampère's law">
+A long wire along the $z$-axis carries $I = 5$ A. Its field is $\mathbf B = \dfrac{\mu_0 I}{2\pi}\,\dfrac{\langle -y,\ x \rangle}{x^2 + y^2}$ with $\mu_0 = 4\pi\times10^{-7}$ T·m/A. Find $\oint \mathbf B\cdot d\mathbf r$ counterclockwise around (a) the circle of radius $3$ cm centered on the wire, (b) the square with corners $(\pm 1, \pm 1)$ m, and (c) a circle of radius $1$ m centered at $(5, 0)$ m.
+
+<Solution>
+(a) On a circle of radius $\rho$ centered on the wire, $\mathbf B$ is tangent with constant size $\mu_0 I/(2\pi\rho)$, and the length is $2\pi\rho$. The product is $\mu_0 I$, whatever the radius:
+$$
+\oint \mathbf B\cdot d\mathbf r = \mu_0 I = (4\pi\times10^{-7})(5) = 2\pi\times10^{-6} \approx 6.28\times10^{-6}\ \text{T}\cdot\text{m}.
+$$
+(b) The square also goes once around the wire. By the cut-out argument above, it gives the same circulation as a small circle: $\mu_0 I \approx 6.28\times10^{-6}$ T·m. (A direct check: the right side $x = 1$ gives $\frac{\mu_0 I}{2\pi}\int_{-1}^{1}\frac{dy}{1 + y^2} = \frac{\mu_0 I}{2\pi}\cdot\frac{\pi}{2}$, and the four sides add to $\mu_0 I$.)
+
+(c) This circle does not enclose the wire. The field is smooth on the disk inside it with curl $0$, so Green's theorem applies and gives $0$.
+</Solution>
+</WorkedExample>
+
+<Callout kind="ee" title="Green's theorem in electromagnetics">
+- **Ampère's law** $\oint \mathbf B\cdot d\mathbf r = \mu_0 I_{\text{enc}}$ is the wire-field calculation above: only the current threading the loop counts. Clamp-on ammeters rely on it, which is why their reading does not depend on where the wire sits inside the jaws.
+- **Faraday's law** in a flat loop: the EMF $\oint \mathbf E\cdot d\mathbf r$ equals the total curl of $\mathbf E$ over the loop's area, which is $-\,dB/dt$ integrated over that area. Bigger loops pick up more EMF, which is why pickup coils have large area.
+- Green's theorem is the flat case of **Stokes' theorem** (circulation form) and of the **divergence theorem** (flux form). Both appear in Maxwell's equations later in this unit.
+</Callout>
+
+## Further reading
+
+- OpenStax, *Calculus Volume 3*, [§6.4 Green's Theorem](https://openstax.org/books/calculus-volume-3/pages/6-4-greens-theorem): both forms, areas by line integrals, and regions with holes.
+- MIT OpenCourseWare, [18.02SC Multivariable Calculus](https://ocw.mit.edu/courses/18-02sc-multivariable-calculus-fall-2010/): Unit 3 covers Green's theorem in the tangential and normal forms, and simply connected regions.
