@@ -1,9 +1,152 @@
 ---
 id: physics2.transformers
 title: Transformers and power transmission
-status: planned
+status: ready
 prerequisites:
   - physics2.ac-circuits
   - physics2.inductance
-estMinutes: 25
+estMinutes: 45
+description: Use Faraday's law on a shared iron core to step AC voltages up and down, reflect loads through a turns ratio, and explain why the grid sends power at hundreds of kilovolts.
+flags: [important-ee]
+summary:
+  - label: Ideal transformer, voltage
+    tex: '\frac{V_s}{V_p} = \frac{N_s}{N_p}'
+  - label: Ideal transformer, current (power in = power out)
+    tex: '\frac{I_s}{I_p} = \frac{N_p}{N_s},\qquad V_pI_p = V_sI_s'
+  - label: Reflected (referred) impedance
+    tex: 'Z_{\text{in}} = \left(\frac{N_p}{N_s}\right)^2 Z_{\text{load}}'
+  - label: Line loss for power P sent at voltage V
+    tex: 'P_{\text{loss}} = I^2R_{\text{line}} = \left(\frac{P}{V}\right)^2 R_{\text{line}}'
+  - label: Core flux from the applied voltage
+    tex: 'V_{\text{rms}} = \frac{N\omega\Phi_0}{\sqrt2} = 4.44\,fN\Phi_0'
+  - label: Efficiency
+    tex: '\eta = \frac{P_{\text{out}}}{P_{\text{in}}} = \frac{P_{\text{out}}}{P_{\text{out}} + P_{\text{Cu}} + P_{\text{core}}}'
 ---
+
+## The idea: two coils, one changing flux
+
+Wind two coils on the same iron ring. Drive the first coil (the **primary**) with AC. The iron channels nearly all of the resulting magnetic flux through the second coil (the **secondary**) as well. Each turn of either coil sees the **same** changing flux, so each turn has the same induced emf, $d\Phi/dt$. A coil with twice as many turns has twice the voltage. That is the whole trick: the voltage ratio is the turns ratio.
+
+Energy is not created. If the voltage goes up by ten, the current goes down by ten, so that $VI$ in equals $VI$ out (for an ideal transformer). This trade, high voltage for low current, is why AC won the "war of the currents": a transformer makes it nearly free to raise the voltage for a long-distance line, and line losses depend on the **current squared**.
+
+Transformers need a **changing** flux. A steady DC current makes a steady flux and no induced emf, so a transformer passes nothing at DC (and a DC voltage on a primary just drives a large current through its winding resistance).
+
+<Definition term="Ideal transformer">
+An ideal transformer has no winding resistance, no core losses, and perfect coupling (every turn of both coils links the same flux $\Phi$). Faraday's law on each coil gives $v_p = N_p\,d\Phi/dt$ and $v_s = N_s\,d\Phi/dt$. A **step-up** transformer has $N_s > N_p$; a **step-down** transformer has $N_s < N_p$.
+</Definition>
+
+<Theorem name="Transformer equations">
+For an ideal transformer,
+$$
+\frac{V_s}{V_p} = \frac{N_s}{N_p},\qquad \frac{I_s}{I_p} = \frac{N_p}{N_s},\qquad V_pI_p = V_sI_s .
+$$
+A load $Z_L$ on the secondary looks, from the primary side, like the impedance
+$$
+Z_{\text{in}} = \frac{V_p}{I_p} = \left(\frac{N_p}{N_s}\right)^2 Z_L .
+$$
+</Theorem>
+
+<KeyIdea>Every turn on a shared core sees the same $d\Phi/dt$, so volts scale with turns, amps scale inversely, and impedances scale with the turns ratio squared; sending power at high voltage means small current and tiny $I^2R$ losses.</KeyIdea>
+
+### How to solve these
+
+1. **Write the turns ratio** $a = N_p/N_s$ once, and decide step-up or step-down. Voltage goes with $N$; current goes against it.
+2. **Use power balance** ($V_pI_p = V_sI_s$, or $P_{\text{in}} = P_{\text{out}}/\eta$ for a real transformer) to get the current on the other side.
+3. **For loads seen through a transformer**, replace the secondary load with $a^2Z_L$ on the primary and solve an ordinary circuit.
+4. **For transmission**, find the line current $I = P/V$ at the transmission voltage, then $P_{\text{loss}} = I^2R_{\text{line}}$. Never use $V^2/R_{\text{line}}$ with the line voltage: that voltage is not across the line resistance.
+5. **Check limits**: doubling the transmission voltage should cut the loss by four.
+
+## Worked examples
+
+<WorkedExample title="A phone-charger transformer">
+A wall adapter steps $120$ V rms down to $12.0$ V rms. Its primary has $1500$ turns. (a) How many secondary turns does it need? (b) When the secondary supplies $2.00$ A, what is the primary current (treating it as ideal)?
+
+<Solution>
+(a) Turns scale with voltage:
+$$
+N_s = N_p\frac{V_s}{V_p} = 1500\cdot\frac{12.0}{120} = 150\ \text{turns}.
+$$
+(b) Power balance: $I_p = I_s\,V_s/V_p = (2.00)(12.0/120) = 0.200$ A. The low-voltage side carries ten times the current, which is why its wire is visibly thicker. (Most modern chargers instead rectify the mains and use a small high-frequency transformer, but the turns-ratio rule is the same.)
+</Solution>
+</WorkedExample>
+
+<WorkedExample title="Why the grid uses high voltage">
+A power station sends $10.0$ MW to a town over lines with a total resistance of $5.00\ \Omega$. Compare the line loss if the power is sent at $11.0$ kV and at $230$ kV.
+
+<Solution>
+At $11.0$ kV the line current is $I = P/V = 10.0\times10^6/1.10\times10^4 = 909$ A, so
+$$
+P_{\text{loss}} = I^2R = (909)^2(5.00) = 4.13\ \text{MW},
+$$
+$41\,\%$ of the power heats the wires. At $230$ kV, $I = 43.5$ A and
+$$
+P_{\text{loss}} = (43.5)^2(5.00) = 9.45\ \text{kW},
+$$
+less than $0.1\,\%$. The voltage went up by $20.9$ times, so the loss fell by $20.9^2 = 437$ times. A step-up transformer at the plant and step-down transformers near the town make this possible.
+</Solution>
+</WorkedExample>
+
+<WorkedExample title="Sizing a transformer core (calculus)">
+A transformer's $400$-turn primary is connected to $120$ V rms at $60.0$ Hz. Find the peak core flux, and the core cross-section needed to keep the peak field at $1.40$ T (a typical limit for silicon steel).
+
+<Solution>
+With negligible winding resistance, the applied voltage equals the induced emf: $v = N\,d\Phi/dt$. If $\Phi = \Phi_0\sin\omega t$, then
+$$
+v = N\frac{d}{dt}\left(\Phi_0\sin\omega t\right) = N\omega\Phi_0\cos\omega t,
+$$
+so $V_0 = N\omega\Phi_0$ and $V_{\text{rms}} = N\omega\Phi_0/\sqrt2 = 4.44fN\Phi_0$. Solving,
+$$
+\Phi_0 = \frac{\sqrt2\,(120)}{(400)(2\pi\cdot 60.0)} = 1.13\times10^{-3}\ \text{Wb}.
+$$
+The area for $B_0 = 1.40$ T is $A = \Phi_0/B_0 = 8.04\times10^{-4}\ \text{m}^2 = 8.04\ \text{cm}^2$. Notice what sets the flux: the **voltage and frequency**, not the load. That is why a $60$ Hz transformer run on $50$ Hz at the same voltage needs $20\,\%$ more flux and may saturate.
+</Solution>
+</WorkedExample>
+
+<WorkedExample title="Impedance matching an amplifier to a speaker">
+A tube amplifier stage behaves like a $10.0$ V rms source with internal resistance $800\ \Omega$. (a) How much power reaches an $8.00\ \Omega$ speaker connected directly? (b) What turns ratio $N_p/N_s$ matches the speaker, and how much power does it then receive?
+
+<Solution>
+(a) Directly: $I = 10.0/808 = 12.4$ mA, so $P = I^2(8.00) = 1.23$ mW.
+
+(b) The power into a load $R$ from a source with internal resistance $R_s$ is $P = V^2R/(R_s + R)^2$. Setting $dP/dR = V^2(R_s - R)/(R_s + R)^3 = 0$ gives $R = R_s$: maximum power transfer. So we want the speaker to look like $800\ \Omega$:
+$$
+\left(\frac{N_p}{N_s}\right)^2(8.00) = 800 \;\Rightarrow\; \frac{N_p}{N_s} = 10.0 .
+$$
+Then $P = V^2/(4R_s) = 100/3200 = 31.3$ mW, $25$ times more. The transformer adds no energy; it only makes the load look like the right size.
+</Solution>
+</WorkedExample>
+
+### Real transformers
+
+Real transformers reach $95$ to $99.7\,\%$ efficiency, and the losses come from four places:
+
+- **Copper loss** $I^2R$ in the windings, which grows with load.
+- **Hysteresis loss** from magnetizing the core back and forth every cycle; soft, low-coercivity steel keeps it small.
+- **Eddy-current loss** from currents induced in the core itself; thin insulated laminations (or ferrite at high frequency) block those current loops.
+- **Leakage flux** that links only one coil, which acts like a small series inductance and makes the output voltage sag under load.
+
+Even with no load, the primary draws a small **magnetizing current**, which lags the voltage by almost $90^\circ$: an unloaded transformer is essentially a large inductor.
+
+<Callout kind="ee" title="Transformers across EE">
+The grid steps voltage up at the plant (typically $13$ to $25$ kV generated, $115$ to $765$ kV transmitted) and down in stages to $120/240$ V at the house, where the pole or pad-mounted transformer's centre-tapped secondary gives both voltages. Switching power supplies run their transformers at $50$ kHz to $1$ MHz, because by $V_{\text{rms}} = 4.44fN\Phi_0$ a higher frequency needs far less core for the same voltage; that is why a laptop charger is small. Current transformers on power lines let a $5$ A meter read thousands of amps, isolation transformers protect patients and test equipment, and the baluns and matching transformers in RF and audio circuits use $Z_{\text{in}} = a^2Z_L$.
+</Callout>
+
+<Callout kind="tip" title="Check with the impedance ratio, and remember 4.44">
+A quick sanity check: the impedance ratio is the turns ratio **squared**, so a $10{:}1$ transformer makes $8\ \Omega$ look like $800\ \Omega$, not $80\ \Omega$. For line-loss problems, the fraction of power lost is $P R_{\text{line}}/V^2$, which makes the $1/V^2$ scaling obvious before you compute anything. And the transformer EMF equation $V_{\text{rms}} = 4.44fN\Phi_0$ ($4.44 = 2\pi/\sqrt2$) is the one-line way to size a core or find turns per volt.
+</Callout>
+
+<Callout kind="warning">
+- Flipping the current ratio: current goes **down** when voltage goes up.
+- Computing line loss as $V^2/R_{\text{line}}$ with the transmission voltage; most of that voltage is across the load, not the line. Use $I^2R_{\text{line}}$.
+- Expecting a transformer to work on DC.
+- Using the turns ratio (not its square) to reflect an impedance.
+- Treating a real transformer's output power as equal to its input; divide by the efficiency.
+- Thinking the core flux grows with the load current; in an ideal transformer it is set by $V/(N\omega)$.
+</Callout>
+
+## Further reading
+
+- OpenStax, *University Physics Volume 2*, [§15.6 Transformers](https://openstax.org/books/university-physics-volume-2/pages/15-6-transformers): derivation of the transformer equations and the case for high-voltage transmission.
+- OpenStax, *University Physics Volume 2*, [Chapter 15 Key Equations](https://openstax.org/books/university-physics-volume-2/pages/15-key-equations): the AC and transformer formula sheet for the chapter.
+- MIT OCW 8.02T, [Chapter 12: Alternating-Current Circuits (PDF)](https://www.ocw.mit.edu/courses/8-02t-electricity-and-magnetism-spring-2005/77f396b6d9907db677e2b94da90613be_cha12ac_circuits.pdf): the transformer section and step-up/step-down problems.
+- HyperPhysics, [Transformer](https://hyperphysics.gsu.edu/hbase/magnetic/transf.html): ideal transformer relations, a calculator, and a follow-up on primary-winding losses.

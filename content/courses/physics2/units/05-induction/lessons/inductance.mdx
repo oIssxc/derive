@@ -1,8 +1,154 @@
 ---
 id: physics2.inductance
 title: Mutual inductance and self-inductance
-status: planned
+status: ready
 prerequisites:
   - physics2.faraday-lenz
-estMinutes: 25
+estMinutes: 50
+description: Quantify how a changing current in one coil induces an emf in another (mutual inductance) or in itself (self-inductance), compute L for solenoids, toroids and coax, and find the energy stored in the magnetic field.
+flags: [important-ee]
+summary:
+  - label: Mutual inductance
+    tex: 'M = \frac{N_2\Phi_{21}}{I_1} = \frac{N_1\Phi_{12}}{I_2},\qquad \mathcal{E}_2 = -M\frac{dI_1}{dt}'
+  - label: Self-inductance
+    tex: 'L = \frac{N\Phi}{I},\qquad \mathcal{E}_L = -L\frac{dI}{dt}'
+  - label: Long solenoid
+    tex: 'L = \frac{\mu_0N^2A}{\ell} = \mu_0n^2A\ell'
+  - label: Toroid (rectangular cross-section)
+    tex: 'L = \frac{\mu_0N^2h}{2\pi}\ln\frac{b}{a}'
+  - label: Coaxial cable (per length)
+    tex: '\frac{L}{\ell} = \frac{\mu_0}{2\pi}\ln\frac{b}{a}'
+  - label: Energy in an inductor
+    tex: 'U_L = \tfrac12 LI^2'
+  - label: Magnetic energy density
+    tex: 'u_B = \frac{B^2}{2\mu_0}'
 ---
+
+## The idea: current that resists changing
+
+Faraday's law says a changing magnetic flux induces an emf. A current makes a magnetic field, so a **changing current** makes a changing flux, and that flux can pass through two places:
+
+- through a **second coil** nearby, inducing an emf there. That is **mutual inductance**, the principle of every transformer, wireless charger and current clamp;
+- back through **the same coil** that carries the current. That is **self-inductance**. By Lenz's law the self-induced emf opposes the change, so an inductor acts like electrical inertia: it does not care how big the current is, only how fast it changes.
+
+Because the field is proportional to the current (no iron, no saturation), the flux linkage $N\Phi$ is proportional to the current too. The constant of proportionality depends only on geometry and materials. That constant is the inductance.
+
+<Definition term="Mutual inductance">
+If current $I_1$ in coil 1 produces flux $\Phi_{21}$ through each of the $N_2$ turns of coil 2, the mutual inductance is $M_{21} = N_2\Phi_{21}/I_1$. A changing $I_1$ induces $\mathcal{E}_2 = -M_{21}\,dI_1/dt$ in coil 2. The SI unit is the **henry**, $1\ \text{H} = 1\ \text{V}\cdot\text{s/A} = 1\ \text{Wb/A}$.
+</Definition>
+
+<Theorem name="Reciprocity of mutual inductance">
+For any two circuits $M_{12} = M_{21} = M$: a current in coil 2 links coil 1 exactly as strongly as the same current in coil 1 links coil 2. (It follows from the Neumann formula, or from the energy of the two-coil system.) So you may compute $M$ in whichever direction is easier.
+</Theorem>
+
+<Definition term="Self-inductance">
+For a coil of $N$ turns carrying current $I$ with flux $\Phi$ through each turn, $L = N\Phi/I$. The self-induced emf is $\mathcal{E}_L = -L\,dI/dt$. An ideal inductor in a circuit has voltage $v_L = L\,di/dt$ across it, with the higher potential at the end where the current enters when the current is increasing.
+</Definition>
+
+<Theorem name="Energy stored in an inductor and in a magnetic field">
+Building the current from $0$ to $I$ requires the source to do work against the back emf, $P = Li\,di/dt$, so
+$$
+U_L = \int_0^I L\,i\,di = \tfrac12 LI^2 .
+$$
+That energy lives in the magnetic field, with energy density
+$$
+u_B = \frac{B^2}{2\mu_0}\qquad\text{(J/m}^3\text{)},
+$$
+the magnetic twin of $u_E = \tfrac12\varepsilon_0E^2$. Integrating $u_B$ over all space gives back $\tfrac12LI^2$.
+</Theorem>
+
+<KeyIdea>Inductance is flux linkage per ampere, it depends only on geometry, and it makes a coil oppose changes in its current while storing energy $\tfrac12LI^2$ in its magnetic field.</KeyIdea>
+
+### How to find an inductance
+
+1. **Assume a current** $I$ in the coil (for $M$, in whichever coil makes the field easy to find).
+2. **Find $B$** from Ampère's law (solenoid, toroid, coax) or Biot-Savart (loops).
+3. **Find the flux** through one turn, $\Phi = \int \vec B\cdot d\vec A$; integrate if $B$ varies across the area.
+4. **Multiply by the number of turns** that the flux links and divide by $I$. The current must cancel; if it does not, something is wrong.
+5. **Alternative:** compute the field energy $U = \int u_B\,dV$ and set $L = 2U/I^2$. This is often easier when $B$ varies with position.
+
+## Worked examples
+
+<WorkedExample title="Inductance and stored energy of a solenoid, two ways">
+A solenoid has $N = 500$ turns, length $\ell = 20.0$ cm and radius $r = 1.00$ cm. Find its inductance and the energy stored when it carries $2.00$ A. Check the energy with $u_B$.
+
+<Solution>
+The cross-sectional area is $A = \pi r^2 = 3.14\times10^{-4}\ \text{m}^2$. Inside a long solenoid $B = \mu_0NI/\ell$ is uniform, so the flux linkage is $N\Phi = N(\mu_0NI/\ell)A$ and
+$$
+L = \frac{\mu_0N^2A}{\ell} = \frac{(4\pi\times10^{-7})(500)^2(3.14\times10^{-4})}{0.200} = 4.93\times10^{-4}\ \text{H} = 0.493\ \text{mH}.
+$$
+Stored energy: $U = \tfrac12(4.93\times10^{-4})(2.00)^2 = 9.87\times10^{-4}$ J.
+
+Check: $B = \mu_0(N/\ell)I = (4\pi\times10^{-7})(2500)(2.00) = 6.28\times10^{-3}$ T, so $u_B = B^2/2\mu_0 = 15.7\ \text{J/m}^3$. The interior volume is $A\ell = 6.28\times10^{-5}\ \text{m}^3$, giving $U = 9.87\times10^{-4}$ J. The two routes agree, as they must (ignoring the small fringe field at the ends).
+</Solution>
+</WorkedExample>
+
+<WorkedExample title="Coaxial cable inductance from field energy (calculus)">
+A coaxial cable has an inner conductor of radius $a = 0.450$ mm and a thin outer conductor of radius $b = 1.48$ mm, carrying equal and opposite currents $I$ (current on the surface of the inner conductor, as at high frequency). Find the inductance per metre.
+
+<Solution>
+Ampère's law with a circle of radius $r$ between the conductors gives $B = \mu_0I/(2\pi r)$ for $a < r < b$, and $B = 0$ outside (the enclosed current is zero) and inside the inner conductor (no current enclosed). The energy in a cylindrical shell of radius $r$, thickness $dr$ and length $\ell$ is
+$$
+dU = \frac{B^2}{2\mu_0}\,(2\pi r\ell\,dr) = \frac{\mu_0I^2\ell}{4\pi}\,\frac{dr}{r}.
+$$
+Integrate across the gap:
+$$
+U = \frac{\mu_0I^2\ell}{4\pi}\int_a^b\frac{dr}{r} = \frac{\mu_0I^2\ell}{4\pi}\ln\frac{b}{a}.
+$$
+Setting $U = \tfrac12LI^2$:
+$$
+\frac{L}{\ell} = \frac{\mu_0}{2\pi}\ln\frac{b}{a} = (2.00\times10^{-7})\ln\frac{1.48}{0.450} = 2.38\times10^{-7}\ \text{H/m} = 238\ \text{nH/m}.
+$$
+That is close to the datasheet value for RG-58 coax (about $250$ nH/m). Note that $L$ depends only on the **ratio** $b/a$, and only logarithmically.
+</Solution>
+</WorkedExample>
+
+<WorkedExample title="Mutual inductance of a pickup coil inside a solenoid">
+A long solenoid with $n_1 = 2000$ turns/m carries $I_1(t) = (3.00\ \text{A})\sin(120\pi t)$. A small coil of $N_2 = 50$ turns and radius $1.50$ cm sits inside it, coaxial with it. Find the mutual inductance and the peak emf in the small coil.
+
+<Solution>
+The solenoid's field $B_1 = \mu_0n_1I_1$ is uniform over the small coil, so
+$$
+M = \frac{N_2B_1A_2}{I_1} = \mu_0n_1N_2\pi r_2^2 = (4\pi\times10^{-7})(2000)(50)\pi(0.0150)^2 = 8.88\times10^{-5}\ \text{H}.
+$$
+Differentiate the current: $dI_1/dt = (3.00)(120\pi)\cos(120\pi t)$ A/s, with peak $1131$ A/s. So
+$$
+\mathcal{E}_{2,\max} = M\left(\frac{dI_1}{dt}\right)_{\max} = (8.88\times10^{-5})(1131) = 0.100\ \text{V}.
+$$
+Computing $M$ "the other way" (current in the small coil, flux through the solenoid) would be hard because the small coil's field is complicated, but reciprocity guarantees the same answer.
+</Solution>
+</WorkedExample>
+
+<WorkedExample title="Energy in an MRI magnet">
+A clinical MRI scanner has a $3.00$ T field filling roughly $1.0\ \text{m}^3$ of its bore. Estimate the stored energy.
+
+<Solution>
+$$
+u_B = \frac{B^2}{2\mu_0} = \frac{(3.00)^2}{2(4\pi\times10^{-7})} = 3.58\times10^{6}\ \text{J/m}^3,
+$$
+so roughly $U \approx 3.6$ MJ in the bore alone, comparable to the kinetic energy of a car at highway speed. This is why a **quench** (the superconductor suddenly turning resistive) is an emergency: megajoules must be dumped safely as heat in seconds.
+</Solution>
+</WorkedExample>
+
+<Callout kind="ee" title="Inductance is everywhere in EE hardware">
+Transformers, wireless phone chargers, RFID tags and current clamps all run on mutual inductance: the coupling coefficient $k = M/\sqrt{L_1L_2}$ (between 0 and 1) is the figure of merit, and a charging pad with $k \approx 0.5$ wastes far more than a transformer on a shared iron core with $k \approx 0.99$. Self-inductance is what a buck or boost converter uses to store energy for part of each switching cycle ($\tfrac12LI^2$ per cycle sets the inductor's size). And there is **parasitic** inductance: a few nanohenries per centimetre of PCB trace or component lead turns a fast $di/dt$ into voltage spikes, which is why decoupling capacitors sit right next to IC power pins and why power layouts keep current loops small.
+</Callout>
+
+<Callout kind="tip" title="Inductance scales as N squared, and a quick unit check">
+Doubling the turns of a coil on the same form quadruples $L$: the field doubles **and** it links twice as many turns. Mutual inductance scales as $N_1N_2$. For a unit check, $\mu_0$ is $4\pi\times10^{-7}$ H/m, so every inductance formula must be $\mu_0$ times a **length** (times dimensionless factors): $\mu_0N^2A/\ell$ and $\mu_0\ell\ln(b/a)/2\pi$ both pass. And a handy rule of thumb: $\mu_0/2\pi = 200$ nH/m, so straight wires and coax have inductances of a few hundred nanohenries per metre.
+</Callout>
+
+<Callout kind="warning">
+- Forgetting the factor $N$ in the flux linkage $N\Phi$, or using $N$ once in $B$ and forgetting it in the linkage (getting $N$ instead of $N^2$).
+- Using $B$ at one radius when $B$ varies across the area (toroids, coax, a wire next to a loop); integrate instead.
+- Thinking a large current means a large induced emf; the emf depends on $dI/dt$, not on $I$.
+- Getting the sign of $v_L$ wrong: when the current is increasing, the inductor's voltage opposes the increase (it acts like a battery pushing back).
+- Writing $u_B = B^2/\mu_0$ (missing the $\tfrac12$) or $u_B = \tfrac12\mu_0B^2$.
+- Assuming $M$ depends on which coil carries the current; it does not.
+</Callout>
+
+## Further reading
+
+- OpenStax, *University Physics Volume 2*, [Chapter 14 Inductance](https://openstax.org/books/university-physics-volume-2/pages/chapter-14): mutual and self-inductance, solenoid and toroid derivations, and magnetic field energy.
+- MIT OCW 8.02T, [Chapter 11: Inductance and Magnetic Energy (course notes)](https://ocw.mit.edu/courses/8-02t-electricity-and-magnetism-spring-2005/resources/chap11inductance): reciprocity, the energy method for coax and toroids, and solved problems.
+- OpenStax, *University Physics Volume 2*, [Chapter 14 key equations](https://openstax.org/books/university-physics-volume-2/pages/14-key-equations): a compact list of the inductance and energy formulas.

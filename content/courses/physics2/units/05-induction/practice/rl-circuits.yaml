@@ -1,0 +1,433 @@
+topic: physics2.rl-circuits
+problems:
+  - id: physics2.rl-circuits.p01
+    difficulty: 1
+    statement: 'A $9.00$ V battery is connected through a switch to a $20.0\ \Omega$ resistor and a $50.0$ mH inductor in series. Find (a) the time constant and (b) the current a long time after the switch closes.'
+    hints:
+      - >-
+        $\tau = L/R$.
+      - >-
+        After a long time the inductor acts as a plain wire.
+    steps:
+      - math: '\tau = \frac{L}{R} = \frac{0.0500}{20.0} = 2.50\times10^{-3}\ \text{s}'
+        why: The inductive time constant; H/Ω is seconds.
+        check: {type: quantity, expr: 'L/R', answer: '2.50 ms'}
+      - math: 'I_\infty = \frac{\mathcal{E}}{R} = \frac{9.00}{20.0} = 0.450\ \text{A}'
+        why: In steady state $di/dt = 0$, so the inductor has no voltage across it.
+        check: {type: quantity, expr: 'V/R', answer: '0.450 A'}
+    answer: '(a) $2.50$ ms; (b) $0.450$ A'
+    commonMistakes:
+      - >-
+        Writing $\tau = R/L$, which has units of inverse seconds.
+      - >-
+        Thinking the inductor limits the steady current; only $R$ does.
+    verify:
+      type: multi
+      parts:
+        - type: quantity
+          given: {V: '9.00 V', R: '20.0 Ohm', L: '50.0 mH'}
+          expr: 'L/R'
+          answer: '2.50 ms'
+        - type: quantity
+          given: {V: '9.00 V', R: '20.0 Ohm', L: '50.0 mH'}
+          expr: 'V/R'
+          answer: '0.450 A'
+
+  - id: physics2.rl-circuits.p02
+    difficulty: 1
+    statement: 'A $0.200$ H inductor and a $40.0\ \Omega$ resistor are switched onto a $12.0$ V source at $t = 0$. Find the current at $t = 10.0$ ms.'
+    hints:
+      - >-
+        $i(t) = (\mathcal{E}/R)(1 - e^{-t/\tau})$.
+      - >-
+        Here $\tau = 5.00$ ms, so $t = 2\tau$.
+    steps:
+      - math: '\tau = \frac{0.200}{40.0} = 5.00\ \text{ms},\qquad \frac{\mathcal{E}}{R} = 0.300\ \text{A}'
+        why: Time constant and final current.
+        check: {type: quantity, expr: 'L/R', answer: '5.00 ms'}
+      - math: 'i = 0.300\left(1 - e^{-2}\right) = 0.259\ \text{A}'
+        why: Growth curve of an RL circuit.
+    answer: '$0.259$ A'
+    commonMistakes:
+      - >-
+        Using $e^{-t/\tau}$ without the $1 -$, which describes decay, not growth.
+      - >-
+        Mixing milliseconds and seconds in the exponent; the exponent must be dimensionless.
+    verify:
+      type: quantity
+      given: {V: '12.0 V', R: '40.0 Ohm', L: '0.200 H', t: '10.0 ms'}
+      expr: 'V/R*(1 - exp(-R*t/L))'
+      answer: '0.259 A'
+
+  - id: physics2.rl-circuits.p03
+    difficulty: 1
+    statement: 'A $0.400$ H inductor carrying $2.00$ A is suddenly connected across an $8.00\ \Omega$ resistor (the source is removed). How long until the current has fallen to $0.500$ A?'
+    hints:
+      - >-
+        Decay: $i = I_0e^{-t/\tau}$ with $\tau = L/R$.
+      - >-
+        $e^{-t/\tau} = 1/4$, so $t = \tau\ln 4$.
+    steps:
+      - math: '\tau = \frac{0.400}{8.00} = 0.0500\ \text{s}'
+        why: Time constant of the discharge loop.
+        check: {type: quantity, expr: 'L/R', answer: '0.0500 s'}
+      - math: 't = \tau\ln\frac{I_0}{i} = (0.0500)\ln 4 = 6.93\times10^{-2}\ \text{s}'
+        why: Take the natural log of the decay law. Falling to a quarter takes two half-lives.
+    answer: '$t = 69.3$ ms'
+    commonMistakes:
+      - >-
+        Using $\log_{10}$ instead of the natural log.
+      - >-
+        Solving $e^{-t/\tau} = 0.500$ (the fraction left is $0.500/2.00 = 0.250$).
+    verify:
+      type: quantity
+      given: {L: '0.400 H', R: '8.00 Ohm', I0: '2.00 A', i1: '0.500 A'}
+      expr: 'L/R*log(I0/i1)'
+      answer: '69.3 ms'
+
+  - id: physics2.rl-circuits.p04
+    difficulty: 2
+    statement: 'A battery of emf $\mathcal{E}$ is connected at $t = 0$ to a resistor $R$ and an inductor $L$ in series. Write Kirchhoff''s loop rule as a differential equation for the current and solve it with $i(0) = 0$.'
+    hints:
+      - >-
+        Going around the loop: $\mathcal{E} - iR - L\,di/dt = 0$. This is first-order linear; separate variables.
+      - >-
+        Let $u = \mathcal{E}/R - i$; then $du/dt = -(R/L)u$, so $u$ decays exponentially.
+    steps:
+      - math: 'L\frac{di}{dt} + Ri = \mathcal{E}'
+        why: Loop rule; the inductor's voltage is $L\,di/dt$ in the direction that opposes the battery when the current increases.
+      - math: '\int_0^i\frac{di''}{\mathcal{E}/R - i''} = \int_0^t\frac{R}{L}\,dt'' \;\Rightarrow\; \ln\frac{\mathcal{E}/R}{\mathcal{E}/R - i} = \frac{Rt}{L}'
+        why: Separation of variables with the initial condition as the lower limit.
+      - math: 'i(t) = \frac{\mathcal{E}}{R}\left(1 - e^{-Rt/L}\right)'
+        why: Exponentiate and solve for $i$. Check, at $t = 0$ it is $0$ and as $t\to\infty$ it is $\mathcal{E}/R$.
+        check:
+          type: ode
+          var: t
+          func: y
+          ode: "L*y' + R*y = Ef"
+          solution: 'Ef/R*(1 - exp(-R*t/L))'
+          ics: {"y(0)": 0}
+          domain: [0.1, 3]
+    answer: '$i(t) = \dfrac{\mathcal{E}}{R}\left(1 - e^{-Rt/L}\right)$'
+    commonMistakes:
+      - >-
+        Getting the sign of $L\,di/dt$ wrong in the loop rule, which gives a solution that grows without bound.
+      - >-
+        Forgetting the integration constant, which is fixed by $i(0) = 0$.
+    verify:
+      type: ode
+      var: t
+      func: y
+      ode: "L*y' + R*y = Ef"
+      solution: 'Ef/R*(1 - exp(-R*t/L))'
+      ics: {"y(0)": 0}
+      domain: [0.1, 3]
+
+  - id: physics2.rl-circuits.p05
+    difficulty: 2
+    statement: 'A $24.0$ V source is switched onto a $12.0\ \Omega$ resistor in series with a $0.600$ H inductor. Find (a) the rate $di/dt$ at the instant the switch closes and (b) the time at which the voltage across the inductor equals the voltage across the resistor.'
+    hints:
+      - >-
+        At $t = 0^+$ the current is still zero, so the whole $24.0$ V is across the inductor.
+      - >-
+        $v_L = \mathcal{E}e^{-t/\tau}$ and $v_R = \mathcal{E}(1 - e^{-t/\tau})$; set them equal.
+    steps:
+      - math: '\left.\frac{di}{dt}\right\rvert_{0^+} = \frac{\mathcal{E}}{L} = \frac{24.0}{0.600} = 40.0\ \text{A/s}'
+        why: With $i = 0$ there is no drop across $R$, so $L\,di/dt = \mathcal{E}$.
+        check: {type: quantity, expr: 'V/L', answer: '40.0 A/s'}
+      - math: 'e^{-t/\tau} = 1 - e^{-t/\tau}\;\Rightarrow\; e^{-t/\tau} = \tfrac12'
+        why: Equal voltages means each is half the source.
+      - math: 't = \tau\ln 2 = (0.0500)(0.693) = 3.47\times10^{-2}\ \text{s}'
+        why: With $\tau = 0.600/12.0 = 0.0500$ s.
+        check: {type: quantity, expr: 'L/R*log(2)', answer: '34.7 ms'}
+    answer: '(a) $40.0$ A/s; (b) $34.7$ ms'
+    commonMistakes:
+      - >-
+        Using $di/dt = \mathcal{E}/R$, which is a current, not a rate.
+      - >-
+        Thinking the voltages are equal at $t = \tau$ (at $\tau$ the inductor has $37\,\%$, the resistor $63\,\%$).
+    verify:
+      type: multi
+      parts:
+        - type: quantity
+          given: {V: '24.0 V', R: '12.0 Ohm', L: '0.600 H'}
+          expr: 'V/L'
+          answer: '40.0 A/s'
+        - type: quantity
+          given: {V: '24.0 V', R: '12.0 Ohm', L: '0.600 H'}
+          expr: 'L/R*log(2)'
+          answer: '34.7 ms'
+
+  - id: physics2.rl-circuits.p06
+    difficulty: 2
+    statement: 'A $12.0$ V battery, a $4.00\ \Omega$ resistor and a $0.800$ H inductor are connected in series at $t = 0$. At $t = \tau$, find (a) the current and (b) the energy stored in the inductor. (c) What fraction of the final stored energy is that?'
+    hints:
+      - >-
+        $i(\tau) = (\mathcal{E}/R)(1 - e^{-1})$.
+      - >-
+        $U = \tfrac12Li^2$, and the fraction is $(1 - e^{-1})^2$.
+    steps:
+      - math: 'i(\tau) = 3.00\left(1 - e^{-1}\right) = 1.90\ \text{A}'
+        why: Final current $3.00$ A times the one-time-constant factor $0.632$.
+        check: {type: quantity, expr: 'V/R*(1 - exp(-1))', answer: '1.90 A'}
+      - math: 'U = \tfrac12(0.800)(1.896)^2 = 1.44\ \text{J}'
+        why: Energy stored in the inductor's field.
+        check: {type: quantity, expr: 'L*(V/R*(1 - exp(-1)))**2/2', answer: '1.44 J'}
+      - math: '\frac{U}{U_\infty} = \left(1 - e^{-1}\right)^2 = 0.400 = 40.0\,\%'
+        why: Energy goes as $i^2$, so it lags the current; $U_\infty = \tfrac12(0.800)(3.00)^2 = 3.60$ J.
+        check: {type: quantity, expr: '(L*(V/R*(1 - exp(-1)))**2/2)/(L*(V/R)**2/2)', answer: '40.0 percent'}
+    answer: '(a) $1.90$ A; (b) $1.44$ J; (c) $40.0\,\%$'
+    commonMistakes:
+      - >-
+        Assuming the energy is $63\,\%$ of its final value at $t = \tau$; that is the current.
+      - >-
+        Using the final current $3.00$ A in $\tfrac12Li^2$.
+    verify:
+      type: multi
+      parts:
+        - type: quantity
+          given: {V: '12.0 V', R: '4.00 Ohm', L: '0.800 H'}
+          expr: 'V/R*(1 - exp(-1))'
+          answer: '1.90 A'
+        - type: quantity
+          given: {V: '12.0 V', R: '4.00 Ohm', L: '0.800 H'}
+          expr: 'L*(V/R*(1 - exp(-1)))**2/2'
+          answer: '1.44 J'
+        - type: quantity
+          given: {V: '12.0 V', R: '4.00 Ohm', L: '0.800 H'}
+          expr: '(L*(V/R*(1 - exp(-1)))**2/2)/(L*(V/R)**2/2)'
+          answer: '40.0 percent'
+
+  - id: physics2.rl-circuits.p07
+    difficulty: 2
+    statement: 'To measure an unknown inductor, a technician puts it in series with a $100\ \Omega$ resistor (which dominates the circuit''s resistance) and drives the pair with a square wave. On an oscilloscope, the current reaches $90.0\,\%$ of its final value $4.60$ ms after each rising edge. Find $L$.'
+    hints:
+      - >-
+        $1 - e^{-t/\tau} = 0.900$ gives $t = \tau\ln 10$.
+      - >-
+        Then $L = R\tau$.
+    steps:
+      - math: 'e^{-t/\tau} = 0.100\;\Rightarrow\;\tau = \frac{t}{\ln 10} = \frac{4.60\ \text{ms}}{2.303} = 2.00\ \text{ms}'
+        why: Solve the growth curve for the time constant.
+        check: {type: quantity, expr: 't/log(10)', answer: '2.00 ms'}
+      - math: 'L = R\tau = (100)(2.00\times10^{-3}) = 0.200\ \text{H}'
+        why: $\tau = L/R$.
+    answer: '$L = 0.200$ H'
+    commonMistakes:
+      - >-
+        Using $t = \tau$ for the $90\,\%$ point; one time constant only reaches $63.2\,\%$.
+      - >-
+        Using $\ln 0.9$ instead of $\ln 0.1$: the fraction **remaining** is $0.100$.
+    verify:
+      type: quantity
+      given: {R: '100 Ohm', t: '4.60 ms'}
+      expr: 'R*t/log(10)'
+      answer: '0.200 H'
+
+  - id: physics2.rl-circuits.p08
+    difficulty: 2
+    statement: 'A solenoid valve coil has resistance $48.0\ \Omega$ and inductance $0.360$ H and is switched onto $24.0$ V. The valve plunger pulls in when the coil current reaches $0.350$ A. How long after switch-on does the valve open?'
+    hints:
+      - >-
+        Find the final current and $\tau$, then solve $i(t) = 0.350$ A.
+      - >-
+        $1 - e^{-t/\tau} = 0.350/0.500 = 0.700$.
+    steps:
+      - math: 'I_\infty = \frac{24.0}{48.0} = 0.500\ \text{A},\qquad \tau = \frac{0.360}{48.0} = 7.50\ \text{ms}'
+        why: Final current and time constant of the coil.
+        check: {type: quantity, expr: 'L/R', answer: '7.50 ms'}
+      - math: 'e^{-t/\tau} = 0.300\;\Rightarrow\; t = \tau\ln\frac{1}{0.300} = (7.50)(1.204) = 9.03\ \text{ms}'
+        why: Invert the RL growth law with a natural log.
+    answer: '$t = 9.03$ ms'
+    commonMistakes:
+      - >-
+        Using $0.350$ A as the fraction instead of dividing by the final current.
+      - >-
+        Ignoring the inductance and assuming the valve opens instantly.
+    verify:
+      type: quantity
+      given: {V: '24.0 V', R: '48.0 Ohm', L: '0.360 H', Ip: '0.350 A'}
+      expr: 'L/R*log(1/(1 - Ip*R/V))'
+      answer: '9.03 ms'
+
+  - id: physics2.rl-circuits.p09
+    difficulty: 3
+    statement: 'A $10.0$ V battery is connected at $t = 0$ to a $5.00\ \Omega$ resistor and a $0.500$ H inductor in series. Over the first time constant ($0 \le t \le \tau$), find (a) the energy supplied by the battery, (b) the energy stored in the inductor at $t = \tau$, and (c) the energy dissipated in the resistor. Verify (c) by integrating $i^2R$.'
+    hints:
+      - >-
+        The battery delivers power $\mathcal{E}i$; integrate $\mathcal{E}\cdot I_\infty(1 - e^{-t/\tau})$ from $0$ to $\tau$.
+      - >-
+        $\int_0^\tau(1 - e^{-t/\tau})\,dt = \tau/e$. The heat is what is left after storage.
+    steps:
+      - math: 'I_\infty = 2.00\ \text{A},\qquad \tau = 0.100\ \text{s}'
+        why: $\mathcal{E}/R$ and $L/R$.
+        check: {type: quantity, expr: 'L/R', answer: '0.100 s'}
+      - math: 'W_b = \int_0^\tau\mathcal{E}I_\infty\left(1 - e^{-t/\tau}\right)dt = \frac{\mathcal{E}I_\infty\tau}{e} = \frac{(10.0)(2.00)(0.100)}{e} = 0.736\ \text{J}'
+        why: Energy is the time integral of the battery's power.
+        check: {type: definite, var: t, integrand: '20*(1 - exp(-10*t))', lower: 0, upper: 0.1, value: '2*exp(-1)'}
+      - math: 'U = \tfrac12LI_\infty^2\left(1 - e^{-1}\right)^2 = \tfrac12(0.500)(2.00)^2(0.632)^2 = 0.400\ \text{J}'
+        why: Energy stored in the field at $t = \tau$.
+        check: {type: quantity, expr: 'L*(V/R)**2*(1 - exp(-1))**2/2', answer: '0.400 J'}
+      - math: 'Q = W_b - U = 0.736 - 0.400 = 0.336\ \text{J}'
+        why: Conservation of energy.
+        check: {type: quantity, expr: 'V**2*L/R**2*exp(-1) - L*(V/R)**2*(1 - exp(-1))**2/2', answer: '0.336 J'}
+      - math: 'Q = \int_0^{0.100}(5.00)\left[2.00\left(1 - e^{-10t}\right)\right]^2dt = 0.336\ \text{J}'
+        why: Direct check by Joule heating, $P = i^2R$, integrated over time.
+        check: {type: definite, var: t, integrand: '5*(2*(1 - exp(-10*t)))**2', lower: 0, upper: 0.1, value: '2 - 4*(1 - exp(-1)) + (1 - exp(-2))'}
+    answer: '(a) $0.736$ J; (b) $0.400$ J; (c) $0.336$ J'
+    commonMistakes:
+      - >-
+        Using the final current to compute the battery's energy as $\mathcal{E}I_\infty\tau$; the current is smaller early on.
+      - >-
+        Assuming half the battery's energy is stored and half dissipated; that is only true for the complete transient of an RC charge, not part of an RL rise.
+    verify:
+      type: multi
+      parts:
+        - type: quantity
+          given: {V: '10.0 V', R: '5.00 Ohm', L: '0.500 H'}
+          expr: 'V**2*L/R**2*exp(-1)'
+          answer: '0.736 J'
+        - type: quantity
+          given: {V: '10.0 V', R: '5.00 Ohm', L: '0.500 H'}
+          expr: 'L*(V/R)**2*(1 - exp(-1))**2/2'
+          answer: '0.400 J'
+        - type: quantity
+          given: {V: '10.0 V', R: '5.00 Ohm', L: '0.500 H'}
+          expr: 'V**2*L/R**2*exp(-1) - L*(V/R)**2*(1 - exp(-1))**2/2'
+          answer: '0.336 J'
+
+  - id: physics2.rl-circuits.p10
+    difficulty: 3
+    statement: 'A transistor drives a motor-brake coil ($L = 0.250$ H, $R = 50.0\ \Omega$) from $24.0$ V. (a) Without protection, the transistor turns off and the current drops to zero in about $2.00\ \mu$s. Estimate the induced emf. (b) With a flyback diode across the coil (ignore its forward drop), how long does the current take to fall to $10.0\,\%$ of its initial value? (c) How much energy does the coil-and-diode loop dissipate in the whole decay?'
+    hints:
+      - >-
+        (a) $\lvert\mathcal{E}\rvert \approx L\,\Delta I/\Delta t$ with $I = 24.0/50.0$.
+      - >-
+        (b) The diode closes the loop through the coil's own resistance, so $\tau = L/R$. (c) All the stored energy becomes heat.
+    steps:
+      - math: 'I_0 = \frac{24.0}{50.0} = 0.480\ \text{A}'
+        why: Steady coil current before turn-off.
+        check: {type: quantity, expr: 'V/R', answer: '0.480 A'}
+      - math: '\lvert\mathcal{E}\rvert \approx \frac{(0.250)(0.480)}{2.00\times10^{-6}} = 6.00\times10^{4}\ \text{V}'
+        why: Faraday's law for the coil; a fast interruption means a huge $di/dt$.
+        check: {type: quantity, expr: 'L*V/R/dt', answer: '60.0 kV'}
+      - math: '\tau = \frac{0.250}{50.0} = 5.00\ \text{ms},\qquad t = \tau\ln 10 = 11.5\ \text{ms}'
+        why: The current now circulates through the diode and decays as $I_0e^{-t/\tau}$.
+        check: {type: quantity, expr: 'L/R*log(10)', answer: '11.5 ms'}
+      - math: 'Q = \tfrac12LI_0^2 = \tfrac12(0.250)(0.480)^2 = 2.88\times10^{-2}\ \text{J}'
+        why: The integral of $i^2R$ over the whole decay equals the stored energy.
+        check: {type: quantity, expr: 'L*(V/R)**2/2', answer: '28.8 mJ'}
+    answer: '(a) about $6.00\times10^{4}$ V; (b) $11.5$ ms; (c) $28.8$ mJ'
+    commonMistakes:
+      - >-
+        Thinking the voltage at turn-off is limited to the $24.0$ V supply; the inductor can produce far more.
+      - >-
+        Using the diode to compute $\tau$ as if it were a large resistor; with an ideal diode the only resistance is the coil's.
+    verify:
+      type: multi
+      parts:
+        - type: quantity
+          given: {V: '24.0 V', R: '50.0 Ohm', L: '0.250 H', dt: '2.00 us'}
+          expr: 'L*V/R/dt'
+          answer: '60.0 kV'
+        - type: quantity
+          given: {V: '24.0 V', R: '50.0 Ohm', L: '0.250 H', dt: '2.00 us'}
+          expr: 'L/R*log(10)'
+          answer: '11.5 ms'
+        - type: quantity
+          given: {V: '24.0 V', R: '50.0 Ohm', L: '0.250 H', dt: '2.00 us'}
+          expr: 'L*(V/R)**2/2'
+          answer: '28.8 mJ'
+
+  - id: physics2.rl-circuits.p11
+    difficulty: 3
+    statement: 'A $12.0$ V battery charges a $0.120$ H inductor through $R_1 = 4.00\ \Omega$. At $t_1 = 30.0$ ms (before steady state) a make-before-break switch removes the battery and $R_1$ and connects the inductor across $R_2 = 20.0\ \Omega$. Find (a) the current at $t_1$, (b) the magnitude of the voltage across the inductor just after switching, and (c) the current $10.0$ ms after switching.'
+    hints:
+      - >-
+        Charging: $\tau_1 = L/R_1$. The inductor current is continuous through the switch.
+      - >-
+        After switching, the same current flows through $R_2$, so $\lvert v_L\rvert = iR_2$; the decay has $\tau_2 = L/R_2$.
+    steps:
+      - math: '\tau_1 = \frac{0.120}{4.00} = 30.0\ \text{ms},\qquad i(t_1) = 3.00\left(1 - e^{-1}\right) = 1.90\ \text{A}'
+        why: Growth curve; $t_1$ is exactly one charging time constant.
+        check: {type: quantity, expr: 'V/R1*(1 - exp(-R1*t1/L))', answer: '1.90 A'}
+      - math: '\lvert v_L\rvert = i(t_1)R_2 = (1.896)(20.0) = 37.9\ \text{V}'
+        why: The current cannot jump, so it is forced through $R_2$; the inductor voltage reverses and exceeds the battery's.
+        check: {type: quantity, expr: 'V/R1*(1 - exp(-R1*t1/L))*R2', answer: '37.9 V'}
+      - math: '\tau_2 = \frac{0.120}{20.0} = 6.00\ \text{ms}'
+        why: The discharge loop contains only $R_2$.
+        check: {type: quantity, expr: 'L/R2', answer: '6.00 ms'}
+      - math: 'i = 1.896\,e^{-10.0/6.00} = 0.358\ \text{A}'
+        why: Exponential decay starting from the current at the switching instant.
+    answer: '(a) $1.90$ A; (b) $37.9$ V; (c) $0.358$ A'
+    commonMistakes:
+      - >-
+        Starting the decay from the final current $3.00$ A, which was never reached.
+      - >-
+        Using $R_1 + R_2$ or $R_1$ in the decay time constant.
+    verify:
+      type: multi
+      parts:
+        - type: quantity
+          given: {V: '12.0 V', R1: '4.00 Ohm', R2: '20.0 Ohm', L: '0.120 H', t1: '30.0 ms', t2: '10.0 ms'}
+          expr: 'V/R1*(1 - exp(-R1*t1/L))'
+          answer: '1.90 A'
+        - type: quantity
+          given: {V: '12.0 V', R1: '4.00 Ohm', R2: '20.0 Ohm', L: '0.120 H', t1: '30.0 ms', t2: '10.0 ms'}
+          expr: 'V/R1*(1 - exp(-R1*t1/L))*R2'
+          answer: '37.9 V'
+        - type: quantity
+          given: {V: '12.0 V', R1: '4.00 Ohm', R2: '20.0 Ohm', L: '0.120 H', t1: '30.0 ms', t2: '10.0 ms'}
+          expr: 'V/R1*(1 - exp(-R1*t1/L))*exp(-R2*t2/L)'
+          answer: '0.358 A'
+
+  - id: physics2.rl-circuits.p12
+    difficulty: 3
+    statement: 'An RL circuit ($R = 10.0\ \Omega$, $L = 0.500$ H, $i(0) = 0$) is driven by a ramp voltage $v(t) = kt$ with $k = 100$ V/s. (a) Solve $L\,di/dt + Ri = kt$. (b) Find the current at $t = 0.200$ s. (c) Show that for $t \gg \tau$ the current follows the ramp $kt/R$ but lags it by exactly $\tau$.'
+    hints:
+      - >-
+        Try a particular solution $i_p = At + B$, then add the homogeneous solution $Ce^{-t/\tau}$ and fix $C$ from $i(0) = 0$.
+      - >-
+        Matching terms gives $A = k/R$ and $B = -k\tau/R$.
+    steps:
+      - math: 'i_p = \frac{k}{R}(t - \tau),\qquad \tau = \frac{L}{R} = 0.0500\ \text{s}'
+        why: Substituting $At + B$ gives $LA + R(At + B) = kt$, so $RA = k$ and $LA + RB = 0$.
+        check: {type: quantity, expr: 'L/R', answer: '0.0500 s'}
+      - math: 'i(t) = \frac{k}{R}\left[t - \tau\left(1 - e^{-t/\tau}\right)\right]'
+        why: The homogeneous part $Ce^{-t/\tau}$ with $C = k\tau/R$ makes $i(0) = 0$.
+        check:
+          type: ode
+          var: t
+          func: y
+          ode: "L*y' + R*y = k*t"
+          solution: 'k/R*(t - L/R*(1 - exp(-R*t/L)))'
+          ics: {"y(0)": 0}
+          domain: [0.1, 3]
+      - math: 'i(0.200) = 10.0\left[0.200 - 0.0500\left(1 - e^{-4}\right)\right] = 1.51\ \text{A}'
+        why: Substitute; $k/R = 10.0$ A/s and $t/\tau = 4$.
+      - math: 't\gg\tau:\quad i \approx \frac{k}{R}(t - \tau)'
+        why: The exponential dies out, leaving the ramp shifted right by $\tau$. A first-order system tracks a ramp with a constant time lag.
+    answer: '(a) $i(t) = \dfrac{k}{R}\left[t - \tau\left(1 - e^{-t/\tau}\right)\right]$, $\tau = L/R$; (b) $1.51$ A; (c) the lag is $\tau = 50.0$ ms'
+    commonMistakes:
+      - >-
+        Leaving out the homogeneous solution, which violates $i(0) = 0$.
+      - >-
+        Assuming the current tracks $v/R$ with no lag.
+    verify:
+      type: multi
+      parts:
+        - type: ode
+          var: t
+          func: y
+          ode: "L*y' + R*y = k*t"
+          solution: 'k/R*(t - L/R*(1 - exp(-R*t/L)))'
+          ics: {"y(0)": 0}
+          domain: [0.1, 3]
+        - type: quantity
+          given: {k: '100 V/s', R: '10.0 Ohm', L: '0.500 H', t: '0.200 s'}
+          expr: 'k/R*(t - L/R*(1 - exp(-R*t/L)))'
+          answer: '1.51 A'
+        - type: quantity
+          given: {k: '100 V/s', R: '10.0 Ohm', L: '0.500 H', t: '0.200 s'}
+          expr: 'L/R'
+          answer: '50.0 ms'

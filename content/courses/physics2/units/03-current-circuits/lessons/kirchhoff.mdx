@@ -1,9 +1,150 @@
 ---
 id: physics2.kirchhoff
 title: Kirchhoff's rules
-status: planned
+status: ready
 prerequisites:
   - physics2.resistor-networks
   - precalc.cramers-rule
-estMinutes: 25
+estMinutes: 55
+description: Solve any DC network with the junction and loop rules, organise the work as node or mesh analysis, and use the Wheatstone bridge and meter-loading ideas that every measurement circuit depends on.
+flags: [important-ee]
+summary:
+  - label: Junction rule (charge conservation)
+    tex: '\sum I_{\text{in}} = \sum I_{\text{out}}'
+  - label: Loop rule (energy conservation)
+    tex: '\sum_{\text{loop}} \Delta V = 0'
+  - label: Sign conventions
+    tex: '\text{resistor along } I:\ -IR,\qquad \text{source from } - \text{ to } +:\ +\varepsilon'
+  - label: Node equation (sum of currents leaving node k)
+    tex: '\sum_j \frac{V_k - V_j}{R_{kj}} + \sum \frac{V_k - \varepsilon}{R} = 0'
+  - label: Equation count
+    tex: '\#\text{loops} = b - n + 1,\qquad \#\text{nodes} = n - 1'
+  - label: Wheatstone balance
+    tex: '\frac{R_1}{R_2} = \frac{R_3}{R_x} \;\Rightarrow\; R_x = \frac{R_2R_3}{R_1}'
+  - label: Bridge output near balance
+    tex: 'V_{\text{out}} \approx V_s\,\frac{\Delta R}{4R}'
 ---
+
+## The idea: charge and energy are bookkept
+
+Series and parallel reduction fails as soon as a network has two batteries in different branches, or a bridge that is neither series nor parallel. Kirchhoff's two rules always work, because they are just the two conservation laws written for a circuit.
+
+- **Charge does not pile up in a wire.** Whatever current flows into a junction must flow out.
+- **Potential is a single-valued function of position.** Walk around any closed loop, add up every rise and drop, and you are back where you started, so the total is zero. This is energy conservation for a test charge, and it holds because the electrostatic field is conservative.
+
+You guess a direction for every branch current, write enough independent equations, and solve the linear system. A negative answer simply means the real current flows opposite to your guess; you do **not** need to redo anything.
+
+<Theorem name="Kirchhoff's junction rule">
+At any junction (node), the sum of the currents entering equals the sum of the currents leaving: $\sum I_{\text{in}} = \sum I_{\text{out}}$.
+</Theorem>
+
+<Theorem name="Kirchhoff's loop rule">
+Around any closed loop the algebraic sum of the potential changes is zero: $\sum \Delta V = 0$. Crossing a resistor **in** the assumed current direction gives $-IR$ (against it, $+IR$). Crossing an emf from the $-$ terminal to the $+$ terminal gives $+\varepsilon$ (from $+$ to $-$, $-\varepsilon$), whatever the current direction.
+</Theorem>
+
+<Definition term="Node and mesh analysis">
+Two systematic ways to choose the unknowns. **Node analysis**: pick a ground node, make the other node voltages the unknowns, and write the junction rule at each with every branch current expressed as $(V_a - V_b)/R$; a circuit with $n$ nodes needs $n - 1$ equations. **Mesh analysis**: give each window of a planar circuit a circulating current and write the loop rule for each; a shared resistor carries the **difference** of its two mesh currents. A network with $b$ branches and $n$ nodes has $b - n + 1$ independent meshes.
+</Definition>
+
+<Definition term="Wheatstone bridge">
+Two voltage dividers ($R_1$ over $R_2$, and $R_3$ over $R_x$) fed by the same source, with a meter connected between their midpoints. The bridge is **balanced**, with no meter current, when the two midpoints are at the same potential, which happens exactly when $R_1/R_2 = R_3/R_x$. The balance condition does not depend on the source voltage or on the meter's resistance.
+</Definition>
+
+<KeyIdea>Every circuit obeys two bookkeeping rules: current in equals current out at each node, and the voltage changes around each loop add to zero; guess directions, write one independent equation per unknown, and let the signs of the answers tell you the true directions.</KeyIdea>
+
+### How to solve these
+
+1. **Draw and label** every node, and choose a direction for each branch current (or each mesh current). Do not try to guess correctly.
+2. **Count unknowns.** With branch currents, write $n - 1$ junction equations and $b - n + 1$ loop equations. With node voltages, write $n - 1$ junction equations only (usually the fastest by hand when sources share a common ground).
+3. **Walk each loop carefully**, applying the sign rules term by term. Write the drop as $-IR$ only when you walk **with** your assumed current.
+4. **Solve** by substitution or Cramer's rule. Keep units ($\Omega$, V, A) in mind: every term in a loop equation is a voltage.
+5. **Check**: the currents satisfy the junction rule you did not use, and the power delivered by sources equals the power dissipated ($\sum \varepsilon I = \sum I^2R$, counting a battery being charged as a negative source).
+
+## Worked examples
+
+<WorkedExample title="Two batteries in parallel branches (node analysis)">
+Three branches connect node $a$ (top) to node $b$ (bottom, ground). Branch 1: a $12.0$ V battery, $+$ terminal toward $a$, in series with $R_1 = 4.00\ \Omega$. Branch 2: $R_3 = 6.00\ \Omega$ alone. Branch 3: a $6.00$ V battery, $+$ toward $a$, in series with $R_2 = 2.00\ \Omega$. Find every current.
+
+<Solution>
+There are only two nodes, so a single node equation does the job. Let $V$ be the potential of $a$. Sum the currents **leaving** $a$ through each branch:
+$$
+\frac{V - 12.0}{4.00} + \frac{V}{6.00} + \frac{V - 6.00}{2.00} = 0 .
+$$
+Multiply by $12$: $3V - 36 + 2V + 6V - 36 = 0$, so $V = 72/11 = 6.55$ V.
+
+Branch currents: the $12$ V battery delivers $(12.0 - 6.55)/4.00 = 1.36$ A up into $a$; $R_3$ carries $6.55/6.00 = 1.09$ A down; branch 3 carries $(6.55 - 6.00)/2.00 = 0.273$ A **down through the $6.00$ V battery**, from its $+$ terminal to its $-$ terminal, so that battery is being charged. Check: $1.36 = 1.09 + 0.273$.
+
+Power check: the $12$ V source supplies $(12.0)(1.364) = 16.4$ W. Dissipation $(1.364)^2(4) + (1.091)^2(6) + (0.273)^2(2) = 7.44 + 7.14 + 0.15 = 14.7$ W, and the $6$ V battery absorbs $(6.00)(0.273) = 1.64$ W. Total $16.4$ W.
+</Solution>
+</WorkedExample>
+
+<WorkedExample title="Mesh currents and Cramer's rule">
+A planar circuit has two windows. The left mesh contains a $10.0$ V source and $R_1 = 2.00\ \Omega$; the right mesh contains $R_2 = 3.00\ \Omega$ and a $5.00$ V source; $R_3 = 4.00\ \Omega$ is the shared middle branch. With clockwise mesh currents $i_1$ (left) and $i_2$ (right), the $10.0$ V source raises the potential in the direction of $i_1$, and $i_2$ crosses the $5.00$ V source from $+$ to $-$. Find the current in $R_3$.
+
+<Solution>
+The shared resistor carries $i_1 - i_2$ in the direction of $i_1$. Loop rule for each mesh:
+$$
+\begin{aligned}
+10.0 - 2.00\,i_1 - 4.00\,(i_1 - i_2) &= 0 &&\Rightarrow\; 6i_1 - 4i_2 = 10,\\
+-4.00\,(i_2 - i_1) - 3.00\,i_2 - 5.00 &= 0 &&\Rightarrow\; -4i_1 + 7i_2 = -5 .
+\end{aligned}
+$$
+The coefficient matrix is symmetric (a hallmark of mesh equations: diagonal = total resistance of the mesh, off-diagonal = minus the shared resistance). Its determinant is $D = 42 - 16 = 26$, so
+$$
+i_1 = \frac{(10)(7) - (-4)(-5)}{26} = \frac{50}{26} = 1.92\ \text{A},\qquad i_2 = \frac{(6)(-5) - (-4)(10)}{26} = \frac{10}{26} = 0.385\ \text{A}.
+$$
+The current in $R_3$ is $i_1 - i_2 = 1.54$ A, in the direction of $i_1$. Two unknowns replaced the three branch currents you would need with the junction rule.
+</Solution>
+</WorkedExample>
+
+<WorkedExample title="A strain-gauge bridge and its sensitivity (calculus)">
+A load cell uses a quarter bridge: three fixed $350\ \Omega$ resistors and one $350\ \Omega$ strain gauge, excited by $V_s = 5.00$ V. Under load the gauge's resistance rises by $\Delta R = 0.700\ \Omega$ (strain of $1000$ microstrain with a gauge factor of $2.0$). Find the bridge output, and the sensitivity $dV_{\text{out}}/dR_g$ at balance.
+
+<Solution>
+Each side is a voltage divider. With the gauge $R_g$ in the lower position of one side and the other side fixed at $V_s/2$:
+$$
+V_{\text{out}} = V_s\left(\frac{R_g}{R + R_g} - \frac{1}{2}\right) = V_s\,\frac{\Delta R}{2(2R + \Delta R)} .
+$$
+Substituting, $V_{\text{out}} = (5.00)(0.700)/(2 \cdot 700.7) = 2.50$ mV, a tiny signal on top of a $2.5$ V common level, which is why bridges feed instrumentation amplifiers.
+
+The sensitivity is the derivative
+$$
+\frac{dV_{\text{out}}}{dR_g} = V_s\,\frac{R}{(R + R_g)^2}\;\xrightarrow{\;R_g = R\;}\; \frac{V_s}{4R} = \frac{5.00}{1400} = 3.57\ \text{mV}/\Omega .
+$$
+So to first order $V_{\text{out}} \approx V_s\,\Delta R/(4R)$, and the linearisation error here is only $0.1\,\%$. Doubling the excitation doubles the sensitivity (at the cost of self-heating), and using two or four active gauges multiplies it by two or four.
+</Solution>
+</WorkedExample>
+
+<WorkedExample title="A voltmeter that changes what it measures">
+Two $1.00$ MΩ resistors form a divider across $9.00$ V. A digital multimeter with a $10.0$ MΩ input resistance is placed across the lower resistor. What does it read, and what is the error?
+
+<Solution>
+Unloaded, the midpoint is at $4.50$ V. The meter is in parallel with the lower resistor:
+$$
+R_{\text{low}} = \frac{(1.00)(10.0)}{11.0} = 0.909\ \text{M}\Omega,\qquad V = 9.00\,\frac{0.909}{1.00 + 0.909} = 4.29\ \text{V},
+$$
+a $4.8\,\%$ low reading. The meter "sees" a source with Thevenin resistance $1.00 \parallel 1.00 = 0.500$ MΩ, and the fractional error is about $R_{\text{Th}}/R_{\text{meter}} = 5\,\%$. On a kilohm-level circuit the same meter would be harmless. An ammeter has the mirror-image problem: its own resistance adds in series and lowers the current it reports.
+</Solution>
+</WorkedExample>
+
+<Callout kind="ee" title="Node analysis is what SPICE does">
+Circuit simulators such as SPICE build exactly the node equations you wrote above, in matrix form $\mathbf{G}\mathbf{v} = \mathbf{i}$, where $\mathbf{G}$ is the conductance matrix (diagonal: sum of conductances at a node; off-diagonal: minus the conductance between two nodes). Nonlinear parts like diodes and transistors are linearised and the same system is solved again and again. In the lab, Wheatstone bridges sit inside load cells, pressure sensors, RTD thermometers and hot-wire anemometers, and the meter-loading rule ($R_{\text{meter}} \gg R_{\text{Th}}$ for voltmeters, $R_{\text{meter}} \ll$ circuit resistance for ammeters) decides which instrument and probe you may use.
+</Callout>
+
+<Callout kind="tip" title="Measure twice with different meters to undo loading">
+If you suspect loading, read the same voltage with two meters of different input resistance, $R_a$ and $R_b$. Each reading obeys $V = V_{\text{Th}}R_m/(R_m + R_{\text{Th}})$, so two readings give two equations for the two unknowns $V_{\text{Th}}$ and $R_{\text{Th}}$: you recover the true open-circuit voltage without a better meter. And for any answer, check the junction you did not write an equation for; if it fails, a sign in a loop equation is wrong.
+</Callout>
+
+<Callout kind="warning">
+- Flipping the sign of an emf because the current flows "backwards" through it; the emf sign depends only on which terminal you cross first.
+- Writing $-IR$ while walking **against** the assumed current (it should be $+IR$).
+- Writing one equation per junction and per loop you can see; only $n - 1$ junction and $b - n + 1$ loop equations are independent.
+- Forgetting that a shared mesh resistor carries $i_1 - i_2$, not $i_1$ or $i_2$.
+- Discarding a negative current or "fixing" it by redoing the problem; it just means the true direction is opposite.
+- Assuming a balanced bridge's balance depends on the source voltage or on the galvanometer's resistance; it does not.
+</Callout>
+
+## Further reading
+
+- OpenStax, *University Physics Volume 2*, [§10.3 Kirchhoff's Rules](https://openstax.org/books/university-physics-volume-2/pages/10-3-kirchhoffs-rules): sign conventions, how many equations are independent, multi-loop examples with power checks.
+- J. Svoboda, Clarkson University ES250, [The Wheatstone bridge](https://lin-web.clarkson.edu/~jsvoboda/Syllabi/ES250/dcCkts/Wheatstone.pdf): the balance condition derived from node equations and its use to measure an unknown resistance.

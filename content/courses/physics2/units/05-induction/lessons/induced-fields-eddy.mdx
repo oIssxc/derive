@@ -1,8 +1,141 @@
 ---
 id: physics2.induced-fields-eddy
 title: Induced electric fields and eddy currents
-status: planned
+status: ready
 prerequisites:
   - physics2.faraday-lenz
-estMinutes: 25
+estMinutes: 50
+description: A changing magnetic field creates a curling, non-conservative electric field even in empty space; in solid conductors it drives eddy currents that brake, heat and detect metal.
+summary:
+  - label: "Faraday's law as a field law"
+    tex: '\oint\vec E\cdot d\vec\ell = -\frac{d\Phi_B}{dt}'
+  - label: Field inside a uniform changing region (r < R)
+    tex: 'E = \frac{r}{2}\left\lvert\frac{dB}{dt}\right\rvert'
+  - label: Field outside (r > R)
+    tex: 'E = \frac{R^2}{2r}\left\lvert\frac{dB}{dt}\right\rvert'
+  - label: Long solenoid
+    tex: 'B = \mu_0 nI \;\Rightarrow\; E(r<R) = \frac{\mu_0 n r}{2}\left\lvert\frac{dI}{dt}\right\rvert'
+  - label: Eddy loss in a thin disk (radius a, thickness h)
+    tex: 'P = \frac{\pi\sigma h a^4}{8}\left(\frac{dB}{dt}\right)^2'
+  - label: Lamination loss per volume (sheet thickness d, sinusoidal B)
+    tex: '\frac{\bar P}{V} = \frac{\sigma d^2\omega^2B_0^2}{24}'
+  - label: Magnetic braking
+    tex: 'F = -bv \;\Rightarrow\; v = v_0e^{-bt/m}'
 ---
+
+## The idea: a changing B makes a curling E
+
+Faraday's law says the emf around a loop is $-d\Phi_B/dt$. But an emf is the work done per unit charge going around, so **something must push the charges**. For a stationary loop in a changing field, the magnetic force $q\vec v\times\vec B$ can't do it (the charges start at rest). The pusher is an **electric field**, created by the changing magnetic field itself.
+
+This induced electric field is unlike the field of a point charge. Its lines have no beginning or end: they **curl around** the region where $B$ is changing, like water swirling around a drain. That has a startling consequence: $\oint\vec E\cdot d\vec\ell \ne 0$. A charge carried once around the loop gains energy, so there is **no electric potential** for this field. "Voltage between two points" becomes path-dependent, which is why an oscilloscope probe lead looped near a transformer picks up strange signals.
+
+The field exists whether or not a wire is there. Put a wire there and it carries a current. Put a **solid slab of metal** there and the field drives swirling currents through the bulk: **eddy currents**. By Lenz's law they oppose the change that made them, so they brake moving metal (trains, roller coasters, a magnet falling through a copper pipe) and they dissipate energy as heat (induction cooktops, unwanted losses in transformer cores).
+
+<Theorem name="Faraday's law for the induced field">
+For any closed path $C$ and any surface bounded by it,
+$$
+\oint_C\vec E\cdot d\vec\ell = -\frac{d}{dt}\int\vec B\cdot d\vec A .
+$$
+The induced $\vec E$ is **non-conservative**: its line integral around a closed path is not zero, so it cannot be written as $-\nabla V$.
+</Theorem>
+
+<Definition term="Eddy currents">
+Loops of current induced in the bulk of a conductor by a changing flux (a changing field, or motion of the conductor through a non-uniform field). Their current density is $\vec J = \sigma\vec E$, they dissipate power $\int\sigma E^2\,dV$, and by Lenz's law their forces oppose relative motion between the conductor and the field.
+</Definition>
+
+<KeyIdea>A changing magnetic field surrounds itself with a curling electric field whose circulation is $-d\Phi_B/dt$; in bulk metal that field drives eddy currents that resist motion and turn energy into heat.</KeyIdea>
+
+### How to find the induced field (symmetric cases)
+
+1. **Use symmetry.** For a field region with cylindrical symmetry (a long solenoid, a circular pole piece), $\vec E$ is tangential and has the same magnitude all the way around a circle centred on the axis.
+2. **Choose a circular path** of radius $r$ through the point where you want $E$. Then $\oint\vec E\cdot d\vec\ell = E(2\pi r)$.
+3. **Find the flux through the path**: $\pi r^2B$ if $r$ is inside the field region, $\pi R^2B$ if outside (only the region with field counts).
+4. **Set them equal** and solve: $E = (r/2)\lvert dB/dt\rvert$ inside, $E = (R^2/2r)\lvert dB/dt\rvert$ outside.
+5. **Direction by Lenz's law**: $\vec E$ circulates the way an induced current in a loop along the path would flow.
+
+This is the same recipe as Ampère's law for $\vec B$ around a wire, with $-d\Phi_B/dt$ in place of $\mu_0I_{\text{enc}}$.
+
+## Worked examples
+
+<WorkedExample title="The field around a changing solenoid">
+The field inside a long solenoid of radius $3.00$ cm is increasing at $5.00$ T/s. Find the induced electric field at $r = 2.00$ cm and at $r = 6.00$ cm from the axis.
+
+<Solution>
+Inside, at $r = 2.00$ cm, the path encloses flux $\pi r^2B$:
+$$
+E(2\pi r) = \pi r^2\frac{dB}{dt} \;\Rightarrow\; E = \frac{r}{2}\frac{dB}{dt} = \frac{0.0200}{2}(5.00) = 5.00\times10^{-2}\ \text{V/m}.
+$$
+Outside, at $r = 6.00$ cm, the field is zero but the path still encloses the solenoid's flux $\pi R^2B$:
+$$
+E = \frac{R^2}{2r}\frac{dB}{dt} = \frac{(0.0300)^2}{2(0.0600)}(5.00) = 3.75\times10^{-2}\ \text{V/m}.
+$$
+There is an electric field **where there is no magnetic field**: the induced $E$ depends on the changing flux enclosed, not on the local $B$. $E$ grows linearly to the surface ($7.50\times10^{-2}$ V/m at $r = R$) and then falls as $1/r$.
+</Solution>
+</WorkedExample>
+
+<WorkedExample title="Eddy-current heating of a disk (integration)">
+A thin aluminum disk ($\sigma = 3.50\times10^{7}$ S/m) of radius $a = 5.00$ cm and thickness $h = 2.00$ mm lies perpendicular to a uniform field increasing at $0.500$ T/s. Find the eddy-current power.
+
+<Solution>
+At radius $r$ the induced field is $E = (r/2)\dot B$, so the current density is $J = \sigma E$ and the power per volume is $\sigma E^2$. Split the disk into rings of volume $dV = 2\pi r h\,dr$:
+$$
+P = \int_0^a\sigma\left(\frac{r\dot B}{2}\right)^2 2\pi rh\,dr = \frac{\pi\sigma h\dot B^2}{2}\int_0^a r^3\,dr = \frac{\pi\sigma h a^4\dot B^2}{8}.
+$$
+Numbers:
+$$
+P = \frac{\pi(3.50\times10^{7})(0.00200)(0.0500)^4(0.500)^2}{8} = 4.30\times10^{-2}\ \text{W}.
+$$
+Notice the $a^4$: doubling the disk's radius multiplies the loss by $16$, because the outer rings have both the largest $E$ and the most metal. That is why cutting a conductor into small, insulated pieces kills eddy currents so effectively. (The formula ignores the field made by the eddy currents themselves, which is valid at low frequency, when the disk is thin compared with the skin depth.)
+</Solution>
+</WorkedExample>
+
+<WorkedExample title="Why transformer cores are laminated">
+A transformer core is made of silicon steel ($\sigma = 2.00\times10^{6}$ S/m) in sheets $0.350$ mm thick, with a peak field of $1.50$ T at $60.0$ Hz. Estimate the eddy-current loss per cubic meter, and compare with a solid core $1.00$ cm thick.
+
+<Solution>
+For a thin sheet with $\vec B$ in its plane, the eddy current loops are long and narrow, and the power per volume averaged over a cycle is $\sigma d^2\omega^2B_0^2/24$ (the same $\int\sigma E^2\,dV$ calculation as above, in slab geometry). With $\omega = 377$ rad/s:
+$$
+\frac{\bar P}{V} = \frac{(2.00\times10^{6})(3.50\times10^{-4})^2(377)^2(1.50)^2}{24} = 3.26\times10^{3}\ \text{W/m}^3 .
+$$
+At a density of $7650\ \text{kg/m}^3$ that is about $0.43$ W/kg, which is in line with datasheet values for electrical steel. The loss scales as $d^2$, so a solid $1.00$ cm core would lose $(10.0/0.350)^2 \approx 816$ times as much, around $2.7$ MW per cubic meter: it would glow. Laminating is what makes $60$ Hz transformers possible.
+</Solution>
+</WorkedExample>
+
+<WorkedExample title="Eddy-current brakes on a roller coaster">
+Magnets on a roller coaster's track straddle copper fins under an $800$ kg car. The eddy-current drag is $F = -bv$ with $b = 400$ kg/s. The car enters the braking section at $25.0$ m/s. How long and how far does it take to slow to $5.00$ m/s?
+
+<Solution>
+Newton's second law: $m\,dv/dt = -bv$, so $v = v_0e^{-t/\tau}$ with $\tau = m/b = 2.00$ s. The time to reach $5.00$ m/s:
+$$
+t = \tau\ln\frac{v_0}{v} = (2.00)\ln 5.00 = 3.22\ \text{s}.
+$$
+The distance, from $dx = v\,dt = -\tau\,dv$:
+$$
+x = \tau(v_0 - v) = (2.00)(20.0) = 40.0\ \text{m}.
+$$
+The brake needs no contact, no power and no friction pads, and it works when wet. But because the force is proportional to speed it fades as the car slows: the last few m/s need a friction brake or a stopping wheel.
+</Solution>
+</WorkedExample>
+
+<Callout kind="ee" title="Eddy currents: loss, heat, sensing and braking">
+In **transformers and motors**, eddy currents are a loss, so cores are laminated (thin sheets) for $50$ to $60$ Hz and made of ferrite (a ceramic with tiny $\sigma$) at switch-mode power-supply frequencies of tens to hundreds of kilohertz. **Induction cooktops** use them on purpose: a coil under the glass runs at $20$ to $50$ kHz, and the eddy currents heat the pan directly. **Metal detectors** and **eddy-current inspection** probes drive an AC coil and sense the small change in its impedance when eddy currents flow in nearby metal or are disrupted by a crack. **Induction-type energy meters** (the spinning aluminum disk in old utility meters) and eddy-current dynamometers both rely on the drag $F \propto v$. And the induced electric field is the reason you must keep the loop area of a scope probe's ground lead small: a changing flux through that loop adds a spurious emf to the measurement.
+</Callout>
+
+<Callout kind="tip" title="Ampère's-law thinking, and the skin-depth limit">
+The induced-$E$ problem is mathematically the same as finding $\vec B$ around a current: $E(2\pi r)$ equals the enclosed $\lvert d\Phi_B/dt\rvert$, just as $B(2\pi r) = \mu_0I_{\text{enc}}$. So the profile has the same shape: linear inside a uniform region, $1/r$ outside, continuous at the edge (check that your two formulas agree at $r = R$). And the simple eddy formulas assume the eddy currents' own field is negligible. That holds when the conductor is thinner than the **skin depth** $\delta = \sqrt{2/(\mu\sigma\omega)}$, about $8.4$ mm for copper at $60$ Hz but under $0.1$ mm for steel at cooktop frequencies, which is why induction pans heat only in a thin surface layer.
+</Callout>
+
+<Callout kind="warning">
+- Assuming $E = 0$ wherever $B = 0$; outside a solenoid there is no $B$ but there is an induced $E$ whenever the enclosed flux changes.
+- Using the path's area instead of the field region's area for a path outside the field.
+- Treating the induced field as having a potential: around a closed loop it does net work, so "the voltage between A and B" depends on the path.
+- Thinking a conductor fully inside a **uniform, steady** field feels magnetic braking; eddy currents need a **changing** flux through the metal (entering or leaving the field, or a time-varying $B$).
+- Forgetting that slots or laminations cut eddy currents only if they interrupt the current loops (they must cross the induced $E$ circulation).
+</Callout>
+
+## Further reading
+
+- OpenStax, *University Physics Volume 2*, [§13.4 Induced Electric Fields](https://openstax.org/books/university-physics-volume-2/pages/13-4-induced-electric-fields): the non-conservative field and the solenoid calculation inside and outside.
+- OpenStax, *University Physics Volume 2*, [§13.5 Eddy Currents](https://openstax.org/books/university-physics-volume-2/pages/13-5-eddy-currents): magnetic damping, slotted pendulums, recycling separators, metal detectors and cooktops.
+- OpenStax, *College Physics*, [§23.4 Eddy Currents and Magnetic Damping](https://openstax.org/books/college-physics/pages/23-4-eddy-currents-and-magnetic-damping): a gentler qualitative treatment of braking and applications.
+- MIT OCW 8.02T, [Chapter 10: Faraday's Law of Induction](https://www.ocw.mit.edu/courses/8-02t-electricity-and-magnetism-spring-2005/resources/cha10faraday_law): induced electric fields, with solved problems for changing solenoids.

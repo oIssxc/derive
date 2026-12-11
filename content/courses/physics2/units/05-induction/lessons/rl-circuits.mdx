@@ -1,9 +1,139 @@
 ---
 id: physics2.rl-circuits
 title: RL circuits and magnetic energy
-status: planned
+status: ready
 prerequisites:
   - physics2.inductance
   - physics2.rc-circuits
-estMinutes: 25
+estMinutes: 45
+description: Solve the first-order differential equation of a resistor-inductor circuit, use the time constant L/R to predict current growth and decay, and understand inductive kick and why relay coils need flyback diodes.
+flags: [important-ee]
+summary:
+  - label: Loop equation (switch closed on a battery)
+    tex: '\mathcal{E} - iR - L\frac{di}{dt} = 0'
+  - label: Time constant
+    tex: '\tau = \frac{L}{R}'
+  - label: Current growth
+    tex: 'i(t) = \frac{\mathcal{E}}{R}\left(1 - e^{-t/\tau}\right),\qquad v_L = \mathcal{E}e^{-t/\tau}'
+  - label: Current decay
+    tex: 'i(t) = I_0e^{-t/\tau}'
+  - label: Energy dissipated in a full decay
+    tex: '\int_0^\infty i^2R\,dt = \tfrac12LI_0^2'
+  - label: Time to reach a fraction f of the final current
+    tex: 't = \tau\ln\frac{1}{1 - f}'
 ---
+
+## The idea: electrical inertia
+
+An inductor resists **changes** in current. Close a switch connecting a battery, a resistor and an inductor, and the current cannot jump: at the first instant the inductor's back emf cancels the whole battery voltage and the current is zero. As the current grows, it grows more slowly, because the resistor takes more of the voltage and less is left to drive the change. Eventually $di/dt = 0$, the inductor is just a wire, and the current is $\mathcal{E}/R$.
+
+Open the path and the opposite happens: the inductor keeps the current flowing, using its stored energy $\tfrac12LI^2$, and the current dies away exponentially. If you give it **no** path (an open switch), it will make one, by raising its voltage until something sparks.
+
+This is the twin of the RC circuit, with the roles of current and voltage swapped: a capacitor's **voltage** cannot jump; an inductor's **current** cannot jump.
+
+<CircuitTransient mode="rl" />
+
+Drag $L$ and $R$: a bigger inductance means more inertia and a slower rise; a bigger resistance means a smaller final current but a **faster** approach to it, since $\tau = L/R$.
+
+<Theorem name="Current in an RL circuit">
+Kirchhoff's loop rule with $v_L = L\,di/dt$ gives the first-order linear ODE
+$$
+L\frac{di}{dt} + Ri = \mathcal{E}.
+$$
+With $i(0) = 0$ (switch just closed) the solution is
+$$
+i(t) = \frac{\mathcal{E}}{R}\left(1 - e^{-t/\tau}\right),\qquad \tau = \frac{L}{R},
+$$
+and the inductor voltage is $v_L = L\,di/dt = \mathcal{E}e^{-t/\tau}$. If the battery is removed and the inductor discharges through $R$ from current $I_0$, then $\mathcal{E} = 0$ and $i(t) = I_0e^{-t/\tau}$.
+</Theorem>
+
+<Definition term="Inductive time constant">
+$\tau = L/R$ (henries per ohm is seconds). After one $\tau$ a growing current reaches $1 - e^{-1} = 63.2\,\%$ of its final value, and a decaying current falls to $36.8\,\%$. After $5\tau$ the transient is over to within $1\,\%$.
+</Definition>
+
+<KeyIdea>The current through an inductor cannot change instantly; it approaches its new steady value exponentially with time constant $L/R$, and if you try to stop it suddenly the inductor generates whatever voltage it takes to keep it flowing.</KeyIdea>
+
+### How to solve these
+
+1. **Before and after.** At $t = 0^+$ the inductor current equals its value at $t = 0^-$ (treat the inductor as a current source). After a long time, the inductor is a short circuit (a wire).
+2. **Find $\tau = L/R$** using the resistance the inductor **sees** in the circuit after the switch moves (Thevenin resistance; kill the sources).
+3. **Write** $i(t) = i_\infty + \left(i(0) - i_\infty\right)e^{-t/\tau}$. This one form covers growth, decay and partial transients.
+4. **Voltages** follow from $v_L = L\,di/dt$ and $v_R = iR$. Check the loop rule at $t = 0^+$.
+5. **Times**: solve $e^{-t/\tau} = \text{fraction}$ with a natural log.
+
+## Worked examples
+
+<WorkedExample title="Switching on a coil">
+A $12.0$ V battery is connected at $t = 0$ to a $6.00\ \Omega$ resistor in series with a $30.0$ mH inductor. Find (a) the time constant and final current, (b) the current at $t = 10.0$ ms, and (c) the time for the current to reach $1.00$ A.
+
+<Solution>
+(a) $\tau = L/R = 0.0300/6.00 = 5.00$ ms and $I_\infty = \mathcal{E}/R = 2.00$ A.
+
+(b) $10.0$ ms is $2\tau$:
+$$
+i = 2.00\left(1 - e^{-2}\right) = 2.00(0.865) = 1.73\ \text{A}.
+$$
+(c) Half the final current: $1 - e^{-t/\tau} = 0.500$, so $t = \tau\ln 2 = (5.00)(0.693) = 3.47$ ms. At that moment the battery's $12.0$ V is split evenly: $6.00$ V across $R$ and $6.00$ V across $L$.
+</Solution>
+</WorkedExample>
+
+<WorkedExample title="Solving the ODE, and where the energy goes (calculus)">
+Solve $L\,di/dt + Ri = \mathcal{E}$ with $i(0) = 0$. Then show that when a current $I_0$ decays through a resistor, the total heat is exactly the energy that was stored in the inductor. Use $L = 30.0$ mH, $I_0 = 2.00$ A.
+
+<Solution>
+**Solve.** Rearrange and separate variables:
+$$
+\frac{di}{\mathcal{E}/R - i} = \frac{R}{L}\,dt \;\Rightarrow\; -\ln\left(\frac{\mathcal{E}}{R} - i\right)\Bigg\rvert_0^{i} = \frac{t}{\tau}\;\Rightarrow\; \frac{\mathcal{E}/R - i}{\mathcal{E}/R} = e^{-t/\tau}.
+$$
+So $i(t) = (\mathcal{E}/R)(1 - e^{-t/\tau})$. Check by substitution: $L\,di/dt = \mathcal{E}e^{-t/\tau}$ and $Ri = \mathcal{E} - \mathcal{E}e^{-t/\tau}$; they add to $\mathcal{E}$.
+
+**Energy in the decay.** With $i = I_0e^{-t/\tau}$ the resistor's power is $i^2R = I_0^2Re^{-2t/\tau}$, so the total heat is
+$$
+Q = \int_0^\infty I_0^2R\,e^{-2Rt/L}\,dt = I_0^2R\cdot\frac{L}{2R} = \tfrac12LI_0^2 = \tfrac12(0.0300)(2.00)^2 = 0.0600\ \text{J}.
+$$
+The resistance drops out: a small $R$ dissipates slowly for a long time, a large $R$ quickly. Either way, every joule stored in the field ends up as heat.
+</Solution>
+</WorkedExample>
+
+<WorkedExample title="A relay coil, inductive kick and the flyback diode">
+A $12.0$ V relay coil has resistance $120\ \Omega$ and inductance $0.150$ H, and is switched by a transistor. (a) If the transistor cuts the $0.100$ A coil current to zero in $1.00\ \mu$s, estimate the coil's emf. (b) A diode across the coil lets the current circulate instead. How long until the current falls below the relay's drop-out current of $30.0$ mA? (c) If a $24.0$ V Zener diode is used in the loop instead, how long does it take?
+
+<Solution>
+(a) $\lvert\mathcal{E}\rvert \approx L\,\Delta I/\Delta t = (0.150)(0.100)/(1.00\times10^{-6}) = 1.50\times10^{4}$ V. In practice the voltage rises until the transistor breaks down or an arc forms. That spike is the **inductive kick**, and it destroys unprotected transistors.
+
+(b) With the diode (ignore its $0.7$ V drop), the coil discharges through its own resistance: $\tau = 0.150/120 = 1.25$ ms. Solve $0.100e^{-t/\tau} = 0.0300$:
+$$
+t = \tau\ln\frac{0.100}{0.0300} = (1.25)(1.204) = 1.50\ \text{ms}.
+$$
+The transistor only ever sees about $12.7$ V.
+
+(c) With a Zener clamp, the loop equation is $L\,di/dt = -(iR + V_Z)$. Its solution is $i = (I_0 + V_Z/R)e^{-t/\tau} - V_Z/R$, with $V_Z/R = 0.200$ A. Setting $i = 0.0300$ A:
+$$
+t = \tau\ln\frac{0.100 + 0.200}{0.0300 + 0.200} = (1.25)(0.266) = 0.332\ \text{ms},
+$$
+more than four times faster, at the cost of a $36$ V peak at the transistor. That is the trade-off designers make.
+</Solution>
+</WorkedExample>
+
+<Callout kind="ee" title="Flyback diodes, motor drives and switch-mode supplies">
+Every relay, solenoid valve and motor driven from a transistor needs somewhere for the inductor current to go at turn-off. The simplest fix is a **flyback (freewheeling) diode** across the coil. It clamps the spike to one diode drop above the supply, but it lets the current decay slowly with $\tau = L/R_{\text{coil}}$, so relays release later and their contacts open more slowly (and arc more). A Zener or TVS diode in series with the flyback diode, or across the transistor, lets the coil voltage rise to a chosen value and dumps the energy faster. The same physics is useful on purpose: a **boost converter** and a car's ignition coil deliberately interrupt an inductor's current to produce a voltage far above the supply, and in an H-bridge motor drive the freewheeling diodes (or MOSFET body diodes) carry the winding current during every switching dead time.
+</Callout>
+
+<Callout kind="tip" title="One formula for every first-order transient">
+Skip solving the ODE each time: any RL (or RC) transient is $x(t) = x_\infty + \left(x(0^+) - x_\infty\right)e^{-t/\tau}$. You only need three numbers: the initial value (inductor current is continuous), the final value (inductor is a wire), and $\tau = L/R_{\text{Th}}$ with $R_{\text{Th}}$ the resistance seen by the inductor. A fast check: the initial slope $di/dt$ at $t = 0^+$ is $v_L(0^+)/L$, and a line from the start at that slope hits the final value at exactly $t = \tau$.
+</Callout>
+
+<Callout kind="warning">
+- Setting $i = \mathcal{E}/R$ immediately after closing the switch; the current starts at zero and the full voltage is across the inductor.
+- Writing $\tau = R/L$ or $\tau = RL$. Check units: $L/R$ is H/Ω = s.
+- Using the wrong resistance in $\tau$: after a switch moves, use the resistance in the loop that the inductor now discharges through.
+- Assuming the inductor voltage cannot exceed the battery voltage; on discharge through a large resistor $v_L = I_0R$ can be far larger.
+- Forgetting that a decaying current keeps its direction; it is the inductor **voltage** that reverses.
+</Callout>
+
+## Further reading
+
+- OpenStax, *University Physics Volume 2*, [§14.4 RL Circuits](https://openstax.org/books/university-physics-volume-2/pages/14-4-rl-circuits): the loop equation, growth and decay solutions, and worked examples.
+- MIT OCW 8.02T, [Chapter 11: Inductance and Magnetic Energy](https://ocw.mit.edu/courses/8-02t-electricity-and-magnetism-spring-2005/resources/chap11inductance): RL transients and the energy budget of a decaying current.
+- DigiKey TechForum, [Flyback diodes, relay contact wear, and contactor release time](https://forum.digikey.com/t/flyback-diodes-relay-contact-wear-and-contactor-release-time/70363): why a plain diode slows relay release and how Zener and TVS clamps speed it up.
+- Wikipedia, [Flyback diode](https://en.wikipedia.org/wiki/Flyback_diode): the inductive kick at turn-off and the standard suppression circuits.

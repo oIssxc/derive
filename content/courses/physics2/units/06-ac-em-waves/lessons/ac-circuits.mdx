@@ -1,9 +1,173 @@
 ---
 id: physics2.ac-circuits
 title: AC sources, reactance and phasors
-status: planned
+status: ready
 prerequisites:
   - physics2.lc-rlc-circuits
   - precalc.complex-polar-form
-estMinutes: 25
+estMinutes: 55
+description: Describe sinusoidal voltages by amplitude, rms value and phase, see why inductors and capacitors oppose AC in a frequency-dependent way, and combine R, L and C with phasors into one impedance and phase angle.
+flags: [important-ee]
+summary:
+  - label: Sinusoidal source and rms values
+    tex: 'v(t) = V_0\sin\omega t,\qquad V_{\text{rms}} = \frac{V_0}{\sqrt2},\quad I_{\text{rms}} = \frac{I_0}{\sqrt2}'
+  - label: Reactances
+    tex: 'X_L = \omega L,\qquad X_C = \frac{1}{\omega C},\qquad \omega = 2\pi f'
+  - label: Phase rules (ELI the ICE man)
+    tex: 'R:\ i \text{ in phase with } v;\quad L:\ v \text{ leads } i \text{ by } 90^\circ;\quad C:\ i \text{ leads } v \text{ by } 90^\circ'
+  - label: Series RLC impedance
+    tex: 'Z = \sqrt{R^2 + (X_L - X_C)^2},\qquad I_0 = \frac{V_0}{Z}'
+  - label: Phase angle (voltage ahead of current)
+    tex: '\tan\phi = \frac{X_L - X_C}{R}'
+  - label: Complex impedances
+    tex: 'Z_R = R,\quad Z_L = j\omega L,\quad Z_C = \frac{1}{j\omega C} = -\frac{j}{\omega C},\qquad \tilde V = \tilde I\,Z'
 ---
+
+## The idea: everything wiggles at the same frequency
+
+The wall outlet does not push charge one way. It pushes back and forth sixty times a second (fifty in much of the world), following a sine curve. Feed that into any circuit built from resistors, inductors and capacitors, wait for transients to die out, and **every** current and voltage in the circuit becomes a sine wave at the same frequency. The only things that can differ from one element to the next are the **size** (amplitude) and the **timing** (phase).
+
+That is why AC analysis is about two numbers per quantity, and why a rotating arrow, a **phasor**, is the natural picture: its length is the amplitude, its angle is the phase, and the real sinusoid is its shadow on one axis as the arrow turns at $\omega$.
+
+Each element has its own personality:
+
+- A **resistor** obeys $v = iR$ at every instant, so its voltage and current peak together.
+- An **inductor** has $v = L\,di/dt$. The voltage is largest when the current is changing fastest, which is when the current is passing through zero. The voltage **leads** the current by a quarter cycle, and the faster the wiggle, the bigger the voltage for a given current: $X_L = \omega L$.
+- A **capacitor** has $i = C\,dv/dt$. Now the **current** leads the voltage by a quarter cycle, and the faster the wiggle, the more current flows for a given voltage: $X_C = 1/(\omega C)$.
+
+Put the three in series and the same current flows through all of them, but their voltages point in different directions on the phasor diagram. They add like vectors, not like numbers. Try it below: slide the frequency and watch the inductor and capacitor phasors trade places.
+
+<PhasorRLC />
+
+<Definition term="Amplitude, angular frequency, rms value">
+A sinusoidal voltage $v(t) = V_0\sin(\omega t + \theta)$ has amplitude (peak) $V_0$, angular frequency $\omega = 2\pi f$ and phase $\theta$. Its **root-mean-square** value is
+$$
+V_{\text{rms}} = \sqrt{\frac{1}{T}\int_0^T v^2\,dt} = \frac{V_0}{\sqrt2},
+$$
+the steady DC voltage that would heat a resistor at the same average rate. Mains ratings ("120 V", "230 V") and multimeter AC readings are rms values.
+</Definition>
+
+<Definition term="Reactance and impedance">
+For a sinusoidal current of amplitude $I_0$, the voltage amplitude across an inductor is $I_0X_L$ with **inductive reactance** $X_L = \omega L$, and across a capacitor $I_0X_C$ with **capacitive reactance** $X_C = 1/(\omega C)$. Both are measured in ohms. The **impedance** $Z$ of a combination is the ratio $V_0/I_0$ of its total voltage and current amplitudes.
+</Definition>
+
+<Theorem name="Series RLC circuit driven by v = V₀ sin ωt">
+In steady state the current is $i(t) = I_0\sin(\omega t - \phi)$ with
+$$
+I_0 = \frac{V_0}{Z},\qquad Z = \sqrt{R^2 + (X_L - X_C)^2},\qquad \tan\phi = \frac{X_L - X_C}{R}.
+$$
+If $X_L > X_C$ the circuit is **inductive** ($\phi > 0$, current lags the source); if $X_C > X_L$ it is **capacitive** ($\phi < 0$, current leads). With complex impedances $Z = R + j(X_L - X_C)$, the magnitude is $Z$ and the argument is $\phi$.
+</Theorem>
+
+<KeyIdea>In a sinusoidal circuit every quantity is an arrow with a length and an angle; inductors and capacitors turn their voltage arrows 90° ahead of or behind the current, so series voltages add as vectors and the impedance is the hypotenuse $\sqrt{R^2 + (X_L - X_C)^2}$.</KeyIdea>
+
+### How to solve these
+
+1. **Convert** everything to SI and to angular frequency: $\omega = 2\pi f$. Decide whether given voltages are peak or rms, and keep the same kind throughout.
+2. **Compute the reactances** $X_L = \omega L$ and $X_C = 1/(\omega C)$ at the operating frequency.
+3. **Combine.** In series, $Z = \sqrt{R^2 + (X_L - X_C)^2}$. For anything else, use complex impedances: series add, parallel combine like resistors, then take magnitude and angle.
+4. **Current**: $I = V/Z$ (peak with peak, rms with rms). **Phase**: $\phi = \arctan[(X_L - X_C)/R]$.
+5. **Element voltages**: $V_R = IR$, $V_L = IX_L$, $V_C = IX_C$. Check that $\sqrt{V_R^2 + (V_L - V_C)^2}$ gives back the source voltage. Their plain sum usually does not, and that is fine.
+
+## Worked examples
+
+<WorkedExample title="Reactance depends on frequency">
+Find the reactance of a $25.0$ mH inductor and of a $4.70\ \mu$F capacitor at $60.0$ Hz and at $1.00$ kHz.
+
+<Solution>
+At $60.0$ Hz, $\omega = 2\pi(60.0) = 377$ rad/s:
+$$
+X_L = (377)(0.0250) = 9.42\ \Omega,\qquad X_C = \frac{1}{(377)(4.70\times10^{-6})} = 564\ \Omega .
+$$
+At $1.00$ kHz, $\omega = 6283$ rad/s:
+$$
+X_L = 157\ \Omega,\qquad X_C = 33.9\ \Omega .
+$$
+Raising the frequency by a factor of $16.7$ multiplies $X_L$ by $16.7$ and divides $X_C$ by $16.7$. At low frequency the inductor is nearly a short and the capacitor nearly open; at high frequency the roles reverse. That single fact is the basis of every passive filter.
+</Solution>
+</WorkedExample>
+
+<WorkedExample title="Why the capacitor current leads (calculus)">
+A $50.0\ \mu$F capacitor is connected across the $120$ V rms, $60.0$ Hz mains. Find $i(t)$ and the rms current, and show the current leads the voltage by $90^\circ$.
+
+<Solution>
+The peak voltage is $V_0 = \sqrt2\,(120) = 170$ V, so $v(t) = V_0\sin\omega t$ with $\omega = 377$ rad/s. The capacitor charge is $q = Cv$, so
+$$
+i = \frac{dq}{dt} = C\frac{dv}{dt} = \omega CV_0\cos\omega t = \omega CV_0\sin\left(\omega t + 90^\circ\right).
+$$
+The current reaches its peak a quarter period **before** the voltage does. Its amplitude is
+$$
+I_0 = \omega CV_0 = \frac{V_0}{X_C},\qquad X_C = \frac{1}{(377)(50.0\times10^{-6})} = 53.1\ \Omega,
+$$
+so $I_{\text{rms}} = 120/53.1 = 2.26$ A.
+
+Where does $1/\sqrt2$ come from? Average $v^2$ over one period:
+$$
+\frac{1}{T}\int_0^T V_0^2\sin^2\omega t\,dt = \frac{V_0^2}{T}\int_0^T \frac{1 - \cos2\omega t}{2}\,dt = \frac{V_0^2}{2},
+$$
+because the cosine integrates to zero over whole cycles. The square root gives $V_{\text{rms}} = V_0/\sqrt2$.
+</Solution>
+</WorkedExample>
+
+<WorkedExample title="A series RLC on the mains">
+A $40.0\ \Omega$ resistor, a $0.200$ H inductor and a $50.0\ \mu$F capacitor are in series across $120$ V rms at $60.0$ Hz. Find the impedance, the rms current, the phase angle and the rms voltage across each element.
+
+<Solution>
+Reactances: $X_L = (377)(0.200) = 75.4\ \Omega$, $X_C = 53.1\ \Omega$ (from the previous example), so $X_L - X_C = 22.3\ \Omega$.
+$$
+Z = \sqrt{40.0^2 + 22.3^2} = 45.8\ \Omega,\qquad I_{\text{rms}} = \frac{120}{45.8} = 2.62\ \text{A},
+$$
+$$
+\phi = \arctan\frac{22.3}{40.0} = 29.2^\circ .
+$$
+The circuit is inductive, so the current lags the source by $29.2^\circ$. Element voltages:
+$$
+V_R = (2.62)(40.0) = 105\ \text{V},\quad V_L = (2.62)(75.4) = 197\ \text{V},\quad V_C = (2.62)(53.1) = 139\ \text{V}.
+$$
+They "add" to $441$ V from a $120$ V source. No law is broken: $V_L$ and $V_C$ point in opposite directions on the phasor diagram and mostly cancel, and $V_R$ is at right angles to both. Check: $\sqrt{105^2 + (197 - 139)^2} = 120$ V.
+</Solution>
+</WorkedExample>
+
+<WorkedExample title="An RC low-pass filter with complex impedances">
+An audio anti-hiss filter is a $1.00$ kΩ resistor in series with a $0.100\ \mu$F capacitor; the output is taken across the capacitor. Find the corner frequency, and the gain and phase shift at $10.0$ kHz.
+
+<Solution>
+Treat the circuit as a complex voltage divider:
+$$
+\frac{\tilde V_{\text{out}}}{\tilde V_{\text{in}}} = \frac{Z_C}{R + Z_C} = \frac{1/(j\omega C)}{R + 1/(j\omega C)} = \frac{1}{1 + j\omega RC}.
+$$
+The magnitude is $1/\sqrt{1 + (\omega RC)^2}$ and the phase is $-\arctan(\omega RC)$. The corner is where $\omega RC = 1$:
+$$
+f_c = \frac{1}{2\pi RC} = \frac{1}{2\pi(1000)(1.00\times10^{-7})} = 1.59\ \text{kHz}.
+$$
+At $10.0$ kHz, $\omega RC = 2\pi(10^4)(10^{-4}) = 6.28$, so
+$$
+\left\lvert\frac{V_{\text{out}}}{V_{\text{in}}}\right\rvert = \frac{1}{\sqrt{1 + 6.28^2}} = 0.157,\qquad \phi = -81.0^\circ .
+$$
+The output is $16\,\%$ of the input (about $-16$ dB) and lags it by $81^\circ$. Low frequencies pass almost untouched; high frequencies are shunted through the capacitor.
+</Solution>
+</WorkedExample>
+
+<Callout kind="ee" title="Phasors are how EEs do AC: j, not i">
+Electrical engineers write the imaginary unit as $j$ (because $i$ is current) and do almost all steady-state AC work with complex numbers: $Z_L = j\omega L$, $Z_C = 1/(j\omega C)$, and every DC rule (Ohm's law, series and parallel, dividers, Kirchhoff, Thevenin) carries over unchanged. Filters, audio crossovers, power-system load flow and the Laplace-domain analysis of your circuits course are all this idea with $j\omega$ replaced by $s$. Power engineers usually draw phasors with rms lengths, and they write $120\angle 0^\circ$ V rather than $170\sin377t$.
+</Callout>
+
+<Callout kind="tip" title="Limiting-case and sign checks">
+Before trusting an AC answer, push $\omega$ to its limits. At $\omega \to 0$ a capacitor is an open circuit and an inductor a short; at $\omega \to \infty$ the reverse. A low-pass formula that does not go to $1$ at DC is wrong. For phase, remember the mnemonic **ELI the ICE man**: in an inductor ($L$) the voltage ($E$) comes before the current ($I$); in a capacitor ($C$) the current comes before the voltage. If your series circuit has $X_L > X_C$ and you got a negative $\phi$, the subtraction is backwards. And always state whether a number is peak or rms: a $\sqrt2$ slip is the most common error in AC homework.
+</Callout>
+
+<Callout kind="warning">
+- Using $f$ where $\omega$ belongs: $X_L = 2\pi fL$, not $fL$.
+- Adding element voltage amplitudes arithmetically: $V_R + V_L + V_C \ne V_{\text{source}}$; add them as phasors.
+- Mixing peak and rms values in one equation, for example $I_{\text{rms}} = V_0/Z$.
+- Writing $Z = R + X_L + X_C$ or $Z = R + X_L - X_C$; the resistive and reactive parts are at right angles.
+- Getting the phase sign backwards: $\phi > 0$ means voltage leads current (inductive).
+- Forgetting that a calculator's arctangent loses the quadrant when the real part is negative; with complex impedances use the full angle.
+</Callout>
+
+## Further reading
+
+- OpenStax, *University Physics Volume 2*, [§15.2 Simple AC Circuits](https://openstax.org/books/university-physics-volume-2/pages/15-2-simple-ac-circuits): resistor, capacitor and inductor driven separately, with phase diagrams.
+- OpenStax, *University Physics Volume 2*, [§15.3 RLC Series Circuits with AC](https://openstax.org/books/university-physics-volume-2/pages/15-3-rlc-series-circuits-with-ac): impedance and phase angle from the phasor diagram.
+- MIT OCW 8.02T, [Chapter 12: Alternating-Current Circuits (PDF)](https://www.ocw.mit.edu/courses/8-02t-electricity-and-magnetism-spring-2005/77f396b6d9907db677e2b94da90613be_cha12ac_circuits.pdf): phasor treatment of series and parallel RLC, with solved problems.
+- HyperPhysics, [RLC Series Circuit](https://hyperphysics.gsu.edu/hbase/electric/rlcser.html): impedance and phase calculator with the phasor picture.

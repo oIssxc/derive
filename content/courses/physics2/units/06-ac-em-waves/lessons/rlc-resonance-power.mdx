@@ -1,8 +1,152 @@
 ---
 id: physics2.rlc-resonance-power
 title: Series RLC circuits, resonance and AC power
-status: planned
+status: ready
 prerequisites:
   - physics2.ac-circuits
-estMinutes: 25
+estMinutes: 55
+description: Find where a series RLC circuit resonates and how sharply (bandwidth and Q), compute the average power an AC load really draws, and correct a poor power factor with a capacitor.
+flags: [important-ee]
+summary:
+  - label: Resonant frequency
+    tex: '\omega_0 = \frac{1}{\sqrt{LC}},\qquad f_0 = \frac{1}{2\pi\sqrt{LC}},\qquad Z(\omega_0) = R'
+  - label: Quality factor and bandwidth (series)
+    tex: 'Q = \frac{\omega_0L}{R} = \frac{1}{R}\sqrt{\frac{L}{C}} = \frac{\omega_0}{\Delta\omega},\qquad \Delta\omega = \frac{R}{L}'
+  - label: Average power
+    tex: 'P_{\text{avg}} = I_{\text{rms}}V_{\text{rms}}\cos\phi = I_{\text{rms}}^2R = \tfrac12 I_0V_0\cos\phi'
+  - label: Power factor
+    tex: '\text{pf} = \cos\phi = \frac{R}{Z}'
+  - label: Power versus frequency
+    tex: 'P(\omega) = \frac{V_{\text{rms}}^2R}{R^2 + \left(\omega L - \frac{1}{\omega C}\right)^2}'
+  - label: Power-factor correction capacitor
+    tex: 'C = \frac{P\left(\tan\phi_1 - \tan\phi_2\right)}{\omega V_{\text{rms}}^2}'
 ---
+
+## The idea: a circuit that likes one frequency
+
+A child on a swing goes highest when you push at the swing's own rhythm. A series RLC circuit is the electrical version. The inductor and capacitor trade energy back and forth at their natural frequency $\omega_0 = 1/\sqrt{LC}$, and when the source drives the circuit at exactly that frequency, their reactances are equal and opposite. They cancel completely, the impedance drops to just $R$, and the current is as large as it can be. That is **resonance**.
+
+Away from resonance, one reactance wins and the current falls off. How fast it falls off depends on the resistance. A small $R$ gives a tall, narrow peak (a **high-$Q$** circuit that is very picky about frequency); a large $R$ gives a low, broad one. Drag the frequency slider in the widget through resonance, then raise $R$ and watch the peak flatten.
+
+<PhasorRLC />
+
+The second idea is **power**. In an AC circuit the current and voltage are generally out of step, so their product is sometimes negative: energy flows *back* to the source for part of each cycle. Inductors and capacitors only borrow energy and return it; only the resistance keeps any. The fraction of $V_{\text{rms}}I_{\text{rms}}$ that is actually used is the **power factor**, $\cos\phi$.
+
+<Definition term="Resonance">
+A series RLC circuit is at **resonance** when $X_L = X_C$, that is, at $\omega_0 = 1/\sqrt{LC}$. Then $Z = R$, $\phi = 0$, the current amplitude $V_0/R$ is a maximum, and the source sees a pure resistance.
+</Definition>
+
+<Definition term="Bandwidth and quality factor">
+The **half-power frequencies** $\omega_\pm$ are where the average power falls to half its peak value, which happens where $\lvert X_L - X_C\rvert = R$. The **bandwidth** is $\Delta\omega = \omega_+ - \omega_- = R/L$, and the **quality factor** is $Q = \omega_0/\Delta\omega = \omega_0L/R$. At resonance, the inductor and capacitor voltages are each $Q$ times the source voltage.
+</Definition>
+
+<Theorem name="Average power in an AC circuit">
+For $v = V_0\sin\omega t$ and $i = I_0\sin(\omega t - \phi)$, the power averaged over a cycle is
+$$
+P_{\text{avg}} = \tfrac12 V_0I_0\cos\phi = V_{\text{rms}}I_{\text{rms}}\cos\phi = I_{\text{rms}}^2R .
+$$
+The product $V_{\text{rms}}I_{\text{rms}}$ is the **apparent power** (in volt-amperes, VA), and $\cos\phi = R/Z$ is the **power factor**.
+</Theorem>
+
+<KeyIdea>At resonance the inductor and capacitor cancel and the circuit looks like a bare resistor; away from it only the resistance ever uses energy, so the real power is $I_{\text{rms}}^2R = V_{\text{rms}}I_{\text{rms}}\cos\phi$.</KeyIdea>
+
+### How to solve these
+
+1. **Find $\omega_0 = 1/\sqrt{LC}$ first.** Compare the drive frequency with it to know whether the circuit is inductive (above) or capacitive (below).
+2. For a resonance question, use $Z = R$: $I_{\text{max}} = V/R$, $V_L = V_C = I\omega_0L = QV$.
+3. For sharpness, use $Q = \omega_0L/R$ and $\Delta f = f_0/Q = R/(2\pi L)$.
+4. For power, find $\cos\phi = R/Z$, then $P = V_{\text{rms}}I_{\text{rms}}\cos\phi$. Cross-check with $P = I_{\text{rms}}^2R$, which must agree.
+5. For power-factor correction, work with reactive power: $Q_{\text{var}} = P\tan\phi$. The capacitor must supply the difference, and a capacitor's reactive power is $V_{\text{rms}}^2\omega C$.
+
+## Worked examples
+
+<WorkedExample title="Tuning an AM radio">
+An AM receiver's tuned circuit uses a fixed $240\ \mu$H coil and a variable capacitor. (a) What capacitance range covers the AM band, $540$ kHz to $1600$ kHz? (b) With $10.0\ \Omega$ of coil resistance, what are $Q$ and the bandwidth at $1000$ kHz? (c) How much is a station $10.0$ kHz away suppressed?
+
+<Solution>
+(a) From $f_0 = 1/(2\pi\sqrt{LC})$, $C = 1/[(2\pi f_0)^2L]$:
+$$
+C_{540} = \frac{1}{(2\pi\cdot 5.40\times10^5)^2(2.40\times10^{-4})} = 362\ \text{pF},\qquad C_{1600} = 41.2\ \text{pF}.
+$$
+The ratio is $(1600/540)^2 = 8.78$: a factor of three in frequency needs almost nine in capacitance.
+
+(b) At $1.00$ MHz, $\omega_0L = (6.28\times10^6)(2.40\times10^{-4}) = 1508\ \Omega$, so
+$$
+Q = \frac{1508}{10.0} = 151,\qquad \Delta f = \frac{f_0}{Q} = 6.63\ \text{kHz}.
+$$
+(c) At $1.01$ MHz the net reactance is $X_L - X_C = 30.0\ \Omega$, so the current ratio is $R/Z = 10.0/\sqrt{10.0^2 + 30.0^2} = 0.316$. The neighbouring station's power is cut to $10\,\%$. A real receiver adds more tuned stages to do better.
+</Solution>
+</WorkedExample>
+
+<WorkedExample title="Where the cos φ comes from (calculus)">
+Show that the average of $p(t) = v(t)i(t)$ over one period is $\tfrac12 V_0I_0\cos\phi$, then evaluate it for a load with $V_0 = 170$ V, $I_0 = 10.0$ A and $\phi = 60.0^\circ$.
+
+<Solution>
+With $v = V_0\sin\omega t$ and $i = I_0\sin(\omega t - \phi)$, expand the second sine:
+$$
+p = V_0I_0\left[\sin^2\omega t\cos\phi - \sin\omega t\cos\omega t\sin\phi\right].
+$$
+Average over a period $T = 2\pi/\omega$:
+$$
+\frac1T\int_0^T\sin^2\omega t\,dt = \frac12,\qquad \frac1T\int_0^T\sin\omega t\cos\omega t\,dt = \frac{1}{2T}\int_0^T\sin2\omega t\,dt = 0 .
+$$
+So $P_{\text{avg}} = \tfrac12V_0I_0\cos\phi$. The second term, proportional to $\sin\phi$, is energy sloshing into the fields of $L$ and $C$ and back out: it averages to zero. That sloshing is the **reactive power**.
+
+Numbers: $P_{\text{avg}} = \tfrac12(170)(10.0)\cos60.0^\circ = 425$ W, although $V_{\text{rms}}I_{\text{rms}} = 850$ VA. Half the apparent power does no work.
+</Solution>
+</WorkedExample>
+
+<WorkedExample title="Voltage magnification at resonance">
+A series circuit with $R = 20.0\ \Omega$, $L = 0.200$ H and $C = 5.00\ \mu$F is driven at resonance by $10.0$ V rms. Find $f_0$, the current, the capacitor voltage and the power.
+
+<Solution>
+$$
+\omega_0 = \frac{1}{\sqrt{(0.200)(5.00\times10^{-6})}} = 1000\ \text{rad/s},\qquad f_0 = 159\ \text{Hz}.
+$$
+At resonance $Z = R$, so $I_{\text{rms}} = 10.0/20.0 = 0.500$ A. The capacitor's reactance is $X_C = 1/(\omega_0C) = 200\ \Omega$, so
+$$
+V_C = (0.500)(200) = 100\ \text{V rms},
+$$
+ten times the source voltage, exactly $Q = \omega_0L/R = 10.0$. The inductor has $100$ V too, $180^\circ$ out of phase. The power is $I^2R = 5.00$ W, all of it in the resistor. A capacitor rated for the source voltage alone would fail here: in high-$Q$ circuits, rate parts for $Q$ times the drive.
+</Solution>
+</WorkedExample>
+
+<WorkedExample title="Correcting a factory's power factor">
+A factory's motors draw $50.0$ kW at a power factor of $0.750$ (lagging) from a $480$ V rms, $60.0$ Hz supply. What capacitance in parallel raises the power factor to $0.950$, and how much does the line current drop?
+
+<Solution>
+The capacitor does not change the real power $P$. It changes the reactive power $Q_{\text{var}} = P\tan\phi$:
+$$
+\phi_1 = \arccos0.750 = 41.4^\circ:\ Q_1 = (50.0)(0.882) = 44.1\ \text{kvar};\qquad \phi_2 = 18.2^\circ:\ Q_2 = 16.4\ \text{kvar}.
+$$
+The capacitor must supply $27.7$ kvar. A capacitor across $V$ draws reactive power $V^2/X_C = V^2\omega C$, so
+$$
+C = \frac{27.7\times10^3}{(377)(480)^2} = 318\ \mu\text{F}.
+$$
+Line current: before, $I = P/(V\cos\phi) = 50.0\times10^3/[(480)(0.750)] = 139$ A; after, $110$ A. The same work is done with $21\,\%$ less current, which cuts the $I^2R$ heating in the supply cables by $38\,\%$.
+</Solution>
+</WorkedExample>
+
+<Callout kind="ee" title="Resonance and power factor in real hardware">
+Every radio, Wi-Fi front end and RFID tag picks its channel with a resonant LC network, and band-pass filters are designed by choosing $f_0$ and $Q$. Wireless phone chargers and induction cooktops tune the coil to resonance so a small drive voltage gives a large current. On the power side, utilities bill large customers for low power factor, because the extra current heats their lines and transformers without delivering energy; capacitor banks on poles and in factories exist for this reason. Switched-mode power supplies above about $75$ W must include **active** power-factor correction circuits to meet IEC 61000-3-2.
+</Callout>
+
+<Callout kind="tip" title="Shortcuts: Q three ways, and the 0.707 rule">
+For a series RLC, $Q = \omega_0L/R = 1/(\omega_0RC) = (1/R)\sqrt{L/C}$. Use whichever needs the fewest numbers, and use another as a check. At the half-power points the current is $1/\sqrt2 = 0.707$ of its peak, the phase is exactly $\pm45^\circ$, and $\lvert X_L - X_C\rvert = R$: three equivalent ways to spot the band edge. For $Q \gtrsim 10$ the resonance curve is nearly symmetric, so $\omega_\pm \approx \omega_0 \pm R/(2L)$. Finally, the bandwidth $\Delta\omega = R/L$ does not depend on $C$ at all.
+</Callout>
+
+<Callout kind="warning">
+- Computing power as $V_{\text{rms}}I_{\text{rms}}$ without the power factor; that is apparent power in VA, not watts.
+- Using $P = V_{\text{rms}}^2/R$ with the source voltage when the circuit is off resonance; the resistor does not have the full source voltage across it.
+- Confusing $\omega_0$ in rad/s with $f_0$ in Hz, which makes $Q$ or the bandwidth off by $2\pi$.
+- Thinking a capacitor for power-factor correction reduces the real power or the energy bill directly; it reduces the current and the line losses.
+- Assuming no element can exceed the source voltage; at resonance $V_L = V_C = QV$.
+- Writing $\Delta\omega = R/L$ for a **parallel** resonant circuit; the formulas here are for series RLC.
+</Callout>
+
+## Further reading
+
+- OpenStax, *University Physics Volume 2*, [§15.4 Power in an AC Circuit](https://openstax.org/books/university-physics-volume-2/pages/15-4-power-in-an-ac-circuit): average power, rms values and the power factor.
+- OpenStax, *University Physics Volume 2*, [§15.5 Resonance in an AC Circuit](https://openstax.org/books/university-physics-volume-2/pages/15-5-resonance-in-an-ac-circuit): resonance curves, bandwidth and the quality factor.
+- MIT OCW 8.02T, [Chapter 12: Alternating-Current Circuits (PDF)](https://www.ocw.mit.edu/courses/8-02t-electricity-and-magnetism-spring-2005/77f396b6d9907db677e2b94da90613be_cha12ac_circuits.pdf): half-power width, $Q$, and power in RLC circuits, with worked problems.
+- HyperPhysics, [Series Resonance](https://www.hyperphysics.gsu.edu/hbase/electric/serres.html): resonance curves and the effect of resistance on sharpness.

@@ -1,9 +1,166 @@
 ---
 id: physics2.lc-rlc-circuits
 title: LC oscillations and RLC circuits
-status: planned
+status: ready
 prerequisites:
   - physics2.rl-circuits
   - physics1.damped-driven-oscillations
-estMinutes: 25
+estMinutes: 55
+description: Treat the LC circuit as an electrical mass on a spring, follow energy sloshing between capacitor and inductor, and classify the damped RLC circuit as underdamped, critically damped or overdamped using its quality factor.
+flags: [important-ee]
+summary:
+  - label: LC equation and natural frequency
+    tex: 'L\frac{d^2q}{dt^2} + \frac{q}{C} = 0,\qquad \omega_0 = \frac{1}{\sqrt{LC}}'
+  - label: LC solution and peak current
+    tex: 'q = Q_0\cos(\omega_0t + \phi),\qquad I_{\max} = \omega_0Q_0'
+  - label: Energy conservation (LC)
+    tex: '\frac{q^2}{2C} + \tfrac12Li^2 = \frac{Q_0^2}{2C}'
+  - label: Series RLC equation
+    tex: 'L\ddot q + R\dot q + \frac{q}{C} = 0,\qquad \alpha = \frac{R}{2L}'
+  - label: Underdamped solution
+    tex: 'q = Q_0e^{-\alpha t}\cos(\omega_dt + \phi),\qquad \omega_d = \sqrt{\omega_0^2 - \alpha^2}'
+  - label: Critical resistance
+    tex: 'R_c = 2\sqrt{L/C}\quad(R < R_c\text{ underdamped},\ R > R_c\text{ overdamped})'
+  - label: Quality factor
+    tex: 'Q = \frac{\omega_0L}{R} = \frac{1}{R}\sqrt{\frac{L}{C}}'
 ---
+
+## The idea: an electrical mass on a spring
+
+Charge a capacitor and connect it across an inductor. The capacitor starts pushing current through the coil, but the inductor resists the change, so the current builds up gradually. By the time the capacitor is empty, the current is at its maximum, and now the inductor refuses to let it stop: it keeps the charge flowing until the capacitor is charged the **other** way round. Then the whole thing runs backwards. The energy sloshes back and forth between the capacitor's electric field and the inductor's magnetic field, exactly like a mass on a spring trading potential and kinetic energy.
+
+<CircuitTransient mode="lc" />
+
+Add a resistor and each swing loses a little energy as heat, so the oscillation dies away, just like a mass on a spring in honey. A little resistance gives a slowly decaying ring; a lot gives a sluggish creep back to zero with no overshoot at all.
+
+<CircuitTransient mode="rlc" />
+
+| Mass-spring | LC / RLC circuit |
+| --- | --- |
+| displacement $x$ | charge $q$ |
+| velocity $v = \dot x$ | current $i = \dot q$ |
+| mass $m$ (inertia) | inductance $L$ |
+| spring constant $k$ | inverse capacitance $1/C$ |
+| damping coefficient $b$ | resistance $R$ |
+| $m\ddot x + b\dot x + kx = 0$ | $L\ddot q + R\dot q + q/C = 0$ |
+| $\omega_0 = \sqrt{k/m}$ | $\omega_0 = 1/\sqrt{LC}$ |
+| $\tfrac12kx^2 + \tfrac12mv^2$ | $q^2/2C + \tfrac12Li^2$ |
+
+<Theorem name="LC oscillation">
+The loop rule $L\,di/dt + q/C = 0$ with $i = dq/dt$ gives simple harmonic motion of the charge,
+$$
+\frac{d^2q}{dt^2} = -\frac{1}{LC}\,q,\qquad q(t) = Q_0\cos(\omega_0t + \phi),\qquad \omega_0 = \frac{1}{\sqrt{LC}}.
+$$
+The current $i = -\omega_0Q_0\sin(\omega_0t + \phi)$ is a quarter cycle behind the charge, and the total energy $q^2/2C + \tfrac12Li^2 = Q_0^2/2C$ is constant.
+</Theorem>
+
+<Theorem name="Damped series RLC circuit">
+With a resistor in the loop, $L\ddot q + R\dot q + q/C = 0$. The characteristic roots are $s = -\alpha \pm\sqrt{\alpha^2 - \omega_0^2}$ with $\alpha = R/2L$, which gives three cases:
+
+- **Underdamped** ($R < R_c = 2\sqrt{L/C}$): $q = Q_0e^{-\alpha t}\cos(\omega_dt + \phi)$ with $\omega_d = \sqrt{\omega_0^2 - \alpha^2}$. It rings with a decaying envelope.
+- **Critically damped** ($R = R_c$): $q = (A + Bt)e^{-\alpha t}$. It returns to zero fastest without overshooting.
+- **Overdamped** ($R > R_c$): $q = Ae^{s_1t} + Be^{s_2t}$, two real decaying exponentials. It creeps back slowly.
+
+The stored energy decreases at the rate $dU/dt = -i^2R$.
+</Theorem>
+
+<Definition term="Quality factor">
+$Q = \omega_0L/R = (1/R)\sqrt{L/C}$, a dimensionless measure of how lightly damped the circuit is. The energy decays as $e^{-Rt/L} = e^{-\omega_0t/Q}$, so for $Q \gg 1$ each cycle loses a fraction of about $2\pi/Q$ of the stored energy, and the ringing lasts roughly $Q$ cycles. Critical damping is $Q = \tfrac12$; underdamped means $Q > \tfrac12$.
+</Definition>
+
+<KeyIdea>An LC circuit is a mass on a spring with $L$ as the mass and $1/C$ as the stiffness, oscillating at $\omega_0 = 1/\sqrt{LC}$; adding resistance damps it, and comparing $R$ with $2\sqrt{L/C}$ tells you whether it rings or creeps.</KeyIdea>
+
+### How to solve these
+
+1. **Write the loop equation** in terms of $q$ (use $i = dq/dt$), and identify $\omega_0 = 1/\sqrt{LC}$ and $\alpha = R/2L$.
+2. **Classify** by comparing $\alpha$ with $\omega_0$ (equivalently $R$ with $R_c = 2\sqrt{L/C}$).
+3. **Use the initial conditions**: the capacitor voltage and the inductor current are both continuous. Typically $q(0) = Q_0$, $i(0) = 0$.
+4. **Use energy** for amplitudes: $Q_0^2/2C = \tfrac12LI_{\max}^2$ in an LC circuit, so $I_{\max} = Q_0/\sqrt{LC}$.
+5. **Use the envelope** $e^{-\alpha t}$ for decay questions: amplitude falls with time constant $2L/R$, energy with $L/R$.
+
+## Worked examples
+
+<WorkedExample title="An LC circuit, by the numbers">
+A $1.00\ \mu$F capacitor charged to $12.0$ V is connected at $t = 0$ across a $10.0$ mH inductor. Find (a) the frequency and period, (b) the maximum current, and (c) the first time at which the energy is shared equally between $L$ and $C$.
+
+<Solution>
+(a) $\omega_0 = 1/\sqrt{(0.0100)(1.00\times10^{-6})} = 1.00\times10^4$ rad/s, so $f = \omega_0/2\pi = 1.59$ kHz and $T = 0.628$ ms.
+
+(b) $Q_0 = CV = 12.0\ \mu$C, and $I_{\max} = \omega_0Q_0 = (1.00\times10^4)(12.0\times10^{-6}) = 0.120$ A. Same from energy: $\tfrac12CV^2 = 72.0\ \mu$J $= \tfrac12LI_{\max}^2$.
+
+(c) Equal sharing means $q^2/2C$ is half the total, so $q = Q_0/\sqrt2$ and $\cos(\omega_0t) = 1/\sqrt2$:
+$$
+t = \frac{\pi/4}{\omega_0} = \frac{T}{8} = 78.5\ \mu\text{s}.
+$$
+Energy sloshes twice per period: the capacitor is full at $0$, $T/2$, $T$, and the inductor at $T/4$, $3T/4$.
+</Solution>
+</WorkedExample>
+
+<WorkedExample title="Deriving the equations from energy (calculus)">
+Starting from the total energy $U = q^2/2C + \tfrac12Li^2$, derive the LC and RLC differential equations.
+
+<Solution>
+Differentiate with respect to time using the chain rule and $i = dq/dt$:
+$$
+\frac{dU}{dt} = \frac{q}{C}\frac{dq}{dt} + Li\frac{di}{dt} = i\left(\frac{q}{C} + L\frac{d^2q}{dt^2}\right).
+$$
+In an ideal LC circuit no energy leaves, so $dU/dt = 0$ for all $i$, which forces $L\ddot q + q/C = 0$. Try $q = Q_0\cos\omega t$: then $-L\omega^2 + 1/C = 0$, so $\omega = 1/\sqrt{LC}$.
+
+With a resistor, energy leaves as Joule heat, $dU/dt = -i^2R$. Dividing by $i$:
+$$
+L\frac{d^2q}{dt^2} + R\frac{dq}{dt} + \frac{q}{C} = 0.
+$$
+Try $q = e^{st}$: $Ls^2 + Rs + 1/C = 0$, so $s = -R/2L \pm\sqrt{(R/2L)^2 - 1/LC}$. Complex roots (underdamped) give the decaying cosine, real roots give pure decay, and the boundary is $R = 2\sqrt{L/C}$.
+</Solution>
+</WorkedExample>
+
+<WorkedExample title="Classifying an RLC circuit">
+The circuit of the first example ($L = 10.0$ mH, $C = 1.00\ \mu$F) now contains a $20.0\ \Omega$ resistor. Is it underdamped? Find $\omega_d$, $Q$, and the fraction of the energy lost in one cycle.
+
+<Solution>
+$R_c = 2\sqrt{L/C} = 2\sqrt{0.0100/1.00\times10^{-6}} = 200\ \Omega$; $R = 20.0\ \Omega < R_c$, so it is underdamped.
+
+$\alpha = R/2L = 1.00\times10^3\ \text{s}^{-1}$ and
+$$
+\omega_d = \sqrt{(1.00\times10^4)^2 - (1.00\times10^3)^2} = 9.95\times10^3\ \text{rad/s},
+$$
+only $0.5\,\%$ below $\omega_0$. The quality factor is $Q = \omega_0L/R = 100/20.0 = 5.00$.
+
+One period is $T_d = 2\pi/\omega_d = 0.631$ ms; the amplitude falls by $e^{-\alpha T_d} = 0.532$ and the energy by $e^{-2\alpha T_d} = 0.283$. So $72\,\%$ of the energy is lost per cycle. The light-damping estimate $2\pi/Q = 126\,\%$ is useless here: $Q = 5$ is too low for it, a reminder that the shortcut needs $Q \gtrsim 20$.
+</Solution>
+</WorkedExample>
+
+<WorkedExample title="Tuning an AM radio">
+An AM receiver tunes its input LC circuit with a $240\ \mu$H coil and a variable capacitor. What range of capacitance covers the AM band, $540$ kHz to $1600$ kHz?
+
+<Solution>
+From $f = 1/(2\pi\sqrt{LC})$, $C = 1/(4\pi^2f^2L)$:
+$$
+C_{540} = \frac{1}{4\pi^2(540\times10^3)^2(240\times10^{-6})} = 362\ \text{pF},\qquad C_{1600} = 41.2\ \text{pF}.
+$$
+Since $f \propto 1/\sqrt C$, tripling the frequency needs a capacitance ratio of about $9$; that is why the classic air-variable capacitor spans roughly $30$ to $365$ pF.
+</Solution>
+</WorkedExample>
+
+<Callout kind="ee" title="Resonators, filters and unwanted ringing">
+LC tanks set the frequency of oscillators and select stations in radios; a high $Q$ means a narrow, selective resonance (crystal resonators reach $Q \sim 10^4$ to $10^6$). In power electronics the same physics shows up unwanted: the few nanohenries of a PCB trace and the few hundred picofarads of a MOSFET form an LC tank that **rings** at tens of megahertz after every switching edge, causing EMI and voltage overshoot. Engineers add an RC **snubber** sized near the critical resistance $2\sqrt{L/C}$ to damp it. The RLC step response is also the template for any second-order control system: "critically damped" is the target for a fast motor-position loop that must not overshoot.
+</Callout>
+
+<Callout kind="tip" title="Read Q off a scope trace">
+For a lightly damped ringing waveform, count the cycles $n$ it takes for the amplitude to fall to about $4\,\%$ ($e^{-\pi}$) of its start: then $Q \approx n$, because the amplitude envelope decays as $e^{-\pi t/(QT)}$. No component values needed. And always check limiting cases: setting $R = 0$ must recover $\omega_d = \omega_0$, and the characteristic impedance $\sqrt{L/C}$ (ohms) is the natural yardstick for $R$: $Q = \sqrt{L/C}/R$.
+</Callout>
+
+<Callout kind="warning">
+- Mixing up $\omega$ and $f$: $\omega_0 = 1/\sqrt{LC}$ is in rad/s; divide by $2\pi$ for hertz.
+- Using $\omega_0$ where $\omega_d$ is needed in a damped circuit (or forgetting they are nearly equal when $Q$ is large).
+- Writing $R_c = \sqrt{L/C}$ (missing the factor 2) or $R_c = 2\sqrt{C/L}$.
+- Assuming the current is maximal when the charge is maximal; they are a quarter cycle apart.
+- Using the amplitude time constant $2L/R$ for energy decay; energy decays twice as fast, with $L/R$.
+- Assuming an RLC circuit always oscillates; check $R$ against $2\sqrt{L/C}$ first.
+</Callout>
+
+## Further reading
+
+- OpenStax, *University Physics Volume 2*, [§14.5 Oscillations in an LC Circuit](https://openstax.org/books/university-physics-volume-2/pages/14-5-oscillations-in-an-lc-circuit): energy sloshing and the mass-spring correspondence.
+- OpenStax, *University Physics Volume 2*, [§14.6 RLC Series Circuits](https://openstax.org/books/university-physics-volume-2/pages/14-6-rlc-series-circuits): the damped equation, the three damping regimes and the mechanical analogy.
+- MIT OCW 8.02T, [Chapter 11: Inductance and Magnetic Energy](https://ocw.mit.edu/courses/8-02t-electricity-and-magnetism-spring-2005/resources/chap11inductance): LC oscillations derived from energy conservation, with worked problems.

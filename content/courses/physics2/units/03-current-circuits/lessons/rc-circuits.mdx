@@ -1,10 +1,140 @@
 ---
 id: physics2.rc-circuits
 title: RC circuits
-status: planned
+status: ready
 prerequisites:
   - physics2.kirchhoff
   - physics2.capacitor-combinations-energy
   - calc2.linear-first-order
-estMinutes: 25
+estMinutes: 55
+description: Derive and solve the first-order differential equation of a charging or discharging capacitor, read the time constant off any RC circuit, and use it to design flashes, timers and switch debouncers.
+flags: [important-ee]
+summary:
+  - label: Loop equation (charging)
+    tex: 'R\,\frac{dq}{dt} + \frac{q}{C} = \varepsilon'
+  - label: Time constant
+    tex: '\tau = RC'
+  - label: Charging
+    tex: 'q(t) = C\varepsilon\left(1 - e^{-t/\tau}\right),\qquad i(t) = \frac{\varepsilon}{R}\,e^{-t/\tau}'
+  - label: Discharging
+    tex: 'q(t) = Q_0\,e^{-t/\tau},\qquad i(t) = -\frac{Q_0}{\tau}\,e^{-t/\tau}'
+  - label: Time to reach a threshold
+    tex: 't = \tau\ln\frac{V_f - V_0}{V_f - V_{\text{th}}}'
+  - label: Half-life and settling
+    tex: 't_{1/2} = \tau\ln 2,\qquad 5\tau \Rightarrow 99.3\,\%'
+  - label: Energy when charging
+    tex: 'W_{\text{bat}} = C\varepsilon^2,\quad U_C = \tfrac12 C\varepsilon^2,\quad \int_0^\infty i^2R\,dt = \tfrac12 C\varepsilon^2'
 ---
+
+## The idea: a capacitor cannot change its voltage instantly
+
+A capacitor's voltage is $q/C$, and charge only arrives through the current, $i = dq/dt$. Put a resistor in the way and the current is limited, so the voltage has to **creep** toward its new value instead of jumping.
+
+When you first close the switch, the capacitor is empty and has no voltage, so it acts like a plain wire: the whole source voltage sits across the resistor and the current is as large as it will ever be, $\varepsilon/R$. As charge builds up, the capacitor pushes back, the voltage left for the resistor shrinks, and the current dies away. The more charged it is, the slower it charges: that "rate proportional to what is left" is the signature of an exponential.
+
+Drag the sliders below. A bigger $R$ (less current) or a bigger $C$ (more charge needed per volt) both slow everything down by the same factor, the product $RC$.
+
+<CircuitTransient mode="rc-charge" />
+
+<Definition term="Time constant">
+For a capacitor $C$ charging or discharging through an equivalent resistance $R$, the **time constant** is $\tau = RC$ (ohms times farads is seconds). In each interval $\tau$ the remaining distance to the final value shrinks by a factor $e$: after $1\tau$ the capacitor is $63.2\,\%$ of the way there, after $3\tau$ $95.0\,\%$, after $5\tau$ $99.3\,\%$.
+</Definition>
+
+<Theorem name="Charging and discharging an RC circuit">
+The loop rule for a source $\varepsilon$, resistor $R$ and capacitor $C$ in series, with $i = dq/dt$, is the linear first-order ODE
+$$
+R\,\frac{dq}{dt} + \frac{q}{C} = \varepsilon .
+$$
+With $q(0) = 0$ its solution is $q(t) = C\varepsilon\left(1 - e^{-t/RC}\right)$, so $v_C(t) = \varepsilon\left(1 - e^{-t/RC}\right)$ and $i(t) = (\varepsilon/R)\,e^{-t/RC}$. With $\varepsilon = 0$ and $q(0) = Q_0$ (discharging), $q(t) = Q_0\,e^{-t/RC}$.
+</Theorem>
+
+<KeyIdea>An RC circuit moves exponentially from where it is to where it is going, covering $63\,\%$ of the remaining gap every $\tau = RC$: $v(t) = v_{\text{final}} + (v_{\text{initial}} - v_{\text{final}})\,e^{-t/\tau}$.</KeyIdea>
+
+### How to solve these
+
+1. **Initial value** ($t = 0^+$): the capacitor keeps the voltage it had just before the switch moved (an uncharged capacitor acts as a short).
+2. **Final value** ($t \to \infty$): no current flows into the capacitor, so treat it as an open circuit and find its voltage with Kirchhoff's rules.
+3. **Time constant**: zero the sources (batteries become wires), and find the resistance $R_{\text{eq}}$ seen by the capacitor's two terminals; $\tau = R_{\text{eq}}C$.
+4. **Write** $v(t) = v_f + (v_0 - v_f)e^{-t/\tau}$, and get the current from $i = C\,dv/dt$ or from the resistor.
+5. **For a threshold time**, isolate the exponential and take a logarithm: $t = \tau\ln\dfrac{v_f - v_0}{v_f - v_{\text{th}}}$.
+
+## Worked examples
+
+<WorkedExample title="Deriving and using the charging solution (differential equation)">
+A $9.00$ V battery charges a $100\ \mu$F capacitor through a $10.0$ kΩ resistor, starting from zero. Solve the loop equation, then find the voltage after $2.00$ s and the time at which it reaches $6.00$ V.
+
+<Solution>
+The loop rule gives $\varepsilon - iR - q/C = 0$ with $i = dq/dt$, so
+$$
+\frac{dq}{dt} = \frac{C\varepsilon - q}{RC}.
+$$
+Separate the variables and integrate from $q = 0$ at $t = 0$:
+$$
+\int_0^{q}\frac{dq'}{C\varepsilon - q'} = \int_0^t \frac{dt'}{RC} \;\Rightarrow\; -\ln\frac{C\varepsilon - q}{C\varepsilon} = \frac{t}{RC} \;\Rightarrow\; q = C\varepsilon\left(1 - e^{-t/RC}\right).
+$$
+Here $\tau = (1.00\times10^4)(1.00\times10^{-4}) = 1.00$ s. At $t = 2.00$ s,
+$$
+v_C = 9.00\left(1 - e^{-2.00}\right) = 7.78\ \text{V}.
+$$
+For $v_C = 6.00$ V: $e^{-t/\tau} = 1 - 6.00/9.00 = 1/3$, so $t = \tau\ln 3 = 1.10$ s. Check the start: $i(0) = 9.00/10.0\ \text{k}\Omega = 0.900$ mA, and $dv_C/dt\,(0) = i(0)/C = 9.00$ V/s, so the initial tangent line would reach $9.00$ V in exactly $\tau$, which is a handy geometric meaning of the time constant.
+</Solution>
+</WorkedExample>
+
+<WorkedExample title="Where the energy goes (integral)">
+Show that when a battery charges an initially empty capacitor through any resistor, exactly half the energy it supplies is lost as heat. Evaluate the numbers for $\varepsilon = 12.0$ V, $C = 1000\ \mu$F, $R = 100\ \Omega$.
+
+<Solution>
+The battery moves charge $C\varepsilon$ through potential $\varepsilon$: $W_{\text{bat}} = C\varepsilon^2$. The capacitor ends with $U_C = \tfrac12C\varepsilon^2$. The heat is the integral of the Joule power with $i = (\varepsilon/R)e^{-t/\tau}$:
+$$
+\int_0^\infty i^2R\,dt = \frac{\varepsilon^2}{R}\int_0^\infty e^{-2t/RC}\,dt = \frac{\varepsilon^2}{R}\cdot\frac{RC}{2} = \tfrac12C\varepsilon^2 .
+$$
+$R$ cancels: a small resistor gives a big current for a short time, a large one a small current for a long time, and the total heat is the same. With the numbers, $U_C = \tfrac12(1.00\times10^{-3})(12.0)^2 = 72.0$ mJ, the heat is also $72.0$ mJ, and the battery supplies $144$ mJ. Charging efficiency from a fixed voltage source is always $50\,\%$; switched-capacitor converters and adiabatic logic avoid this by charging in many small voltage steps.
+</Solution>
+</WorkedExample>
+
+<WorkedExample title="A camera flash: slow charge, fast dump">
+A flash unit's charger raises a $150\ \mu$F capacitor toward $330$ V through an effective $2.20$ kΩ. The ready light comes on at $95\,\%$ charge. The flash tube then discharges the capacitor with an effective resistance of $2.00\ \Omega$. Find the recharge time, the stored energy, and the discharge time constant and peak power.
+
+<Solution>
+Charging: $\tau_c = (2.20\times10^3)(150\times10^{-6}) = 0.330$ s. Reaching $95\,\%$ means $e^{-t/\tau} = 0.05$, so $t = \tau\ln 20 = 3.00\,\tau = 0.989$ s.
+
+Stored energy: $U = \tfrac12(150\times10^{-6})(330)^2 = 8.17$ J.
+
+Discharging: $\tau_d = (2.00)(150\times10^{-6}) = 300\ \mu$s, more than a thousand times faster than the charge. The peak power is at $t = 0$: $P = V^2/R = (330)^2/2.00 = 54.5$ kW, from a device run on AA cells. The same slow-charge, fast-discharge trick drives defibrillators, spot welders and pulsed lasers: the capacitor turns a weak source into a short, intense pulse.
+</Solution>
+</WorkedExample>
+
+<WorkedExample title="Debouncing a push-button">
+A push-button pulls a microcontroller input to ground. A $10.0$ kΩ pull-up to $3.30$ V and a $1.00\ \mu$F capacitor from the input to ground form an RC filter; the input is a Schmitt trigger that reads "high" once the voltage rises past $2.00$ V. When the button is released, how long before the input reads high? Will contact bounces of $1$ ms each be filtered out?
+
+<Solution>
+After release the capacitor charges from $0$ toward $3.30$ V with $\tau = (10.0\times10^3)(1.00\times10^{-6}) = 10.0$ ms. Using the threshold formula:
+$$
+t = \tau\ln\frac{3.30 - 0}{3.30 - 2.00} = (10.0\ \text{ms})\ln 2.54 = 9.32\ \text{ms}.
+$$
+A $1$ ms bounce lets the capacitor charge only to about $3.30(1 - e^{-0.1}) = 0.31$ V before the contact closes again and empties it, far below $2.00$ V, so the bounces never register. Designers usually pick $\tau$ around half of the desired debounce time and rely on the Schmitt trigger's hysteresis so that the slowly rising voltage produces one clean edge.
+</Solution>
+</WorkedExample>
+
+<Callout kind="ee" title="Every node in a circuit is an RC circuit">
+The RC time constant is everywhere in EE. A low-pass filter is an RC circuit driven by a signal, with cutoff frequency $f_c = 1/(2\pi RC)$. In digital logic, each wire and gate input is a parasitic capacitance charged through a driver's resistance, so $RC$ sets how fast a chip can switch and how much power it burns ($CV^2f$, half of it lost exactly as in the energy example above). The $555$ timer, power-on reset circuits, sample-and-hold stages and pacemakers all measure time by letting a capacitor charge to a threshold. The same first-order ODE governs an $RL$ circuit (with $\tau = L/R$), a thermal mass cooling through a thermal resistance, and a tank draining through a pipe.
+</Callout>
+
+<Callout kind="tip" title="The ln-ratio shortcut and the tangent-line check">
+You never need to rederive the exponential: the time to go from $v_0$ toward $v_f$ and cross $v_{\text{th}}$ is always $\tau\ln\big[(v_f - v_0)/(v_f - v_{\text{th}})\big]$, the log of "total gap over gap remaining". Memorise three values: $\ln 2 = 0.693$ (half-way), $\ln 10 = 2.30$ ($90\,\%$), $\ln 20 = 3.00$ ($95\,\%$). To sanity-check a plotted or measured curve, draw the tangent at $t = 0$: it hits the final value at exactly $t = \tau$. And to read $\tau$ in a multi-resistor circuit, zero the sources and look back into the capacitor's terminals.
+</Callout>
+
+<Callout kind="warning">
+- Using the source's series resistor alone for $\tau$ when other resistors also connect to the capacitor; use the Thevenin resistance seen by $C$.
+- Assuming the capacitor's voltage (rather than its current) can jump when a switch moves.
+- Writing $1 - e^{-t/\tau}$ for a discharge, or $e^{-t/\tau}$ for the charge on a charging capacitor.
+- Mixing units in $\tau$: kΩ times $\mu$F is milliseconds, not seconds.
+- Taking the log of the wrong ratio in a threshold problem; the argument must be larger than $1$ for a positive time.
+- Thinking a smaller charging resistor reduces the energy lost; the heat is $\tfrac12C\varepsilon^2$ whatever $R$ is.
+</Callout>
+
+## Further reading
+
+- OpenStax, *University Physics Volume 2*, [§10.5 RC Circuits](https://openstax.org/books/university-physics-volume-2/pages/10-5-rc-circuits): the charging ODE solved by separation, the time constant, relaxation oscillators and windshield-wiper timing.
+- OpenStax, *University Physics Volume 2*, [§10.3 Kirchhoff's Rules](https://openstax.org/books/university-physics-volume-2/pages/10-3-kirchhoffs-rules): the loop-rule sign conventions used to set up the RC equation.
+- Texas Instruments application note [SCEA094 (switch debouncing with Schmitt-trigger inputs)](https://ti.com/lit/scea094): choosing an RC time constant for switch debouncing with a Schmitt-trigger input, with standard R and C pairs.
