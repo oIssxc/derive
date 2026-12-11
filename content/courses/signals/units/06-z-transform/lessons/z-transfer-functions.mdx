@@ -1,9 +1,148 @@
 ---
 id: signals.z-transfer-functions
 title: Transfer functions, poles and stability
-status: planned
+status: ready
 prerequisites:
   - signals.inverse-z-transform
   - signals.lti-differential-equations
-estMinutes: 35
+estMinutes: 45
+description: Turn a difference equation into a transfer function H(z), read stability and causality from its poles and ROC, and get impulse, step, initial-condition and sinusoidal steady-state responses from it.
+flags: [important-ee]
+summary:
+  - label: From difference equation to H(z)
+    tex: '\sum_{k=0}^{N}a_ky[n - k] = \sum_{k=0}^{M}b_kx[n - k]\ \Rightarrow\ H(z) = \frac{Y(z)}{X(z)} = \frac{\sum_k b_kz^{-k}}{\sum_k a_kz^{-k}}'
+  - label: Impulse response
+    tex: 'h[n] = \mathcal Z^{-1}\{H(z)\},\qquad y = x * h \leftrightarrow Y(z) = H(z)X(z)'
+  - label: Stability
+    tex: '\text{BIBO stable} \iff \text{ROC} \ni \lvert z\rvert = 1;\quad \text{causal: all poles } \lvert p_k\rvert < 1'
+  - label: Sinusoidal steady state
+    tex: '\cos(\Omega_0n) \to \lvert H(e^{j\Omega_0})\rvert\cos\left(\Omega_0n + \angle H(e^{j\Omega_0})\right),\qquad H(1) = \text{DC gain}'
+  - label: Second-order stability triangle
+    tex: 'z^2 + a_1z + a_2:\ \text{roots inside } \lvert z\rvert = 1 \iff \lvert a_2\rvert < 1,\ \lvert a_1\rvert < 1 + a_2'
 ---
+
+## One function for the whole system
+
+A discrete-time LTI system is completely described by its impulse response $h[n]$, and the output is the convolution $y = x * h$. The z-transform turns that convolution into a product, so the system becomes a single function
+$$
+H(z) = \frac{Y(z)}{X(z)} = \sum_n h[n]z^{-n},
+$$
+the **transfer function**. It plays exactly the role $H(s)$ plays for circuits: its poles say how the system rings and whether it is stable, its zeros say which inputs it blocks, and on the unit circle $z = e^{j\Omega}$ it is the frequency response. Conventions: $j = \sqrt{-1}$, $X(z) = \sum_n x[n]z^{-n}$, $\Omega$ in radians per sample.
+
+## From a difference equation
+
+Recursive systems are written as difference equations,
+$$
+y[n] + a_1y[n - 1] + \cdots + a_Ny[n - N] = b_0x[n] + b_1x[n - 1] + \cdots + b_Mx[n - M].
+$$
+With zero initial state, every delay $y[n - k]$ transforms to $z^{-k}Y(z)$, so
+$$
+H(z) = \frac{b_0 + b_1z^{-1} + \cdots + b_Mz^{-M}}{1 + a_1z^{-1} + \cdots + a_Nz^{-N}}.
+$$
+You can read the equation off $H(z)$ and back: **numerator coefficients act on the input, denominator coefficients on past outputs (with the sign flipped when you solve for $y[n]$).** Multiply through by the highest power of $z$ to see the poles and zeros.
+
+<Definition term="Poles, zeros, causality and stability">
+For rational $H(z) = K\dfrac{\prod(z - q_i)}{\prod(z - p_k)}$, the $q_i$ are **zeros** and the $p_k$ **poles**.
+- The system is **causal** iff the ROC is the exterior of a circle, $\lvert z\rvert > \max\lvert p_k\rvert$ (and $H$ is finite at $\infty$).
+- The system is **BIBO stable** iff $\sum\lvert h[n]\rvert < \infty$, iff the ROC contains the unit circle.
+</Definition>
+
+<Theorem name="Stability of causal systems">
+A causal LTI system with rational $H(z)$ is BIBO stable if and only if every pole lies strictly inside the unit circle, $\lvert p_k\rvert < 1$.
+</Theorem>
+
+The reason is the inverse transform: each pole contributes a mode $p_k^n$ (times a polynomial in $n$ for repeated poles), and $\sum\lvert p_k\rvert^n$ converges exactly when $\lvert p_k\rvert < 1$. A pole on the circle (for instance at $z = 1$, an accumulator) is **marginally** stable: bounded impulse response, but a bounded input at the pole's frequency makes the output grow without bound. This is the z-plane version of "left half-plane" for $H(s)$; the map $z = e^{sT}$ sends the left half-plane inside the unit circle.
+
+A system can be stable or causal and not both: for $H(z) = \frac{z}{(z - 0.5)(z - 2)}$, the causal choice ($\lvert z\rvert > 2$) is unstable, and the stable choice (the ring $0.5 < \lvert z\rvert < 2$) is two-sided.
+
+## Frequency response and sinusoids
+
+If the unit circle is in the ROC, feeding $x[n] = e^{j\Omega_0n}$ gives $y[n] = H(e^{j\Omega_0})e^{j\Omega_0n}$: complex exponentials are eigenfunctions. For a real system and $x[n] = \cos(\Omega_0n + \phi)$,
+$$
+y_{ss}[n] = \lvert H(e^{j\Omega_0})\rvert\cos\left(\Omega_0n + \phi + \angle H(e^{j\Omega_0})\right).
+$$
+Two points on the circle are worth memorizing: $z = 1$ is DC, so $H(1)$ is the **DC gain**; $z = -1$ is the Nyquist frequency $\Omega = \pi$ (half the sampling rate). Geometrically, $\lvert H(e^{j\Omega})\rvert$ is $\lvert K\rvert$ times the product of distances from $e^{j\Omega}$ to the zeros divided by the product of distances to the poles: the gain rises as you pass near a pole and dips near a zero.
+
+<ZPlaneExplorer r={0.9} theta={1.0} rz={1} thetaZ={3.14} />
+
+Try it: the default places zeros at $z = -1$ (Nyquist is killed) and a pole pair near the circle at angle $1$, a resonance near $\Omega = 1$. Push $r$ toward $1$ and the peak sharpens while $h[n]$ rings longer; push past $1$ and the impulse response explodes.
+
+<KeyIdea>Pole radius = how long the system remembers (decay per sample); pole angle = the frequency it rings at and amplifies; zeros on the unit circle = frequencies it blocks completely.</KeyIdea>
+
+## Initial conditions
+
+For responses that start at $n = 0$ with stored state, use the **unilateral** transform, whose shift rule carries the initial values: $y[n - 1] \leftrightarrow z^{-1}Y(z) + y[-1]$, and $y[n - 2] \leftrightarrow z^{-2}Y(z) + z^{-1}y[-1] + y[-2]$. The total response splits into a **zero-input** part (from the initial state, with the system's own poles) and a **zero-state** part $H(z)X(z)$, exactly as with the Laplace transform for circuits with initial capacitor voltages.
+
+## Worked examples
+
+<WorkedExample title="Difference equation to poles, zeros and h[n]">
+Find $H(z)$, its poles and zeros, and $h[n]$ for the causal system $y[n] - 0.5y[n - 1] = x[n] + x[n - 1]$. Is it stable?
+
+<Solution>
+Transform with zero initial state: $(1 - 0.5z^{-1})Y = (1 + z^{-1})X$, so
+$$
+H(z) = \frac{1 + z^{-1}}{1 - 0.5z^{-1}} = \frac{z + 1}{z - 0.5}.
+$$
+Zero at $z = -1$, pole at $z = 0.5$: causal and inside the circle, so stable. For $h[n]$: $\frac{1}{1 - 0.5z^{-1}} \to (0.5)^nu[n]$ and $\frac{z^{-1}}{1 - 0.5z^{-1}} \to (0.5)^{n - 1}u[n - 1]$, so $h[0] = 1$ and $h[n] = (0.5)^n + 2(0.5)^n = 3(0.5)^n$ for $n \ge 1$; compactly $h[n] = 3(0.5)^nu[n] - 2\delta[n]$. The zero at $-1$ means a tone at the Nyquist frequency is blocked: $H(-1) = 0$.
+</Solution>
+</WorkedExample>
+
+<WorkedExample title="Stability by the triangle, no root-finding">
+Which of these causal systems are stable? (a) $H_1(z) = \dfrac{z^2}{z^2 - 1.5z + 0.9}$; (b) $H_2(z) = \dfrac{1}{z^2 - 2.1z + 1.1}$.
+
+<Solution>
+For $z^2 + a_1z + a_2$, both roots are inside the unit circle iff $\lvert a_2\rvert < 1$ and $\lvert a_1\rvert < 1 + a_2$.
+
+(a) $a_1 = -1.5$, $a_2 = 0.9$: $0.9 < 1$ and $1.5 < 1.9$. Stable. (Indeed the poles are complex with $\lvert p\rvert^2 = a_2 = 0.9$, so $\lvert p\rvert \approx 0.949$.)
+
+(b) $a_1 = -2.1$, $a_2 = 1.1$: $\lvert a_2\rvert = 1.1 > 1$. Unstable. Here $z^2 - 2.1z + 1.1 = (z - 1)(z - 1.1)$: one pole on the circle and one outside.
+</Solution>
+</WorkedExample>
+
+<WorkedExample title="A tone through a two-point average">
+Audio sampled at $8$ kHz passes through the two-point average $y[n] = \tfrac12\left(x[n] + x[n - 1]\right)$. Find the steady-state output for a $2$ kHz tone $x[n] = \cos(\pi n/2)$.
+
+<Solution>
+$H(z) = \tfrac12(1 + z^{-1})$. A $2$ kHz tone at $f_s = 8$ kHz has $\Omega_0 = 2\pi\cdot\frac{2}{8} = \frac\pi2$. Then
+$$
+H(e^{j\pi/2}) = \tfrac12\left(1 + e^{-j\pi/2}\right) = \tfrac12(1 - j) = \tfrac{1}{\sqrt2}e^{-j\pi/4},
+$$
+so $y_{ss}[n] = \tfrac{1}{\sqrt2}\cos\left(\tfrac{\pi n}{2} - \tfrac\pi4\right)$. The tone loses $3$ dB and is delayed by half a sample ($\pi/4$ rad at $\pi/2$ rad/sample), the group delay of a two-tap average.
+</Solution>
+</WorkedExample>
+
+<WorkedExample title="A sampled RC filter with an initial voltage">
+A discretized RC lowpass obeys $y[n] = 0.5y[n - 1] + 0.5x[n]$ (sample period $T = RC\ln 2$). The capacitor starts at $y[-1] = 2$ V and the input is a $1$ V step. Find $y[n]$.
+
+<Solution>
+Unilateral transform: $Y = 0.5\left(z^{-1}Y + y[-1]\right) + 0.5\dfrac{z}{z - 1}$, so
+$$
+Y(z) = \underbrace{\frac{z}{z - 0.5}}_{\text{zero input}} + \underbrace{\frac{0.5z^2}{(z - 1)(z - 0.5)}}_{\text{zero state}}.
+$$
+The zero-state part: $\frac{0.5z}{(z - 1)(z - 0.5)} = \frac{1}{z - 1} - \frac{0.5}{z - 0.5}$, giving $u[n] - 0.5(0.5)^n$. The zero-input part gives $(0.5)^n$. Total: $y[n] = 1 + 0.5(0.5)^n = 1 + (0.5)^{n + 1}$, which starts at $y[0] = 1.5$ (check: $0.5\cdot2 + 0.5 = 1.5$) and relaxes to the $1$ V input with DC gain $H(1) = \frac{0.5}{1 - 0.5} = 1$.
+</Solution>
+</WorkedExample>
+
+<Callout kind="ee" title="Why an EE cares">
+- Every IIR filter in an audio codec, a software radio or a microcontroller's sensor loop is a difference equation; its transfer function is what you design, and its poles are what you must keep inside the unit circle when coefficients get quantized to 16 bits.
+- Digital control loops (motor speed, buck-converter voltage) are analyzed in the z-plane: closed-loop poles inside the circle mean a stable loop; their radius sets settling time.
+- DC gain $H(1)$ and Nyquist gain $H(-1)$ are the two quickest sanity checks on any filter design.
+</Callout>
+
+<Callout kind="warning">
+- The stability boundary is the **unit circle**, not the imaginary axis. A pole at $z = -0.9$ is stable; a pole at $z = 1.01$ is not.
+- Read signs carefully: $y[n] = 0.5y[n - 1] + x[n]$ has denominator $1 - 0.5z^{-1}$ (pole at $+0.5$).
+- A pole-zero cancellation outside the circle hides an unstable internal mode; in a real implementation it does not cancel exactly.
+- $H(z)$ alone does not fix the ROC; "causal" or "stable" must be stated.
+</Callout>
+
+<Callout kind="tip" title="The stability triangle">
+Plot $(a_1, a_2)$ for $z^2 + a_1z + a_2$: the stable region is the triangle with corners $(-2, 1)$, $(2, 1)$, $(0, -1)$. Above the parabola $a_2 = a_1^2/4$ the poles are complex with radius $\sqrt{a_2}$. This is the second-order case of the Jury test, and it is how biquad filter designers check stability by eye, without solving the quadratic.
+</Callout>
+
+## Further reading
+
+- MIT OCW 2.161, [*Signal Processing: Continuous and Discrete*, lecture 14](https://ocw.mit.edu/courses/2-161-signal-processing-continuous-and-discrete-fall-2008/22567058e652a3b2ce90ca62d8c5310f_lecture_14.pdf) (discrete transfer functions and stability).
+- University of Utah ECE 3510, [Discrete transfer functions and systems](https://my.ece.utah.edu/~ece3510/Notes_Discrete_TranFunc_Systems.pdf).
+- Julius O. Smith III, [*Introduction to Digital Filters with Audio Applications*](https://ccrma.stanford.edu/~jos/filters/), chapters on transfer-function analysis and pole-zero analysis (CCRMA, Stanford).
+- A. V. Oppenheim and A. S. Willsky, *Signals and Systems*, 2nd ed., sec. 10.7 to 10.9.

@@ -1,8 +1,193 @@
 ---
 id: signals.filters
 title: Ideal and practical filters
-status: planned
+status: ready
 prerequisites:
   - signals.bode-plots
-estMinutes: 35
+  - signals.ft-properties
+estMinutes: 45
+description: Specify filters by what they do to the spectrum, see why the ideal brick-wall filter cannot be built, and design practical Butterworth filters from passband and stopband specifications.
+flags: [important-ee]
+summary:
+  - label: Ideal low-pass
+    tex: 'H(j\omega) = \begin{cases} e^{-j\omega t_0}, & \lvert\omega\rvert < \omega_c \\ 0, & \lvert\omega\rvert > \omega_c \end{cases} \;\Longleftrightarrow\; h(t) = \frac{\sin\omega_c(t - t_0)}{\pi(t - t_0)}'
+  - label: Distortionless passband
+    tex: '\lvert H\rvert = \text{const},\quad \angle H = -\omega t_0 \;\Rightarrow\; y(t) = K\,x(t - t_0)'
+  - label: Butterworth magnitude
+    tex: '\lvert H(j\omega)\rvert^2 = \frac{1}{1 + (\omega/\omega_c)^{2n}}'
+  - label: Butterworth order
+    tex: 'n \ge \frac{\log_{10}\left(10^{A_s/10} - 1\right)}{2\log_{10}(\omega_s/\omega_c)}'
+  - label: Butterworth poles
+    tex: 's_k = \omega_c\,e^{j\pi(2k + n - 1)/(2n)},\quad k = 1, \dots, n'
 ---
+
+## A filter is a spectrum shaper
+
+Because $Y(\omega) = H(j\omega)X(\omega)$, an LTI system acts on each frequency separately: it multiplies the component at $\omega$ by $H(j\omega)$. A **filter** is an LTI system designed for that job: it keeps some band of frequencies (the **passband**), removes another (the **stopband**), and in between has a **transition band**.
+
+The four basic shapes are named by what they pass:
+
+| Type | Passes | Typical use |
+| --- | --- | --- |
+| Low-pass (LP) | $\lvert\omega\rvert < \omega_c$ | anti-aliasing before an ADC, smoothing, audio subwoofer feed |
+| High-pass (HP) | $\lvert\omega\rvert > \omega_c$ | blocking DC offsets, removing rumble, tweeter feed |
+| Band-pass (BP) | $\omega_1 < \lvert\omega\rvert < \omega_2$ | tuning a radio channel, picking one harmonic |
+| Band-stop (notch) | all except $\omega_1 < \lvert\omega\rvert < \omega_2$ | removing $60$ Hz hum |
+
+The magnitude must be specified for negative frequencies too: a real impulse response has $H(-j\omega) = \overline{H(j\omega)}$, so $\lvert H\rvert$ is even and $\angle H$ is odd.
+
+<BodeExplorer kind="lp2" wc={1} Q={0.707} />
+
+Start at $Q = 0.707$: that is the second-order Butterworth filter, as flat as a second-order section can be across its passband and exactly $3$ dB down at $\omega_c$. Switch the section between low-pass, high-pass and band-pass and watch which band survives. Then raise $Q$: a sharper knee costs you a peak.
+
+## The ideal filter and why you cannot build it
+
+<Definition term="Ideal low-pass filter">
+The ideal low-pass filter with cutoff $\omega_c$ and delay $t_0$ has
+$$
+H(j\omega) = \begin{cases} e^{-j\omega t_0}, & \lvert\omega\rvert < \omega_c, \\ 0, & \lvert\omega\rvert > \omega_c. \end{cases}
+$$
+Its passband is **distortionless**: constant gain and linear phase, so every passed component is delayed by the same $t_0$ and the passed part of the signal comes out undistorted.
+</Definition>
+
+The inverse transform of the rectangle (take $t_0 = 0$ first) is
+$$
+h(t) = \frac{1}{2\pi}\int_{-\omega_c}^{\omega_c} e^{j\omega t}\,d\omega = \frac{\sin\omega_c t}{\pi t} = \frac{\omega_c}{\pi}\operatorname{sinc}\!\left(\frac{\omega_c t}{\pi}\right),
+$$
+and a delay just shifts it to $t_0$. This impulse response has three fatal defects:
+
+1. It is **not causal**: $h(t) \ne 0$ for $t < 0$, however large you make $t_0$. A real-time circuit would have to respond before the impulse arrives.
+2. It lasts **forever** in both directions, decaying only like $1/t$.
+3. It is **not BIBO stable**: $\int\lvert h\rvert\,dt$ diverges (the tail behaves like the harmonic series), so some bounded inputs give unbounded outputs.
+
+The deeper statement is the Paley–Wiener theorem (see the tip below): no causal filter can have gain exactly $0$ over a whole band. Every real filter trades the brick wall for a gradual transition.
+
+<Theorem name="Gibbs ringing">
+Passing a step through the ideal low-pass filter gives $\frac12 + \frac1\pi\operatorname{Si}(\omega_c t)$, where $\operatorname{Si}(x) = \int_0^x \frac{\sin u}{u}\,du$. It overshoots by about $9\%$ of the jump no matter how large $\omega_c$ is; raising $\omega_c$ only squeezes the ripples closer to the edge.
+</Theorem>
+
+## Specifying a practical filter
+
+A real low-pass specification is a template, not a single number:
+
+- **passband edge** $\omega_p$ with maximum loss $A_p$ (say $\le 1$ dB, or $3$ dB at $\omega_c$);
+- **stopband edge** $\omega_s > \omega_p$ with minimum attenuation $A_s$ (say $\ge 40$ dB);
+- the ratio $\omega_s/\omega_p$ measures how sharp the transition must be. The sharper it is, the higher the order.
+
+An $n$th-order filter (one with $n$ poles and no finite zeros) eventually falls at $-20n$ dB/decade, so steep transitions need many poles.
+
+## Butterworth filters
+
+<Definition term="Butterworth filter">
+The $n$th-order Butterworth low-pass filter with cutoff $\omega_c$ has
+$$
+\lvert H(j\omega)\rvert^2 = \frac{1}{1 + (\omega/\omega_c)^{2n}} .
+$$
+It is $-3$ dB at $\omega = \omega_c$ for every $n$, monotonic, and **maximally flat**: the first $2n - 1$ derivatives of $\lvert H\rvert^2$ vanish at $\omega = 0$. Beyond $\omega_c$ it falls at $-20n$ dB/decade.
+</Definition>
+
+To find $H(s)$ itself, write $\lvert H(j\omega)\rvert^2 = H(s)H(-s)$ at $s = j\omega$. Then $H(s)H(-s) = \frac{1}{1 + (-s^2/\omega_c^2)^n}$, whose $2n$ poles are equally spaced on the circle $\lvert s\rvert = \omega_c$. A stable $H(s)$ takes the $n$ poles in the left half-plane:
+
+| $n$ | Denominator of $H(s)$ for $\omega_c = 1$ |
+| --- | --- |
+| $1$ | $s + 1$ |
+| $2$ | $s^2 + \sqrt2\,s + 1$ |
+| $3$ | $(s + 1)(s^2 + s + 1)$ |
+| $4$ | $(s^2 + 0.7654s + 1)(s^2 + 1.8478s + 1)$ |
+
+For another cutoff, replace $s$ by $s/\omega_c$. Each quadratic factor is a second-order section with $Q = 1/(2\cos\theta)$, where $\theta$ is the angle of its pole from the negative real axis.
+
+<Theorem name="Butterworth order from a specification">
+For a Butterworth filter with $-3$ dB cutoff $\omega_c$ to give at least $A_s$ dB of attenuation at $\omega_s$, it needs
+$$
+1 + (\omega_s/\omega_c)^{2n} \ge 10^{A_s/10} \quad\Longleftrightarrow\quad n \ge \frac{\log_{10}\left(10^{A_s/10} - 1\right)}{2\log_{10}(\omega_s/\omega_c)} ,
+$$
+rounded up to the next integer.
+</Theorem>
+
+Other classic families make different trades. **Chebyshev** filters allow equal ripple in the passband (type I) or stopband (type II) and buy a steeper transition for the same order. **Elliptic** (Cauer) filters ripple in both bands and are the steepest of all for a given order. **Bessel** filters give up sharpness to get a nearly constant group delay, so pulses pass with little ringing.
+
+<KeyIdea>Ideal filters are a target, not a circuit. A practical design picks how much passband loss, stopband attenuation and transition width it can tolerate, then chooses the family and the smallest order that meet the template.</KeyIdea>
+
+## Worked examples
+
+<WorkedExample title="What an ideal low-pass filter passes">
+The signal $x(t) = 1 + 2\cos 3t + \cos 7t$ goes through an ideal low-pass filter with $\omega_c = 5$ rad/s and delay $t_0 = 0.1$ s. Find $y(t)$.
+
+<Solution>
+Each sinusoid is scaled by $H$ at its own frequency. The DC term and the $3$ rad/s term are in the passband, so each is multiplied by $e^{-j\omega(0.1)}$, which is a delay of $0.1$ s. The $7$ rad/s term is in the stopband and disappears:
+$$
+y(t) = 1 + 2\cos\bigl(3(t - 0.1)\bigr) = 1 + 2\cos(3t - 0.3) .
+$$
+Linear phase gave every surviving component the same time delay, so the passed part of $x$ came out undelayed in shape.
+</Solution>
+</WorkedExample>
+
+<WorkedExample title="Choosing a Butterworth order for an anti-aliasing filter (applied)">
+An ADC samples at $f_s = 48$ kHz. The anti-aliasing filter must be at most $3$ dB down at $f_c = 8$ kHz and at least $50$ dB down at $24$ kHz (half the sampling rate). What Butterworth order is needed?
+
+<Solution>
+Only the ratio matters, so $\omega_s/\omega_c = 24/8 = 3$. The order formula gives
+$$
+n \ge \frac{\log_{10}(10^{5} - 1)}{2\log_{10}3} = \frac{5.000}{0.9542} \approx 5.24 ,
+$$
+so $n = 6$. Check: $n = 6$ gives $10\log_{10}(1 + 3^{12}) \approx 57.3$ dB at $24$ kHz, while $n = 5$ gives only $47.7$ dB. A tight transition (less than half a decade wide) costs a lot of poles: this is one reason audio converters oversample and filter digitally instead.
+</Solution>
+</WorkedExample>
+
+<WorkedExample title="Second-order Butterworth from its poles">
+Find $H(s)$ for the second-order Butterworth low-pass filter with $\omega_c = 100$ rad/s, and check its magnitude.
+
+<Solution>
+For $n = 2$ the left-half-plane poles sit on the circle of radius $100$ at $\pm 45^\circ$ from the negative real axis:
+$$
+s_{1,2} = 100\,e^{\pm j3\pi/4} = -70.7 \pm 70.7j .
+$$
+Then $(s - s_1)(s - s_2) = s^2 + 100\sqrt2\,s + 10^4$, and with unit DC gain
+$$
+H(s) = \frac{10^4}{s^2 + 141.4\,s + 10^4} .
+$$
+Check: $\lvert 10^4 - \omega^2 + j141.4\,\omega\rvert^2 = 10^8 - 2\cdot10^4\omega^2 + \omega^4 + 2\cdot10^4\omega^2 = 10^8 + \omega^4$, so $\lvert H\rvert^2 = \frac{1}{1 + (\omega/100)^4}$, as required. The section has $\zeta = 1/\sqrt2$, $Q = 0.707$.
+</Solution>
+</WorkedExample>
+
+<WorkedExample title="Impulse response of an ideal band-pass filter">
+Find $h(t)$ for the ideal band-pass filter that passes $8 < \lvert\omega\rvert < 12$ rad/s with zero phase.
+
+<Solution>
+The band-pass rectangle is the low-pass rectangle of half-width $2$ shifted to $\pm10$. By the modulation property, shifting a spectrum by $\pm\omega_0$ and adding multiplies the time function by $2\cos\omega_0 t$:
+$$
+h(t) = 2\cos(10t)\,\frac{\sin 2t}{\pi t} = \frac{\sin 12t - \sin 8t}{\pi t} .
+$$
+The second form is the difference of two ideal low-pass filters (cutoffs $12$ and $8$), and the two agree by the product-to-sum identity. The response is a $10$ rad/s carrier inside a sinc envelope: the filter "rings" at its centre frequency.
+</Solution>
+</WorkedExample>
+
+<Callout kind="ee" title="Why an EE cares">
+- Every ADC needs an analog anti-aliasing low-pass filter in front of it, and every DAC needs a reconstruction filter after it.
+- Power supplies use LC low-pass filters to smooth ripple; audio systems use high-pass filters to block DC and crossovers to split bands between drivers.
+- Communications receivers select one channel with band-pass filters and remove interference with notches. The filter's group delay sets how much pulses smear, which limits data rate.
+</Callout>
+
+<Callout kind="warning">
+- The ideal filter's impulse response is not causal for any finite delay. Adding delay and truncating the sinc gives a usable approximation, never the ideal.
+- The Butterworth cutoff $\omega_c$ is the $-3$ dB frequency. If a spec says "at most $1$ dB loss at $\omega_p$", then $\omega_c$ is not $\omega_p$: solve $1 + (\omega_p/\omega_c)^{2n} = 10^{0.1}$ for it.
+- Use $10\log_{10}$ with $\lvert H\rvert^2$ and $20\log_{10}$ with $\lvert H\rvert$; mixing them gives an order that is off by a factor of $2$.
+- Always round the order **up**. $n = 5.24$ means $6$.
+- Building a fourth-order filter by cascading two identical second-order Butterworth sections does not give a fourth-order Butterworth; it is $-6$ dB at $\omega_c$, and its sections need different $Q$ values ($0.54$ and $1.31$).
+</Callout>
+
+<Callout kind="tip" title="The Paley–Wiener test for causality">
+A magnitude response $\lvert H(j\omega)\rvert$ (square integrable) can belong to a causal filter if and only if
+$$
+\int_{-\infty}^{\infty}\frac{\left\lvert\ln\lvert H(j\omega)\rvert\right\rvert}{1 + \omega^2}\,d\omega < \infty .
+$$
+If $\lvert H\rvert = 0$ on any interval, $\ln\lvert H\rvert = -\infty$ there and the integral diverges, which rules out every brick-wall filter at once. Gains that are tiny but nonzero are allowed, and so is any roll-off like a power of $\omega$ (every rational $H(s)$ passes). But even $e^{-\lvert\omega\rvert}$ fails, since $\int \frac{\lvert\omega\rvert}{1 + \omega^2}\,d\omega$ diverges, and so does a Gaussian $e^{-\omega^2}$: a causal filter can never have an exactly Gaussian frequency response, only an approximation of one.
+</Callout>
+
+## Further reading
+
+- MIT OCW RES.6-007 *Signals and Systems* (Oppenheim), [Lecture 24: Butterworth filters](https://ocw.mit.edu/courses/res-6-007-signals-and-systems-spring-2011/12cab215afbbe6694402d8d6458ce76f_MITRES_6_007S11_lec24.pdf).
+- Julius O. Smith, *Spectral Audio Signal Processing*, [The ideal lowpass filter](https://ccrma.stanford.edu/~jos/sasp/Ideal_Lowpass_Filter.html).
+- Steven W. Smith, *The Scientist and Engineer's Guide to DSP*, [Chapter 14: Introduction to digital filters](https://www.dspguide.com/ch14.htm) (filter specifications in time and frequency).
+- Oppenheim and Willsky, *Signals and Systems*, §3.9 and §6.3–6.4 (ideal frequency-selective filters and their time-domain behaviour).

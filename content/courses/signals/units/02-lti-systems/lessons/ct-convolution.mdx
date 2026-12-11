@@ -1,9 +1,156 @@
 ---
 id: signals.ct-convolution
 title: Continuous-time convolution
-status: planned
+status: ready
 prerequisites:
   - signals.dt-convolution
   - diffeq.convolution
-estMinutes: 35
+estMinutes: 55
+description: Build every continuous-time LTI output from the impulse response with the convolution integral, and evaluate it by flip-and-slide, by closed form for exponentials, and with the shift, derivative and area properties.
+flags: [important-ee]
+summary:
+  - label: Convolution integral
+    tex: 'y(t) = (x * h)(t) = \int_{-\infty}^{\infty}x(\tau)\,h(t - \tau)\,d\tau = \int_{-\infty}^{\infty}h(\tau)\,x(t - \tau)\,d\tau'
+  - label: Causal x and h
+    tex: 'y(t) = \left[\int_{0}^{t}x(\tau)\,h(t - \tau)\,d\tau\right]u(t)'
+  - label: Support (edges add)
+    tex: 'x \text{ on } [a, b],\ h \text{ on } [c, d]\ \Rightarrow\ y \text{ on } [a + c,\ b + d]'
+  - label: Impulse, shift, step
+    tex: 'x * \delta(t - t_0) = x(t - t_0),\qquad x * u = \int_{-\infty}^{t}x(\tau)\,d\tau'
+  - label: Two exponentials
+    tex: 'e^{-at}u(t) * e^{-bt}u(t) = \frac{e^{-at} - e^{-bt}}{b - a}\,u(t)\ (a \neq b),\qquad e^{-at}u * e^{-at}u = te^{-at}u(t)'
+  - label: Area and derivative
+    tex: '\int y\,dt = \Big(\int x\,dt\Big)\Big(\int h\,dt\Big),\qquad \frac{d}{dt}(x * h) = x^{\prime} * h = x * h^{\prime}'
 ---
+
+## From a sum to an integral
+
+In discrete time every input is a stack of scaled, shifted impulses, and the output is the matching stack of scaled, shifted impulse responses. Continuous time works the same way once you slice the input finely. Approximate $x(t)$ by a staircase of narrow pulses of width $\Delta$: the pulse at $\tau = k\Delta$ has height $x(k\Delta)$ and area $x(k\Delta)\Delta$. As $\Delta \to 0$, a narrow pulse of area $A$ acts on a system like $A\,\delta(t - k\Delta)$, so it produces $x(k\Delta)\,\Delta\,h(t - k\Delta)$. Adding up the responses and letting $\Delta \to 0$ turns the sum into an integral:
+$$
+x(t) = \int_{-\infty}^{\infty}x(\tau)\,\delta(t - \tau)\,d\tau
+\quad\Longrightarrow\quad
+y(t) = \int_{-\infty}^{\infty}x(\tau)\,h(t - \tau)\,d\tau .
+$$
+The first equation is the **sifting property** of the impulse. The second is the convolution integral, and it is the reason the impulse response $h(t)$ (the output when the input is $\delta(t)$ and the system starts at rest) tells you everything about a continuous-time LTI system.
+
+<Theorem name="The convolution integral">
+If a continuous-time LTI system has impulse response $h(t)$, its output for input $x(t)$ is
+$$
+y(t) = (x * h)(t) = \int_{-\infty}^{\infty}x(\tau)\,h(t - \tau)\,d\tau .
+$$
+If $x$ and $h$ are both zero for $t < 0$, the factors $u(\tau)$ and $u(t - \tau)$ cut the range to $0 \le \tau \le t$, so $y(t) = \int_0^t x(\tau)h(t - \tau)\,d\tau$ for $t \ge 0$ and $y(t) = 0$ for $t < 0$. This is the same integral as the Laplace convolution of the Diff Eq course.
+</Theorem>
+
+Here $\tau$ is the dummy variable of integration and $t$ is a fixed parameter: for each output time $t$ you compute one whole integral.
+
+## Flip and slide
+
+To evaluate $y(t)$ at one instant:
+
+1. Plot $x(\tau)$ against $\tau$.
+2. Flip the impulse response to get $h(-\tau)$, then slide it right by $t$ to get $h(t - \tau)$. Its features that sat at $\tau = c$ now sit at $\tau = t - c$.
+3. Multiply the two curves point by point and find the area under the product.
+
+As $t$ sweeps from $-\infty$ to $\infty$, the flipped copy slides across $x$. The formula for $y(t)$ changes only when an **edge** of $h(t - \tau)$ crosses an edge of $x(\tau)$: those crossing times split the time axis into the cases of the answer (no overlap, partial overlap, full overlap, partial overlap on the way out, no overlap). Try it below; the shaded area on top is the height of the dot underneath.
+
+<ConvolutionSlider x="rect" h="exp" a={1} t={1.5} />
+
+<Definition term="Support of a convolution">
+If $x(t)$ is zero outside $[a, b]$ and $h(t)$ is zero outside $[c, d]$, then $y = x * h$ is zero outside $[a + c,\ b + d]$. Durations add: $T_y = T_x + T_h$. The output starts when the leading edge of the flipped $h$ reaches the start of $x$, and ends when its trailing edge leaves the end of $x$.
+</Definition>
+
+## Properties that save integrals
+
+- **Commutative:** $x * h = h * x$ (substitute $\sigma = t - \tau$). Flip whichever signal is simpler, usually the one with fewer pieces.
+- **Associative and distributive:** cascaded systems have impulse response $h_1 * h_2$; parallel systems have $h_1 + h_2$.
+- **Impulse identity and shift:** $x * \delta = x$ and $x(t) * \delta(t - t_0) = x(t - t_0)$. Convolving with a delayed impulse is a delay.
+- **Shifts add:** if $y = x * h$, then $x(t - t_1) * h(t - t_2) = y(t - t_1 - t_2)$. Convolve the unshifted pieces, then shift the answer once.
+- **Step = running integral:** $x * u = \int_{-\infty}^{t}x(\tau)\,d\tau$. In particular $u * u = t\,u(t) = r(t)$, the ramp.
+- **Derivative:** $\frac{d}{dt}(x * h) = x^{\prime} * h = x * h^{\prime}$. Differentiating a rectangle gives two impulses, which is often the fastest route.
+- **Area:** $\int y\,dt = \left(\int x\,dt\right)\left(\int h\,dt\right)$. A one-line check on any answer.
+- **Smoothing:** the output is at least as smooth as the smoother input. Two rectangles (jumps) give a triangle (corners); a rectangle and a triangle give a piecewise parabola with no corners.
+
+<KeyIdea>The output at time $t$ is the area under $x(\tau)\,h(t - \tau)$: the input weighted by a flipped copy of the impulse response that has slid to $t$, so $h$ says how much the system remembers of the input from $t - \tau$ seconds ago.</KeyIdea>
+
+## Worked examples
+
+<WorkedExample title="Two rectangles make a triangle">
+Find $y = x * h$ for $x(t) = u(t) - u(t - 2)$ and $h(t) = u(t) - u(t - 1)$.
+
+<Solution>
+The support of $y$ is $[0 + 0,\ 2 + 1] = [0, 3]$. Flip $h$ (the shorter pulse): $h(t - \tau) = 1$ for $t - 1 < \tau < t$. Slide it across $x(\tau) = 1$ on $[0, 2]$; the overlap length is the output.
+
+- $t < 0$: no overlap, $y = 0$.
+- $0 \le t < 1$ (entering): overlap $[0, t]$, $y = t$.
+- $1 \le t < 2$ (fully inside): overlap $[t - 1, t]$, $y = 1$.
+- $2 \le t < 3$ (leaving): overlap $[t - 1, 2]$, $y = 3 - t$.
+- $t \ge 3$: $y = 0$.
+
+The answer is a trapezoid: $y(t) = r(t) - r(t - 1) - r(t - 2) + r(t - 3)$ with $r(t) = t\,u(t)$. The ramp form also comes straight from the properties: $u * u = r$, so expanding $(u - u_2) * (u - u_1)$ gives four shifted ramps. Area check: $\int y = 1 + 1 + \tfrac12 + \tfrac12 = 2 = 2\cdot 1$.
+</Solution>
+</WorkedExample>
+
+<WorkedExample title="Two decaying exponentials">
+Find $e^{-t}u(t) * e^{-3t}u(t)$.
+
+<Solution>
+Both signals are causal, so for $t \ge 0$
+$$
+y(t) = \int_0^t e^{-\tau}e^{-3(t - \tau)}\,d\tau = e^{-3t}\int_0^t e^{2\tau}\,d\tau = e^{-3t}\,\frac{e^{2t} - 1}{2} = \tfrac12\left(e^{-t} - e^{-3t}\right),
+$$
+and $y = 0$ for $t < 0$. This is the general rule $\frac{e^{-at} - e^{-bt}}{b - a}u(t)$ with $a = 1$, $b = 3$. Checks: $y(0) = 0$ (the output of two causal signals with no impulses starts at zero), and area $\tfrac12(1 - \tfrac13) = \tfrac13 = 1\cdot\tfrac13$. The same answer comes from Laplace: $\frac{1}{(s + 1)(s + 3)} = \frac{1/2}{s + 1} - \frac{1/2}{s + 3}$.
+</Solution>
+</WorkedExample>
+
+<WorkedExample title="A pulse through an RC low-pass filter">
+An RC low-pass filter with $RC = \tau_0$ has impulse response $h(t) = \frac{1}{\tau_0}e^{-t/\tau_0}u(t)$ (capacitor voltage per unit-area input impulse). Find the capacitor voltage when the source is a pulse of height $V_0$ lasting $T$ seconds, $x(t) = V_0[u(t) - u(t - T)]$, starting from rest.
+
+<Solution>
+Flip and slide $x$, or flip $h$; flipping $h$ keeps the pulse fixed. The integration range is where $0 \le \tau \le T$ and $\tau \le t$.
+
+- $t < 0$: $y = 0$.
+- $0 \le t < T$ (pulse still on): $y(t) = \int_0^t V_0\,\tfrac{1}{\tau_0}e^{-(t - \tau)/\tau_0}\,d\tau = V_0\left(1 - e^{-t/\tau_0}\right)$.
+- $t \ge T$ (pulse over): $y(t) = \int_0^T V_0\,\tfrac{1}{\tau_0}e^{-(t - \tau)/\tau_0}\,d\tau = V_0\left(e^{T/\tau_0} - 1\right)e^{-t/\tau_0}$.
+
+The capacitor charges toward $V_0$ and then discharges with the same time constant. At $t = T$ both formulas give $V_0(1 - e^{-T/\tau_0})$: the output is continuous, as it must be when $h$ has no impulse. Written with steps, $y(t) = V_0(1 - e^{-t/\tau_0})u(t) - V_0(1 - e^{-(t - T)/\tau_0})u(t - T)$: the step response minus a delayed step response, which is linearity and time invariance at work.
+</Solution>
+</WorkedExample>
+
+<WorkedExample title="The derivative trick">
+Find $y = x * h$ for $x(t) = u(t) - u(t - 1)$ and $h(t) = e^{-2t}u(t)$ without a case-by-case integral.
+
+<Solution>
+Differentiate the rectangle: $x^{\prime}(t) = \delta(t) - \delta(t - 1)$. Then $y^{\prime} = x^{\prime} * h = h(t) - h(t - 1)$, so $y$ is the running integral of that:
+$$
+y(t) = g(t) - g(t - 1),\qquad g(t) = \int_{-\infty}^{t}h(\sigma)\,d\sigma = \tfrac12\left(1 - e^{-2t}\right)u(t).
+$$
+Here $g = h * u$ is the **step response**. So $y(t) = \tfrac12(1 - e^{-2t})u(t) - \tfrac12(1 - e^{-2(t - 1)})u(t - 1)$, which for $t \ge 1$ simplifies to $\tfrac12(e^{2} - 1)e^{-2t}$. The integration constant is zero because $y$ and $g$ both vanish for $t < 0$.
+</Solution>
+</WorkedExample>
+
+<Callout kind="ee" title="Why an EE cares">
+- **Any circuit, any input.** Measure (or compute) one impulse or step response and the convolution integral gives the response to any waveform: a data pulse, a speech signal, a lightning surge.
+- **Intersymbol interference.** In a digital link each bit is a pulse; the channel's $h(t)$ smears it (support grows by the duration of $h$), and the tail of one bit's output lands on the next. Pulse shaping and equalization are designed against this convolution.
+- **Matched filters and radar.** Correlating a received echo with the transmitted pulse is a convolution with the flipped pulse; the peak locates the target.
+- **Laplace is convolution in disguise.** $Y(s) = H(s)X(s)$ because $\mathcal{L}\{x * h\} = X(s)H(s)$; the integral and the product are two views of the same zero-state response.
+</Callout>
+
+<Callout kind="warning">
+- Integrating over $t$ instead of $\tau$, or leaving $\tau$ in the answer. The answer is a function of $t$ only.
+- Flipping without sliding the correct way: $h(t - \tau)$ is $h$ reversed and moved **right** by $t$. A feature of $h$ at time $c$ sits at $\tau = t - c$.
+- Forgetting the cases. A rectangle input almost always gives a piecewise answer; read the breakpoints off the edge crossings, and check that adjacent pieces agree at each breakpoint.
+- Writing $\int_0^t$ when a signal is not causal, or when a pulse ends before $t$: the upper limit is $\min(t, \text{end of the pulse})$.
+- Dropping the $u(t)$: $\frac12(e^{-t} - e^{-3t})$ without $u(t)$ blows up as $t \to -\infty$.
+- Using $\frac{e^{-at} - e^{-bt}}{b - a}$ with $a = b$. The repeated case is $te^{-at}u(t)$.
+</Callout>
+
+<Callout kind="tip" title="Edges, areas and impulses: three free checks">
+Before integrating, write down the support of the answer (edges add), its area (areas multiply) and its smoothness (a jump convolved with a jump makes a corner). After integrating, check all three. And whenever a signal is built from rectangles or ramps, differentiate it into impulses first: convolving with impulses is just shifting, so $x * h = (\text{impulse train}) * (\text{running integral of } h)$, and the piecewise integral disappears. This is how textbook tables of $\text{rect} * \text{rect}$ and $\text{rect} * \text{triangle}$ are built.
+</Callout>
+
+## Further reading
+
+- Alan V. Oppenheim and Alan S. Willsky, *Signals and Systems*, 2nd ed., §2.2 (the convolution integral); lecture 4 of [MIT RES.6-007](https://ocw.mit.edu/courses/res-6-007-signals-and-systems-spring-2011/27da9a018e92fc06d2cf1fbce5cd3e71_MITRES_6_007S11_lec04.pdf).
+- Brian Evans, UT Austin EE 313, [lecture on continuous-time convolution](https://users.ece.utexas.edu/~bevans/courses/signals/lectures/13_Convolution/index.html): notes, worked examples and a convolution demo.
+- John Barry, Georgia Tech ECE 3084, [convolution lecture](https://barry.ece.gatech.edu/3084/lectures/lec6.pdf): the graphical method case by case.
+- Richard Kozick, Bucknell, [notes on graphical convolution](https://www.eg.bucknell.edu/~kozick/elec32006/conv.pdf).

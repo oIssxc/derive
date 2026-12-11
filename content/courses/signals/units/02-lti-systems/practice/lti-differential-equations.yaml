@@ -1,0 +1,500 @@
+topic: signals.lti-differential-equations
+problems:
+  - id: signals.lti-differential-equations.p01
+    difficulty: 1
+    statement: 'Find the transfer function and the impulse response of the causal LTI system $y^{\prime} + 4y = x(t)$ (initial rest).'
+    hints:
+      - >-
+        Transform with zero initial conditions: $y^{\prime} \to sY$.
+      - >-
+        $H(s) = \frac{1}{s + 4}$ is a table entry.
+    steps:
+      - math: '(s + 4)Y(s) = X(s) \;\Rightarrow\; H(s) = \frac{Y}{X} = \frac{1}{s + 4}'
+        why: Initial rest means $y(0^-) = 0$, so $\mathcal{L}\{y^{\prime}\} = sY$ with no extra term.
+        check:
+          type: laplace
+          t: t
+          s: s
+          f: 'exp(-4*t)'
+          F: '1/(s + 4)'
+      - math: 'h(t) = e^{-4t}u(t)'
+        why: Invert the table pair $e^{-at}u(t) \leftrightarrow \frac{1}{s + a}$. Matching gives the same start, $h(0^+) = 1/a_1 = 1$.
+        expr: 'exp(-4*t)'
+      - math: 'h^{\prime} + 4h = 0 \text{ for } t > 0,\quad h(0^+) = 1'
+        why: Check in the time domain. For $t > 0$ the impulse is over, so $h$ is a homogeneous solution with root $-4$.
+        check:
+          type: ode
+          var: t
+          func: h
+          ode: "h' + 4*h = 0"
+          solution: 'exp(-4*t)'
+          ics: {"h(0)": 1}
+    answer: '$H(s) = \dfrac{1}{s + 4}$, $h(t) = e^{-4t}u(t)$'
+    commonMistakes:
+      - >-
+        Writing $h(t) = e^{4t}u(t)$: the pole is at $s = -4$.
+      - >-
+        Leaving out $u(t)$; a causal system's impulse response is zero before $0$.
+    verify:
+      type: inverse-laplace
+      t: t
+      s: s
+      F: '1/(s + 4)'
+      f: 'exp(-4*t)'
+
+  - id: signals.lti-differential-equations.p02
+    difficulty: 1
+    statement: 'The system $y[n] = \tfrac12y[n - 1] + x[n]$ is at initial rest. Run the recursion with $x[n] = \delta[n]$ to find $h[0], h[1], h[2], h[3]$, then give $h[n]$ in closed form.'
+    hints:
+      - >-
+        Initial rest means $y[-1] = 0$. Feed $\delta[n]$: the input is $1$ at $n = 0$ and $0$ after.
+      - >-
+        After $n = 0$ each sample is half of the previous one.
+    steps:
+      - math: 'h[0] = \tfrac12\cdot0 + 1 = 1'
+        why: At $n = 0$ the only nonzero term is the input $\delta[0] = 1$.
+      - math: 'h[1] = \tfrac12,\quad h[2] = \tfrac14,\quad h[3] = \tfrac18'
+        why: For $n \ge 1$ the input is zero and the recursion just halves the previous output.
+        check:
+          type: value
+          expr: 'Rational(1, 2)**3'
+          value: '1/8'
+      - math: 'h[n] = \left(\tfrac12\right)^nu[n]'
+        why: The pattern is geometric with ratio $\tfrac12$, the characteristic root. Since $\lvert\tfrac12\rvert < 1$ the system is stable.
+        check:
+          type: equal
+          lhs: 'Rational(1, 2)**n - Rational(1, 2)*Rational(1, 2)**(n - 1)'
+          rhs: '0'
+          vars: [n]
+    answer: '$h[0..3] = 1, \tfrac12, \tfrac14, \tfrac18$; $h[n] = (1/2)^n u[n]$'
+    commonMistakes:
+      - >-
+        Starting at $h[0] = \tfrac12$ by applying the factor before the input arrives.
+      - >-
+        Concluding the response is finite because the input is; feedback makes it infinitely long.
+    verify:
+      type: z-transform
+      n: n
+      z: z
+      x: 'Rational(1, 2)**n'
+      X: '1/(1 - 1/(2*z))'
+      at: [2, 3, -4]
+
+  - id: signals.lti-differential-equations.p03
+    difficulty: 1
+    statement: 'Consider $y^{\prime} + 2y = x(t)$ for $t \ge 0$ with the condition $y(0) = 3$ (not initial rest). Find the zero-input response and explain why this input-output map is not linear.'
+    hints:
+      - >-
+        Set $x = 0$ and solve the homogeneous equation with $y(0) = 3$.
+      - >-
+        A linear system must map the zero input to the zero output.
+    steps:
+      - math: 'y_{\text{zi}}^{\prime} + 2y_{\text{zi}} = 0,\quad y_{\text{zi}}(0) = 3'
+        why: The zero-input response carries the initial state forward with no forcing.
+      - math: 'y_{\text{zi}}(t) = 3e^{-2t}'
+        why: Characteristic root $-2$; the constant is fixed by $y(0) = 3$.
+        expr: '3*exp(-2*t)'
+      - math: 'x = 0 \mapsto y = 3e^{-2t} \neq 0 \;\Rightarrow\; \text{not linear}'
+        why: Linearity with $a = 0$ requires $0 \mapsto 0$. The system is only incrementally linear; its zero-state part $y_{\text{zs}} = h * x$ with $h = e^{-2t}u(t)$ is LTI.
+    answer: '$y_{\text{zi}}(t) = 3e^{-2t}$; since $0 \mapsto 3e^{-2t} \neq 0$ the map is not linear'
+    commonMistakes:
+      - >-
+        Calling the system linear because the equation is linear. The equation is linear; the system with a fixed nonzero initial condition is not.
+      - >-
+        Writing $y_{\text{zi}} = 3e^{2t}$ with the wrong sign of the root.
+    verify:
+      type: ode
+      var: t
+      func: y
+      ode: "y' + 2*y = 0"
+      solution: '3*exp(-2*t)'
+      ics: {"y(0)": 3}
+
+  - id: signals.lti-differential-equations.p04
+    difficulty: 1
+    statement: 'A three-point moving average is $y[n] = \tfrac13\left(x[n] + x[n - 1] + x[n - 2]\right)$. Find $h[n]$ and the step response $s[n]$.'
+    hints:
+      - >-
+        No past outputs appear, so this is FIR: $h[n]$ is the list of input coefficients.
+      - >-
+        The step response is the running sum of $h$.
+    steps:
+      - math: 'h[n] = \tfrac13\left(\delta[n] + \delta[n - 1] + \delta[n - 2]\right)'
+        why: Substitute $x = \delta$. Each term of the equation contributes one sample to $h$.
+      - math: 's[0] = \tfrac13,\quad s[1] = \tfrac23,\quad s[n] = 1 \text{ for } n \ge 2'
+        why: Sum $h[k]$ for $k \le n$. After two samples the window is full and the average of ones is one.
+        check:
+          type: dt-convolution
+          n: n
+          x: '1'
+          h: 'Piecewise((Rational(1, 3), n <= 2), (0, True))'
+          answer: 'Min(n + 1, 3)/3'
+      - math: 's[n] = \tfrac13\min(n + 1, 3)\,u[n]'
+        why: A compact formula. The FIR filter is always stable ($\sum\lvert h\rvert = 1$) and reaches steady state in finite time.
+    answer: '$h[n] = \tfrac13(\delta[n] + \delta[n - 1] + \delta[n - 2])$; $s[n] = \tfrac13, \tfrac23, 1, 1, \dots$'
+    commonMistakes:
+      - >-
+        Giving $h[n] = \tfrac13u[n]$, an infinitely long response; the moving average forgets after three samples.
+      - >-
+        Thinking the step response jumps straight to $1$.
+    verify:
+      type: dt-convolution
+      n: n
+      x: '1'
+      h: 'Piecewise((Rational(1, 3), n <= 2), (0, True))'
+      answer: 'Min(n + 1, 3)/3'
+      upto: 10
+
+  - id: signals.lti-differential-equations.p05
+    difficulty: 2
+    statement: 'Find the impulse response of $y^{\prime\prime} + 3y^{\prime} + 2y = x(t)$ by partial fractions, and confirm it with the matching conditions $h(0^+) = 0$, $h^{\prime}(0^+) = 1$.'
+    hints:
+      - >-
+        $H(s) = \frac{1}{s^2 + 3s + 2}$; factor the denominator.
+      - >-
+        $(s + 1)(s + 2)$. Cover up each factor to get the residues.
+    steps:
+      - math: 'H(s) = \frac{1}{(s + 1)(s + 2)} = \frac{1}{s + 1} - \frac{1}{s + 2}'
+        why: Cover-up at $s = -1$ gives $1/(-1 + 2) = 1$; at $s = -2$ gives $1/(-2 + 1) = -1$.
+        check:
+          type: partial-fractions
+          var: s
+          expr: '1/((s + 1)*(s + 2))'
+          answer: '1/(s + 1) - 1/(s + 2)'
+      - math: 'h(t) = \left(e^{-t} - e^{-2t}\right)u(t)'
+        why: Invert term by term.
+        expr: 'exp(-t) - exp(-2*t)'
+      - math: 'h(0^+) = 1 - 1 = 0,\qquad h^{\prime}(0^+) = -1 + 2 = 1 = \frac{1}{a_2}'
+        why: For a second-order equation the impulse makes $h^{\prime}$ jump by $1/a_2$ while $h$ stays continuous. The answer satisfies both.
+        check:
+          type: ode
+          var: t
+          func: h
+          ode: "h'' + 3*h' + 2*h = 0"
+          solution: 'exp(-t) - exp(-2*t)'
+          ics: {"h(0)": 0, "h'(0)": 1}
+    answer: '$h(t) = \left(e^{-t} - e^{-2t}\right)u(t)$'
+    commonMistakes:
+      - >-
+        Using $h(0^+) = 1$ as for a first-order system; that gives $2e^{-t} - e^{-2t}$, which is wrong.
+      - >-
+        Sign error in the cover-up at $s = -2$.
+    verify:
+      type: multi
+      parts:
+        - type: inverse-laplace
+          t: t
+          s: s
+          F: '1/(s**2 + 3*s + 2)'
+          f: 'exp(-t) - exp(-2*t)'
+        - type: ode
+          var: t
+          func: h
+          ode: "h'' + 3*h' + 2*h = 0"
+          solution: 'exp(-t) - exp(-2*t)'
+          ics: {"h(0)": 0, "h'(0)": 1}
+
+  - id: signals.lti-differential-equations.p06
+    difficulty: 2
+    statement: 'In an RC low-pass circuit with $RC = 0.5$ s the capacitor voltage obeys $0.5\,v^{\prime} + v = x(t)$. The capacitor starts at $v(0) = 2$ V and a $6$ V source is switched in at $t = 0$. Find the zero-input response, the zero-state response and the complete response $v(t)$.'
+    hints:
+      - >-
+        Split the problem: initial state with no input, plus input with no initial state.
+      - >-
+        The root is $-2$. The zero-state part is $6$ times the step response $1 - e^{-2t}$.
+    steps:
+      - math: 'v_{\text{zi}}(t) = 2e^{-2t}'
+        why: With $x = 0$, the capacitor discharges from $2$ V with time constant $RC = 0.5$ s, so rate $2$.
+        check:
+          type: ode
+          var: t
+          func: v
+          ode: "v'/2 + v = 0"
+          solution: '2*exp(-2*t)'
+          ics: {"v(0)": 2}
+      - math: 'h(t) = 2e^{-2t}u(t),\quad v_{\text{zs}}(t) = 6\int_0^t 2e^{-2\tau}\,d\tau = 6\left(1 - e^{-2t}\right)'
+        why: Matching gives $h(0^+) = 1/a_1 = 2$. The zero-state response to $6u(t)$ is $6$ times the running integral of $h$.
+        check:
+          type: convolution
+          var: t
+          f: '6'
+          g: '2*exp(-2*t)'
+          answer: '6*(1 - exp(-2*t))'
+      - math: 'v(t) = 2e^{-2t} + 6 - 6e^{-2t} = 6 - 4e^{-2t},\quad t \ge 0'
+        why: Add the two parts. Check $v(0) = 2$ and $v(\infty) = 6$ V.
+        expr: '6 - 4*exp(-2*t)'
+    answer: '$v_{\text{zi}} = 2e^{-2t}$, $v_{\text{zs}} = 6(1 - e^{-2t})$, $v(t) = 6 - 4e^{-2t}$ V for $t \ge 0$'
+    commonMistakes:
+      - >-
+        Using a time constant of $2$ s (rate $\tfrac12$) by misreading $0.5\,v^{\prime}$.
+      - >-
+        Adding the initial voltage to the steady state and getting $8$ V at $t = \infty$.
+    verify:
+      type: ode
+      var: t
+      func: v
+      ode: "v'/2 + v = 6"
+      solution: '6 - 4*exp(-2*t)'
+      ics: {"v(0)": 2}
+
+  - id: signals.lti-differential-equations.p07
+    difficulty: 2
+    statement: 'Find the impulse response of $y^{\prime} + 2y = x^{\prime} + 3x$.'
+    hints:
+      - >-
+        $H(s) = \frac{s + 3}{s + 2}$ is not proper. Divide before inverting.
+      - >-
+        $\frac{s + 3}{s + 2} = 1 + \frac{1}{s + 2}$, and $1 \leftrightarrow \delta(t)$.
+    steps:
+      - math: 'H(s) = \frac{s + 3}{s + 2}'
+        why: Transform both sides with zero initial conditions; $x^{\prime} \to sX$.
+      - math: 'H(s) = 1 + \frac{1}{s + 2}'
+        why: Long division, because numerator and denominator have the same degree ($M = N$).
+        check:
+          type: equal
+          lhs: '(s + 3)/(s + 2)'
+          rhs: '1 + 1/(s + 2)'
+          vars: [s]
+      - math: 'h(t) = \delta(t) + e^{-2t}u(t)'
+        why: The constant $1 = b_1/a_1$ is a direct feedthrough impulse; the proper part gives the natural mode.
+      - math: 'h_0 = e^{-2t}u(t),\quad h = h_0^{\prime} + 3h_0 = \delta(t) - 2e^{-2t}u(t) + 3e^{-2t}u(t)'
+        why: Superposition check. Differentiating $h_0$ gives $\delta(t)$ from the jump plus $-2e^{-2t}$ for $t > 0$.
+        check:
+          type: derivative
+          var: t
+          f: 'exp(-2*t)'
+          answer: '-2*exp(-2*t)'
+          domain: [0.1, 3]
+    answer: '$h(t) = \delta(t) + e^{-2t}u(t)$'
+    commonMistakes:
+      - >-
+        Inverting $\frac{s + 3}{s + 2}$ by cover-up as if it were proper and missing the impulse.
+      - >-
+        Getting $3e^{-2t}u(t)$ by ignoring the derivative on the input.
+    verify:
+      type: multi
+      parts:
+        - type: equal
+          lhs: '(s + 3)/(s + 2)'
+          rhs: '1 + 1/(s + 2)'
+          vars: [s]
+        - type: inverse-laplace
+          t: t
+          s: s
+          F: '1/(s + 2)'
+          f: 'exp(-2*t)'
+
+  - id: signals.lti-differential-equations.p08
+    difficulty: 2
+    statement: 'Find the impulse response of $y[n] - \tfrac12y[n - 1] = x[n] + x[n - 1]$ (initial rest).'
+    hints:
+      - >-
+        Superposition: first find $h_0[n]$ for $y[n] - \tfrac12y[n - 1] = x[n]$, then $h[n] = h_0[n] + h_0[n - 1]$.
+      - >-
+        $h_0[n] = (1/2)^nu[n]$. For $n \ge 1$, $(1/2)^n + (1/2)^{n-1} = 3(1/2)^n$.
+    steps:
+      - math: 'h_0[n] = \left(\tfrac12\right)^nu[n]'
+        why: The first-order recursion with ratio $\tfrac12$ and input $\delta$.
+      - math: 'h[n] = \left(\tfrac12\right)^nu[n] + \left(\tfrac12\right)^{n-1}u[n - 1]'
+        why: The right side $x[n] + x[n - 1]$ is the input plus its delay; by linearity and time invariance the output is $h_0$ plus its delay.
+      - math: 'h[0] = 1,\qquad h[n] = 3\left(\tfrac12\right)^n \text{ for } n \ge 1'
+        why: >-
+          At $n = 0$ only the first term is present. Check with the recursion directly: $h[1] = \tfrac12\cdot1 + 1 = \tfrac32$.
+        check:
+          type: value
+          expr: 'Rational(1, 2)*1 + 1'
+          value: '3/2'
+      - math: 'H(z) = \frac{1 + z^{-1}}{1 - \tfrac12z^{-1}}'
+        why: Transfer-function check; each delay is a factor $z^{-1}$.
+    answer: '$h[n] = \delta[n] + 3(1/2)^n u[n - 1]$, that is $h[0] = 1$, $h[n] = 3(1/2)^n$ for $n \ge 1$'
+    commonMistakes:
+      - >-
+        Writing $3(1/2)^n u[n]$, which gives $h[0] = 3$.
+      - >-
+        Forgetting the delayed input term entirely.
+    verify:
+      type: z-transform
+      n: n
+      z: z
+      x: 'Piecewise((1, Eq(n, 0)), (3*Rational(1, 2)**n, True))'
+      X: '(1 + 1/z)/(1 - 1/(2*z))'
+      at: [2, 3, -5]
+
+  - id: signals.lti-differential-equations.p09
+    difficulty: 2
+    statement: 'A savings account pays $1\%$ interest per month: $y[n] = 1.01\,y[n - 1] + x[n]$, where $x[n]$ is the deposit at the end of month $n$. Starting from zero, $100$ dollars is deposited every month ($x[n] = 100u[n]$). Find $h[n]$, the balance $y[n]$, and the balance after the 12th deposit, $y[11]$. Is the system BIBO stable?'
+    hints:
+      - >-
+        Run the recursion with $x = \delta$ to get $h$. Then $y = h * x$ is a geometric sum.
+      - >-
+        $y[n] = 100\sum_{k=0}^{n}1.01^k = 100\,\frac{1.01^{n+1} - 1}{0.01}$.
+    steps:
+      - math: 'h[n] = 1.01^nu[n]'
+        why: A deposit of one dollar grows by $1\%$ each month.
+      - math: 'y[n] = \sum_{k=0}^{n}100\cdot1.01^{n-k} = 10000\left(1.01^{n+1} - 1\right)'
+        why: Convolve the constant deposit with $h$, then use the finite geometric sum.
+        check:
+          type: dt-convolution
+          n: n
+          x: '100'
+          h: '(Rational(101, 100))**n'
+          answer: '10000*((Rational(101, 100))**(n + 1) - 1)'
+      - math: 'y[11] = 10000\left(1.01^{12} - 1\right) \approx 1268.25'
+        why: Twelve deposits of $100$ dollars earn about $68.25$ dollars of interest.
+        check:
+          type: value
+          expr: '10000*(Rational(101, 100)**12 - 1)'
+          value: '1268.25030132'
+          tol: 1.0e-5
+      - math: '\sum_n\lvert h[n]\rvert = \sum 1.01^n = \infty \;\Rightarrow\; \text{not BIBO stable}'
+        why: The characteristic root $1.01$ is outside the unit circle; a bounded deposit stream gives an unbounded balance.
+    answer: '$h[n] = 1.01^n u[n]$; $y[n] = 10000(1.01^{n+1} - 1)$ dollars; $y[11] \approx 1268.25$ dollars; not BIBO stable'
+    commonMistakes:
+      - >-
+        Using $1.01^n - 1$ instead of $1.01^{n+1} - 1$, which counts only $n$ deposits.
+      - >-
+        Calling the system stable because interest is small; any root with magnitude above $1$ is unstable.
+    verify:
+      type: dt-convolution
+      n: n
+      x: '100'
+      h: '(Rational(101, 100))**n'
+      answer: '10000*((Rational(101, 100))**(n + 1) - 1)'
+      upto: 12
+
+  - id: signals.lti-differential-equations.p10
+    difficulty: 3
+    statement: 'A series RLC circuit with $L = 1$ H, $R = 2\ \Omega$, $C = 0.2$ F is driven by $x(t)$; the capacitor voltage obeys $v^{\prime\prime} + 2v^{\prime} + 5v = 5x$. Find the impulse response and the unit step response.'
+    hints:
+      - >-
+        $H(s) = \frac{5}{s^2 + 2s + 5} = \frac{5}{(s + 1)^2 + 4}$: complete the square.
+      - >-
+        $\frac{2}{(s + 1)^2 + 4} \leftrightarrow e^{-t}\sin 2t$. For the step response divide by $s$ and use partial fractions, or integrate $h$.
+    steps:
+      - math: 'H(s) = \frac{5}{(s + 1)^2 + 4} = \frac52\cdot\frac{2}{(s + 1)^2 + 2^2}'
+        why: Complex poles $-1 \pm 2j$; arrange the numerator to match the damped-sine pair.
+        check:
+          type: equal
+          lhs: '5/(s**2 + 2*s + 5)'
+          rhs: 'Rational(5, 2)*2/((s + 1)**2 + 4)'
+          vars: [s]
+      - math: 'h(t) = \tfrac52e^{-t}\sin(2t)\,u(t)'
+        why: Invert; the shift $s + 1$ gives the factor $e^{-t}$. Matching check $h(0^+) = 0$, $h^{\prime}(0^+) = 5$, which is $b_0/a_2$.
+        check:
+          type: ode
+          var: t
+          func: h
+          ode: "h'' + 2*h' + 5*h = 0"
+          solution: '5*exp(-t)*sin(2*t)/2'
+          ics: {"h(0)": 0, "h'(0)": 5}
+      - math: 'S(s) = \frac{H(s)}{s} = \frac1s - \frac{s + 2}{(s + 1)^2 + 4} = \frac1s - \frac{s + 1}{(s + 1)^2 + 4} - \frac12\cdot\frac{2}{(s + 1)^2 + 4}'
+        why: The step response transform is $H/s$. Partial fractions give the residue $H(0) = 1$ at $s = 0$, and the remainder splits into shifted cosine and sine pieces.
+        check:
+          type: partial-fractions
+          var: s
+          expr: '5/(s*(s**2 + 2*s + 5))'
+          answer: '1/s - (s + 2)/(s**2 + 2*s + 5)'
+      - math: 's(t) = \left[1 - e^{-t}\left(\cos 2t + \tfrac12\sin 2t\right)\right]u(t)'
+        why: Invert. The DC gain is $H(0) = 1$, as it must be for a capacitor voltage under a constant source; the overshoot comes from the underdamped poles.
+        expr: '1 - exp(-t)*(cos(2*t) + sin(2*t)/2)'
+    answer: '$h(t) = \tfrac52e^{-t}\sin(2t)u(t)$; $s(t) = \left[1 - e^{-t}\left(\cos 2t + \tfrac12\sin 2t\right)\right]u(t)$'
+    commonMistakes:
+      - >-
+        Writing $5e^{-t}\sin 2t$, forgetting to divide by the $\omega_d = 2$ that the sine pair needs.
+      - >-
+        Leaving out the $\tfrac12\sin 2t$ term, which makes $s^{\prime}(0) \neq 0$.
+    verify:
+      type: multi
+      parts:
+        - type: inverse-laplace
+          t: t
+          s: s
+          F: '5/(s*(s**2 + 2*s + 5))'
+          f: '1 - exp(-t)*(cos(2*t) + sin(2*t)/2)'
+        - type: ode
+          var: t
+          func: v
+          ode: "v'' + 2*v' + 5*v = 5"
+          solution: '1 - exp(-t)*(cos(2*t) + sin(2*t)/2)'
+          ics: {"v(0)": 0, "v'(0)": 0}
+
+  - id: signals.lti-differential-equations.p11
+    difficulty: 3
+    statement: 'Find the impulse response of the second-order recursion $y[n] - \tfrac56y[n - 1] + \tfrac16y[n - 2] = x[n]$ (initial rest) and decide whether it is stable.'
+    hints:
+      - >-
+        For $n \ge 1$ the input is zero, so $h[n] = A r_1^n + B r_2^n$ with $r_1, r_2$ the roots of $r^2 - \tfrac56r + \tfrac16 = 0$.
+      - >-
+        Get the starting values by running the recursion: $h[0] = 1$, $h[1] = \tfrac56$.
+    steps:
+      - math: 'r^2 - \tfrac56r + \tfrac16 = 0 \;\Rightarrow\; r = \tfrac12,\ \tfrac13'
+        why: The characteristic equation of the homogeneous recursion. Both roots have magnitude less than $1$.
+        check:
+          type: solve
+          var: r
+          equation: 'r**2 - 5*r/6 + 1/6 = 0'
+          solutions: ['1/2', '1/3']
+      - math: 'h[0] = 1,\quad h[1] = \tfrac56h[0] = \tfrac56'
+        why: Initial rest gives $h[-1] = h[-2] = 0$, so the recursion starts from the impulse alone.
+      - math: 'A + B = 1,\quad \tfrac12A + \tfrac13B = \tfrac56 \;\Rightarrow\; A = 3,\ B = -2'
+        why: Fit the two starting values. Subtracting $\tfrac13$ of the first equation from the second gives $\tfrac16A = \tfrac12$.
+        check:
+          type: value
+          expr: '3*Rational(1, 2) - 2*Rational(1, 3)'
+          value: '5/6'
+      - math: 'h[n] = \left[3\left(\tfrac12\right)^n - 2\left(\tfrac13\right)^n\right]u[n]'
+        why: Both modes decay, so $\sum\lvert h\rvert < \infty$ and the system is stable.
+    answer: '$h[n] = \left[3(1/2)^n - 2(1/3)^n\right]u[n]$; stable'
+    commonMistakes:
+      - >-
+        Using $h[0] = h[1] = 0$ as in continuous time; in discrete time the impulse sets $h[0] = 1$ directly.
+      - >-
+        Solving $r^2 + \tfrac56r + \tfrac16 = 0$ with the wrong sign convention, giving negative roots.
+    verify:
+      type: z-transform
+      n: n
+      z: z
+      x: '3*Rational(1, 2)**n - 2*Rational(1, 3)**n'
+      X: '1/(1 - 5/(6*z) + 1/(6*z**2))'
+      at: [2, 3, -2]
+
+  - id: signals.lti-differential-equations.p12
+    difficulty: 3
+    statement: 'Find the impulse response of $y^{\prime\prime} + 4y^{\prime} + 4y = 2x^{\prime} + x$, and check its starting values $h(0^+)$ and $h^{\prime}(0^+)$ against the impulse-matching rule $h(0^+) = b_1$, $h^{\prime}(0^+) = b_0 - a_1b_1$.'
+    hints:
+      - >-
+        $H(s) = \frac{2s + 1}{(s + 2)^2}$: a repeated pole, so the partial fractions include $\frac{1}{(s + 2)^2}$.
+      - >-
+        Write $2s + 1 = 2(s + 2) - 3$.
+    steps:
+      - math: 'H(s) = \frac{2s + 1}{(s + 2)^2} = \frac{2}{s + 2} - \frac{3}{(s + 2)^2}'
+        why: Rewrite the numerator around the pole; the repeated factor needs both powers.
+        check:
+          type: partial-fractions
+          var: s
+          expr: '(2*s + 1)/(s + 2)**2'
+          answer: '2/(s + 2) - 3/(s + 2)**2'
+      - math: 'h(t) = (2 - 3t)e^{-2t}u(t)'
+        why: Invert with $\frac{1}{(s + a)^2} \leftrightarrow te^{-at}$. No impulse, since $H$ is proper ($M < N$).
+        expr: '(2 - 3*t)*exp(-2*t)'
+      - math: 'h(0^+) = 2 = b_1,\qquad h^{\prime}(0^+) = -3 - 4 = -7 = b_0 - a_1b_1 = 1 - 8'
+        why: Differentiate $(2 - 3t)e^{-2t}$ to get $(-7 + 6t)e^{-2t}$. The impulse-matching rule predicts the same values without any transform.
+        check:
+          type: ode
+          var: t
+          func: h
+          ode: "h'' + 4*h' + 4*h = 0"
+          solution: '(2 - 3*t)*exp(-2*t)'
+          ics: {"h(0)": 2, "h'(0)": -7}
+    answer: '$h(t) = (2 - 3t)e^{-2t}u(t)$, with $h(0^+) = 2$, $h^{\prime}(0^+) = -7$'
+    commonMistakes:
+      - >-
+        Using only $\frac{A}{s + 2}$ for a repeated pole.
+      - >-
+        Assuming $h(0^+) = 0$ as when there is no input derivative; the $2x^{\prime}$ term makes $h$ jump by $2$.
+    verify:
+      type: inverse-laplace
+      t: t
+      s: s
+      F: '(2*s + 1)/(s + 2)**2'
+      f: '(2 - 3*t)*exp(-2*t)'

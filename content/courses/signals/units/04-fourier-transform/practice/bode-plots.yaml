@@ -1,0 +1,521 @@
+topic: signals.bode-plots
+problems:
+  - id: signals.bode-plots.p01
+    difficulty: 1
+    statement: 'An amplifier has a voltage gain of $50$. Express this gain in decibels. Then a filter datasheet lists an attenuation of $-46$ dB: what amplitude ratio is that?'
+    hints:
+      - >-
+        Voltage (amplitude) ratios use $20\log_{10}$, not $10\log_{10}$.
+      - >-
+        $50 = 100/2$, so $20\log_{10}50 = 40 - 6.02$. To go back, $\lvert H\rvert = 10^{\text{dB}/20}$.
+    steps:
+      - math: '20\log_{10}50 = 20\log_{10}100 - 20\log_{10}2 \approx 40 - 6.02 = 33.98\ \text{dB}'
+        why: >-
+          Splitting into factors you know (a factor of $100$ is $40$ dB, a factor of $2$ is about $6$ dB) is the fast mental route, and logs turn the quotient into a difference.
+        check:
+          type: value
+          expr: '20*log(50)/log(10)'
+          value: 33.9794
+          tol: 0.001
+      - math: '-46\ \text{dB} = -40 - 6\ \text{dB} \;\Rightarrow\; \lvert H\rvert = 10^{-46/20} \approx \frac{1}{100}\cdot\frac12 = 0.005'
+        why: >-
+          Invert the definition. Again it helps to split: $-40$ dB is a factor of $1/100$ and $-6$ dB is about a factor of $1/2$.
+        check:
+          type: value
+          expr: '10**(-46/20)'
+          value: 0.0050119
+          tol: 0.00001
+    answer: '$50 \approx 33.98$ dB; $-46$ dB is an amplitude ratio of about $0.0050$'
+    commonMistakes:
+      - >-
+        Using $10\log_{10}50 \approx 17$ dB: that formula is for power ratios.
+      - >-
+        Reading $-46$ dB as a ratio of $10^{-4.6}$ by dividing by $10$ instead of $20$.
+    verify:
+      type: multi
+      parts:
+        - type: value
+          expr: '20*log(50)/log(10)'
+          value: 33.9794
+          tol: 0.001
+        - type: value
+          expr: '10**(-46/20)'
+          value: 0.0050119
+          tol: 0.00001
+
+  - id: signals.bode-plots.p02
+    difficulty: 1
+    statement: 'Put $H(s) = \dfrac{200}{s + 20}$ in Bode form. Give its low-frequency gain in dB and its corner frequency, and find the exact gain in dB at $\omega = 200$ rad/s. How far is that from the straight-line asymptote?'
+    hints:
+      - >-
+        Factor the corner out of the denominator so that the pole factor reads $1 + j\omega/20$.
+      - >-
+        $\frac{200}{s + 20} = \frac{10}{1 + s/20}$. At $\omega = 200$ the asymptote has fallen one decade past the corner.
+    steps:
+      - math: 'H(j\omega) = \frac{200}{20(1 + j\omega/20)} = \frac{10}{1 + j\omega/20}'
+        why: >-
+          Bode form makes each factor equal to $1$ at low frequency, so the constant in front is the DC gain. Reading $200$ as the gain is the classic slip.
+        check:
+          type: equal
+          lhs: '200/(I*w + 20)'
+          rhs: '10/(1 + I*w/20)'
+          vars: [w]
+      - math: '20\log_{10}10 = 20\ \text{dB},\qquad \omega_c = 20\ \text{rad/s}'
+        why: The constant gives the flat low-frequency level; the corner is where the pole factor's real and imaginary parts are equal.
+        check:
+          type: value
+          expr: '20*log(Abs(200/(0 + 20)))/log(10)'
+          value: 20
+      - math: '\text{asymptote at } \omega = 200:\ 20 - 20 = 0\ \text{dB}'
+        why: One decade past the corner at $-20$ dB/decade.
+      - math: '\lvert H(j200)\rvert = \frac{10}{\sqrt{1 + 100}} = \frac{10}{\sqrt{101}} \;\Rightarrow\; 20\log_{10}\frac{10}{\sqrt{101}} \approx -0.043\ \text{dB}'
+        why: >-
+          The exact value is only $0.043$ dB below the asymptote; a decade from the corner the straight line is already excellent. The big error ($3$ dB) is at the corner itself.
+        expr: '20*log(10/sqrt(101))/log(10)'
+    answer: '$H = \dfrac{10}{1 + j\omega/20}$: $20$ dB at low frequency, corner $20$ rad/s; exact gain at $\omega = 200$ is $20\log_{10}(10/\sqrt{101}) \approx -0.043$ dB, about $0.04$ dB below the $0$ dB asymptote'
+    commonMistakes:
+      - >-
+        Taking the DC gain as $200$ ($46$ dB) without dividing out the corner.
+      - >-
+        Using $\lvert 1 + 10j\rvert = 11$ instead of $\sqrt{101}$.
+    verify:
+      type: value
+      expr: '20*log(Abs(200/(200*I + 20)))/log(10)'
+      value: '20*log(10/sqrt(101))/log(10)'
+
+  - id: signals.bode-plots.p03
+    difficulty: 1
+    statement: 'An RC low-pass filter (output across the capacitor) has $R = 1\ \text{k}\Omega$ and $C = 0.1\ \mu\text{F}$. Find the corner frequency in rad/s (and in Hz), and the exact gain in dB at $\omega = 10^5$ rad/s.'
+    hints:
+      - >-
+        The voltage divider gives $H(s) = \frac{1}{1 + sRC}$, so the corner is $\omega_c = 1/(RC)$.
+      - >-
+        $RC = 10^3\cdot10^{-7} = 10^{-4}$ s. The test frequency is one decade above the corner.
+    steps:
+      - math: 'H(s) = \frac{1/(sC)}{R + 1/(sC)} = \frac{1}{1 + sRC}'
+        why: Impedance voltage divider with the capacitor as the output leg; multiply top and bottom by $sC$.
+      - math: '\omega_c = \frac{1}{RC} = \frac{1}{10^3\cdot10^{-7}} = 10^4\ \text{rad/s},\qquad f_c = \frac{\omega_c}{2\pi} \approx 1592\ \text{Hz}'
+        why: >-
+          Bode form is already $\frac{1}{1 + j\omega/\omega_c}$ with $\omega_c = 1/(RC)$. Datasheets quote hertz, so divide by $2\pi$.
+        check:
+          type: value
+          expr: '1/(1000*1.0e-7)'
+          value: 10000
+      - math: '\lvert H(j10^5)\rvert_{\text{dB}} = 20\log_{10}\frac{1}{\sqrt{1 + 10^2}} \approx -20.04\ \text{dB}'
+        why: One decade above the corner the asymptote says $-20$ dB; the exact value is $0.04$ dB lower.
+        expr: '20*log(1/sqrt(101))/log(10)'
+    answer: '$\omega_c = 10^4$ rad/s ($f_c \approx 1.59$ kHz); gain at $10^5$ rad/s $\approx -20.04$ dB'
+    commonMistakes:
+      - >-
+        Quoting $\omega_c = 10^4$ as hertz. The corner in hertz is $1/(2\pi RC)$.
+      - >-
+        Converting $0.1\ \mu\text{F}$ as $10^{-6}$ F instead of $10^{-7}$ F.
+    verify:
+      type: multi
+      parts:
+        - type: value
+          expr: '20*log(Abs(1/(1 + I*10**5*1000*1.0e-7)))/log(10)'
+          value: '20*log(1/sqrt(101))/log(10)'
+        - type: value
+          expr: '1/(1000*1.0e-7)'
+          value: 10000
+
+  - id: signals.bode-plots.p04
+    difficulty: 2
+    statement: 'For $H(s) = \dfrac{10}{s(1 + s/10)}$, find the exact gain in dB and the phase in degrees at $\omega = 10$ rad/s, and compare with the asymptotic values.'
+    hints:
+      - >-
+        Treat the integrator and the pole separately and add: dB adds and phase adds.
+      - >-
+        At $\omega = 10$: the factor $\frac{10}{j\omega}$ has magnitude $1$ and phase $-90^\circ$; the pole sits exactly at its corner.
+    steps:
+      - math: '\left\lvert\frac{10}{j10}\right\rvert = 1\ (0\ \text{dB}),\qquad \angle = -90^\circ'
+        why: An integrator contributes a constant $-90^\circ$ at every frequency.
+      - math: '\left\lvert\frac{1}{1 + j}\right\rvert = \frac{1}{\sqrt2}\ (-3.01\ \text{dB}),\qquad \angle = -45^\circ'
+        why: At its own corner a real pole is $3$ dB down and halfway through its $90^\circ$ phase swing.
+        check:
+          type: value
+          expr: '20*log(1/sqrt(2))/log(10)'
+          value: -3.0103
+          tol: 0.0001
+      - math: '\lvert H(j10)\rvert_{\text{dB}} \approx -3.01\ \text{dB},\qquad \angle H(j10) = -135^\circ'
+        why: >-
+          Add the pieces. The asymptotic magnitude is $0$ dB (the corner error is exactly the $3$ dB), and the straight-line phase is also $-135^\circ$ since the corner is where the straight-line and exact phase agree.
+        check:
+          type: value
+          expr: '(-I*log((10/(10*I*(1 + I)))/Abs(10/(10*I*(1 + I)))))*180/pi'
+          value: -135
+    answer: '$\lvert H(j10)\rvert \approx -3.01$ dB (asymptote $0$ dB), $\angle H(j10) = -135^\circ$ (same as the straight-line phase)'
+    commonMistakes:
+      - >-
+        Forgetting the integrator phase and reporting $-45^\circ$.
+      - >-
+        Placing the integrator line at $0$ dB at $\omega = 1$; with the gain $10$ in front it crosses $0$ dB at $\omega = 10$.
+    verify:
+      type: multi
+      parts:
+        - type: value
+          expr: '20*log(Abs(10/(10*I*(1 + I))))/log(10)'
+          value: -3.0103
+          tol: 0.0001
+        - type: value
+          expr: '(-I*log((10/(10*I*(1 + I)))/Abs(10/(10*I*(1 + I)))))*180/pi'
+          value: -135
+
+  - id: signals.bode-plots.p05
+    difficulty: 2
+    statement: 'Sketch the asymptotic magnitude of $H(s) = \dfrac{100(s + 10)}{(s + 1)(s + 1000)}$: give the low-frequency level, the slope in each band, and the asymptotic level at $\omega = 100$. Then find the exact gain in dB at $\omega = 1$.'
+    hints:
+      - >-
+        Bode form first: divide every factor by its corner and collect the constants.
+      - >-
+        $K = \frac{100\cdot10}{1\cdot1000} = 1$. The corners in order are $1$ (pole), $10$ (zero), $1000$ (pole).
+    steps:
+      - math: 'H(j\omega) = \frac{100\cdot10}{1\cdot1000}\cdot\frac{1 + j\omega/10}{(1 + j\omega)(1 + j\omega/1000)} = \frac{1 + j\omega/10}{(1 + j\omega)(1 + j\omega/1000)}'
+        why: Each factor is now $1$ at DC, so the low-frequency level is $20\log_{10}1 = 0$ dB.
+        check:
+          type: equal
+          lhs: '100*(I*w + 10)/((I*w + 1)*(I*w + 1000))'
+          rhs: '(1 + I*w/10)/((1 + I*w)*(1 + I*w/1000))'
+          vars: [w]
+      - math: '0\ \text{dB}\ (\omega < 1),\quad -20\ \text{dB/dec}\ (1 < \omega < 10),\quad 0\ \text{dB/dec}\ (10 < \omega < 1000),\quad -20\ \text{dB/dec}\ (\omega > 1000)'
+        why: The pole at $1$ bends the line down by $20$ dB/decade, the zero at $10$ cancels that, and the pole at $1000$ bends it down again.
+      - math: '\text{asymptote at } \omega = 100:\ -20\ \text{dB}'
+        why: >-
+          One decade at $-20$ dB/decade (from $1$ to $10$) brings the line to $-20$ dB, where it stays flat until $1000$.
+        check:
+          type: value
+          expr: '20*log(Abs(100*(100*I + 10)/((100*I + 1)*(100*I + 1000))))/log(10)'
+          value: -20
+          tol: 0.01
+      - math: '\lvert H(j1)\rvert = \frac{\lvert 1 + j/10\rvert}{\lvert 1 + j\rvert\,\lvert 1 + j/1000\rvert} \approx \frac{1.005}{1.414} \;\Rightarrow\; \approx -2.97\ \text{dB}'
+        why: >-
+          At the first corner the pole costs about $3$ dB; the zero a decade away adds back $0.04$ dB, and the far pole is negligible.
+        expr: '20*log(Abs(100*(I + 10)/((I + 1)*(I + 1000))))/log(10)'
+    answer: '$0$ dB below $\omega = 1$; $-20$ dB/dec from $1$ to $10$; flat at $-20$ dB from $10$ to $1000$ (so $-20$ dB at $\omega = 100$); $-20$ dB/dec above $1000$. Exact gain at $\omega = 1$: $\approx -2.97$ dB.'
+    commonMistakes:
+      - >-
+        Reading the low-frequency level as $20\log_{10}100 = 40$ dB without dividing out the corners.
+      - >-
+        Bending the slope upward at a pole or downward at a zero.
+    verify:
+      type: value
+      expr: '20*log(Abs(100*(I + 10)/((I + 1)*(I + 1000))))/log(10)'
+      value: -2.96709
+      tol: 0.0001
+
+  - id: signals.bode-plots.p06
+    difficulty: 2
+    statement: 'An asymptotic Bode magnitude plot starts with slope $-20$ dB/decade and passes through $40$ dB at $\omega = 1$. At $\omega = 50$ the slope steepens to $-40$ dB/decade. The phase starts at $-90^\circ$. Find $H(s)$.'
+    hints:
+      - >-
+        A $-20$ dB/decade line from the start means one factor of $1/s$; phase $-90^\circ$ at low frequency confirms it.
+      - >-
+        For $K/(j\omega)$ the gain at $\omega = 1$ is $\lvert K\rvert$, so $20\log_{10}K = 40$.
+    steps:
+      - math: 'H(s) = \frac{K}{s\,(1 + s/p)}'
+        why: >-
+          An initial $-20$ dB/decade slope is an integrator; the later drop of a further $20$ dB/decade is one real pole at the bend.
+      - math: '20\log_{10}K = 40 \;\Rightarrow\; K = 100'
+        why: At $\omega = 1$ the integrator term $K/(j\omega)$ has magnitude exactly $K$, and the pole at $50$ is still far away.
+        check:
+          type: value
+          expr: '10**(40/20)'
+          value: 100
+      - math: 'p = 50 \;\Rightarrow\; H(s) = \frac{100}{s(1 + s/50)} = \frac{5000}{s(s + 50)}'
+        why: The bend happens at the pole. Phase $-90^\circ$ (not $+90^\circ$) at low frequency means $K > 0$.
+        check:
+          type: equal
+          lhs: '100/(s*(1 + s/50))'
+          rhs: '5000/(s*(s + 50))'
+          vars: [s]
+    answer: '$H(s) = \dfrac{100}{s(1 + s/50)} = \dfrac{5000}{s(s + 50)}$'
+    commonMistakes:
+      - >-
+        Writing $\frac{100}{s(s + 50)}$: then the gain at $\omega = 1$ is $2$, not $100$. The constant goes with the Bode-form factors.
+      - >-
+        Placing a zero at $50$ because the plot has a corner there; a downward bend is a pole.
+    verify:
+      type: multi
+      parts:
+        - type: equal
+          lhs: '100/(s*(1 + s/50))'
+          rhs: '5000/(s*(s + 50))'
+          vars: [s]
+        - type: value
+          expr: '20*log(Abs(5000/(I*(I + 50))))/log(10)'
+          value: 40
+          tol: 0.01
+
+  - id: signals.bode-plots.p07
+    difficulty: 2
+    statement: 'For $H(s) = \dfrac{100}{s^2 + 2s + 100}$, find $\omega_n$, $\zeta$ and $Q$, the frequency of the resonant peak, and the peak gain in dB. How far above the asymptote is the curve at $\omega_n$?'
+    hints:
+      - >-
+        Match to $\frac{\omega_n^2}{s^2 + 2\zeta\omega_n s + \omega_n^2}$.
+      - >-
+        $\omega_n^2 = 100$ and $2\zeta\omega_n = 2$. Then $\omega_r = \omega_n\sqrt{1 - 2\zeta^2}$ and $\lvert H\rvert_{\max} = \frac{1}{2\zeta\sqrt{1 - \zeta^2}}$.
+    steps:
+      - math: '\omega_n = 10,\qquad \zeta = \frac{2}{2\cdot10} = 0.1,\qquad Q = \frac{1}{2\zeta} = 5'
+        why: Coefficient matching; the DC gain is $1$ because the numerator equals $\omega_n^2$.
+        check:
+          type: solve
+          var: z
+          equation: '2*z*10 = 2'
+          solutions: ['1/10']
+      - math: '\lvert H(j\omega_n)\rvert = Q = 5 \;\Rightarrow\; 20\log_{10}5 \approx 13.98\ \text{dB above the } 0\ \text{dB asymptote}'
+        why: At $\omega_n$ the real parts cancel and only the damping term $2\zeta\omega_n\cdot j\omega_n$ is left in the denominator.
+        check:
+          type: value
+          expr: 'Abs(100/((10*I)**2 + 2*10*I + 100))'
+          value: 5
+      - math: '\omega_r = 10\sqrt{1 - 0.02} = \sqrt{98} \approx 9.90\ \text{rad/s}'
+        why: The peak sits slightly below $\omega_n$; $\zeta < 1/\sqrt2$, so a peak exists.
+        check:
+          type: solve
+          var: w
+          equation: '-4*w*(100 - w**2) + 8*w = 0'
+          solutions: [0, 'sqrt(98)', '-sqrt(98)']
+      - math: '\lvert H\rvert_{\max} = \frac{1}{2(0.1)\sqrt{0.99}} \approx 5.025 \;\Rightarrow\; \approx 14.02\ \text{dB}'
+        why: The peak is a little higher than the value at $\omega_n$, but for light damping the difference is tiny.
+        expr: '20*log(1/(2*Rational(1, 10)*sqrt(Rational(99, 100))))/log(10)'
+    answer: '$\omega_n = 10$, $\zeta = 0.1$, $Q = 5$; peak at $\omega_r = \sqrt{98} \approx 9.90$ rad/s of $\approx 14.02$ dB; at $\omega_n$ the curve is $20\log_{10}5 \approx 14.0$ dB above the asymptote'
+    commonMistakes:
+      - >-
+        Taking $\zeta = 2/10$ by forgetting the factor $2$ in $2\zeta\omega_n$.
+      - >-
+        Trusting the asymptote at $\omega_n$ and reporting $0$ dB there.
+    verify:
+      type: value
+      expr: '20*log(Abs(100/((sqrt(98)*I)**2 + 2*sqrt(98)*I + 100)))/log(10)'
+      value: '20*log(1/(2*Rational(1, 10)*sqrt(Rational(99, 100))))/log(10)'
+
+  - id: signals.bode-plots.p08
+    difficulty: 2
+    statement: 'An op-amp has open-loop gain $A(s) = \dfrac{A_0}{1 + s/\omega_p}$ with $A_0 = 10^5$ ($100$ dB) and $\omega_p = 2\pi\cdot10$ rad/s. (a) At what frequency, in Hz, does $\lvert A\rvert$ fall to $1$? (b) Wired as a non-inverting amplifier with feedback factor $\beta = 1/100$, the closed-loop gain is $A/(1 + \beta A)$. Find its $-3$ dB bandwidth in Hz.'
+    hints:
+      - >-
+        Above $\omega_p$ the open-loop gain falls at $-20$ dB/decade, so gain times frequency stays constant: that is the gain-bandwidth product.
+      - >-
+        For (b), substitute $A$ and simplify: the closed loop is again a single pole, at $\omega_p(1 + \beta A_0)$.
+    steps:
+      - math: '\lvert A(j\omega)\rvert = 1 \iff 1 + (\omega/\omega_p)^2 = A_0^2 \iff \omega = \omega_p\sqrt{A_0^2 - 1} \approx A_0\omega_p'
+        why: Set the exact magnitude to $1$. Since $A_0$ is huge, the $-1$ is negligible and the crossover is the gain-bandwidth product.
+      - math: 'f_T = \frac{\omega}{2\pi} = 10\sqrt{10^{10} - 1} \approx 10^6\ \text{Hz} = 1\ \text{MHz}'
+        why: $A_0 f_p = 10^5\cdot10$ Hz. This is the number on the datasheet as GBW or $f_T$.
+        check:
+          type: value
+          expr: '10*sqrt(10**10 - 1)'
+          value: 1000000
+          tol: 0.001
+      - math: '\frac{A}{1 + \beta A} = \frac{A_0}{1 + s/\omega_p + \beta A_0} = \frac{A_0/(1 + \beta A_0)}{1 + s/[\omega_p(1 + \beta A_0)]}'
+        why: >-
+          Multiply top and bottom by $1 + s/\omega_p$. The DC gain drops to $\approx 1/\beta = 100$ and the pole moves up by the same factor $1 + \beta A_0 = 1001$.
+        check:
+          type: equal
+          lhs: '(10**5/(1 + s/w))/(1 + (10**5/(1 + s/w))/100)'
+          rhs: '(10**5/1001)/(1 + s/(1001*w))'
+          vars: [s, w]
+      - math: 'f_{-3\,\text{dB}} = 10\cdot1001 = 10\,010\ \text{Hz} \approx 10\ \text{kHz}'
+        why: Gain $100$ times bandwidth $10$ kHz is again about $1$ MHz. Trading gain for bandwidth is what negative feedback does.
+        expr: '10*(1 + 10**5/100)'
+    answer: '(a) $f_T = 10\sqrt{10^{10} - 1} \approx 1$ MHz; (b) $f_{-3\,\text{dB}} = 10\,010$ Hz $\approx 10$ kHz'
+    commonMistakes:
+      - >-
+        Mixing hertz and rad/s: $\omega_p = 2\pi\cdot10$ rad/s is $10$ Hz.
+      - >-
+        Assuming the closed-loop bandwidth equals the open-loop $10$ Hz; feedback widens it by $1 + \beta A_0$.
+    verify:
+      type: multi
+      parts:
+        - type: value
+          expr: '10*(1 + 10**5/100)'
+          value: 10010
+        - type: value
+          expr: '10*sqrt(10**10 - 1)'
+          value: 1000000
+          tol: 0.001
+
+  - id: signals.bode-plots.p09
+    difficulty: 3
+    statement: 'A feedback loop has loop gain $L(s) = \dfrac{100}{s(s + 10)}$. Find the gain-crossover frequency $\omega_c$ (where $\lvert L(j\omega)\rvert = 1$) exactly, and the phase margin $\text{PM} = 180^\circ + \angle L(j\omega_c)$.'
+    hints:
+      - >-
+        Square the magnitude condition: $\omega^2(\omega^2 + 100) = 10^4$ is a quadratic in $\omega^2$.
+      - >-
+        $\angle L(j\omega) = -90^\circ - \arctan(\omega/10)$, so $\text{PM} = 90^\circ - \arctan(\omega_c/10)$.
+    steps:
+      - math: '\lvert L(j\omega)\rvert = \frac{100}{\omega\sqrt{\omega^2 + 100}} = 1 \;\Rightarrow\; \omega^4 + 100\omega^2 - 10^4 = 0'
+        why: Magnitudes of the factors multiply; squaring removes the root.
+      - math: '\omega^2 = \frac{-100 + \sqrt{10^4 + 4\cdot10^4}}{2} = 50(\sqrt5 - 1) \;\Rightarrow\; \omega_c = \sqrt{50(\sqrt5 - 1)} \approx 7.86\ \text{rad/s}'
+        why: Quadratic formula in $\omega^2$; only the positive root is a real frequency.
+        check:
+          type: solve
+          var: u
+          equation: 'u**2 + 100*u - 10**4 = 0'
+          solutions: ['50*(sqrt(5) - 1)', '-50*(sqrt(5) + 1)']
+      - math: '\angle L(j\omega_c) = -90^\circ - \arctan\frac{7.86}{10} \approx -90^\circ - 38.2^\circ = -128.2^\circ'
+        why: The integrator gives a fixed $-90^\circ$; the pole at $10$ adds $-\arctan(\omega/10)$.
+        check:
+          type: value
+          expr: '(-I*log((100/(I*sqrt(50*(sqrt(5) - 1))*(I*sqrt(50*(sqrt(5) - 1)) + 10)))/Abs(100/(I*sqrt(50*(sqrt(5) - 1))*(I*sqrt(50*(sqrt(5) - 1)) + 10)))))*180/pi'
+          value: '-90 - atan(sqrt(50*(sqrt(5) - 1))/10)*180/pi'
+      - math: '\text{PM} = 180^\circ - 128.2^\circ \approx 51.8^\circ'
+        why: >-
+          A phase margin near $50^\circ$ to $60^\circ$ is a typical design target: the closed loop is stable with modest overshoot. The asymptotic estimate ($\omega_c \approx 10$, PM $= 45^\circ$) is in the right neighbourhood but pessimistic.
+        expr: '90 - atan(sqrt(50*(sqrt(5) - 1))/10)*180/pi'
+    answer: '$\omega_c = \sqrt{50(\sqrt5 - 1)} \approx 7.86$ rad/s; $\text{PM} = 90^\circ - \arctan(\omega_c/10) \approx 51.8^\circ$'
+    commonMistakes:
+      - >-
+        Reading $\omega_c$ off the asymptote (it crosses $0$ dB at $\omega = 10$) and reporting PM $= 45^\circ$ as exact.
+      - >-
+        Leaving out the integrator phase and getting PM $\approx 142^\circ$.
+    verify:
+      type: multi
+      parts:
+        - type: value
+          expr: '90 - atan(sqrt(50*(sqrt(5) - 1))/10)*180/pi'
+          value: 51.8273
+          tol: 0.001
+        - type: value
+          expr: 'Abs(100/(I*sqrt(50*(sqrt(5) - 1))*(I*sqrt(50*(sqrt(5) - 1)) + 10)))'
+          value: 1
+
+  - id: signals.bode-plots.p10
+    difficulty: 3
+    statement: 'A loop gain $L(s) = \dfrac{K}{(s + 1)^3}$ has three equal poles. Find the phase-crossover frequency $\omega_{180}$ (where $\angle L = -180^\circ$). For $K = 4$, find the gain margin in dB, and find the largest $K$ for which the closed loop stays stable.'
+    hints:
+      - >-
+        Each pole contributes $-\arctan\omega$, so the phase is $-3\arctan\omega$.
+      - >-
+        $3\arctan\omega = 180^\circ$ gives $\arctan\omega = 60^\circ$. Then $\lvert L(j\omega_{180})\rvert = K/(1 + \omega^2)^{3/2}$.
+    steps:
+      - math: '-3\arctan\omega_{180} = -180^\circ \;\Rightarrow\; \omega_{180} = \tan 60^\circ = \sqrt3'
+        why: >-
+          Phases of identical factors add, so the condition splits evenly among the three poles. Check: $(1 + j\sqrt3)^3 = -8$ is real and negative, so $L(j\sqrt3) = -K/8$ sits on the negative real axis.
+        check:
+          type: value
+          expr: '(1 + sqrt(3)*I)**3'
+          value: -8
+      - math: '\lvert L(j\sqrt3)\rvert = \frac{K}{(1 + 3)^{3/2}} = \frac{K}{8}'
+        why: Each pole factor has magnitude $\sqrt{1 + 3} = 2$ there.
+        check:
+          type: value
+          expr: 'Abs(1/(1 + sqrt(3)*I)**3)'
+          value: '1/8'
+      - math: 'K = 4:\ \text{GM} = -20\log_{10}\frac{4}{8} = 20\log_{10}2 \approx 6.02\ \text{dB}'
+        why: The gain margin is how much the loop gain can be multiplied before it reaches $0$ dB at the phase crossover.
+        expr: '-20*log(Abs(4/(1 + sqrt(3)*I)**3))/log(10)'
+      - math: 'K_{\max} = 8'
+        why: >-
+          At $K = 8$ the loop gain is exactly $1\angle -180^\circ$, so $1 + L = 0$ has a root on the $j\omega$ axis. A Routh check of $s^3 + 3s^2 + 3s + 1 + K$ gives the same bound, $9 > 1 + K$.
+        check:
+          type: solve
+          var: K
+          equation: '3*3 = 1 + K'
+          solutions: [8]
+    answer: '$\omega_{180} = \sqrt3$ rad/s; GM $= 20\log_{10}2 \approx 6.02$ dB for $K = 4$; stable for $K < 8$'
+    commonMistakes:
+      - >-
+        Asking one pole for all $-180^\circ$ (impossible: a real pole never passes $-90^\circ$) instead of splitting the angle evenly over the three poles.
+      - >-
+        Using $\lvert 1 + j\sqrt3\rvert = 1 + \sqrt3$ instead of $2$.
+    verify:
+      type: multi
+      parts:
+        - type: value
+          expr: '-20*log(Abs(4/(1 + sqrt(3)*I)**3))/log(10)'
+          value: '20*log(2)/log(10)'
+        - type: value
+          expr: 'Abs(8/(1 + sqrt(3)*I)**3)'
+          value: 1
+
+  - id: signals.bode-plots.p11
+    difficulty: 3
+    statement: 'A phase-lead compensator $C(s) = \dfrac{1 + s}{1 + s/10}$ is used to add phase near crossover. Show that its phase is largest at $\omega_m = \sqrt{10}$ (the geometric mean of the corners) and find the maximum phase lead $\phi_{\max}$. What is the gain in dB at $\omega_m$?'
+    hints:
+      - >-
+        $\phi(\omega) = \arctan\omega - \arctan(\omega/10)$. Differentiate, or use symmetry on the log axis.
+      - >-
+        Setting $\phi^{\prime} = 0$ gives $\frac{1}{1 + \omega^2} = \frac{1/10}{1 + \omega^2/100}$. For the maximum use $\sin\phi_{\max} = \frac{\alpha - 1}{\alpha + 1}$ with $\alpha = 10$.
+    steps:
+      - math: '\phi^{\prime}(\omega) = \frac{1}{1 + \omega^2} - \frac{1/10}{1 + \omega^2/100} = 0 \;\Rightarrow\; 10 + \omega^2/10 = 1 + \omega^2 \;\Rightarrow\; \omega^2 = 10'
+        why: Cross-multiply and collect. On a log axis the phase bump is symmetric about the midpoint of the two corners, which is the geometric mean.
+        check:
+          type: solve
+          var: w
+          equation: '1/(1 + w**2) = (1/10)/(1 + w**2/100)'
+          solutions: ['sqrt(10)', '-sqrt(10)']
+      - math: '\phi_{\max} = \arctan\sqrt{10} - \arctan\frac{1}{\sqrt{10}} = \arcsin\frac{10 - 1}{10 + 1} = \arcsin\frac{9}{11} \approx 54.9^\circ'
+        why: >-
+          The tangent subtraction formula gives $\tan\phi_{\max} = \frac{\sqrt{10} - 1/\sqrt{10}}{2} = \frac{9}{2\sqrt{10}}$, which is the same angle as $\arcsin(9/11)$.
+        expr: 'asin(Rational(9, 11))*180/pi'
+      - math: '\lvert C(j\sqrt{10})\rvert = \frac{\sqrt{11}}{\sqrt{1.1}} = \sqrt{10} \;\Rightarrow\; 10\ \text{dB}'
+        why: At the geometric mean the gain is halfway (in dB) between the $0$ dB low end and the $20$ dB high end.
+        check:
+          type: value
+          expr: '20*log(Abs((1 + sqrt(10)*I)/(1 + sqrt(10)*I/10)))/log(10)'
+          value: 10
+    answer: '$\omega_m = \sqrt{10}$ rad/s, $\phi_{\max} = \arcsin(9/11) \approx 54.9^\circ$, gain at $\omega_m$ $= 10$ dB'
+    commonMistakes:
+      - >-
+        Placing the maximum at the arithmetic mean $5.5$; on a log axis the midpoint is the geometric mean.
+      - >-
+        Forgetting the lead network also raises the gain, here by $10$ dB at $\omega_m$, which moves the crossover.
+    verify:
+      type: value
+      expr: '(atan(sqrt(10)) - atan(sqrt(10)/10))*180/pi'
+      value: 'asin(Rational(9, 11))*180/pi'
+
+  - id: signals.bode-plots.p12
+    difficulty: 3
+    statement: 'A series RLC circuit with $R = 20\ \Omega$, $L = 10$ mH, $C = 1\ \mu\text{F}$ is driven by $v_{\text{in}}$, and the output is the voltage across $R$. Find $H(s)$, the centre frequency $\omega_0$, the quality factor $Q$, the bandwidth, and the two exact $-3$ dB frequencies.'
+    hints:
+      - >-
+        Voltage divider: $H = \frac{R}{R + sL + 1/(sC)}$. Multiply through by $s/L$.
+      - >-
+        $H(s) = \frac{Bs}{s^2 + Bs + \omega_0^2}$ with $B = R/L$ and $\omega_0 = 1/\sqrt{LC}$. The half-power points solve $\omega^2 - \omega_0^2 = \pm B\omega$.
+    steps:
+      - math: 'H(s) = \frac{R}{R + sL + \frac{1}{sC}} = \frac{(R/L)s}{s^2 + (R/L)s + \frac{1}{LC}} = \frac{2000s}{s^2 + 2000s + 10^8}'
+        why: Multiply top and bottom by $s/L$. With the numbers, $R/L = 20/0.01 = 2000$ and $1/(LC) = 1/10^{-8} = 10^8$.
+        check:
+          type: equal
+          lhs: '20/(20 + s*0.01 + 1/(s*1.0e-6))'
+          rhs: '2000*s/(s**2 + 2000*s + 10**8)'
+          vars: [s]
+      - math: '\omega_0 = 10^4\ \text{rad/s},\qquad B = 2000\ \text{rad/s},\qquad Q = \frac{\omega_0}{B} = 5'
+        why: At $\omega_0$ the inductor and capacitor reactances cancel and $H = 1$ ($0$ dB). $Q$ is the centre frequency over the bandwidth.
+        check:
+          type: value
+          expr: 'Abs(2000*(10**4*I)/((10**4*I)**2 + 2000*10**4*I + 10**8))'
+          value: 1
+      - math: '\lvert H\rvert = \frac{1}{\sqrt2} \iff \omega^2 - \omega_0^2 = \pm B\omega \;\Rightarrow\; \omega = \sqrt{\omega_0^2 + (B/2)^2} \mp \frac B2'
+        why: >-
+          $\lvert H\rvert^2 = \frac{B^2\omega^2}{(\omega_0^2 - \omega^2)^2 + B^2\omega^2}$ equals $\frac12$ exactly when the real part of the denominator equals its imaginary part in size. Keep only the positive roots.
+        check:
+          type: solve
+          var: w
+          equation: 'w**2 - 2000*w - 10**8 = 0'
+          solutions: ['1000 + sqrt(101000000)', '1000 - sqrt(101000000)']
+      - math: '\omega_1 = \sqrt{1.01\times10^8} - 1000 \approx 9050\ \text{rad/s},\qquad \omega_2 = \sqrt{1.01\times10^8} + 1000 \approx 11\,050\ \text{rad/s}'
+        why: >-
+          Their difference is exactly $B = 2000$ and their product is exactly $\omega_0^2$, so $\omega_0$ is their geometric mean; the band is not symmetric about $\omega_0$ in rad/s.
+        check:
+          type: value
+          expr: 'Abs(2000*I*(sqrt(101000000) - 1000)/((I*(sqrt(101000000) - 1000))**2 + 2000*I*(sqrt(101000000) - 1000) + 10**8))'
+          value: '1/sqrt(2)'
+    answer: '$H(s) = \dfrac{2000s}{s^2 + 2000s + 10^8}$; $\omega_0 = 10^4$ rad/s, $Q = 5$, $B = 2000$ rad/s; $\omega_{1,2} = \sqrt{1.01\times10^8} \mp 1000 \approx 9050$ and $11\,050$ rad/s'
+    commonMistakes:
+      - >-
+        Taking the half-power frequencies as $\omega_0 \pm B/2 = 9000$ and $11\,000$; that is only an approximation for high $Q$.
+      - >-
+        Using $Q = R\sqrt{C/L}$ (the parallel-RLC formula); for a series circuit $Q = \frac1R\sqrt{L/C}$.
+    verify:
+      type: multi
+      parts:
+        - type: value
+          expr: 'Abs(2000*I*(sqrt(101000000) + 1000)/((I*(sqrt(101000000) + 1000))**2 + 2000*I*(sqrt(101000000) + 1000) + 10**8))'
+          value: '1/sqrt(2)'
+        - type: value
+          expr: '(sqrt(101000000) + 1000) - (sqrt(101000000) - 1000)'
+          value: 2000

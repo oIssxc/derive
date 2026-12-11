@@ -1,0 +1,477 @@
+topic: signals.impulse-response
+problems:
+  - id: signals.impulse-response.p01
+    difficulty: 1
+    statement: 'An LTI system has impulse response $h(t) = e^{-3t}u(t)$. Is it causal? Is it BIBO stable? Compute $\int_{-\infty}^{\infty}\lvert h(t)\rvert\,dt$.'
+    hints:
+      - >-
+        Causality is read from where $h$ lives; stability from its absolute area.
+      - >-
+        $h$ is zero for $t < 0$ and positive for $t > 0$, so $\lvert h\rvert = h$ and the integral runs from $0$ to $\infty$.
+    steps:
+      - math: 'h(t) = 0 \text{ for } t < 0 \;\Rightarrow\; \text{causal}'
+        why: The output at time $t$ uses $x(t - \tau)$ only where $h(\tau) \neq 0$, which here means $\tau \ge 0$, so only present and past inputs.
+      - math: '\int_{-\infty}^{\infty}\lvert h(t)\rvert\,dt = \int_0^{\infty}e^{-3t}\,dt'
+        why: The step kills negative time and the exponential is positive, so the absolute value changes nothing.
+        expr: 'Integral(exp(-3*t), (t, 0, oo))'
+      - math: '= \left[-\tfrac13e^{-3t}\right]_0^{\infty} = \tfrac13 < \infty \;\Rightarrow\; \text{BIBO stable}'
+        why: The absolute area is finite, which is exactly the BIBO condition. A bounded input $\lvert x\rvert \le B$ gives $\lvert y\rvert \le B/3$.
+        expr: '1/3'
+    answer: 'Causal and BIBO stable; $\int\lvert h\rvert\,dt = \tfrac13$'
+    commonMistakes:
+      - >-
+        Concluding stability from $h$ being bounded. Boundedness of $h$ is not the test: $u(t)$ is bounded and unstable.
+      - >-
+        Getting $3$ instead of $\tfrac13$ by multiplying by the exponent instead of dividing.
+    verify:
+      type: improper
+      var: t
+      integrand: 'exp(-3*t)'
+      lower: 0
+      upper: oo
+      value: '1/3'
+
+  - id: signals.impulse-response.p02
+    difficulty: 1
+    statement: 'The measured step response of an LTI system is $s(t) = \left(1 - e^{-5t}\right)u(t)$. Find the impulse response $h(t)$.'
+    hints:
+      - >-
+        The step response is the running integral of the impulse response, so differentiate.
+      - >-
+        Check whether $s$ jumps at $t = 0$. If it does not, there is no impulse in $h$.
+    steps:
+      - math: 'h(t) = \frac{d}{dt}s(t)'
+        why: Since $u$ is the running integral of $\delta$ and the system is LTI, $s = h * u$ is the running integral of $h$; differentiation undoes it.
+      - math: 's(0^-) = 0 = s(0^+) \;\Rightarrow\; \text{no } \delta(t) \text{ term}'
+        why: A jump of size $K$ in $s$ at $0$ would contribute $K\delta(t)$ to $h$. Here $1 - e^{0} = 0$, so $s$ is continuous.
+        check:
+          type: value
+          expr: '1 - exp(0)'
+          value: 0
+      - math: 'h(t) = 5e^{-5t}u(t)'
+        why: Differentiate $1 - e^{-5t}$ for $t > 0$; the chain rule brings down the factor $5$.
+        expr: '5*exp(-5*t)'
+    answer: '$h(t) = 5e^{-5t}u(t)$'
+    commonMistakes:
+      - >-
+        Writing $-5e^{-5t}u(t)$: the derivative of $-e^{-5t}$ is $+5e^{-5t}$.
+      - >-
+        Integrating instead of differentiating.
+    verify:
+      type: derivative
+      var: t
+      f: '1 - exp(-5*t)'
+      answer: '5*exp(-5*t)'
+      domain: [0.1, 3]
+
+  - id: signals.impulse-response.p03
+    difficulty: 1
+    statement: 'A discrete-time LTI system has $h[n] = \left(\tfrac12\right)^n u[n]$. Find its step response $s[n]$ and its DC gain $s[\infty]$.'
+    hints:
+      - >-
+        The discrete step response is the running sum $s[n] = \sum_{k \le n}h[k]$.
+      - >-
+        For $n \ge 0$ it is a finite geometric sum $\sum_{k=0}^{n}(1/2)^k$.
+    steps:
+      - math: 's[n] = \sum_{k=-\infty}^{n}h[k] = \sum_{k=0}^{n}\left(\tfrac12\right)^k \quad (n \ge 0)'
+        why: Convolving with $u[n]$ adds up every sample of $h$ up to time $n$. For $n < 0$ there is nothing to add, so $s[n] = 0$.
+      - math: 's[n] = \frac{1 - (1/2)^{n+1}}{1 - 1/2} = \left(2 - \left(\tfrac12\right)^n\right)u[n]'
+        why: Finite geometric sum $\frac{1 - r^{n+1}}{1 - r}$ with $r = \tfrac12$; simplify $2\cdot(1/2)^{n+1} = (1/2)^n$. Check $s[0] = 1 = h[0]$.
+        check:
+          type: equal
+          lhs: '(1 - Rational(1, 2)**(n + 1))/(1 - Rational(1, 2))'
+          rhs: '2 - Rational(1, 2)**n'
+          vars: [n]
+      - math: 's[\infty] = \sum_{k=0}^{\infty}\left(\tfrac12\right)^k = 2'
+        why: The DC gain is the total sum of $h$, the value the step response settles to.
+        check:
+          type: series-sum
+          term: 'Rational(1, 2)**k'
+          index: k
+          start: 0
+          value: 2
+    answer: '$s[n] = \left(2 - (1/2)^n\right)u[n]$, DC gain $2$'
+    commonMistakes:
+      - >-
+        Using $\frac{1 - r^{n}}{1 - r}$, which drops the last term and gives $s[0] = 0$.
+      - >-
+        Forgetting $u[n]$ so that $s[n]$ is nonzero for negative $n$.
+    verify:
+      type: dt-convolution
+      n: n
+      x: '1'
+      h: 'Rational(1, 2)**n'
+      answer: '2 - Rational(1, 2)**n'
+      upto: 10
+
+  - id: signals.impulse-response.p04
+    difficulty: 1
+    statement: 'Two FIR systems are cascaded: $h_1[n] = \delta[n] + \delta[n - 1]$ and $h_2[n] = \delta[n] - \delta[n - 1]$. Find the overall impulse response and say whether the cascade is causal and stable.'
+    hints:
+      - >-
+        A cascade of LTI systems has impulse response $h_1 * h_2$.
+      - >-
+        Convolve the sequences $\{1, 1\}$ and $\{1, -1\}$ (both start at $n = 0$).
+    steps:
+      - math: 'h[n] = (h_1 * h_2)[n]'
+        why: Feeding $\delta$ into the first system gives $h_1$; feeding $h_1$ into the second gives $h_1 * h_2$.
+      - math: 'h[0] = 1,\quad h[1] = 1\cdot(-1) + 1\cdot1 = 0,\quad h[2] = 1\cdot(-1) = -1'
+        why: Each output sample is the sum of products whose indices add to $n$.
+        check:
+          type: dt-convolution
+          x: [1, 1]
+          h: [1, -1]
+          y: [1, 0, -1]
+      - math: 'h[n] = \delta[n] - \delta[n - 2]'
+        why: Finitely many nonzero samples, all at $n \ge 0$, so it is causal and stable ($\sum\lvert h\rvert = 2$). Equivalently $(1 + z^{-1})(1 - z^{-1}) = 1 - z^{-2}$.
+        check:
+          type: equal
+          lhs: '(1 + 1/z)*(1 - 1/z)'
+          rhs: '1 - 1/z**2'
+          vars: [z]
+    answer: '$h[n] = \delta[n] - \delta[n - 2]$; causal and stable'
+    commonMistakes:
+      - >-
+        Multiplying the sequences sample by sample, giving $\{1, -1\}$: a cascade convolves, it does not multiply.
+      - >-
+        Adding them, which is the parallel connection.
+    verify:
+      type: dt-convolution
+      x: [1, 1]
+      h: [1, -1]
+      y: [1, 0, -1]
+
+  - id: signals.impulse-response.p05
+    difficulty: 2
+    statement: 'An LTI system has $h(t) = t\,e^{-2t}u(t)$. Find its step response $s(t)$ and its DC gain.'
+    hints:
+      - >-
+        $s(t) = \int_0^t h(\tau)\,d\tau$ for $t \ge 0$.
+      - >-
+        Integrate $\tau e^{-2\tau}$ by parts with $u = \tau$, $dv = e^{-2\tau}\,d\tau$.
+    steps:
+      - math: 's(t) = \int_0^t \tau e^{-2\tau}\,d\tau'
+        why: The step response is the running integral of $h$, and $h = 0$ before $0$.
+        expr: 'Integral(tau*exp(-2*tau), (tau, 0, t))'
+      - math: '= \left[-\tfrac{\tau}{2}e^{-2\tau}\right]_0^t + \tfrac12\int_0^t e^{-2\tau}\,d\tau'
+        why: Integration by parts, $\int u\,dv = uv - \int v\,du$ with $v = -\tfrac12e^{-2\tau}$.
+        expr: '-t*exp(-2*t)/2 + Integral(exp(-2*tau), (tau, 0, t))/2'
+      - math: 's(t) = \left(\tfrac14 - \tfrac14e^{-2t} - \tfrac{t}{2}e^{-2t}\right)u(t)'
+        why: The remaining integral is $\tfrac12\cdot\tfrac12(1 - e^{-2t})$. Check $s(0) = 0$.
+        expr: '1/4 - exp(-2*t)/4 - t*exp(-2*t)/2'
+      - math: 's(\infty) = \int_0^\infty t e^{-2t}\,dt = \tfrac14'
+        why: Both exponential terms die out. The DC gain is the total area of $h$ (a Gamma integral $1!/2^2$).
+        check:
+          type: improper
+          var: t
+          integrand: 't*exp(-2*t)'
+          lower: 0
+          upper: oo
+          value: '1/4'
+    answer: '$s(t) = \left(\tfrac14 - \tfrac14e^{-2t} - \tfrac{t}{2}e^{-2t}\right)u(t)$; DC gain $\tfrac14$'
+    commonMistakes:
+      - >-
+        Dropping the boundary term $-\tfrac{t}{2}e^{-2t}$ from integration by parts.
+      - >-
+        Giving the DC gain as $h(\infty) = 0$ instead of $\int h\,dt$.
+    verify:
+      type: convolution
+      var: t
+      f: 't*exp(-2*t)'
+      g: '1'
+      answer: '1/4 - exp(-2*t)/4 - t*exp(-2*t)/2'
+
+  - id: signals.impulse-response.p06
+    difficulty: 2
+    statement: 'A step response is $s(t) = \left(2 - e^{-t}\right)u(t)$. Find the impulse response, including any impulse, and check it with transforms.'
+    hints:
+      - >-
+        Look at $s(0^+)$. A jump in $s$ at $t = 0$ becomes an impulse in $h$.
+      - >-
+        Write $s(t) = 2u(t) - e^{-t}u(t)$ and differentiate each piece with the product rule, remembering $u^{\prime} = \delta$.
+    steps:
+      - math: 's(0^+) = 2 - 1 = 1,\quad s(0^-) = 0'
+        why: The step response jumps by $1$ at the origin, so $h$ contains $1\cdot\delta(t)$. This system passes part of a sudden input straight through.
+        check:
+          type: value
+          expr: '2 - exp(0)'
+          value: 1
+      - math: 'h(t) = \frac{d}{dt}\left[(2 - e^{-t})u(t)\right] = e^{-t}u(t) + (2 - e^{-t})\big|_{t=0}\,\delta(t)'
+        why: Product rule; the derivative of the step is $\delta(t)$, and $f(t)\delta(t) = f(0)\delta(t)$.
+        check:
+          type: derivative
+          var: t
+          f: '2 - exp(-t)'
+          answer: 'exp(-t)'
+          domain: [0.1, 3]
+      - math: 'h(t) = \delta(t) + e^{-t}u(t)'
+        why: Collect the pieces.
+      - math: 'H(s) = s\,S(s) = s\left(\frac{2}{s} - \frac{1}{s + 1}\right) = 1 + \frac{1}{s + 1}'
+        why: Since $s = h * u$, $S(s) = H(s)/s$. The constant $1$ is the transform of $\delta(t)$, confirming the impulse.
+        check:
+          type: equal
+          lhs: 's*(2/s - 1/(s + 1))'
+          rhs: '1 + 1/(s + 1)'
+          vars: [s]
+    answer: '$h(t) = \delta(t) + e^{-t}u(t)$'
+    commonMistakes:
+      - >-
+        Differentiating only for $t > 0$ and reporting $h = e^{-t}u(t)$, which would give $s(0^+) = 0$.
+      - >-
+        Writing $2\delta(t)$ instead of $s(0^+)\delta(t) = \delta(t)$.
+    verify:
+      type: multi
+      parts:
+        - type: equal
+          lhs: 's*(2/s - 1/(s + 1))'
+          rhs: '1 + 1/(s + 1)'
+          vars: [s]
+        - type: derivative
+          var: t
+          f: '2 - exp(-t)'
+          answer: 'exp(-t)'
+          domain: [0.1, 3]
+        - type: value
+          expr: '2 - exp(0)'
+          value: 1
+
+  - id: signals.impulse-response.p07
+    difficulty: 2
+    statement: 'For $h(t) = e^{-t}u(t)$, find the output for the everlasting input $x(t) = \cos t$ (applied for all $t$) using the eigenfunction property.'
+    hints:
+      - >-
+        $e^{j\omega t} \mapsto H(j\omega)e^{j\omega t}$, and for real $h$, $\cos\omega t \mapsto \lvert H(j\omega)\rvert\cos(\omega t + \angle H(j\omega))$.
+      - >-
+        $H(s) = \frac{1}{s + 1}$; evaluate it at $s = j$.
+    steps:
+      - math: 'H(s) = \int_0^\infty e^{-\tau}e^{-s\tau}\,d\tau = \frac{1}{s + 1}'
+        why: The transfer function is the Laplace transform of $h$; it converges for $\operatorname{Re}s > -1$, which includes $s = j$.
+        check:
+          type: laplace
+          t: t
+          s: s
+          f: 'exp(-t)'
+          F: '1/(s + 1)'
+      - math: 'H(j) = \frac{1}{1 + j} = \frac{1}{\sqrt2}e^{-j\pi/4}'
+        why: Magnitude $1/\lvert 1 + j\rvert = 1/\sqrt2$; phase $-\arctan 1 = -\pi/4$.
+        check:
+          type: value
+          expr: '1/(1 + I)'
+          value: 'exp(-I*pi/4)/sqrt(2)'
+      - math: 'y(t) = \frac{1}{\sqrt2}\cos\left(t - \frac{\pi}{4}\right)'
+        why: Take the real part of $H(j)e^{jt}$. Equivalently $y = \tfrac12(\cos t + \sin t)$.
+        expr: 'cos(t - pi/4)/sqrt(2)'
+    answer: '$y(t) = \dfrac{1}{\sqrt2}\cos\left(t - \dfrac{\pi}{4}\right)$'
+    commonMistakes:
+      - >-
+        Using $+\pi/4$: the low-pass system delays, so the phase is negative.
+      - >-
+        Adding a transient $e^{-t}$ term; for an input applied for all time there is none.
+    verify:
+      type: convolution
+      var: t
+      f: 'cos(t)'
+      g: 'exp(-t)'
+      answer: 'cos(t - pi/4)/sqrt(2)'
+      lower: '-oo'
+
+  - id: signals.impulse-response.p08
+    difficulty: 2
+    statement: 'An RC low-pass filter with $RC = 1$ ms has step response $s(t) = \left(1 - e^{-t}\right)u(t)$ V per volt ($t$ in ms). The input is a $1$ V pulse lasting $2$ ms: $x(t) = u(t) - u(t - 2)$. Find the output voltage at $t = 3$ ms.'
+    hints:
+      - >-
+        Write the pulse as two steps and use linearity and time invariance; no convolution integral is needed.
+      - >-
+        $y(t) = s(t) - s(t - 2)$. At $t = 3$ both terms are active.
+    steps:
+      - math: 'y(t) = s(t) - s(t - 2)'
+        why: The input is a step minus a delayed step. Linearity handles the minus sign, time invariance the delay.
+      - math: 'y(t) = \left(1 - e^{-t}\right)u(t) - \left(1 - e^{-(t - 2)}\right)u(t - 2)'
+        why: Substitute the step response, delaying it (and its step) by $2$ ms in the second term.
+      - math: 'y(3) = \left(1 - e^{-3}\right) - \left(1 - e^{-1}\right) = e^{-1} - e^{-3} \approx 0.318\ \text{V}'
+        why: For $t > 2$ the constants cancel and the capacitor discharges from $y(2) = 1 - e^{-2}$.
+        expr: '(1 - exp(-3)) - (1 - exp(-1))'
+    answer: '$y(3) = e^{-1} - e^{-3} \approx 0.318$ V'
+    commonMistakes:
+      - >-
+        Forgetting to delay the step inside $s(t - 2)$ and using $1 - e^{-t + 2}$ for all $t \ge 0$.
+      - >-
+        Using $s(3) = 1 - e^{-3}$, as if the pulse were still on.
+    verify:
+      type: value
+      expr: 'exp(-1) - exp(-3)'
+      value: '0.31809237'
+      tol: 1.0e-6
+
+  - id: signals.impulse-response.p09
+    difficulty: 2
+    statement: 'The accumulator $y[n] = \sum_{k=-\infty}^{n}x[k]$ has $h[n] = u[n]$. Is it BIBO stable? Show that the first difference $h_{\text{inv}}[n] = \delta[n] - \delta[n - 1]$ is its inverse.'
+    hints:
+      - >-
+        Stability: is $\sum_n\lvert h[n]\rvert$ finite? Find a bounded input whose output grows.
+      - >-
+        Invertibility: compute $u[n] * (\delta[n] - \delta[n - 1]) = u[n] - u[n - 1]$.
+    steps:
+      - math: '\sum_{n}\lvert h[n]\rvert = \sum_{n=0}^{\infty}1 = \infty'
+        why: Not absolutely summable, so not BIBO stable. Concretely, the bounded input $u[n]$ gives the ramp $(n + 1)u[n]$.
+        check:
+          type: dt-convolution
+          n: n
+          x: '1'
+          h: '1'
+          answer: 'n + 1'
+      - math: '(h * h_{\text{inv}})[n] = u[n] - u[n - 1] = \delta[n]'
+        why: Convolving with a shifted impulse shifts. The two steps agree except at $n = 0$, where only $u[n]$ is $1$.
+      - math: 'h * h_{\text{inv}} = \delta \;\Rightarrow\; \text{the first difference undoes the accumulator}'
+        why: The inverse is causal and stable (finite length) even though the accumulator itself is unstable.
+    answer: 'Not BIBO stable ($\sum\lvert h\rvert = \infty$); $u[n] * (\delta[n] - \delta[n - 1]) = \delta[n]$'
+    commonMistakes:
+      - >-
+        Calling the accumulator stable because $h[n] = u[n]$ is bounded.
+      - >-
+        Computing $u[n] - u[n - 1]$ as $0$ and missing the sample at $n = 0$.
+    verify:
+      type: dt-convolution
+      n: n
+      x: '1'
+      h: 'Piecewise((1, Eq(n, 0)), (-1, Eq(n, 1)), (0, True))'
+      answer: 'Piecewise((1, Eq(n, 0)), (0, True))'
+      upto: 10
+
+  - id: signals.impulse-response.p10
+    difficulty: 3
+    statement: 'Two buffered RC stages are cascaded: $h_1(t) = e^{-t}u(t)$ and $h_2(t) = e^{-2t}u(t)$ ($t$ in ms). Find the overall impulse response, the overall step response, and the DC gain.'
+    hints:
+      - >-
+        The buffer stops loading, so the cascade is $h = h_1 * h_2$. Use $e^{-at}u * e^{-bt}u = \frac{e^{-at} - e^{-bt}}{b - a}u$.
+      - >-
+        Then integrate $h$ from $0$ to $t$ for the step response. DC gains multiply in a cascade.
+    steps:
+      - math: 'h(t) = \int_0^t e^{-\tau}e^{-2(t - \tau)}\,d\tau = \left(e^{-t} - e^{-2t}\right)u(t)'
+        why: Both are causal, so the convolution integral runs from $0$ to $t$; factor out $e^{-2t}$ and integrate $e^{\tau}$.
+        check:
+          type: convolution
+          var: t
+          f: 'exp(-t)'
+          g: 'exp(-2*t)'
+          answer: 'exp(-t) - exp(-2*t)'
+      - math: 's(t) = \int_0^t\left(e^{-\tau} - e^{-2\tau}\right)d\tau = \tfrac12 - e^{-t} + \tfrac12e^{-2t}'
+        why: >-
+          Running integral of $h$. Check $s(0) = \tfrac12 - 1 + \tfrac12 = 0$, and $s^{\prime}(0) = h(0) = 0$: a two-stage filter starts flat.
+        expr: '1/2 - exp(-t) + exp(-2*t)/2'
+      - math: 's(\infty) = \tfrac12 = 1\cdot\tfrac12'
+        why: The DC gain of a cascade is the product of the stage gains, $\int h_1 \cdot \int h_2 = 1 \cdot \tfrac12$.
+        check:
+          type: improper
+          var: t
+          integrand: 'exp(-t) - exp(-2*t)'
+          lower: 0
+          upper: oo
+          value: '1/2'
+    answer: '$h(t) = (e^{-t} - e^{-2t})u(t)$, $s(t) = \left(\tfrac12 - e^{-t} + \tfrac12e^{-2t}\right)u(t)$, DC gain $\tfrac12$'
+    commonMistakes:
+      - >-
+        Multiplying $h_1(t)h_2(t) = e^{-3t}u(t)$ instead of convolving.
+      - >-
+        Adding the DC gains ($1.5$): cascade gains multiply.
+    verify:
+      type: convolution
+      var: t
+      f: 'exp(-t) - exp(-2*t)'
+      g: '1'
+      answer: '1/2 - exp(-t) + exp(-2*t)/2'
+
+  - id: signals.impulse-response.p11
+    difficulty: 3
+    statement: 'A digital audio channel adds one echo: $h[n] = \delta[n] - \tfrac12\delta[n - 1]$. Find a causal, stable inverse $h_{\text{inv}}[n]$ (an echo canceller) and verify $h * h_{\text{inv}} = \delta$.'
+    hints:
+      - >-
+        Try $h_{\text{inv}}[n] = \sum_k c_k\delta[n - k]$ with $c_0 = 1$ and require every later output sample to vanish.
+      - >-
+        The condition is $c_k - \tfrac12c_{k-1} = 0$.
+    steps:
+      - math: '(h * h_{\text{inv}})[n] = c_n - \tfrac12c_{n-1} = \delta[n]'
+        why: Convolving with $\delta[n] - \tfrac12\delta[n - 1]$ subtracts half the delayed sequence. For $n = 0$ we need $c_0 = 1$, for $n \ge 1$ zero.
+      - math: 'c_n = \tfrac12c_{n-1} \;\Rightarrow\; h_{\text{inv}}[n] = \left(\tfrac12\right)^n u[n]'
+        why: A first-order recursion with ratio $\tfrac12$ starting from $c_0 = 1$.
+      - math: '\sum_{n=0}^{\infty}\left(\tfrac12\right)^n = 2 < \infty'
+        why: The inverse is absolutely summable, so it is stable, and it is zero for $n < 0$, so it is causal.
+        check:
+          type: series-sum
+          term: 'Rational(1, 2)**n'
+          index: n
+          start: 0
+          value: 2
+      - math: '(1 - \tfrac12z^{-1})\cdot\frac{1}{1 - \tfrac12z^{-1}} = 1'
+        why: In transform terms the inverse has system function $1/H(z)$; its pole at $z = \tfrac12$ is inside the unit circle, which is why it is stable.
+        check:
+          type: z-transform
+          n: n
+          z: z
+          x: 'Rational(1, 2)**n'
+          X: '1/(1 - 1/(2*z))'
+          at: [2, 3]
+    answer: '$h_{\text{inv}}[n] = (1/2)^n u[n]$'
+    commonMistakes:
+      - >-
+        Using $(-\tfrac12)^n$: the sign alternates only when the echo is added, not subtracted.
+      - >-
+        Stopping after a few terms; a finite-length inverse leaves a residual echo at the end.
+    verify:
+      type: dt-convolution
+      n: n
+      x: 'Piecewise((1, Eq(n, 0)), (-Rational(1, 2), Eq(n, 1)), (0, True))'
+      h: 'Rational(1, 2)**n'
+      answer: 'Piecewise((1, Eq(n, 0)), (0, True))'
+      upto: 12
+
+  - id: signals.impulse-response.p12
+    difficulty: 3
+    statement: 'A mass-spring-damper driven by force $f(t)$ has displacement impulse response $h(t) = \tfrac12e^{-t}\sin(2t)\,u(t)$. Show it is BIBO stable, find the step response (displacement under a constant unit force switched on at $t = 0$), and its final value.'
+    hints:
+      - >-
+        Stability: bound $\lvert h\rvert \le \tfrac12e^{-t}$ and integrate.
+      - >-
+        Step response: $\int_0^t \tfrac12e^{-\tau}\sin 2\tau\,d\tau$. Use $\int e^{a\tau}\sin b\tau\,d\tau = \frac{e^{a\tau}(a\sin b\tau - b\cos b\tau)}{a^2 + b^2}$.
+    steps:
+      - math: '\int_0^\infty\lvert h\rvert\,dt \le \int_0^\infty \tfrac12e^{-t}\,dt = \tfrac12 < \infty'
+        why: >-
+          Since $\lvert\sin\rvert \le 1$, the absolute area is finite: BIBO stable. The decay rate $e^{-t}$ comes from the damping.
+        check:
+          type: improper
+          var: t
+          integrand: 'exp(-t)/2'
+          lower: 0
+          upper: oo
+          value: '1/2'
+      - math: '\int_0^t e^{-\tau}\sin 2\tau\,d\tau = \left[\frac{e^{-\tau}(-\sin 2\tau - 2\cos 2\tau)}{5}\right]_0^t'
+        why: The formula with $a = -1$, $b = 2$, $a^2 + b^2 = 5$.
+        check:
+          type: antiderivative
+          var: t
+          integrand: 'exp(-t)*sin(2*t)'
+          answer: 'exp(-t)*(-sin(2*t) - 2*cos(2*t))/5'
+      - math: 's(t) = \frac12\cdot\frac{2 - e^{-t}(\sin 2t + 2\cos 2t)}{5} = \tfrac15 - e^{-t}\left(\tfrac15\cos 2t + \tfrac1{10}\sin 2t\right)'
+        why: Evaluate between $0$ and $t$ (the lower limit gives $-2/5$, subtracted) and multiply by $\tfrac12$.
+        expr: '1/5 - exp(-t)*(cos(2*t)/5 + sin(2*t)/10)'
+      - math: 's(\infty) = \tfrac15'
+        why: The transient decays; a unit force stretches the spring by $1/k$, so this system has $k = 5$. Check $s(0) = \tfrac15 - \tfrac15 = 0$.
+        check:
+          type: improper
+          var: t
+          integrand: 'exp(-t)*sin(2*t)/2'
+          lower: 0
+          upper: oo
+          value: '1/5'
+    answer: 'Stable ($\int\lvert h\rvert \le \tfrac12$); $s(t) = \left[\tfrac15 - e^{-t}\left(\tfrac15\cos 2t + \tfrac1{10}\sin 2t\right)\right]u(t)$; final value $\tfrac15$'
+    commonMistakes:
+      - >-
+        Testing stability with the signed integral $\int h\,dt = \tfrac15$; the right test uses $\lvert h\rvert$ (here both are finite, but for oscillating $h$ they can differ).
+      - >-
+        Dropping the lower-limit term $-\tfrac25$ in the antiderivative, so that $s(0) \neq 0$.
+    verify:
+      type: convolution
+      var: t
+      f: 'exp(-t)*sin(2*t)/2'
+      g: '1'
+      answer: '1/5 - exp(-t)*(cos(2*t)/5 + sin(2*t)/10)'

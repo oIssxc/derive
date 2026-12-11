@@ -1,9 +1,172 @@
 ---
 id: signals.lti-differential-equations
 title: LTI systems from differential and difference equations
-status: planned
+status: ready
 prerequisites:
   - signals.impulse-response
   - diffeq.laplace-ivp
-estMinutes: 35
+estMinutes: 50
+description: Turn a linear constant-coefficient differential or difference equation into an LTI system by imposing initial rest, split responses into zero-input and zero-state parts, and find impulse responses both by transforms and by matching initial conditions.
+flags: [important-ee]
+summary:
+  - label: Constant-coefficient equations
+    tex: '\sum_{k=0}^{N}a_k\frac{d^ky}{dt^k} = \sum_{k=0}^{M}b_k\frac{d^kx}{dt^k},\qquad \sum_{k=0}^{N}a_ky[n - k] = \sum_{k=0}^{M}b_kx[n - k]'
+  - label: Initial rest gives a causal LTI system
+    tex: 'x(t) = 0 \text{ for } t < t_0 \;\Rightarrow\; y(t) = 0 \text{ for } t < t_0'
+  - label: Complete response
+    tex: 'y = y_{\text{zi}} + y_{\text{zs}},\qquad y_{\text{zs}} = h * x'
+  - label: Transfer function and impulse response
+    tex: 'H(s) = \frac{b_Ms^M + \cdots + b_0}{a_Ns^N + \cdots + a_0},\qquad h(t) = \mathcal{L}^{-1}\{H(s)\}'
+  - label: Matching conditions (no input derivatives)
+    tex: 'h(0^+) = \cdots = h^{(N-2)}(0^+) = 0,\quad h^{(N-1)}(0^+) = \frac{1}{a_N}'
+  - label: First-order recursion
+    tex: 'y[n] = a\,y[n - 1] + b\,x[n] \;\Rightarrow\; h[n] = b\,a^nu[n]'
 ---
+
+## Where the equations come from
+
+Almost every physical LTI system you will meet is specified not by its impulse response but by an equation. Kirchhoff's laws for an RC circuit give $RC\,v^{\prime} + v = x$; Newton's law for a damped spring gives $m y^{\prime\prime} + c y^{\prime} + k y = f$. In discrete time, a digital filter or a bank balance is described by a **recursion** such as $y[n] = 0.9\,y[n - 1] + x[n]$. This lesson connects those equations to the LTI machinery of the last three lessons: when does an equation define an LTI system, and how do we get $h$ out of it?
+
+Conventions as before: $j = \sqrt{-1}$, $u$ is the unit step, and $H(s)$ is the Laplace transform of $h(t)$.
+
+## An equation is not yet a system
+
+A differential equation has infinitely many solutions for a given input: you can add any solution of the homogeneous equation. To define a system (one output for each input) we need **auxiliary conditions**, and the choice decides whether the system is linear and time-invariant.
+
+Try $y^{\prime} + 2y = x(t)$ with the fixed condition $y(0) = 3$. The input $x = 0$ produces $y = 3e^{-2t}$, not zero, so the system fails the most basic linearity test (zero in, zero out). Shifting the input in time does not shift the $3e^{-2t}$ term either, so it is not time-invariant.
+
+<Definition term="Initial rest">
+A system described by a differential (or difference) equation is **at initial rest** if, whenever the input is zero for $t < t_0$, the output is also zero for $t < t_0$. For a causal system switched on at $t = 0$, this means $y(0^-) = y^{\prime}(0^-) = \cdots = y^{(N-1)}(0^-) = 0$.
+</Definition>
+
+<Theorem name="Constant-coefficient equations with initial rest are causal LTI systems">
+The equation $\sum_{k=0}^{N}a_k y^{(k)} = \sum_{k=0}^{M}b_k x^{(k)}$ with constant coefficients $a_k, b_k$ and the condition of initial rest defines a causal LTI system. Its impulse response $h$ is the output for $x = \delta$, and every output is $y = h * x$. The same holds for $\sum_{k=0}^{N}a_ky[n - k] = \sum_{k=0}^{M}b_kx[n - k]$ in discrete time.
+</Theorem>
+
+Linearity follows because a sum of solutions of a linear equation is a solution, and initial rest is preserved under sums and scalings. Time invariance follows because the coefficients do not depend on $t$, so a shifted solution solves the shifted equation, and the shifted rest condition holds. Causality is built into initial rest.
+
+## Zero-input and zero-state responses
+
+Real circuits are often not at rest when the input arrives: a capacitor may hold charge. Linearity of the equation still lets you split the answer.
+
+<Definition term="Zero-input and zero-state responses">
+For an $N$th-order equation with initial conditions at $t = 0^-$ and input $x(t)$ applied for $t \ge 0$:
+- the **zero-input response** $y_{\text{zi}}$ solves the homogeneous equation ($x = 0$) with the given initial conditions;
+- the **zero-state response** $y_{\text{zs}}$ solves the full equation with all initial conditions zero, and equals $(h * x)(t)$.
+
+The complete response is $y = y_{\text{zi}} + y_{\text{zs}}$.
+</Definition>
+
+The zero-state part is the LTI system; the zero-input part is the memory of the past, made only of natural modes $e^{p_kt}$ where the $p_k$ are the characteristic roots. This is the familiar "homogeneous plus particular" split from Diff Eq, regrouped so that one piece depends only on the initial state and the other only on the input.
+
+## Finding the impulse response
+
+**Method 1: transforms.** Laplace-transform the equation with zero initial conditions. Each derivative becomes a factor of $s$:
+$$
+\left(a_Ns^N + \cdots + a_0\right)Y(s) = \left(b_Ms^M + \cdots + b_0\right)X(s) \;\Rightarrow\; H(s) = \frac{B(s)}{A(s)}.
+$$
+Then $h = \mathcal{L}^{-1}\{H\}$ by partial fractions. The poles of $H$ are the characteristic roots, so $h$ for $t > 0$ is a combination of the natural modes.
+
+**Method 2: matching initial conditions.** When there are no input derivatives ($M = 0$, $b_0 = 1$), the impulse response is the homogeneous solution for $t > 0$ that starts from
+$$
+h(0^+) = h^{\prime}(0^+) = \cdots = h^{(N-2)}(0^+) = 0,\qquad h^{(N-1)}(0^+) = \frac{1}{a_N}.
+$$
+The reason: the impulse must be balanced by the highest derivative alone. If any lower derivative jumped, the next one would contain $\delta$, and the one above it $\delta^{\prime}$, which nothing on the right side can match. So $a_Nh^{(N)}$ contains $\delta(t)$, which makes $h^{(N-1)}$ jump by $1/a_N$ and leaves everything below it continuous.
+
+When $M \ge 1$, use superposition: if $h_0$ is the impulse response of $A(D)y = x$, then $A(D)y = B(D)x$ has $h = B(D)h_0 = b_0h_0 + b_1h_0^{\prime} + \cdots$. If $M = N$, $h$ contains the impulse $\frac{b_N}{a_N}\delta(t)$ (the input passes straight through), and if $M > N$ it contains derivatives of $\delta$, which is why physical systems have $M \le N$.
+
+<CharRoots a={1} b={3} c={2} />
+
+The roots of the characteristic polynomial are the poles of $H$; the widget shows how they shape the homogeneous solution, and therefore the shape of $h$ for $t > 0$. Roots in the left half-plane give a decaying $h$, which is absolutely integrable: the system is BIBO stable.
+
+## Difference equations
+
+A discrete-time equation is easier in one way: it can be **run**. Writing
+$$
+y[n] = \frac{1}{a_0}\left(\sum_{k=0}^{M}b_kx[n - k] - \sum_{k=1}^{N}a_ky[n - k]\right)
+$$
+computes each output from current and past inputs and past outputs. With initial rest ($y[n] = 0$ before the input starts) and $x = \delta$, the recursion produces $h[0], h[1], h[2], \dots$ one sample at a time.
+
+- **FIR (nonrecursive).** If $N = 0$ (no past outputs), $h[n] = b_n/a_0$: the impulse response is just the list of input coefficients, and it has finite length. Moving averages are FIR.
+- **IIR (recursive).** Any feedback term $a_k y[n - k]$ makes $h$ infinitely long. The first-order recursion $y[n] = a\,y[n - 1] + b\,x[n]$ gives $h[n] = b\,a^nu[n]$, which is stable exactly when $\lvert a\rvert < 1$.
+
+For higher order, $h[n]$ for $n$ past the input terms is a combination of $r_k^n$, where the $r_k$ are roots of $a_0r^N + a_1r^{N-1} + \cdots + a_N = 0$. The system is stable when every $\lvert r_k\rvert < 1$; the $z$-transform unit makes this systematic.
+
+<KeyIdea>A linear constant-coefficient equation plus initial rest is an LTI system; its impulse response is built from the natural modes (the characteristic roots), started off by matching the impulse at $t = 0$.</KeyIdea>
+
+## Worked examples
+
+<WorkedExample title="RC circuit with a charged capacitor">
+In an RC low-pass circuit with $RC = 0.5$ s the capacitor voltage obeys $0.5\,v^{\prime} + v = x(t)$. At $t = 0$ the capacitor holds $2$ V and a $6$ V source is switched in: $x = 6u(t)$. Find the zero-input, zero-state and complete responses.
+
+<Solution>
+The characteristic root is $p = -2$. Zero input: $v_{\text{zi}} = 2e^{-2t}$ (the capacitor discharging from $2$ V).
+
+Zero state: the impulse response is $h(t) = 2e^{-2t}u(t)$ ($1/a_1 = 2$ by matching), so the step response is $\int_0^t 2e^{-2\tau}\,d\tau = 1 - e^{-2t}$ and $v_{\text{zs}} = 6\left(1 - e^{-2t}\right)$.
+
+Complete:
+$$
+v(t) = 2e^{-2t} + 6\left(1 - e^{-2t}\right) = 6 - 4e^{-2t},\qquad t \ge 0.
+$$
+Check: $v(0) = 2$ and $v(\infty) = 6$. Doubling the source doubles only $v_{\text{zs}}$, not $v$: the complete response is not linear in $x$, but each piece behaves as it should.
+</Solution>
+</WorkedExample>
+
+<WorkedExample title="A second-order impulse response two ways">
+Find the impulse response of $y^{\prime\prime} + 3y^{\prime} + 2y = x(t)$.
+
+<Solution>
+**Transforms.** $H(s) = \frac{1}{s^2 + 3s + 2} = \frac{1}{(s + 1)(s + 2)} = \frac{1}{s + 1} - \frac{1}{s + 2}$, so $h(t) = \left(e^{-t} - e^{-2t}\right)u(t)$.
+
+**Matching.** For $t > 0$, $h = c_1e^{-t} + c_2e^{-2t}$ with $h(0^+) = 0$ and $h^{\prime}(0^+) = 1/a_2 = 1$: $c_1 + c_2 = 0$ and $-c_1 - 2c_2 = 1$, so $c_1 = 1$, $c_2 = -1$. Same answer.
+
+Both roots are negative, so $h$ decays and the system is stable. Its DC gain is $H(0) = \tfrac12 = \int_0^\infty h\,dt$.
+</Solution>
+</WorkedExample>
+
+<WorkedExample title="An input derivative puts an impulse in h">
+Find $h$ for $y^{\prime} + 2y = x^{\prime} + 3x$.
+
+<Solution>
+$H(s) = \frac{s + 3}{s + 2} = 1 + \frac{1}{s + 2}$, so
+$$
+h(t) = \delta(t) + e^{-2t}u(t).
+$$
+By superposition: $y^{\prime} + 2y = x$ has $h_0 = e^{-2t}u(t)$, and $h = h_0^{\prime} + 3h_0 = \left[\delta(t) - 2e^{-2t}u(t)\right] + 3e^{-2t}u(t)$, the same. Since $M = N = 1$, part of the input passes through instantly with gain $b_1/a_1 = 1$.
+</Solution>
+</WorkedExample>
+
+<WorkedExample title="A savings account is an unstable IIR filter">
+A bank pays $0.5\%$ interest per month. With deposit $x[n]$ at the end of month $n$, the balance is $y[n] = 1.005\,y[n - 1] + x[n]$. Find $h[n]$ and the balance after 24 monthly deposits of $100$ dollars, starting from zero.
+
+<Solution>
+Running the recursion with $x = \delta$: $h[0] = 1$, $h[1] = 1.005$, $h[2] = 1.005^2$, so $h[n] = 1.005^n u[n]$. It grows, so the system is not BIBO stable (a bounded deposit stream gives an unbounded balance, which is the point of saving).
+
+The deposits are $x[n] = 100u[n]$, so $y[n] = 100\sum_{k=0}^{n}1.005^k = 100\,\frac{1.005^{n+1} - 1}{0.005}$. After 24 deposits ($n = 23$): $y[23] = 20000\left(1.005^{24} - 1\right) \approx 2543.20$ dollars.
+</Solution>
+</WorkedExample>
+
+<Callout kind="ee" title="Why an EE cares">
+- **Circuit simulation.** SPICE's transient analysis is exactly "zero-input plus zero-state": it computes the DC operating point (the initial state), then integrates the circuit equations forward.
+- **Digital filters are difference equations.** Every IIR filter in a DSP chip or audio plug-in is a recursion $y[n] = \sum b_kx[n - k] - \sum a_ky[n - k]$; the coefficients are designed so the characteristic roots sit inside the unit circle.
+- **Discretizing analog designs.** Replacing $y^{\prime}$ by $(y[n] - y[n - 1])/T$ turns an RC filter into the recursion $y[n] = a\,y[n - 1] + (1 - a)x[n]$ with $a = \frac{RC}{RC + T}$, the classic one-line smoothing filter in embedded code.
+</Callout>
+
+<Callout kind="warning">
+- Calling a differential equation with nonzero initial conditions linear. Only the zero-state part is $h * x$; the zero-input part does not scale with the input.
+- Using $h(0^+) = 1$ for an equation like $y^{\prime\prime} + 3y^{\prime} + 2y = x$. For order $N$ it is the $(N-1)$th derivative that jumps, by $1/a_N$; lower derivatives start at $0$.
+- Dropping the $\delta(t)$ when $M = N$. If the input and output derivatives have the same order, divide first: $H(s) = \frac{b_N}{a_N} + \text{(proper part)}$.
+- Running a recursion without initial rest: if $y[-1]$ is left undefined or nonzero, the output is not $h * x$.
+- Judging discrete-time stability by the sign of the roots instead of their magnitude: $y[n] = -0.9\,y[n - 1] + x[n]$ is stable, $y[n] = 1.1\,y[n - 1] + x[n]$ is not.
+</Callout>
+
+<Callout kind="tip" title="Initial values with input derivatives, without transforms">
+For $y^{\prime\prime} + a_1y^{\prime} + a_0y = b_1x^{\prime} + b_0x$, the impulse response for $t > 0$ starts from $h(0^+) = b_1$ and $h^{\prime}(0^+) = b_0 - a_1b_1$. Balance the impulses: $h^{\prime\prime}$ must contain $b_1\delta^{\prime}$, so $h^{\prime}$ contains $b_1\delta$ and $h$ jumps by $b_1$; then the leftover $\delta$ terms fix the jump in $h^{\prime}$. This is the "impulse matching" method of Lathi's *Linear Systems and Signals*, and it lets you write $h$ straight from the characteristic roots without a single partial fraction.
+</Callout>
+
+## Further reading
+
+- Alan V. Oppenheim and Alan S. Willsky, *Signals and Systems*, 2nd ed., §2.4 (causal LTI systems described by differential and difference equations); see also [MIT RES.6-007 lecture 6](https://ocw.mit.edu/courses/res-6-007-signals-and-systems-spring-2011/resources/lecture-6-systems-represented-by-differential-equations).
+- [MIT 6.003 (Fall 2011) course notes](https://www.ocw.mit.edu/courses/6-003-signals-and-systems-fall-2011/7b3f66736bb503468103ce8a55fe16e0_MIT6_003F11_notes.pdf): difference equations, operators and modes.
+- Imperial College London, *Signals and Systems*, [lecture 4 on zero-input and zero-state responses](https://www.commsp.ee.ic.ac.uk/~tania/teaching/SAS%202017/Signals%20and%20Systems%20Lecture%204%202018.pdf).
+- C. P. Jobling, Swansea University EG-150, [systems described by differential equations](https://cpjobling.github.io/eg-150-textbook/lti_systems/lti3).

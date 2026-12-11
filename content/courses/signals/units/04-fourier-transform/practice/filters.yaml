@@ -1,0 +1,498 @@
+topic: signals.filters
+problems:
+  - id: signals.filters.p01
+    difficulty: 1
+    statement: 'The signal $x(t) = 2 + 3\cos 3t + \cos 8t$ is applied to an ideal low-pass filter with cutoff $\omega_c = 5$ rad/s, unit passband gain and zero phase. Find the output $y(t)$.'
+    hints:
+      - >-
+        An LTI system treats each frequency separately: multiply each component by $H$ at its own frequency.
+      - >-
+        $H(j\omega) = 1$ for $\lvert\omega\rvert < 5$ and $0$ for $\lvert\omega\rvert > 5$. Which of $\omega = 0, 3, 8$ are inside?
+    steps:
+      - math: 'H(j0) = 1,\qquad H(j3) = 1,\qquad H(j8) = 0'
+        why: DC and $3$ rad/s lie in the passband; $8$ rad/s lies in the stopband.
+        check:
+          type: value
+          expr: 'Heaviside(5 - 0) + Heaviside(5 - 3) + Heaviside(5 - 8)'
+          value: 2
+      - math: 'y(t) = 2\cdot1 + 3\cdot1\cdot\cos 3t + 0\cdot\cos 8t = 2 + 3\cos 3t'
+        why: Scale each sinusoid by the gain at its frequency; with zero phase there is no shift.
+        expr: '2*Heaviside(5) + 3*Heaviside(2)*cos(3*t) + Heaviside(-3)*cos(8*t)'
+    answer: '$y(t) = 2 + 3\cos 3t$'
+    commonMistakes:
+      - >-
+        Dropping the DC term: a low-pass filter passes $\omega = 0$.
+      - >-
+        Thinking the filter attenuates $\cos 3t$ partly because it is near the cutoff; an ideal filter passes it with gain exactly $1$.
+    verify:
+      type: equal
+      lhs: '2*Heaviside(5) + 3*Heaviside(2)*cos(3*t) + Heaviside(-3)*cos(8*t)'
+      rhs: '2 + 3*cos(3*t)'
+      vars: [t]
+
+  - id: signals.filters.p02
+    difficulty: 1
+    statement: 'Find the impulse response $h(t)$ of the ideal low-pass filter with cutoff $\omega_c = 4$ rad/s and zero phase. What is $h(0)$, and is the filter causal?'
+    hints:
+      - >-
+        Use the inverse Fourier transform $h(t) = \frac{1}{2\pi}\int H(j\omega)e^{j\omega t}\,d\omega$ over the passband only.
+      - >-
+        $\int_{-4}^{4}e^{j\omega t}\,d\omega = \frac{e^{j4t} - e^{-j4t}}{jt} = \frac{2\sin 4t}{t}$.
+    steps:
+      - math: 'h(t) = \frac{1}{2\pi}\int_{-4}^{4}e^{j\omega t}\,d\omega = \frac{1}{2\pi}\cdot\frac{2\sin 4t}{t} = \frac{\sin 4t}{\pi t}'
+        why: $H = 1$ on $(-4, 4)$ and $0$ elsewhere, so the integral runs only over the passband. Euler's formula turns the difference of exponentials into a sine.
+        check:
+          type: fourier-transform
+          t: t
+          w: w
+          x: 'sin(4*t)/(pi*t)'
+          X: '1'
+          lower: -4
+          upper: 4
+          inverse: true
+      - math: 'h(0) = \lim_{t\to0}\frac{\sin 4t}{\pi t} = \frac{4}{\pi}'
+        why: >-
+          At $t = 0$ the formula is $0/0$; the limit $\frac{\sin u}{u} \to 1$ gives $\frac4\pi$. This is also $\frac{1}{2\pi}$ times the area of $H$, which is $8$.
+        check:
+          type: limit
+          var: t
+          expr: 'sin(4*t)/(pi*t)'
+          to: 0
+          value: '4/pi'
+      - math: 'h(-\tfrac{\pi}{8}) = \frac{\sin(-\pi/2)}{-\pi^2/8} = \frac{8}{\pi^2} \ne 0 \;\Rightarrow\; \text{not causal}'
+        why: A causal impulse response must vanish for all $t < 0$; the sinc does not.
+        check:
+          type: value
+          expr: 'sin(4*(-pi/8))/(pi*(-pi/8))'
+          value: '8/pi**2'
+    answer: '$h(t) = \dfrac{\sin 4t}{\pi t}$, $h(0) = \dfrac{4}{\pi}$; not causal ($h \ne 0$ for $t < 0$)'
+    commonMistakes:
+      - >-
+        Forgetting the $\frac{1}{2\pi}$ in the inverse transform and getting $\frac{2\sin 4t}{t}$.
+      - >-
+        Concluding the filter is causal because $h$ decays; it must be exactly zero for every $t < 0$.
+    verify:
+      type: fourier-transform
+      t: t
+      w: w
+      x: 'sin(4*t)/(pi*t)'
+      X: '1'
+      lower: -4
+      upper: 4
+      inverse: true
+
+  - id: signals.filters.p03
+    difficulty: 1
+    statement: 'A third-order Butterworth low-pass filter has cutoff $\omega_c = 1000$ rad/s. Find its gain in dB at $\omega = 2000$ rad/s and at $\omega = 10\,000$ rad/s.'
+    hints:
+      - >-
+        $\lvert H\rvert^2 = \frac{1}{1 + (\omega/\omega_c)^{2n}}$ with $n = 3$, so gain in dB is $-10\log_{10}\left(1 + (\omega/\omega_c)^6\right)$.
+      - >-
+        At $\omega = 2000$ the ratio is $2$ and $2^6 = 64$. At $10\,000$ the ratio is $10$.
+    steps:
+      - math: '\lvert H(j2000)\rvert = \frac{1}{\sqrt{1 + 2^6}} = \frac{1}{\sqrt{65}} \;\Rightarrow\; -10\log_{10}65 \approx -18.13\ \text{dB}'
+        why: >-
+          One octave above cutoff. The asymptote ($-60$ dB/decade, about $-18$ dB/octave) predicts $-18.06$ dB; the exact value is close.
+        expr: '20*log(1/sqrt(65))/log(10)'
+      - math: '\lvert H(j10^4)\rvert = \frac{1}{\sqrt{1 + 10^6}} \;\Rightarrow\; \approx -60.00\ \text{dB}'
+        why: One decade above cutoff, $-20n = -60$ dB per decade. Far from the corner the $1$ under the root is negligible.
+        check:
+          type: value
+          expr: '20*log(1/sqrt(1 + 10**6))/log(10)'
+          value: -60
+          tol: 0.0001
+    answer: '$\approx -18.13$ dB at $2000$ rad/s and $\approx -60.0$ dB at $10\,000$ rad/s'
+    commonMistakes:
+      - >-
+        Using $(\omega/\omega_c)^{n}$ instead of $(\omega/\omega_c)^{2n}$ inside $\lvert H\rvert^2$.
+      - >-
+        Applying $20\log_{10}$ to $\lvert H\rvert^2$, which doubles every dB figure.
+    verify:
+      type: multi
+      parts:
+        - type: value
+          expr: '20*log(1/sqrt(1 + 2**6))/log(10)'
+          value: '20*log(1/sqrt(65))/log(10)'
+        - type: value
+          expr: '20*log(1/sqrt(1 + 10**6))/log(10)'
+          value: -60
+          tol: 0.0001
+
+  - id: signals.filters.p04
+    difficulty: 2
+    statement: 'A channel has $H(j\omega) = 3e^{-j2\omega}$ for all $\omega$. Find its output when the input is $x(t) = e^{-t}u(t)$, and confirm the answer by computing $Y(\omega) = H(j\omega)X(\omega)$.'
+    hints:
+      - >-
+        Constant gain and linear phase: this is the distortionless system $y(t) = Kx(t - t_0)$.
+      - >-
+        Read off $K = 3$ and $t_0 = 2$. Then use $e^{-t}u(t) \leftrightarrow \frac{1}{1 + j\omega}$ and the time-shift property.
+    steps:
+      - math: 'H(j\omega) = Ke^{-j\omega t_0},\quad K = 3,\ t_0 = 2 \;\Rightarrow\; y(t) = 3x(t - 2)'
+        why: A phase that is linear in $\omega$ with slope $-t_0$ delays every frequency by the same $t_0$, so the waveform shape is preserved.
+      - math: 'y(t) = 3e^{-(t - 2)}u(t - 2)'
+        why: Substitute $t - 2$ everywhere in $x$, including inside the unit step.
+        expr: '3*exp(-(t - 2))*Heaviside(t - 2)'
+      - math: 'Y(\omega) = 3e^{-j2\omega}\cdot\frac{1}{1 + j\omega}'
+        why: >-
+          Frequency-domain check: the product of $H$ and $X$ is exactly the transform of the shifted, scaled exponential (time-shift property).
+        check:
+          type: fourier-transform
+          t: t
+          w: w
+          x: '3*exp(-(t - 2))'
+          X: '3*exp(-2*I*w)/(1 + I*w)'
+          lower: 2
+    answer: '$y(t) = 3e^{-(t - 2)}u(t - 2)$'
+    commonMistakes:
+      - >-
+        Shifting the exponential but leaving $u(t)$ unshifted, which gives a jump of the wrong height at $t = 0$.
+      - >-
+        Shifting the wrong way: $e^{-j\omega t_0}$ with $t_0 > 0$ is a delay, so the output starts at $t = 2$.
+    verify:
+      type: fourier-transform
+      t: t
+      w: w
+      x: '3*exp(-(t - 2))'
+      X: '3*exp(-2*I*w)/(1 + I*w)'
+      lower: 2
+
+  - id: signals.filters.p05
+    difficulty: 2
+    statement: 'An anti-aliasing filter must be Butterworth, at most $3$ dB down at $\omega_c = 1000$ rad/s and at least $40$ dB down at $\omega_s = 3000$ rad/s. Find the minimum order $n$, and the attenuation it actually gives at $3000$ rad/s.'
+    hints:
+      - >-
+        Require $10\log_{10}\left(1 + (\omega_s/\omega_c)^{2n}\right) \ge 40$.
+      - >-
+        So $3^{2n} \ge 10^4 - 1$; take logs and solve for $n$, then round up.
+    steps:
+      - math: '1 + 3^{2n} \ge 10^{4} \iff 2n\log_{10}3 \ge \log_{10}(10^4 - 1)'
+        why: The attenuation in dB is $10\log_{10}$ of $1/\lvert H\rvert^2$. Isolate $3^{2n}$ and take base-10 logs.
+      - math: 'n \ge \frac{\log_{10}9999}{2\log_{10}3} \approx \frac{4.000}{0.954} \approx 4.19'
+        why: Divide through; the result is not an integer.
+        check:
+          type: value
+          expr: 'log(10**4 - 1)/(2*log(3))'
+          value: 4.19176
+          tol: 0.00001
+      - math: 'n = 5:\quad 10\log_{10}(1 + 3^{10}) \approx 47.7\ \text{dB}\ \ (n = 4\ \text{gives only}\ 38.2\ \text{dB})'
+        why: Round up, and check both neighbours so you see the requirement is met with $5$ and missed with $4$.
+        check:
+          type: value
+          expr: '10*log(1 + 3**8)/log(10)'
+          value: 38.1704
+          tol: 0.0001
+    answer: '$n = 5$, giving $\approx 47.7$ dB at $3000$ rad/s'
+    commonMistakes:
+      - >-
+        Rounding $4.19$ down to $4$, which misses the specification by almost $2$ dB.
+      - >-
+        Using $20\log_{10}$ with $1 + 3^{2n}$ (a power ratio), which gives about half the true order.
+    verify:
+      type: multi
+      parts:
+        - type: value
+          expr: 'ceiling(log(10**4 - 1)/(2*log(3)))'
+          value: 5
+        - type: value
+          expr: '10*log(1 + 3**10)/log(10)'
+          value: 47.7122
+          tol: 0.0001
+
+  - id: signals.filters.p06
+    difficulty: 2
+    statement: 'Find the transfer function $H(s)$ of the second-order Butterworth low-pass filter with $\omega_c = 10$ rad/s and unit DC gain, and verify that $\lvert H(j\omega)\rvert^2 = \dfrac{1}{1 + (\omega/10)^4}$.'
+    hints:
+      - >-
+        The poles lie on the circle $\lvert s\rvert = 10$ in the left half-plane, at $\pm45^\circ$ from the negative real axis.
+      - >-
+        $s_{1,2} = 10e^{\pm j3\pi/4} = -5\sqrt2 \pm j5\sqrt2$. Multiply out $(s - s_1)(s - s_2)$.
+    steps:
+      - math: 's_{1,2} = 10\,e^{\pm j3\pi/4} = -5\sqrt2 \pm 5\sqrt2\,j'
+        why: For $n = 2$ the Butterworth pole angles are $\pi/2 + \pi/4$ and its mirror; only left-half-plane poles give a stable filter.
+        check:
+          type: solve
+          var: s
+          equation: 's**2 + 10*sqrt(2)*s + 100 = 0'
+          solutions: ['-5*sqrt(2) + 5*sqrt(2)*I', '-5*sqrt(2) - 5*sqrt(2)*I']
+          domain: complex
+      - math: 'H(s) = \frac{100}{s^2 + 10\sqrt2\,s + 100}'
+        why: The denominator is $(s - s_1)(s - s_2) = s^2 + 10\sqrt2\,s + 100$; the numerator $100$ makes $H(0) = 1$.
+      - math: '\lvert 100 - \omega^2 + j10\sqrt2\,\omega\rvert^2 = 10^4 - 200\omega^2 + \omega^4 + 200\omega^2 = 10^4 + \omega^4'
+        why: The cross terms cancel exactly, which is the maximally flat property. Divide $10^4$ by this to get the Butterworth magnitude.
+        check:
+          type: equal
+          lhs: '(100 - w**2)**2 + (10*sqrt(2)*w)**2'
+          rhs: '10**4 + w**4'
+          vars: [w]
+    answer: '$H(s) = \dfrac{100}{s^2 + 10\sqrt2\,s + 100}$'
+    commonMistakes:
+      - >-
+        Using the damping of a critically damped system, $s^2 + 20s + 100$; Butterworth has $\zeta = 1/\sqrt2$, not $1$.
+      - >-
+        Taking poles in the right half-plane as well; $H(s)H(-s)$ has four poles but $H(s)$ keeps only the stable two.
+    verify:
+      type: equal
+      lhs: '10**4/((100 - w**2)**2 + (10*sqrt(2)*w)**2)'
+      rhs: '1/(1 + (w/10)**4)'
+      vars: [w]
+
+  - id: signals.filters.p07
+    difficulty: 2
+    statement: 'An RC low-pass filter has $RC = 1$ ms, so $H(j\omega) = \dfrac{1}{1 + j\omega/1000}$. Find its group delay $\tau_g(\omega)$, and evaluate it at DC and at the corner frequency.'
+    hints:
+      - >-
+        Group delay is $\tau_g = -\frac{d}{d\omega}\angle H(j\omega)$.
+      - >-
+        $\angle H = -\arctan(\omega/1000)$; differentiate with the chain rule.
+    steps:
+      - math: '\angle H(j\omega) = -\arctan\frac{\omega}{1000}'
+        why: The numerator is real and positive; the denominator contributes minus its angle.
+      - math: '\tau_g(\omega) = \frac{d}{d\omega}\arctan\frac{\omega}{1000} = \frac{1/1000}{1 + (\omega/1000)^2}'
+        why: The derivative of $\arctan u$ is $\frac{u^{\prime}}{1 + u^2}$ with $u = \omega/1000$.
+        check:
+          type: derivative
+          var: w
+          f: 'atan(w/1000)'
+          answer: '(1/1000)/(1 + (w/1000)**2)'
+      - math: '\tau_g(0) = 1\ \text{ms},\qquad \tau_g(1000) = 0.5\ \text{ms}'
+        why: At low frequency the delay equals the time constant $RC$; at the corner it has halved. The delay is not constant, so pulses are slightly dispersed.
+        check:
+          type: value
+          expr: '(1/1000)/(1 + (1000/1000)**2)'
+          value: 0.0005
+    answer: '$\tau_g(\omega) = \dfrac{10^{-3}}{1 + (\omega/1000)^2}$ s; $1$ ms at DC, $0.5$ ms at $\omega = 1000$ rad/s'
+    commonMistakes:
+      - >-
+        Dropping the minus sign in the definition and reporting a negative delay.
+      - >-
+        Computing phase delay $-\angle H/\omega$ instead of group delay; they agree only at $\omega \to 0$.
+    verify:
+      type: derivative
+      var: w
+      f: 'atan(w/1000)'
+      answer: '(1/1000)/(1 + (w/1000)**2)'
+
+  - id: signals.filters.p08
+    difficulty: 2
+    statement: 'A sensor output $x(t) = 5 + 2\cos 1000t$ volts rides on a $5$ V DC offset. It is passed through an RC high-pass filter $H(j\omega) = \dfrac{j\omega RC}{1 + j\omega RC}$ with $R = 10\ \text{k}\Omega$ and $C = 1\ \mu\text{F}$. Find the steady-state output.'
+    hints:
+      - >-
+        Compute the corner $1/(RC)$, then evaluate $H$ at $\omega = 0$ and at $\omega = 1000$.
+      - >-
+        $RC = 10^{-2}$ s, so $H(j1000) = \frac{10j}{1 + 10j}$.
+    steps:
+      - math: 'RC = 10^4\cdot10^{-6} = 10^{-2}\ \text{s},\qquad \omega_c = 100\ \text{rad/s},\qquad H(j0) = 0'
+        why: The capacitor blocks DC completely, which is exactly why this circuit is used.
+      - math: 'H(j1000) = \frac{10j}{1 + 10j} = \frac{100 + 10j}{101},\qquad \lvert H\rvert = \frac{10}{\sqrt{101}} \approx 0.995,\qquad \angle H = \arctan\frac{1}{10} \approx 5.7^\circ'
+        why: Multiply by the conjugate to separate real and imaginary parts. One decade above the corner the gain is almost $1$ and the phase lead almost gone.
+        check:
+          type: value
+          expr: 'Abs(10*I/(1 + 10*I))'
+          value: '10/sqrt(101)'
+      - math: 'y(t) = \frac{20}{\sqrt{101}}\cos\left(1000t + \arctan\tfrac{1}{10}\right) \approx 1.99\cos(1000t + 0.0997)'
+        why: Scale the amplitude $2$ by the gain and shift by the phase; the DC term is gone.
+        expr: '20/sqrt(101)*cos(1000*t + atan(1/10))'
+    answer: '$y(t) = \dfrac{20}{\sqrt{101}}\cos\left(1000t + \arctan\tfrac{1}{10}\right) \approx 1.99\cos(1000t + 0.0997)$ V'
+    commonMistakes:
+      - >-
+        Keeping the DC term; a series capacitor passes no DC in steady state.
+      - >-
+        Giving the phase as $-5.7^\circ$; a high-pass filter leads, so the phase is positive.
+    verify:
+      type: equal
+      lhs: '20/sqrt(101)*cos(1000*t + atan(1/10))'
+      rhs: '(200/101)*cos(1000*t) - (20/101)*sin(1000*t)'
+      vars: [t]
+
+  - id: signals.filters.p09
+    difficulty: 3
+    statement: 'Find the impulse response of the ideal band-pass filter with $H(j\omega) = 1$ for $8 < \lvert\omega\rvert < 12$ rad/s and $0$ otherwise. Write it both as a difference of two low-pass responses and as a modulated sinc.'
+    hints:
+      - >-
+        The band-pass rectangle is the low-pass rectangle of cutoff $12$ minus the one of cutoff $8$.
+      - >-
+        The ideal low-pass filter with cutoff $\omega_c$ has $h(t) = \frac{\sin\omega_c t}{\pi t}$. For the modulated form use $\sin A - \sin B = 2\cos\frac{A + B}{2}\sin\frac{A - B}{2}$.
+    steps:
+      - math: 'H_{\text{BP}} = H_{\text{LP},12} - H_{\text{LP},8} \;\Rightarrow\; h(t) = \frac{\sin 12t}{\pi t} - \frac{\sin 8t}{\pi t}'
+        why: The Fourier transform is linear, so a difference of spectra is a difference of impulse responses.
+        expr: '(sin(12*t) - sin(8*t))/(pi*t)'
+      - math: 'h(t) = \frac{2\cos 10t\,\sin 2t}{\pi t}'
+        why: >-
+          Sum-to-product with $A = 12t$, $B = 8t$. This is the low-pass response of half-width $2$, times $2\cos 10t$: the modulation property shifts the rectangle to $\pm10$.
+        check:
+          type: equal
+          lhs: 'sin(12*t) - sin(8*t)'
+          rhs: '2*cos(10*t)*sin(2*t)'
+          vars: [t]
+      - math: 'h(0) = \frac{12 - 8}{\pi} = \frac{4}{\pi}'
+        why: >-
+          Sanity check: $h(0) = \frac{1}{2\pi}\int H\,d\omega = \frac{1}{2\pi}(\text{total width } 8)$.
+        check:
+          type: limit
+          var: t
+          expr: '(sin(12*t) - sin(8*t))/(pi*t)'
+          to: 0
+          value: '4/pi'
+    answer: '$h(t) = \dfrac{\sin 12t - \sin 8t}{\pi t} = \dfrac{2\cos(10t)\sin(2t)}{\pi t}$'
+    commonMistakes:
+      - >-
+        Modulating with $\cos 10t$ instead of $2\cos 10t$: shifting to $+10$ and to $-10$ each carries half the weight, and together they need the factor $2$.
+      - >-
+        Using the band edges $8$ and $12$ as the sinc half-width; the half-width is half the bandwidth, $2$.
+    verify:
+      type: fourier-transform
+      t: t
+      w: w
+      x: '(sin(12*t) - sin(8*t))/(pi*t)'
+      X: 'Piecewise((1, Abs(w) > 8), (0, True))'
+      lower: -12
+      upper: 12
+      inverse: true
+
+  - id: signals.filters.p10
+    difficulty: 3
+    statement: 'Show that $H(s) = \dfrac{1}{(s + 1)(s^2 + s + 1)}$ is the third-order Butterworth low-pass filter with $\omega_c = 1$: find its poles, check that they lie on the unit circle at the Butterworth angles, and verify $\lvert H(j\omega)\rvert^2 = \dfrac{1}{1 + \omega^6}$.'
+    hints:
+      - >-
+        The poles are $-1$ and the roots of $s^2 + s + 1$.
+      - >-
+        Expand $\lvert(1 + j\omega)(1 - \omega^2 + j\omega)\rvert^2 = (1 + \omega^2)\left[(1 - \omega^2)^2 + \omega^2\right]$.
+    steps:
+      - math: 's = -1,\qquad s = -\tfrac12 \pm j\tfrac{\sqrt3}{2}'
+        why: Quadratic formula on $s^2 + s + 1$; the discriminant is $-3$.
+        check:
+          type: solve
+          var: s
+          equation: '(s + 1)*(s**2 + s + 1) = 0'
+          solutions: [-1, '-1/2 + sqrt(3)*I/2', '-1/2 - sqrt(3)*I/2']
+          domain: complex
+      - math: '\lvert s\rvert = 1,\qquad \arg s = \pi,\ \pm\tfrac{2\pi}{3}'
+        why: >-
+          For $n = 3$ the Butterworth poles are $e^{j\pi(2k + 2)/6}$, $k = 1, 2, 3$: angles $\frac{2\pi}{3}$, $\pi$, $\frac{4\pi}{3}$, spaced $60^\circ$ apart in the left half-plane.
+        check:
+          type: value
+          expr: 'Abs(-Rational(1, 2) + sqrt(3)*I/2)'
+          value: 1
+      - math: '(1 + \omega^2)\left(1 - 2\omega^2 + \omega^4 + \omega^2\right) = (1 + \omega^2)(1 - \omega^2 + \omega^4) = 1 + \omega^6'
+        why: The factored form is a sum of cubes, $1 + u^3 = (1 + u)(1 - u + u^2)$ with $u = \omega^2$. All lower powers cancel, the maximally flat signature.
+        check:
+          type: equal
+          lhs: '(1 + w**2)*((1 - w**2)**2 + w**2)'
+          rhs: '1 + w**6'
+          vars: [w]
+    answer: 'Poles $-1$ and $-\tfrac12 \pm j\tfrac{\sqrt3}{2}$ on $\lvert s\rvert = 1$ at $180^\circ$ and $\pm120^\circ$; $\lvert H(j\omega)\rvert^2 = \dfrac{1}{1 + \omega^6}$'
+    commonMistakes:
+      - >-
+        Multiplying the complex values of the factors at $j\omega$ without taking magnitudes, then trying to read $\lvert H\rvert^2$ off a complex number.
+      - >-
+        Expecting all three poles on the real axis; only odd orders have one real pole, and the rest come in conjugate pairs.
+    verify:
+      type: equal
+      lhs: '1/((1 + w**2)*((1 - w**2)**2 + w**2))'
+      rhs: '1/(1 + w**6)'
+      vars: [w]
+
+  - id: signals.filters.p11
+    difficulty: 3
+    statement: 'A series RLC low-pass filter (output across $C$) has $L = 1$ mH and $C = 1\ \mu\text{F}$, so $H(s) = \dfrac{1}{LCs^2 + RCs + 1}$. Find its natural frequency $\omega_0$, and the resistance $R$ that makes it a second-order Butterworth filter ($Q = 1/\sqrt2$). Confirm the gain is $-3$ dB at $\omega_0$.'
+    hints:
+      - >-
+        Divide by $LC$: $H = \frac{\omega_0^2}{s^2 + (R/L)s + \omega_0^2}$, so $\omega_0 = 1/\sqrt{LC}$ and $\omega_0/Q = R/L$.
+      - >-
+        That gives $Q = \frac1R\sqrt{L/C}$. Set it equal to $\frac{1}{\sqrt2}$ and solve for $R$.
+    steps:
+      - math: '\omega_0 = \frac{1}{\sqrt{LC}} = \frac{1}{\sqrt{10^{-9}}} \approx 31\,623\ \text{rad/s}\ (\approx 5.03\ \text{kHz})'
+        why: The coefficient of $s^2$ fixes the natural frequency.
+        check:
+          type: value
+          expr: '1/sqrt(1.0e-3*1.0e-6)'
+          value: 'sqrt(10**9)'
+      - math: 'Q = \frac{1}{R}\sqrt{\frac{L}{C}} = \frac{1}{\sqrt2} \;\Rightarrow\; R = \sqrt{\frac{2L}{C}} = \sqrt{2000} \approx 44.7\ \Omega'
+        why: Match $\frac{\omega_0}{Q} = \frac{R}{L}$. The characteristic impedance $\sqrt{L/C} = 31.6\ \Omega$ sets the scale.
+        check:
+          type: solve
+          var: R
+          equation: 'sqrt(1000)/R = 1/sqrt(2)'
+          solutions: ['sqrt(2000)']
+      - math: '\lvert H(j\omega_0)\rvert = \frac{1}{\lvert j\omega_0RC\rvert} = Q = \frac{1}{\sqrt2} \;\Rightarrow\; -3\ \text{dB}'
+        why: At $\omega_0$ the $LCs^2$ and $1$ terms cancel, leaving only the damping term.
+        check:
+          type: value
+          expr: 'Abs(1/(1.0e-9*(I/sqrt(1.0e-9))**2 + sqrt(2000)*1.0e-6*(I/sqrt(1.0e-9)) + 1))'
+          value: '1/sqrt(2)'
+          tol: 0.000001
+    answer: '$\omega_0 = 1/\sqrt{LC} \approx 31\,600$ rad/s; $R = \sqrt{2L/C} = \sqrt{2000} \approx 44.7\ \Omega$; $\lvert H(j\omega_0)\rvert = 1/\sqrt2$ ($-3$ dB)'
+    commonMistakes:
+      - >-
+        Using the parallel-RLC formula $Q = R\sqrt{C/L}$, which gives $R \approx 22\ \Omega$ and a peaked response.
+      - >-
+        Reporting $\omega_0$ in hertz without dividing by $2\pi$.
+    verify:
+      type: multi
+      parts:
+        - type: solve
+          var: R
+          equation: 'sqrt(1.0e-3/1.0e-6)/R = 1/sqrt(2)'
+          solutions: ['sqrt(2000)']
+        - type: value
+          expr: '1/sqrt(1.0e-3*1.0e-6)'
+          value: 'sqrt(10**9)'
+
+  - id: signals.filters.p12
+    difficulty: 3
+    statement: 'The pulse $x(t) = e^{-t}u(t)$ is passed through an ideal low-pass filter with cutoff $\omega_c$ (unit gain). (a) For $\omega_c = 1$ rad/s, what fraction of the pulse energy reaches the output? (b) What cutoff passes $90\%$ of the energy?'
+    hints:
+      - >-
+        Parseval: $E = \frac{1}{2\pi}\int\lvert X(\omega)\rvert^2\,d\omega$, and the filter keeps only $\lvert\omega\rvert < \omega_c$.
+      - >-
+        $\lvert X\rvert^2 = \frac{1}{1 + \omega^2}$, so the passed energy is $\frac{1}{2\pi}\cdot2\arctan\omega_c = \frac{\arctan\omega_c}{\pi}$.
+    steps:
+      - math: 'E_x = \int_0^\infty e^{-2t}\,dt = \frac12'
+        why: Total energy from the time domain.
+        check:
+          type: improper
+          var: t
+          integrand: 'exp(-2*t)'
+          lower: 0
+          upper: oo
+          value: '1/2'
+      - math: 'E_y = \frac{1}{2\pi}\int_{-\omega_c}^{\omega_c}\frac{d\omega}{1 + \omega^2} = \frac{\arctan\omega_c}{\pi}'
+        why: Parseval on the output spectrum $Y = HX$, which is $X$ inside the band and $0$ outside.
+      - math: '\omega_c = 1:\ E_y = \frac{\pi/4}{\pi} = \frac14 \;\Rightarrow\; \frac{E_y}{E_x} = \frac12'
+        why: Half the energy lies below the $-3$ dB frequency of the pulse spectrum; the slow $1/\omega^2$ tail carries the rest.
+        check:
+          type: definite
+          var: w
+          integrand: '1/(2*pi*(1 + w**2))'
+          lower: -1
+          upper: 1
+          value: '1/4'
+      - math: '\frac{2}{\pi}\arctan\omega_c = 0.9 \;\Rightarrow\; \omega_c = \tan(0.45\pi) \approx 6.31\ \text{rad/s}'
+        why: Divide the passed energy by $\frac12$ and solve. Getting the last $10\%$ needs a bandwidth over six times larger, because the spectrum decays slowly (the pulse has a jump).
+        check:
+          type: value
+          expr: '(2/pi)*atan(tan(0.45*pi))'
+          value: 0.9
+          tol: 0.000001
+    answer: '(a) $\tfrac12$ of the energy ($\tfrac14$ out of $\tfrac12$); (b) $\omega_c = \tan(0.45\pi) \approx 6.31$ rad/s'
+    commonMistakes:
+      - >-
+        Integrating $\lvert X\rvert$ instead of $\lvert X\rvert^2$.
+      - >-
+        Forgetting the negative frequencies, which halves the passed energy.
+    verify:
+      type: multi
+      parts:
+        - type: definite
+          var: w
+          integrand: '1/(2*pi*(1 + w**2))'
+          lower: -1
+          upper: 1
+          value: '1/4'
+        - type: definite
+          var: w
+          integrand: '1/(2*pi*(1 + w**2))'
+          lower: '-tan(0.45*pi)'
+          upper: 'tan(0.45*pi)'
+          value: 0.45
+          tol: 0.000001

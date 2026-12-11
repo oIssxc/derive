@@ -1,0 +1,459 @@
+unit: signals.sampling-discrete-fourier
+title: Sampling and discrete-time Fourier analysis · mixed exam review
+problems:
+  - id: signals.sampling-discrete-fourier.review.r01
+    topic: signals.sampling-theorem
+    difficulty: 1
+    statement: 'Find the Nyquist rate, in hertz, of $x(t) = 2\cos(300\pi t)\sin(1000\pi t)$.'
+    hints:
+      - >-
+        A product of sinusoids is a sum of sinusoids at the sum and difference frequencies.
+      - >-
+        The Nyquist rate is twice the highest frequency present.
+    steps:
+      - math: '2\cos(300\pi t)\sin(1000\pi t) = \sin(1300\pi t) + \sin(700\pi t)'
+        why: Product-to-sum, $2\sin A\cos B = \sin(A + B) + \sin(A - B)$.
+        check:
+          type: equal
+          lhs: '2*cos(300*pi*t)*sin(1000*pi*t)'
+          rhs: 'sin(1300*pi*t) + sin(700*pi*t)'
+          vars: [t]
+      - math: 'f_{\max} = \frac{1300\pi}{2\pi} = 650\ \text{Hz}'
+        why: The components are at $350$ Hz and $650$ Hz; multiplication added the bandwidths $150 + 500$.
+      - math: 'f_N = 2f_{\max} = 1300\ \text{Hz}'
+        why: The sampling theorem needs $f_s > 2f_{\max}$.
+    answer: '$1300$ Hz'
+    commonMistakes:
+      - >-
+        Using the larger factor alone, $2\cdot500 = 1000$ Hz; multiplying signals widens the band.
+      - >-
+        Forgetting to divide the angular frequency by $2\pi$.
+    verify:
+      type: value
+      expr: '2*(1300*pi)/(2*pi)'
+      value: '1300'
+
+  - id: signals.sampling-discrete-fourier.review.r02
+    topic: signals.aliasing-reconstruction
+    difficulty: 1
+    statement: 'A $1.3$ kHz cosine is sampled at $f_s = 1$ kHz and reconstructed by an ideal lowpass with cutoff $f_s/2$. What frequency comes out?'
+    hints:
+      - >-
+        Subtract the nearest integer multiple of $f_s$ and take the absolute value.
+      - >-
+        $k = \operatorname{round}(1.3) = 1$.
+    steps:
+      - math: 'f_{\text{alias}} = \lvert 1300 - 1\cdot1000\rvert = 300\ \text{Hz}'
+        why: Samples of $\cos(2\pi fnT)$ do not change when $f$ shifts by $f_s$, and the result lies in $[0, f_s/2]$.
+      - math: '\cos\left(2\pi\tfrac{1300}{1000}n\right) = \cos(2.6\pi n) = \cos(0.6\pi n)'
+        why: Discrete frequency is defined modulo $2\pi$; $0.6\pi$ rad/sample corresponds to $0.3f_s = 300$ Hz.
+        check:
+          type: value
+          expr: 'cos(2.6*pi*3) - cos(0.6*pi*3)'
+          value: '0'
+    answer: '$300$ Hz'
+    commonMistakes:
+      - >-
+        Answering $1300 - 500 = 800$ Hz by reflecting about $f_s/2$ incorrectly.
+      - >-
+        Assuming the reconstruction filter returns the original $1.3$ kHz tone.
+    verify:
+      type: value
+      expr: 'Abs(1300 - 1*1000)'
+      value: '300'
+
+  - id: signals.sampling-discrete-fourier.review.r03
+    topic: signals.dft-fft
+    difficulty: 1
+    statement: 'Compute the 4-point DFT of $x = [3, 1, 3, 1]$.'
+    hints:
+      - >-
+        For $N = 4$, $e^{-j2\pi k n/4} = (-j)^{kn}$.
+      - >-
+        The sequence is a constant $2$ plus $(-1)^n$; which bins hold those?
+    steps:
+      - math: 'X[0] = 3 + 1 + 3 + 1 = 8'
+        why: Bin 0 is the sum of the samples (N times the mean).
+      - math: 'X[1] = 3 + 1(-j) + 3(-1) + 1(j) = 0,\qquad X[3] = \overline{X[1]} = 0'
+        why: The powers of $-j$ cycle $1, -j, -1, j$. For real $x$, $X[N - k] = \overline{X[k]}$.
+      - math: 'X[2] = 3 - 1 + 3 - 1 = 4'
+        why: >-
+          Bin $N/2$ is the alternating sum: the $(-1)^n$ component.
+    answer: '$X = [8, 0, 4, 0]$'
+    commonMistakes:
+      - >-
+        Forgetting that bin $N/2$ is real for a real signal and computing it with complex factors.
+      - >-
+        Dividing by $N$ in the forward DFT.
+    verify:
+      type: dft
+      x: ['3', '1', '3', '1']
+      X: ['8', '0', '4', '0']
+
+  - id: signals.sampling-discrete-fourier.review.r04
+    topic: signals.dtft
+    difficulty: 1
+    statement: 'Find the DTFT of $x[n] = \delta[n] - \delta[n - 2]$ and its magnitude.'
+    hints:
+      - >-
+        $\delta[n - n_0] \leftrightarrow e^{-j\Omega n_0}$.
+      - >-
+        Factor out $e^{-j\Omega}$ to make the rest an odd combination.
+    steps:
+      - math: 'X(e^{j\Omega}) = 1 - e^{-j2\Omega}'
+        why: Linearity and the shift pair.
+      - math: '= e^{-j\Omega}\left(e^{j\Omega} - e^{-j\Omega}\right) = 2je^{-j\Omega}\sin\Omega'
+        why: $e^{j\theta} - e^{-j\theta} = 2j\sin\theta$.
+        check:
+          type: value
+          expr: '(1 - exp(-2*I*pi/3)) - 2*I*exp(-I*pi/3)*sin(pi/3)'
+          value: '0'
+      - math: '\lvert X(e^{j\Omega})\rvert = 2\lvert\sin\Omega\rvert'
+        why: >-
+          $\lvert 2je^{-j\Omega}\rvert = 2$. The response is zero at DC and at $\Omega = \pi$: a bandpass peaking at $\Omega = \pi/2$.
+    answer: '$X(e^{j\Omega}) = 1 - e^{-j2\Omega} = 2je^{-j\Omega}\sin\Omega$, $\lvert X\rvert = 2\lvert\sin\Omega\rvert$'
+    commonMistakes:
+      - >-
+        Writing $e^{+j2\Omega}$ for a delay; delays carry negative exponents.
+      - >-
+        Giving $\lvert X\rvert = 2\sin\Omega$, which is negative for $-\pi < \Omega < 0$.
+    verify:
+      type: dtft
+      n: n
+      w: w
+      x: 'Piecewise((1, Eq(n, 0)), (-1, Eq(n, 2)), (0, True))'
+      stop: 2
+      X: '2*I*exp(-I*w)*sin(w)'
+
+  - id: signals.sampling-discrete-fourier.review.r05
+    topic: signals.sampling-theorem
+    difficulty: 2
+    statement: 'A vibration signal of interest occupies $0$ to $5$ kHz. The anti-aliasing filter is flat to $5$ kHz but only reaches full attenuation at $7$ kHz. What is the lowest sampling rate for which no frequency below $5$ kHz can be corrupted by aliases of components the filter has not fully removed?'
+    hints:
+      - >-
+        After sampling, a component at $f$ lands at $\lvert f - f_s\rvert$. Components between $5$ and $7$ kHz are only partly attenuated.
+      - >-
+        Require that the lowest fully attenuated frequency, $7$ kHz, aliases to no lower than $5$ kHz: $f_s - 7 \ge 5$.
+    steps:
+      - math: 'f \mapsto f_s - f\quad (f_s/2 < f < f_s)'
+        why: >-
+          Folding about $f_s/2$: a component above $f_s/2$ appears at $f_s - f$.
+      - math: 'f_s - 7\ \text{kHz} \ge 5\ \text{kHz}'
+        why: Everything below $7$ kHz may survive the filter; its aliases fall at $f_s - f \ge f_s - 7$ kHz, which must stay above the band of interest.
+      - math: 'f_s \ge 12\ \text{kHz}'
+        why: Solve. The transition band costs $2$ kHz of extra rate above the theoretical $10$ kHz; this is why audio uses $44.1$ kHz, not $40$ kHz, for a $20$ kHz band.
+        check:
+          type: solve
+          var: fs
+          equation: 'fs - 7 = 5'
+          solutions: ['12']
+    answer: '$f_s = 12$ kHz'
+    commonMistakes:
+      - >-
+        Answering $2\cdot7 = 14$ kHz; aliases of the transition band are allowed as long as they land above $5$ kHz.
+      - >-
+        Answering $10$ kHz, which ignores the transition band entirely.
+    verify:
+      type: solve
+      var: fs
+      equation: 'fs - 7 = 5'
+      solutions: ['12']
+
+  - id: signals.sampling-discrete-fourier.review.r06
+    topic: signals.aliasing-reconstruction
+    difficulty: 2
+    statement: '$x(t) = \cos(2\pi\cdot60t) + \cos(2\pi\cdot340t)$ is sampled at $f_s = 400$ Hz. Write $x[n]$ with discrete frequencies in $[0, \pi]$, and find the ideally reconstructed signal.'
+    hints:
+      - >-
+        Convert each tone to $\Omega = 2\pi f/f_s$, then reduce modulo $2\pi$ and use $\cos(-\theta) = \cos\theta$.
+      - >-
+        $340$ Hz gives $\Omega = 1.7\pi$, which is $2\pi - 0.3\pi$.
+    steps:
+      - math: '\Omega_1 = 2\pi\cdot\tfrac{60}{400} = 0.3\pi,\qquad \Omega_2 = 2\pi\cdot\tfrac{340}{400} = 1.7\pi'
+        why: Continuous to discrete frequency, $\Omega = 2\pi f/f_s$.
+      - math: '\cos(1.7\pi n) = \cos(2\pi n - 0.3\pi n) = \cos(0.3\pi n)'
+        why: $2\pi n$ is a whole number of turns, and cosine is even. The $340$ Hz tone aliases exactly onto $60$ Hz.
+        check:
+          type: value
+          expr: 'cos(1.7*pi*5) - cos(0.3*pi*5)'
+          value: '0'
+      - math: 'x[n] = 2\cos(0.3\pi n)\ \Rightarrow\ x_r(t) = 2\cos(2\pi\cdot60t)'
+        why: The two tones add coherently in the samples, and the reconstruction filter (cutoff $200$ Hz) returns a single $60$ Hz tone of amplitude $2$.
+        check:
+          type: value
+          expr: 'cos(2*pi*60*7/400) + cos(2*pi*340*7/400) - 2*cos(0.3*pi*7)'
+          value: '0'
+    answer: '$x[n] = 2\cos(0.3\pi n)$; $x_r(t) = 2\cos(2\pi\cdot60t)$'
+    commonMistakes:
+      - >-
+        Reporting the alias as $340 - 200 = 140$ Hz; the alias is $\lvert 340 - 400\rvert = 60$ Hz.
+      - >-
+        Keeping two separate terms in $x[n]$ and missing that the samples double.
+    verify:
+      type: multi
+      parts:
+        - type: value
+          expr: 'cos(2*pi*60*3/400) + cos(2*pi*340*3/400) - 2*cos(0.3*pi*3)'
+          value: '0'
+        - type: value
+          expr: 'cos(2*pi*60*11/400) + cos(2*pi*340*11/400) - 2*cos(0.3*pi*11)'
+          value: '0'
+        - type: value
+          expr: 'Abs(340 - 1*400)'
+          value: '60'
+
+  - id: signals.sampling-discrete-fourier.review.r07
+    topic: signals.dft-fft
+    difficulty: 2
+    statement: 'A power-quality meter samples at $f_s = 1024$ Hz and takes a $512$-point FFT of $x[n] = 3\cos(2\pi\cdot100\,n/f_s)$. Find (a) the bin spacing, (b) the two bins that hold the tone, and (c) the magnitude in those bins.'
+    hints:
+      - >-
+        $\Delta f = f_s/N$, and a tone at $f$ sits in bin $k = f/\Delta f$ and its mirror $N - k$.
+      - >-
+        A cosine $A\cos(2\pi k_0n/N)$ splits into two complex exponentials, each with DFT height $AN/2$.
+    steps:
+      - math: '\Delta f = \frac{1024}{512} = 2\ \text{Hz}'
+        why: The DFT bins sample the spectrum at multiples of $f_s/N$.
+        check:
+          type: value
+          expr: '1024/512'
+          value: '2'
+      - math: 'k_0 = \frac{100}{2} = 50,\qquad N - k_0 = 462'
+        why: The tone falls exactly on a bin (no leakage); the negative-frequency half appears at $N - k_0$.
+        check:
+          type: value
+          expr: '512 - 100/2'
+          value: '462'
+      - math: '\lvert X[50]\rvert = \lvert X[462]\rvert = \frac{3\cdot512}{2} = 768'
+        why: $3\cos\theta = \tfrac32e^{j\theta} + \tfrac32e^{-j\theta}$, and $\sum_{n=0}^{N - 1}1 = N$ for an on-bin exponential.
+        check:
+          type: value
+          expr: '3*512/2'
+          value: '768'
+    answer: '(a) $2$ Hz; (b) bins $50$ and $462$; (c) $768$ in each'
+    commonMistakes:
+      - >-
+        Expecting the amplitude 3 to appear directly; the unnormalized DFT scales by $N/2$ for a real tone.
+      - >-
+        Placing the mirror bin at $-50$; DFT indices run $0$ to $N - 1$.
+    verify:
+      type: multi
+      parts:
+        - type: value
+          expr: '1024/512'
+          value: '2'
+        - type: value
+          expr: '100/(1024/512)'
+          value: '50'
+        - type: value
+          expr: '512 - 100/(1024/512)'
+          value: '462'
+        - type: value
+          expr: '3*512/2'
+          value: '768'
+
+  - id: signals.sampling-discrete-fourier.review.r08
+    topic: signals.spectral-leakage-windowing
+    difficulty: 2
+    statement: 'The on-bin tone $x[n] = 4\cos(2\pi\cdot3n/16)$, $n = 0, \dots, 15$, has 16-point DFT $X[3] = X[13] = 32$ and zero elsewhere. Find the DFT of the Hann-windowed record $w[n]x[n]$, $w[n] = \tfrac12 - \tfrac12\cos(2\pi n/16)$.'
+    hints:
+      - >-
+        Multiplying by the Hann window convolves the DFT with the three-tap kernel: $X_w[k] = \tfrac12X[k] - \tfrac14X[k - 1] - \tfrac14X[k + 1]$.
+      - >-
+        Apply it around each of the two nonzero bins; indices wrap modulo 16.
+    steps:
+      - math: 'w[n] = \tfrac12 - \tfrac14e^{j2\pi n/16} - \tfrac14e^{-j2\pi n/16}'
+        why: Euler's formula. Multiplying by $e^{\pm j2\pi n/N}$ shifts the DFT by one bin.
+      - math: 'X_w[3] = \tfrac12(32) = 16,\qquad X_w[2] = X_w[4] = -\tfrac14(32) = -8'
+        why: The centre bin is halved (coherent gain $\tfrac12$) and each neighbour picks up $-\tfrac14$ of it.
+      - math: 'X_w[13] = 16,\qquad X_w[12] = X_w[14] = -8,\quad \text{all other bins } 0'
+        why: Same around the mirror bin. The window widens the line to three bins but leaves the rest of the spectrum clean.
+    answer: '$X_w[2] = X_w[4] = X_w[12] = X_w[14] = -8$, $X_w[3] = X_w[13] = 16$, zero elsewhere'
+    commonMistakes:
+      - >-
+        Using $+\tfrac14$ for the neighbours; the cosine term of the Hann window enters with a minus sign.
+      - >-
+        Forgetting the halving of the centre bin, the window's coherent gain of $\tfrac12$.
+    verify:
+      type: dft
+      x: ['(1/2 - cos(pi*0/8)/2)*4*cos(3*pi*0/8)', '(1/2 - cos(pi*1/8)/2)*4*cos(3*pi*1/8)', '(1/2 - cos(pi*2/8)/2)*4*cos(3*pi*2/8)', '(1/2 - cos(pi*3/8)/2)*4*cos(3*pi*3/8)', '(1/2 - cos(pi*4/8)/2)*4*cos(3*pi*4/8)', '(1/2 - cos(pi*5/8)/2)*4*cos(3*pi*5/8)', '(1/2 - cos(pi*6/8)/2)*4*cos(3*pi*6/8)', '(1/2 - cos(pi*7/8)/2)*4*cos(3*pi*7/8)', '(1/2 - cos(pi*8/8)/2)*4*cos(3*pi*8/8)', '(1/2 - cos(pi*9/8)/2)*4*cos(3*pi*9/8)', '(1/2 - cos(pi*10/8)/2)*4*cos(3*pi*10/8)', '(1/2 - cos(pi*11/8)/2)*4*cos(3*pi*11/8)', '(1/2 - cos(pi*12/8)/2)*4*cos(3*pi*12/8)', '(1/2 - cos(pi*13/8)/2)*4*cos(3*pi*13/8)', '(1/2 - cos(pi*14/8)/2)*4*cos(3*pi*14/8)', '(1/2 - cos(pi*15/8)/2)*4*cos(3*pi*15/8)']
+      X: ['0', '0', '-8', '16', '-8', '0', '0', '0', '0', '0', '0', '0', '-8', '16', '-8', '0']
+
+  - id: signals.sampling-discrete-fourier.review.r09
+    topic: signals.dtft
+    difficulty: 3
+    statement: 'Find the DTFT of $x[n] = (0.5)^n\cos(\pi n/2)\,u[n]$ and evaluate its magnitude at $\Omega = 0$ and $\Omega = \pi/2$.'
+    hints:
+      - >-
+        Write the cosine as $\tfrac12\left(e^{j\pi n/2} + e^{-j\pi n/2}\right)$, so $x$ is a sum of two geometric sequences with ratios $0.5e^{\pm j\pi/2} = \pm0.5j$.
+      - >-
+        Combine $\frac{1/2}{1 - 0.5je^{-j\Omega}} + \frac{1/2}{1 + 0.5je^{-j\Omega}}$ over a common denominator.
+    steps:
+      - math: 'x[n] = \tfrac12(0.5j)^nu[n] + \tfrac12(-0.5j)^nu[n]'
+        why: Euler's formula, with $0.5e^{j\pi/2} = 0.5j$.
+      - math: 'X(e^{j\Omega}) = \frac{1/2}{1 - 0.5je^{-j\Omega}} + \frac{1/2}{1 + 0.5je^{-j\Omega}} = \frac{1}{1 + 0.25e^{-j2\Omega}}'
+        why: Geometric pair for each term ($\lvert 0.5j\rvert < 1$). The common denominator is $1 - (0.5j)^2e^{-j2\Omega} = 1 + 0.25e^{-j2\Omega}$ and the numerator collapses to $1$.
+        check:
+          type: equal
+          lhs: '(1/2)/(1 - I*exp(-I*w)/2) + (1/2)/(1 + I*exp(-I*w)/2)'
+          rhs: '1/(1 + exp(-2*I*w)/4)'
+          vars: [w]
+      - math: '\lvert X(e^{j0})\rvert = \frac{1}{1.25} = 0.8,\qquad \lvert X(e^{j\pi/2})\rvert = \frac{1}{1 - 0.25} = \frac43'
+        why: At $\Omega = \pi/2$, $e^{-j\pi} = -1$; the spectrum peaks at the cosine frequency, as expected.
+        check:
+          type: value
+          expr: 'Abs(1/(1 + exp(-I*pi)/4))'
+          value: '4/3'
+    answer: '$X(e^{j\Omega}) = \dfrac{1}{1 + 0.25e^{-j2\Omega}}$; $\lvert X\rvert = 0.8$ at $\Omega = 0$ and $\tfrac43$ at $\Omega = \pi/2$'
+    commonMistakes:
+      - >-
+        Multiplying the DTFT of $(0.5)^nu[n]$ by that of the cosine; multiplication in time is convolution in frequency.
+      - >-
+        Getting the ratio as $0.5 + j\pi/2$ instead of $0.5e^{j\pi/2}$.
+    verify:
+      type: dtft
+      n: n
+      w: w
+      x: '(1/2)**n*cos(pi*n/2)'
+      stop: 200
+      X: '1/(1 + exp(-2*I*w)/4)'
+
+  - id: signals.sampling-discrete-fourier.review.r10
+    topic: signals.aliasing-reconstruction
+    difficulty: 3
+    statement: 'An audio DAC uses a zero-order hold, whose gain relative to DC is $\left\lvert\frac{\sin(\pi f/f_s)}{\pi f/f_s}\right\rvert$. What is the smallest sampling rate (an oversampled DAC) for which the droop at $20$ kHz is at most $0.5$ dB?'
+    hints:
+      - >-
+        $-0.5$ dB is a gain of $10^{-0.5/20} \approx 0.9441$. Set $\frac{\sin u}{u} = 0.9441$ with $u = \pi\cdot20\text{ kHz}/f_s$.
+      - >-
+        Solve for $u$ numerically (or with $\frac{\sin u}{u} \approx 1 - \frac{u^2}{6} + \frac{u^4}{120}$), then $f_s = \pi\cdot20/u$.
+    steps:
+      - math: '10^{-0.5/20} \approx 0.94406'
+        why: Convert decibels to a linear amplitude ratio with $20\log_{10}$.
+        check:
+          type: value
+          expr: '10**(-0.5/20)'
+          value: '0.94406'
+          tol: 0.00001
+      - math: '\frac{\sin u}{u} = 0.94406 \Rightarrow u \approx 0.5843'
+        why: The function decreases on $(0, \pi)$, so the droop is at most $0.5$ dB for all $u$ below this root. A two-term series gives $u \approx 0.58$ as a check.
+        check:
+          type: root
+          var: u
+          f: 'sin(u)/u - 10**(-0.5/20)'
+          a: 0.4
+          b: 0.8
+          value: 0.58431
+          tol: 0.0001
+      - math: 'f_s = \frac{\pi\cdot20\ \text{kHz}}{u} \approx 107.5\ \text{kHz}'
+        why: Undo the substitution. At $f_s = 48$ kHz the droop is about $2.6$ dB, so a DAC either oversamples (here by more than $2\times$) or adds an inverse-sinc equalizer.
+        check:
+          type: value
+          expr: '20*log(sin(pi*20/48)/(pi*20/48), 10)'
+          value: '-2.64'
+          tol: 0.01
+    answer: '$f_s \approx 107.5$ kHz'
+    commonMistakes:
+      - >-
+        Using $10^{-0.5/10}$ (a power ratio) for an amplitude response.
+      - >-
+        Forgetting the factor $\pi$ in $u = \pi f/f_s$.
+    verify:
+      type: root
+      var: fs
+      f: 'sin(pi*20/fs)/(pi*20/fs) - 10**(-0.5/20)'
+      a: 80
+      b: 140
+      value: 107.532
+      tol: 0.001
+
+  - id: signals.sampling-discrete-fourier.review.r11
+    topic: signals.dft-fft
+    difficulty: 3
+    statement: 'Let $x = [1, 1]$ and $h = [1, 2]$. Zero-pad both to $N = 4$, compute $Y[k] = X[k]H[k]$ and its inverse DFT. Compare with the linear convolution, and say what happens with $N = 2$.'
+    hints:
+      - >-
+        Circular convolution of length $N$ equals linear convolution when $N \ge L + M - 1 = 3$.
+      - >-
+        $X = \text{DFT}_4[1, 1, 0, 0]$ and $H = \text{DFT}_4[1, 2, 0, 0]$; multiply bin by bin.
+    steps:
+      - math: 'X = [2,\ 1 - j,\ 0,\ 1 + j],\qquad H = [3,\ 1 - 2j,\ -1,\ 1 + 2j]'
+        why: For $N = 4$ the twiddle factors are $(-j)^{kn}$.
+        check:
+          type: dft
+          x: ['1', '2', '0', '0']
+          X: ['3', '1 - 2*I', '-1', '1 + 2*I']
+      - math: 'Y = [6,\ -1 - 3j,\ 0,\ -1 + 3j]'
+        why: Bin-by-bin product, e.g. $(1 - j)(1 - 2j) = 1 - 3j + 2j^2 = -1 - 3j$.
+        check:
+          type: value
+          expr: '(1 - I)*(1 - 2*I)'
+          value: '-1 - 3*I'
+      - math: 'y = \text{IDFT}_4(Y) = [1, 3, 2, 0]'
+        why: Check by forward-transforming $[1, 3, 2, 0]$. This equals the linear convolution $x * h = [1, 3, 2]$ padded with a zero, since $4 \ge 3$.
+        check:
+          type: dt-convolution
+          x: ['1', '1']
+          h: ['1', '2']
+          y: ['1', '3', '2']
+      - math: 'N = 2:\ y_{\circ} = [1 + 2,\ 3] = [3, 3]'
+        why: With too short a DFT the tail sample $y[2] = 2$ wraps around onto $y[0]$ (time aliasing).
+    answer: '$y = [1, 3, 2, 0]$, equal to the linear convolution $[1, 3, 2]$; with $N = 2$ the result wraps to $[3, 3]$'
+    commonMistakes:
+      - >-
+        Choosing $N = \max(L, M) = 2$; circular convolution then aliases the last sample.
+      - >-
+        Forgetting the $\frac1N$ in the inverse DFT.
+    verify:
+      type: multi
+      parts:
+        - type: dft
+          x: ['1', '3', '2', '0']
+          X: ['6', '-1 - 3*I', '0', '-1 + 3*I']
+        - type: dft
+          x: ['3', '3']
+          X: ['6', '0']
+
+  - id: signals.sampling-discrete-fourier.review.r12
+    topic: signals.spectral-leakage-windowing
+    difficulty: 3
+    statement: 'A spectrum analyzer uses a Hann window with large $N$. Its window transform, normalized to $1$ at the bin centre, is $\left\lvert\frac{\sin(\pi\nu)}{\pi\nu(1 - \nu^2)}\right\rvert$ at an offset of $\nu$ bins. Find the worst-case amplitude error (scalloping loss) in dB for a tone halfway between bins, and compare with the rectangular window, $\left\lvert\frac{\sin\pi\nu}{\pi\nu}\right\rvert$.'
+    hints:
+      - >-
+        The worst case is $\nu = \tfrac12$.
+      - >-
+        Convert with $20\log_{10}$ of the amplitude ratio.
+    steps:
+      - math: '\text{Hann: } \frac{\sin(\pi/2)}{(\pi/2)(1 - 1/4)} = \frac{2/\pi}{3/4} = \frac{8}{3\pi} \approx 0.849'
+        why: Substitute $\nu = \tfrac12$. The factor $\frac{1}{1 - \nu^2}$ is what widens the Hann main lobe and flattens its top.
+        check:
+          type: value
+          expr: '8/(3*pi)'
+          value: '0.84883'
+          tol: 0.00001
+      - math: '20\log_{10}\frac{8}{3\pi} \approx -1.42\ \text{dB}'
+        why: Decibels of an amplitude ratio.
+      - math: '\text{Rectangular: } 20\log_{10}\frac{2}{\pi} \approx -3.92\ \text{dB}'
+        why: Without the widening factor the main lobe is narrower, so half a bin off costs much more.
+        check:
+          type: value
+          expr: '20*log(2/pi, 10)'
+          value: '-3.9224'
+          tol: 0.0001
+    answer: 'Hann: about $-1.42$ dB ($\frac{8}{3\pi} \approx 0.849$); rectangular: about $-3.92$ dB ($\frac2\pi$)'
+    commonMistakes:
+      - >-
+        Using $10\log_{10}$ for an amplitude ratio, which halves the dB figures.
+      - >-
+        Taking the worst case at $\nu = 1$, where the rectangular window reads zero; at a full bin off the tone sits on the neighbouring bin instead.
+    verify:
+      type: multi
+      parts:
+        - type: value
+          expr: '20*log(sin(pi/2)/((pi/2)*(1 - 1/4)), 10)'
+          value: '-1.4236'
+          tol: 0.0001
+        - type: value
+          expr: '20*log(2/pi, 10)'
+          value: '-3.9224'
+          tol: 0.0001

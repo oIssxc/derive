@@ -104,4 +104,6 @@ export const WIDGETS = {
   Polarizer: lazyWidget('Polarizer', () => import('./Polarizer')),
   AliasingDemo: lazyWidget('AliasingDemo', () => import('./AliasingDemo')),
   ZPlaneExplorer: lazyWidget('ZPlaneExplorer', () => import('./ZPlaneExplorer')),
+  ConvolutionSlider: lazyWidget('ConvolutionSlider', () => import('./ConvolutionSlider')),
+  BodeExplorer: lazyWidget('BodeExplorer', () => import('./BodeExplorer')),
 };

@@ -1,0 +1,549 @@
+topic: signals.z-transfer-functions
+problems:
+  - id: signals.z-transfer-functions.p01
+    difficulty: 1
+    statement: 'A causal system obeys $y[n] = 0.8y[n - 1] + 2x[n]$. Find its transfer function $H(z)$ and its impulse response $h[n]$.'
+    hints:
+      - >-
+        Transform both sides with zero initial state: a delay by one sample becomes a factor $z^{-1}$.
+      - >-
+        Collect the $Y(z)$ terms on the left, then divide by $X(z)$.
+    steps:
+      - math: 'Y(z) = 0.8z^{-1}Y(z) + 2X(z)'
+        why: The shift property $y[n - 1] \leftrightarrow z^{-1}Y(z)$ (zero initial state, so no extra terms).
+      - math: 'H(z) = \frac{Y(z)}{X(z)} = \frac{2}{1 - 0.8z^{-1}} = \frac{2z}{z - 0.8}'
+        why: Factor $Y(z)$ out on the left and divide by $X(z)$. Multiplying top and bottom by $z$ shows the pole at $z = 0.8$ and a zero at $z = 0$.
+        check:
+          type: equal
+          lhs: '2/(1 - 4/(5*z))'
+          rhs: '2*z/(z - 4/5)'
+          vars: [z]
+          domain: [1, 4]
+      - math: 'h[n] = 2(0.8)^nu[n]'
+        why: The table pair $\frac{z}{z - a} \leftrightarrow a^nu[n]$ for the causal ROC $\lvert z\rvert > 0.8$, scaled by 2.
+        check:
+          type: z-transform
+          n: n
+          z: z
+          x: '2*(4/5)**n'
+          X: '2*z/(z - 4/5)'
+    answer: '$H(z) = \dfrac{2z}{z - 0.8}$, $\lvert z\rvert > 0.8$, and $h[n] = 2(0.8)^nu[n]$'
+    commonMistakes:
+      - >-
+        Writing the denominator as $1 + 0.8z^{-1}$: moving $0.8y[n - 1]$ to the left side flips its sign.
+      - >-
+        Forgetting the gain 2 in the impulse response.
+    verify:
+      type: z-transform
+      n: n
+      z: z
+      x: '2*(4/5)**n'
+      X: '2*z/(z - 4/5)'
+
+  - id: signals.z-transfer-functions.p02
+    difficulty: 1
+    statement: 'A causal filter has $H(z) = \dfrac{2 + z^{-1}}{1 - 0.6z^{-1} + 0.08z^{-2}}$. Write its difference equation and use it to compute $h[0]$, $h[1]$, $h[2]$.'
+    hints:
+      - >-
+        Cross-multiply: $(1 - 0.6z^{-1} + 0.08z^{-2})Y = (2 + z^{-1})X$, then read each $z^{-k}$ as a delay of $k$ samples.
+      - >-
+        For $h[n]$, feed $x[n] = \delta[n]$ with $h[-1] = h[-2] = 0$ and run the recursion.
+    steps:
+      - math: 'y[n] - 0.6y[n - 1] + 0.08y[n - 2] = 2x[n] + x[n - 1]'
+        why: Numerator coefficients act on the input, denominator coefficients on the output.
+      - math: 'y[n] = 0.6y[n - 1] - 0.08y[n - 2] + 2x[n] + x[n - 1]'
+        why: Solve for the newest output; the signs of the feedback terms flip when they move to the right side.
+      - math: 'h[0] = 2,\quad h[1] = 0.6(2) + 1 = 2.2'
+        why: At $n = 0$ only $2x[0] = 2$ is nonzero. At $n = 1$ the feedback $0.6h[0]$ and the input tap $x[0] = 1$ contribute.
+        check:
+          type: value
+          expr: '0.6*2 + 1'
+          value: '2.2'
+      - math: 'h[2] = 0.6(2.2) - 0.08(2) = 1.16'
+        why: From $n = 2$ on the input is zero, so the recursion runs on its own. Cross-check with the closed form $h[n] = 9(0.4)^n - 7(0.2)^n$ from partial fractions.
+        check:
+          type: value
+          expr: '9*(2/5)**2 - 7*(1/5)**2'
+          value: '1.16'
+    answer: '$y[n] = 0.6y[n - 1] - 0.08y[n - 2] + 2x[n] + x[n - 1]$; $h[0] = 2$, $h[1] = 2.2$, $h[2] = 1.16$'
+    commonMistakes:
+      - >-
+        Keeping the minus sign on $0.6y[n - 1]$ after moving it to the right side.
+      - >-
+        Using $x[n - 1] = 1$ at $n = 0$; the impulse arrives at $n = 0$, so $x[n - 1]$ is 1 only at $n = 1$.
+    verify:
+      type: multi
+      parts:
+        - type: value
+          expr: '0.6*2 + 1'
+          value: '2.2'
+        - type: value
+          expr: '0.6*2.2 - 0.08*2'
+          value: '1.16'
+        - type: z-transform
+          n: n
+          z: z
+          x: '9*(2/5)**n - 7*(1/5)**n'
+          X: '(2 + 1/z)/(1 - 3/(5*z) + 2/(25*z**2))'
+
+  - id: signals.z-transfer-functions.p03
+    difficulty: 1
+    statement: 'For $H(z) = \dfrac{0.2(1 + z^{-1})}{1 - 0.6z^{-1}}$, find the DC gain and the gain at the Nyquist frequency $\Omega = \pi$. Is this a lowpass or a highpass filter?'
+    hints:
+      - >-
+        DC is $\Omega = 0$, i.e. $z = e^{j0} = 1$. Nyquist is $z = e^{j\pi} = -1$.
+      - >-
+        Substitute $z = 1$ and $z = -1$, so $z^{-1} = 1$ and $z^{-1} = -1$.
+    steps:
+      - math: 'H(1) = \frac{0.2(1 + 1)}{1 - 0.6} = \frac{0.4}{0.4} = 1'
+        why: A constant input $x[n] = 1$ is $e^{j0n}$, so it is multiplied by $H(e^{j0}) = H(1)$.
+        check:
+          type: value
+          expr: '0.2*2/(1 - 0.6)'
+          value: '1'
+      - math: 'H(-1) = \frac{0.2(1 - 1)}{1 + 0.6} = 0'
+        why: The zero at $z = -1$ sits exactly on the unit circle at $\Omega = \pi$, so the alternating signal $(-1)^n$ is blocked completely.
+        check:
+          type: value
+          expr: '0.2*(1 - 1)/(1 + 0.6)'
+          value: '0'
+      - math: '\text{gain } 1 \text{ at DC},\ 0 \text{ at Nyquist} \Rightarrow \text{lowpass}'
+        why: The pole at $0.6$ is near $z = 1$ (boosts low frequencies) and the zero at $-1$ kills the highest frequency.
+    answer: 'DC gain $H(1) = 1$, Nyquist gain $H(-1) = 0$: a lowpass filter'
+    commonMistakes:
+      - >-
+        Substituting $z = 0$ for DC; DC is the point $z = 1$ on the unit circle.
+      - >-
+        Using $z^{-1} = 1$ at Nyquist; at $z = -1$, $z^{-1} = -1$ too.
+    verify:
+      type: multi
+      parts:
+        - type: value
+          expr: '0.2*(1 + 1)/(1 - 0.6)'
+          value: '1'
+        - type: value
+          expr: '0.2*(1 - 1)/(1 + 0.6)'
+          value: '0'
+
+  - id: signals.z-transfer-functions.p04
+    difficulty: 2
+    statement: 'Find the poles and zeros of $H(z) = \dfrac{1 - z^{-2}}{1 + 0.81z^{-2}}$ and decide whether the causal system is BIBO stable. Which frequencies does it block?'
+    hints:
+      - >-
+        Multiply top and bottom by $z^2$ to get polynomials in $z$.
+      - >-
+        A causal system is stable iff every pole has $\lvert p\rvert < 1$. Zeros on the unit circle block the frequencies at their angles.
+    steps:
+      - math: 'H(z) = \frac{z^2 - 1}{z^2 + 0.81}'
+        why: Multiplying numerator and denominator by $z^2$ does not change $H$ but shows the roots.
+        check:
+          type: equal
+          lhs: '(1 - 1/z**2)/(1 + 81/(100*z**2))'
+          rhs: '(z**2 - 1)/(z**2 + 81/100)'
+          vars: [z]
+          domain: [1, 4]
+      - math: 'z^2 - 1 = 0 \Rightarrow z = \pm1'
+        why: Zeros at DC ($z = 1$) and at Nyquist ($z = -1$).
+        check:
+          type: solve
+          var: z
+          equation: 'z**2 - 1 = 0'
+          solutions: ['1', '-1']
+      - math: 'z^2 + 0.81 = 0 \Rightarrow z = \pm0.9j,\quad \lvert p\rvert = 0.9 < 1'
+        why: Both poles are inside the unit circle, so the causal system is stable. They sit at angle $\pm\pi/2$, so the filter resonates near $\Omega = \pi/2$.
+        check:
+          type: solve
+          var: z
+          equation: 'z**2 + 81/100 = 0'
+          domain: complex
+          solutions: ['9*I/10', '-9*I/10']
+    answer: 'Zeros $z = \pm1$, poles $z = \pm0.9j$; stable (all $\lvert p\rvert = 0.9 < 1$). It blocks DC and $\Omega = \pi$: a bandpass centred near $\Omega = \pi/2$'
+    commonMistakes:
+      - >-
+        Reading the poles off $1 + 0.81z^{-2} = 0$ as $z^{-1} = \pm0.9j$ and then calling the poles $\pm0.9j$ without checking; here it happens to give the same magnitude, but in general convert to positive powers of $z$ first.
+      - >-
+        Concluding instability because the zeros lie on the unit circle; only poles matter for stability.
+    verify:
+      type: multi
+      parts:
+        - type: solve
+          var: z
+          equation: 'z**2 - 1 = 0'
+          solutions: ['1', '-1']
+        - type: solve
+          var: z
+          equation: 'z**2 + 81/100 = 0'
+          domain: complex
+          solutions: ['9*I/10', '-9*I/10']
+
+  - id: signals.z-transfer-functions.p05
+    difficulty: 2
+    statement: 'Find the impulse response of the causal system $y[n] - 0.7y[n - 1] + 0.1y[n - 2] = x[n]$.'
+    hints:
+      - >-
+        Get $H(z)$, write it with positive powers of $z$, and factor the denominator.
+      - >-
+        Expand $H(z)/z$ in partial fractions so each term becomes $\frac{z}{z - p}$ after multiplying back by $z$.
+    steps:
+      - math: 'H(z) = \frac{1}{1 - 0.7z^{-1} + 0.1z^{-2}} = \frac{z^2}{(z - 0.5)(z - 0.2)}'
+        why: Multiply by $z^2$; the roots of $z^2 - 0.7z + 0.1$ are $0.5$ and $0.2$ (sum $0.7$, product $0.1$).
+        check:
+          type: solve
+          var: z
+          equation: 'z**2 - 7*z/10 + 1/10 = 0'
+          solutions: ['1/2', '1/5']
+      - math: '\frac{H(z)}{z} = \frac{z}{(z - 0.5)(z - 0.2)} = \frac{5/3}{z - 0.5} - \frac{2/3}{z - 0.2}'
+        why: Cover-up rule. At $z = 0.5$, $\frac{0.5}{0.3} = \frac53$; at $z = 0.2$, $\frac{0.2}{-0.3} = -\frac23$.
+        check:
+          type: partial-fractions
+          var: z
+          expr: 'z/((z - 1/2)*(z - 1/5))'
+          answer: '(5/3)/(z - 1/2) - (2/3)/(z - 1/5)'
+      - math: 'h[n] = \left[\tfrac53(0.5)^n - \tfrac23(0.2)^n\right]u[n]'
+        why: Multiply back by $z$ and use $\frac{z}{z - a} \leftrightarrow a^nu[n]$ (causal). Check $h[0] = \frac53 - \frac23 = 1$, as the recursion gives.
+        check:
+          type: z-transform
+          n: n
+          z: z
+          x: '(5/3)*(1/2)**n - (2/3)*(1/5)**n'
+          X: 'z**2/((z - 1/2)*(z - 1/5))'
+    answer: '$h[n] = \left[\tfrac53(0.5)^n - \tfrac23(0.2)^n\right]u[n]$'
+    commonMistakes:
+      - >-
+        Doing partial fractions on $H(z)$ directly, which leaves a constant term and terms $\frac{1}{z - p}$ that invert to delayed sequences.
+      - >-
+        Factoring $z^2 - 0.7z + 0.1$ with the wrong signs, giving poles at $-0.5$ and $-0.2$.
+    verify:
+      type: z-transform
+      n: n
+      z: z
+      x: '(5/3)*(1/2)**n - (2/3)*(1/5)**n'
+      X: 'z**2/((z - 1/2)*(z - 1/5))'
+
+  - id: signals.z-transfer-functions.p06
+    difficulty: 2
+    statement: 'A temperature sensor is smoothed by the exponential moving average $y[n] = 0.9y[n - 1] + 0.1x[n]$ (initially at rest). The true temperature jumps from $0$ to $20^\circ$C at $n = 0$, so $x[n] = 20u[n]$. Find $y[n]$, and the first sample at which the reading is within $1^\circ$C of $20^\circ$C.'
+    hints:
+      - >-
+        $Y(z) = H(z)X(z)$ with $H(z) = \frac{0.1z}{z - 0.9}$ and $X(z) = \frac{20z}{z - 1}$.
+      - >-
+        Partial fractions on $Y(z)/z$; then solve $20 - y[n] \le 1$ for $n$ using logarithms.
+    steps:
+      - math: 'Y(z) = \frac{0.1z}{z - 0.9}\cdot\frac{20z}{z - 1} = \frac{2z^2}{(z - 1)(z - 0.9)}'
+        why: Zero-state response is the product of the transfer function and the input transform.
+      - math: '\frac{Y(z)}{z} = \frac{2z}{(z - 1)(z - 0.9)} = \frac{20}{z - 1} - \frac{18}{z - 0.9}'
+        why: Cover-up. At $z = 1$, $\frac{2}{0.1} = 20$; at $z = 0.9$, $\frac{1.8}{-0.1} = -18$.
+        check:
+          type: partial-fractions
+          var: z
+          expr: '2*z/((z - 1)*(z - 9/10))'
+          answer: '20/(z - 1) - 18/(z - 9/10)'
+      - math: 'y[n] = 20 - 18(0.9)^n = 20\left(1 - 0.9^{n + 1}\right),\quad n \ge 0'
+        why: Invert each term. The steady value 20 confirms the DC gain $H(1) = \frac{0.1}{0.1} = 1$.
+        check:
+          type: z-transform
+          n: n
+          z: z
+          x: '20 - 18*(9/10)**n'
+          X: '2*z**2/((z - 1)*(z - 9/10))'
+      - math: '20\cdot0.9^{n + 1} \le 1 \iff n + 1 \ge \frac{\ln 0.05}{\ln 0.9} \approx 28.4 \Rightarrow n = 28'
+        why: Dividing by $\ln 0.9 < 0$ flips the inequality. Check $y[27] \approx 18.95$ and $y[28] \approx 19.06$.
+        check:
+          type: value
+          expr: 'ceiling(log(0.05)/log(0.9)) - 1'
+          value: '28'
+    answer: '$y[n] = 20\left(1 - 0.9^{n + 1}\right)u[n]$; first within $1^\circ$C at $n = 28$'
+    commonMistakes:
+      - >-
+        Writing $y[n] = 20(1 - 0.9^n)$, which gives $y[0] = 0$; the recursion gives $y[0] = 0.1\cdot20 = 2$.
+      - >-
+        Forgetting that $\ln 0.9$ is negative and getting the inequality backwards.
+    verify:
+      type: multi
+      parts:
+        - type: z-transform
+          n: n
+          z: z
+          x: '20 - 18*(9/10)**n'
+          X: '2*z**2/((z - 1)*(z - 9/10))'
+        - type: value
+          expr: 'ceiling(log(0.05)/log(0.9)) - 1'
+          value: '28'
+
+  - id: signals.z-transfer-functions.p07
+    difficulty: 2
+    statement: 'The FIR system $y[n] = x[n] - x[n - 2]$ is driven by $x[n] = 3\cos(\pi n/4)$ for all $n$. Find the output.'
+    hints:
+      - >-
+        For a stable LTI system, a sinusoid comes out as the same sinusoid scaled by $\lvert H(e^{j\Omega_0})\rvert$ and shifted by $\angle H(e^{j\Omega_0})$.
+      - >-
+        $H(z) = 1 - z^{-2}$; evaluate at $z = e^{j\pi/4}$, so $z^{-2} = e^{-j\pi/2} = -j$.
+    steps:
+      - math: 'H(z) = 1 - z^{-2}'
+        why: The two taps give the numerator directly; there is no feedback, so the only poles are at $z = 0$ (always stable).
+      - math: 'H(e^{j\pi/4}) = 1 - e^{-j\pi/2} = 1 + j = \sqrt2\,e^{j\pi/4}'
+        why: Substitute $\Omega_0 = \pi/4$; $\lvert 1 + j\rvert = \sqrt2$ and $\angle(1 + j) = \pi/4$.
+        check:
+          type: value
+          expr: '1 - exp(-I*pi/2)'
+          value: '1 + I'
+      - math: 'y[n] = 3\sqrt2\cos\left(\frac{\pi n}{4} + \frac{\pi}{4}\right)'
+        why: Scale the amplitude by $\sqrt2$ and add the phase $\pi/4$. Check at $n = 0$ directly from the equation, $3\cos 0 - 3\cos(-\pi/2) = 3$, and $3\sqrt2\cos(\pi/4) = 3$.
+        check:
+          type: value
+          expr: '3*sqrt(2)*cos(pi/4) - (3*cos(0) - 3*cos(-pi/2))'
+          value: '0'
+    answer: '$y[n] = 3\sqrt2\cos\left(\dfrac{\pi n}{4} + \dfrac{\pi}{4}\right)$'
+    commonMistakes:
+      - >-
+        Evaluating $e^{-j\pi/2}$ as $+j$; it is $-j$.
+      - >-
+        Applying only the gain and forgetting the phase shift.
+    verify:
+      type: multi
+      parts:
+        - type: dtft
+          n: n
+          w: w
+          x: 'Piecewise((1, Eq(n, 0)), (-1, Eq(n, 2)), (0, True))'
+          stop: 2
+          X: '1 - exp(-2*I*w)'
+        - type: value
+          expr: 'Abs(1 - exp(-I*pi/2))'
+          value: 'sqrt(2)'
+        - type: value
+          expr: 'atan2(sin(pi/2), 1 - cos(pi/2))'
+          value: 'pi/4'
+
+  - id: signals.z-transfer-functions.p08
+    difficulty: 2
+    statement: 'A savings account pays $1\%$ interest per month. The balance obeys $y[n] = 1.01y[n - 1] + x[n]$, where $x[n]$ is the deposit at month $n$. You deposit $100$ dollars every month starting at $n = 0$ (empty account before). Find $y[n]$ and the balance right after the 12th deposit ($n = 11$). Is the system BIBO stable?'
+    hints:
+      - >-
+        $H(z) = \frac{z}{z - 1.01}$ and $X(z) = \frac{100z}{z - 1}$. Where is the pole?
+      - >-
+        Partial fractions on $Y(z)/z = \frac{100z}{(z - 1)(z - 1.01)}$.
+    steps:
+      - math: 'H(z) = \frac{1}{1 - 1.01z^{-1}} = \frac{z}{z - 1.01}'
+        why: >-
+          The pole $z = 1.01$ lies outside the unit circle, so this causal system is not BIBO stable: a bounded deposit stream gives an unbounded balance (which is the point of saving).
+      - math: '\frac{Y(z)}{z} = \frac{100z}{(z - 1)(z - 1.01)} = \frac{10100}{z - 1.01} - \frac{10000}{z - 1}'
+        why: Cover-up. At $z = 1.01$, $\frac{101}{0.01} = 10100$; at $z = 1$, $\frac{100}{-0.01} = -10000$.
+        check:
+          type: partial-fractions
+          var: z
+          expr: '100*z/((z - 1)*(z - 101/100))'
+          answer: '10100/(z - 101/100) - 10000/(z - 1)'
+      - math: 'y[n] = 10100(1.01)^n - 10000,\quad n \ge 0'
+        why: Invert each $\frac{z}{z - a}$ term. Check $y[0] = 100$ and $y[1] = 1.01(100) + 100 = 201$.
+        check:
+          type: z-transform
+          n: n
+          z: z
+          x: '10100*(101/100)**n - 10000'
+          X: '100*z**2/((z - 1)*(z - 101/100))'
+          at: [2, 3.5, -2.5]
+      - math: 'y[11] = 10100(1.01)^{11} - 10000 \approx 1268.25'
+        why: Twelve deposits of 100 dollars plus about 68.25 dollars of interest. This is the future-value-of-annuity formula in disguise.
+        check:
+          type: value
+          expr: '10100*(1.01)**11 - 10000'
+          value: '1268.25'
+          tol: 0.01
+    answer: '$y[n] = 10100(1.01)^n - 10000$ dollars; $y[11] \approx 1268.25$ dollars; not BIBO stable (pole at $1.01$)'
+    commonMistakes:
+      - >-
+        Evaluating at $n = 12$ for the 12th deposit; the first deposit is at $n = 0$.
+      - >-
+        Calling the system stable because the input is bounded and the numbers look reasonable; the pole outside the circle makes $y$ grow without bound.
+    verify:
+      type: multi
+      parts:
+        - type: z-transform
+          n: n
+          z: z
+          x: '10100*(101/100)**n - 10000'
+          X: '100*z**2/((z - 1)*(z - 101/100))'
+          at: [2, 3.5, -2.5]
+        - type: value
+          expr: '10100*(1.01)**11 - 10000'
+          value: '1268.25'
+          tol: 0.01
+
+  - id: signals.z-transfer-functions.p09
+    difficulty: 3
+    statement: 'A digital speed controller with gain $K$ closes a loop around a motor model, giving the closed-loop characteristic polynomial $D(z) = (z - 0.5)(z - 1) + K = z^2 - 1.5z + (0.5 + K)$. For which $K$ is the closed loop (causal) stable?'
+    hints:
+      - >-
+        Use the second-order stability triangle for $z^2 + a_1z + a_2$: $\lvert a_2\rvert < 1$ and $\lvert a_1\rvert < 1 + a_2$.
+      - >-
+        Here $a_1 = -1.5$ and $a_2 = 0.5 + K$. Intersect the two conditions.
+    steps:
+      - math: '\lvert 0.5 + K\rvert < 1 \iff -1.5 < K < 0.5'
+        why: The product of the poles is $a_2$; if $\lvert a_2\rvert \ge 1$ at least one pole is on or outside the circle.
+        check:
+          type: inequality
+          var: K
+          lhs: 'Abs(1/2 + K)'
+          rel: '<'
+          rhs: '1'
+          answer: 'Interval.open(-3/2, 1/2)'
+      - math: '1.5 < 1 + 0.5 + K \iff K > 0'
+        why: The condition $\lvert a_1\rvert < 1 + a_2$ is $D(1) > 0$ and $D(-1) > 0$ together. At $K = 0$ the open-loop pole at $z = 1$ (the integrator) is still there.
+        check:
+          type: solve
+          var: z
+          equation: 'z**2 - 3*z/2 + 1/2 = 0'
+          solutions: ['1/2', '1']
+      - math: '0 < K < 0.5'
+        why: >-
+          Intersect. At $K = 0.5$, $D(z) = z^2 - 1.5z + 1$ has complex poles of magnitude $\sqrt{1} = 1$, on the circle: the loop oscillates.
+        check:
+          type: value
+          expr: 'Abs(3/4 + I*sqrt(7)/4)'
+          value: '1'
+    answer: 'Stable for $0 < K < 0.5$'
+    commonMistakes:
+      - >-
+        Using only $\lvert a_2\rvert < 1$ and missing the lower bound $K > 0$.
+      - >-
+        Testing stability with the s-plane rule (negative real parts) instead of the unit circle.
+    verify:
+      type: inequality
+      var: K
+      lhs: 'Min(1 - Abs(1/2 + K), K)'
+      rel: '>'
+      rhs: '0'
+      answer: 'Interval.open(0, 1/2)'
+
+  - id: signals.z-transfer-functions.p10
+    difficulty: 3
+    statement: 'For $H(z) = \dfrac{z}{(z - 0.5)(z - 2)}$, choose the ROC that makes the system BIBO stable and find the corresponding $h[n]$. Is that system causal?'
+    hints:
+      - >-
+        The stable ROC must contain the unit circle; with poles at $0.5$ and $2$ that is the ring $0.5 < \lvert z\rvert < 2$.
+      - >-
+        Expand $H(z)/z$; the pole inside the ring gives a right-sided term, the pole outside gives a left-sided term $-a^nu[-n - 1]$.
+    steps:
+      - math: '\frac{H(z)}{z} = \frac{1}{(z - 0.5)(z - 2)} = \frac{-2/3}{z - 0.5} + \frac{2/3}{z - 2}'
+        why: >-
+          Cover-up: at $0.5$, $\frac{1}{-1.5}$; at $2$, $\frac{1}{1.5}$.
+        check:
+          type: partial-fractions
+          var: z
+          expr: '1/((z - 1/2)*(z - 2))'
+          answer: '(-2/3)/(z - 1/2) + (2/3)/(z - 2)'
+      - math: '-\tfrac23\frac{z}{z - 0.5} \leftrightarrow -\tfrac23(0.5)^nu[n]'
+        why: The ROC lies outside $\lvert z\rvert = 0.5$, so this term is right-sided.
+      - math: '\tfrac23\frac{z}{z - 2} \leftrightarrow -\tfrac23(2)^nu[-n - 1]'
+        why: The ROC lies inside $\lvert z\rvert = 2$, so this term is left-sided; $\frac{z}{z - a} \leftrightarrow -a^nu[-n - 1]$ for $\lvert z\rvert < \lvert a\rvert$.
+      - math: 'h[n] = -\tfrac23(0.5)^nu[n] - \tfrac23(2)^nu[-n - 1]'
+        why: Both pieces decay away from $n = 0$, so $\sum\lvert h[n]\rvert < \infty$. Since $h[n] \ne 0$ for $n < 0$, the system is not causal.
+        check:
+          type: z-transform
+          n: n
+          z: z
+          x: 'Piecewise((-(2/3)*2**n, n < 0), (-(2/3)*(1/2)**n, True))'
+          start: -200
+          X: 'z/((z - 1/2)*(z - 2))'
+          at: [1, 1.5, -1.2]
+    answer: 'ROC $0.5 < \lvert z\rvert < 2$; $h[n] = -\tfrac23(0.5)^nu[n] - \tfrac23(2)^nu[-n - 1]$; stable but not causal (two-sided)'
+    commonMistakes:
+      - >-
+        Inverting both terms as right-sided, which gives the causal but unstable system ($\lvert z\rvert > 2$).
+      - >-
+        Writing the left-sided term as $+\tfrac23 2^nu[-n - 1]$; the left-sided pair carries a minus sign.
+    verify:
+      type: z-transform
+      n: n
+      z: z
+      x: 'Piecewise((-(2/3)*2**n, n < 0), (-(2/3)*(1/2)**n, True))'
+      start: -200
+      X: 'z/((z - 1/2)*(z - 2))'
+      at: [1, 1.5, -1.2]
+
+  - id: signals.z-transfer-functions.p11
+    difficulty: 3
+    statement: 'Solve $y[n] - 0.25y[n - 2] = x[n]$ for $n \ge 0$ with $x[n] = u[n]$ and initial conditions $y[-1] = 1$, $y[-2] = 0$. Identify the zero-input and zero-state parts.'
+    hints:
+      - >-
+        Use the unilateral shift rule $y[n - 2] \leftrightarrow z^{-2}Y(z) + z^{-1}y[-1] + y[-2]$.
+      - >-
+        Solve for $Y(z)$, split it into the part from the initial state and the part $H(z)X(z)$, and expand each over $z$.
+    steps:
+      - math: 'Y(z) - 0.25\left[z^{-2}Y(z) + z^{-1}(1) + 0\right] = \frac{z}{z - 1}'
+        why: The initial values enter through the unilateral shift rule.
+      - math: 'Y(z) = \underbrace{\frac{0.25z}{z^2 - 0.25}}_{\text{zero input}} + \underbrace{\frac{z^3}{(z - 1)(z^2 - 0.25)}}_{\text{zero state}}'
+        why: Multiply by $\frac{z^2}{z^2 - 0.25}$. The first part exists without any input; the second is $H(z)X(z)$ with $H(z) = \frac{z^2}{z^2 - 0.25}$.
+      - math: 'y_{zi}[n] = 0.25(0.5)^n - 0.25(-0.5)^n'
+        why: $\frac{0.25}{(z - 0.5)(z + 0.5)} = \frac{0.25}{z - 0.5} - \frac{0.25}{z + 0.5}$; multiply by $z$ and invert. Note $y_{zi}[0] = 0$ and $y_{zi}[1] = 0.25$, matching $0.25y[-1]$.
+        check:
+          type: z-transform
+          n: n
+          z: z
+          x: '(1/4)*(1/2)**n - (1/4)*(-1/2)**n'
+          X: '(z/4)/(z**2 - 1/4)'
+      - math: 'y_{zs}[n] = \tfrac43 - \tfrac12(0.5)^n + \tfrac16(-0.5)^n'
+        why: $\frac{z^2}{(z - 1)(z - 0.5)(z + 0.5)}$ has residues $\frac43$, $-\frac12$, $\frac16$ at $1$, $0.5$, $-0.5$.
+        check:
+          type: partial-fractions
+          var: z
+          expr: 'z**2/((z - 1)*(z - 1/2)*(z + 1/2))'
+          answer: '(4/3)/(z - 1) - (1/2)/(z - 1/2) + (1/6)/(z + 1/2)'
+      - math: 'y[n] = \tfrac43 - \tfrac14(0.5)^n - \tfrac1{12}(-0.5)^n,\quad n \ge 0'
+        why: Add the two parts. Check with the recursion, $y[0] = 0.25y[-2] + 1 = 1$ and $y[1] = 0.25y[-1] + 1 = 1.25$.
+        check:
+          type: value
+          expr: '4/3 - (1/4)*(1/2) - (1/12)*(-1/2)'
+          value: '5/4'
+    answer: '$y[n] = \tfrac43 - \tfrac14(0.5)^n - \tfrac1{12}(-0.5)^n$ for $n \ge 0$ (zero input $0.25(0.5)^n - 0.25(-0.5)^n$, zero state $\tfrac43 - \tfrac12(0.5)^n + \tfrac16(-0.5)^n$)'
+    commonMistakes:
+      - >-
+        Using the bilateral rule $y[n - 2] \leftrightarrow z^{-2}Y(z)$, which silently sets the initial conditions to zero.
+      - >-
+        Shifting $y[-1]$ by the wrong power: in $y[n - 2]$ it appears as $z^{-1}y[-1]$, not $z^{-2}y[-1]$.
+    verify:
+      type: z-transform
+      n: n
+      z: z
+      x: '4/3 - (1/4)*(1/2)**n - (1/12)*(-1/2)**n'
+      X: '(z/4)/(z**2 - 1/4) + z**3/((z - 1)*(z**2 - 1/4))'
+
+  - id: signals.z-transfer-functions.p12
+    difficulty: 3
+    statement: 'The causal system $y[n] = 0.5y[n - 1] + x[n]$, initially at rest, is driven by $x[n] = \cos(\pi n/2)u[n]$. Find the complete output and separate the transient from the steady state.'
+    hints:
+      - >-
+        $\cos(\Omega_0n)u[n] \leftrightarrow \frac{z(z - \cos\Omega_0)}{z^2 - 2z\cos\Omega_0 + 1}$, which is $\frac{z^2}{z^2 + 1}$ here.
+      - >-
+        Expand $Y(z)/z = \frac{z^2}{(z - 0.5)(z^2 + 1)}$ as $\frac{A}{z - 0.5} + \frac{Bz + C}{z^2 + 1}$.
+    steps:
+      - math: 'Y(z) = \frac{z}{z - 0.5}\cdot\frac{z^2}{z^2 + 1}'
+        why: Zero-state response $H(z)X(z)$ with $H(z) = \frac{z}{z - 0.5}$ and the one-sided cosine transform with $\cos(\pi/2) = 0$.
+      - math: '\frac{Y(z)}{z} = \frac{0.2}{z - 0.5} + \frac{0.8z + 0.4}{z^2 + 1}'
+        why: Cover-up gives $A = \frac{0.25}{1.25} = 0.2$; subtracting and simplifying leaves $\frac{0.8(z + 0.5)}{z^2 + 1}$.
+        check:
+          type: partial-fractions
+          var: z
+          expr: 'z**2/((z - 1/2)*(z**2 + 1))'
+          answer: '(1/5)/(z - 1/2) + (4*z/5 + 2/5)/(z**2 + 1)'
+      - math: 'Y(z) = 0.2\frac{z}{z - 0.5} + 0.8\frac{z^2}{z^2 + 1} + 0.4\frac{z}{z^2 + 1}'
+        why: Multiply back by $z$. The pairs are $\frac{z^2}{z^2 + 1} \leftrightarrow \cos(\pi n/2)u[n]$ and $\frac{z}{z^2 + 1} \leftrightarrow \sin(\pi n/2)u[n]$.
+      - math: 'y[n] = \underbrace{0.2(0.5)^n}_{\text{transient}} + \underbrace{0.8\cos\tfrac{\pi n}{2} + 0.4\sin\tfrac{\pi n}{2}}_{\text{steady state}},\quad n \ge 0'
+        why: The transient comes from the system pole and dies out. The steady state equals $\mathrm{Re}\left[H(e^{j\pi/2})e^{j\pi n/2}\right]$ with $H(j) = \frac{1}{1 + 0.5j} = 0.8 - 0.4j$, i.e. $\tfrac{2}{\sqrt5}\cos\left(\tfrac{\pi n}{2} - \arctan\tfrac12\right)$.
+        check:
+          type: value
+          expr: '1/(1 - 1/(2*I))'
+          value: '4/5 - 2*I/5'
+    answer: '$y[n] = 0.2(0.5)^n + 0.8\cos(\pi n/2) + 0.4\sin(\pi n/2)$ for $n \ge 0$; transient $0.2(0.5)^n$, steady state $\tfrac{2}{\sqrt5}\cos\left(\tfrac{\pi n}{2} - \arctan\tfrac12\right)$'
+    commonMistakes:
+      - >-
+        Giving only the steady state; the pole at $0.5$ adds a decaying transient so that $y[0] = 1$.
+      - >-
+        Using the two-sided cosine (no $u[n]$), whose z-transform does not exist.
+    verify:
+      type: z-transform
+      n: n
+      z: z
+      x: '(1/5)*(1/2)**n + (4/5)*cos(pi*n/2) + (2/5)*sin(pi*n/2)'
+      X: 'z**3/((z - 1/2)*(z**2 + 1))'
