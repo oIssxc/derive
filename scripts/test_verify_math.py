@@ -298,6 +298,108 @@ case("z-transform two-sided (ROC an annulus)",
      {"type": "z-transform", "n": "n", "z": "z", "x": "(1/3)**Abs(n)", "start": -300, "X": "z/(z - 1/3) + z/(z - 3)", "at": [1.5, -2, 0.8]})
 
 
+# ---- Linear algebra: the `matrix` type (scripts/linalg_verify.py)
+M = lambda op, **kw: {"type": "matrix", "op": op, **kw}
+case("matrix equal (product with names)",
+     M("equal", mats={"A": [[1, 2], [3, 4]], "B": [[0, 1], [1, 0]]}, expr="A*B", answer=[[2, 1], [4, 3]]),
+     M("equal", mats={"A": [[1, 2], [3, 4]], "B": [[0, 1], [1, 0]]}, expr="B*A", answer=[[2, 1], [4, 3]]))
+case("matrix equal (scalar det)",
+     M("equal", mats={"A": [[2, 1], [7, 4]]}, expr="A.det()", answer=1),
+     M("equal", mats={"A": [[2, 1], [7, 4]]}, expr="A.det()", answer=-1))
+case("matrix rref",
+     M("rref", A=[[1, 2, 3], [2, 4, 7]], answer=[[1, 2, 0], [0, 0, 1]]),
+     M("rref", A=[[1, 2, 3], [2, 4, 7]], answer=[[1, 2, 3], [0, 0, 1]]))
+case("matrix echelon (any row-equivalent echelon form)",
+     M("echelon", A=[[2, 4, 1], [4, 9, 3]], answer=[[2, 4, 1], [0, 1, 1]]),
+     M("echelon", A=[[2, 4, 1], [4, 9, 3]], answer=[[2, 4, 1], [0, 1, 2]]))
+case("matrix inverse",
+     M("inverse", A=[[2, 1], [5, 3]], answer=[[3, -1], [-5, 2]]),
+     M("inverse", A=[[2, 1], [5, 3]], answer=[[3, 1], [-5, 2]]))
+case("matrix inverse (singular)",
+     M("inverse", A=[[1, 2], [2, 4]], answer="none"),
+     M("inverse", A=[[1, 2], [2, 5]], answer="none"))
+case("matrix solve (unique)",
+     M("solve", A=[[1, 1], [1, -1]], b=[3, 1], answer=[2, 1]),
+     M("solve", A=[[1, 1], [1, -1]], b=[3, 1], answer=[1, 2]))
+case("matrix solve (one free parameter, complete set)",
+     M("solve", A=[[1, 2, -1], [2, 4, 0]], b=[1, 6], params=["t"], answer=["3 - 2*t", "t", 2]),
+     M("solve", A=[[1, 2, -1], [2, 4, 0]], b=[1, 6], answer=[3, 0, 2]))
+case("matrix solve (inconsistent)",
+     M("solve", A=[[1, 1], [2, 2]], b=[1, 3], answer="none"),
+     M("solve", A=[[1, 1], [2, 2]], b=[1, 2], answer="none"))
+case("matrix basis (null space)",
+     M("basis", space="null", A=[[1, 2, 3]], answer=[[-2, 1, 0], [-3, 0, 1]]),
+     M("basis", space="null", A=[[1, 2, 3]], answer=[[-2, 1, 0]]))
+case("matrix basis (column space)",
+     M("basis", space="col", A=[[1, 2], [2, 4], [0, 1]], answer=[[1, 2, 0], [2, 4, 1]]),
+     M("basis", space="col", A=[[1, 2], [2, 4], [0, 1]], answer=[[1, 0, 0], [0, 1, 0]]))
+case("matrix basis (eigenspace)",
+     M("basis", space="eigen", A=[[2, 0], [0, 3]], value=3, answer=[[0, 5]]),
+     M("basis", space="eigen", A=[[2, 0], [0, 3]], value=3, answer=[[1, 0]]))
+case("matrix basis (orthogonal complement)",
+     M("basis", space="complement", vectors=[[1, 1, 1]], answer=[[1, -1, 0], [1, 0, -1]]),
+     M("basis", space="complement", vectors=[[1, 1, 1]], answer=[[1, -1, 0], [1, 1, -2], [0, 1, -1]]))
+case("matrix independent",
+     M("independent", vectors=[[1, 0, 1], [0, 1, 1], [1, 1, 0]], answer=True),
+     M("independent", vectors=[[1, 0, 1], [0, 1, 1], [1, 1, 2]], answer=True))
+case("matrix in-span with coefficients",
+     M("in-span", vectors=[[1, 0], [1, 1]], target=[3, 2], answer=True, coeffs=[1, 2]),
+     M("in-span", vectors=[[1, 0], [1, 1]], target=[3, 2], answer=True, coeffs=[2, 1]))
+case("matrix coords",
+     M("coords", basis=[[1, 1], [1, -1]], vector=[5, 1], answer=[3, 2]),
+     M("coords", basis=[[1, 1], [1, -1]], vector=[5, 1], answer=[2, 3]))
+case("matrix change of basis",
+     M("change-of-basis", **{"from": [[1, 0], [0, 1]], "to": [[1, 1], [1, -1]], "answer": [["1/2", "1/2"], ["1/2", "-1/2"]]}),
+     M("change-of-basis", **{"from": [[1, 0], [0, 1]], "to": [[1, 1], [1, -1]], "answer": [[1, 1], [1, -1]]}))
+case("matrix diagonalize",
+     M("diagonalize", A=[[4, 1], [2, 3]], P=[[1, 1], [1, -2]], D=[[5, 0], [0, 2]]),
+     M("diagonalize", A=[[4, 1], [2, 3]], P=[[1, 1], [1, -2]], D=[[2, 0], [0, 5]]))
+case("matrix not diagonalizable",
+     M("diagonalize", A=[[2, 1], [0, 2]], answer="none"),
+     M("diagonalize", A=[[2, 1], [0, 3]], answer="none"))
+case("matrix orthogonal diagonalization",
+     M("diagonalize", orthogonal=True, A=[[2, 1], [1, 2]], P=[["1/sqrt(2)", "1/sqrt(2)"], ["1/sqrt(2)", "-1/sqrt(2)"]], D=[[3, 0], [0, 1]]),
+     M("diagonalize", orthogonal=True, A=[[2, 1], [1, 2]], P=[[1, 1], [1, -1]], D=[[3, 0], [0, 1]]))
+case("matrix projection onto a plane",
+     M("projection", vectors=[[1, 0, 0], [0, 1, 0]], target=[3, 4, 5], answer=[3, 4, 0]),
+     M("projection", vectors=[[1, 0, 0], [0, 1, 0]], target=[3, 4, 5], answer=[3, 4, 5]))
+case("matrix projection matrix",
+     M("projection-matrix", vectors=[[1, 1]], answer=[["1/2", "1/2"], ["1/2", "1/2"]]),
+     M("projection-matrix", vectors=[[1, 1]], answer=[[1, 0], [0, 1]]))
+case("matrix least squares line",
+     M("least-squares", A=[[1, 0], [1, 1], [1, 2]], b=[6, 0, 0], answer=[5, -3]),
+     M("least-squares", A=[[1, 0], [1, 1], [1, 2]], b=[6, 0, 0], answer=[6, -3]))
+case("matrix Gram-Schmidt",
+     M("orthogonal-basis", vectors=[[1, 1, 0], [1, 0, 1]], answer=[[1, 1, 0], ["1/2", "-1/2", 1]]),
+     M("orthogonal-basis", vectors=[[1, 1, 0], [1, 0, 1]], answer=[[1, 0, 1], ["1/2", "-1/2", 1]]))
+case("matrix QR",
+     M("qr", A=[[3, 0], [4, 5]], Q=[["3/5", "-4/5"], ["4/5", "3/5"]], R=[[5, 4], [0, 3]]),
+     M("qr", A=[[3, 0], [4, 5]], Q=[["3/5", "-4/5"], ["4/5", "3/5"]], R=[[5, 4], [1, 3]]))
+case("matrix LU",
+     M("lu", A=[[2, 1], [6, 8]], L=[[1, 0], [3, 1]], U=[[2, 1], [0, 5]]),
+     M("lu", A=[[2, 1], [6, 8]], L=[[1, 0], [3, 1]], U=[[2, 1], [0, 4]]))
+case("matrix SVD singular values",
+     M("svd", A=[[3, 0], [0, -2]], answer=[3, 2]),
+     M("svd", A=[[3, 0], [0, -2]], answer=[3, -2]))
+case("matrix characteristic polynomial",
+     M("characteristic", A=[[1, 2], [3, 4]], var="lam", answer="lam**2 - 5*lam - 2"),
+     M("characteristic", A=[[1, 2], [3, 4]], var="lam", answer="lam**2 - 5*lam + 2"))
+case("matrix of a map on R^2",
+     M("map-matrix", vars=["x", "y"], map=["2*x - y", "x + 3*y"], answer=[[2, -1], [1, 3]]),
+     M("map-matrix", vars=["x", "y"], map=["2*x - y", "x + 3*y"], answer=[[2, 1], [-1, 3]]))
+case("matrix of d/dx on polynomials",
+     M("map-matrix", var="x", basis=["1", "x", "x**2"], transform="Derivative(f(x), x)", answer=[[0, 1, 0], [0, 0, 2], [0, 0, 0]]),
+     M("map-matrix", var="x", basis=["1", "x", "x**2"], transform="Derivative(f(x), x)", answer=[[0, 1, 0], [0, 0, 1], [0, 0, 0]]))
+case("matrix Markov steady state",
+     M("steady-state", A=[["9/10", "1/2"], ["1/10", "1/2"]], answer=["5/6", "1/6"]),
+     M("steady-state", A=[["9/10", "1/2"], ["1/10", "1/2"]], answer=[5, 1]))
+case("matrix quadratic form",
+     M("quadratic-form", vars=["x", "y"], form="3*x**2 + 4*x*y - y**2", answer=[[3, 2], [2, -1]]),
+     M("quadratic-form", vars=["x", "y"], form="3*x**2 + 4*x*y - y**2", answer=[[3, 4], [0, -1]]))
+case("matrix definiteness",
+     M("definiteness", A=[[2, -1], [-1, 2]], answer="positive definite"),
+     M("definiteness", A=[[1, 2], [2, 1]], answer="positive definite"))
+
 def step_cases() -> list[tuple[str, dict, bool]]:
     """Walkthrough step chains: a correct intermediate expression passes; a wrong one fails."""
     base = {"type": "antiderivative", "var": "x", "integrand": "x*exp(x**2)", "answer": "exp(x**2)/2"}

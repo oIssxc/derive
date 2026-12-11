@@ -104,4 +104,11 @@ export const WIDGETS = {
   Polarizer: lazyWidget('Polarizer', () => import('./Polarizer')),
   AliasingDemo: lazyWidget('AliasingDemo', () => import('./AliasingDemo')),
   ZPlaneExplorer: lazyWidget('ZPlaneExplorer', () => import('./ZPlaneExplorer')),
+  MatrixTransform: lazyWidget('MatrixTransform', () => import('./MatrixTransform')),
+  RowReducer: lazyWidget('RowReducer', () => import('./RowReducer')),
+  LinearCombination: lazyWidget('LinearCombination', () => import('./LinearCombination')),
+  EigenExplorer: lazyWidget('EigenExplorer', () => import('./EigenExplorer')),
+  LeastSquaresFit: lazyWidget('LeastSquaresFit', () => import('./LeastSquaresFit')),
+  SvdExplorer: lazyWidget('SvdExplorer', () => import('./SvdExplorer')),
+  DynamicalSystem: lazyWidget('DynamicalSystem', () => import('./DynamicalSystem')),
 };

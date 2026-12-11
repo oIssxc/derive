@@ -1537,6 +1537,13 @@ def _matrix(spec: Any) -> sp.Matrix:
     return sp.Matrix([[P(c) for c in row] for row in spec])
 
 
+def V_matrix(b: dict) -> Callable[[sp.Expr, dict], None]:
+    """Linear algebra (rref, inverse, solve, bases, projections, factorizations...): see scripts/linalg_verify.py."""
+    import linalg_verify as lv
+
+    return lv.check(b, lv.Ctx(P, VerifyError, _FUNCS, sym, TRANSFORMS))
+
+
 def V_matrix_exp(b: dict) -> Callable[[sp.Expr, dict], None]:
     """e^{At} (or a fundamental matrix with `fundamental: true`): Φ' = AΦ and Φ(0) = I (det Φ ≠ 0)."""
     require(b, "var", "matrix", "answer")
@@ -1977,6 +1984,7 @@ TYPES: dict[str, Callable[[dict], Callable[[sp.Expr, dict], None]]] = {
     "fourier": V_fourier,
     "ode-series": V_ode_series,
     "matrix-exp": V_matrix_exp,
+    "matrix": V_matrix,
     "classify": V_classify,
     "equilibria": V_equilibria,
     "stability": V_stability,

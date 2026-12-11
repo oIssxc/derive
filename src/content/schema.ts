@@ -113,6 +113,7 @@ export const verifyTypes = [
   'fourier',
   'ode-series',
   'matrix-exp',
+  'matrix',
   'classify',
   'equilibria',
   'stability',
