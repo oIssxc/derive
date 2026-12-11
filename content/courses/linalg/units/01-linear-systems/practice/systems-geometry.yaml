@@ -1,0 +1,289 @@
+topic: linalg.systems-geometry
+problems:
+  - id: linalg.systems-geometry.p01
+    difficulty: 1
+    statement: 'Is $(x, y, z) = (2, -1, 3)$ a solution of the system $x + y + z = 4$, $2x - y + z = 8$, $x + 3y - z = -4$?'
+    hints:
+      - >-
+        Substitute the three numbers into every equation, not just the first one.
+      - >-
+        The point is a solution only if all three left sides equal their right sides.
+    steps:
+      - math: '2 + (-1) + 3 = 4'
+        why: The first equation holds.
+      - math: '2(2) - (-1) + 3 = 8'
+        why: The second equation holds.
+      - math: '2 + 3(-1) - 3 = -4'
+        why: The third equation holds too, so the point lies on all three planes.
+    answer: 'Yes. All three equations hold, so $(2, -1, 3)$ is a solution.'
+    commonMistakes:
+      - >-
+        Checking only one or two equations. A point can lie on two of the planes and miss the third.
+      - >-
+        Dropping the sign when substituting $y = -1$ into $-y$, which gives $+1$, not $-1$.
+    verify:
+      type: matrix
+      op: equal
+      mats: {A: [[1, 1, 1], [2, -1, 1], [1, 3, -1]], v: [2, -1, 3], b: [4, 8, -4]}
+      expr: 'A*v - b'
+      answer: [0, 0, 0]
+
+  - id: linalg.systems-geometry.p02
+    difficulty: 1
+    statement: 'Solve $x + y = 5$, $x - y = 1$. Then write the system as a vector equation (the column picture) and check your answer in it.'
+    hints:
+      - >-
+        Add the two equations to remove $y$.
+      - >-
+        The column picture is $x$ times the column of $x$-coefficients plus $y$ times the column of $y$-coefficients, set equal to the right sides.
+    steps:
+      - math: '2x = 6 \Rightarrow x = 3,\quad y = 5 - 3 = 2'
+        why: Adding the equations eliminates $y$; back-substitute into the first equation.
+      - math: '3\begin{bmatrix} 1 \\ 1 \end{bmatrix} + 2\begin{bmatrix} 1 \\ -1 \end{bmatrix} = \begin{bmatrix} 5 \\ 1 \end{bmatrix}'
+        why: The weights $3$ and $2$ combine the columns into the target.
+    answer: '$x = 3$, $y = 2$, and $3\begin{bmatrix} 1 \\ 1 \end{bmatrix} + 2\begin{bmatrix} 1 \\ -1 \end{bmatrix} = \begin{bmatrix} 5 \\ 1 \end{bmatrix}$'
+    commonMistakes:
+      - >-
+        Checking the column picture with the wrong weights, for example $2(1, 1) + 3(1, -1) = (5, -1)$. The weight on column 1 is $x$, the weight on column 2 is $y$.
+    verify:
+      type: matrix
+      op: solve
+      A: [[1, 1], [1, -1]]
+      b: [5, 1]
+      answer: [3, 2]
+
+  - id: linalg.systems-geometry.p03
+    difficulty: 1
+    statement: 'How many solutions does $2x - 4y = 6$, $-x + 2y = 3$ have? Explain with the row picture.'
+    hints:
+      - >-
+        Compare the left sides: is one a multiple of the other?
+      - >-
+        Multiply the second equation by $-2$ and compare right sides.
+    steps:
+      - math: '-2(-x + 2y) = 2x - 4y,\quad -2(3) = -6'
+        why: The second equation times $-2$ reads $2x - 4y = -6$.
+      - math: '2x - 4y = 6 \text{ and } 2x - 4y = -6'
+        why: Same left side, different right sides. The lines are parallel (both have slope $\tfrac12$) and distinct.
+    answer: 'No solution. The two lines are parallel and distinct, so the system is inconsistent.'
+    commonMistakes:
+      - >-
+        Seeing that the left sides are multiples and concluding the lines are the same. The right sides must scale by the same factor for that.
+    verify:
+      type: matrix
+      op: solve
+      A: [[2, -4], [-1, 2]]
+      b: [6, 3]
+      answer: none
+
+  - id: linalg.systems-geometry.p04
+    difficulty: 2
+    statement: 'For which value of $k$ does the system $x + 2y = 3$, $2x + ky = 6$ have infinitely many solutions? For that $k$, describe the solution set.'
+    hints:
+      - >-
+        Infinitely many solutions means the two equations describe the same line.
+      - >-
+        The right side $6$ is already $2$ times $3$. What must $k$ be for the left side to be $2$ times $x + 2y$?
+    steps:
+      - math: '2(x + 2y) = 2x + 4y \Rightarrow k = 4'
+        why: With $k = 4$ the second equation is exactly twice the first, left and right.
+        check:
+          type: solve
+          var: k
+          equation: '1*k - 2*2 = 0'
+          solutions: [4]
+      - math: 'x = 3 - 2t,\quad y = t'
+        why: Only one independent equation remains. Let $y = t$ be free and solve the first equation for $x$.
+    answer: '$k = 4$. The solutions are $(x, y) = (3 - 2t,\ t)$ for every real $t$, the whole line $x + 2y = 3$.'
+    commonMistakes:
+      - >-
+        Answering that any $k$ works. For $k \ne 4$ the lines have different slopes and cross in exactly one point.
+      - >-
+        Listing one solution such as $(3, 0)$ instead of the whole line.
+    verify:
+      type: multi
+      parts:
+        - type: solve
+          var: k
+          equation: 'Matrix([[1, 2], [2, k]]).det() = 0'
+          solutions: [4]
+        - type: matrix
+          op: solve
+          A: [[1, 2], [2, 4]]
+          b: [3, 6]
+          params: [t]
+          answer: ['3 - 2*t', 't']
+
+  - id: linalg.systems-geometry.p05
+    difficulty: 2
+    statement: 'A lab mixes two stock solutions. One liter of stock 1 contains $2$ g of salt and $1$ g of sugar. One liter of stock 2 contains $1$ g of salt and $3$ g of sugar. How many liters of each give exactly $5$ g of salt and $10$ g of sugar? Write the column picture first.'
+    hints:
+      - >-
+        Each stock is a column vector (salt, sugar). The unknowns are the liters $c_1$ and $c_2$.
+      - >-
+        Solve $2c_1 + c_2 = 5$, $c_1 + 3c_2 = 10$.
+    steps:
+      - math: 'c_1\begin{bmatrix} 2 \\ 1 \end{bmatrix} + c_2\begin{bmatrix} 1 \\ 3 \end{bmatrix} = \begin{bmatrix} 5 \\ 10 \end{bmatrix}'
+        why: The column picture. Each liter of a stock adds its column to the total.
+      - math: 'c_2 = 5 - 2c_1,\quad c_1 + 3(5 - 2c_1) = 10 \Rightarrow -5c_1 = -5'
+        why: Solve the salt equation for $c_2$ and substitute into the sugar equation.
+      - math: 'c_1 = 1,\quad c_2 = 3'
+        why: Back-substitute. Check sugar, $1 + 9 = 10$.
+    answer: '$1$ liter of stock 1 and $3$ liters of stock 2.'
+    commonMistakes:
+      - >-
+        Writing the rows as the stocks, so the first equation reads $2c_1 + 1c_2$ for stock 1 alone. Each equation is one ingredient, each column is one stock.
+    verify:
+      type: matrix
+      op: solve
+      A: [[2, 1], [1, 3]]
+      b: [5, 10]
+      answer: [1, 3]
+
+  - id: linalg.systems-geometry.p06
+    difficulty: 2
+    statement: 'Find the value of $h$ for which the three lines $x + y = 4$, $2x - y = 5$, $x + 2y = h$ pass through one common point. What is the point?'
+    hints:
+      - >-
+        The first two lines have different slopes, so they meet in exactly one point. Find it.
+      - >-
+        The third line must pass through that point.
+    steps:
+      - math: '3x = 9 \Rightarrow x = 3,\quad y = 1'
+        why: Add the first two equations, then back-substitute.
+      - math: 'h = 3 + 2(1) = 5'
+        why: Put $(3, 1)$ into the third equation.
+        expr: '3 + 2*1'
+    answer: '$h = 5$; all three lines meet at $(3, 1)$.'
+    commonMistakes:
+      - >-
+        Solving with the first and third equations and the second and third separately, then getting stuck. Use the two equations without $h$ first.
+    verify:
+      type: multi
+      parts:
+        - type: value
+          expr: '3 + 2*1'
+          value: 5
+        - type: matrix
+          op: solve
+          A: [[1, 1], [2, -1], [1, 2]]
+          b: [4, 5, 5]
+          answer: [3, 1]
+
+  - id: linalg.systems-geometry.p07
+    difficulty: 2
+    statement: 'A temperature sensor is modeled as $V = a + bT$ (volts, with $T$ in degrees Celsius). At $T = 20$ it reads $1.40$ V and at $T = 70$ it reads $2.40$ V. Set up the $2 \times 2$ system for $a$ and $b$ and solve it.'
+    hints:
+      - >-
+        Each reading gives one equation: $a + 20b = 1.40$ and $a + 70b = 2.40$.
+      - >-
+        Subtract the first equation from the second to remove $a$.
+    steps:
+      - math: '50b = 1.00 \Rightarrow b = 0.02'
+        why: Subtracting removes $a$. The sensitivity is $0.02$ V per degree.
+      - math: 'a = 1.40 - 20(0.02) = 1.00'
+        why: Back-substitute into the first equation.
+    answer: '$a = 1.00$ V and $b = 0.02$ V per degree, so $V = 1.00 + 0.02T$.'
+    commonMistakes:
+      - >-
+        Writing the unknowns as $T$ and $V$. Here $T$ and $V$ are known data; the unknowns are the model coefficients $a$ and $b$.
+    verify:
+      type: matrix
+      op: solve
+      A: [[1, 20], [1, 70]]
+      b: ['7/5', '12/5']
+      answer: [1, '1/50']
+
+  - id: linalg.systems-geometry.p08
+    difficulty: 2
+    statement: 'Two loops share a $2\ \Omega$ resistor. Loop 1 has a $12$ V source and a $3\ \Omega$ resistor. Loop 2 has a $2\ \Omega$ resistor and no source. With clockwise mesh currents $I_1, I_2$, KVL gives $5I_1 - 2I_2 = 12$ and $-2I_1 + 4I_2 = 0$. Find the mesh currents and the current in the shared resistor.'
+    hints:
+      - >-
+        The second equation says $I_1 = 2I_2$.
+      - >-
+        Substitute into the first equation.
+    steps:
+      - math: '5(2I_2) - 2I_2 = 12 \Rightarrow 8I_2 = 12 \Rightarrow I_2 = 1.5'
+        why: Substitute $I_1 = 2I_2$ from loop 2.
+      - math: 'I_1 = 3,\quad I_1 - I_2 = 1.5'
+        why: Back-substitute. The shared resistor carries the difference of the two mesh currents.
+    answer: '$I_1 = 3$ A, $I_2 = 1.5$ A, and the shared resistor carries $1.5$ A.'
+    commonMistakes:
+      - >-
+        Adding the mesh currents for the shared resistor. Clockwise meshes run in opposite directions through a shared branch, so its current is $I_1 - I_2$.
+    verify:
+      type: matrix
+      op: solve
+      A: [[5, -2], [-2, 4]]
+      b: [12, 0]
+      answer: [3, '3/2']
+
+  - id: linalg.systems-geometry.p09
+    difficulty: 3
+    statement: 'Consider the planes $x + y + z = 6$, $x - y + 2z = 5$, $2x + 3z = h$. For which $h$ is the system consistent? For that $h$, describe the solution set and say what the three planes look like.'
+    hints:
+      - >-
+        Add the first two equations. Compare the result with the left side of the third.
+      - >-
+        If the third left side is the sum of the first two, the third right side must be the sum $6 + 5$, or the planes have no common point.
+    steps:
+      - math: '(x + y + z) + (x - y + 2z) = 2x + 3z'
+        why: The third left side is the sum of the first two.
+      - math: 'h = 6 + 5 = 11'
+        why: Any common point makes the first two sides $6$ and $5$, so it makes the third side $11$. Any other $h$ gives no solution.
+      - math: 'z = t,\quad y = \tfrac{1 + t}{2},\quad x = \tfrac{11 - 3t}{2}'
+        why: Subtracting the second equation from the first gives $2y - z = 1$. Let $z = t$, then solve for $y$ and then $x = 6 - y - z$.
+    answer: 'Consistent only for $h = 11$. Then the solutions are $(x, y, z) = \left(\tfrac{11 - 3t}{2},\ \tfrac{1 + t}{2},\ t\right)$, a line: the three planes all contain one common line, like pages of a book. For $h \ne 11$ the planes meet in pairs along three parallel lines and there is no solution.'
+    commonMistakes:
+      - >-
+        Assuming three equations in three unknowns always give exactly one point. Here the third equation adds no new information when $h = 11$.
+      - >-
+        Giving a single point such as $(4, 1, 1)$ for $h = 11$. That point is a solution, but the solution set is the whole line.
+    verify:
+      type: multi
+      parts:
+        - type: matrix
+          op: solve
+          A: [[1, 1, 1], [1, -1, 2], [2, 0, 3]]
+          b: [6, 5, 11]
+          params: [t]
+          answer: ['(11 - 3*t)/2', '(1 + t)/2', 't']
+        - type: matrix
+          op: solve
+          A: [[1, 1, 1], [1, -1, 2], [2, 0, 3]]
+          b: [6, 5, 10]
+          answer: none
+
+  - id: linalg.systems-geometry.p10
+    difficulty: 3
+    statement: 'The system $x_1 + x_2 + x_3 = 4$, $x_1 - x_3 = 1$ has the two solutions $\mathbf u = (2, 1, 1)$ and $\mathbf v = (3, -1, 2)$. Use the line through them to find a solution with $x_3 = 0$, and check it.'
+    hints:
+      - >-
+        Every point $\mathbf u + t(\mathbf v - \mathbf u)$ is a solution.
+      - >-
+        Compute $\mathbf v - \mathbf u$, write the third entry as a function of $t$, and set it to $0$.
+    steps:
+      - math: '\mathbf v - \mathbf u = (1, -2, 1),\quad \mathbf u + t(\mathbf v - \mathbf u) = (2 + t,\ 1 - 2t,\ 1 + t)'
+        why: The line through two solutions is made of solutions.
+      - math: '1 + t = 0 \Rightarrow t = -1 \Rightarrow (1, 3, 0)'
+        why: Choose $t$ so the third entry is zero.
+      - math: '1 + 3 + 0 = 4,\quad 1 - 0 = 1'
+        why: Both equations hold.
+    answer: '$(x_1, x_2, x_3) = (1, 3, 0)$, the point with $t = -1$ on the line $(2 + t,\ 1 - 2t,\ 1 + t)$.'
+    commonMistakes:
+      - >-
+        Averaging or adding the two solutions, $\mathbf u + \mathbf v = (5, 0, 3)$, which is not a solution: $5 + 0 + 3 = 8 \ne 4$. Only combinations whose weights add to $1$ stay on the line.
+    verify:
+      type: multi
+      parts:
+        - type: matrix
+          op: equal
+          mats: {A: [[1, 1, 1], [1, 0, -1]], x: [1, 3, 0], b: [4, 1]}
+          expr: 'A*x - b'
+          answer: [0, 0]
+        - type: matrix
+          op: solve
+          A: [[1, 1, 1], [1, 0, -1]]
+          b: [4, 1]
+          params: [t]
+          answer: ['2 + t', '1 - 2*t', '1 + t']

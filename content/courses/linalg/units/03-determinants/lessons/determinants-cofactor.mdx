@@ -1,8 +1,180 @@
 ---
 id: linalg.determinants-cofactor
 title: Determinants by cofactor expansion
-status: planned
+status: ready
 prerequisites:
   - linalg.matrix-operations
 estMinutes: 30
+description: Compute the determinant of a square matrix with the 2 by 2 formula, cofactor expansion along any row or column, and the diagonal shortcut for triangular matrices.
+summary:
+  - label: 2 by 2 determinant
+    tex: '\det \begin{bmatrix} a & b \\ c & d \end{bmatrix} = ad - bc'
+  - label: Cofactor
+    tex: 'C_{ij} = (-1)^{i+j} \det A_{ij}'
+  - label: Expansion along row i
+    tex: '\det A = a_{i1}C_{i1} + a_{i2}C_{i2} + \cdots + a_{in}C_{in}'
+  - label: Triangular matrix
+    tex: '\det A = a_{11}a_{22}\cdots a_{nn}'
+  - label: Invertibility test
+    tex: 'A \text{ invertible} \iff \det A \ne 0'
 ---
+
+## One number per square matrix
+
+A square matrix $A$ is a map that sends $\mathbf x$ to $A\mathbf x$. The **determinant** $\det A$ is a single number that tells you how that map changes area (in 2D) or volume (in 3D), and whether it flips orientation. If $\det A = 0$, the map squashes space flat, some nonzero vector goes to $\mathbf 0$, and $A$ has no inverse.
+
+Start in 2D. The columns of $A = \begin{bmatrix} a & b \\ c & d \end{bmatrix}$ are where $\mathbf e_1$ and $\mathbf e_2$ land. The unit square goes to the parallelogram built on those two columns, and its signed area is
+
+$$
+\det A = ad - bc.
+$$
+
+The sign is $+$ when the columns keep the counterclockwise order of $\mathbf e_1, \mathbf e_2$, and $-$ when the map flips the plane over. Try the widget: drag the matrix and watch the shaded area track $\det A$.
+
+<MatrixTransform preset="general" />
+
+You already met $ad - bc$ in the $2 \times 2$ inverse formula. That was no accident: you divide by it, so it must not be $0$.
+
+## Minors and cofactors
+
+For bigger matrices we build the determinant from smaller ones.
+
+<Definition term="Minor and cofactor">
+For an $n \times n$ matrix $A$, the **minor** $A_{ij}$ is the $(n-1) \times (n-1)$ matrix left after you delete row $i$ and column $j$. The **cofactor** of entry $a_{ij}$ is
+$$
+C_{ij} = (-1)^{i+j} \det A_{ij}.
+$$
+</Definition>
+
+The factor $(-1)^{i+j}$ follows a checkerboard that starts with $+$ in the top-left corner:
+
+$$
+\begin{bmatrix} + & - & + & - \\ - & + & - & + \\ + & - & + & - \\ - & + & - & + \end{bmatrix}
+$$
+
+<Theorem name="Cofactor expansion">
+For any row $i$,
+$$
+\det A = a_{i1}C_{i1} + a_{i2}C_{i2} + \cdots + a_{in}C_{in},
+$$
+and for any column $j$,
+$$
+\det A = a_{1j}C_{1j} + a_{2j}C_{2j} + \cdots + a_{nj}C_{nj}.
+$$
+Every row and every column gives the same number.
+</Theorem>
+
+For a $3 \times 3$ matrix, expanding along the first row reads
+
+$$
+\det A = a_{11}\begin{vmatrix} a_{22} & a_{23} \\ a_{32} & a_{33} \end{vmatrix} - a_{12}\begin{vmatrix} a_{21} & a_{23} \\ a_{31} & a_{33} \end{vmatrix} + a_{13}\begin{vmatrix} a_{21} & a_{22} \\ a_{31} & a_{32} \end{vmatrix}.
+$$
+
+Why should every row give the same answer? The determinant is really defined by three rules (it is linear in each row, it changes sign when two rows swap, and $\det I = 1$), and there is only one function with those rules. Each cofactor expansion satisfies them, so each one equals that function. The next lesson uses those rules directly.
+
+<KeyIdea>
+You choose the row or column. Pick the one with the most zeros: each zero entry kills a whole cofactor you no longer need to compute. A row with a single nonzero entry turns an $n \times n$ determinant into one $(n-1) \times (n-1)$ determinant.
+</KeyIdea>
+
+## Triangular matrices
+
+If $A$ is upper triangular (all zeros below the diagonal), expand down the first column. Only $a_{11}$ survives, and its minor is again upper triangular. Repeat and you get
+
+$$
+\det A = a_{11}a_{22}\cdots a_{nn}.
+$$
+
+The same holds for lower triangular and diagonal matrices. This is the shortcut the next lesson exploits: row reduce to a triangle, then multiply the diagonal.
+
+## Cost
+
+Cofactor expansion of an $n \times n$ matrix calls $n$ determinants of size $n-1$, so the work grows like $n!$. For $n = 20$ that is about $2.4 \times 10^{18}$ products. Cofactors are for small matrices, matrices full of zeros, and matrices with symbols in them. Computers use row reduction instead.
+
+<Callout kind="tip" title="Habits for cofactor expansion">
+- **Write the checkerboard sign before the minor.** The most common error is a missing minus on $C_{12}$, $C_{21}$ or $C_{23}$.
+- **Expand along the row or column with the most zeros.** Re-expanding along a second line is also a free check of your arithmetic.
+- **Cross out the row and the column of the entry**, not just the row. The minor of an $n \times n$ matrix is $(n-1) \times (n-1)$.
+- **The diagonal shortcut works only for triangular matrices.** For a full $3 \times 3$ matrix, multiplying the diagonal gives nonsense.
+</Callout>
+
+## Worked examples
+
+<WorkedExample title="A 3 by 3 determinant two ways">
+Compute $\det A$ for $A = \begin{bmatrix} 2 & -1 & 3 \\ 1 & 4 & 0 \\ -2 & 1 & 5 \end{bmatrix}$.
+
+<Solution>
+Along row 1 the signs are $+, -, +$:
+
+$$
+\det A = 2\begin{vmatrix} 4 & 0 \\ 1 & 5 \end{vmatrix} - (-1)\begin{vmatrix} 1 & 0 \\ -2 & 5 \end{vmatrix} + 3\begin{vmatrix} 1 & 4 \\ -2 & 1 \end{vmatrix} = 2(20) + 1(5) + 3(9) = 72.
+$$
+
+Check along row 2, which has a zero. Its signs are $-, +, -$:
+
+$$
+\det A = -1\begin{vmatrix} -1 & 3 \\ 1 & 5 \end{vmatrix} + 4\begin{vmatrix} 2 & 3 \\ -2 & 5 \end{vmatrix} - 0 = -1(-8) + 4(16) = 72.
+$$
+
+Both lines agree: $\det A = 72$.
+</Solution>
+</WorkedExample>
+
+<WorkedExample title="A 4 by 4 determinant with many zeros">
+Compute $\det B$ for $B = \begin{bmatrix} 3 & 0 & 2 & -1 \\ 1 & 2 & 0 & 4 \\ 0 & 0 & 5 & 0 \\ 2 & 0 & 1 & 3 \end{bmatrix}$.
+
+<Solution>
+Row 3 has one nonzero entry, $5$, in position $(3,3)$ with sign $(-1)^{6} = +$. Delete row 3 and column 3:
+
+$$
+\det B = 5\begin{vmatrix} 3 & 0 & -1 \\ 1 & 2 & 4 \\ 2 & 0 & 3 \end{vmatrix}.
+$$
+
+The $3 \times 3$ minor has one nonzero entry in column 2, the $2$ in position $(2,2)$, sign $+$:
+
+$$
+\begin{vmatrix} 3 & 0 & -1 \\ 1 & 2 & 4 \\ 2 & 0 & 3 \end{vmatrix} = 2\begin{vmatrix} 3 & -1 \\ 2 & 3 \end{vmatrix} = 2(9 + 2) = 22.
+$$
+
+So $\det B = 5 \cdot 22 = 110$. Two small steps instead of four $3 \times 3$ determinants.
+</Solution>
+</WorkedExample>
+
+<WorkedExample title="Does a mesh circuit have a unique solution?">
+A three-loop resistor network has mesh equations $R\mathbf i = \mathbf v$ with resistance matrix (in ohms)
+
+$$
+R = \begin{bmatrix} 15 & -5 & 0 \\ -5 & 20 & -10 \\ 0 & -10 & 25 \end{bmatrix}.
+$$
+
+Show that the mesh currents are uniquely determined for every set of source voltages.
+
+<Solution>
+The system has a unique solution for every $\mathbf v$ exactly when $\det R \ne 0$. Expand along row 1, which has a zero:
+
+$$
+\det R = 15\begin{vmatrix} 20 & -10 \\ -10 & 25 \end{vmatrix} - (-5)\begin{vmatrix} -5 & -10 \\ 0 & 25 \end{vmatrix} = 15(500 - 100) + 5(-125) = 6000 - 625 = 5375.
+$$
+
+Since $\det R = 5375 \ne 0$ (units $\Omega^3$), $R$ is invertible and the currents are unique. This is typical: the mesh matrix of a resistor network is symmetric, and each diagonal entry (the total resistance around a loop) is at least the sum of the sizes of the shared-resistor entries in its row, which keeps the determinant positive in ordinary circuits.
+</Solution>
+</WorkedExample>
+
+<WorkedExample title="When is a matrix singular?">
+For which $k$ is $\begin{bmatrix} k & 2 \\ 3 & k - 1 \end{bmatrix}$ not invertible?
+
+<Solution>
+Set the determinant to zero: $k(k - 1) - 6 = k^2 - k - 6 = (k - 3)(k + 2) = 0$. So $k = 3$ or $k = -2$. For those two values the columns are parallel. For example, at $k = 3$ the columns are $(3, 3)$ and $(2, 2)$.
+</Solution>
+</WorkedExample>
+
+<Callout kind="ee" title="Where determinants show up in EE">
+- **Solvability of circuit equations.** Nodal and mesh analysis give $G\mathbf v = \mathbf i$ or $R\mathbf i = \mathbf v$. A zero determinant flags a modeling error, such as a floating node with no path to ground.
+- **Characteristic equations.** The natural frequencies of a circuit or the poles of a state-space system $\dot{\mathbf x} = A\mathbf x$ are the roots of $\det(sI - A) = 0$. With symbols in the matrix, cofactor expansion is the tool you use by hand.
+- **Network graphs.** The number of spanning trees of a network equals a cofactor of its Laplacian matrix (Kirchhoff's matrix tree theorem), the same Kirchhoff of the circuit laws.
+</Callout>
+
+## Further reading
+
+- Margalit and Rabinoff, *Interactive Linear Algebra*, [§4.2 Cofactor Expansions](https://textbooks.math.gatech.edu/ila/determinants-cofactors.html): minors, cofactors and expansion along any row or column.
+- Margalit and Rabinoff, *Interactive Linear Algebra*, [§4.1 Determinants: Definition](https://textbooks.math.gatech.edu/ila/determinants-definitions-properties.html): the defining rules behind the formulas.
+- [MIT OCW 18.06SC, Unit II: Determinants (Strang)](https://ocw.mit.edu/courses/18-06sc-linear-algebra-fall-2011/): lectures on the determinant formula and cofactors.

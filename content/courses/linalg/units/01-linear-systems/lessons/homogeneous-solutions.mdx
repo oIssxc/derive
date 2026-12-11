@@ -1,8 +1,167 @@
 ---
 id: linalg.homogeneous-solutions
 title: Homogeneous systems and the structure of solution sets
-status: planned
+status: ready
 prerequisites:
   - linalg.matrix-equation
 estMinutes: 30
+description: Solve A x = 0, write its solutions as a span in parametric vector form, and see that every solution set of A x = b is one particular solution shifted by the homogeneous solutions.
+summary:
+  - label: Homogeneous system
+    tex: 'A\mathbf{x} = \mathbf{0}\ \text{always has the trivial solution}\ \mathbf{x} = \mathbf{0}'
+  - label: Nontrivial solutions exist exactly when
+    tex: 'A\mathbf{x} = \mathbf{0}\ \text{has a free variable} \iff \text{fewer pivots than columns}'
+  - label: Parametric vector form
+    tex: '\mathbf{x} = s\,\mathbf{u} + t\,\mathbf{v} \in \operatorname{Span}\{\mathbf{u}, \mathbf{v}\}'
+  - label: Structure of a solution set
+    tex: 'A\mathbf{x} = \mathbf{b}:\quad \mathbf{x} = \mathbf{p} + \mathbf{v}_h,\quad A\mathbf{p} = \mathbf{b},\ A\mathbf{v}_h = \mathbf{0}'
 ---
+
+## The system with zero on the right
+
+A system is **homogeneous** when every right-hand side is zero: $A\mathbf{x} = \mathbf{0}$. Kirchhoff's current law at every node is homogeneous (what flows in equals what flows out, with nothing on the right). So is "find a combination of these columns that cancels to zero", which is the question behind linear independence in the next lesson.
+
+A homogeneous system is never inconsistent. The choice $\mathbf{x} = \mathbf{0}$ always works, since $A\mathbf{0} = \mathbf{0}$. This is the **trivial solution**. The only interesting question is whether there are others.
+
+In the row picture, every equation of $A\mathbf{x} = \mathbf{0}$ is a line or plane **through the origin**. They all meet at the origin. They might also share a whole line or plane through it.
+
+<Theorem name="Nontrivial solutions">
+The homogeneous equation $A\mathbf{x} = \mathbf{0}$ has a nontrivial solution if and only if it has at least one free variable, that is, if and only if $A$ has fewer pivots than columns.
+</Theorem>
+
+Why? Row reduction never produces a bad row $\left[\, 0 \ \cdots \ 0 \mid c \,\right]$ with $c \ne 0$, because the last column stays zero through every row operation. So the system is consistent, and the usual rule applies: no free variables means one solution (which must be $\mathbf{0}$), and a free variable means infinitely many.
+
+A quick count follows. An $m \times n$ matrix has at most $m$ pivots, one per row. If $n > m$ (more unknowns than equations), some column has no pivot, so $A\mathbf{x} = \mathbf{0}$ has nontrivial solutions. Four unknowns tied by three homogeneous equations always have room to move.
+
+## Parametric vector form
+
+Solve, and the answer comes out as a span. Take
+
+$$
+x_1 + 3x_2 - 2x_4 = 0, \qquad 2x_1 + 6x_2 + x_3 - x_4 = 0, \qquad -x_1 - 3x_2 + 2x_3 + 8x_4 = 0.
+$$
+
+Row-reduce the coefficient matrix (no need to carry the zero column):
+
+$$
+\begin{bmatrix} 1 & 3 & 0 & -2 \\ 2 & 6 & 1 & -1 \\ -1 & -3 & 2 & 8 \end{bmatrix} \sim \begin{bmatrix} 1 & 3 & 0 & -2 \\ 0 & 0 & 1 & 3 \\ 0 & 0 & 0 & 0 \end{bmatrix}.
+$$
+
+The pivots are in columns 1 and 3, so $x_2$ and $x_4$ are free. The rows say $x_1 = -3x_2 + 2x_4$ and $x_3 = -3x_4$. Now write the whole vector and split it by free variable:
+
+$$
+\mathbf{x} = \begin{bmatrix} -3x_2 + 2x_4 \\ x_2 \\ -3x_4 \\ x_4 \end{bmatrix} = x_2\begin{bmatrix} -3 \\ 1 \\ 0 \\ 0 \end{bmatrix} + x_4\begin{bmatrix} 2 \\ 0 \\ -3 \\ 1 \end{bmatrix}.
+$$
+
+This is the **parametric vector form**. It says the solution set is $\operatorname{Span}\{\mathbf{u}, \mathbf{v}\}$ with $\mathbf{u} = (-3, 1, 0, 0)$ and $\mathbf{v} = (2, 0, -3, 1)$: a plane through the origin in $\mathbb{R}^4$. Each free variable contributes one spanning vector, and that vector has a $1$ in its own free slot and $0$ in the other free slots, which is why the vectors never repeat each other.
+
+<Definition term="Null space (preview)">
+The set of all solutions of $A\mathbf{x} = \mathbf{0}$ is called the **null space** of $A$, written $\operatorname{Nul} A$. Parametric vector form writes it as the span of one vector per free variable. Unit 4 studies it as a subspace.
+</Definition>
+
+Always check: $A\mathbf{u}$ and $A\mathbf{v}$ should both be $\mathbf{0}$. Row 1 of $A$ times $\mathbf{u}$ is $-3 + 3 = 0$, and so on.
+
+## Nonhomogeneous systems: shift the homogeneous solutions
+
+Now put a nonzero $\mathbf{b}$ back. Suppose $\mathbf{p}$ is one solution, $A\mathbf{p} = \mathbf{b}$, and $\mathbf{x}$ is any other. By linearity,
+
+$$
+A(\mathbf{x} - \mathbf{p}) = A\mathbf{x} - A\mathbf{p} = \mathbf{b} - \mathbf{b} = \mathbf{0}.
+$$
+
+So the difference of two solutions solves the homogeneous system. Turn it around: adding any homogeneous solution to $\mathbf{p}$ gives another solution, since $A(\mathbf{p} + \mathbf{v}_h) = \mathbf{b} + \mathbf{0}$.
+
+<Theorem name="Structure of solution sets">
+Suppose $A\mathbf{x} = \mathbf{b}$ is consistent and $\mathbf{p}$ is one solution. Then the solution set of $A\mathbf{x} = \mathbf{b}$ is exactly the set of all vectors $\mathbf{x} = \mathbf{p} + \mathbf{v}_h$, where $\mathbf{v}_h$ is any solution of $A\mathbf{x} = \mathbf{0}$.
+</Theorem>
+
+Geometrically, the solutions of $A\mathbf{x} = \mathbf{b}$ are the solutions of $A\mathbf{x} = \mathbf{0}$ **translated** by $\mathbf{p}$. A line through the origin slides to a parallel line through $\mathbf{p}$. A plane through the origin slides to a parallel plane. Same shape, same directions, different position.
+
+<KeyIdea>Solving $A\mathbf{x} = \mathbf{b}$ splits into two jobs. Find one particular solution $\mathbf{p}$ (it fixes **where** the solution set sits), and solve $A\mathbf{x} = \mathbf{0}$ (it fixes the **shape**: a point, line, plane, ...). Every solution is $\mathbf{p}$ plus a homogeneous solution, and the free variables of $A$ alone set the shape, whatever $\mathbf{b}$ is.</KeyIdea>
+
+You met this pattern in differential equations: the general solution of a linear ODE is a particular solution plus the general solution of the homogeneous equation. It is the same theorem, with a differential operator playing the role of $A$.
+
+The theorem needs consistency. If $A\mathbf{x} = \mathbf{b}$ has no solution, there is nothing to shift, even though $A\mathbf{x} = \mathbf{0}$ still has its solutions.
+
+<Callout kind="tip" title="Habits for homogeneous systems">
+- **Never ask "is it consistent?"** about $A\mathbf{x} = \mathbf{0}$; it always is. Ask "is there a free variable?"
+- **More unknowns than equations** forces nontrivial solutions of $A\mathbf{x} = \mathbf{0}$. Fewer unknowns proves nothing either way.
+- **Build parametric vector form slot by slot.** Write every basic variable in terms of the free ones, list the full vector, then pull out one vector per free variable.
+- **Read $\mathbf{p}$ off the RREF by setting the free variables to $0$.** The constant column gives the particular solution, the free columns give the homogeneous directions.
+</Callout>
+
+## Worked examples
+
+<WorkedExample title="A line of solutions through the origin">
+Solve $3x_1 + 5x_2 - 4x_3 = 0$, $-3x_1 - 2x_2 + 4x_3 = 0$, $6x_1 + x_2 - 8x_3 = 0$ and describe the solution set.
+
+<Solution>
+Row-reduce: $R_2 \to R_2 + R_1$ and $R_3 \to R_3 - 2R_1$ give rows $(0, 3, 0)$ and $(0, -9, 0)$. Then $R_3 \to R_3 + 3R_2$ clears row 3:
+
+$$
+\begin{bmatrix} 3 & 5 & -4 \\ -3 & -2 & 4 \\ 6 & 1 & -8 \end{bmatrix} \sim \begin{bmatrix} 3 & 5 & -4 \\ 0 & 3 & 0 \\ 0 & 0 & 0 \end{bmatrix} \sim \begin{bmatrix} 1 & 0 & -\tfrac43 \\ 0 & 1 & 0 \\ 0 & 0 & 0 \end{bmatrix}.
+$$
+
+So $x_3$ is free, $x_2 = 0$ and $x_1 = \tfrac43 x_3$. In vector form $\mathbf{x} = x_3(\tfrac43, 0, 1)$. Scaling the direction by $3$ is allowed (it only renames the parameter): the solution set is the line $\operatorname{Span}\{(4, 0, 3)\}$ through the origin. Check row 3: $6(4) + 0 - 8(3) = 0$. ✓
+</Solution>
+</WorkedExample>
+
+<WorkedExample title="Particular plus homogeneous">
+Solve $x + 2y - z = 1$, $2x + 4y = 6$, $-x - 2y + 3z = 3$, and compare with the homogeneous system that has the same coefficients.
+
+<Solution>
+The augmented matrix reduces to
+
+$$
+\left[\begin{array}{ccc|c} 1 & 2 & -1 & 1 \\ 2 & 4 & 0 & 6 \\ -1 & -2 & 3 & 3 \end{array}\right] \sim \left[\begin{array}{ccc|c} 1 & 2 & 0 & 3 \\ 0 & 0 & 1 & 2 \\ 0 & 0 & 0 & 0 \end{array}\right].
+$$
+
+Here $y$ is free, $x = 3 - 2y$ and $z = 2$. Split the vector into a constant part and a $y$ part:
+
+$$
+\begin{bmatrix} x \\ y \\ z \end{bmatrix} = \begin{bmatrix} 3 \\ 0 \\ 2 \end{bmatrix} + y\begin{bmatrix} -2 \\ 1 \\ 0 \end{bmatrix}.
+$$
+
+The constant part $\mathbf{p} = (3, 0, 2)$ is a particular solution (it is $y = 0$). The other part is the general solution of the homogeneous system: with zeros on the right the same RREF gives $x = -2y$, $z = 0$. So the solution set is the line through the origin in direction $(-2, 1, 0)$, slid over to pass through $(3, 0, 2)$. Step through the reduction yourself below.
+</Solution>
+</WorkedExample>
+
+<RowReducer preset="infinite" />
+
+<WorkedExample title="Circulating currents in a network">
+Three nodes $A$, $B$, $C$ are joined by four branches: $i_1$ from $A$ to $B$, $i_2$ from $B$ to $C$, $i_3$ from $C$ to $A$, and $i_4$ from $A$ to $C$. Find all branch currents that satisfy Kirchhoff's current law at every node.
+
+<Solution>
+At each node, current out minus current in is zero:
+
+$$
+A:\ i_1 - i_3 + i_4 = 0, \qquad B:\ -i_1 + i_2 = 0, \qquad C:\ -i_2 + i_3 - i_4 = 0.
+$$
+
+This is homogeneous: $K\mathbf{i} = \mathbf{0}$ with $K = \begin{bmatrix} 1 & 0 & -1 & 1 \\ -1 & 1 & 0 & 0 \\ 0 & -1 & 1 & -1 \end{bmatrix}$. Adding all three rows gives $0$, so one equation is redundant. Row reduction gives
+
+$$
+K \sim \begin{bmatrix} 1 & 0 & -1 & 1 \\ 0 & 1 & -1 & 1 \\ 0 & 0 & 0 & 0 \end{bmatrix},
+$$
+
+with $i_3$ and $i_4$ free, $i_1 = i_3 - i_4$ and $i_2 = i_3 - i_4$. In parametric vector form
+
+$$
+\mathbf{i} = i_3\begin{bmatrix} 1 \\ 1 \\ 1 \\ 0 \end{bmatrix} + i_4\begin{bmatrix} -1 \\ -1 \\ 0 \\ 1 \end{bmatrix}.
+$$
+
+Each spanning vector is a **loop current**. The first circulates $A \to B \to C \to A$. The second runs out along branch 4 to $C$ and back through branches 2 and 1 against their arrows. Every current pattern that obeys KCL is a mix of these two loops. That is why mesh analysis needs exactly two unknowns here: $4$ branches minus $2$ independent node equations leaves $2$ free loop currents.
+</Solution>
+</WorkedExample>
+
+<Callout kind="ee" title="Homogeneous systems in engineering">
+- **Loop currents.** KCL alone is $K\mathbf{i} = \mathbf{0}$, and its solutions are combinations of loop currents. For a connected network with $b$ branches and $n$ nodes there are $b - n + 1$ free loop currents; that is the number of mesh equations you write.
+- **Particular plus homogeneous.** The structure theorem is the same one you used for linear ODEs and for circuit transients: a forced response plus a natural response. In both cases the natural part depends only on the system, not on the input.
+- **Mechanisms and null modes.** In a truss or a robot linkage, nonzero solutions of the homogeneous equilibrium or velocity equations are motions that cost nothing: a wobble in an under-braced frame, or a joint motion that leaves the end effector still.
+</Callout>
+
+## Further reading
+
+- Margalit and Rabinoff, *Interactive Linear Algebra*, [§2.4 Solution Sets](https://textbooks.math.gatech.edu/ila/solution-sets.html): homogeneous systems, parametric vector form and translates of spans.
+- Margalit and Rabinoff, *Interactive Linear Algebra*, [§1.3 Parametric Form](https://textbooks.math.gatech.edu/ila/parametric-form.html): reading free variables off the reduced row echelon form.
+- Gilbert Strang, [MIT OCW 18.06SC, Lectures 7 and 8: solving Ax = 0 and Ax = b](https://ocw.mit.edu/courses/18-06sc-linear-algebra-fall-2011/): pivot variables, special solutions and the complete solution.

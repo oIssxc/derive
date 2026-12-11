@@ -1,0 +1,334 @@
+topic: linalg.network-applications
+problems:
+  - id: linalg.network-applications.p01
+    difficulty: 1
+    statement: 'Balance the combustion of propane: $x_1\,\text{C}_3\text{H}_8 + x_2\,\text{O}_2 \to x_3\,\text{CO}_2 + x_4\,\text{H}_2\text{O}$.'
+    hints:
+      - >-
+        Write one equation per element (C, H, O): atoms on the left minus atoms on the right equals $0$.
+      - >-
+        The system is homogeneous with one free variable. Choose it to make all coefficients small whole numbers.
+    steps:
+      - math: '\text{C}:\ 3x_1 - x_3 = 0,\quad \text{H}:\ 8x_1 - 2x_4 = 0,\quad \text{O}:\ 2x_2 - 2x_3 - x_4 = 0'
+        why: Count each element on both sides.
+      - math: 'x_3 = 3x_1,\quad x_4 = 4x_1,\quad x_2 = \tfrac12(2x_3 + x_4) = 5x_1'
+        why: Solve with $x_1$ free.
+        check:
+          type: matrix
+          op: basis
+          space: 'null'
+          A: [[3, 0, -1, 0], [8, 0, 0, -2], [0, 2, -2, -1]]
+          answer: [[1, 5, 3, 4]]
+    answer: '$\text{C}_3\text{H}_8 + 5\,\text{O}_2 \to 3\,\text{CO}_2 + 4\,\text{H}_2\text{O}$'
+    commonMistakes:
+      - >-
+        Counting oxygen in $\text{H}_2\text{O}$ as $2$; each water molecule has one oxygen atom.
+      - >-
+        Giving the trivial solution $\mathbf{x} = \mathbf{0}$, which balances nothing.
+    verify:
+      type: matrix
+      op: basis
+      space: 'null'
+      A: [[3, 0, -1, 0], [8, 0, 0, -2], [0, 2, -2, -1]]
+      answer: [[1, 5, 3, 4]]
+
+  - id: linalg.network-applications.p02
+    difficulty: 1
+    statement: 'Find the polynomial $p(t) = c_0 + c_1 t + c_2 t^2$ whose graph passes through $(0, 1)$, $(1, 2)$ and $(2, 5)$.'
+    hints:
+      - >-
+        Each point gives one equation $c_0 + c_1 t_i + c_2 t_i^2 = y_i$.
+      - >-
+        The point at $t = 0$ gives $c_0$ immediately.
+    steps:
+      - math: 'c_0 = 1,\quad c_0 + c_1 + c_2 = 2,\quad c_0 + 2c_1 + 4c_2 = 5'
+        why: One equation per point.
+      - math: 'c_1 + c_2 = 1,\quad 2c_1 + 4c_2 = 4 \Rightarrow c_2 = 1,\ c_1 = 0'
+        why: Substitute $c_0 = 1$ and eliminate.
+        check:
+          type: matrix
+          op: solve
+          A: [[1, 0, 0], [1, 1, 1], [1, 2, 4]]
+          b: [1, 2, 5]
+          answer: [1, 0, 1]
+    answer: '$p(t) = 1 + t^2$'
+    commonMistakes:
+      - >-
+        Writing the Vandermonde rows as $(t_i^2, t_i, 1)$ and then reading the coefficients in the wrong order.
+      - >-
+        Treating $t$ as the unknown; the unknowns are the coefficients $c_0, c_1, c_2$.
+    verify:
+      type: matrix
+      op: solve
+      A: [[1, 0, 0], [1, 1, 1], [1, 2, 4]]
+      b: [1, 2, 5]
+      answer: [1, 0, 1]
+
+  - id: linalg.network-applications.p03
+    difficulty: 1
+    statement: 'A two-mesh circuit has clockwise mesh currents $i_1, i_2$. Mesh 1 has a $5$ V source and its own $1\ \Omega$ resistor; mesh 2 has a $4$ V source and its own $3\ \Omega$ resistor; the meshes share a $2\ \Omega$ resistor. Both sources push clockwise. Write $R\mathbf{i} = \mathbf{v}$ and solve.'
+    hints:
+      - >-
+        $R_{11}$ is the total resistance around mesh 1, $R_{22}$ around mesh 2, and $R_{12} = R_{21} = -2$.
+      - >-
+        Eliminate $i_1$, or use $2 \times 2$ elimination directly.
+    steps:
+      - math: '\begin{bmatrix} 3 & -2 \\ -2 & 5 \end{bmatrix}\begin{bmatrix} i_1 \\ i_2 \end{bmatrix} = \begin{bmatrix} 5 \\ 4 \end{bmatrix}'
+        why: '$R_{11} = 1 + 2$, $R_{22} = 3 + 2$, shared $2\ \Omega$ off the diagonal with a minus sign.'
+      - math: 'R_2 \to 3R_2 + 2R_1:\ 11i_2 = 22 \Rightarrow i_2 = 2,\quad 3i_1 - 4 = 5 \Rightarrow i_1 = 3'
+        why: Eliminate, then back-substitute.
+        check:
+          type: matrix
+          op: solve
+          A: [[3, -2], [-2, 5]]
+          b: [5, 4]
+          answer: [3, 2]
+    answer: '$i_1 = 3$ A, $i_2 = 2$ A; the shared resistor carries $i_1 - i_2 = 1$ A.'
+    commonMistakes:
+      - >-
+        Leaving the shared $2\ \Omega$ out of the diagonal entries; it is part of both meshes.
+      - >-
+        Using $+2$ off the diagonal; the shared resistor carries $i_1 - i_2$, which brings a minus sign.
+    verify:
+      type: matrix
+      op: solve
+      A: [[3, -2], [-2, 5]]
+      b: [5, 4]
+      answer: [3, 2]
+
+  - id: linalg.network-applications.p04
+    difficulty: 2
+    statement: 'In a resistor network, node 1 connects to ground through $1\ \Omega$ and to node 2 through $1\ \Omega$; node 2 connects to ground through $2\ \Omega$. A current source pushes $6$ A into node 1 and another pushes $1$ A into node 2. Use nodal analysis to find $v_1$ and $v_2$.'
+    hints:
+      - >-
+        Work in conductances: $1\ \Omega$ is $1$ S and $2\ \Omega$ is $\tfrac12$ S.
+      - >-
+        $G_{11}$ sums the conductances at node 1, $G_{22}$ those at node 2, and $G_{12} = G_{21}$ is minus the conductance between them.
+    steps:
+      - math: 'G = \begin{bmatrix} 2 & -1 \\ -1 & \tfrac32 \end{bmatrix},\quad \mathbf{i}_s = \begin{bmatrix} 6 \\ 1 \end{bmatrix}'
+        why: 'Node 1: $1 + 1 = 2$ S. Node 2: $1 + \tfrac12 = \tfrac32$ S.'
+      - math: 'R_2 \to 2R_2 + R_1:\ 2v_2 = 8 \Rightarrow v_2 = 4,\quad 2v_1 - 4 = 6 \Rightarrow v_1 = 5'
+        why: Eliminate $v_1$, then back-substitute.
+        check:
+          type: matrix
+          op: solve
+          A: [[2, -1], [-1, '3/2']]
+          b: [6, 1]
+          answer: [5, 4]
+      - math: '\text{node 2: } (5 - 4)/1 + 1 = 2 = 4/2'
+        why: 'KCL check: the $1$ A from node 1 plus the $1$ A source equal the $2$ A to ground.'
+    answer: '$v_1 = 5$ V, $v_2 = 4$ V'
+    commonMistakes:
+      - >-
+        Mixing resistances and conductances in one matrix, for example writing $G_{22} = 1 + 2$.
+      - >-
+        Giving the source current a minus sign; current pushed into a node goes on the right side with a plus sign.
+    verify:
+      type: matrix
+      op: solve
+      A: [[2, -1], [-1, '3/2']]
+      b: [6, 1]
+      answer: [5, 4]
+
+  - id: linalg.network-applications.p05
+    difficulty: 2
+    statement: 'Three pipes meet in a triangle of junctions $A$, $B$, $C$ with flows $x_1$ ($A \to B$), $x_2$ ($B \to C$) and $x_3$ ($A \to C$), in L/s. Water enters at $A$ at $50$ L/s and leaves at $B$ at $20$ L/s and at $C$ at $30$ L/s. Find all solutions. If no pipe may carry negative flow, what is the largest possible $x_3$?'
+    hints:
+      - >-
+        Flow in equals flow out at $A$, $B$ and $C$: three equations in three unknowns, one of them redundant.
+      - >-
+        Let the free variable be $x_3$ and find the range that keeps $x_1, x_2 \ge 0$.
+    steps:
+      - math: 'A:\ x_1 + x_3 = 50,\quad B:\ x_1 = x_2 + 20,\quad C:\ x_2 + x_3 = 30'
+        why: Conservation at each junction.
+      - math: '\left[\begin{array}{ccc|c} 1 & 0 & 1 & 50 \\ 1 & -1 & 0 & 20 \\ 0 & 1 & 1 & 30 \end{array}\right] \sim \left[\begin{array}{ccc|c} 1 & 0 & 1 & 50 \\ 0 & 1 & 1 & 30 \\ 0 & 0 & 0 & 0 \end{array}\right]'
+        why: The zero row is the redundant equation (total in $50$ = total out $50$).
+        check:
+          type: matrix
+          op: rref
+          A: [[1, 0, 1, 50], [1, -1, 0, 20], [0, 1, 1, 30]]
+          answer: [[1, 0, 1, 50], [0, 1, 1, 30], [0, 0, 0, 0]]
+      - math: '(x_1, x_2, x_3) = (50 - t,\ 30 - t,\ t),\quad 0 \le t \le 30'
+        why: '$x_2 = 30 - t \ge 0$ is the tighter limit.'
+    answer: '$(x_1, x_2, x_3) = (50 - t, 30 - t, t)$. With all flows nonnegative, $0 \le t \le 30$, so the largest $x_3$ is $30$ L/s (then $x_2 = 0$).'
+    commonMistakes:
+      - >-
+        Expecting a unique answer from three equations; one is redundant in a closed network.
+      - >-
+        Using only $x_1 \ge 0$ and answering $x_3 \le 50$; every flow must stay nonnegative.
+    verify:
+      type: matrix
+      op: solve
+      A: [[1, 0, 1], [1, -1, 0], [0, 1, 1]]
+      b: [50, 20, 30]
+      params: [t]
+      answer: ['50 - t', '30 - t', 't']
+
+  - id: linalg.network-applications.p06
+    difficulty: 2
+    statement: 'Balance photosynthesis: $x_1\,\text{CO}_2 + x_2\,\text{H}_2\text{O} \to x_3\,\text{C}_6\text{H}_{12}\text{O}_6 + x_4\,\text{O}_2$.'
+    hints:
+      - >-
+        Elements: C, O, H. Write left minus right for each.
+      - >-
+        Take $x_3$ as the free variable; it is the one that clears fractions most easily.
+    steps:
+      - math: '\text{C}:\ x_1 - 6x_3 = 0,\quad \text{O}:\ 2x_1 + x_2 - 6x_3 - 2x_4 = 0,\quad \text{H}:\ 2x_2 - 12x_3 = 0'
+        why: Count atoms.
+      - math: 'x_1 = 6x_3,\quad x_2 = 6x_3,\quad 2x_4 = 12x_3 + 6x_3 - 6x_3 \Rightarrow x_4 = 6x_3'
+        why: Back-substitute with $x_3$ free.
+        check:
+          type: matrix
+          op: basis
+          space: 'null'
+          A: [[1, 0, -6, 0], [2, 1, -6, -2], [0, 2, -12, 0]]
+          answer: [[6, 6, 1, 6]]
+    answer: '$6\,\text{CO}_2 + 6\,\text{H}_2\text{O} \to \text{C}_6\text{H}_{12}\text{O}_6 + 6\,\text{O}_2$'
+    commonMistakes:
+      - >-
+        Forgetting the six oxygen atoms inside glucose in the O equation.
+      - >-
+        Stopping at a fractional solution such as $x_1 = 1$, $x_3 = \tfrac16$; scale to whole numbers.
+    verify:
+      type: matrix
+      op: basis
+      space: 'null'
+      A: [[1, 0, -6, 0], [2, 1, -6, -2], [0, 2, -12, 0]]
+      answer: [[6, 6, 1, 6]]
+
+  - id: linalg.network-applications.p07
+    difficulty: 2
+    statement: 'A crystal oscillator''s frequency error $y$ (in ppm) is measured at three temperatures: $y = 4$ at $t = -1$, $y = 2$ at $t = 1$ and $y = 7$ at $t = 2$ (with $t$ in units of $10\,^\circ\text{C}$ from room temperature). Find the quadratic $p(t) = c_0 + c_1 t + c_2 t^2$ through these points, for use in temperature compensation.'
+    hints:
+      - >-
+        Set up the Vandermonde system with rows $(1, t_i, t_i^2)$.
+      - >-
+        Subtracting the $t = -1$ equation from the $t = 1$ equation gives $c_1$ quickly.
+    steps:
+      - math: '\begin{bmatrix} 1 & -1 & 1 \\ 1 & 1 & 1 \\ 1 & 2 & 4 \end{bmatrix}\begin{bmatrix} c_0 \\ c_1 \\ c_2 \end{bmatrix} = \begin{bmatrix} 4 \\ 2 \\ 7 \end{bmatrix}'
+        why: One row per data point.
+      - math: '2c_1 = 2 - 4 \Rightarrow c_1 = -1,\quad c_0 + c_2 = 3,\quad c_0 + 4c_2 = 9'
+        why: Row 2 minus row 1; then rows 2 and 3 with $c_1 = -1$.
+      - math: '3c_2 = 6 \Rightarrow c_2 = 2,\ c_0 = 1'
+        why: Subtract the last two equations.
+        check:
+          type: matrix
+          op: solve
+          A: [[1, -1, 1], [1, 1, 1], [1, 2, 4]]
+          b: [4, 2, 7]
+          answer: [1, -1, 2]
+    answer: '$p(t) = 1 - t + 2t^2$'
+    commonMistakes:
+      - >-
+        Writing $(-1)^2 = -1$ in the first row.
+      - >-
+        Using the temperatures in $^\circ$C ($-10, 10, 20$) in the matrix while the problem defines $t$ in units of $10\,^\circ$C.
+    verify:
+      type: matrix
+      op: solve
+      A: [[1, -1, 1], [1, 1, 1], [1, 2, 4]]
+      b: [4, 2, 7]
+      answer: [1, -1, 2]
+
+  - id: linalg.network-applications.p08
+    difficulty: 3
+    statement: 'Balance $x_1\,\text{KMnO}_4 + x_2\,\text{HCl} \to x_3\,\text{KCl} + x_4\,\text{MnCl}_2 + x_5\,\text{H}_2\text{O} + x_6\,\text{Cl}_2$.'
+    hints:
+      - >-
+        Five elements (K, Mn, O, H, Cl) and six unknowns: expect one free variable.
+      - >-
+        K, Mn and O each tie one product to $x_1$. Use $x_1$ as the free variable at first, then scale.
+    steps:
+      - math: '\text{K}:\ x_1 = x_3,\quad \text{Mn}:\ x_1 = x_4,\quad \text{O}:\ 4x_1 = x_5'
+        why: Elements that appear in only one molecule per side.
+      - math: '\text{H}:\ x_2 = 2x_5 = 8x_1,\quad \text{Cl}:\ x_2 = x_3 + 2x_4 + 2x_6 \Rightarrow 8x_1 = 3x_1 + 2x_6 \Rightarrow x_6 = \tfrac52 x_1'
+        why: Hydrogen, then chlorine.
+      - math: 'x_1 = 2:\ (2, 16, 2, 2, 8, 5)'
+        why: Clear the fraction.
+        check:
+          type: matrix
+          op: basis
+          space: 'null'
+          A: [[1, 0, -1, 0, 0, 0], [1, 0, 0, -1, 0, 0], [4, 0, 0, 0, -1, 0], [0, 1, 0, 0, -2, 0], [0, 1, -1, -2, 0, -2]]
+          answer: [[2, 16, 2, 2, 8, 5]]
+    answer: '$2\,\text{KMnO}_4 + 16\,\text{HCl} \to 2\,\text{KCl} + 2\,\text{MnCl}_2 + 8\,\text{H}_2\text{O} + 5\,\text{Cl}_2$'
+    commonMistakes:
+      - >-
+        Counting chlorine in $\text{MnCl}_2$ and $\text{Cl}_2$ as one atom each instead of two.
+      - >-
+        Stopping at $x_6 = \tfrac52$; balanced equations use whole numbers.
+    verify:
+      type: matrix
+      op: basis
+      space: 'null'
+      A: [[1, 0, -1, 0, 0, 0], [1, 0, 0, -1, 0, 0], [4, 0, 0, 0, -1, 0], [0, 1, 0, 0, -2, 0], [0, 1, -1, -2, 0, -2]]
+      answer: [[2, 16, 2, 2, 8, 5]]
+
+  - id: linalg.network-applications.p09
+    difficulty: 3
+    statement: 'A resistor ladder has three nodes. Every resistor is $1\ \Omega$: one from each node to ground, one between nodes 1 and 2, and one between nodes 2 and 3. A current source pushes $8$ A into node 1. Set up nodal analysis and find $v_1, v_2, v_3$.'
+    hints:
+      - >-
+        Node 1 touches $2$ resistors, node 2 touches $3$, node 3 touches $2$. Nodes 1 and 3 are not directly connected.
+      - >-
+        The matrix is tridiagonal; eliminate from the top down.
+    steps:
+      - math: '\begin{bmatrix} 2 & -1 & 0 \\ -1 & 3 & -1 \\ 0 & -1 & 2 \end{bmatrix}\begin{bmatrix} v_1 \\ v_2 \\ v_3 \end{bmatrix} = \begin{bmatrix} 8 \\ 0 \\ 0 \end{bmatrix}'
+        why: Conductances in S; the source enters only at node 1.
+      - math: '\left[\begin{array}{ccc|c} 2 & -1 & 0 & 8 \\ -1 & 3 & -1 & 0 \\ 0 & -1 & 2 & 0 \end{array}\right] \sim \left[\begin{array}{ccc|c} 2 & -1 & 0 & 8 \\ 0 & 5 & -2 & 8 \\ 0 & 0 & 8 & 8 \end{array}\right]'
+        why: '$R_2 \to 2R_2 + R_1$, then $R_3 \to 5R_3 + R_2$.'
+        check:
+          type: matrix
+          op: echelon
+          A: [[2, -1, 0, 8], [-1, 3, -1, 0], [0, -1, 2, 0]]
+          answer: [[2, -1, 0, 8], [0, 5, -2, 8], [0, 0, 8, 8]]
+      - math: 'v_3 = 1,\quad 5v_2 = 8 + 2 \Rightarrow v_2 = 2,\quad 2v_1 = 8 + 2 \Rightarrow v_1 = 5'
+        why: Back-substitute.
+    answer: '$v_1 = 5$ V, $v_2 = 2$ V, $v_3 = 1$ V. Check node 1: $5$ A to ground plus $3$ A to node 2 equals the $8$ A source.'
+    commonMistakes:
+      - >-
+        Putting $-1$ in positions $(1,3)$ and $(3,1)$; there is no resistor between nodes 1 and 3.
+      - >-
+        Forgetting the resistor to ground when summing conductances at a node.
+    verify:
+      type: matrix
+      op: solve
+      A: [[2, -1, 0], [-1, 3, -1], [0, -1, 2]]
+      b: [8, 0, 0]
+      answer: [5, 2, 1]
+
+  - id: linalg.network-applications.p10
+    difficulty: 3
+    statement: 'A data network has routers $A, B, C, D$ and links with flows (in Mb/s) $x_1: A \to B$, $x_2: B \to C$, $x_3: C \to D$, $x_4: D \to A$ and $x_5: A \to C$. Traffic enters at $A$ at $60$ and leaves at $B$ ($20$), $C$ ($30$) and $D$ ($10$). (a) Find the general solution. (b) If link $D \to A$ is down ($x_4 = 0$) and no flow may be negative, what values can $x_5$ take?'
+    hints:
+      - >-
+        Four conservation equations, one redundant, five unknowns: expect two free variables. Use $x_4 = s$ and $x_5 = t$.
+      - >-
+        For part (b), put $s = 0$ and require every remaining flow to be at least $0$.
+    steps:
+      - math: 'A:\ x_4 + 60 = x_1 + x_5,\quad B:\ x_1 = x_2 + 20,\quad C:\ x_2 + x_5 = x_3 + 30,\quad D:\ x_3 = x_4 + 10'
+        why: Flow in equals flow out at each router.
+      - math: '\left[\begin{array}{ccccc|c} 1 & 0 & 0 & -1 & 1 & 60 \\ 1 & -1 & 0 & 0 & 0 & 20 \\ 0 & 1 & -1 & 0 & 1 & 30 \\ 0 & 0 & 1 & -1 & 0 & 10 \end{array}\right] \sim \left[\begin{array}{ccccc|c} 1 & 0 & 0 & -1 & 1 & 60 \\ 0 & 1 & 0 & -1 & 1 & 40 \\ 0 & 0 & 1 & -1 & 0 & 10 \\ 0 & 0 & 0 & 0 & 0 & 0 \end{array}\right]'
+        why: Row-reduce; the zero row is the redundant equation.
+        check:
+          type: matrix
+          op: rref
+          A: [[1, 0, 0, -1, 1, 60], [1, -1, 0, 0, 0, 20], [0, 1, -1, 0, 1, 30], [0, 0, 1, -1, 0, 10]]
+          answer: [[1, 0, 0, -1, 1, 60], [0, 1, 0, -1, 1, 40], [0, 0, 1, -1, 0, 10], [0, 0, 0, 0, 0, 0]]
+      - math: '\mathbf{x} = (60 + s - t,\ 40 + s - t,\ 10 + s,\ s,\ t)'
+        why: Read off the basic variables with $x_4 = s$, $x_5 = t$.
+      - math: 's = 0:\ 60 - t \ge 0,\ 40 - t \ge 0,\ t \ge 0 \Rightarrow 0 \le t \le 40'
+        why: All flows nonnegative; $x_2$ gives the tighter bound.
+    answer: '(a) $\mathbf{x} = (60 + s - t,\ 40 + s - t,\ 10 + s,\ s,\ t)$. (b) $0 \le x_5 \le 40$ Mb/s.'
+    commonMistakes:
+      - >-
+        Writing the external traffic on the wrong side: traffic leaving at $B$ adds to the outflow, so $x_1 = x_2 + 20$.
+      - >-
+        Answering $x_5 \le 60$ from $x_1 \ge 0$ alone; $x_2 = 40 - t \ge 0$ is stricter.
+    verify:
+      type: matrix
+      op: solve
+      A: [[1, 0, 0, -1, 1], [1, -1, 0, 0, 0], [0, 1, -1, 0, 1], [0, 0, 1, -1, 0]]
+      b: [60, 20, 30, 10]
+      params: [s, t]
+      answer: ['60 + s - t', '40 + s - t', '10 + s', 's', 't']

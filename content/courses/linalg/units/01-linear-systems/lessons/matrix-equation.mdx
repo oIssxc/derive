@@ -1,9 +1,158 @@
 ---
 id: linalg.matrix-equation
 title: The matrix equation Ax = b
-status: planned
+status: ready
 prerequisites:
   - linalg.vector-equations
   - linalg.solution-sets
 estMinutes: 30
+description: Read the product Ax as a combination of the columns of A, see that a system, a vector equation and Ax = b are one problem, and decide when Ax = b can be solved for every right-hand side.
+summary:
+  - label: Column picture of Ax
+    tex: 'A\mathbf{x} = x_1\mathbf{a}_1 + x_2\mathbf{a}_2 + \cdots + x_n\mathbf{a}_n'
+  - label: Three forms of one problem
+    tex: 'A\mathbf{x} = \mathbf{b} \iff x_1\mathbf{a}_1 + \cdots + x_n\mathbf{a}_n = \mathbf{b} \iff \left[\,A \mid \mathbf{b}\,\right]'
+  - label: Solvable exactly when
+    tex: 'A\mathbf{x} = \mathbf{b}\ \text{consistent} \iff \mathbf{b} \in \operatorname{Span}\{\mathbf{a}_1, \dots, \mathbf{a}_n\}'
+  - label: Solvable for every b
+    tex: '\text{columns span } \mathbb{R}^m \iff \text{a pivot in every row of } A'
+  - label: Linearity
+    tex: 'A(\mathbf{u} + \mathbf{v}) = A\mathbf{u} + A\mathbf{v},\quad A(c\mathbf{u}) = c\,A\mathbf{u}'
 ---
+
+## A matrix times a vector
+
+In the last lessons a system had two faces: rows of equations, and a vector equation that mixes columns. The matrix equation $A\mathbf{x} = \mathbf{b}$ is a compact way to write the column face, and it is the notation the rest of the course runs on.
+
+<Definition term="Matrix-vector product">
+Let $A$ be an $m \times n$ matrix with columns $\mathbf{a}_1, \dots, \mathbf{a}_n$ in $\mathbb{R}^m$, and let $\mathbf{x}$ be in $\mathbb{R}^n$. Then
+$$
+A\mathbf{x} = \begin{bmatrix} \mathbf{a}_1 & \mathbf{a}_2 & \cdots & \mathbf{a}_n \end{bmatrix} \begin{bmatrix} x_1 \\ x_2 \\ \vdots \\ x_n \end{bmatrix} = x_1\mathbf{a}_1 + x_2\mathbf{a}_2 + \cdots + x_n\mathbf{a}_n.
+$$
+The product is defined only when the number of columns of $A$ equals the number of entries of $\mathbf{x}$. The result lives in $\mathbb{R}^m$, one entry per row.
+</Definition>
+
+So $A\mathbf{x}$ is a **linear combination of the columns of $A$**, and the entries of $\mathbf{x}$ are the weights. Picture each column as an arrow. The vector $\mathbf{x}$ says how far to walk along each arrow, tip to tail. Where you end up is $A\mathbf{x}$.
+
+For example,
+
+$$
+\begin{bmatrix} 1 & 2 & -1 \\ 0 & -5 & 3 \end{bmatrix} \begin{bmatrix} 4 \\ 3 \\ 7 \end{bmatrix} = 4\begin{bmatrix} 1 \\ 0 \end{bmatrix} + 3\begin{bmatrix} 2 \\ -5 \end{bmatrix} + 7\begin{bmatrix} -1 \\ 3 \end{bmatrix} = \begin{bmatrix} 3 \\ 6 \end{bmatrix}.
+$$
+
+## The row-column rule
+
+By hand it is usually faster to compute one entry at a time. Entry $i$ of $A\mathbf{x}$ collects the $i$-th entry of every column, weighted by $x_1, \dots, x_n$. That is the dot product of **row $i$ of $A$** with $\mathbf{x}$:
+
+$$
+(A\mathbf{x})_i = a_{i1}x_1 + a_{i2}x_2 + \cdots + a_{in}x_n.
+$$
+
+Check it on the example: row 1 gives $4 + 6 - 7 = 3$ and row 2 gives $0 - 15 + 21 = 6$. Same answer. The two rules are the same sum, grouped two ways: by columns (geometry) or by rows (arithmetic).
+
+## One problem, three notations
+
+Write the system $x_1 + 2x_2 - x_3 = 3$, $-5x_2 + 3x_3 = 6$ three ways:
+
+$$
+\begin{bmatrix} 1 & 2 & -1 \\ 0 & -5 & 3 \end{bmatrix}\begin{bmatrix} x_1 \\ x_2 \\ x_3 \end{bmatrix} = \begin{bmatrix} 3 \\ 6 \end{bmatrix}, \qquad x_1\begin{bmatrix} 1 \\ 0 \end{bmatrix} + x_2\begin{bmatrix} 2 \\ -5 \end{bmatrix} + x_3\begin{bmatrix} -1 \\ 3 \end{bmatrix} = \begin{bmatrix} 3 \\ 6 \end{bmatrix}, \qquad \left[\begin{array}{ccc|c} 1 & 2 & -1 & 3 \\ 0 & -5 & 3 & 6 \end{array}\right].
+$$
+
+<Theorem name="Equivalent forms">
+If $A$ is $m \times n$ with columns $\mathbf{a}_1, \dots, \mathbf{a}_n$ and $\mathbf{b}$ is in $\mathbb{R}^m$, then the matrix equation $A\mathbf{x} = \mathbf{b}$, the vector equation $x_1\mathbf{a}_1 + \cdots + x_n\mathbf{a}_n = \mathbf{b}$ and the linear system with augmented matrix $\left[\, A \mid \mathbf{b} \,\right]$ all have exactly the same solutions.
+</Theorem>
+
+You think in whichever form helps, and you **compute** with the augmented matrix. In particular, $A\mathbf{x} = \mathbf{b}$ has a solution exactly when $\mathbf{b}$ is a linear combination of the columns of $A$, that is, when $\mathbf{b}$ is in the span of the columns.
+
+## When can every b be reached?
+
+Often $A$ is fixed by the hardware and $\mathbf{b}$ changes: a circuit with different source voltages, a mixer asked for different target blends. Then the useful question is whether $A\mathbf{x} = \mathbf{b}$ has a solution **for every** $\mathbf{b}$.
+
+<Theorem name="Solvable for every right-hand side">
+For an $m \times n$ matrix $A$, these statements are all true or all false:
+1. For each $\mathbf{b}$ in $\mathbb{R}^m$, the equation $A\mathbf{x} = \mathbf{b}$ has a solution.
+2. Each $\mathbf{b}$ in $\mathbb{R}^m$ is a linear combination of the columns of $A$.
+3. The columns of $A$ span $\mathbb{R}^m$.
+4. $A$ has a pivot position in every row.
+</Theorem>
+
+Why does 4 matter? Row-reduce $\left[\, A \mid \mathbf{b} \,\right]$. If some row of the echelon form of $A$ is all zeros, that row of the augmented matrix reads $0 = (\text{some combination of } b_1, \dots, b_m)$. Pick a $\mathbf{b}$ that makes the right side nonzero and the system is inconsistent. If every row has a pivot, no such row can appear, so every $\mathbf{b}$ works.
+
+Note the theorem is about the **coefficient matrix** $A$, not the augmented matrix. A pivot in the last column of $\left[\, A \mid \mathbf{b} \,\right]$ is bad news, not good.
+
+<KeyIdea>$A\mathbf{x}$ is a combination of the columns of $A$. So "can I solve $A\mathbf{x} = \mathbf{b}$?" is the same as "can I build $\mathbf{b}$ from the columns?", and "can I solve it for every $\mathbf{b}$?" is the same as "do the columns span $\mathbb{R}^m$?", which row reduction answers by checking for a pivot in every row.</KeyIdea>
+
+A quick count: an $m \times n$ matrix has at most $n$ pivots. If $n < m$ (fewer columns than rows) it cannot have a pivot in every row, so some $\mathbf{b}$ is out of reach. Two arrows can never span $\mathbb{R}^3$.
+
+## Linearity
+
+The product respects sums and scalar multiples:
+
+$$
+A(\mathbf{u} + \mathbf{v}) = A\mathbf{u} + A\mathbf{v}, \qquad A(c\mathbf{u}) = c\,(A\mathbf{u}).
+$$
+
+Both follow from the row-column rule, entry by entry. This is the reason the word **linear** keeps appearing, and it is the property behind superposition in circuits: the response to two sources together is the sum of the responses to each.
+
+<Callout kind="tip" title="Habits for Ax = b">
+- **Check sizes first.** $A$ is $m \times n$, $\mathbf{x}$ needs $n$ entries, $A\mathbf{x}$ and $\mathbf{b}$ have $m$ entries. "Rows of $A$ = equations, columns of $A$ = unknowns."
+- **Compute by rows, think by columns.** Use the row-column rule for arithmetic, and the column picture to reason about existence.
+- **Pivot in every row is a test on $A$ alone.** For a fixed $\mathbf{b}$, row-reduce $\left[\, A \mid \mathbf{b} \,\right]$ and look for a row $\left[\, 0 \ \cdots \ 0 \mid c \,\right]$ with $c \ne 0$.
+- **Carry $\mathbf{b}$ as symbols** ($b_1, b_2, b_3$) when asked "for which $\mathbf{b}$". The zero rows of $A$ then give the conditions on $\mathbf{b}$.
+</Callout>
+
+## Worked examples
+
+<WorkedExample title="Which right-hand sides work?">
+Let $A = \begin{bmatrix} 1 & 2 & 1 \\ 2 & 5 & 0 \\ 3 & 7 & 1 \end{bmatrix}$. Is $A\mathbf{x} = \mathbf{b}$ consistent for every $\mathbf{b}$ in $\mathbb{R}^3$? If not, describe the $\mathbf{b}$ that work.
+
+<Solution>
+Row-reduce with a general right-hand side. $R_2 \to R_2 - 2R_1$ and $R_3 \to R_3 - 3R_1$, then $R_3 \to R_3 - R_2$:
+
+$$
+\left[\begin{array}{ccc|c} 1 & 2 & 1 & b_1 \\ 2 & 5 & 0 & b_2 \\ 3 & 7 & 1 & b_3 \end{array}\right] \sim \left[\begin{array}{ccc|c} 1 & 2 & 1 & b_1 \\ 0 & 1 & -2 & b_2 - 2b_1 \\ 0 & 0 & 0 & b_3 - b_1 - b_2 \end{array}\right].
+$$
+
+Row 3 of $A$ has no pivot, so the answer is no. The system is consistent exactly when $b_3 - b_1 - b_2 = 0$, that is, $b_3 = b_1 + b_2$. The columns span only the plane $b_1 + b_2 - b_3 = 0$ in $\mathbb{R}^3$. That makes sense: row 3 of $A$ is row 1 plus row 2, so whatever $A\mathbf{x}$ is, its third entry is the sum of the first two. For instance $\mathbf{b} = (1, 1, 2)$ is reachable but $(1, 1, 0)$ is not.
+</Solution>
+</WorkedExample>
+
+<WorkedExample title="Two columns cannot fill space">
+Can $\begin{bmatrix} 1 & 4 \\ -2 & 0 \\ 3 & 5 \end{bmatrix}\mathbf{x} = \mathbf{b}$ be solved for every $\mathbf{b}$ in $\mathbb{R}^3$?
+
+<Solution>
+No, without any arithmetic. The matrix is $3 \times 2$, so it has at most $2$ pivots and cannot have one in each of its $3$ rows. Geometrically, the combinations $x_1\mathbf{a}_1 + x_2\mathbf{a}_2$ of two vectors fill at most a plane through the origin, and a plane is not all of $\mathbb{R}^3$.
+</Solution>
+</WorkedExample>
+
+<WorkedExample title="Mesh equations of a two-loop circuit">
+A $10$ V source drives loop 1, which contains a $2\ \Omega$ resistor. Loop 2 contains a $4\ \Omega$ resistor and no source. The loops share a $2\ \Omega$ resistor. With clockwise mesh currents $i_1, i_2$, write Kirchhoff's voltage law as $R\mathbf{i} = \mathbf{v}$, read the columns, and solve.
+
+<Solution>
+Around loop 1 the drops are $2i_1$ and $2(i_1 - i_2)$ across the shared resistor, which must equal $10$. Around loop 2 the drops are $4i_2$ and $2(i_2 - i_1)$, which must equal $0$:
+
+$$
+\begin{bmatrix} 4 & -2 \\ -2 & 6 \end{bmatrix} \begin{bmatrix} i_1 \\ i_2 \end{bmatrix} = \begin{bmatrix} 10 \\ 0 \end{bmatrix}.
+$$
+
+The column picture has a physical meaning. Column 1, $(4, -2)$, is the voltage that $1$ A of mesh current $i_1$ alone produces around each loop. Column 2 is the same for $i_2$. So $R\mathbf{i}$ is "$i_1$ times the effect of mesh 1 plus $i_2$ times the effect of mesh 2", which is superposition.
+
+Row-reduce: $R_2 \to 2R_2 + R_1$ gives $10 i_2 = 10$, so $i_2 = 1$ A. Then $4i_1 - 2 = 10$ gives $i_1 = 3$ A. The shared resistor carries $i_1 - i_2 = 2$ A. Check row 2: $-6 + 6 = 0$. ✓ Since $R$ has a pivot in both rows, this circuit has a unique answer for any pair of source voltages.
+</Solution>
+</WorkedExample>
+
+Try the same kind of system step by step below (it uses slightly different resistor values).
+
+<RowReducer preset="circuit" />
+
+<Callout kind="ee" title="Ax = b in engineering">
+- **Circuit analysis.** Mesh analysis gives $R\mathbf{i} = \mathbf{v}$ and nodal analysis gives $G\mathbf{v} = \mathbf{i}$. Simulators such as SPICE build exactly these matrices and solve them, thousands of unknowns at a time.
+- **Superposition is linearity.** $A(\mathbf{u} + \mathbf{v}) = A\mathbf{u} + A\mathbf{v}$ is why you may turn sources on one at a time and add the results, in circuits, in linear amplifiers and in structural loads.
+- **Actuators and reachability.** If the columns of $A$ are the effects of each actuator (motors, heaters, speakers) on the outputs you care about, "pivot in every row" means every combination of outputs can be commanded. Fewer actuators than outputs means some targets are out of reach.
+</Callout>
+
+## Further reading
+
+- Margalit and Rabinoff, *Interactive Linear Algebra*, [§2.3 Matrix Equations](https://textbooks.math.gatech.edu/ila/matrix-equations.html): the column picture of $A\mathbf{x}$ and when $A\mathbf{x} = \mathbf{b}$ is consistent for every $\mathbf{b}$.
+- Boyd and Vandenberghe, [VMLS ch. 6 and 8, matrices and linear equations](https://web.stanford.edu/~boyd/vmls/): matrix-vector products as models, with many engineering examples.
+- Gilbert Strang, [MIT OCW 18.06SC, Lecture 1: the geometry of linear equations](https://ocw.mit.edu/courses/18-06sc-linear-algebra-fall-2011/): the row picture and the column picture side by side.

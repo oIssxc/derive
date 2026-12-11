@@ -1,9 +1,140 @@
 ---
 id: linalg.invertible-matrix-theorem
 title: The invertible matrix theorem
-status: planned
+status: ready
 prerequisites:
   - linalg.matrix-inverse
   - linalg.linear-independence
 estMinutes: 30
+description: Tie together a dozen facts about a square matrix (pivots, independence, spanning, one-to-one, onto, inverses) into one theorem, so that checking any one of them settles all the others.
+summary:
+  - label: Square matrices only
+    tex: 'A \text{ is } n \times n'
+  - label: The core chain
+    tex: 'A \text{ invertible} \iff n \text{ pivots} \iff A\mathbf x = \mathbf 0 \text{ only for } \mathbf x = \mathbf 0 \iff A\mathbf x = \mathbf b \text{ solvable for all } \mathbf b'
+  - label: One-sided is enough
+    tex: 'CA = I \text{ or } AD = I \implies A^{-1} = C = D'
+  - label: Inverse map
+    tex: 'T(\mathbf x) = A\mathbf x \text{ invertible} \iff T^{-1}(\mathbf y) = A^{-1}\mathbf y'
 ---
+
+## All or nothing
+
+For a square matrix, the questions from Unit 1 and this unit stop being separate. Think about what a $2 \times 2$ matrix can do to the plane. Either the image of the unit square is a genuine parallelogram, or it collapses onto a line or a point. There is no third option.
+
+<MatrixTransform preset="general" />
+
+If the square stays a parallelogram, the columns point in different directions. Then they span the plane, every output is reached, no two inputs collide, and the map can be undone. If the square collapses, all of those fail together. The invertible matrix theorem says this same all-or-nothing picture holds for every $n \times n$ matrix.
+
+## Why square matters
+
+The engine behind the theorem is one counting fact. An $n \times n$ matrix has $n$ rows and $n$ columns, and each pivot uses up one of each. So:
+
+$$
+\text{pivot in every column} \iff n \text{ pivots} \iff \text{pivot in every row}.
+$$
+
+A pivot in every column is the "one-to-one" condition. A pivot in every row is the "onto" condition. For a square matrix they are the same condition. For a rectangular matrix they are not: a $3 \times 2$ matrix can be one-to-one but never onto, and a $2 \times 3$ matrix can be onto but never one-to-one.
+
+<Theorem name="The invertible matrix theorem">
+Let $A$ be an $n \times n$ matrix. The following statements are all equivalent: either every one is true or every one is false.
+
+1. $A$ is invertible.
+2. $A$ is row equivalent to $I_n$.
+3. $A$ has $n$ pivot positions.
+4. $A\mathbf x = \mathbf 0$ has only the trivial solution.
+5. The columns of $A$ are linearly independent.
+6. The map $\mathbf x \mapsto A\mathbf x$ is one-to-one.
+7. $A\mathbf x = \mathbf b$ has at least one solution for every $\mathbf b$ in $\mathbb R^n$.
+8. The columns of $A$ span $\mathbb R^n$.
+9. The map $\mathbf x \mapsto A\mathbf x$ is onto $\mathbb R^n$.
+10. There is an $n \times n$ matrix $C$ with $CA = I$.
+11. There is an $n \times n$ matrix $D$ with $AD = I$.
+12. $A^{\mathsf T}$ is invertible.
+</Theorem>
+
+**How the pieces connect.** Statements 3, 4, 5, 6 are all "a pivot in every column". Statements 3, 7, 8, 9 are all "a pivot in every row". Statement 2 is "$n$ pivots" in reduced form, and row-reducing $[A \mid I]$ to $[I \mid A^{-1}]$ shows 2 gives 1. If $CA = I$ then $A\mathbf x = \mathbf 0$ forces $\mathbf x = CA\mathbf x = \mathbf 0$, which is 4. If $AD = I$ then $\mathbf x = D\mathbf b$ solves $A\mathbf x = \mathbf b$, which is 7. And $(A^{\mathsf T})^{-1} = (A^{-1})^{\mathsf T}$ links 12 to 1. Unit 3 adds one more line to the list: $\det A \ne 0$.
+
+<KeyIdea>
+For a square matrix, one-to-one and onto come as a pair. Prove whichever is easiest (often "$A\mathbf x = \mathbf 0$ has only the zero solution", or "there are $n$ pivots") and you get every other statement for free, including the existence of $A^{-1}$.
+</KeyIdea>
+
+## Using the theorem
+
+The theorem is most useful in two directions.
+
+- **Finding out the answer fast.** To decide whether $A\mathbf x = \mathbf b$ is solvable for every $\mathbf b$, you do not need to try every $\mathbf b$. Count pivots once.
+- **Spotting singular matrices.** Any one failure kills invertibility. Two equal columns, a column of zeros, a row that is a sum of other rows, or a single nonzero solution of $A\mathbf x = \mathbf 0$ is enough.
+
+A useful consequence of 10 and 11: for square matrices, a one-sided inverse is automatically two-sided. If you find $C$ with $CA = I$, you may conclude $AC = I$ too, and $C = A^{-1}$.
+
+## Invertible linear maps
+
+A linear map $T:\mathbb R^n \to \mathbb R^n$ is **invertible** if there is a map $S$ with $S(T(\mathbf x)) = \mathbf x$ and $T(S(\mathbf y)) = \mathbf y$ for all vectors. If $A$ is the standard matrix of $T$, then $T$ is invertible exactly when $A$ is, and the inverse map is $S(\mathbf y) = A^{-1}\mathbf y$. A rotation by $\theta$ is undone by the rotation by $-\theta$, so $R_\theta^{-1} = R_{-\theta}$.
+
+<Callout kind="tip" title="Habits with the IMT">
+- Check that $A$ is **square** first. None of these equivalences hold for rectangular matrices.
+- Use the cheapest test available: reduce to echelon form and count pivots, or spot an obvious dependence among columns or rows.
+- To show a matrix is singular, one explicit nonzero $\mathbf x$ with $A\mathbf x = \mathbf 0$ is a complete proof.
+- Do not mix the two directions: "columns independent" and "columns span" are equivalent only because $A$ is square.
+</Callout>
+
+## Worked examples
+
+<WorkedExample title="Invertible or not, by counting pivots">
+Decide whether $A = \begin{bmatrix} 1 & 3 & 0 \\ -2 & -5 & 4 \\ 3 & 7 & -8 \end{bmatrix}$ and $B = \begin{bmatrix} 1 & -1 & 2 \\ 3 & 1 & 4 \\ 5 & -3 & 10 \end{bmatrix}$ are invertible.
+
+<Solution>
+For $A$, use $R_2 + 2R_1$ and $R_3 - 3R_1$, then $R_3 + 2R_2$:
+
+$$
+A \sim \begin{bmatrix} 1 & 3 & 0 \\ 0 & 1 & 4 \\ 0 & -2 & -8 \end{bmatrix} \sim \begin{bmatrix} 1 & 3 & 0 \\ 0 & 1 & 4 \\ 0 & 0 & 0 \end{bmatrix}.
+$$
+
+Only two pivots, so $A$ is singular. By the theorem, its columns are dependent and $A\mathbf x = \mathbf b$ fails for some $\mathbf b$.
+
+For $B$, use $R_2 - 3R_1$ and $R_3 - 5R_1$, then $R_3 - \tfrac12R_2$:
+
+$$
+B \sim \begin{bmatrix} 1 & -1 & 2 \\ 0 & 4 & -2 \\ 0 & 2 & 0 \end{bmatrix} \sim \begin{bmatrix} 1 & -1 & 2 \\ 0 & 4 & -2 \\ 0 & 0 & 1 \end{bmatrix}.
+$$
+
+Three pivots, so $B$ is invertible, and every statement of the theorem holds for $B$.
+</Solution>
+</WorkedExample>
+
+<WorkedExample title="One fact implies many">
+A $4 \times 4$ matrix $A$ has the property that $A\mathbf x = \mathbf e_1$ has two different solutions. What can you say about $A$?
+
+<Solution>
+If $\mathbf u \ne \mathbf v$ both solve it, then $A(\mathbf u - \mathbf v) = \mathbf 0$ with $\mathbf u - \mathbf v \ne \mathbf 0$. So statement 4 fails. By the theorem, all of them fail: $A$ is not invertible, its columns are dependent and do not span $\mathbb R^4$, and there is some $\mathbf b$ for which $A\mathbf x = \mathbf b$ has **no** solution at all.
+</Solution>
+</WorkedExample>
+
+<WorkedExample title="A floating circuit has a singular conductance matrix">
+Three nodes are joined in a triangle by $1$ S conductances, with no connection to ground. Nodal analysis gives $G\mathbf v = \mathbf i$, where $\mathbf i$ holds currents injected at the nodes. Show that $G = \begin{bmatrix} 2 & -1 & -1 \\ -1 & 2 & -1 \\ -1 & -1 & 2 \end{bmatrix}$ is singular, and explain what that means physically. Then add a $1$ S conductance from node 3 to ground.
+
+<Solution>
+Each row sums to zero, so $G(1, 1, 1) = \mathbf 0$. A nonzero vector in the null space means statement 4 fails, and $G$ is singular. Physically, raising every node voltage by the same amount changes no current: the network has no voltage reference. Statement 7 fails too. Adding the three rows of $G\mathbf v = \mathbf i$ gives $0 = i_1 + i_2 + i_3$, so only current injections that sum to zero can be solved. Current that enters must leave.
+
+With the ground connection, entry $(3, 3)$ becomes $3$:
+
+$$
+G_g = \begin{bmatrix} 2 & -1 & -1 \\ -1 & 2 & -1 \\ -1 & -1 & 3 \end{bmatrix},\qquad G_g^{-1} = \frac13\begin{bmatrix} 5 & 4 & 3 \\ 4 & 5 & 3 \\ 3 & 3 & 3 \end{bmatrix}.
+$$
+
+Now the matrix is invertible and every set of injected currents gives one set of node voltages. This is why every SPICE netlist needs a ground node.
+</Solution>
+</WorkedExample>
+
+<Callout kind="ee" title="The IMT in engineering">
+- **Well-posed circuits.** A nodal or mesh matrix is invertible exactly when the circuit has a unique operating point. Floating nodes, loops of ideal voltage sources and cut-sets of ideal current sources all make the matrix singular, and simulators report "singular matrix" errors for exactly these faults.
+- **Sensor and actuator design.** With $n$ sensors measuring $n$ unknowns through $\mathbf y = A\mathbf x$, you can recover every $\mathbf x$ uniquely if and only if $A$ is invertible. One redundant sensor, a row that copies the others, ruins it.
+- **Controllability tests.** In control theory, whether a system can be steered to any state comes down to whether a certain square matrix has full rank, a direct use of the theorem.
+</Callout>
+
+## Further reading
+
+- Margalit and Rabinoff, *Interactive Linear Algebra*, [§3.6 The invertible matrix theorem](https://textbooks.math.gatech.edu/ila/invertible-matrix-thm.html).
+- Boyd and Vandenberghe, [*VMLS* ch. 11, matrix inverses (invertible matrices and their properties)](https://web.stanford.edu/~boyd/vmls/).
+- Gilbert Strang, [MIT OCW 18.06SC Linear Algebra](https://ocw.mit.edu/courses/18-06sc-linear-algebra-fall-2011/): the sessions on independence, rank and invertibility.

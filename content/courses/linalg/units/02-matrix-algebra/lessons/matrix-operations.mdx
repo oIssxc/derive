@@ -1,8 +1,174 @@
 ---
 id: linalg.matrix-operations
 title: Matrix operations and multiplication
-status: planned
+status: ready
 prerequisites:
   - linalg.matrix-of-transformation
 estMinutes: 30
+description: Add, scale, multiply and transpose matrices, and see why the product AB is defined so that it does B first and then A.
+summary:
+  - label: Product by columns
+    tex: 'AB = A\begin{bmatrix} \mathbf b_1 & \cdots & \mathbf b_p \end{bmatrix} = \begin{bmatrix} A\mathbf b_1 & \cdots & A\mathbf b_p \end{bmatrix}'
+  - label: Row-column rule
+    tex: '(AB)_{ij} = a_{i1}b_{1j} + a_{i2}b_{2j} + \dots + a_{in}b_{nj}'
+  - label: Sizes
+    tex: '(m \times n)(n \times p) = m \times p'
+  - label: Composition
+    tex: '(T_A \circ T_B)(\mathbf x) = A(B\mathbf x) = (AB)\mathbf x'
+  - label: Transpose of a product
+    tex: '(AB)^{\mathsf T} = B^{\mathsf T}A^{\mathsf T}'
 ---
+
+## Adding and scaling
+
+Matrices of the same size add entry by entry, and a scalar multiplies every entry:
+
+$$
+\begin{bmatrix} 1 & 2 \\ 3 & 4 \end{bmatrix} + \begin{bmatrix} 0 & -1 \\ 5 & 2 \end{bmatrix} = \begin{bmatrix} 1 & 1 \\ 8 & 6 \end{bmatrix},\qquad 3\begin{bmatrix} 1 & 2 \\ 3 & 4 \end{bmatrix} = \begin{bmatrix} 3 & 6 \\ 9 & 12 \end{bmatrix}.
+$$
+
+These follow the usual rules of arithmetic: $A + B = B + A$, $(A + B) + C = A + (B + C)$, $c(A + B) = cA + cB$. As maps, $(A + B)\mathbf x = A\mathbf x + B\mathbf x$: two systems fed the same input, with their outputs added. Nothing surprising happens until we multiply.
+
+## Multiplication is doing one map after another
+
+Suppose $B$ is $n \times p$ and $A$ is $m \times n$. Feed $\mathbf x$ into $B$, then feed the result into $A$:
+
+$$
+\mathbf x \ \xrightarrow{\ B\ }\ B\mathbf x \ \xrightarrow{\ A\ }\ A(B\mathbf x).
+$$
+
+The combined map is linear, so it has a matrix. We **define** $AB$ to be that matrix. To find its columns, follow the recipe from the last lesson and send in $\mathbf e_j$: first $B\mathbf e_j = \mathbf b_j$, the $j$th column of $B$, then $A\mathbf b_j$.
+
+<Definition term="Matrix product">
+If $A$ is $m \times n$ and $B$ is $n \times p$ with columns $\mathbf b_1, \dots, \mathbf b_p$, then $AB$ is the $m \times p$ matrix
+
+$$
+AB = \begin{bmatrix} A\mathbf b_1 & A\mathbf b_2 & \cdots & A\mathbf b_p \end{bmatrix}.
+$$
+
+It satisfies $(AB)\mathbf x = A(B\mathbf x)$ for every $\mathbf x$ in $\mathbb R^p$.
+</Definition>
+
+<KeyIdea>
+$AB$ means "do $B$ first, then $A$". It reads right to left, like function composition $f(g(x))$. Every rule about matrix products, including the ones that look strange, comes from this picture.
+</KeyIdea>
+
+The sizes have to chain. $B$ turns $p$ entries into $n$ entries, and $A$ must accept $n$ entries. So the inside numbers must match and the outside numbers give the size of the answer:
+
+$$
+(m \times \underline{n})(\underline{n} \times p) = m \times p.
+$$
+
+For hand work there is a faster way to get a single entry. The entry in row $i$, column $j$ of $AB$ is row $i$ of $A$ dotted with column $j$ of $B$:
+
+$$
+(AB)_{ij} = a_{i1}b_{1j} + a_{i2}b_{2j} + \dots + a_{in}b_{nj}.
+$$
+
+## Rules that change
+
+Because $AB$ is "B then A", order matters. Rotating then reflecting is usually not the same as reflecting then rotating. So in general
+
+$$
+AB \ne BA.
+$$
+
+Even when both products exist and have the same size, they usually differ. Two other habits from ordinary numbers also fail:
+
+- **Zero products.** $AB = 0$ can happen with $A \ne 0$ and $B \ne 0$. For example $\begin{bmatrix} 1 & 1 \\ 1 & 1 \end{bmatrix}\begin{bmatrix} 1 & -1 \\ -1 & 1 \end{bmatrix} = 0$: $B$ sends everything onto the line spanned by $(1, -1)$, and $A$ crushes that line to zero.
+- **No cancelling.** $AB = AC$ does not imply $B = C$ unless $A$ is invertible (next lesson).
+
+What does survive: $A(BC) = (AB)C$ (doing $C$, $B$, $A$ in turn is the same however you group it), $A(B + C) = AB + AC$, and $I_mA = A = AI_n$ for identity matrices of the right size.
+
+**Powers.** For a square matrix, $A^k = AA\cdots A$ ($k$ factors) means applying the same map $k$ times. This is how a discrete-time system steps forward: if $\mathbf x_{k+1} = A\mathbf x_k$, then $\mathbf x_k = A^k\mathbf x_0$.
+
+## The transpose
+
+<Definition term="Transpose">
+The **transpose** $A^{\mathsf T}$ of an $m \times n$ matrix $A$ is the $n \times m$ matrix whose rows are the columns of $A$: $(A^{\mathsf T})_{ij} = a_{ji}$.
+</Definition>
+
+Transposes respect sums and scalars, $(A^{\mathsf T})^{\mathsf T} = A$, and they **reverse** products:
+
+$$
+(AB)^{\mathsf T} = B^{\mathsf T}A^{\mathsf T}.
+$$
+
+The order flips because the row-column rule flips: entry $(i, j)$ of $(AB)^{\mathsf T}$ is row $j$ of $A$ dotted with column $i$ of $B$, which is row $i$ of $B^{\mathsf T}$ dotted with column $j$ of $A^{\mathsf T}$. A dot product can be written $\mathbf u \cdot \mathbf v = \mathbf u^{\mathsf T}\mathbf v$, a $1 \times 1$ matrix.
+
+<Callout kind="tip" title="Habits for multiplying">
+- Write the sizes first. If the inner numbers do not match, the product does not exist; stop.
+- Use the row-column rule for single entries and the column picture ($A$ times each column of $B$) to understand what the product means.
+- Never swap the order of a product to make the algebra easier. $AB$ and $BA$ are different maps.
+- Expand $(A + B)^2$ as $A^2 + AB + BA + B^2$, not $A^2 + 2AB + B^2$.
+</Callout>
+
+## Worked examples
+
+<WorkedExample title="A product, entry by entry">
+Compute $AB$ for $A = \begin{bmatrix} 1 & 2 \\ 3 & -1 \end{bmatrix}$ and $B = \begin{bmatrix} 4 & 0 & 1 \\ -2 & 1 & 3 \end{bmatrix}$. Does $BA$ exist?
+
+<Solution>
+Sizes: $(2 \times 2)(2 \times 3) = 2 \times 3$. Row 1 of $A$ is $(1, 2)$; dot it with each column of $B$: $4 - 4 = 0$, $0 + 2 = 2$, $1 + 6 = 7$. Row 2 is $(3, -1)$: $12 + 2 = 14$, $0 - 1 = -1$, $3 - 3 = 0$. So
+
+$$
+AB = \begin{bmatrix} 0 & 2 & 7 \\ 14 & -1 & 0 \end{bmatrix}.
+$$
+
+$BA$ would be $(2 \times 3)(2 \times 2)$. The inner numbers $3$ and $2$ do not match, so $BA$ is not defined.
+</Solution>
+</WorkedExample>
+
+<WorkedExample title="Order matters: rotate and reflect">
+Let $R = \begin{bmatrix} 0 & -1 \\ 1 & 0 \end{bmatrix}$ (rotate $90^\circ$) and $F = \begin{bmatrix} 1 & 0 \\ 0 & -1 \end{bmatrix}$ (reflect across the $x_1$-axis). Compare "rotate, then reflect" with "reflect, then rotate".
+
+<Solution>
+"Rotate, then reflect" is $FR$ (rightmost acts first):
+
+$$
+FR = \begin{bmatrix} 1 & 0 \\ 0 & -1 \end{bmatrix}\begin{bmatrix} 0 & -1 \\ 1 & 0 \end{bmatrix} = \begin{bmatrix} 0 & -1 \\ -1 & 0 \end{bmatrix}.
+$$
+
+"Reflect, then rotate" is $RF = \begin{bmatrix} 0 & 1 \\ 1 & 0 \end{bmatrix}$. The first is the reflection across the line $x_2 = -x_1$; the second is the reflection across $x_2 = x_1$. Different maps, so $FR \ne RF$. Track $\mathbf e_1$ to see it: $FR$ sends $(1, 0) \to (0, 1) \to (0, -1)$, while $RF$ sends $(1, 0) \to (1, 0) \to (0, 1)$.
+</Solution>
+</WorkedExample>
+
+<WorkedExample title="Stepping a discrete-time system">
+A cart's state is $\mathbf x = (p, v)$: position in meters and velocity in m/s. With no force and a time step of $0.1$ s, one step is $\mathbf x_{k+1} = S\mathbf x_k$ with $S = \begin{bmatrix} 1 & 0.1 \\ 0 & 1 \end{bmatrix}$. Find the matrix for two steps and the state after two steps from $\mathbf x_0 = (5, 2)$.
+
+<Solution>
+Two steps is $S$ applied twice:
+
+$$
+S^2 = \begin{bmatrix} 1 & 0.1 \\ 0 & 1 \end{bmatrix}\begin{bmatrix} 1 & 0.1 \\ 0 & 1 \end{bmatrix} = \begin{bmatrix} 1 & 0.2 \\ 0 & 1 \end{bmatrix},\qquad S^2\mathbf x_0 = \begin{bmatrix} 5 + 0.4 \\ 2 \end{bmatrix} = \begin{bmatrix} 5.4 \\ 2 \end{bmatrix}.
+$$
+
+The cart moved $0.4$ m in $0.2$ s at $2$ m/s, as expected. In the same way $S^{10} = \begin{bmatrix} 1 & 1 \\ 0 & 1 \end{bmatrix}$ is one full second.
+</Solution>
+</WorkedExample>
+
+<WorkedExample title="Transpose of a product">
+With $A$ and $B$ from the first example, check that $(AB)^{\mathsf T} = B^{\mathsf T}A^{\mathsf T}$ and explain why $A^{\mathsf T}B^{\mathsf T}$ cannot be the answer.
+
+<Solution>
+$(AB)^{\mathsf T}$ is $3 \times 2$:
+
+$$
+(AB)^{\mathsf T} = \begin{bmatrix} 0 & 14 \\ 2 & -1 \\ 7 & 0 \end{bmatrix},\qquad B^{\mathsf T}A^{\mathsf T} = \begin{bmatrix} 4 & -2 \\ 0 & 1 \\ 1 & 3 \end{bmatrix}\begin{bmatrix} 1 & 3 \\ 2 & -1 \end{bmatrix} = \begin{bmatrix} 0 & 14 \\ 2 & -1 \\ 7 & 0 \end{bmatrix}.
+$$
+
+$A^{\mathsf T}B^{\mathsf T}$ would be $(2 \times 2)(3 \times 2)$, which does not even exist. The sizes alone force the reversed order.
+</Solution>
+</WorkedExample>
+
+<Callout kind="ee" title="Products in signal chains and control">
+- **Cascaded linear stages.** If a sensor front end applies $B$ and a digital filter then applies $A$, the whole chain is the single matrix $AB$. Precomputing $AB$ saves work on every sample.
+- **State-space models.** A discrete controller runs $\mathbf x_{k+1} = A\mathbf x_k$; the response $k$ steps later is $A^k\mathbf x_0$. Stability is a question about what happens to $A^k$ as $k$ grows (Unit 5).
+- **Power and energy as products.** Sums like $\sum_i v_i i_i$ are $\mathbf v^{\mathsf T}\mathbf i$, and network power balances such as $\mathbf v^{\mathsf T}\mathbf i = 0$ (Tellegen's theorem) are matrix statements.
+</Callout>
+
+## Further reading
+
+- Margalit and Rabinoff, *Interactive Linear Algebra*, [§3.4 Matrix multiplication](https://textbooks.math.gatech.edu/ila/matrix-multiplication.html).
+- Boyd and Vandenberghe, [*VMLS* ch. 10, matrix multiplication (composition, powers, state-space)](https://web.stanford.edu/~boyd/vmls/).
+- Gilbert Strang, [MIT OCW 18.06SC Linear Algebra](https://ocw.mit.edu/courses/18-06sc-linear-algebra-fall-2011/): the session on multiplication and inverse matrices.

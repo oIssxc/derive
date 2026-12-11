@@ -1,8 +1,181 @@
 ---
 id: linalg.network-applications
 title: "Applications: circuits, networks and balancing"
-status: planned
+status: ready
 prerequisites:
   - linalg.solution-sets
 estMinutes: 30
+description: Turn conservation laws into linear systems, solve circuits by nodal and mesh analysis, find all flows in a network, balance chemical equations and fit a polynomial through data points.
+summary:
+  - label: Nodal analysis (KCL)
+    tex: 'G\mathbf{v} = \mathbf{i}_s,\quad G_{kk} = \textstyle\sum \text{conductances at node } k,\ G_{jk} = -(\text{conductance between } j, k)'
+  - label: Mesh analysis (KVL)
+    tex: 'R\mathbf{i} = \mathbf{v}_s,\quad R_{kk} = \textstyle\sum \text{resistance around mesh } k,\ R_{jk} = -(\text{shared resistance})'
+  - label: Flow conservation at a node
+    tex: '\text{flow in} = \text{flow out}'
+  - label: Balancing a reaction
+    tex: 'A\mathbf{x} = \mathbf{0},\ \text{one row per element; pick the smallest whole-number solution}'
+  - label: Interpolation
+    tex: 'n \text{ points with distinct } t_i \implies \text{exactly one polynomial of degree} \le n - 1'
 ---
+
+## Conservation laws make linear systems
+
+Most of the linear systems engineers solve are not handed over as equations. They come from a rule that says **nothing piles up**: charge does not pile up at a node, cars do not pile up at an intersection, atoms do not appear or vanish in a reaction. Each rule, written at each place it applies, gives one linear equation. Collect them and row-reduce.
+
+The same three questions from earlier lessons then have physical meaning. **Is there a solution?** (Is the network physically possible?) **Is it unique?** (Do the laws pin down the answer, or is there freedom left?) **What does the freedom look like?** (Free variables are knobs the laws do not fix.)
+
+## Nodal analysis: KCL at every node
+
+Pick one node as ground ($0$ V) and call the other node voltages $v_1, \dots, v_n$. Ohm's law says the current from node $j$ to node $k$ through a resistor $R$ is $(v_j - v_k)/R = g\,(v_j - v_k)$, where $g = 1/R$ is the conductance. Kirchhoff's current law says the currents leaving each node add to the current injected there by sources.
+
+Collect the terms and a pattern appears:
+
+<Definition term="Nodal equations">
+For a resistor network with independent current sources, KCL at the non-ground nodes gives $G\mathbf{v} = \mathbf{i}_s$. The diagonal entry $G_{kk}$ is the sum of the conductances touching node $k$. The off-diagonal entry $G_{jk}$ is minus the conductance connecting nodes $j$ and $k$ (zero if none). Entry $k$ of $\mathbf{i}_s$ is the source current pushed **into** node $k$.
+</Definition>
+
+A voltage source $V$ in series with a resistor $R$ can be swapped for a current source $V/R$ in parallel with the same $R$ (a source transformation). After that the recipe applies directly. Notice that $G$ is symmetric, because the resistor between $j$ and $k$ appears in both rows.
+
+## Mesh analysis: KVL around every mesh
+
+For a planar circuit, give each window (mesh) a clockwise current $i_1, \dots, i_m$. A resistor on the border between meshes $j$ and $k$ carries $i_j - i_k$. KVL around each mesh says the resistor drops add up to the source voltages that push the mesh current forward. You did one of these in the matrix equation lesson; the general recipe is the mirror image of the nodal one:
+
+$$
+R\mathbf{i} = \mathbf{v}_s, \qquad R_{kk} = \text{total resistance around mesh } k, \qquad R_{jk} = -\big(\text{resistance shared by meshes } j \text{ and } k\big).
+$$
+
+Nodal analysis has one unknown per node (minus ground). Mesh analysis has one unknown per independent loop. In the homogeneous systems lesson these loops showed up as the free variables of KCL. Use whichever method gives the smaller system.
+
+## Flow networks
+
+A flow network is a set of nodes (junctions) joined by branches that carry a flow: cars per hour, liters per second, packets per second, amps. The rule is the same as KCL.
+
+<KeyIdea>At every node, **flow in = flow out**. Write that once per node and you have a linear system. Free variables mean the measurements do not fix every branch: there are loops in the network where flow can circulate without changing anything at the nodes. Physical limits (flows cannot be negative, pipes have capacities) then turn the free variables into a range of allowed values.</KeyIdea>
+
+When the network is closed (everything that enters eventually leaves), one node equation is always redundant. Adding all the equations gives total inflow equals total outflow, which you can check as a sanity test.
+
+## Balancing chemical equations
+
+A balanced reaction has the same number of atoms of each element on both sides. Give each molecule an unknown coefficient $x_1, x_2, \dots$, and write one equation per element. Every equation has zero on the right, so the system is **homogeneous**: $A\mathbf{x} = \mathbf{0}$. It always has the useless trivial solution. A real reaction has a free variable, and any nonzero multiple of a solution also balances. Pick the multiple that makes all coefficients the smallest positive whole numbers.
+
+## Polynomial interpolation
+
+Given data points $(t_1, y_1), \dots, (t_n, y_n)$, look for a polynomial $p(t) = c_0 + c_1 t + \cdots + c_{n-1}t^{n-1}$ through all of them. Each point gives one equation, and the unknowns $c_0, \dots, c_{n-1}$ appear linearly, even though $p$ is not a linear function of $t$:
+
+$$
+\begin{bmatrix} 1 & t_1 & t_1^2 & \cdots & t_1^{n-1} \\ 1 & t_2 & t_2^2 & \cdots & t_2^{n-1} \\ \vdots & & & & \vdots \\ 1 & t_n & t_n^2 & \cdots & t_n^{n-1} \end{bmatrix}\begin{bmatrix} c_0 \\ c_1 \\ \vdots \\ c_{n-1} \end{bmatrix} = \begin{bmatrix} y_1 \\ y_2 \\ \vdots \\ y_n \end{bmatrix}.
+$$
+
+The matrix is called a **Vandermonde matrix**.
+
+<Theorem name="Unique interpolating polynomial">
+If $t_1, \dots, t_n$ are distinct, there is exactly one polynomial of degree at most $n - 1$ through the $n$ points $(t_i, y_i)$. Equivalently, the Vandermonde matrix has a pivot in every row and every column.
+</Theorem>
+
+Why? If two such polynomials existed, their difference would have degree at most $n - 1$ and $n$ roots $t_1, \dots, t_n$. A nonzero polynomial of that degree has at most $n - 1$ roots, so the difference is zero. That makes the homogeneous system have only the trivial solution, so every column has a pivot; the matrix is square, so every row does too.
+
+<Callout kind="tip" title="Habits for applied systems">
+- **Fix directions and signs first.** Draw an arrow on every branch and pick "out minus in" (or "in = out") once. Most wrong answers are sign errors made before any algebra.
+- **Count before solving.** Unknowns minus independent equations is the number of free variables. In a connected network, one node equation is redundant.
+- **Interpret negative answers.** A negative current or flow means the true direction is opposite the arrow you drew. A negative coefficient in a reaction means a substance is on the wrong side.
+- **Check with the original law.** Plug the answer back into one KCL or atom-count equation you did not use in the last step.
+</Callout>
+
+## Worked examples
+
+<WorkedExample title="Nodal analysis of a two-node circuit">
+A $12$ V source in series with $2\ \Omega$ feeds node 1. Node 1 connects to ground through $4\ \Omega$ and to node 2 through $2\ \Omega$. Node 2 connects to ground through $2\ \Omega$. Find the node voltages.
+
+<Solution>
+Transform the source: $12$ V behind $2\ \Omega$ is a current source of $12/2 = 6$ A into node 1, with $2\ \Omega$ ($g = \tfrac12$ S) to ground. Now apply the recipe. Node 1 touches $\tfrac12 + \tfrac14 + \tfrac12 = \tfrac54$ S; node 2 touches $\tfrac12 + \tfrac12 = 1$ S; they share $\tfrac12$ S:
+
+$$
+\begin{bmatrix} \tfrac54 & -\tfrac12 \\ -\tfrac12 & 1 \end{bmatrix}\begin{bmatrix} v_1 \\ v_2 \end{bmatrix} = \begin{bmatrix} 6 \\ 0 \end{bmatrix}.
+$$
+
+Row 2 gives $v_2 = \tfrac12 v_1$. Then row 1 is $\tfrac54 v_1 - \tfrac14 v_1 = v_1 = 6$, so $v_1 = 6$ V and $v_2 = 3$ V.
+
+Check with KCL at node 1 in the original circuit: the source branch delivers $(12 - 6)/2 = 3$ A, and the node sends $6/4 = 1.5$ A to ground and $(6 - 3)/2 = 1.5$ A to node 2. In $3$, out $3$. ✓
+</Solution>
+</WorkedExample>
+
+<WorkedExample title="Traffic around a block">
+Four one-way streets form a loop $A \to B \to C \to D \to A$ with unknown flows $x_1$ ($A$ to $B$), $x_2$ ($B$ to $C$), $x_3$ ($C$ to $D$), $x_4$ ($D$ to $A$), in cars per hour. Outside traffic: at $A$, $400$ enter and $200$ leave; at $B$, $100$ enter and $300$ leave; at $C$, $500$ enter and $200$ leave; at $D$, $100$ enter and $400$ leave. Find all possible flows, and the smallest possible flow on each street.
+
+<Solution>
+Flow in equals flow out at each intersection:
+
+$$
+A:\ x_4 + 400 = x_1 + 200, \quad B:\ x_1 + 100 = x_2 + 300, \quad C:\ x_2 + 500 = x_3 + 200, \quad D:\ x_3 + 100 = x_4 + 400.
+$$
+
+Rearranged, $x_1 - x_4 = 200$, $x_1 - x_2 = 200$, $x_2 - x_3 = -300$, $x_3 - x_4 = 300$. Row reduction gives
+
+$$
+\left[\begin{array}{cccc|c} 1 & 0 & 0 & -1 & 200 \\ 0 & 1 & 0 & -1 & 0 \\ 0 & 0 & 1 & -1 & 300 \\ 0 & 0 & 0 & 0 & 0 \end{array}\right],
+$$
+
+so $x_4 = t$ is free and $(x_1, x_2, x_3, x_4) = (200 + t,\ t,\ 300 + t,\ t)$. The zero row is the redundant equation: total in is $1100$ and total out is $1100$.
+
+The free $t$ is traffic that simply circles the block; it changes no count at any corner. Since every flow must be at least $0$, we need $t \ge 0$. The smallest flows are $x_1 = 200$, $x_2 = 0$, $x_3 = 300$, $x_4 = 0$, all at $t = 0$.
+</Solution>
+</WorkedExample>
+
+<WorkedExample title="The lead-acid battery reaction">
+Balance the discharge reaction of a car battery: $\text{Pb} + \text{PbO}_2 + \text{H}_2\text{SO}_4 \to \text{PbSO}_4 + \text{H}_2\text{O}$.
+
+<Solution>
+Write $x_1\,\text{Pb} + x_2\,\text{PbO}_2 + x_3\,\text{H}_2\text{SO}_4 \to x_4\,\text{PbSO}_4 + x_5\,\text{H}_2\text{O}$ and count each element, left side minus right side:
+
+$$
+\text{Pb}:\ x_1 + x_2 - x_4 = 0, \quad \text{O}:\ 2x_2 + 4x_3 - 4x_4 - x_5 = 0, \quad \text{H}:\ 2x_3 - 2x_5 = 0, \quad \text{S}:\ x_3 - x_4 = 0.
+$$
+
+The coefficient matrix reduces to
+
+$$
+\begin{bmatrix} 1 & 1 & 0 & -1 & 0 \\ 0 & 2 & 4 & -4 & -1 \\ 0 & 0 & 2 & 0 & -2 \\ 0 & 0 & 1 & -1 & 0 \end{bmatrix} \sim \begin{bmatrix} 1 & 0 & 0 & 0 & -\tfrac12 \\ 0 & 1 & 0 & 0 & -\tfrac12 \\ 0 & 0 & 1 & 0 & -1 \\ 0 & 0 & 0 & 1 & -1 \end{bmatrix},
+$$
+
+so $x_5$ is free and $\mathbf{x} = x_5(\tfrac12, \tfrac12, 1, 1, 1)$. Take $x_5 = 2$ to clear the fractions:
+
+$$
+\text{Pb} + \text{PbO}_2 + 2\,\text{H}_2\text{SO}_4 \to 2\,\text{PbSO}_4 + 2\,\text{H}_2\text{O}.
+$$
+
+Check oxygen: $2 + 8 = 10$ on the left, $8 + 2 = 10$ on the right. ✓
+</Solution>
+</WorkedExample>
+
+<WorkedExample title="A calibration curve through three points">
+A pressure sensor is calibrated at three reference pressures $t = 1, 2, 3$ (in bar) and reads $y = 4, 3, 6$ (in mV of error). Find the quadratic $p(t) = c_0 + c_1 t + c_2 t^2$ through these points.
+
+<Solution>
+One equation per point:
+
+$$
+\begin{bmatrix} 1 & 1 & 1 \\ 1 & 2 & 4 \\ 1 & 3 & 9 \end{bmatrix}\begin{bmatrix} c_0 \\ c_1 \\ c_2 \end{bmatrix} = \begin{bmatrix} 4 \\ 3 \\ 6 \end{bmatrix}.
+$$
+
+Subtract row 1 from rows 2 and 3: $c_1 + 3c_2 = -1$ and $2c_1 + 8c_2 = 2$, that is $c_1 + 4c_2 = 1$. Subtracting gives $c_2 = 2$, then $c_1 = -7$ and $c_0 = 4 + 7 - 2 = 9$. So
+
+$$
+p(t) = 9 - 7t + 2t^2.
+$$
+
+Check $t = 3$: $9 - 21 + 18 = 6$. ✓ The software can now subtract $p(t)$ from the raw reading. With more than three points and noisy data, an exact fit is the wrong goal; least squares (Unit 6) finds the best low-degree curve instead.
+</Solution>
+</WorkedExample>
+
+<Callout kind="ee" title="Where these systems run">
+- **Circuit simulators.** SPICE uses modified nodal analysis: the nodal recipe above, plus one extra unknown per voltage source. The matrix is sparse and symmetric for resistor networks, and it is re-solved at every time step of a transient run.
+- **Power grids and pipelines.** Load-flow studies on transmission networks and flow calculations in water, gas and data networks are flow-conservation systems with thousands of nodes. Free variables there are loop flows that operators can steer.
+- **Interpolation in signal processing.** Polynomial interpolation underlies sensor linearization tables, sample-rate converters and the polynomial (Lagrange) filters used for fractional delays.
+</Callout>
+
+## Further reading
+
+- Boyd and Vandenberghe, [VMLS ch. 7 and 8, matrix examples and linear equations](https://web.stanford.edu/~boyd/vmls/): incidence matrices, flow conservation, balancing reactions and polynomial interpolation.
+- Margalit and Rabinoff, *Interactive Linear Algebra*, [§1.1 Systems of Linear Equations](https://textbooks.math.gatech.edu/ila/systems-of-eqns.html): the vocabulary of systems, solutions and solution sets that these applications rely on.
+- Gilbert Strang, [MIT OCW 18.06SC, Lecture 12: graphs, networks and incidence matrices](https://ocw.mit.edu/courses/18-06sc-linear-algebra-fall-2011/): Kirchhoff's laws as matrix equations.

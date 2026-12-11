@@ -1,8 +1,146 @@
 ---
 id: linalg.linear-independence
 title: Linear independence
-status: planned
+status: ready
 prerequisites:
   - linalg.homogeneous-solutions
 estMinutes: 30
+description: Decide whether a set of vectors has any redundancy, using the homogeneous equation and pivots, and learn the quick tests for zero vectors, pairs and oversized sets.
+summary:
+  - label: Definition
+    tex: 'c_1\mathbf{v}_1 + \cdots + c_p\mathbf{v}_p = \mathbf{0} \implies c_1 = \cdots = c_p = 0'
+  - label: Matrix test
+    tex: '\text{columns of } A \text{ independent} \iff A\mathbf{x} = \mathbf{0} \text{ only for } \mathbf{x} = \mathbf{0} \iff \text{pivot in every column}'
+  - label: Dependent means redundant
+    tex: '\text{dependent} \iff \text{some } \mathbf{v}_j \in \operatorname{Span}\{\text{the others}\}'
+  - label: Too many vectors
+    tex: 'p > n \implies \{\mathbf{v}_1, \dots, \mathbf{v}_p\} \subset \mathbb{R}^n \text{ is dependent}'
 ---
+
+## Redundant vectors
+
+Span asks what a set of vectors can reach. Linear independence asks whether every vector in the set is pulling its weight. If one vector can be built from the others, it adds nothing new to the span. Remove it and you can still reach every point you could before.
+
+Picture it in $\mathbb{R}^3$. Two arrows that do not lie on one line span a plane. Add a third arrow lying **in that plane** and the span is still the plane: the third arrow is redundant. Add a third arrow sticking **out of** the plane and the span grows to all of space: nothing is redundant.
+
+The clean way to say "some vector is a combination of the others" is to move everything to one side. If $\mathbf{v}_3 = 2\mathbf{v}_1 - \mathbf{v}_2$, then $2\mathbf{v}_1 - \mathbf{v}_2 - \mathbf{v}_3 = \mathbf{0}$, a combination that equals zero without all weights being zero.
+
+<Definition term="Linear independence">
+Vectors $\mathbf{v}_1, \dots, \mathbf{v}_p$ in $\mathbb{R}^n$ are **linearly independent** if the vector equation
+
+$$
+c_1\mathbf{v}_1 + c_2\mathbf{v}_2 + \cdots + c_p\mathbf{v}_p = \mathbf{0}
+$$
+
+has only the trivial solution $c_1 = c_2 = \cdots = c_p = 0$. They are **linearly dependent** if there are weights, not all zero, that make the combination zero. Such an equation is called a **linear dependence relation**.
+</Definition>
+
+## The test is a homogeneous system
+
+The vector equation above is the matrix equation $A\mathbf{c} = \mathbf{0}$, where $A$ has the vectors as its columns. The last lesson told us exactly when that has only the trivial solution.
+
+<Theorem name="Independence and pivots">
+The columns of a matrix $A$ are linearly independent if and only if $A\mathbf{x} = \mathbf{0}$ has only the trivial solution, which happens if and only if $A$ has a pivot in **every column** (no free variables).
+</Theorem>
+
+Compare this with the spanning test from the matrix equation lesson. Spanning $\mathbb{R}^m$ needs a pivot in every **row**. Independence needs a pivot in every **column**. They are different questions with different tests, and a matrix can pass one and fail the other.
+
+When the columns are dependent, the free variables give you the dependence relations. Set a free variable to $1$, read off the others, and you have the weights.
+
+<KeyIdea>Put the vectors in the columns of a matrix and row-reduce. A pivot in every column means independent: no vector is redundant, and every vector in the span is built in exactly one way. A free column means dependent, and solving $A\mathbf{x} = \mathbf{0}$ hands you the exact combination that cancels.</KeyIdea>
+
+That "exactly one way" is worth seeing. If $A\mathbf{x} = \mathbf{b}$ had two solutions $\mathbf{x}$ and $\mathbf{y}$, then $A(\mathbf{x} - \mathbf{y}) = \mathbf{0}$ with $\mathbf{x} - \mathbf{y} \ne \mathbf{0}$, a dependence relation. So independent columns mean unique weights, and unique weights are what make coordinates possible later in the course.
+
+## Quick tests
+
+Some sets can be judged on sight.
+
+- **One vector.** $\{\mathbf{v}\}$ is independent exactly when $\mathbf{v} \ne \mathbf{0}$.
+- **Two vectors.** $\{\mathbf{u}, \mathbf{v}\}$ is dependent exactly when one is a multiple of the other, that is, when they lie on one line through the origin.
+- **Zero vector.** Any set that contains $\mathbf{0}$ is dependent: $1 \cdot \mathbf{0} + 0\mathbf{v}_2 + \cdots = \mathbf{0}$ is a nontrivial relation.
+- **Too many vectors.** More than $n$ vectors in $\mathbb{R}^n$ are always dependent. The matrix has more columns than rows, so some column has no pivot.
+
+<Theorem name="Characterization of dependent sets">
+A set of two or more vectors is linearly dependent if and only if at least one of the vectors is a linear combination of the others. In fact, if the set is dependent and $\mathbf{v}_1 \ne \mathbf{0}$, then some $\mathbf{v}_j$ (with $j > 1$) is a combination of the vectors **before** it, $\mathbf{v}_1, \dots, \mathbf{v}_{j-1}$.
+</Theorem>
+
+This does **not** say every vector in a dependent set is a combination of the others. In $\{(1, 0), (2, 0), (0, 1)\}$ the first two are redundant with each other, but $(0, 1)$ is not a combination of them.
+
+Drag the vectors in the widget below. When they line up, the span collapses to a line and the pair becomes dependent.
+
+<LinearCombination preset="dependent" />
+
+<Callout kind="tip" title="Habits for independence">
+- **Columns, then pivots.** Put the vectors in as columns, row-reduce, and look at the columns. You never need the augmented column: it is all zeros.
+- **Try the quick tests first.** A zero vector, a multiple, or more vectors than entries settles the question with no arithmetic.
+- **Independence is about the set.** "Is $\mathbf{v}_3$ independent?" is not a question. Ask whether $\{\mathbf{v}_1, \mathbf{v}_2, \mathbf{v}_3\}$ is independent.
+- **Few vectors prove nothing.** Fewer than $n$ vectors in $\mathbb{R}^n$ can still be dependent (two parallel vectors in $\mathbb{R}^3$). Only the "too many" count is automatic.
+</Callout>
+
+## Worked examples
+
+<WorkedExample title="Testing three vectors and finding the relation">
+Are $\mathbf{v}_1 = (1, 2, 3)$, $\mathbf{v}_2 = (4, 5, 6)$, $\mathbf{v}_3 = (2, 1, 0)$ independent? If not, find a dependence relation.
+
+<Solution>
+Row-reduce the matrix with these columns:
+
+$$
+\begin{bmatrix} 1 & 4 & 2 \\ 2 & 5 & 1 \\ 3 & 6 & 0 \end{bmatrix} \sim \begin{bmatrix} 1 & 4 & 2 \\ 0 & -3 & -3 \\ 0 & -6 & -6 \end{bmatrix} \sim \begin{bmatrix} 1 & 0 & -2 \\ 0 & 1 & 1 \\ 0 & 0 & 0 \end{bmatrix}.
+$$
+
+Column 3 has no pivot, so the set is **dependent**. With $x_3$ free, $x_1 = 2x_3$ and $x_2 = -x_3$. Take $x_3 = 1$:
+
+$$
+2\mathbf{v}_1 - \mathbf{v}_2 + \mathbf{v}_3 = \mathbf{0}, \qquad\text{so}\qquad \mathbf{v}_3 = \mathbf{v}_2 - 2\mathbf{v}_1.
+$$
+
+Check: $(4, 5, 6) - (2, 4, 6) = (2, 1, 0)$. ✓ All three vectors lie in one plane through the origin.
+</Solution>
+</WorkedExample>
+
+<WorkedExample title="When does a parameter cause dependence?">
+For which $h$ are $\mathbf{v}_1 = (1, -1, 4)$, $\mathbf{v}_2 = (3, -5, 7)$, $\mathbf{v}_3 = (-1, 5, h)$ dependent?
+
+<Solution>
+Row-reduce with $h$ as a symbol. $R_2 \to R_2 + R_1$ and $R_3 \to R_3 - 4R_1$, then $R_3 \to R_3 - \tfrac52 R_2$:
+
+$$
+\begin{bmatrix} 1 & 3 & -1 \\ -1 & -5 & 5 \\ 4 & 7 & h \end{bmatrix} \sim \begin{bmatrix} 1 & 3 & -1 \\ 0 & -2 & 4 \\ 0 & -5 & h + 4 \end{bmatrix} \sim \begin{bmatrix} 1 & 3 & -1 \\ 0 & -2 & 4 \\ 0 & 0 & h - 6 \end{bmatrix}.
+$$
+
+If $h \ne 6$ there are three pivots and the set is independent. If $h = 6$, column 3 loses its pivot and the set is **dependent**. Solving then gives $x_3$ free, $x_2 = 2x_3$, $x_1 = -5x_3$, so $-5\mathbf{v}_1 + 2\mathbf{v}_2 + \mathbf{v}_3 = \mathbf{0}$. Check the third entries: $-20 + 14 + 6 = 0$. ✓
+</Solution>
+</WorkedExample>
+
+<WorkedExample title="Redundant test signals">
+A test rig samples each waveform at four equally spaced instants. Three candidate test signals are a DC level $\mathbf{s}_1 = (1, 1, 1, 1)$, an alternating signal $\mathbf{s}_2 = (1, -1, 1, -1)$ and a pulse train $\mathbf{s}_3 = (1, 0, 1, 0)$. Do they carry independent information?
+
+<Solution>
+Look for weights with $c_1\mathbf{s}_1 + c_2\mathbf{s}_2 + c_3\mathbf{s}_3 = \mathbf{0}$. Entries 1 and 3 give the same equation, and so do entries 2 and 4, so the system is really
+
+$$
+c_1 + c_2 + c_3 = 0, \qquad c_1 - c_2 = 0.
+$$
+
+Three unknowns, two equations: a free variable, so the set is **dependent**. Take $c_1 = c_2 = 1$, then $c_3 = -2$:
+
+$$
+\mathbf{s}_1 + \mathbf{s}_2 - 2\mathbf{s}_3 = \mathbf{0}, \qquad\text{so}\qquad \mathbf{s}_3 = \tfrac12(\mathbf{s}_1 + \mathbf{s}_2).
+$$
+
+The pulse train is the average of DC and the alternating signal. Measuring the system's response to $\mathbf{s}_3$ teaches nothing new: by linearity it is the average of the other two responses. Replacing $\mathbf{s}_3$ with $(1, 0, -1, 0)$, a sampled cosine at a quarter of the sampling rate, fixes this: that vector is orthogonal to the other two, and the three are independent.
+</Solution>
+</WorkedExample>
+
+<Callout kind="ee" title="Independence in engineering">
+- **Redundant equations.** In a connected circuit with $n$ nodes, the $n$ KCL equations are dependent (they add to zero). Nodal analysis drops one by grounding a reference node, leaving $n - 1$ independent equations.
+- **Test inputs and sensors.** Identifying a linear system needs independent test inputs, and estimating $k$ unknowns needs $k$ sensors whose response vectors are independent. Dependent sensors look like more data but add no information.
+- **Bases of signals.** Sampled sinusoids at different frequencies are independent, which is why a sampled signal can be split uniquely into frequency components (the DFT). Communication codes are chosen independent (often orthogonal) so receivers can separate users.
+</Callout>
+
+## Further reading
+
+- Margalit and Rabinoff, *Interactive Linear Algebra*, [§2.5 Linear Independence](https://textbooks.math.gatech.edu/ila/linear-independence.html): pictures of dependent sets and the pivot test.
+- Boyd and Vandenberghe, [VMLS ch. 5, linear independence](https://web.stanford.edu/~boyd/vmls/): independence, bases and orthonormal vectors with applications.
+- Gilbert Strang, [MIT OCW 18.06SC, Lecture 9: independence, basis and dimension](https://ocw.mit.edu/courses/18-06sc-linear-algebra-fall-2011/): independence through the null space.

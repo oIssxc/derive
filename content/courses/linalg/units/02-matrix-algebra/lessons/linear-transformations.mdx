@@ -1,8 +1,169 @@
 ---
 id: linalg.linear-transformations
 title: Linear transformations
-status: planned
+status: ready
 prerequisites:
   - linalg.matrix-equation
 estMinutes: 30
+description: Treat a matrix as a machine that moves vectors, learn the two rules that make a map linear, and use superposition to predict outputs from a few measured responses.
+summary:
+  - label: Linearity rules
+    tex: 'T(\mathbf u + \mathbf v) = T(\mathbf u) + T(\mathbf v),\qquad T(c\mathbf u) = cT(\mathbf u)'
+  - label: Superposition
+    tex: 'T(c_1\mathbf v_1 + \dots + c_p\mathbf v_p) = c_1T(\mathbf v_1) + \dots + c_pT(\mathbf v_p)'
+  - label: Zero goes to zero
+    tex: 'T(\mathbf 0) = \mathbf 0'
+  - label: Matrix transformation
+    tex: 'T(\mathbf x) = A\mathbf x,\quad A \text{ is } m \times n,\quad T:\mathbb R^n \to \mathbb R^m'
+  - label: Range
+    tex: '\mathbf b \in \operatorname{range} T \iff A\mathbf x = \mathbf b \text{ is consistent}'
 ---
+
+## A matrix is a machine that moves vectors
+
+So far $A\mathbf x = \mathbf b$ has been an equation to solve. Now turn it around. Feed a vector $\mathbf x$ in, and the matrix hands back a new vector $A\mathbf x$. The matrix is a **function** whose inputs and outputs are vectors.
+
+If $A$ is $m \times n$, the input $\mathbf x$ needs $n$ entries and the output $A\mathbf x$ has $m$ entries. We write
+
+$$
+T:\mathbb R^n \to \mathbb R^m, \qquad T(\mathbf x) = A\mathbf x.
+$$
+
+$\mathbb R^n$ is the **domain** and $\mathbb R^m$ is the **codomain**. The output $T(\mathbf x)$ is the **image** of $\mathbf x$. The set of all images is the **range** of $T$.
+
+Picture it in the plane. Take $A = \begin{bmatrix} 1 & 1 \\ 0 & 1 \end{bmatrix}$. It sends $(x_1, x_2)$ to $(x_1 + x_2, x_2)$. Points on the $x_1$-axis stay put. Points higher up slide right by their height. The whole grid leans over like a deck of cards pushed sideways: a **shear**. Straight lines stay straight, parallel lines stay parallel, and the origin does not move.
+
+<MatrixTransform preset="shear" />
+
+Try the other presets. Rotations, reflections, stretches and projections all move the grid, and in every case the grid lines stay straight, evenly spaced and pinned at the origin. That is what "linear" looks like.
+
+## The two rules
+
+Matrix multiplication obeys $A(\mathbf u + \mathbf v) = A\mathbf u + A\mathbf v$ and $A(c\mathbf u) = c(A\mathbf u)$. Those two facts are worth a name of their own, because many maps that are not written as a matrix still obey them.
+
+<Definition term="Linear transformation">
+A map $T:\mathbb R^n \to \mathbb R^m$ is **linear** if for all vectors $\mathbf u, \mathbf v$ in $\mathbb R^n$ and every scalar $c$:
+
+1. $T(\mathbf u + \mathbf v) = T(\mathbf u) + T(\mathbf v)$ (it respects addition);
+2. $T(c\mathbf u) = cT(\mathbf u)$ (it respects scaling).
+</Definition>
+
+Two consequences follow at once. Put $c = 0$ in rule 2:
+
+$$
+T(\mathbf 0) = T(0\mathbf u) = 0\,T(\mathbf u) = \mathbf 0.
+$$
+
+So a linear map always sends zero to zero. And applying the rules over and over gives the **superposition principle**:
+
+$$
+T(c_1\mathbf v_1 + c_2\mathbf v_2 + \dots + c_p\mathbf v_p) = c_1T(\mathbf v_1) + c_2T(\mathbf v_2) + \dots + c_pT(\mathbf v_p).
+$$
+
+<KeyIdea>
+A linear map is completely predictable. If you know what $T$ does to a few vectors, you know what it does to every combination of them: combine the inputs, and the outputs combine **with the same weights**. Nothing else has to be measured.
+</KeyIdea>
+
+## How to tell if a map is linear
+
+The quick test is $T(\mathbf 0) = \mathbf 0$. If it fails, stop: the map is not linear. If it passes, check the two rules with general vectors.
+
+- $T(x_1, x_2) = (2x_1 - x_2,\ 3x_2)$ is linear. Each output is a sum of constants times inputs, so it is $A\mathbf x$ with $A = \begin{bmatrix} 2 & -1 \\ 0 & 3 \end{bmatrix}$.
+- $T(x_1, x_2) = (x_1 + 1,\ x_2)$ is **not** linear. It moves the origin to $(1, 0)$. This is a translation.
+- $T(x_1, x_2) = (x_1 x_2,\ x_1)$ is **not** linear, even though $T(\mathbf 0) = \mathbf 0$. Doubling the input multiplies the first output by $4$, not $2$.
+
+Products of inputs, powers, absolute values, sines and added constants all break linearity. Linear maps only scale inputs and add them up.
+
+## Solving for inputs: the range
+
+Two questions come up all the time.
+
+1. Given an output $\mathbf b$, which inputs produce it? Solve $A\mathbf x = \mathbf b$.
+2. Is $\mathbf b$ an output at all? That is, is $\mathbf b$ in the range? Exactly when $A\mathbf x = \mathbf b$ is consistent.
+
+So the range of $\mathbf x \mapsto A\mathbf x$ is the set of all combinations of the columns of $A$: the span of the columns. Everything from Unit 1 about consistency now reads as a statement about which outputs a machine can reach.
+
+<Callout kind="tip" title="Habits with transformations">
+- Read the size first. An $m \times n$ matrix takes **$n$** inputs and gives **$m$** outputs. A $3 \times 2$ matrix maps the plane into space.
+- Test $T(\mathbf 0)$ before anything else. A nonzero answer settles the question in one line.
+- To find inputs that give $\mathbf b$, row-reduce $[A \mid \mathbf b]$. A free variable means many inputs share that output.
+- When the inputs you know are not the standard ones, first write the new input as a combination of the known inputs, then reuse the weights on the outputs.
+</Callout>
+
+## Worked examples
+
+<WorkedExample title="Images and preimages">
+Let $T(\mathbf x) = A\mathbf x$ with $A = \begin{bmatrix} 1 & -3 \\ 3 & 5 \\ -1 & 7 \end{bmatrix}$. (a) Find $T(\mathbf u)$ for $\mathbf u = (2, -1)$. (b) Find an $\mathbf x$ with $T(\mathbf x) = (3, 2, -5)$. Is it unique?
+
+<Solution>
+(a) $T:\mathbb R^2 \to \mathbb R^3$. Multiply:
+
+$$
+A\mathbf u = 2\begin{bmatrix} 1 \\ 3 \\ -1 \end{bmatrix} - 1\begin{bmatrix} -3 \\ 5 \\ 7 \end{bmatrix} = \begin{bmatrix} 5 \\ 1 \\ -9 \end{bmatrix}.
+$$
+
+(b) Row-reduce the augmented matrix:
+
+$$
+\left[\begin{array}{cc|c} 1 & -3 & 3 \\ 3 & 5 & 2 \\ -1 & 7 & -5 \end{array}\right] \sim \left[\begin{array}{cc|c} 1 & 0 & 3/2 \\ 0 & 1 & -1/2 \\ 0 & 0 & 0 \end{array}\right].
+$$
+
+So $\mathbf x = (3/2, -1/2)$. Both columns have pivots, so there is no free variable and this is the only input that works.
+</Solution>
+</WorkedExample>
+
+<WorkedExample title="Linear or not?">
+Decide whether each map is linear: (a) $T(x_1, x_2, x_3) = (x_1 - x_3,\ 4x_2)$; (b) $S(x_1, x_2) = (x_1^2,\ x_2)$.
+
+<Solution>
+(a) Linear. It is $T(\mathbf x) = A\mathbf x$ with $A = \begin{bmatrix} 1 & 0 & -1 \\ 0 & 4 & 0 \end{bmatrix}$, and every matrix map obeys both rules.
+
+(b) $S(\mathbf 0) = \mathbf 0$, so the quick test does not decide it. Try rule 2 with $\mathbf u = (1, 0)$ and $c = 2$: $S(2\mathbf u) = S(2, 0) = (4, 0)$, but $2S(\mathbf u) = 2(1, 0) = (2, 0)$. The rule fails, so $S$ is not linear.
+</Solution>
+</WorkedExample>
+
+<WorkedExample title="Superposition in a black-box circuit">
+A resistive network has two source voltages $(s_1, s_2)$ as inputs and two measured node voltages as outputs. Resistive networks are linear. A bench test gives: inputs $(1, 0)$ V produce outputs $(2, 1)$ V, and inputs $(1, 1)$ V produce $(5, 3)$ V. Predict the outputs for inputs $(3, 2)$ V.
+
+<Solution>
+First write the new input as a combination of the tested inputs:
+
+$$
+\begin{bmatrix} 3 \\ 2 \end{bmatrix} = a\begin{bmatrix} 1 \\ 0 \end{bmatrix} + b\begin{bmatrix} 1 \\ 1 \end{bmatrix} \implies b = 2,\ a = 1.
+$$
+
+Superposition reuses the weights on the outputs:
+
+$$
+T(3, 2) = 1\begin{bmatrix} 2 \\ 1 \end{bmatrix} + 2\begin{bmatrix} 5 \\ 3 \end{bmatrix} = \begin{bmatrix} 12 \\ 7 \end{bmatrix}\ \text{V}.
+$$
+
+Two measurements were enough to predict the network for every pair of source voltages.
+</Solution>
+</WorkedExample>
+
+<WorkedExample title="An output that cannot be reached">
+Let $A = \begin{bmatrix} 1 & 0 & -2 \\ 2 & 1 & -3 \\ 0 & 1 & 1 \end{bmatrix}$. Is $\mathbf b = (1, 1, 1)$ in the range of $\mathbf x \mapsto A\mathbf x$?
+
+<Solution>
+Row-reduce $[A \mid \mathbf b]$:
+
+$$
+\left[\begin{array}{ccc|c} 1 & 0 & -2 & 1 \\ 2 & 1 & -3 & 1 \\ 0 & 1 & 1 & 1 \end{array}\right] \sim \left[\begin{array}{ccc|c} 1 & 0 & -2 & 1 \\ 0 & 1 & 1 & -1 \\ 0 & 0 & 0 & 2 \end{array}\right].
+$$
+
+The last row says $0 = 2$. The system is inconsistent, so no input produces $\mathbf b$. The range of this $T$ is only a plane inside $\mathbb R^3$, and $\mathbf b$ is off it.
+</Solution>
+</WorkedExample>
+
+<Callout kind="ee" title="Where linearity shows up in EE">
+- **Superposition in circuits.** Any network of resistors, capacitors, inductors and linear dependent sources is linear in its independent sources. That is why you may switch off all sources but one, solve, and add the results.
+- **Linear time-invariant filters.** A digital filter such as the averager $y_k = \tfrac12(x_k + x_{k-1})$ is a linear map from the input samples to the output samples. Doubling the input doubles the output, and two signals pass through without mixing.
+- **Where it breaks.** An amplifier with a DC offset, $v_{\text{out}} = Gv_{\text{in}} + V_0$, is affine, not linear. Diodes, saturating op-amps and power ($p = v^2/R$) are nonlinear, so superposition does not apply to them.
+</Callout>
+
+## Further reading
+
+- Margalit and Rabinoff, *Interactive Linear Algebra*, [§3.1 Matrix transformations](https://textbooks.math.gatech.edu/ila/matrix-transformations.html) and [§3.3 Linear transformations](https://textbooks.math.gatech.edu/ila/linear-transformations.html).
+- Boyd and Vandenberghe, [*VMLS* ch. 8, linear equations (linear and affine functions)](https://web.stanford.edu/~boyd/vmls/).
+- Gilbert Strang, [MIT OCW 18.06SC Linear Algebra](https://ocw.mit.edu/courses/18-06sc-linear-algebra-fall-2011/): the unit on linear transformations and their matrices.

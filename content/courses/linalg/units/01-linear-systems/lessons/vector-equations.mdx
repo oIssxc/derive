@@ -1,8 +1,167 @@
 ---
 id: linalg.vector-equations
 title: Vectors, linear combinations and span
-status: planned
+status: ready
 prerequisites:
   - linalg.systems-geometry
 estMinutes: 30
+description: Work with vectors in R^n, build linear combinations, see that a vector equation is a linear system in disguise, and describe the span of a set of vectors as a line, a plane or more.
+summary:
+  - label: Linear combination
+    tex: 'c_1\mathbf v_1 + c_2\mathbf v_2 + \cdots + c_p\mathbf v_p'
+  - label: Vector equation = system
+    tex: 'x_1\mathbf a_1 + \cdots + x_n\mathbf a_n = \mathbf b \iff \left[\begin{array}{ccc|c} \mathbf a_1 & \cdots & \mathbf a_n & \mathbf b \end{array}\right]'
+  - label: Span
+    tex: '\operatorname{Span}\{\mathbf v_1, \dots, \mathbf v_p\} = \{c_1\mathbf v_1 + \cdots + c_p\mathbf v_p : c_i \in \mathbb R\}'
+  - label: Membership test
+    tex: '\mathbf b \in \operatorname{Span}\{\mathbf a_1, \dots, \mathbf a_n\} \iff \left[\, \mathbf a_1 \ \cdots \ \mathbf a_n \mid \mathbf b \,\right] \text{ is consistent}'
+  - label: Geometry
+    tex: '\operatorname{Span}\{\mathbf v\} = \text{line},\quad \operatorname{Span}\{\mathbf u, \mathbf v\} = \text{plane (if not parallel)}'
 ---
+
+## Vectors in R^n
+
+In calculus a vector was an arrow in the plane or in space. In linear algebra a vector is simply an ordered list of $n$ real numbers, written as a column:
+
+$$
+\mathbf u = \begin{bmatrix} u_1 \\ u_2 \\ \vdots \\ u_n \end{bmatrix} \in \mathbb R^n.
+$$
+
+For $n = 2$ or $3$ you can still draw the arrow. For larger $n$ the list is the point: three node voltages, eight audio samples, a hundred sensor readings. You lose the picture but keep all the algebra, and the pictures from $\mathbb R^2$ and $\mathbb R^3$ remain a reliable guide.
+
+Two vectors are equal when every entry matches. You add them entry by entry and scale them entry by entry:
+
+$$
+\begin{bmatrix} 1 \\ -2 \\ 4 \end{bmatrix} + \begin{bmatrix} 3 \\ 0 \\ -1 \end{bmatrix} = \begin{bmatrix} 4 \\ -2 \\ 3 \end{bmatrix}, \qquad 3\begin{bmatrix} 1 \\ -2 \\ 4 \end{bmatrix} = \begin{bmatrix} 3 \\ -6 \\ 12 \end{bmatrix}.
+$$
+
+Geometrically, $\mathbf u + \mathbf v$ is the diagonal of the parallelogram with sides $\mathbf u$ and $\mathbf v$ (or: walk along $\mathbf u$, then along $\mathbf v$, tip to tail). The multiple $c\mathbf u$ stretches $\mathbf u$ by $\lvert c \rvert$ and flips it if $c < 0$. These operations obey the rules you expect: $\mathbf u + \mathbf v = \mathbf v + \mathbf u$, $c(\mathbf u + \mathbf v) = c\mathbf u + c\mathbf v$, $(c + d)\mathbf u = c\mathbf u + d\mathbf u$, and $\mathbf u + \mathbf 0 = \mathbf u$ with the zero vector $\mathbf 0$.
+
+## Linear combinations
+
+Scaling and adding are the only two moves. Doing both at once gives the central object of the subject.
+
+<Definition term="Linear combination">
+Given vectors $\mathbf v_1, \dots, \mathbf v_p$ in $\mathbb R^n$ and scalars $c_1, \dots, c_p$, the vector
+$$
+\mathbf y = c_1\mathbf v_1 + c_2\mathbf v_2 + \cdots + c_p\mathbf v_p
+$$
+is a **linear combination** of $\mathbf v_1, \dots, \mathbf v_p$ with **weights** $c_1, \dots, c_p$. The weights can be any real numbers, including zero and negatives.
+</Definition>
+
+Picture two vectors $\mathbf v_1, \mathbf v_2$ in the plane that do not lie on one line. Their integer combinations form a slanted grid, like graph paper drawn with $\mathbf v_1$ and $\mathbf v_2$ as the two directions. Real weights fill in the gaps, so every point of the plane is some combination. The weights are the coordinates of the point on that slanted graph paper.
+
+Try it below: drag the weights until the tip-to-tail path lands on the target, then switch presets and see what goes wrong when the two vectors are parallel.
+
+<LinearCombination preset="independent" />
+
+In the first preset, $\mathbf v_1 = (2, 1)$, $\mathbf v_2 = (-1, 1)$ and the target is $(1, 2)$. The weights $c_1 = c_2 = 1$ hit it: $(2 - 1,\ 1 + 1) = (1, 2)$.
+
+## A vector equation is a linear system
+
+Asking whether $\mathbf b$ is a combination of $\mathbf a_1, \dots, \mathbf a_n$ means asking for weights $x_1, \dots, x_n$ with
+
+$$
+x_1\mathbf a_1 + x_2\mathbf a_2 + \cdots + x_n\mathbf a_n = \mathbf b.
+$$
+
+Compare entry $i$ of both sides: $x_1 a_{i1} + x_2 a_{i2} + \cdots + x_n a_{in} = b_i$. That is one linear equation, and there is one for each entry. So the vector equation is the column picture of a linear system, exactly as in the first lesson of this unit.
+
+<Theorem name="Vector equations and augmented matrices">
+The vector equation $x_1\mathbf a_1 + \cdots + x_n\mathbf a_n = \mathbf b$ has the same solution set as the linear system whose augmented matrix is
+$$
+\left[\begin{array}{cccc|c} \mathbf a_1 & \mathbf a_2 & \cdots & \mathbf a_n & \mathbf b \end{array}\right].
+$$
+In particular, $\mathbf b$ is a linear combination of $\mathbf a_1, \dots, \mathbf a_n$ if and only if this system is consistent.
+</Theorem>
+
+So the vectors become the **columns** of the matrix, and the target becomes the last column. Row reduction then answers "can $\mathbf b$ be built?" and also finds the recipe.
+
+## Span
+
+<Definition term="Span">
+The **span** of $\mathbf v_1, \dots, \mathbf v_p$, written $\operatorname{Span}\{\mathbf v_1, \dots, \mathbf v_p\}$, is the set of all linear combinations $c_1\mathbf v_1 + \cdots + c_p\mathbf v_p$. It is the set of everything you can reach with these vectors.
+</Definition>
+
+The span always contains $\mathbf 0$ (take every weight zero) and each $\mathbf v_i$ itself. Its shape in $\mathbb R^3$:
+
+- $\operatorname{Span}\{\mathbf v\}$ for $\mathbf v \ne \mathbf 0$ is the **line** through the origin along $\mathbf v$.
+- $\operatorname{Span}\{\mathbf u, \mathbf v\}$ is a **plane** through the origin if $\mathbf u$ and $\mathbf v$ are not multiples of each other. If they are, it is just the line again: the second vector adds nothing new.
+- Three vectors can span all of $\mathbb R^3$, but only if none of them lies in the plane spanned by the other two.
+
+<KeyIdea>
+A linear combination is "scale, then add". The span is everything you can reach that way, always a flat object through the origin: a point, a line, a plane, or more. Deciding whether $\mathbf b$ is in a span is the same as deciding whether a linear system is consistent, with the vectors as columns and $\mathbf b$ as the last column, so row reduction answers it.
+</KeyIdea>
+
+<Callout kind="tip" title="Habits for vector equations">
+- **Vectors go in as columns.** When you set up $\left[\, \mathbf a_1 \ \cdots \ \mathbf a_n \mid \mathbf b \,\right]$, each given vector is a column, never a row.
+- **"Is it in the span?" is a consistency question.** You only need an echelon form. Go to the RREF only if you also want the weights.
+- **Check the weights.** Multiply out $x_1\mathbf a_1 + \cdots + x_n\mathbf a_n$ and compare with $\mathbf b$ in every entry.
+- **A span passes through the origin.** A line or plane that misses $\mathbf 0$ is not a span (it is a shifted copy of one, like a solution set with nonzero right side).
+</Callout>
+
+## Worked examples
+
+<WorkedExample title="In the span or not?">
+Let $\mathbf a_1 = (1, 0, 2)$ and $\mathbf a_2 = (2, 1, 3)$. Is $\mathbf b = (4, 1, 7)$ in $\operatorname{Span}\{\mathbf a_1, \mathbf a_2\}$? What about $\mathbf b^{\prime} = (4, 1, 8)$?
+
+<Solution>
+Put the vectors in as columns and reduce with $R_3 \to R_3 - 2R_1$, then $R_3 \to R_3 + R_2$:
+
+$$
+\left[\begin{array}{cc|c} 1 & 2 & 4 \\ 0 & 1 & 1 \\ 2 & 3 & 7 \end{array}\right]
+\sim
+\left[\begin{array}{cc|c} 1 & 2 & 4 \\ 0 & 1 & 1 \\ 0 & 0 & 0 \end{array}\right].
+$$
+
+Consistent, so $\mathbf b$ is in the span. Back-substitute: $x_2 = 1$, $x_1 = 4 - 2 = 2$. Check: $2(1, 0, 2) + 1(2, 1, 3) = (4, 1, 7)$. ✓
+
+For $\mathbf b^{\prime}$ the same operations end with the row $\left[\begin{array}{cc|c} 0 & 0 & 1 \end{array}\right]$, which reads $0 = 1$. So $\mathbf b^{\prime}$ is **not** in the span. The span is a plane through the origin, and $\mathbf b^{\prime}$ sits just off it.
+</Solution>
+</WorkedExample>
+
+<WorkedExample title="The equation of a spanned plane">
+Describe $\operatorname{Span}\{(1, 0, 1), (0, 1, 1)\}$ with a single equation.
+
+<Solution>
+A general combination is $s(1, 0, 1) + t(0, 1, 1) = (s,\ t,\ s + t)$. So a point $(x, y, z)$ is in the span exactly when $x = s$, $y = t$ and $z = s + t$ for some $s, t$, that is, when
+
+$$
+z = x + y.
+$$
+
+This is a plane through the origin. You can get the same answer by row-reducing $\left[\begin{array}{cc|c} 1 & 0 & b_1 \\ 0 & 1 & b_2 \\ 1 & 1 & b_3 \end{array}\right]$: the last row becomes $\left[\begin{array}{cc|c} 0 & 0 & b_3 - b_1 - b_2 \end{array}\right]$, so consistency needs $b_3 = b_1 + b_2$.
+</Solution>
+</WorkedExample>
+
+<WorkedExample title="Why a two-LED lamp cannot make every color">
+A lamp has a warm LED and a cool LED. At unit drive the warm LED gives red, green, blue output $(8, 5, 2)$ and the cool LED gives $(4, 5, 8)$ (arbitrary units). With drive levels $c_1, c_2$ the output is $c_1(8, 5, 2) + c_2(4, 5, 8)$. Can it produce $(12, 10, 10)$? Neutral white $(10, 10, 10)$?
+
+<Solution>
+Row-reduce both augmented matrices. For $(12, 10, 10)$:
+
+$$
+\left[\begin{array}{cc|c} 8 & 4 & 12 \\ 5 & 5 & 10 \\ 2 & 8 & 10 \end{array}\right]
+\sim
+\left[\begin{array}{cc|c} 1 & 0 & 1 \\ 0 & 1 & 1 \\ 0 & 0 & 0 \end{array}\right],
+$$
+
+so $c_1 = c_2 = 1$ works: $(8 + 4,\ 5 + 5,\ 2 + 8) = (12, 10, 10)$. ✓
+
+For $(10, 10, 10)$, the red and green equations $8c_1 + 4c_2 = 10$ and $5c_1 + 5c_2 = 10$ force $c_1 = \tfrac12$, $c_2 = \tfrac32$. Then blue is $2(\tfrac12) + 8(\tfrac32) = 13 \ne 10$. The system is inconsistent: neutral white is out of reach.
+
+The reason is geometric. Two vectors span only a plane in the three-dimensional color space $\mathbb R^3$. Every color the lamp can make lies on that plane, and most targets miss it. That is why full-color displays and RGB lamps use three emitters whose outputs span all of $\mathbb R^3$.
+</Solution>
+</WorkedExample>
+
+<Callout kind="ee" title="Linear combinations everywhere in EE">
+- **Superposition.** In a linear circuit, the vector of node voltages is a linear combination of the responses to each source alone, with the source strengths as weights.
+- **Signals as vectors.** A sampled signal is a vector in $\mathbb R^n$. Writing it as a combination of sampled sines and cosines is the discrete Fourier idea; the weights are the spectrum.
+- **Reachable outputs.** If each actuator (heater, motor, speaker) adds a fixed pattern to the outputs, the reachable outputs are exactly the span of those patterns. A target outside the span cannot be produced, whatever the drive levels.
+</Callout>
+
+## Further reading
+
+- Margalit and Rabinoff, *Interactive Linear Algebra*, [§2.1 Vectors](https://textbooks.math.gatech.edu/ila/vectors.html): vector algebra and linear combinations, with interactive pictures.
+- Margalit and Rabinoff, *Interactive Linear Algebra*, [§2.2 Vector Equations and Spans](https://textbooks.math.gatech.edu/ila/spans.html): spans as lines and planes, and the span membership test.
+- Boyd and Vandenberghe, [VMLS ch. 1, vectors](https://web.stanford.edu/~boyd/vmls/): vectors as data (signals, images, portfolios) and linear combinations.

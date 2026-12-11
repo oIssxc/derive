@@ -1,0 +1,362 @@
+topic: linalg.matrix-operations
+problems:
+  - id: linalg.matrix-operations.p01
+    difficulty: 1
+    statement: 'Let $A = \begin{bmatrix} 2 & -1 \\ 0 & 3 \end{bmatrix}$ and $B = \begin{bmatrix} 1 & 4 \\ -2 & 1 \end{bmatrix}$. Compute $A + 2B$.'
+    hints:
+      - >-
+        Scale every entry of $B$ by $2$ first.
+      - >-
+        Then add matching entries.
+    steps:
+      - math: '2B = \begin{bmatrix} 2 & 8 \\ -4 & 2 \end{bmatrix}'
+        why: A scalar multiplies every entry.
+      - math: 'A + 2B = \begin{bmatrix} 4 & 7 \\ -4 & 5 \end{bmatrix}'
+        why: Add entry by entry.
+        check:
+          type: matrix
+          op: equal
+          mats: {A: [[2, -1], [0, 3]], B: [[1, 4], [-2, 1]]}
+          expr: 'A + 2*B'
+          answer: [[4, 7], [-4, 5]]
+    answer: '$A + 2B = \begin{bmatrix} 4 & 7 \\ -4 & 5 \end{bmatrix}$'
+    commonMistakes:
+      - >-
+        Doubling only the first row or column of $B$.
+      - >-
+        Multiplying $A$ and $B$ instead of adding them.
+    verify:
+      type: matrix
+      op: equal
+      mats: {A: [[2, -1], [0, 3]], B: [[1, 4], [-2, 1]]}
+      expr: 'A + 2*B'
+      answer: [[4, 7], [-4, 5]]
+
+  - id: linalg.matrix-operations.p02
+    difficulty: 1
+    statement: 'Let $A$ be $3 \times 4$, $B$ be $4 \times 2$ and $C$ be $2 \times 3$. Which of $AB$, $BA$, $BC$, $CA$ are defined, and what are their sizes?'
+    hints:
+      - >-
+        $(m \times n)(n \times p)$ is defined only when the inner numbers match, and the result is $m \times p$.
+      - >-
+        Write the sizes next to each other and compare the middle two numbers.
+    steps:
+      - math: 'AB:\ (3 \times 4)(4 \times 2) = 3 \times 2,\qquad BA:\ (4 \times 2)(3 \times 4)\ \text{undefined}'
+        why: For $BA$ the inner numbers are $2$ and $3$.
+      - math: 'BC:\ (4 \times 2)(2 \times 3) = 4 \times 3,\qquad CA:\ (2 \times 3)(3 \times 4) = 2 \times 4'
+        why: Both have matching inner numbers.
+        check:
+          type: matrix
+          op: equal
+          expr: 'Matrix([(ones(3, 4)*ones(4, 2)).shape, (ones(4, 2)*ones(2, 3)).shape, (ones(2, 3)*ones(3, 4)).shape])'
+          answer: [[3, 2], [4, 3], [2, 4]]
+    answer: '$AB$ is $3 \times 2$, $BC$ is $4 \times 3$, $CA$ is $2 \times 4$; $BA$ is not defined.'
+    commonMistakes:
+      - >-
+        Thinking $BA$ exists because $AB$ does; the order changes which numbers must match.
+      - >-
+        Giving the size of $AB$ as $4 \times 4$ (the inner numbers) instead of the outer numbers.
+    verify:
+      type: matrix
+      op: equal
+      expr: 'Matrix([(ones(3, 4)*ones(4, 2)).shape, (ones(4, 2)*ones(2, 3)).shape, (ones(2, 3)*ones(3, 4)).shape])'
+      answer: [[3, 2], [4, 3], [2, 4]]
+
+  - id: linalg.matrix-operations.p03
+    difficulty: 1
+    statement: 'Compute $AB$ for $A = \begin{bmatrix} 2 & -1 \\ 0 & 3 \end{bmatrix}$ and $B = \begin{bmatrix} 1 & 4 \\ -2 & 1 \end{bmatrix}$.'
+    hints:
+      - >-
+        Entry $(i, j)$ is row $i$ of $A$ dotted with column $j$ of $B$.
+      - >-
+        Row 1 of $A$ is $(2, -1)$ and column 1 of $B$ is $(1, -2)$.
+    steps:
+      - math: '\text{row 1: } (2)(1) + (-1)(-2) = 4,\quad (2)(4) + (-1)(1) = 7'
+        why: Dot row 1 of $A$ with each column of $B$.
+      - math: '\text{row 2: } (0)(1) + (3)(-2) = -6,\quad (0)(4) + (3)(1) = 3'
+        why: Dot row 2 of $A$ with each column of $B$.
+        check:
+          type: matrix
+          op: equal
+          mats: {A: [[2, -1], [0, 3]], B: [[1, 4], [-2, 1]]}
+          expr: 'A*B'
+          answer: [[4, 7], [-6, 3]]
+    answer: '$AB = \begin{bmatrix} 4 & 7 \\ -6 & 3 \end{bmatrix}$'
+    commonMistakes:
+      - >-
+        Multiplying entry by entry, which gives $\begin{bmatrix} 2 & -4 \\ 0 & 3 \end{bmatrix}$; that is not the matrix product.
+      - >-
+        Dotting rows of $A$ with rows of $B$.
+    verify:
+      type: matrix
+      op: equal
+      mats: {A: [[2, -1], [0, 3]], B: [[1, 4], [-2, 1]]}
+      expr: 'A*B'
+      answer: [[4, 7], [-6, 3]]
+
+  - id: linalg.matrix-operations.p04
+    difficulty: 2
+    statement: 'Let $P = \begin{bmatrix} 1 & 2 \\ 0 & 1 \end{bmatrix}$ and $Q = \begin{bmatrix} 1 & 0 \\ 3 & 1 \end{bmatrix}$. Compute $PQ$ and $QP$. Are they equal?'
+    hints:
+      - >-
+        Use the row-column rule for each product separately.
+      - >-
+        $PQ$ means "do $Q$ first, then $P$", and $QP$ is the other order.
+    steps:
+      - math: 'PQ = \begin{bmatrix} 1 + 6 & 0 + 2 \\ 0 + 3 & 0 + 1 \end{bmatrix} = \begin{bmatrix} 7 & 2 \\ 3 & 1 \end{bmatrix}'
+        why: Rows of $P$ dotted with columns of $Q$.
+        check:
+          type: matrix
+          op: equal
+          mats: {P: [[1, 2], [0, 1]], Q: [[1, 0], [3, 1]]}
+          expr: 'P*Q'
+          answer: [[7, 2], [3, 1]]
+      - math: 'QP = \begin{bmatrix} 1 & 2 \\ 3 & 6 + 1 \end{bmatrix} = \begin{bmatrix} 1 & 2 \\ 3 & 7 \end{bmatrix}'
+        why: Rows of $Q$ dotted with columns of $P$.
+        check:
+          type: matrix
+          op: equal
+          mats: {P: [[1, 2], [0, 1]], Q: [[1, 0], [3, 1]]}
+          expr: 'Q*P'
+          answer: [[1, 2], [3, 7]]
+    answer: '$PQ = \begin{bmatrix} 7 & 2 \\ 3 & 1 \end{bmatrix}$ and $QP = \begin{bmatrix} 1 & 2 \\ 3 & 7 \end{bmatrix}$. They are not equal: a horizontal shear and a vertical shear do not commute.'
+    commonMistakes:
+      - >-
+        Assuming $PQ = QP$ because both are $2 \times 2$; matrix multiplication is not commutative.
+      - >-
+        Computing only one product and transposing it to get the other.
+    verify:
+      type: matrix
+      op: equal
+      mats: {P: [[1, 2], [0, 1]], Q: [[1, 0], [3, 1]]}
+      expr: 'P*Q - Q*P'
+      answer: [[6, 0], [0, -6]]
+
+  - id: linalg.matrix-operations.p05
+    difficulty: 2
+    statement: 'Let $A = \begin{bmatrix} 1 & 0 & 2 \\ -1 & 3 & 1 \end{bmatrix}$ and $B = \begin{bmatrix} 2 & 1 \\ 0 & -1 \\ 1 & 4 \end{bmatrix}$. Compute $(AB)^{\mathsf T}$ and confirm it equals $B^{\mathsf T}A^{\mathsf T}$.'
+    hints:
+      - >-
+        $AB$ is $2 \times 2$. Compute it, then swap rows and columns.
+      - >-
+        For the check, $B^{\mathsf T}$ is $2 \times 3$ and $A^{\mathsf T}$ is $3 \times 2$.
+    steps:
+      - math: 'AB = \begin{bmatrix} 2 + 0 + 2 & 1 + 0 + 8 \\ -2 + 0 + 1 & -1 - 3 + 4 \end{bmatrix} = \begin{bmatrix} 4 & 9 \\ -1 & 0 \end{bmatrix}'
+        why: Row-column rule.
+        check:
+          type: matrix
+          op: equal
+          mats: {A: [[1, 0, 2], [-1, 3, 1]], B: [[2, 1], [0, -1], [1, 4]]}
+          expr: 'A*B'
+          answer: [[4, 9], [-1, 0]]
+      - math: '(AB)^{\mathsf T} = \begin{bmatrix} 4 & -1 \\ 9 & 0 \end{bmatrix} = B^{\mathsf T}A^{\mathsf T}'
+        why: Transpose; multiplying $B^{\mathsf T}A^{\mathsf T}$ directly gives the same matrix.
+        check:
+          type: matrix
+          op: equal
+          mats: {A: [[1, 0, 2], [-1, 3, 1]], B: [[2, 1], [0, -1], [1, 4]]}
+          expr: 'B.T*A.T'
+          answer: [[4, -1], [9, 0]]
+    answer: '$(AB)^{\mathsf T} = B^{\mathsf T}A^{\mathsf T} = \begin{bmatrix} 4 & -1 \\ 9 & 0 \end{bmatrix}$'
+    commonMistakes:
+      - >-
+        Writing $(AB)^{\mathsf T} = A^{\mathsf T}B^{\mathsf T}$; here that product is $(3 \times 2)(2 \times 3) = 3 \times 3$, the wrong size entirely.
+      - >-
+        Forgetting to transpose at the end and reporting $AB$.
+    verify:
+      type: matrix
+      op: equal
+      mats: {A: [[1, 0, 2], [-1, 3, 1]], B: [[2, 1], [0, -1], [1, 4]]}
+      expr: '(A*B).T'
+      answer: [[4, -1], [9, 0]]
+
+  - id: linalg.matrix-operations.p06
+    difficulty: 2
+    statement: 'Two microphone signals $(s_1, s_2)$ first pass through preamps with gains $2$ and $3$, $G = \begin{bmatrix} 2 & 0 \\ 0 & 3 \end{bmatrix}$. A mixer then forms the sum and difference, $M = \begin{bmatrix} 1 & 1 \\ 1 & -1 \end{bmatrix}$. Find the single matrix for the whole chain and the output for $\mathbf s = (1, 2)$ mV.'
+    hints:
+      - >-
+        The preamp acts first, so the chain is $M(G\mathbf s) = (MG)\mathbf s$.
+      - >-
+        Multiplying $M$ by a diagonal matrix on the right scales the columns of $M$.
+    steps:
+      - math: 'MG = \begin{bmatrix} 1 & 1 \\ 1 & -1 \end{bmatrix}\begin{bmatrix} 2 & 0 \\ 0 & 3 \end{bmatrix} = \begin{bmatrix} 2 & 3 \\ 2 & -3 \end{bmatrix}'
+        why: Rightmost matrix acts first. Column 1 of $M$ is scaled by $2$ and column 2 by $3$.
+        check:
+          type: matrix
+          op: equal
+          mats: {M: [[1, 1], [1, -1]], G: [[2, 0], [0, 3]]}
+          expr: 'M*G'
+          answer: [[2, 3], [2, -3]]
+      - math: '(MG)\begin{bmatrix} 1 \\ 2 \end{bmatrix} = \begin{bmatrix} 8 \\ -4 \end{bmatrix}\ \text{mV}'
+        why: Apply the combined matrix to the input.
+        check:
+          type: matrix
+          op: equal
+          mats: {M: [[1, 1], [1, -1]], G: [[2, 0], [0, 3]]}
+          expr: 'M*G*Matrix([1, 2])'
+          answer: [8, -4]
+    answer: 'The chain is $MG = \begin{bmatrix} 2 & 3 \\ 2 & -3 \end{bmatrix}$, and the output is $(8, -4)$ mV.'
+    commonMistakes:
+      - >-
+        Multiplying in the order the stages are listed, $GM = \begin{bmatrix} 2 & 2 \\ 3 & -3 \end{bmatrix}$; that would mix first and amplify after.
+      - >-
+        Adding the matrices instead of multiplying them; stages in series compose.
+    verify:
+      type: matrix
+      op: equal
+      mats: {M: [[1, 1], [1, -1]], G: [[2, 0], [0, 3]]}
+      expr: 'M*G*Matrix([1, 2])'
+      answer: [8, -4]
+
+  - id: linalg.matrix-operations.p07
+    difficulty: 2
+    statement: 'A coasting cart has state $\mathbf x = (p, v)$ (meters, m/s). With a time step of $0.5$ s, one step is $\mathbf x_{k+1} = S\mathbf x_k$ with $S = \begin{bmatrix} 1 & 1/2 \\ 0 & 1 \end{bmatrix}$. Find $S^3$ and the state after three steps starting from $\mathbf x_0 = (0, 4)$.'
+    hints:
+      - >-
+        Compute $S^2 = SS$ first, then $S^3 = S^2S$.
+      - >-
+        Look for the pattern in the top-right entry.
+    steps:
+      - math: 'S^2 = \begin{bmatrix} 1 & 1 \\ 0 & 1 \end{bmatrix},\qquad S^3 = \begin{bmatrix} 1 & 3/2 \\ 0 & 1 \end{bmatrix}'
+        why: Each step adds another $0.5$ s of travel to the top-right entry.
+        check:
+          type: matrix
+          op: equal
+          mats: {S: [[1, '1/2'], [0, 1]]}
+          expr: 'S**3'
+          answer: [[1, '3/2'], [0, 1]]
+      - math: 'S^3\begin{bmatrix} 0 \\ 4 \end{bmatrix} = \begin{bmatrix} 6 \\ 4 \end{bmatrix}'
+        why: After $1.5$ s at $4$ m/s the cart has moved $6$ m.
+        check:
+          type: matrix
+          op: equal
+          mats: {S: [[1, '1/2'], [0, 1]]}
+          expr: 'S**3*Matrix([0, 4])'
+          answer: [6, 4]
+    answer: '$S^3 = \begin{bmatrix} 1 & 3/2 \\ 0 & 1 \end{bmatrix}$ and $\mathbf x_3 = (6, 4)$: position $6$ m, velocity $4$ m/s.'
+    commonMistakes:
+      - >-
+        Cubing each entry, which gives $\begin{bmatrix} 1 & 1/8 \\ 0 & 1 \end{bmatrix}$; a matrix power is repeated multiplication.
+      - >-
+        Computing $3S$ instead of $S^3$.
+    verify:
+      type: matrix
+      op: equal
+      mats: {S: [[1, '1/2'], [0, 1]]}
+      expr: 'S**3*Matrix([0, 4])'
+      answer: [6, 4]
+
+  - id: linalg.matrix-operations.p08
+    difficulty: 3
+    statement: 'Find all $2 \times 2$ matrices $B$ that commute with $A = \begin{bmatrix} 1 & 1 \\ 0 & 1 \end{bmatrix}$, that is, $AB = BA$.'
+    hints:
+      - >-
+        Write $B = \begin{bmatrix} a & b \\ c & d \end{bmatrix}$ and compute both products.
+      - >-
+        Set the two products equal entry by entry.
+    steps:
+      - math: 'AB = \begin{bmatrix} a + c & b + d \\ c & d \end{bmatrix},\qquad BA = \begin{bmatrix} a & a + b \\ c & c + d \end{bmatrix}'
+        why: Row-column rule on each product.
+      - math: 'a + c = a,\quad b + d = a + b,\quad c + d = d \implies c = 0,\ d = a'
+        why: Compare matching entries.
+      - math: 'B = \begin{bmatrix} a & b \\ 0 & a \end{bmatrix}'
+        why: $a$ and $b$ stay free.
+        check:
+          type: matrix
+          op: equal
+          mats: {A: [[1, 1], [0, 1]], B: [[a, b], [0, a]]}
+          expr: 'A*B - B*A'
+          answer: [[0, 0], [0, 0]]
+    answer: '$B = \begin{bmatrix} a & b \\ 0 & a \end{bmatrix}$ for any real $a, b$.'
+    commonMistakes:
+      - >-
+        Answering only $B = I$ or $B = A$; there is a whole two-parameter family.
+      - >-
+        Computing $AB$ twice instead of $AB$ and $BA$.
+    verify:
+      type: matrix
+      op: equal
+      mats: {A: [[1, 1], [0, 1]], B: [[a, b], [0, a]]}
+      expr: 'A*B - B*A'
+      answer: [[0, 0], [0, 0]]
+
+  - id: linalg.matrix-operations.p09
+    difficulty: 3
+    statement: 'With $P = \begin{bmatrix} 1 & 2 \\ 0 & 1 \end{bmatrix}$ and $Q = \begin{bmatrix} 1 & 0 \\ 3 & 1 \end{bmatrix}$, show that $(P + Q)^2 \ne P^2 + 2PQ + Q^2$ by computing the difference, and explain where the difference comes from.'
+    hints:
+      - >-
+        Expand $(P + Q)(P + Q)$ carefully without swapping any factors.
+      - >-
+        You found $PQ$ and $QP$ in an earlier problem.
+    steps:
+      - math: '(P + Q)^2 = P^2 + PQ + QP + Q^2'
+        why: Distribute, keeping the order of each product.
+      - math: '(P + Q)^2 - (P^2 + 2PQ + Q^2) = QP - PQ'
+        why: Subtract; one copy of $PQ$ cancels.
+      - math: 'QP - PQ = \begin{bmatrix} 1 & 2 \\ 3 & 7 \end{bmatrix} - \begin{bmatrix} 7 & 2 \\ 3 & 1 \end{bmatrix} = \begin{bmatrix} -6 & 0 \\ 0 & 6 \end{bmatrix}'
+        why: Use the two products.
+        check:
+          type: matrix
+          op: equal
+          mats: {P: [[1, 2], [0, 1]], Q: [[1, 0], [3, 1]]}
+          expr: '(P + Q)**2 - (P**2 + 2*P*Q + Q**2)'
+          answer: [[-6, 0], [0, 6]]
+    answer: 'The difference is $QP - PQ = \begin{bmatrix} -6 & 0 \\ 0 & 6 \end{bmatrix} \ne 0$. The schoolbook formula assumes $PQ = QP$, which fails here.'
+    commonMistakes:
+      - >-
+        Writing $PQ + QP = 2PQ$; that step needs the matrices to commute.
+      - >-
+        Squaring entry by entry, $(P + Q)^2_{ij} = (p_{ij} + q_{ij})^2$.
+    verify:
+      type: matrix
+      op: equal
+      mats: {P: [[1, 2], [0, 1]], Q: [[1, 0], [3, 1]]}
+      expr: '(P + Q)**2 - (P**2 + 2*P*Q + Q**2)'
+      answer: [[-6, 0], [0, 6]]
+
+  - id: linalg.matrix-operations.p10
+    difficulty: 3
+    statement: 'A graphics pipeline applies three steps to every vertex: first a horizontal shear $H = \begin{bmatrix} 1 & 2 \\ 0 & 1 \end{bmatrix}$, then a rotation by $90^\circ$, $R = \begin{bmatrix} 0 & -1 \\ 1 & 0 \end{bmatrix}$, then a reflection across the $x_1$-axis, $F = \begin{bmatrix} 1 & 0 \\ 0 & -1 \end{bmatrix}$. Find the single matrix that does all three, and the image of the vertex $(1, 1)$.'
+    hints:
+      - >-
+        The first step goes on the right: the combined matrix is $FRH$.
+      - >-
+        Compute $RH$ first, then multiply by $F$ on the left.
+    steps:
+      - math: 'RH = \begin{bmatrix} 0 & -1 \\ 1 & 2 \end{bmatrix}'
+        why: Shear, then rotate.
+        check:
+          type: matrix
+          op: equal
+          mats: {R: [[0, -1], [1, 0]], H: [[1, 2], [0, 1]]}
+          expr: 'R*H'
+          answer: [[0, -1], [1, 2]]
+      - math: 'FRH = \begin{bmatrix} 0 & -1 \\ -1 & -2 \end{bmatrix}'
+        why: Multiplying by $F$ on the left negates the second row.
+        check:
+          type: matrix
+          op: equal
+          mats: {F: [[1, 0], [0, -1]], R: [[0, -1], [1, 0]], H: [[1, 2], [0, 1]]}
+          expr: 'F*R*H'
+          answer: [[0, -1], [-1, -2]]
+      - math: 'FRH\begin{bmatrix} 1 \\ 1 \end{bmatrix} = \begin{bmatrix} -1 \\ -3 \end{bmatrix}'
+        why: >-
+          Check step by step: $H(1,1) = (3,1)$, $R(3,1) = (-1,3)$, $F(-1,3) = (-1,-3)$.
+        check:
+          type: matrix
+          op: equal
+          mats: {F: [[1, 0], [0, -1]], R: [[0, -1], [1, 0]], H: [[1, 2], [0, 1]]}
+          expr: 'F*R*H*Matrix([1, 1])'
+          answer: [-1, -3]
+    answer: 'The combined matrix is $FRH = \begin{bmatrix} 0 & -1 \\ -1 & -2 \end{bmatrix}$, and $(1, 1)$ maps to $(-1, -3)$.'
+    commonMistakes:
+      - >-
+        Multiplying in the listed order, $HRF$, which applies the reflection first.
+      - >-
+        Treating the result as a rotation; a reflection in the chain flips orientation.
+    verify:
+      type: matrix
+      op: equal
+      mats: {F: [[1, 0], [0, -1]], R: [[0, -1], [1, 0]], H: [[1, 2], [0, 1]]}
+      expr: 'F*R*H*Matrix([1, 1])'
+      answer: [-1, -3]

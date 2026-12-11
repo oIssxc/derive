@@ -1,8 +1,196 @@
 ---
 id: linalg.row-reduction
 title: Row reduction and echelon forms
-status: planned
+status: ready
 prerequisites:
   - linalg.systems-geometry
 estMinutes: 30
+description: Use the three elementary row operations to bring any matrix to echelon form and then to its unique reduced echelon form, and find its pivot positions along the way.
+summary:
+  - label: Row operations
+    tex: 'R_i \to R_i + cR_j,\quad R_i \leftrightarrow R_j,\quad R_i \to cR_i\ (c \ne 0)'
+  - label: Row equivalence
+    tex: 'A \sim B \implies \text{same solution set}'
+  - label: Echelon form
+    tex: '\begin{bmatrix} \blacksquare & * & * & * \\ 0 & \blacksquare & * & * \\ 0 & 0 & 0 & \blacksquare \end{bmatrix}'
+  - label: Reduced echelon form
+    tex: '\begin{bmatrix} 1 & 0 & * & 0 \\ 0 & 1 & * & 0 \\ 0 & 0 & 0 & 1 \end{bmatrix}\ \text{(unique)}'
+  - label: Inconsistent exactly when
+    tex: '\text{an echelon form has a row } \left[\begin{array}{ccc|c} 0 & \cdots & 0 & c \end{array}\right],\ c \ne 0'
 ---
+
+## Three moves that never change the answer
+
+In precalculus you solved systems by elimination. Linear algebra turns that into an algorithm that works on any system, of any size, and always tells you the full story. The algorithm works on the **augmented matrix**, the coefficients with the right sides attached as a last column.
+
+There are only three allowed moves, the **elementary row operations**:
+
+1. **Replacement:** add a multiple of one row to another row, $R_i \to R_i + cR_j$.
+2. **Interchange:** swap two rows, $R_i \leftrightarrow R_j$.
+3. **Scaling:** multiply a row by a nonzero constant, $R_i \to cR_i$ with $c \ne 0$.
+
+Why are these safe? Any solution of the old equations satisfies the new ones, because each new equation is built from old ones. And each move can be undone by a move of the same kind: subtract $cR_j$ back, swap again, or scale by $1/c$. So any solution of the new system also solves the old one. Nothing is gained and nothing is lost.
+
+That is also why scaling by $0$ is banned. It wipes out an equation and cannot be undone, so it can add false solutions.
+
+<Theorem name="Row equivalence">
+Two matrices are **row equivalent**, written $A \sim B$, if one can be turned into the other by a sequence of elementary row operations. If the augmented matrices of two linear systems are row equivalent, the two systems have the same solution set.
+</Theorem>
+
+In the row picture, a row operation swaps the lines or planes for different ones that pass through exactly the same common points. The goal is to pick operations that make the new planes so simple you can read the answer off.
+
+## Echelon form: a staircase
+
+The target shape is a staircase. The **leading entry** of a row is its leftmost nonzero entry.
+
+<Definition term="Echelon form">
+A matrix is in **echelon form** if
+1. all nonzero rows are above any rows of all zeros, and
+2. each leading entry is in a column to the right of the leading entry of the row above it.
+
+Then every entry below a leading entry is zero. It is in **reduced echelon form** (RREF) if in addition
+3. every leading entry is $1$, and
+4. each leading $1$ is the only nonzero entry in its column.
+</Definition>
+
+With $\blacksquare$ for a nonzero leading entry and $*$ for any number, typical shapes are
+
+$$
+\begin{bmatrix} \blacksquare & * & * & * & * \\ 0 & \blacksquare & * & * & * \\ 0 & 0 & 0 & \blacksquare & * \\ 0 & 0 & 0 & 0 & 0 \end{bmatrix}
+\qquad
+\begin{bmatrix} 1 & 0 & * & 0 & * \\ 0 & 1 & * & 0 & * \\ 0 & 0 & 0 & 1 & * \\ 0 & 0 & 0 & 0 & 0 \end{bmatrix}.
+$$
+
+The left one is in echelon form, the right one in reduced echelon form. An echelon form is not unique: you can always scale a row or add a lower row to a higher one and stay in echelon form. The reduced form is different.
+
+<Theorem name="Uniqueness of the reduced echelon form">
+Each matrix is row equivalent to one and only one matrix in reduced echelon form.
+</Theorem>
+
+So the RREF is a fingerprint of the matrix. Two people who row-reduce the same matrix by different routes must end at the same RREF. Because of this, the positions of the leading entries do not depend on the route either.
+
+<Definition term="Pivot position">
+A **pivot position** in a matrix $A$ is a location that holds a leading $1$ in the reduced echelon form of $A$. A **pivot column** is a column of $A$ that contains a pivot position. A **pivot** is a nonzero number placed in a pivot position during row reduction.
+</Definition>
+
+Any echelon form shows the pivot positions: they are where its leading entries sit. You do not need to finish the reduction just to find them.
+
+## The row reduction algorithm
+
+**Forward phase** (produces an echelon form):
+
+1. Take the leftmost nonzero column. It is a pivot column; its pivot position is at the top.
+2. If needed, swap rows so a nonzero entry sits in the pivot position. Prefer a $1$ or a large entry.
+3. Use replacements to create zeros in every position below the pivot.
+4. Cover that row (and every row above it) and repeat steps 1 to 3 on the rows below, until no nonzero rows are left.
+
+**Backward phase** (produces the RREF):
+
+5. Starting with the rightmost pivot and working up and left, scale each pivot row to make the pivot $1$, then use replacements to create zeros above it.
+
+Working from the bottom up in the backward phase is the efficient order: each pivot row is already clean below its pivot when you use it, so you never undo earlier work. It is back substitution done with rows.
+
+<KeyIdea>
+Row operations are reversible, so they never change the solution set. Row reduction uses them to turn any matrix into a staircase (echelon form) and then into its one and only reduced echelon form. The pivot positions, where the stairs step down, carry almost everything you will need: whether a system is consistent, which variables are free, and later rank and bases.
+</KeyIdea>
+
+One fact you can read off right away: if an echelon form of the augmented matrix has a row $\left[\begin{array}{ccc|c} 0 & \cdots & 0 & c \end{array}\right]$ with $c \ne 0$, that row says $0 = c$, and the system has no solution. In other words, a system is inconsistent exactly when the last column of its augmented matrix is a pivot column. The next lesson reads the rest of the answer from the RREF.
+
+<Callout kind="tip" title="Habits for row reduction">
+- **Write the operation next to every step,** such as $R_3 \to R_3 - 2R_1$. It makes errors easy to find and lets you check one step at a time.
+- **Change only the row being replaced.** In $R_3 \to R_3 - 2R_1$, row 1 is copied unchanged. If you do several replacements in one step, use a pivot row that is not itself being changed.
+- **Apply each operation to the whole row,** including the right-hand side column.
+- **Avoid fractions until the end.** Swap to get a $1$ as pivot, or use $R_i \to aR_i + bR_j$ with $a \ne 0$ (a scaling then a replacement), and scale pivots to $1$ only in the backward phase.
+</Callout>
+
+## Worked examples
+
+<WorkedExample title="Echelon, reduced, or neither?">
+Classify each matrix, and give the pivot columns of the ones in echelon form.
+
+$$
+A = \begin{bmatrix} 1 & 4 & 0 & 2 \\ 0 & 0 & 1 & 3 \\ 0 & 0 & 0 & 0 \end{bmatrix}, \quad
+B = \begin{bmatrix} 2 & -1 & 5 \\ 0 & 0 & 3 \\ 0 & 4 & 1 \end{bmatrix}, \quad
+C = \begin{bmatrix} 3 & 1 & 2 \\ 0 & -2 & 7 \\ 0 & 0 & 5 \end{bmatrix}.
+$$
+
+<Solution>
+**$A$** is in reduced echelon form. The zero row is at the bottom, the leading entries $1$ step to the right, and each is the only nonzero entry in its column. (The $4$ in column 2 is fine: column 2 has no pivot.) Pivot columns: 1 and 3.
+
+**$B$** is not in echelon form. The leading entry of row 3 (the $4$ in column 2) is to the left of the leading entry of row 2 (the $3$ in column 3). Swapping rows 2 and 3 would fix it.
+
+**$C$** is in echelon form but not reduced: the leading entries are not $1$, and there are nonzero entries above them. Pivot columns: 1, 2 and 3. Its RREF is the $3 \times 3$ identity matrix.
+</Solution>
+</WorkedExample>
+
+<WorkedExample title="Gauss-Jordan with a row swap">
+Solve $2x_2 + 4x_3 = 2$, $x_1 + x_2 + x_3 = 4$, $2x_1 + 3x_2 + 5x_3 = 11$.
+
+<Solution>
+The top-left entry is $0$, so swap rows 1 and 2 first. Then clear column 1 with $R_3 \to R_3 - 2R_1$:
+
+$$
+\left[\begin{array}{ccc|c} 0 & 2 & 4 & 2 \\ 1 & 1 & 1 & 4 \\ 2 & 3 & 5 & 11 \end{array}\right]
+\sim
+\left[\begin{array}{ccc|c} 1 & 1 & 1 & 4 \\ 0 & 2 & 4 & 2 \\ 0 & 1 & 3 & 3 \end{array}\right].
+$$
+
+Scale $R_2 \to \tfrac12 R_2$ to get a pivot of $1$, then $R_3 \to R_3 - R_2$:
+
+$$
+\left[\begin{array}{ccc|c} 1 & 1 & 1 & 4 \\ 0 & 1 & 2 & 1 \\ 0 & 1 & 3 & 3 \end{array}\right]
+\sim
+\left[\begin{array}{ccc|c} 1 & 1 & 1 & 4 \\ 0 & 1 & 2 & 1 \\ 0 & 0 & 1 & 2 \end{array}\right].
+$$
+
+That is an echelon form, with a pivot in each of the first three columns and none in the last, so the system is consistent. Backward phase: $R_2 \to R_2 - 2R_3$ and $R_1 \to R_1 - R_3$, then $R_1 \to R_1 - R_2$:
+
+$$
+\left[\begin{array}{ccc|c} 1 & 1 & 0 & 2 \\ 0 & 1 & 0 & -3 \\ 0 & 0 & 1 & 2 \end{array}\right]
+\sim
+\left[\begin{array}{ccc|c} 1 & 0 & 0 & 5 \\ 0 & 1 & 0 & -3 \\ 0 & 0 & 1 & 2 \end{array}\right].
+$$
+
+So $(x_1, x_2, x_3) = (5, -3, 2)$. Check the first original equation: $2(-3) + 4(2) = 2$. ✓
+</Solution>
+</WorkedExample>
+
+<WorkedExample title="Node voltages in a resistor ladder">
+An $8$ A current source feeds node 1 of a ladder of $1\ \Omega$ resistors: one from each of nodes 1, 2 and 3 to ground, one between nodes 1 and 2, and one between nodes 2 and 3. Find the node voltages.
+
+<Solution>
+KCL at each node, with the current leaving through each resistor equal to its voltage difference (since $R = 1\ \Omega$):
+
+$$
+\begin{aligned} v_1 + (v_1 - v_2) &= 8 \\ (v_2 - v_1) + v_2 + (v_2 - v_3) &= 0 \\ (v_3 - v_2) + v_3 &= 0 \end{aligned}
+\qquad\Longrightarrow\qquad
+\left[\begin{array}{ccc|c} 2 & -1 & 0 & 8 \\ -1 & 3 & -1 & 0 \\ 0 & -1 & 2 & 0 \end{array}\right].
+$$
+
+To avoid fractions, use $R_2 \to 2R_2 + R_1$, then $R_3 \to 5R_3 + R_2$:
+
+$$
+\left[\begin{array}{ccc|c} 2 & -1 & 0 & 8 \\ 0 & 5 & -2 & 8 \\ 0 & -1 & 2 & 0 \end{array}\right]
+\sim
+\left[\begin{array}{ccc|c} 2 & -1 & 0 & 8 \\ 0 & 5 & -2 & 8 \\ 0 & 0 & 8 & 8 \end{array}\right].
+$$
+
+Back-substitute: $v_3 = 1$, then $5v_2 - 2 = 8$ gives $v_2 = 2$, then $2v_1 - 2 = 8$ gives $v_1 = 5$. So $(v_1, v_2, v_3) = (5, 2, 1)$ V. The voltage falls off along the ladder, away from the source, as you expect from a chain of dividers. Check node 2: $(2 - 5) + 2 + (2 - 1) = 0$. ✓
+</Solution>
+</WorkedExample>
+
+Practice the algorithm below. Pick each row operation yourself, or ask for the next suggested step, and watch the staircase form.
+
+<RowReducer preset="unique" />
+
+<Callout kind="ee" title="Row reduction in practice">
+- **Circuit simulators** (SPICE and its relatives) set up nodal equations and solve them by Gaussian elimination, usually in its factored form, the LU decomposition you will meet later.
+- **Partial pivoting.** In floating point, a tiny pivot amplifies rounding errors. Numerical codes swap in the row whose entry in the pivot column is largest in absolute value before eliminating, which is step 2 of the algorithm done with care.
+- **Cost.** Elimination on an $n \times n$ system takes about $\tfrac23 n^3$ arithmetic operations. That is why large sparse circuit and finite-element matrices use special orderings that keep most entries zero.
+</Callout>
+
+## Further reading
+
+- Margalit and Rabinoff, *Interactive Linear Algebra*, [§1.2 Row Reduction](https://textbooks.math.gatech.edu/ila/row-reduction.html): row operations, echelon forms and the algorithm, with an interactive row reducer.
+- Boyd and Vandenberghe, [VMLS ch. 11, solving linear equations](https://web.stanford.edu/~boyd/vmls/): back substitution and the cost of solving square systems.
+- Gilbert Strang, [MIT OCW 18.06SC, Lecture 2: elimination with matrices](https://ocw.mit.edu/courses/18-06sc-linear-algebra-fall-2011/): elimination, pivots and what happens when a pivot is zero.

@@ -1,0 +1,333 @@
+topic: linalg.linear-independence
+problems:
+  - id: linalg.linear-independence.p01
+    difficulty: 1
+    statement: 'Are $\mathbf{u} = (2, -4, 6)$ and $\mathbf{v} = (-3, 6, -9)$ linearly independent?'
+    hints:
+      - >-
+        Two vectors are dependent exactly when one is a multiple of the other.
+      - >-
+        Compare entry by entry: is there one number $c$ with $\mathbf{v} = c\,\mathbf{u}$?
+    steps:
+      - math: '\mathbf{v} = -\tfrac32\,\mathbf{u}'
+        why: 'Each entry of $\mathbf{v}$ is $-\tfrac32$ times the entry of $\mathbf{u}$: $-3, 6, -9$.'
+        check:
+          type: matrix
+          op: equal
+          expr: 'Matrix([-3, 6, -9]) + Rational(3, 2)*Matrix([2, -4, 6])'
+          answer: [0, 0, 0]
+      - math: '3\mathbf{u} + 2\mathbf{v} = \mathbf{0}'
+        why: A nontrivial dependence relation, so the pair is dependent.
+    answer: 'No, they are dependent: $\mathbf{v} = -\tfrac32\mathbf{u}$, so $3\mathbf{u} + 2\mathbf{v} = \mathbf{0}$. Both lie on one line through the origin.'
+    commonMistakes:
+      - >-
+        Calling them independent because they point in opposite directions; opposite directions still lie on one line.
+      - >-
+        Checking only the first entry; the same multiple must work for every entry.
+    verify:
+      type: matrix
+      op: independent
+      vectors: [[2, -4, 6], [-3, 6, -9]]
+      answer: false
+
+  - id: linalg.linear-independence.p02
+    difficulty: 1
+    statement: 'Without row reduction, decide whether $\{(1, 2, 0),\ (3, -1, 4),\ (0, 5, 2),\ (7, 1, -1)\}$ is linearly independent.'
+    hints:
+      - >-
+        How many vectors are there, and how many entries does each have?
+      - >-
+        A $3 \times 4$ matrix has at most $3$ pivots.
+    steps:
+      - math: 'A = \begin{bmatrix} 1 & 3 & 0 & 7 \\ 2 & -1 & 5 & 1 \\ 0 & 4 & 2 & -1 \end{bmatrix} \text{ is } 3 \times 4'
+        why: The vectors as columns.
+      - math: '\#\text{pivots} \le 3 < 4 = \#\text{columns}'
+        why: Some column has no pivot, so there is a free variable and a nontrivial solution of $A\mathbf{x} = \mathbf{0}$.
+    answer: 'Dependent: four vectors in $\mathbb{R}^3$ are always dependent.'
+    commonMistakes:
+      - >-
+        Looking for an obvious multiple; none is needed. The count alone decides.
+      - >-
+        Concluding that each vector is a combination of the others; the theorem only says at least one is.
+    verify:
+      type: matrix
+      op: independent
+      vectors: [[1, 2, 0], [3, -1, 4], [0, 5, 2], [7, 1, -1]]
+      answer: false
+
+  - id: linalg.linear-independence.p03
+    difficulty: 1
+    statement: 'Are the columns of $A = \begin{bmatrix} 3 & -1 & 4 \\ 0 & 2 & 5 \\ 0 & 0 & -1 \end{bmatrix}$ linearly independent?'
+    hints:
+      - >-
+        The matrix is already in echelon form.
+      - >-
+        Independent columns need a pivot in every column.
+    steps:
+      - math: '\text{pivots } 3, 2, -1 \text{ in columns } 1, 2, 3'
+        why: Echelon form with a nonzero diagonal.
+      - math: 'A\mathbf{x} = \mathbf{0} \Rightarrow x_3 = 0,\ x_2 = 0,\ x_1 = 0'
+        why: Back-substitution gives only the trivial solution.
+        check:
+          type: value
+          expr: 'Matrix([[3, -1, 4], [0, 2, 5], [0, 0, -1]]).rank()'
+          value: '3'
+    answer: 'Yes: there is a pivot in every column, so $A\mathbf{x} = \mathbf{0}$ has only the trivial solution.'
+    commonMistakes:
+      - >-
+        Thinking the entries above the diagonal create dependence; they do not affect the pivot count.
+      - >-
+        Confusing this with spanning; here both happen to hold, but they are separate tests.
+    verify:
+      type: matrix
+      op: independent
+      vectors: [[3, 0, 0], [-1, 2, 0], [4, 5, -1]]
+      answer: true
+
+  - id: linalg.linear-independence.p04
+    difficulty: 2
+    statement: 'Determine whether $\mathbf{v}_1 = (1, -2, 3)$, $\mathbf{v}_2 = (2, -3, 1)$, $\mathbf{v}_3 = (4, -7, 7)$ are independent. If not, write $\mathbf{v}_3$ as a combination of $\mathbf{v}_1$ and $\mathbf{v}_2$.'
+    hints:
+      - >-
+        Row-reduce the matrix $\left[\, \mathbf{v}_1 \ \mathbf{v}_2 \ \mathbf{v}_3 \,\right]$.
+      - >-
+        If column 3 is free, set $x_3 = 1$ and read off $x_1, x_2$.
+    steps:
+      - math: '\begin{bmatrix} 1 & 2 & 4 \\ -2 & -3 & -7 \\ 3 & 1 & 7 \end{bmatrix} \sim \begin{bmatrix} 1 & 2 & 4 \\ 0 & 1 & 1 \\ 0 & -5 & -5 \end{bmatrix} \sim \begin{bmatrix} 1 & 0 & 2 \\ 0 & 1 & 1 \\ 0 & 0 & 0 \end{bmatrix}'
+        why: '$R_2 \to R_2 + 2R_1$, $R_3 \to R_3 - 3R_1$, then $R_3 \to R_3 + 5R_2$ and $R_1 \to R_1 - 2R_2$.'
+        check:
+          type: matrix
+          op: rref
+          A: [[1, 2, 4], [-2, -3, -7], [3, 1, 7]]
+          answer: [[1, 0, 2], [0, 1, 1], [0, 0, 0]]
+      - math: 'x_1 = -2x_3,\ x_2 = -x_3 \Rightarrow -2\mathbf{v}_1 - \mathbf{v}_2 + \mathbf{v}_3 = \mathbf{0}'
+        why: Take $x_3 = 1$.
+      - math: '\mathbf{v}_3 = 2\mathbf{v}_1 + \mathbf{v}_2 = (2 + 2,\ -4 - 3,\ 6 + 1) = (4, -7, 7)'
+        why: Solve the relation for $\mathbf{v}_3$ and check.
+        check:
+          type: matrix
+          op: in-span
+          vectors: [[1, -2, 3], [2, -3, 1]]
+          target: [4, -7, 7]
+          answer: true
+          coeffs: [2, 1]
+    answer: 'Dependent: $\mathbf{v}_3 = 2\mathbf{v}_1 + \mathbf{v}_2$.'
+    commonMistakes:
+      - >-
+        Reading the RREF entries $2, 1$ as the relation weights with the wrong sign; the relation is $-2\mathbf{v}_1 - \mathbf{v}_2 + \mathbf{v}_3 = \mathbf{0}$, so $\mathbf{v}_3 = 2\mathbf{v}_1 + \mathbf{v}_2$.
+      - >-
+        Putting the vectors in as rows and then reading relations off the columns.
+    verify:
+      type: matrix
+      op: in-span
+      vectors: [[1, -2, 3], [2, -3, 1]]
+      target: [4, -7, 7]
+      answer: true
+      coeffs: [2, 1]
+
+  - id: linalg.linear-independence.p05
+    difficulty: 2
+    statement: 'For which value of $h$ are $\mathbf{v}_1 = (1, -2, 3)$, $\mathbf{v}_2 = (2, -3, h)$, $\mathbf{v}_3 = (-1, 4, 1)$ linearly dependent?'
+    hints:
+      - >-
+        Row-reduce $\left[\, \mathbf{v}_1 \ \mathbf{v}_2 \ \mathbf{v}_3 \,\right]$ keeping $h$ as a symbol.
+      - >-
+        Dependence means one column loses its pivot.
+    steps:
+      - math: '\begin{bmatrix} 1 & 2 & -1 \\ -2 & -3 & 4 \\ 3 & h & 1 \end{bmatrix} \sim \begin{bmatrix} 1 & 2 & -1 \\ 0 & 1 & 2 \\ 0 & h - 6 & 4 \end{bmatrix} \sim \begin{bmatrix} 1 & 2 & -1 \\ 0 & 1 & 2 \\ 0 & 0 & 16 - 2h \end{bmatrix}'
+        why: '$R_2 \to R_2 + 2R_1$, $R_3 \to R_3 - 3R_1$, then $R_3 \to R_3 - (h - 6)R_2$.'
+      - math: '16 - 2h = 0 \Rightarrow h = 8'
+        why: Only then is column 3 free.
+      - math: '5\mathbf{v}_1 - 2\mathbf{v}_2 + \mathbf{v}_3 = \mathbf{0}\quad (h = 8)'
+        why: With $x_3 = 1$, $x_2 = -2$ and $x_1 = -2x_2 + x_3 = 5$.
+        check:
+          type: matrix
+          op: basis
+          space: 'null'
+          A: [[1, 2, -1], [-2, -3, 4], [3, 8, 1]]
+          answer: [[5, -2, 1]]
+    answer: '$h = 8$ (then $5\mathbf{v}_1 - 2\mathbf{v}_2 + \mathbf{v}_3 = \mathbf{0}$); for every other $h$ they are independent.'
+    commonMistakes:
+      - >-
+        Answering "all $h$ except $8$"; that is the condition for independence.
+      - >-
+        Using $h$ as a row entry when it belongs in column 2, row 3.
+    verify:
+      type: solve
+      var: h
+      equation: 'Matrix([[1, 2, -1], [-2, -3, 4], [3, h, 1]]).det() = 0'
+      solutions: ['8']
+
+  - id: linalg.linear-independence.p06
+    difficulty: 2
+    statement: 'Let $A = \begin{bmatrix} 1 & 0 & 2 \\ 2 & 1 & 3 \\ 0 & 1 & -2 \\ 1 & 1 & 0 \end{bmatrix}$. Are the columns of $A$ independent? Do they span $\mathbb{R}^4$?'
+    hints:
+      - >-
+        Independence: pivot in every column. Spanning $\mathbb{R}^4$: pivot in every row.
+      - >-
+        Before computing, count: can a $4 \times 3$ matrix have a pivot in each of its $4$ rows?
+    steps:
+      - math: 'A \sim \begin{bmatrix} 1 & 0 & 0 \\ 0 & 1 & 0 \\ 0 & 0 & 1 \\ 0 & 0 & 0 \end{bmatrix}'
+        why: Row reduction; three pivots.
+        check:
+          type: matrix
+          op: rref
+          A: [[1, 0, 2], [2, 1, 3], [0, 1, -2], [1, 1, 0]]
+          answer: [[1, 0, 0], [0, 1, 0], [0, 0, 1], [0, 0, 0]]
+      - math: '\text{pivot in every column, not in row } 4'
+        why: Read both tests off the same echelon form.
+    answer: 'The columns are independent (three pivots for three columns) but do not span $\mathbb{R}^4$ (row 4 has no pivot; three vectors span at most a 3D subspace).'
+    commonMistakes:
+      - >-
+        Treating independence and spanning as the same test; they check columns and rows respectively.
+      - >-
+        Thinking independent vectors must span; three independent vectors in $\mathbb{R}^4$ span only a 3D slice.
+    verify:
+      type: multi
+      parts:
+        - type: matrix
+          op: independent
+          vectors: [[1, 2, 0, 1], [0, 1, 1, 1], [2, 3, -2, 0]]
+          answer: true
+        - type: value
+          expr: 'Matrix([[1, 0, 2], [2, 1, 3], [0, 1, -2], [1, 1, 0]]).rank()'
+          value: '3'
+
+  - id: linalg.linear-independence.p07
+    difficulty: 2
+    statement: 'A lamp has three LED channels. A color sensor with three filters reads $\mathbf{l}_1 = (4, 1, 0)$ for channel 1 at full power, $\mathbf{l}_2 = (1, 3, 1)$ for channel 2 and $\mathbf{l}_3 = (5, 4, 1)$ for channel 3. Readings add. Are the channel vectors independent? What does the answer mean for setting the lamp to a target color?'
+    hints:
+      - >-
+        Look for a simple relation first: try adding two of the vectors.
+      - >-
+        If the set is dependent, $A\mathbf{x} = \mathbf{0}$ has a nonzero solution, so reachable targets have more than one drive setting.
+    steps:
+      - math: '\mathbf{l}_1 + \mathbf{l}_2 = (5, 4, 1) = \mathbf{l}_3'
+        why: Channel 3 looks to the sensor exactly like channels 1 and 2 together.
+        check:
+          type: matrix
+          op: in-span
+          vectors: [[4, 1, 0], [1, 3, 1]]
+          target: [5, 4, 1]
+          answer: true
+          coeffs: [1, 1]
+      - math: '\mathbf{l}_1 + \mathbf{l}_2 - \mathbf{l}_3 = \mathbf{0}'
+        why: A nontrivial dependence relation.
+    answer: 'Dependent: $\mathbf{l}_3 = \mathbf{l}_1 + \mathbf{l}_2$. The three channels reach only a plane of sensor readings, and any reachable color has many drive settings (add $t(1, 1, -1)$ to any one of them, within power limits).'
+    commonMistakes:
+      - >-
+        Assuming three channels in a three-filter space must be independent; the count only forces dependence when there are more vectors than entries.
+      - >-
+        Concluding the lamp can make every color; dependent columns in a square matrix also fail to span.
+    verify:
+      type: matrix
+      op: independent
+      vectors: [[4, 1, 0], [1, 3, 1], [5, 4, 1]]
+      answer: false
+
+  - id: linalg.linear-independence.p08
+    difficulty: 3
+    statement: 'Four nodes form a ring with branch currents $i_1: 1 \to 2$, $i_2: 2 \to 3$, $i_3: 3 \to 4$, $i_4: 4 \to 1$. The KCL equations (out minus in) have coefficient rows $\mathbf{r}_1 = (1, 0, 0, -1)$, $\mathbf{r}_2 = (-1, 1, 0, 0)$, $\mathbf{r}_3 = (0, -1, 1, 0)$, $\mathbf{r}_4 = (0, 0, -1, 1)$. Show the four rows are dependent, find the relation, and show that any three of them, say $\mathbf{r}_1, \mathbf{r}_2, \mathbf{r}_3$, are independent.'
+    hints:
+      - >-
+        Each branch current leaves one node and enters another, so each column of the coefficient matrix has one $+1$ and one $-1$.
+      - >-
+        For the three rows, set $c_1\mathbf{r}_1 + c_2\mathbf{r}_2 + c_3\mathbf{r}_3 = \mathbf{0}$ and read the entries one at a time, starting with entry 4.
+    steps:
+      - math: '\mathbf{r}_1 + \mathbf{r}_2 + \mathbf{r}_3 + \mathbf{r}_4 = (0, 0, 0, 0)'
+        why: Every branch is counted once with $+1$ and once with $-1$.
+        check:
+          type: matrix
+          op: equal
+          expr: 'Matrix([1, 0, 0, -1]) + Matrix([-1, 1, 0, 0]) + Matrix([0, -1, 1, 0]) + Matrix([0, 0, -1, 1])'
+          answer: [0, 0, 0, 0]
+      - math: 'c_1\mathbf{r}_1 + c_2\mathbf{r}_2 + c_3\mathbf{r}_3 = (c_1 - c_2,\ c_2 - c_3,\ c_3,\ -c_1)'
+        why: Combine entry by entry.
+      - math: '-c_1 = 0,\ c_3 = 0,\ c_1 - c_2 = 0 \Rightarrow c_1 = c_2 = c_3 = 0'
+        why: Only the trivial solution, so these three are independent.
+        check:
+          type: matrix
+          op: independent
+          vectors: [[1, 0, 0, -1], [-1, 1, 0, 0], [0, -1, 1, 0]]
+          answer: true
+    answer: 'The relation is $\mathbf{r}_1 + \mathbf{r}_2 + \mathbf{r}_3 + \mathbf{r}_4 = \mathbf{0}$, so the four node equations are dependent; $\mathbf{r}_1, \mathbf{r}_2, \mathbf{r}_3$ are independent. Grounding one node leaves three independent KCL equations.'
+    commonMistakes:
+      - >-
+        Thinking that four equations in four unknowns must be independent; this matrix has rank $3$.
+      - >-
+        Proving dependence of three rows by showing they sum to something small; independence needs the only solution to be $c = 0$.
+    verify:
+      type: multi
+      parts:
+        - type: matrix
+          op: independent
+          vectors: [[1, 0, 0, -1], [-1, 1, 0, 0], [0, -1, 1, 0], [0, 0, -1, 1]]
+          answer: false
+        - type: matrix
+          op: independent
+          vectors: [[1, 0, 0, -1], [-1, 1, 0, 0], [0, -1, 1, 0]]
+          answer: true
+
+  - id: linalg.linear-independence.p09
+    difficulty: 3
+    statement: 'Suppose $\{\mathbf{u}, \mathbf{v}, \mathbf{w}\}$ is linearly independent. Is $\{\mathbf{u} + \mathbf{v},\ \mathbf{v} + \mathbf{w},\ \mathbf{u} + \mathbf{w}\}$ linearly independent?'
+    hints:
+      - >-
+        Start from $c_1(\mathbf{u} + \mathbf{v}) + c_2(\mathbf{v} + \mathbf{w}) + c_3(\mathbf{u} + \mathbf{w}) = \mathbf{0}$ and collect the terms in $\mathbf{u}$, $\mathbf{v}$, $\mathbf{w}$.
+      - >-
+        Because $\mathbf{u}, \mathbf{v}, \mathbf{w}$ are independent, each collected coefficient must be $0$. Solve that small system.
+    steps:
+      - math: '(c_1 + c_3)\mathbf{u} + (c_1 + c_2)\mathbf{v} + (c_2 + c_3)\mathbf{w} = \mathbf{0}'
+        why: Regroup by $\mathbf{u}$, $\mathbf{v}$, $\mathbf{w}$.
+      - math: 'c_1 + c_3 = 0,\quad c_1 + c_2 = 0,\quad c_2 + c_3 = 0'
+        why: Independence of $\mathbf{u}, \mathbf{v}, \mathbf{w}$ forces every coefficient to vanish.
+      - math: '\begin{bmatrix} 1 & 0 & 1 \\ 1 & 1 & 0 \\ 0 & 1 & 1 \end{bmatrix} \sim \begin{bmatrix} 1 & 0 & 1 \\ 0 & 1 & -1 \\ 0 & 0 & 2 \end{bmatrix} \Rightarrow c_1 = c_2 = c_3 = 0'
+        why: Three pivots, so only the trivial solution.
+        check:
+          type: matrix
+          op: echelon
+          A: [[1, 0, 1], [1, 1, 0], [0, 1, 1]]
+          answer: [[1, 0, 1], [0, 1, -1], [0, 0, 2]]
+    answer: 'Yes. The only weights that give $\mathbf{0}$ are $c_1 = c_2 = c_3 = 0$, because the coefficient system has three pivots.'
+    commonMistakes:
+      - >-
+        Testing one numerical example and calling it a proof; the argument must work for every independent $\mathbf{u}, \mathbf{v}, \mathbf{w}$.
+      - >-
+        Assuming sums of independent vectors are always independent; $\{\mathbf{u} - \mathbf{v}, \mathbf{v} - \mathbf{w}, \mathbf{w} - \mathbf{u}\}$ is dependent (the three add to $\mathbf{0}$).
+    verify:
+      type: matrix
+      op: independent
+      vectors: [[1, 1, 0], [0, 1, 1], [1, 0, 1]]
+      answer: true
+
+  - id: linalg.linear-independence.p10
+    difficulty: 3
+    statement: 'To fit a model $y(t) = c_1 + c_2 t + c_3 t^2 + c_4 (t - 1)^2$ to data at $t = 0, 1, 2, 3$, an engineer forms the sampled basis vectors $\mathbf{f}_1 = (1, 1, 1, 1)$, $\mathbf{f}_2 = (0, 1, 2, 3)$, $\mathbf{f}_3 = (0, 1, 4, 9)$, $\mathbf{f}_4 = (1, 0, 1, 4)$. Are they independent? What does this say about the fitted coefficients?'
+    hints:
+      - >-
+        Expand $(t - 1)^2$ before computing anything.
+      - >-
+        A relation among the functions gives the same relation among their samples.
+    steps:
+      - math: '(t - 1)^2 = t^2 - 2t + 1 \Rightarrow \mathbf{f}_4 = \mathbf{f}_3 - 2\mathbf{f}_2 + \mathbf{f}_1'
+        why: The fourth function is a combination of the first three, at every sample time.
+        check:
+          type: matrix
+          op: in-span
+          vectors: [[1, 1, 1, 1], [0, 1, 2, 3], [0, 1, 4, 9]]
+          target: [1, 0, 1, 4]
+          answer: true
+          coeffs: [1, -2, 1]
+      - math: '\mathbf{f}_1 - 2\mathbf{f}_2 + \mathbf{f}_3 - \mathbf{f}_4 = \mathbf{0}'
+        why: A nontrivial dependence relation.
+    answer: 'Dependent: $\mathbf{f}_4 = \mathbf{f}_1 - 2\mathbf{f}_2 + \mathbf{f}_3$. The coefficients are not unique: adding any multiple $s(1, -2, 1, -1)$ to $(c_1, c_2, c_3, c_4)$ gives the same fitted values. Drop $(t - 1)^2$ from the model.'
+    commonMistakes:
+      - >-
+        Concluding independence because the four sample vectors look different; dependence can hide in a combination of three.
+      - >-
+        Thinking more model terms always give a better fit; a redundant term only makes the coefficients ambiguous.
+    verify:
+      type: matrix
+      op: independent
+      vectors: [[1, 1, 1, 1], [0, 1, 2, 3], [0, 1, 4, 9], [1, 0, 1, 4]]
+      answer: false

@@ -1,8 +1,180 @@
 ---
 id: linalg.matrix-of-transformation
 title: The matrix of a linear transformation
-status: planned
+status: ready
 prerequisites:
   - linalg.linear-transformations
 estMinutes: 30
+description: Build the matrix of any linear map from where it sends the standard basis vectors, read off rotations, reflections and projections, and decide when a map is one-to-one or onto.
+summary:
+  - label: Standard matrix
+    tex: 'A = \begin{bmatrix} T(\mathbf e_1) & T(\mathbf e_2) & \cdots & T(\mathbf e_n) \end{bmatrix}'
+  - label: Rotation by theta
+    tex: 'R_\theta = \begin{bmatrix} \cos\theta & -\sin\theta \\ \sin\theta & \cos\theta \end{bmatrix}'
+  - label: One-to-one
+    tex: 'T \text{ one-to-one} \iff \text{columns of } A \text{ independent} \iff \text{pivot in every column}'
+  - label: Onto
+    tex: 'T \text{ onto } \mathbb R^m \iff \text{columns of } A \text{ span } \mathbb R^m \iff \text{pivot in every row}'
 ---
+
+## Every linear map is a matrix
+
+The last lesson started with a matrix and got a linear map. Now go the other way. Suppose someone describes a map in words: "rotate the plane by $30^\circ$" or "reflect across the line $y = x$". If the map is linear, there is a matrix that does the same job. How do you find it?
+
+The trick is to watch only a few vectors. The **standard basis vectors** of $\mathbb R^n$ are the columns of the identity matrix:
+
+$$
+\mathbf e_1 = \begin{bmatrix} 1 \\ 0 \\ \vdots \\ 0 \end{bmatrix},\quad \mathbf e_2 = \begin{bmatrix} 0 \\ 1 \\ \vdots \\ 0 \end{bmatrix},\quad \dots,\quad \mathbf e_n = \begin{bmatrix} 0 \\ 0 \\ \vdots \\ 1 \end{bmatrix}.
+$$
+
+Every vector is a combination of them: $\mathbf x = x_1\mathbf e_1 + x_2\mathbf e_2 + \dots + x_n\mathbf e_n$. Apply $T$ and use superposition:
+
+$$
+T(\mathbf x) = x_1T(\mathbf e_1) + x_2T(\mathbf e_2) + \dots + x_nT(\mathbf e_n).
+$$
+
+The right side is a combination of the vectors $T(\mathbf e_j)$ with weights $x_j$. That is exactly a matrix times $\mathbf x$, where the matrix has the $T(\mathbf e_j)$ as its columns.
+
+<Theorem name="The standard matrix">
+Let $T:\mathbb R^n \to \mathbb R^m$ be linear. Then there is exactly one $m \times n$ matrix $A$ with $T(\mathbf x) = A\mathbf x$ for every $\mathbf x$, namely
+
+$$
+A = \begin{bmatrix} T(\mathbf e_1) & T(\mathbf e_2) & \cdots & T(\mathbf e_n) \end{bmatrix}.
+$$
+
+Column $j$ of $A$ is the image of $\mathbf e_j$.
+</Theorem>
+
+<KeyIdea>
+To find the matrix of a linear map, ask one question per column: where does $\mathbf e_j$ go? Write that answer down as column $j$. A linear map has no other freedom: once the images of the basis vectors are fixed, every other output is forced.
+</KeyIdea>
+
+## A gallery of plane maps
+
+In the plane, $\mathbf e_1 = (1, 0)$ and $\mathbf e_2 = (0, 1)$ are the two edges of the unit square. Follow those two arrows and you have the matrix.
+
+**Rotation by $\theta$ counterclockwise.** The arrow $\mathbf e_1$ swings to $(\cos\theta, \sin\theta)$. The arrow $\mathbf e_2$ starts at $90^\circ$ and lands at angle $\theta + 90^\circ$, which is $(-\sin\theta, \cos\theta)$. So
+
+$$
+R_\theta = \begin{bmatrix} \cos\theta & -\sin\theta \\ \sin\theta & \cos\theta \end{bmatrix}.
+$$
+
+<MatrixTransform preset="rotation" />
+
+Watch the two colored arrows in the widget. The columns of the matrix are exactly where those arrows end up.
+
+The same method gives the rest of the standard gallery:
+
+| Map | $T(\mathbf e_1)$ | $T(\mathbf e_2)$ | Matrix |
+| --- | --- | --- | --- |
+| Reflect across the $x_1$-axis | $(1, 0)$ | $(0, -1)$ | $\begin{bmatrix} 1 & 0 \\ 0 & -1 \end{bmatrix}$ |
+| Reflect across $x_2 = x_1$ | $(0, 1)$ | $(1, 0)$ | $\begin{bmatrix} 0 & 1 \\ 1 & 0 \end{bmatrix}$ |
+| Horizontal shear by $k$ | $(1, 0)$ | $(k, 1)$ | $\begin{bmatrix} 1 & k \\ 0 & 1 \end{bmatrix}$ |
+| Scale by $a$ and $b$ | $(a, 0)$ | $(0, b)$ | $\begin{bmatrix} a & 0 \\ 0 & b \end{bmatrix}$ |
+| Project onto the $x_1$-axis | $(1, 0)$ | $(0, 0)$ | $\begin{bmatrix} 1 & 0 \\ 0 & 0 \end{bmatrix}$ |
+
+## One-to-one and onto
+
+Two yes-or-no questions describe how much information a map keeps and how much of the codomain it reaches.
+
+<Definition term="One-to-one and onto">
+A map $T:\mathbb R^n \to \mathbb R^m$ is **one-to-one** if different inputs always give different outputs: each $\mathbf b$ is the image of **at most one** $\mathbf x$. It is **onto** $\mathbb R^m$ if every $\mathbf b$ in $\mathbb R^m$ is the image of **at least one** $\mathbf x$.
+</Definition>
+
+For a matrix map $T(\mathbf x) = A\mathbf x$, both questions reduce to pivots:
+
+- **One-to-one** means $A\mathbf x = \mathbf 0$ has only the trivial solution, because if $A\mathbf u = A\mathbf v$ then $A(\mathbf u - \mathbf v) = \mathbf 0$. That happens exactly when the columns are linearly independent: a **pivot in every column**.
+- **Onto** means $A\mathbf x = \mathbf b$ is consistent for every $\mathbf b$. That happens exactly when the columns span $\mathbb R^m$: a **pivot in every row**.
+
+A quick size count often settles things. A $2 \times 3$ matrix has at most 2 pivots but 3 columns, so it can never be one-to-one: it squashes some direction to zero. A $3 \times 2$ matrix has at most 2 pivots but 3 rows, so it can never be onto: its range is at most a plane in $\mathbb R^3$.
+
+The projection in the table is neither. Every point on a vertical line lands on the same spot (not one-to-one), and nothing off the $x_1$-axis is ever reached (not onto).
+
+<Callout kind="tip" title="Habits for building matrices">
+- Build the matrix **column by column**: column $j$ is $T(\mathbf e_j)$. Writing the images as rows gives the transpose, which is a different map.
+- Read the size from the map: $T:\mathbb R^n \to \mathbb R^m$ gives an $m \times n$ matrix, with $n$ columns, one per input.
+- If you know $T$ on vectors other than $\mathbf e_1, \dots, \mathbf e_n$, first write each $\mathbf e_j$ as a combination of those vectors, then use superposition.
+- Count pivots for one-to-one (every column) and onto (every row). Do not mix the two up.
+</Callout>
+
+## Worked examples
+
+<WorkedExample title="Matrix from a formula">
+Find the standard matrix of $T(x_1, x_2, x_3) = (x_1 - 2x_3,\ 3x_2 + x_3)$. Is $T$ one-to-one? Is it onto?
+
+<Solution>
+$T:\mathbb R^3 \to \mathbb R^2$, so $A$ is $2 \times 3$. Feed in the basis vectors:
+
+$$
+T(\mathbf e_1) = \begin{bmatrix} 1 \\ 0 \end{bmatrix},\quad T(\mathbf e_2) = \begin{bmatrix} 0 \\ 3 \end{bmatrix},\quad T(\mathbf e_3) = \begin{bmatrix} -2 \\ 1 \end{bmatrix} \implies A = \begin{bmatrix} 1 & 0 & -2 \\ 0 & 3 & 1 \end{bmatrix}.
+$$
+
+$A$ already has a pivot in each of its two rows, so $T$ is onto $\mathbb R^2$. Column 3 has no pivot, so $x_3$ is free and $T$ is not one-to-one. For example $\mathbf x = (2, -1/3, 1)$ goes to $\mathbf 0$.
+</Solution>
+</WorkedExample>
+
+<WorkedExample title="Rotating a point">
+Rotate the point $(2, 0)$ by $60^\circ$ counterclockwise about the origin.
+
+<Solution>
+With $\cos 60^\circ = \tfrac12$ and $\sin 60^\circ = \tfrac{\sqrt3}{2}$,
+
+$$
+R_{60^\circ}\begin{bmatrix} 2 \\ 0 \end{bmatrix} = \begin{bmatrix} 1/2 & -\sqrt3/2 \\ \sqrt3/2 & 1/2 \end{bmatrix}\begin{bmatrix} 2 \\ 0 \end{bmatrix} = \begin{bmatrix} 1 \\ \sqrt3 \end{bmatrix}.
+$$
+
+Check: the length is $\sqrt{1 + 3} = 2$, unchanged, as a rotation should be.
+</Solution>
+</WorkedExample>
+
+<WorkedExample title="Matrix from non-standard data">
+A linear map $T:\mathbb R^2 \to \mathbb R^2$ satisfies $T(1, 1) = (3, 1)$ and $T(1, -1) = (1, -1)$. Find its standard matrix.
+
+<Solution>
+Write the standard basis vectors in terms of the known inputs:
+
+$$
+\mathbf e_1 = \tfrac12(1, 1) + \tfrac12(1, -1),\qquad \mathbf e_2 = \tfrac12(1, 1) - \tfrac12(1, -1).
+$$
+
+Superposition gives the columns:
+
+$$
+T(\mathbf e_1) = \tfrac12(3, 1) + \tfrac12(1, -1) = (2, 0),\qquad T(\mathbf e_2) = \tfrac12(3, 1) - \tfrac12(1, -1) = (1, 1).
+$$
+
+So $A = \begin{bmatrix} 2 & 1 \\ 0 & 1 \end{bmatrix}$. Check: $A(1, 1) = (3, 1)$ and $A(1, -1) = (1, -1)$.
+</Solution>
+</WorkedExample>
+
+<WorkedExample title="The Clarke transform for three-phase currents">
+Motor drives turn the three phase currents $(i_a, i_b, i_c)$ into two components $(i_\alpha, i_\beta)$ with the linear map
+
+$$
+C = \frac23\begin{bmatrix} 1 & -1/2 & -1/2 \\ 0 & \sqrt3/2 & -\sqrt3/2 \end{bmatrix}.
+$$
+
+Find the image of $(10, -4, -6)$ A. Is the map one-to-one? Onto $\mathbb R^2$?
+
+<Solution>
+Multiply:
+
+$$
+i_\alpha = \tfrac23\left(10 + 2 + 3\right) = 10,\qquad i_\beta = \tfrac23\cdot\tfrac{\sqrt3}{2}\left(-4 + 6\right) = \tfrac{2\sqrt3}{3} \approx 1.155\ \text{A}.
+$$
+
+$C$ is $2 \times 3$ with two pivots, so it is onto $\mathbb R^2$ but not one-to-one. The lost direction is $(1, 1, 1)$: $C(1, 1, 1) = \mathbf 0$. A current common to all three phases (the zero-sequence part) is invisible in $(i_\alpha, i_\beta)$. In a balanced three-wire system $i_a + i_b + i_c = 0$, so nothing is lost there.
+</Solution>
+</WorkedExample>
+
+<Callout kind="ee" title="Standard matrices in EE practice">
+- **Reference-frame transforms.** The Clarke transform above and the Park transform (a rotation $R_\theta$ by the rotor angle) are the core of field-oriented motor control. Each is just a matrix built from where the basis currents go.
+- **Antenna and sensor geometry.** A sensor mounted at an angle reads rotated components. Undoing the mounting angle is multiplication by $R_{-\theta}$.
+- **Calibration from test signals.** If a linear instrument is characterized by its response to a few known test vectors, the standard matrix follows from superposition, exactly as in the third example.
+</Callout>
+
+## Further reading
+
+- Margalit and Rabinoff, *Interactive Linear Algebra*, [§3.3 Linear transformations (the standard matrix)](https://textbooks.math.gatech.edu/ila/linear-transformations.html) and [§3.2 One-to-one and onto transformations](https://textbooks.math.gatech.edu/ila/one-to-one-onto.html).
+- Boyd and Vandenberghe, [*VMLS* ch. 7, matrix examples (geometric transformations, selectors)](https://web.stanford.edu/~boyd/vmls/).
+- Gilbert Strang, [MIT OCW 18.06SC Linear Algebra](https://ocw.mit.edu/courses/18-06sc-linear-algebra-fall-2011/): the session on linear transformations and their matrices.

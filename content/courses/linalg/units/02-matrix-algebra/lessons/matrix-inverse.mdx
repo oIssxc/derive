@@ -1,9 +1,161 @@
 ---
 id: linalg.matrix-inverse
 title: The inverse of a matrix
-status: planned
+status: ready
 prerequisites:
   - linalg.matrix-operations
   - linalg.row-reduction
 estMinutes: 30
+description: Undo a linear map with the inverse matrix, compute it with the 2x2 formula or by row-reducing [A | I], and use it to solve a system for many right-hand sides.
+summary:
+  - label: Definition
+    tex: 'AA^{-1} = A^{-1}A = I'
+  - label: 2x2 inverse
+    tex: '\begin{bmatrix} a & b \\ c & d \end{bmatrix}^{-1} = \frac{1}{ad - bc}\begin{bmatrix} d & -b \\ -c & a \end{bmatrix},\quad ad - bc \ne 0'
+  - label: Solving with the inverse
+    tex: 'A\mathbf x = \mathbf b \implies \mathbf x = A^{-1}\mathbf b'
+  - label: Algorithm
+    tex: '\left[\begin{array}{c|c} A & I \end{array}\right] \sim \left[\begin{array}{c|c} I & A^{-1} \end{array}\right]'
+  - label: Inverse of a product
+    tex: '(AB)^{-1} = B^{-1}A^{-1},\qquad (A^{\mathsf T})^{-1} = (A^{-1})^{\mathsf T}'
 ---
+
+## Undoing a map
+
+A rotation by $30^\circ$ can be undone by rotating back $30^\circ$. A shear that slides points right can be undone by sliding them back left. In matrix language, the undo map is another matrix $A^{-1}$ with $A^{-1}(A\mathbf x) = \mathbf x$ for every $\mathbf x$.
+
+Not every map can be undone. A projection flattens the whole plane onto a line. Many points land on the same spot, so there is no way to tell where a given output came from.
+
+<MatrixTransform preset="projection" />
+
+The square collapses to a segment and the area becomes $0$. Information is lost, so no inverse exists. Switch to the shear or rotation preset: there the square keeps its area, and the map can be reversed.
+
+<Definition term="Invertible matrix">
+An $n \times n$ matrix $A$ is **invertible** if there is an $n \times n$ matrix $A^{-1}$ with
+
+$$
+A^{-1}A = I \quad\text{and}\quad AA^{-1} = I.
+$$
+
+$A^{-1}$ is the **inverse** of $A$. A square matrix with no inverse is called **singular**.
+</Definition>
+
+Only square matrices have two-sided inverses. If an inverse exists it is unique: if $B$ and $C$ both work, then $B = B(AC) = (BA)C = C$.
+
+## The 2 by 2 formula
+
+For $A = \begin{bmatrix} a & b \\ c & d \end{bmatrix}$, swap the diagonal entries, negate the off-diagonal ones, and divide by $ad - bc$:
+
+$$
+A^{-1} = \frac{1}{ad - bc}\begin{bmatrix} d & -b \\ -c & a \end{bmatrix}.
+$$
+
+Multiply it out to check: $\begin{bmatrix} a & b \\ c & d \end{bmatrix}\begin{bmatrix} d & -b \\ -c & a \end{bmatrix} = \begin{bmatrix} ad - bc & 0 \\ 0 & ad - bc \end{bmatrix}$. The number $ad - bc$ is the **determinant** of $A$. It is the signed area of the image of the unit square (Unit 3). If $ad - bc = 0$ the square is flattened and $A$ is singular.
+
+## Solving systems with the inverse
+
+<Theorem name="Unique solution">
+If $A$ is invertible, then for every $\mathbf b$ the equation $A\mathbf x = \mathbf b$ has exactly one solution, $\mathbf x = A^{-1}\mathbf b$.
+</Theorem>
+
+Why: $A(A^{-1}\mathbf b) = \mathbf b$, so $A^{-1}\mathbf b$ is a solution. And any solution satisfies $\mathbf x = A^{-1}(A\mathbf x) = A^{-1}\mathbf b$, so there is only one.
+
+In practice row reduction is cheaper for one right-hand side. The inverse pays off when the **same** $A$ meets many different $\mathbf b$'s, or when you want a formula for how each output depends on each input. Entry $(i, j)$ of $A^{-1}$ says how much $x_i$ changes per unit change in $b_j$.
+
+<KeyIdea>
+$A^{-1}$ runs the machine backwards: give it an output and it returns the one input that produced it. It exists exactly when $A$ loses no information, meaning no two inputs share an output.
+</KeyIdea>
+
+## Computing the inverse by row reduction
+
+Finding $A^{-1}$ means solving $A\mathbf x = \mathbf e_j$ for each column $\mathbf e_j$ of $I$: the solutions are the columns of $A^{-1}$. All $n$ systems share the same coefficient matrix, so do them at once. Put $I$ next to $A$ and row-reduce:
+
+$$
+\left[\begin{array}{c|c} A & I \end{array}\right] \sim \left[\begin{array}{c|c} I & A^{-1} \end{array}\right].
+$$
+
+If the left block reduces to $I$, the right block is $A^{-1}$. If the left block gets a row of zeros, $A$ is singular and has no inverse.
+
+## Rules for inverses
+
+If $A$ and $B$ are invertible $n \times n$ matrices:
+
+- $(A^{-1})^{-1} = A$: undoing the undo gives the original map.
+- $(AB)^{-1} = B^{-1}A^{-1}$: to undo "B then A", first undo $A$, then undo $B$. Taking off shoes and socks happens in the reverse order of putting them on.
+- $(A^{\mathsf T})^{-1} = (A^{-1})^{\mathsf T}$.
+- $(cA)^{-1} = \tfrac1c A^{-1}$ for $c \ne 0$.
+
+<Callout kind="tip" title="Habits with inverses">
+- Check $ad - bc$ before using the $2 \times 2$ formula. If it is $0$, stop: there is no inverse.
+- Always verify by multiplying $AA^{-1}$. One product catches almost every arithmetic slip.
+- In $\left[\begin{array}{c|c} A & I \end{array}\right]$, every row operation applies to the full row, both blocks.
+- Never write $\dfrac{B}{A}$ for matrices. Write $A^{-1}B$ or $BA^{-1}$; they are different.
+</Callout>
+
+## Worked examples
+
+<WorkedExample title="A 2 by 2 inverse and a solve">
+Find $A^{-1}$ for $A = \begin{bmatrix} 3 & 5 \\ 1 & 2 \end{bmatrix}$ and use it to solve $3x_1 + 5x_2 = 4$, $x_1 + 2x_2 = 1$.
+
+<Solution>
+$ad - bc = 6 - 5 = 1$, so
+
+$$
+A^{-1} = \begin{bmatrix} 2 & -5 \\ -1 & 3 \end{bmatrix},\qquad \mathbf x = A^{-1}\begin{bmatrix} 4 \\ 1 \end{bmatrix} = \begin{bmatrix} 8 - 5 \\ -4 + 3 \end{bmatrix} = \begin{bmatrix} 3 \\ -1 \end{bmatrix}.
+$$
+
+Check in the first equation: $9 - 5 = 4$.
+</Solution>
+</WorkedExample>
+
+<WorkedExample title="A 3 by 3 inverse by row reduction">
+Find the inverse of $A = \begin{bmatrix} 1 & 0 & 2 \\ 2 & -1 & 3 \\ 4 & 1 & 8 \end{bmatrix}$.
+
+<Solution>
+Use $R_2 - 2R_1$ and $R_3 - 4R_1$, then $R_3 + R_2$:
+
+$$
+\left[\begin{array}{ccc|ccc} 1 & 0 & 2 & 1 & 0 & 0 \\ 2 & -1 & 3 & 0 & 1 & 0 \\ 4 & 1 & 8 & 0 & 0 & 1 \end{array}\right] \sim \left[\begin{array}{ccc|ccc} 1 & 0 & 2 & 1 & 0 & 0 \\ 0 & -1 & -1 & -2 & 1 & 0 \\ 0 & 0 & -1 & -6 & 1 & 1 \end{array}\right].
+$$
+
+Three pivots, so $A$ is invertible. Scale rows 2 and 3 by $-1$, then clear above the pivots ($R_2 - R_3$, $R_1 - 2R_3$):
+
+$$
+\sim \left[\begin{array}{ccc|ccc} 1 & 0 & 0 & -11 & 2 & 2 \\ 0 & 1 & 0 & -4 & 0 & 1 \\ 0 & 0 & 1 & 6 & -1 & -1 \end{array}\right],\qquad A^{-1} = \begin{bmatrix} -11 & 2 & 2 \\ -4 & 0 & 1 \\ 6 & -1 & -1 \end{bmatrix}.
+$$
+
+Check one entry of $AA^{-1}$: row 1 of $A$ times column 1 of $A^{-1}$ is $-11 + 0 + 12 = 1$.
+</Solution>
+</WorkedExample>
+
+<WorkedExample title="Mesh currents for several source settings">
+Mesh analysis of a two-loop circuit gives $R\mathbf i = \mathbf v$ with $R = \begin{bmatrix} 10 & -4 \\ -4 & 6 \end{bmatrix}$ $\Omega$, where $\mathbf v$ holds the source voltages in each mesh. Find $R^{-1}$, then the mesh currents for $\mathbf v = (12, 0)$ V and for $\mathbf v = (0, 5)$ V.
+
+<Solution>
+$\det R = 60 - 16 = 44$, so
+
+$$
+R^{-1} = \frac{1}{44}\begin{bmatrix} 6 & 4 \\ 4 & 10 \end{bmatrix}\ \text{S}.
+$$
+
+Now each new source setting costs one matrix-vector product:
+
+$$
+R^{-1}\begin{bmatrix} 12 \\ 0 \end{bmatrix} = \frac{1}{44}\begin{bmatrix} 72 \\ 48 \end{bmatrix} = \begin{bmatrix} 18/11 \\ 12/11 \end{bmatrix} \approx \begin{bmatrix} 1.64 \\ 1.09 \end{bmatrix}\ \text{A},\qquad R^{-1}\begin{bmatrix} 0 \\ 5 \end{bmatrix} = \begin{bmatrix} 5/11 \\ 25/22 \end{bmatrix} \approx \begin{bmatrix} 0.45 \\ 1.14 \end{bmatrix}\ \text{A}.
+$$
+
+By superposition, both sources together give the sum, about $(2.09, 2.23)$ A. The entries of $R^{-1}$ are transfer conductances: entry $(1, 2) = 4/44$ S is the current in mesh 1 per volt of source in mesh 2.
+</Solution>
+</WorkedExample>
+
+<Callout kind="ee" title="Inverses in circuit work">
+- **Nodal and mesh matrices.** For a resistive network, the conductance matrix $G$ in $G\mathbf v = \mathbf i$ is invertible as long as every node has a path to ground. Its inverse is the resistance matrix seen between nodes: $(G^{-1})_{jj}$ is the Thevenin resistance at node $j$.
+- **Calibration matrices.** A sensor that mixes channels, $\mathbf y = M\mathbf x$, is undone in firmware by storing $M^{-1}$ once and applying it to every reading.
+- **When not to invert.** Simulators like SPICE never form $G^{-1}$; they factor $G$ once (next lessons: LU) and solve. Inverting is slower and less accurate for large matrices.
+</Callout>
+
+## Further reading
+
+- Margalit and Rabinoff, *Interactive Linear Algebra*, [§3.5 Matrix inverses](https://textbooks.math.gatech.edu/ila/matrix-inverses.html).
+- Boyd and Vandenberghe, [*VMLS* ch. 11, matrix inverses (left and right inverses, solving linear equations)](https://web.stanford.edu/~boyd/vmls/).
+- Gilbert Strang, [MIT OCW 18.06SC Linear Algebra](https://ocw.mit.edu/courses/18-06sc-linear-algebra-fall-2011/): the session on multiplication and inverse matrices (Gauss-Jordan).

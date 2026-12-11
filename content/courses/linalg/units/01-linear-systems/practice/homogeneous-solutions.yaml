@@ -1,0 +1,357 @@
+topic: linalg.homogeneous-solutions
+problems:
+  - id: linalg.homogeneous-solutions.p01
+    difficulty: 1
+    statement: 'Does the system $2x_1 - 5x_2 + 8x_3 = 0$, $-2x_1 - 7x_2 + x_3 = 0$, $4x_1 + 2x_2 + 7x_3 = 0$ have a nontrivial solution?'
+    hints:
+      - >-
+        A homogeneous system has a nontrivial solution exactly when it has a free variable.
+      - >-
+        Row-reduce the coefficient matrix and count pivots. Three columns, so you need fewer than three pivots.
+    steps:
+      - math: '\begin{bmatrix} 2 & -5 & 8 \\ -2 & -7 & 1 \\ 4 & 2 & 7 \end{bmatrix} \sim \begin{bmatrix} 2 & -5 & 8 \\ 0 & -12 & 9 \\ 0 & 12 & -9 \end{bmatrix} \sim \begin{bmatrix} 2 & -5 & 8 \\ 0 & -12 & 9 \\ 0 & 0 & 0 \end{bmatrix}'
+        why: '$R_2 \to R_2 + R_1$, $R_3 \to R_3 - 2R_1$, then $R_3 \to R_3 + R_2$.'
+        check:
+          type: matrix
+          op: echelon
+          A: [[2, -5, 8], [-2, -7, 1], [4, 2, 7]]
+          answer: [[2, -5, 8], [0, -12, 9], [0, 0, 0]]
+      - math: '\text{2 pivots, 3 columns} \Rightarrow x_3 \text{ is free}'
+        why: Column 3 has no pivot.
+    answer: 'Yes. There are only $2$ pivots for $3$ unknowns, so $x_3$ is free and there are infinitely many solutions.'
+    commonMistakes:
+      - >-
+        Saying "no" because the number of equations equals the number of unknowns; the pivot count decides, not the shape.
+      - >-
+        Checking whether the system is consistent; a homogeneous system always is.
+    verify:
+      type: value
+      expr: 'Matrix([[2, -5, 8], [-2, -7, 1], [4, 2, 7]]).rank()'
+      value: '2'
+
+  - id: linalg.homogeneous-solutions.p02
+    difficulty: 1
+    statement: 'Write the solution set of the single equation $x_1 - 3x_2 + 2x_3 = 0$ in parametric vector form.'
+    hints:
+      - >-
+        $x_1$ is the pivot variable; $x_2$ and $x_3$ are free.
+      - >-
+        Solve for $x_1$, write out the whole vector, and split it into an $x_2$ part and an $x_3$ part.
+    steps:
+      - math: 'x_1 = 3x_2 - 2x_3'
+        why: Solve for the basic variable.
+      - math: '\mathbf{x} = \begin{bmatrix} 3x_2 - 2x_3 \\ x_2 \\ x_3 \end{bmatrix} = x_2\begin{bmatrix} 3 \\ 1 \\ 0 \end{bmatrix} + x_3\begin{bmatrix} -2 \\ 0 \\ 1 \end{bmatrix}'
+        why: One vector per free variable.
+        check:
+          type: matrix
+          op: basis
+          space: 'null'
+          A: [[1, -3, 2]]
+          answer: [[3, 1, 0], [-2, 0, 1]]
+    answer: '$\mathbf{x} = x_2(3, 1, 0) + x_3(-2, 0, 1)$: a plane through the origin in $\mathbb{R}^3$.'
+    commonMistakes:
+      - >-
+        Forgetting the free variables themselves, giving vectors like $(3)$ and $(-2)$ instead of full vectors in $\mathbb{R}^3$.
+      - >-
+        Sign error: moving $-3x_2$ to the right side gives $+3x_2$.
+    verify:
+      type: matrix
+      op: basis
+      space: 'null'
+      A: [[1, -3, 2]]
+      answer: [[3, 1, 0], [-2, 0, 1]]
+
+  - id: linalg.homogeneous-solutions.p03
+    difficulty: 1
+    statement: 'Let $A = \begin{bmatrix} 1 & 2 & -3 \\ 2 & 1 & 3 \\ 0 & 1 & -3 \end{bmatrix}$. Is $\mathbf{u} = (-3, 3, 1)$ a solution of $A\mathbf{x} = \mathbf{0}$? If so, name two more solutions without solving.'
+    hints:
+      - >-
+        Just multiply: compute $A\mathbf{u}$.
+      - >-
+        If $A\mathbf{u} = \mathbf{0}$, then $A(c\mathbf{u}) = cA\mathbf{u} = \mathbf{0}$ for every scalar $c$.
+    steps:
+      - math: 'A\mathbf{u} = \begin{bmatrix} -3 + 6 - 3 \\ -6 + 3 + 3 \\ 0 + 3 - 3 \end{bmatrix} = \begin{bmatrix} 0 \\ 0 \\ 0 \end{bmatrix}'
+        why: Row-column rule.
+        check:
+          type: matrix
+          op: equal
+          mats: {A: [[1, 2, -3], [2, 1, 3], [0, 1, -3]], U: [-3, 3, 1]}
+          expr: 'A*U'
+          answer: [0, 0, 0]
+      - math: '2\mathbf{u} = (-6, 6, 2),\quad -\mathbf{u} = (3, -3, -1)'
+        why: Multiples of a homogeneous solution are homogeneous solutions (and so is $\mathbf{0}$).
+    answer: 'Yes, $A\mathbf{u} = \mathbf{0}$. Any multiple works, for example $(-6, 6, 2)$ and $(3, -3, -1)$.'
+    commonMistakes:
+      - >-
+        Thinking you must row-reduce to test a candidate; plugging in is enough.
+      - >-
+        Claiming $\mathbf{u} + (1, 1, 1)$ is also a solution; only adding other homogeneous solutions keeps $A\mathbf{x} = \mathbf{0}$.
+    verify:
+      type: matrix
+      op: equal
+      mats: {A: [[1, 2, -3], [2, 1, 3], [0, 1, -3]], U: [-3, 3, 1]}
+      expr: 'A*U'
+      answer: [0, 0, 0]
+
+  - id: linalg.homogeneous-solutions.p04
+    difficulty: 2
+    statement: 'Solve $A\mathbf{x} = \mathbf{0}$ in parametric vector form for $A = \begin{bmatrix} 1 & -2 & 1 & -1 \\ 2 & -4 & 3 & -4 \\ 3 & -6 & 4 & -5 \end{bmatrix}$.'
+    hints:
+      - >-
+        Reduce $A$ to RREF. Row 3 is row 1 plus row 2, so expect a zero row.
+      - >-
+        The free variables are the columns without pivots; you should find two.
+    steps:
+      - math: 'A \sim \begin{bmatrix} 1 & -2 & 0 & 1 \\ 0 & 0 & 1 & -2 \\ 0 & 0 & 0 & 0 \end{bmatrix}'
+        why: '$R_2 \to R_2 - 2R_1$, $R_3 \to R_3 - 3R_1$, $R_3 \to R_3 - R_2$, then $R_1 \to R_1 - R_2$.'
+        check:
+          type: matrix
+          op: rref
+          A: [[1, -2, 1, -1], [2, -4, 3, -4], [3, -6, 4, -5]]
+          answer: [[1, -2, 0, 1], [0, 0, 1, -2], [0, 0, 0, 0]]
+      - math: 'x_1 = 2x_2 - x_4,\quad x_3 = 2x_4'
+        why: Basic variables in terms of the free ones $x_2, x_4$.
+      - math: '\mathbf{x} = x_2\begin{bmatrix} 2 \\ 1 \\ 0 \\ 0 \end{bmatrix} + x_4\begin{bmatrix} -1 \\ 0 \\ 2 \\ 1 \end{bmatrix}'
+        why: Split the full vector by free variable.
+    answer: '$\mathbf{x} = x_2(2, 1, 0, 0) + x_4(-1, 0, 2, 1)$, with $x_2, x_4$ free.'
+    commonMistakes:
+      - >-
+        Reading the RREF entries straight into the vectors without changing sign: row 1 says $x_1 - 2x_2 + x_4 = 0$, so $x_1 = 2x_2 - x_4$.
+      - >-
+        Treating $x_3$ as free because it appears with $x_4$; column 3 holds a pivot.
+    verify:
+      type: matrix
+      op: basis
+      space: 'null'
+      A: [[1, -2, 1, -1], [2, -4, 3, -4], [3, -6, 4, -5]]
+      answer: [[2, 1, 0, 0], [-1, 0, 2, 1]]
+
+  - id: linalg.homogeneous-solutions.p05
+    difficulty: 2
+    statement: 'With $A$ as in the previous problem, $A = \begin{bmatrix} 1 & -2 & 1 & -1 \\ 2 & -4 & 3 & -4 \\ 3 & -6 & 4 & -5 \end{bmatrix}$, solve $A\mathbf{x} = \mathbf{b}$ for $\mathbf{b} = (2, 5, 7)$ and write the answer as $\mathbf{p} + \mathbf{v}_h$.'
+    hints:
+      - >-
+        Row-reduce $\left[\, A \mid \mathbf{b} \,\right]$ with the same row operations as for $A$.
+      - >-
+        Set the free variables to $0$ to read off $\mathbf{p}$. The homogeneous part is the answer from the previous problem.
+    steps:
+      - math: '\left[\, A \mid \mathbf{b} \,\right] \sim \left[\begin{array}{cccc|c} 1 & -2 & 0 & 1 & 1 \\ 0 & 0 & 1 & -2 & 1 \\ 0 & 0 & 0 & 0 & 0 \end{array}\right]'
+        why: No row $\left[\, 0 \ \cdots \ 0 \mid c \,\right]$ with $c \ne 0$, so the system is consistent.
+        check:
+          type: matrix
+          op: rref
+          A: [[1, -2, 1, -1, 2], [2, -4, 3, -4, 5], [3, -6, 4, -5, 7]]
+          answer: [[1, -2, 0, 1, 1], [0, 0, 1, -2, 1], [0, 0, 0, 0, 0]]
+      - math: 'x_1 = 1 + 2x_2 - x_4,\quad x_3 = 1 + 2x_4'
+        why: Basic variables in terms of the free ones.
+      - math: '\mathbf{x} = \begin{bmatrix} 1 \\ 0 \\ 1 \\ 0 \end{bmatrix} + x_2\begin{bmatrix} 2 \\ 1 \\ 0 \\ 0 \end{bmatrix} + x_4\begin{bmatrix} -1 \\ 0 \\ 2 \\ 1 \end{bmatrix}'
+        why: The constant part is $\mathbf{p}$; the rest is the homogeneous solution.
+    answer: '$\mathbf{x} = (1, 0, 1, 0) + x_2(2, 1, 0, 0) + x_4(-1, 0, 2, 1)$: the plane of homogeneous solutions shifted by $\mathbf{p} = (1, 0, 1, 0)$.'
+    commonMistakes:
+      - >-
+        Using different direction vectors than for $A\mathbf{x} = \mathbf{0}$; the homogeneous part depends only on $A$.
+      - >-
+        Thinking the particular solution is unique. Any solution works as $\mathbf{p}$, for example $(3, 1, 1, 0)$; the solution set is the same.
+    verify:
+      type: matrix
+      op: solve
+      A: [[1, -2, 1, -1], [2, -4, 3, -4], [3, -6, 4, -5]]
+      b: [2, 5, 7]
+      params: [s, t]
+      answer: ['1 + 2*s - t', 's', '1 + 2*t', 't']
+
+  - id: linalg.homogeneous-solutions.p06
+    difficulty: 2
+    statement: 'Let $A = \begin{bmatrix} 1 & -1 & 2 \\ 2 & -1 & 5 \end{bmatrix}$ and $\mathbf{b} = (3, 7)$. You are told $\mathbf{p} = (1, 0, 1)$ solves $A\mathbf{x} = \mathbf{b}$. Find the general solution, then decide which of $\mathbf{w}_1 = (-5, -2, 3)$ and $\mathbf{w}_2 = (4, 1, 1)$ are solutions.'
+    hints:
+      - >-
+        Solve $A\mathbf{x} = \mathbf{0}$ first. The general solution is $\mathbf{p}$ plus that.
+      - >-
+        $\mathbf{w}$ is a solution exactly when $\mathbf{w} - \mathbf{p}$ solves the homogeneous system.
+    steps:
+      - math: 'A \sim \begin{bmatrix} 1 & 0 & 3 \\ 0 & 1 & 1 \end{bmatrix} \Rightarrow \mathbf{v}_h = t(-3, -1, 1)'
+        why: '$x_3$ is free, $x_1 = -3x_3$, $x_2 = -x_3$.'
+        check:
+          type: matrix
+          op: basis
+          space: 'null'
+          A: [[1, -1, 2], [2, -1, 5]]
+          answer: [[-3, -1, 1]]
+      - math: '\mathbf{w}_1 - \mathbf{p} = (-6, -2, 2) = 2(-3, -1, 1)'
+        why: A multiple of the homogeneous direction, so $\mathbf{w}_1$ is a solution.
+        check:
+          type: matrix
+          op: equal
+          mats: {A: [[1, -1, 2], [2, -1, 5]], W: [-5, -2, 3]}
+          expr: 'A*W'
+          answer: [3, 7]
+      - math: '\mathbf{w}_2 - \mathbf{p} = (3, 1, 0)'
+        why: 'Not a multiple of $(-3, -1, 1)$ (third entry $0$ forces $t = 0$), so $\mathbf{w}_2$ is not a solution. Indeed $A\mathbf{w}_2 = (5, 12)$.'
+    answer: '$\mathbf{x} = (1, 0, 1) + t(-3, -1, 1)$. $\mathbf{w}_1$ is a solution ($t = 2$); $\mathbf{w}_2$ is not.'
+    commonMistakes:
+      - >-
+        Testing $\mathbf{w} - \mathbf{p}$ against $A\mathbf{x} = \mathbf{b}$ instead of $A\mathbf{x} = \mathbf{0}$.
+      - >-
+        Forgetting $\mathbf{p}$ and giving only $t(-3, -1, 1)$, which is the solution set of the homogeneous system.
+    verify:
+      type: multi
+      parts:
+        - type: matrix
+          op: solve
+          A: [[1, -1, 2], [2, -1, 5]]
+          b: [3, 7]
+          params: [t]
+          answer: ['1 - 3*t', '-t', '1 + t']
+        - type: matrix
+          op: equal
+          mats: {A: [[1, -1, 2], [2, -1, 5]], W: [4, 1, 1]}
+          expr: 'A*W'
+          answer: [5, 12]
+
+  - id: linalg.homogeneous-solutions.p07
+    difficulty: 2
+    statement: 'A network has four nodes and five branches with reference directions $i_1: 1 \to 2$, $i_2: 2 \to 3$, $i_3: 3 \to 4$, $i_4: 4 \to 1$ and $i_5: 1 \to 3$ (a diagonal). Write KCL (out minus in equals $0$) at each node and find all current patterns that satisfy it, as combinations of loop currents.'
+    hints:
+      - >-
+        Node 1 has $i_1$ and $i_5$ leaving and $i_4$ arriving: $i_1 - i_4 + i_5 = 0$.
+      - >-
+        The four node equations add to $0 = 0$, so one is redundant. Expect $5 - 3 = 2$ free variables.
+    steps:
+      - math: 'K = \begin{bmatrix} 1 & 0 & 0 & -1 & 1 \\ -1 & 1 & 0 & 0 & 0 \\ 0 & -1 & 1 & 0 & -1 \\ 0 & 0 & -1 & 1 & 0 \end{bmatrix} \sim \begin{bmatrix} 1 & 0 & 0 & -1 & 1 \\ 0 & 1 & 0 & -1 & 1 \\ 0 & 0 & 1 & -1 & 0 \\ 0 & 0 & 0 & 0 & 0 \end{bmatrix}'
+        why: Rows are nodes 1 to 4; columns are branches. Then row-reduce.
+        check:
+          type: matrix
+          op: rref
+          A: [[1, 0, 0, -1, 1], [-1, 1, 0, 0, 0], [0, -1, 1, 0, -1], [0, 0, -1, 1, 0]]
+          answer: [[1, 0, 0, -1, 1], [0, 1, 0, -1, 1], [0, 0, 1, -1, 0], [0, 0, 0, 0, 0]]
+      - math: 'i_1 = i_4 - i_5,\quad i_2 = i_4 - i_5,\quad i_3 = i_4'
+        why: '$i_4$ and $i_5$ are free.'
+      - math: '\mathbf{i} = i_4(1, 1, 1, 1, 0) + i_5(-1, -1, 0, 0, 1)'
+        why: Parametric vector form.
+    answer: '$\mathbf{i} = i_4(1, 1, 1, 1, 0) + i_5(-1, -1, 0, 0, 1)$. The first vector is the outer loop $1 \to 2 \to 3 \to 4 \to 1$; the second runs out the diagonal to node 3 and back through branches 2 and 1 against their arrows.'
+    commonMistakes:
+      - >-
+        Getting a sign wrong for a current that arrives at a node; with "out minus in", arriving currents get $-1$.
+      - >-
+        Expecting four independent equations from four nodes; in a connected network one KCL equation is always redundant.
+    verify:
+      type: matrix
+      op: basis
+      space: 'null'
+      A: [[1, 0, 0, -1, 1], [-1, 1, 0, 0, 0], [0, -1, 1, 0, -1], [0, 0, -1, 1, 0]]
+      answer: [[1, 1, 1, 1, 0], [-1, -1, 0, 0, 1]]
+
+  - id: linalg.homogeneous-solutions.p08
+    difficulty: 3
+    statement: 'Find the value of $k$ for which $A\mathbf{x} = \mathbf{0}$ has nontrivial solutions, where $A = \begin{bmatrix} 1 & 2 & k \\ 1 & 3 & 1 \\ 2 & 5 & 3 \end{bmatrix}$. For that $k$, give the solution set.'
+    hints:
+      - >-
+        Row-reduce with $k$ as a symbol. Use $R_2 \to R_2 - R_1$ and $R_3 \to R_3 - 2R_1$ first.
+      - >-
+        Nontrivial solutions need a free variable, so the last pivot must disappear.
+    steps:
+      - math: 'A \sim \begin{bmatrix} 1 & 2 & k \\ 0 & 1 & 1 - k \\ 0 & 1 & 3 - 2k \end{bmatrix} \sim \begin{bmatrix} 1 & 2 & k \\ 0 & 1 & 1 - k \\ 0 & 0 & 2 - k \end{bmatrix}'
+        why: Clear column 1, then $R_3 \to R_3 - R_2$.
+      - math: '2 - k = 0 \Rightarrow k = 2'
+        why: Otherwise there are three pivots and only the trivial solution.
+      - math: 'k = 2:\ A \sim \begin{bmatrix} 1 & 0 & 4 \\ 0 & 1 & -1 \\ 0 & 0 & 0 \end{bmatrix} \Rightarrow \mathbf{x} = t(-4, 1, 1)'
+        why: '$x_3$ free, $x_1 = -4x_3$, $x_2 = x_3$.'
+        check:
+          type: matrix
+          op: basis
+          space: 'null'
+          A: [[1, 2, 2], [1, 3, 1], [2, 5, 3]]
+          answer: [[-4, 1, 1]]
+    answer: '$k = 2$; then the solutions are $\mathbf{x} = t(-4, 1, 1)$, a line through the origin.'
+    commonMistakes:
+      - >-
+        Dividing by an expression in $k$ during row reduction without checking that it is nonzero.
+      - >-
+        Reporting $k \ne 2$; that is when only the trivial solution exists.
+    verify:
+      type: multi
+      parts:
+        - type: solve
+          var: k
+          equation: 'Matrix([[1, 2, k], [1, 3, 1], [2, 5, 3]]).det() = 0'
+          solutions: ['2']
+        - type: matrix
+          op: basis
+          space: 'null'
+          A: [[1, 2, 2], [1, 3, 1], [2, 5, 3]]
+          answer: [[-4, 1, 1]]
+
+  - id: linalg.homogeneous-solutions.p09
+    difficulty: 3
+    statement: 'Two microphones listen to three sound sources with amplitudes $\mathbf{s} = (s_1, s_2, s_3)$. Microphone 1 records $s_1 + 2s_2 + s_3$ and microphone 2 records $s_2 + s_3$. (a) Find all source patterns the microphones cannot detect at all (both readings $0$). (b) The readings are $(4, 1)$. One source pattern that produces them is $(2, 1, 0)$. Describe every source pattern that produces them.'
+    hints:
+      - >-
+        The readings are $M\mathbf{s}$ with $M = \begin{bmatrix} 1 & 2 & 1 \\ 0 & 1 & 1 \end{bmatrix}$. Part (a) is $M\mathbf{s} = \mathbf{0}$.
+      - >-
+        Part (b) is the structure theorem: one particular solution plus every homogeneous solution.
+    steps:
+      - math: 'M \sim \begin{bmatrix} 1 & 0 & -1 \\ 0 & 1 & 1 \end{bmatrix} \Rightarrow \mathbf{s}_h = t(1, -1, 1)'
+        why: '$R_1 \to R_1 - 2R_2$; then $s_3$ is free, $s_1 = s_3$, $s_2 = -s_3$.'
+        check:
+          type: matrix
+          op: basis
+          space: 'null'
+          A: [[1, 2, 1], [0, 1, 1]]
+          answer: [[1, -1, 1]]
+      - math: 'M(2, 1, 0) = (2 + 2 + 0,\ 1 + 0) = (4, 1)'
+        why: Confirm the given particular solution.
+      - math: '\mathbf{s} = (2, 1, 0) + t(1, -1, 1)'
+        why: Particular plus homogeneous.
+    answer: '(a) $\mathbf{s} = t(1, -1, 1)$: equal and opposite pressures that cancel at both microphones. (b) $\mathbf{s} = (2, 1, 0) + t(1, -1, 1)$ for any $t$; the readings cannot tell these apart.'
+    commonMistakes:
+      - >-
+        Concluding the source pattern is $(2, 1, 0)$; with fewer sensors than sources, the readings never pin down a unique answer.
+      - >-
+        Giving only $t(1, -1, 1)$ in part (b); that set produces readings $(0, 0)$, not $(4, 1)$.
+    verify:
+      type: matrix
+      op: solve
+      A: [[1, 2, 1], [0, 1, 1]]
+      b: [4, 1]
+      params: [t]
+      answer: ['2 + t', '1 - t', 't']
+
+  - id: linalg.homogeneous-solutions.p10
+    difficulty: 3
+    statement: 'Three carts on a frictionless track are joined in a row by two springs, $k_1 = 1$ N/m between carts 1 and 2 and $k_2 = 2$ N/m between carts 2 and 3; nothing ties them to a wall. Static displacements $\mathbf{u}$ under applied forces $\mathbf{f}$ satisfy $K\mathbf{u} = \mathbf{f}$ with $K = \begin{bmatrix} 1 & -1 & 0 \\ -1 & 3 & -2 \\ 0 & -2 & 2 \end{bmatrix}$. (a) Solve $K\mathbf{u} = \mathbf{0}$ and interpret it. (b) Solve $K\mathbf{u} = (-2, 0, 2)$ N (the end carts pulled apart).'
+    hints:
+      - >-
+        Every row of $K$ sums to $0$. What does that say about $\mathbf{u} = (1, 1, 1)$?
+      - >-
+        For (b), row-reduce $\left[\, K \mid \mathbf{f} \,\right]$ and set the free variable to $0$ for a particular solution.
+    steps:
+      - math: 'K \sim \begin{bmatrix} 1 & 0 & -1 \\ 0 & 1 & -1 \\ 0 & 0 & 0 \end{bmatrix} \Rightarrow \mathbf{u}_h = t(1, 1, 1)'
+        why: '$u_3$ is free and $u_1 = u_2 = u_3$.'
+        check:
+          type: matrix
+          op: basis
+          space: 'null'
+          A: [[1, -1, 0], [-1, 3, -2], [0, -2, 2]]
+          answer: [[1, 1, 1]]
+      - math: '\left[\, K \mid \mathbf{f} \,\right] \sim \left[\begin{array}{ccc|c} 1 & 0 & -1 & -3 \\ 0 & 1 & -1 & -1 \\ 0 & 0 & 0 & 0 \end{array}\right]'
+        why: Consistent, because the forces add up to zero.
+        check:
+          type: matrix
+          op: rref
+          A: [[1, -1, 0, -2], [-1, 3, -2, 0], [0, -2, 2, 2]]
+          answer: [[1, 0, -1, -3], [0, 1, -1, -1], [0, 0, 0, 0]]
+      - math: '\mathbf{u} = (-3, -1, 0) + t(1, 1, 1)'
+        why: 'Free $u_3 = t$; particular solution at $t = 0$.'
+    answer: '(a) $\mathbf{u} = t(1, 1, 1)$: the whole train slides rigidly, stretching no spring. (b) $\mathbf{u} = (-3, -1, 0) + t(1, 1, 1)$ m. Spring 1 stretches by $u_2 - u_1 = 2$ m and spring 2 by $u_3 - u_2 = 1$ m, whatever $t$ is.'
+    commonMistakes:
+      - >-
+        Expecting a unique displacement; with no wall, a rigid slide can always be added.
+      - >-
+        Trying to solve with forces that do not sum to zero; then the system is inconsistent (the carts would accelerate, not sit still).
+    verify:
+      type: matrix
+      op: solve
+      A: [[1, -1, 0], [-1, 3, -2], [0, -2, 2]]
+      b: [-2, 0, 2]
+      params: [t]
+      answer: ['-3 + t', '-1 + t', 't']
