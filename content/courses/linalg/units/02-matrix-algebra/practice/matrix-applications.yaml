@@ -1,0 +1,365 @@
+topic: linalg.matrix-applications
+problems:
+  - id: linalg.matrix-applications.p01
+    difficulty: 1
+    statement: 'A two-port is a single series $50\ \Omega$ resistor. Write its ABCD matrix. If the output side has $V_2 = 10$ V and $I_2 = 0.2$ A, find $V_1$ and $I_1$.'
+    hints:
+      - >-
+        A series impedance $Z$ has ABCD matrix $\begin{bmatrix} 1 & Z \\ 0 & 1 \end{bmatrix}$.
+      - >-
+        Multiply the matrix by $(V_2, I_2)$.
+    steps:
+      - math: 'T = \begin{bmatrix} 1 & 50 \\ 0 & 1 \end{bmatrix}'
+        why: Current passes straight through and the voltage drops by $50I_2$.
+      - math: '\begin{bmatrix} V_1 \\ I_1 \end{bmatrix} = \begin{bmatrix} 1 & 50 \\ 0 & 1 \end{bmatrix}\begin{bmatrix} 10 \\ 0.2 \end{bmatrix} = \begin{bmatrix} 20 \\ 0.2 \end{bmatrix}'
+        why: $V_1 = 10 + 50(0.2) = 20$ V and $I_1 = I_2$.
+        check:
+          type: matrix
+          op: equal
+          mats: {T: [[1, 50], [0, 1]], W: [10, '1/5']}
+          expr: 'T*W'
+          answer: [20, '1/5']
+    answer: '$T = \begin{bmatrix} 1 & 50 \\ 0 & 1 \end{bmatrix}$; $V_1 = 20$ V, $I_1 = 0.2$ A'
+    commonMistakes:
+      - >-
+        Putting $50$ in the $C$ position. $C$ has units of siemens; a series resistor shows up in $B$, which has units of ohms.
+      - >-
+        Treating the matrix as mapping input to output and computing $V_2$ from $V_1$.
+    verify:
+      type: matrix
+      op: equal
+      mats: {T: [[1, 50], [0, 1]], W: [10, '1/5']}
+      expr: 'T*W'
+      answer: [20, '1/5']
+
+  - id: linalg.matrix-applications.p02
+    difficulty: 1
+    statement: 'Customers switch between two internet providers each month. Of provider 1''s customers, $70\%$ stay and $30\%$ switch to provider 2. Of provider 2''s customers, $80\%$ stay and $20\%$ switch to provider 1. If the market is split $50/50$ now, what is the split next month?'
+    hints:
+      - >-
+        Column $j$ of $P$ lists where provider $j$'s customers go. Each column sums to $1$.
+      - >-
+        Compute $\mathbf x_1 = P\mathbf x_0$.
+    steps:
+      - math: 'P = \begin{bmatrix} 0.7 & 0.2 \\ 0.3 & 0.8 \end{bmatrix},\quad \mathbf x_0 = \begin{bmatrix} 0.5 \\ 0.5 \end{bmatrix}'
+        why: Columns are "from provider 1" and "from provider 2".
+      - math: '\mathbf x_1 = \begin{bmatrix} 0.35 + 0.10 \\ 0.15 + 0.40 \end{bmatrix} = \begin{bmatrix} 0.45 \\ 0.55 \end{bmatrix}'
+        why: Row $i$ of $P$ times $\mathbf x_0$ collects everyone who ends up with provider $i$.
+        check:
+          type: matrix
+          op: equal
+          mats: {P: [['7/10', '2/10'], ['3/10', '8/10']], X: ['1/2', '1/2']}
+          expr: 'P*X'
+          answer: ['9/20', '11/20']
+    answer: '$45\%$ with provider 1 and $55\%$ with provider 2'
+    commonMistakes:
+      - >-
+        Putting the probabilities in rows: $P = \begin{bmatrix} 0.7 & 0.3 \\ 0.2 & 0.8 \end{bmatrix}$. Then the columns do not sum to $1$ and $P\mathbf x$ gives the wrong split.
+      - >-
+        Getting a vector whose entries do not sum to $1$ and not noticing. Always check the total.
+    verify:
+      type: matrix
+      op: equal
+      mats: {P: [['7/10', '2/10'], ['3/10', '8/10']], X: ['1/2', '1/2']}
+      expr: 'P*X'
+      answer: ['9/20', '11/20']
+
+  - id: linalg.matrix-applications.p03
+    difficulty: 1
+    statement: 'Write the $3 \times 3$ homogeneous matrix that translates the plane by $(4, -2)$, and use it to move the point $(1, 3)$.'
+    hints:
+      - >-
+        The translation amounts go in the last column.
+      - >-
+        Write the point as $(1, 3, 1)$.
+    steps:
+      - math: 'T = \begin{bmatrix} 1 & 0 & 4 \\ 0 & 1 & -2 \\ 0 & 0 & 1 \end{bmatrix}'
+        why: The identity in the top-left block, the shift in the last column.
+      - math: 'T\begin{bmatrix} 1 \\ 3 \\ 1 \end{bmatrix} = \begin{bmatrix} 5 \\ 1 \\ 1 \end{bmatrix}'
+        why: $1 + 4 = 5$ and $3 - 2 = 1$; the last entry stays $1$.
+        check:
+          type: matrix
+          op: equal
+          mats: {T: [[1, 0, 4], [0, 1, -2], [0, 0, 1]], W: [1, 3, 1]}
+          expr: 'T*W'
+          answer: [5, 1, 1]
+    answer: '$T = \begin{bmatrix} 1 & 0 & 4 \\ 0 & 1 & -2 \\ 0 & 0 & 1 \end{bmatrix}$; the point moves to $(5, 1)$.'
+    commonMistakes:
+      - >-
+        Putting the shift in the bottom row. Then the last coordinate of the image is no longer $1$.
+      - >-
+        Writing the point as $(1, 3, 0)$. A $0$ there makes it a direction, which translations do not move.
+    verify:
+      type: matrix
+      op: equal
+      mats: {T: [[1, 0, 4], [0, 1, -2], [0, 0, 1]], W: [1, 3, 1]}
+      expr: 'T*W'
+      answer: [5, 1, 1]
+
+  - id: linalg.matrix-applications.p04
+    difficulty: 2
+    statement: 'Two circuits use a series $5\ \Omega$ resistor and a shunt $0.1$ S conductance. In circuit (a) the signal meets the series resistor first; in circuit (b) it meets the shunt first. Find both ABCD matrices and both open-circuit voltage gains $V_2/V_1$.'
+    hints:
+      - >-
+        Multiply the block matrices in the order the signal passes through them.
+      - >-
+        The open-circuit gain is $1/A$.
+    steps:
+      - math: 'T_a = \begin{bmatrix} 1 & 5 \\ 0 & 1 \end{bmatrix}\begin{bmatrix} 1 & 0 \\ 0.1 & 1 \end{bmatrix} = \begin{bmatrix} 1.5 & 5 \\ 0.1 & 1 \end{bmatrix}'
+        why: Series first, then shunt.
+        check:
+          type: matrix
+          op: equal
+          mats: {S: [[1, 5], [0, 1]], H: [[1, 0], ['1/10', 1]]}
+          expr: 'S*H'
+          answer: [['3/2', 5], ['1/10', 1]]
+      - math: 'T_b = \begin{bmatrix} 1 & 0 \\ 0.1 & 1 \end{bmatrix}\begin{bmatrix} 1 & 5 \\ 0 & 1 \end{bmatrix} = \begin{bmatrix} 1 & 5 \\ 0.1 & 1.5 \end{bmatrix}'
+        why: Shunt first, then series.
+        check:
+          type: matrix
+          op: equal
+          mats: {S: [[1, 5], [0, 1]], H: [[1, 0], ['1/10', 1]]}
+          expr: 'H*S'
+          answer: [[1, 5], ['1/10', '3/2']]
+      - math: '\text{(a): } \frac{1}{1.5} = \frac23,\qquad \text{(b): } \frac11 = 1'
+        why: In (a) the resistors form a divider ($10\ \Omega$ shunt against $5\ \Omega$). In (b) the shunt sits across the source, and with no load current the series resistor drops nothing.
+    answer: '(a) $T_a = \begin{bmatrix} 1.5 & 5 \\ 0.1 & 1 \end{bmatrix}$, gain $\tfrac23$. (b) $T_b = \begin{bmatrix} 1 & 5 \\ 0.1 & 1.5 \end{bmatrix}$, gain $1$.'
+    commonMistakes:
+      - >-
+        Multiplying in the reverse order. Matrix multiplication does not commute, and here the two orders are different circuits.
+      - >-
+        Reading the gain as $A$ instead of $1/A$. The matrix maps output to input.
+    verify:
+      type: multi
+      parts:
+        - type: matrix
+          op: equal
+          mats: {S: [[1, 5], [0, 1]], H: [[1, 0], ['1/10', 1]]}
+          expr: 'S*H'
+          answer: [['3/2', 5], ['1/10', 1]]
+        - type: matrix
+          op: equal
+          mats: {S: [[1, 5], [0, 1]], H: [[1, 0], ['1/10', 1]]}
+          expr: 'H*S'
+          answer: [[1, 5], ['1/10', '3/2']]
+
+  - id: linalg.matrix-applications.p05
+    difficulty: 2
+    statement: 'A machine is Working, Degraded or Down each day. From Working: $80\%$ stays Working, $15\%$ becomes Degraded, $5\%$ goes Down. From Degraded: $70\%$ stays Degraded, $30\%$ goes Down. From Down: $60\%$ is repaired to Working, $40\%$ stays Down. Find the long-run fraction of days in each state.'
+    hints:
+      - >-
+        Build the column-stochastic matrix $P$ with columns "from W", "from D", "from Down".
+      - >-
+        Solve $(P - I)\mathbf q = \mathbf 0$ and scale so the entries sum to $1$.
+    steps:
+      - math: 'P = \begin{bmatrix} 0.8 & 0 & 0.6 \\ 0.15 & 0.7 & 0 \\ 0.05 & 0.3 & 0.4 \end{bmatrix}'
+        why: Each column sums to $1$.
+      - math: '0.2q_1 = 0.6q_3 \implies q_1 = 3q_3,\qquad 0.3q_2 = 0.15q_1 \implies q_2 = \tfrac12 q_1'
+        why: Rows 1 and 2 of $P\mathbf q = \mathbf q$.
+      - math: '\mathbf q = (3, 1.5, 1)\,q_3,\quad 5.5q_3 = 1 \implies \mathbf q = \left(\tfrac{6}{11}, \tfrac{3}{11}, \tfrac{2}{11}\right)'
+        why: Scale so the probabilities sum to $1$.
+        check:
+          type: matrix
+          op: steady-state
+          A: [['8/10', 0, '6/10'], ['15/100', '7/10', 0], ['5/100', '3/10', '4/10']]
+          answer: ['6/11', '3/11', '2/11']
+    answer: '$\mathbf q = \left(\tfrac{6}{11}, \tfrac{3}{11}, \tfrac{2}{11}\right) \approx (0.545, 0.273, 0.182)$: Working about $54.5\%$, Degraded $27.3\%$, Down $18.2\%$ of days.'
+    commonMistakes:
+      - >-
+        Stopping at a solution of $(P - I)\mathbf q = \mathbf 0$ like $(3, 1.5, 1)$ without scaling it to a probability vector.
+      - >-
+        Building $P$ by rows, so that columns no longer sum to $1$.
+    verify:
+      type: matrix
+      op: steady-state
+      A: [['8/10', 0, '6/10'], ['15/100', '7/10', 0], ['5/100', '3/10', '4/10']]
+      answer: ['6/11', '3/11', '2/11']
+
+  - id: linalg.matrix-applications.p06
+    difficulty: 2
+    statement: 'The two-port $T = \begin{bmatrix} 1 & 5 \\ 0.1 & 1.5 \end{bmatrix}$ (a shunt $10\ \Omega$ followed by a series $5\ \Omega$) drives a $10\ \Omega$ load. Find the input impedance $Z_{\text{in}} = V_1/I_1$.'
+    hints:
+      - >-
+        With a load, $V_2 = R_LI_2$, so $V_1 = (AR_L + B)I_2$ and $I_1 = (CR_L + D)I_2$.
+      - >-
+        Check your answer with series and parallel rules.
+    steps:
+      - math: 'Z_{\text{in}} = \frac{AR_L + B}{CR_L + D} = \frac{1(10) + 5}{0.1(10) + 1.5} = \frac{15}{2.5}'
+        why: Substitute $V_2 = R_LI_2$ into both rows and divide.
+      - math: 'Z_{\text{in}} = 6\ \Omega'
+        why: >-
+          Check: the load plus the series resistor is $15\ \Omega$, in parallel with the $10\ \Omega$ shunt gives $150/25 = 6\ \Omega$.
+        expr: '6'
+    answer: '$Z_{\text{in}} = 6\ \Omega$'
+    commonMistakes:
+      - >-
+        Using $Z_{\text{in}} = A/C$, which is the open-circuit input impedance ($R_L \to \infty$), not the loaded one.
+      - >-
+        Swapping $B$ and $C$ in the formula. Check units: $AR_L + B$ is in ohms, $CR_L + D$ has no units.
+    verify:
+      type: value
+      expr: '(1*10 + 5) / (Rational(1, 10)*10 + Rational(3, 2))'
+      value: '6'
+
+  - id: linalg.matrix-applications.p07
+    difficulty: 2
+    statement: 'Find the $3 \times 3$ homogeneous matrix that scales the plane by a factor $2$ about the point $\mathbf p = (1, 1)$, and apply it to $(3, 2)$.'
+    hints:
+      - >-
+        Move $\mathbf p$ to the origin, scale, then move it back: $T(\mathbf p)\,S\,T(-\mathbf p)$.
+      - >-
+        The point $\mathbf p$ itself must not move.
+    steps:
+      - math: 'M = \begin{bmatrix} 1 & 0 & 1 \\ 0 & 1 & 1 \\ 0 & 0 & 1 \end{bmatrix}\begin{bmatrix} 2 & 0 & 0 \\ 0 & 2 & 0 \\ 0 & 0 & 1 \end{bmatrix}\begin{bmatrix} 1 & 0 & -1 \\ 0 & 1 & -1 \\ 0 & 0 & 1 \end{bmatrix} = \begin{bmatrix} 2 & 0 & -1 \\ 0 & 2 & -1 \\ 0 & 0 & 1 \end{bmatrix}'
+        why: The rightmost matrix acts first.
+        check:
+          type: matrix
+          op: equal
+          mats: {T: [[1, 0, 1], [0, 1, 1], [0, 0, 1]], S: [[2, 0, 0], [0, 2, 0], [0, 0, 1]], N: [[1, 0, -1], [0, 1, -1], [0, 0, 1]]}
+          expr: 'T*S*N'
+          answer: [[2, 0, -1], [0, 2, -1], [0, 0, 1]]
+      - math: 'M\begin{bmatrix} 3 \\ 2 \\ 1 \end{bmatrix} = \begin{bmatrix} 5 \\ 3 \\ 1 \end{bmatrix}'
+        why: The point is $(2, 1)$ away from $\mathbf p$; after scaling it is $(4, 2)$ away, at $(5, 3)$.
+    answer: '$M = \begin{bmatrix} 2 & 0 & -1 \\ 0 & 2 & -1 \\ 0 & 0 & 1 \end{bmatrix}$; $(3, 2) \mapsto (5, 3)$'
+    commonMistakes:
+      - >-
+        Multiplying in the order $T(-\mathbf p)\,S\,T(\mathbf p)$, which gives last column $(1, 1)$ and moves $\mathbf p$ to $(3, 3)$.
+      - >-
+        Scaling the last row too, with $\operatorname{diag}(2, 2, 2)$. That breaks the homogeneous $1$.
+    verify:
+      type: matrix
+      op: equal
+      mats: {M: [[2, 0, -1], [0, 2, -1], [0, 0, 1]], W: [3, 2, 1]}
+      expr: 'M*W'
+      answer: [5, 3, 1]
+
+  - id: linalg.matrix-applications.p08
+    difficulty: 3
+    statement: 'A T-network has a series impedance $Z_1$, then a shunt admittance $Y$, then a series impedance $Z_2$. Find its ABCD matrix in terms of $Z_1$, $Y$, $Z_2$, and confirm that $AD - BC = 1$.'
+    hints:
+      - >-
+        Multiply three block matrices in signal order.
+      - >-
+        Each block has determinant $1$, and $\det(XY) = \det X \det Y$. You can also expand directly.
+    steps:
+      - math: '\begin{bmatrix} 1 & Z_1 \\ 0 & 1 \end{bmatrix}\begin{bmatrix} 1 & 0 \\ Y & 1 \end{bmatrix} = \begin{bmatrix} 1 + Z_1Y & Z_1 \\ Y & 1 \end{bmatrix}'
+        why: First two blocks.
+      - math: 'T = \begin{bmatrix} 1 + Z_1Y & Z_1 \\ Y & 1 \end{bmatrix}\begin{bmatrix} 1 & Z_2 \\ 0 & 1 \end{bmatrix} = \begin{bmatrix} 1 + Z_1Y & Z_1 + Z_2 + Z_1YZ_2 \\ Y & 1 + YZ_2 \end{bmatrix}'
+        why: Multiply by the last block.
+        check:
+          type: matrix
+          op: equal
+          mats: {S1: [[1, 'Z1'], [0, 1]], H: [[1, 0], ['Y', 1]], S2: [[1, 'Z2'], [0, 1]]}
+          expr: 'S1*H*S2'
+          answer: [['1 + Z1*Y', 'Z1 + Z2 + Z1*Y*Z2'], ['Y', '1 + Y*Z2']]
+      - math: 'AD - BC = (1 + Z_1Y)(1 + YZ_2) - Y(Z_1 + Z_2 + Z_1YZ_2) = 1'
+        why: The terms $Z_1Y$, $YZ_2$ and $Z_1Y^2Z_2$ all cancel.
+    answer: '$T = \begin{bmatrix} 1 + Z_1Y & Z_1 + Z_2 + Z_1YZ_2 \\ Y & 1 + YZ_2 \end{bmatrix}$ and $AD - BC = 1$.'
+    commonMistakes:
+      - >-
+        Dropping the cross term $Z_1YZ_2$ in $B$.
+      - >-
+        Adding the series impedances first as $Z_1 + Z_2$ and ignoring the shunt between them. Elements separated by a shunt are not in series.
+    verify:
+      type: multi
+      parts:
+        - type: matrix
+          op: equal
+          mats: {S1: [[1, 'Z1'], [0, 1]], H: [[1, 0], ['Y', 1]], S2: [[1, 'Z2'], [0, 1]]}
+          expr: 'S1*H*S2'
+          answer: [['1 + Z1*Y', 'Z1 + Z2 + Z1*Y*Z2'], ['Y', '1 + Y*Z2']]
+        - type: matrix
+          op: equal
+          mats: {S1: [[1, 'Z1'], [0, 1]], H: [[1, 0], ['Y', 1]], S2: [[1, 'Z2'], [0, 1]]}
+          expr: '(S1*H*S2).det()'
+          answer: 1
+
+  - id: linalg.matrix-applications.p09
+    difficulty: 3
+    statement: 'A wireless link is Good or Bad in each slot. Good stays Good with probability $0.95$; Bad recovers to Good with probability $0.3$. The link is Bad now. Find the probability it is Bad two slots from now, and the long-run fraction of Bad slots.'
+    hints:
+      - >-
+        $P = \begin{bmatrix} 0.95 & 0.3 \\ 0.05 & 0.7 \end{bmatrix}$ with columns "from Good", "from Bad"; start with $\mathbf x_0 = (0, 1)$.
+      - >-
+        For the steady state, row 1 of $P\mathbf q = \mathbf q$ gives a ratio between $q_1$ and $q_2$.
+    steps:
+      - math: '\mathbf x_1 = P\mathbf x_0 = (0.3, 0.7)'
+        why: The second column of $P$.
+      - math: '\mathbf x_2 = P\mathbf x_1 = (0.285 + 0.21,\ 0.015 + 0.49) = (0.495, 0.505)'
+        why: One more step.
+        check:
+          type: matrix
+          op: equal
+          mats: {P: [['95/100', '3/10'], ['5/100', '7/10']], X: [0, 1]}
+          expr: 'P*P*X'
+          answer: ['99/200', '101/200']
+      - math: '0.05q_1 = 0.3q_2 \implies q_1 = 6q_2 \implies \mathbf q = \left(\tfrac67, \tfrac17\right)'
+        why: Solve $(P - I)\mathbf q = \mathbf 0$ and normalize.
+        check:
+          type: matrix
+          op: steady-state
+          A: [['95/100', '3/10'], ['5/100', '7/10']]
+          answer: ['6/7', '1/7']
+    answer: 'Bad after two slots with probability $0.505$; Bad in the long run $\tfrac17 \approx 14.3\%$ of slots.'
+    commonMistakes:
+      - >-
+        Squaring the single probability $0.7$ to get $0.49$. That misses the path Bad, Good, Bad, which adds $0.3 \times 0.05 = 0.015$.
+      - >-
+        Answering the long-run question with $\mathbf x_2$. Two steps is not yet the steady state.
+    verify:
+      type: multi
+      parts:
+        - type: matrix
+          op: equal
+          mats: {P: [['95/100', '3/10'], ['5/100', '7/10']], X: [0, 1]}
+          expr: 'P*P*X'
+          answer: ['99/200', '101/200']
+        - type: matrix
+          op: steady-state
+          A: [['95/100', '3/10'], ['5/100', '7/10']]
+          answer: ['6/7', '1/7']
+
+  - id: linalg.matrix-applications.p10
+    difficulty: 3
+    statement: 'A drawing program first rotates the plane $90^\circ$ counterclockwise about the origin, then translates by $(3, 0)$. Find the single homogeneous matrix $M$. Then find the point that $M$ leaves fixed: the combined move is a rotation about that point.'
+    hints:
+      - >-
+        The first move sits on the right: $M = T(3, 0)\,R$.
+      - >-
+        A fixed point satisfies $R\mathbf p + (3, 0) = \mathbf p$, that is, $(R - I)\mathbf p = (-3, 0)$.
+    steps:
+      - math: 'M = \begin{bmatrix} 1 & 0 & 3 \\ 0 & 1 & 0 \\ 0 & 0 & 1 \end{bmatrix}\begin{bmatrix} 0 & -1 & 0 \\ 1 & 0 & 0 \\ 0 & 0 & 1 \end{bmatrix} = \begin{bmatrix} 0 & -1 & 3 \\ 1 & 0 & 0 \\ 0 & 0 & 1 \end{bmatrix}'
+        why: Rotation first, then translation.
+        check:
+          type: matrix
+          op: equal
+          mats: {T: [[1, 0, 3], [0, 1, 0], [0, 0, 1]], R: [[0, -1, 0], [1, 0, 0], [0, 0, 1]]}
+          expr: 'T*R'
+          answer: [[0, -1, 3], [1, 0, 0], [0, 0, 1]]
+      - math: '\begin{bmatrix} -1 & -1 \\ 1 & -1 \end{bmatrix}\begin{bmatrix} p_1 \\ p_2 \end{bmatrix} = \begin{bmatrix} -3 \\ 0 \end{bmatrix} \implies \mathbf p = (1.5, 1.5)'
+        why: The second row gives $p_1 = p_2$; then the first gives $-2p_1 = -3$.
+        check:
+          type: matrix
+          op: solve
+          A: [[-1, -1], [1, -1]]
+          b: [-3, 0]
+          answer: ['3/2', '3/2']
+    answer: '$M = \begin{bmatrix} 0 & -1 & 3 \\ 1 & 0 & 0 \\ 0 & 0 & 1 \end{bmatrix}$; fixed point $(1.5, 1.5)$, so $M$ is a $90^\circ$ rotation about $(1.5, 1.5)$.'
+    commonMistakes:
+      - >-
+        Computing $R\,T(3, 0)$, which translates first. That gives last column $(0, 3, 1)$ and a different fixed point, $(-1.5, 1.5)$.
+      - >-
+        Solving $R\mathbf p = \mathbf p$ and forgetting the translation, which only gives $\mathbf p = \mathbf 0$.
+    verify:
+      type: multi
+      parts:
+        - type: matrix
+          op: equal
+          mats: {T: [[1, 0, 3], [0, 1, 0], [0, 0, 1]], R: [[0, -1, 0], [1, 0, 0], [0, 0, 1]]}
+          expr: 'T*R'
+          answer: [[0, -1, 3], [1, 0, 0], [0, 0, 1]]
+        - type: matrix
+          op: solve
+          A: [[-1, -1], [1, -1]]
+          b: [-3, 0]
+          answer: ['3/2', '3/2']

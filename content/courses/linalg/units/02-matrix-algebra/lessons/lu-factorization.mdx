@@ -1,8 +1,164 @@
 ---
 id: linalg.lu-factorization
 title: Elementary matrices and LU factorization
-status: planned
+status: ready
 prerequisites:
   - linalg.matrix-inverse
 estMinutes: 30
+description: Write each row operation as an elementary matrix, record forward elimination as A = LU, and solve many systems with the same A by two fast triangular solves.
+summary:
+  - label: Elementary matrix
+    tex: 'EA = \text{(row operation applied to } A)'
+  - label: LU factorization
+    tex: 'A = LU,\quad L \text{ unit lower triangular},\ U \text{ upper triangular}'
+  - label: Multipliers fill L
+    tex: 'R_i \leftarrow R_i - \ell_{ij}R_j \implies L_{ij} = \ell_{ij}'
+  - label: Two triangular solves
+    tex: 'A\mathbf x = \mathbf b:\quad L\mathbf y = \mathbf b,\quad U\mathbf x = \mathbf y'
+  - label: With row swaps
+    tex: 'PA = LU'
 ---
+
+## Row operations are matrix products
+
+Every row operation you have done since Unit 1 is secretly a matrix multiplication. Start with the identity $I$, do the row operation to it, and call the result $E$. Then multiplying any matrix $A$ on the left by $E$ does the same row operation to $A$.
+
+<Definition term="Elementary matrix">
+An **elementary matrix** is a matrix obtained from $I_n$ by one row operation: a row replacement $R_i \leftarrow R_i + cR_j$, a row swap, or a scaling of one row by $c \ne 0$. If $E$ comes from a row operation, then $EA$ is the result of that same operation on $A$.
+</Definition>
+
+For example, "subtract $2$ times row 1 from row 2" on a $3 \times 3$ matrix is
+
+$$
+E = \begin{bmatrix} 1 & 0 & 0 \\ -2 & 1 & 0 \\ 0 & 0 & 1 \end{bmatrix}.
+$$
+
+Why does this work? Row $i$ of $EA$ is (row $i$ of $E$) times $A$, which is a combination of the rows of $A$. Row 2 of $E$ is $(-2, 1, 0)$, so row 2 of $EA$ is $-2R_1 + R_2$. The other rows of $E$ are rows of $I$, so they copy rows of $A$ unchanged.
+
+Each elementary matrix is invertible, and its inverse is the operation that undoes it. The inverse of "subtract $2R_1$ from $R_2$" is "add $2R_1$ to $R_2$": just flip the sign of the off-diagonal entry. A swap undoes itself. Scaling by $c$ is undone by scaling by $1/c$.
+
+This gives a clean proof of the inverse algorithm from the last lesson. If row operations $E_k \cdots E_2E_1$ turn $A$ into $I$, then $(E_k \cdots E_1)A = I$, so $A^{-1} = E_k \cdots E_1$. Doing the same operations to $I$ builds exactly that product.
+
+## Elimination as a factorization
+
+Now run forward elimination on a square $A$ using only row replacements of the form $R_i \leftarrow R_i - \ell_{ij}R_j$ with $i > j$ (subtract a multiple of a higher row from a lower row). Each step is a lower triangular elementary matrix, and the end result is an upper triangular echelon form $U$:
+
+$$
+E_k \cdots E_2 E_1 A = U \quad\Longrightarrow\quad A = (E_1^{-1}E_2^{-1}\cdots E_k^{-1})\,U = LU.
+$$
+
+The product $L$ of the inverses is lower triangular with $1$s on the diagonal. Better still, you never have to multiply it out.
+
+<Theorem name="LU factorization">
+Suppose $A$ can be reduced to an echelon form $U$ using only replacements $R_i \leftarrow R_i - \ell_{ij}R_j$ with $i > j$ (no row swaps). Then $A = LU$, where $U$ is that echelon form and $L$ is the unit lower triangular matrix whose $(i, j)$ entry below the diagonal is the multiplier $\ell_{ij}$.
+</Theorem>
+
+So $L$ is just a record of the multipliers, each written in the spot of the entry it eliminated. Watch the sign: the step is "subtract $\ell_{ij}$ times row $j$", and $L$ stores $+\ell_{ij}$.
+
+<KeyIdea>
+LU is Gaussian elimination with the bookkeeping kept. $U$ is where elimination ends; $L$ remembers how you got there. Once you have both, you never need to eliminate on $A$ again.
+</KeyIdea>
+
+## Solving with L and U
+
+To solve $A\mathbf x = \mathbf b$, write it as $L(U\mathbf x) = \mathbf b$ and name $\mathbf y = U\mathbf x$. Then solve two triangular systems:
+
+1. **Forward substitution:** solve $L\mathbf y = \mathbf b$ from the top row down.
+2. **Back substitution:** solve $U\mathbf x = \mathbf y$ from the bottom row up.
+
+Triangular systems need no elimination at all. Each unknown comes from one division and a few multiply-adds.
+
+**Why bother?** Count the work for an $n \times n$ matrix. Factoring costs about $\tfrac23 n^3$ arithmetic operations, the same as elimination. Each pair of triangular solves costs only about $2n^2$. For $n = 1000$ that is roughly $6.7 \times 10^8$ operations to factor, then about $2 \times 10^6$ per new right-hand side. A circuit simulator stepping through time, or a design sweep over source settings, factors once and reuses $L$ and $U$ thousands of times.
+
+LU also beats computing $A^{-1}$. Forming $A^{-1}$ costs about three times as much as factoring, $A^{-1}\mathbf b$ costs the same $2n^2$ as the two solves, and the result is usually less accurate.
+
+## When a row swap is needed
+
+If a zero shows up in a pivot position, elimination must swap rows, and plain $A = LU$ fails. For example $\begin{bmatrix} 0 & 1 \\ 1 & 1 \end{bmatrix}$ has no LU factorization at all. The fix is to do all the swaps first. A **permutation matrix** $P$ (the identity with its rows reordered) does them, and then
+
+$$
+PA = LU.
+$$
+
+Every invertible matrix has a factorization of this form. To solve $A\mathbf x = \mathbf b$, solve $LU\mathbf x = P\mathbf b$. Software also swaps rows on purpose to make each pivot as large as possible (**partial pivoting**), because dividing by tiny pivots amplifies rounding error.
+
+<Callout kind="tip" title="LU habits">
+- Store each multiplier in $L$ at the position of the entry it zeroed. Sign rule: subtracting $\ell$ times a row puts $+\ell$ in $L$.
+- $L$ has $1$s on its diagonal. The pivots live on the diagonal of $U$.
+- Check by multiplying $LU$. It must give back $A$ exactly.
+- In $L\mathbf y = \mathbf b$, go top to bottom; in $U\mathbf x = \mathbf y$, go bottom to top. Mixing the order is the most common slip.
+</Callout>
+
+## Worked examples
+
+<WorkedExample title="An elementary matrix and its inverse">
+Find the elementary matrix $E$ that adds $3$ times row 1 to row 3 of a $3 \times 3$ matrix, its inverse, and $EA$ for $A = \begin{bmatrix} 1 & 2 & 0 \\ 0 & 1 & 4 \\ -3 & -5 & 1 \end{bmatrix}$.
+
+<Solution>
+Do the operation to $I$, then flip the sign to undo it:
+
+$$
+E = \begin{bmatrix} 1 & 0 & 0 \\ 0 & 1 & 0 \\ 3 & 0 & 1 \end{bmatrix},\qquad E^{-1} = \begin{bmatrix} 1 & 0 & 0 \\ 0 & 1 & 0 \\ -3 & 0 & 1 \end{bmatrix}.
+$$
+
+Row 3 of $EA$ is $3R_1 + R_3 = (3 - 3,\ 6 - 5,\ 0 + 1) = (0, 1, 1)$, and the other rows are unchanged:
+
+$$
+EA = \begin{bmatrix} 1 & 2 & 0 \\ 0 & 1 & 4 \\ 0 & 1 & 1 \end{bmatrix}.
+$$
+
+One step of elimination is one multiplication by $E$.
+</Solution>
+</WorkedExample>
+
+<WorkedExample title="Factor and solve a 3 by 3 system">
+Find the LU factorization of $A = \begin{bmatrix} 2 & 1 & -1 \\ 4 & 5 & -3 \\ -2 & 5 & -2 \end{bmatrix}$ and use it to solve $A\mathbf x = (-1, -7, -11)$.
+
+<Solution>
+Column 1: $R_2 - 2R_1$ and $R_3 - (-1)R_1$, so $\ell_{21} = 2$ and $\ell_{31} = -1$:
+
+$$
+\begin{bmatrix} 2 & 1 & -1 \\ 0 & 3 & -1 \\ 0 & 6 & -3 \end{bmatrix}.
+$$
+
+Column 2: $R_3 - 2R_2$, so $\ell_{32} = 2$. This gives $U$, and the multipliers give $L$:
+
+$$
+U = \begin{bmatrix} 2 & 1 & -1 \\ 0 & 3 & -1 \\ 0 & 0 & -1 \end{bmatrix},\qquad L = \begin{bmatrix} 1 & 0 & 0 \\ 2 & 1 & 0 \\ -1 & 2 & 1 \end{bmatrix}.
+$$
+
+Forward: $L\mathbf y = \mathbf b$ gives $y_1 = -1$, then $y_2 = -7 - 2(-1) = -5$, then $y_3 = -11 + y_1 - 2y_2 = -11 - 1 + 10 = -2$.
+
+Back: $U\mathbf x = \mathbf y$ gives $x_3 = -2/(-1) = 2$, then $3x_2 - 2 = -5$ so $x_2 = -1$, then $2x_1 - 1 - 2 = -1$ so $x_1 = 1$. The solution is $\mathbf x = (1, -1, 2)$. Check row 3 of $A$: $-2 - 5 - 4 = -11$.
+</Solution>
+</WorkedExample>
+
+<WorkedExample title="A resistor ladder with two test injections">
+Three nodes are chained by $1$ S conductances (node 1 to 2, node 2 to 3), and nodes 1 and 3 each have a $1$ S conductance to ground. Nodal analysis gives $G\mathbf v = \mathbf i$ with $G = \begin{bmatrix} 2 & -1 & 0 \\ -1 & 2 & -1 \\ 0 & -1 & 2 \end{bmatrix}$. Factor $G$ once, then find the node voltages when $1$ A is injected at node 1, and when $1$ A is injected at node 3.
+
+<Solution>
+Elimination uses $\ell_{21} = -\tfrac12$ (row 2 becomes $(0, \tfrac32, -1)$), $\ell_{31} = 0$, and $\ell_{32} = -1 / \tfrac32 = -\tfrac23$ (row 3 becomes $(0, 0, \tfrac43)$):
+
+$$
+L = \begin{bmatrix} 1 & 0 & 0 \\ -\tfrac12 & 1 & 0 \\ 0 & -\tfrac23 & 1 \end{bmatrix},\qquad U = \begin{bmatrix} 2 & -1 & 0 \\ 0 & \tfrac32 & -1 \\ 0 & 0 & \tfrac43 \end{bmatrix}.
+$$
+
+Injection at node 1, $\mathbf i = (1, 0, 0)$: forward gives $\mathbf y = (1, \tfrac12, \tfrac13)$. Back gives $v_3 = \tfrac13 / \tfrac43 = \tfrac14$, then $\tfrac32 v_2 = \tfrac12 + \tfrac14$ so $v_2 = \tfrac12$, then $2v_1 = 1 + \tfrac12$ so $v_1 = \tfrac34$. So $\mathbf v = (0.75, 0.5, 0.25)$ V.
+
+Injection at node 3, $\mathbf i = (0, 0, 1)$: forward gives $\mathbf y = (0, 0, 1)$. Back gives $v_3 = \tfrac34$, $v_2 = \tfrac23 \cdot \tfrac34 = \tfrac12$, $v_1 = \tfrac14$. So $\mathbf v = (0.25, 0.5, 0.75)$ V, the mirror image, as the symmetry of the ladder predicts.
+
+The second solve reused $L$ and $U$ and needed no elimination at all.
+</Solution>
+</WorkedExample>
+
+<Callout kind="ee" title="LU in circuit and signal software">
+- **SPICE and its relatives** build the modified nodal analysis matrix, factor it with sparse LU, and reuse the factors. In a transient run with a fixed time step and linear parts, the matrix does not change, so each time step is only two triangular solves.
+- **Sparse networks.** Nodal matrices of real circuits are mostly zeros. A tridiagonal ladder like the one above has $L$ and $U$ with only two nonzero diagonals each, so factoring costs a few operations per node instead of about $n^3$ in total.
+- **Finite-element and power-flow solvers** also factor once and solve many times: one factorization serves every load case.
+</Callout>
+
+## Further reading
+
+- Margalit and Rabinoff, *Interactive Linear Algebra*, [§3.5 Matrix inverses (elementary matrices)](https://textbooks.math.gatech.edu/ila/matrix-inverses.html).
+- Boyd and Vandenberghe, [*VMLS* ch. 11, solving linear equations (triangular systems, back substitution and factor-solve methods)](https://web.stanford.edu/~boyd/vmls/).
+- Gilbert Strang, [MIT OCW 18.06SC Linear Algebra](https://ocw.mit.edu/courses/18-06sc-linear-algebra-fall-2011/): the session on factorization into A = LU.

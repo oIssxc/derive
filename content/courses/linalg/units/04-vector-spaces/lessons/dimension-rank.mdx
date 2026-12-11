@@ -1,8 +1,163 @@
 ---
 id: linalg.dimension-rank
 title: Dimension, rank and the four fundamental subspaces
-status: planned
+status: ready
 prerequisites:
   - linalg.bases
 estMinutes: 30
+description: Measure the size of a subspace by its dimension, connect rank and nullity through the rank theorem, and read bases for all four fundamental subspaces of a matrix from one row reduction.
+summary:
+  - label: Dimension
+    tex: '\dim V = \text{number of vectors in any basis of } V'
+  - label: Rank theorem
+    tex: '\operatorname{rank} A + \dim \operatorname{Nul} A = n \quad (A \text{ is } m \times n)'
+  - label: Row rank equals column rank
+    tex: '\dim \operatorname{Col} A = \dim \operatorname{Row} A = \operatorname{rank} A = \operatorname{rank} A^{\mathsf T}'
+  - label: Left null space
+    tex: '\dim \operatorname{Nul} A^{\mathsf T} = m - \operatorname{rank} A'
+  - label: Four subspaces
+    tex: '\operatorname{Row} A,\ \operatorname{Nul} A \subseteq \mathbb R^n, \qquad \operatorname{Col} A,\ \operatorname{Nul} A^{\mathsf T} \subseteq \mathbb R^m'
 ---
+
+## How big is a subspace?
+
+A line through the origin and a plane through the origin are both subspaces of $\mathbb R^3$, but the plane is clearly "bigger". The line needs one direction vector to describe it. The plane needs two. That count is the idea behind dimension.
+
+The last lesson showed that a subspace can have many different bases. Here is the fact that makes dimension well defined: **every basis of a given subspace has the same number of vectors.** The reason is that in a space spanned by $p$ vectors, any set of more than $p$ vectors must be dependent. So two bases cannot have different sizes: the bigger one would be dependent, and a basis is never dependent.
+
+<Definition term="Dimension">
+If a vector space $V$ is spanned by a finite set, the **dimension** $\dim V$ is the number of vectors in any basis of $V$. The zero space $\lbrace \mathbf 0 \rbrace$ has dimension $0$. If no finite set spans $V$, then $V$ is **infinite-dimensional**.
+</Definition>
+
+Some dimensions to remember:
+
+- $\dim \mathbb R^n = n$, using the standard basis $\mathbf e_1, \dots, \mathbf e_n$.
+- $\dim \mathbb P_n = n + 1$, using $1, t, t^2, \dots, t^n$. Polynomials of degree at most 2 form a 3-dimensional space.
+- $\dim M_{2 \times 2} = 4$: a $2 \times 2$ matrix has four free entries.
+- The space of all continuous functions on $[0, 1]$ is infinite-dimensional: no finite list of functions spans it.
+
+Dimension also gives a shortcut. If you already know $\dim V = p$, then any $p$ independent vectors in $V$ automatically span $V$, and any $p$ vectors that span $V$ are automatically independent. You only have to check one of the two conditions.
+
+## Rank and the rank theorem
+
+For an $m \times n$ matrix $A$, two subspaces came up in the last lessons. $\operatorname{Col} A$ lives in $\mathbb R^m$, and $\operatorname{Nul} A$ lives in $\mathbb R^n$. Row reduction gives bases for both:
+
+- The **pivot columns of $A$ itself** form a basis of $\operatorname{Col} A$. So $\dim \operatorname{Col} A$ is the number of pivots.
+- Solving $A\mathbf x = \mathbf 0$ in parametric form gives one basis vector of $\operatorname{Nul} A$ per free variable. So $\dim \operatorname{Nul} A$ is the number of free variables.
+
+Every column of $A$ is either a pivot column or a free column. That simple count is one of the most useful facts in the course.
+
+<Definition term="Rank and nullity">
+The **rank** of $A$ is $\operatorname{rank} A = \dim \operatorname{Col} A$, the number of pivot positions. The **nullity** is $\dim \operatorname{Nul} A$, the number of free variables.
+</Definition>
+
+<Theorem name="The rank theorem">
+If $A$ is an $m \times n$ matrix, then
+
+$$
+\operatorname{rank} A + \dim \operatorname{Nul} A = n.
+$$
+
+</Theorem>
+
+Think of $A$ as a map from $\mathbb R^n$ to $\mathbb R^m$. The $n$ input dimensions split two ways. Some survive and show up in the output (the rank). The rest get crushed to zero (the nullity). Nothing is lost or created in the bookkeeping.
+
+<KeyIdea>
+Pivots count what $A$ keeps; free variables count what $A$ throws away. The two always add up to the number of columns. So once you know any one of rank or nullity, you know the other without more row reduction.
+</KeyIdea>
+
+## The four fundamental subspaces
+
+Transposing $A$ swaps rows and columns, and gives two more subspaces. Together they make four, two in each of the spaces $A$ connects.
+
+| Subspace | Lives in | Dimension | Basis from the RREF $R$ of $A$ |
+| --- | --- | --- | --- |
+| Row space $\operatorname{Row} A = \operatorname{Col} A^{\mathsf T}$ | $\mathbb R^n$ | $r$ | nonzero rows of $R$ |
+| Null space $\operatorname{Nul} A$ | $\mathbb R^n$ | $n - r$ | solve $R\mathbf x = \mathbf 0$ |
+| Column space $\operatorname{Col} A$ | $\mathbb R^m$ | $r$ | pivot columns of $A$ |
+| Left null space $\operatorname{Nul} A^{\mathsf T}$ | $\mathbb R^m$ | $m - r$ | solve $A^{\mathsf T}\mathbf y = \mathbf 0$ |
+
+Here $r = \operatorname{rank} A$. Two facts are hidden in that table.
+
+**Row rank equals column rank.** Row operations replace rows by combinations of rows, so they do not change the row space. The nonzero rows of the echelon form are independent (each starts with a pivot in a new column), so they are a basis, and there is one per pivot. That is the same number of pivots that counts the column space. So $\dim \operatorname{Row} A = \dim \operatorname{Col} A$, even though the two spaces live in different places.
+
+**Careful with the column space.** Row operations *do* change the column space. Use the pivot columns of the original $A$, not of $R$.
+
+The rank theorem applied to $A^{\mathsf T}$ (which is $n \times m$ with the same rank $r$) gives $\dim \operatorname{Nul} A^{\mathsf T} = m - r$. The name "left null space" comes from writing $A^{\mathsf T}\mathbf y = \mathbf 0$ as $\mathbf y^{\mathsf T}A = \mathbf 0^{\mathsf T}$: the vector $\mathbf y$ multiplies $A$ from the left. Its entries are the weights of a combination of the rows of $A$ that gives zero. In the orthogonality unit you will see that $\operatorname{Nul} A$ is perpendicular to $\operatorname{Row} A$, and $\operatorname{Nul} A^{\mathsf T}$ is perpendicular to $\operatorname{Col} A$.
+
+<Callout kind="tip" title="Habits for rank problems">
+- Count first. Rank is at most $\min(m, n)$, so a $3 \times 7$ matrix has nullity at least $4$, with no arithmetic needed.
+- Take the column space basis from the **original** columns of $A$, and the row space basis from the **echelon** rows. Mixing these up is the classic error.
+- Check your four dimensions: the two in $\mathbb R^n$ add to $n$, and the two in $\mathbb R^m$ add to $m$.
+- A basis for $\operatorname{Nul} A^{\mathsf T}$ needs a second row reduction (of $A^{\mathsf T}$). It is not visible in the RREF of $A$ alone.
+</Callout>
+
+## Worked examples
+
+<WorkedExample title="All four subspaces of one matrix">
+Find bases and dimensions for the four fundamental subspaces of
+
+$$
+A = \begin{bmatrix} 1 & 2 & 0 & 1 \\ 2 & 4 & 1 & 4 \\ 3 & 6 & 1 & 5 \end{bmatrix}.
+$$
+
+<Solution>
+Row reduce:
+
+$$
+A \sim R = \begin{bmatrix} 1 & 2 & 0 & 1 \\ 0 & 0 & 1 & 2 \\ 0 & 0 & 0 & 0 \end{bmatrix}.
+$$
+
+Pivots sit in columns 1 and 3, so $r = 2$. Here $m = 3$ and $n = 4$.
+
+- $\operatorname{Col} A$: the pivot columns of $A$, $(1, 2, 3)$ and $(0, 1, 1)$. Dimension $2$.
+- $\operatorname{Row} A$: the nonzero rows of $R$, $(1, 2, 0, 1)$ and $(0, 0, 1, 2)$. Dimension $2$.
+- $\operatorname{Nul} A$: free variables $x_2 = s$, $x_4 = t$ give $x_1 = -2s - t$, $x_3 = -2t$, so a basis is $(-2, 1, 0, 0)$ and $(-1, 0, -2, 1)$. Dimension $4 - 2 = 2$.
+- $\operatorname{Nul} A^{\mathsf T}$: dimension $3 - 2 = 1$. Notice row 3 of $A$ is row 1 plus row 2, so $-\text{row}_1 - \text{row}_2 + \text{row}_3 = \mathbf 0$. A basis is $(-1, -1, 1)$.
+
+Check: $2 + 2 = 4 = n$ and $2 + 1 = 3 = m$.
+</Solution>
+</WorkedExample>
+
+<WorkedExample title="Dimension counting with no matrix in sight">
+(a) A $5 \times 7$ matrix $A$ has a 3-dimensional null space. What is its rank? Is $\operatorname{Col} A$ all of $\mathbb R^5$? (b) Can a $6 \times 9$ matrix have a 2-dimensional null space?
+
+<Solution>
+(a) The rank theorem gives $\operatorname{rank} A = 7 - 3 = 4$. So $\operatorname{Col} A$ is a 4-dimensional subspace of $\mathbb R^5$, not all of it: some systems $A\mathbf x = \mathbf b$ have no solution. The left null space has dimension $5 - 4 = 1$.
+
+(b) No. The rank is at most $6$ (there are only 6 rows to hold pivots), so the nullity is at least $9 - 6 = 3$.
+</Solution>
+</WorkedExample>
+
+<WorkedExample title="A circuit graph: potentials, KCL and loops">
+A circuit has 4 nodes and 5 branches: $1 \to 2$, $2 \to 3$, $1 \to 3$, $3 \to 4$, $2 \to 4$. Its **incidence matrix** $G$ has one row per branch, with $-1$ at the start node and $+1$ at the end node:
+
+$$
+G = \begin{bmatrix} -1 & 1 & 0 & 0 \\ 0 & -1 & 1 & 0 \\ -1 & 0 & 1 & 0 \\ 0 & 0 & -1 & 1 \\ 0 & -1 & 0 & 1 \end{bmatrix}.
+$$
+
+If $\mathbf p$ lists the node potentials, $G\mathbf p$ lists the voltage across each branch. Interpret the four subspaces.
+
+<Solution>
+Row reduction gives 3 pivots, so $\operatorname{rank} G = 3$ with $m = 5$, $n = 4$.
+
+- $\operatorname{Nul} G$ has dimension $4 - 3 = 1$, spanned by $(1, 1, 1, 1)$. Raising every potential by the same amount changes no branch voltage. That is why you are free to pick a ground node.
+- $\operatorname{Col} G$ (dimension 3) holds the branch-voltage vectors that come from some set of potentials. These are exactly the voltages that obey KVL.
+- $\operatorname{Nul} G^{\mathsf T}$ has dimension $5 - 3 = 2$. The equation $G^{\mathsf T}\mathbf i = \mathbf 0$ says the net current into each node is zero: this is **KCL**. A basis is $(1, 1, -1, 0, 0)$ (the loop $1 \to 2 \to 3 \to 1$) and $(0, 1, 0, 1, -1)$ (the loop $2 \to 3 \to 4 \to 2$). The current flows that satisfy KCL are combinations of loop currents.
+- $\operatorname{Row} G$ (dimension 3) is the space of possible net injections at the nodes, and every vector in it has entries summing to zero.
+
+The count $m - n + 1 = 5 - 4 + 1 = 2$ is the number of independent loops. It is exactly how many mesh currents mesh analysis needs.
+</Solution>
+</WorkedExample>
+
+<Callout kind="ee" title="Rank in EE practice">
+- **Counting equations in circuit analysis.** For a connected circuit with $n$ nodes and $b$ branches, nodal analysis needs $n - 1$ unknowns and mesh analysis needs $b - n + 1$. Both numbers are dimensions of fundamental subspaces of the incidence matrix.
+- **Controllability and observability.** In state space control, a system $\dot{\mathbf x} = A\mathbf x + B\mathbf u$ can be steered anywhere exactly when the controllability matrix $\begin{bmatrix} B & AB & \cdots & A^{n-1}B \end{bmatrix}$ has rank $n$.
+- **Sensor redundancy.** If $m$ sensors measure $n$ unknowns through a matrix $A$ with rank $r < m$, the left null space gives $m - r$ consistency checks between readings. A nonzero check flags a faulty sensor.
+</Callout>
+
+## Further reading
+
+- Margalit and Rabinoff, *Interactive Linear Algebra*, [§2.7 Basis and dimension](https://textbooks.math.gatech.edu/ila/dimension.html) and [§2.9 The rank theorem](https://textbooks.math.gatech.edu/ila/rank-thm.html).
+- Gilbert Strang, [MIT OCW 18.06SC Linear Algebra](https://ocw.mit.edu/courses/18-06sc-linear-algebra-fall-2011/): the sessions on the four fundamental subspaces and on graphs and networks.
+- Boyd and Vandenberghe, [*VMLS* ch. 5, linear independence (basis and dimension)](https://web.stanford.edu/~boyd/vmls/).

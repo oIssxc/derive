@@ -1,0 +1,305 @@
+topic: linalg.determinant-properties
+problems:
+  - id: linalg.determinant-properties.p01
+    difficulty: 1
+    statement: 'A $3 \times 3$ matrix $A$ has $\det A = 5$. The matrix $B$ is made from $A$ by swapping rows 1 and 3, then adding $4$ times row 1 to row 2. Find $\det B$.'
+    hints:
+      - >-
+        Each row operation has a fixed effect: a swap multiplies the determinant by $-1$, a replacement leaves it alone.
+      - >-
+        You do not need the entries of $A$.
+    steps:
+      - math: '\text{swap } R_1 \leftrightarrow R_3:\ \det = -5'
+        why: An interchange flips the sign.
+      - math: 'R_2 + 4R_1:\ \det = -5'
+        why: A replacement does not change the determinant.
+    answer: '$\det B = -5$'
+    commonMistakes:
+      - >-
+        Multiplying by $4$ for the replacement step. Only scaling a row by $k$ multiplies the determinant by $k$; adding a multiple of another row does not.
+      - >-
+        Forgetting the sign change from the swap and answering $5$.
+    verify:
+      type: matrix
+      op: equal
+      mats:
+        A: [[1, 0, 0], [0, 1, 0], [0, 0, 5]]
+        S: [[0, 0, 1], [0, 1, 0], [1, 0, 0]]
+        R: [[1, 0, 0], [4, 1, 0], [0, 0, 1]]
+      expr: '(R*S*A).det()'
+      answer: -5
+
+  - id: linalg.determinant-properties.p02
+    difficulty: 1
+    statement: 'A $3 \times 3$ matrix $A$ has $\det A = 2$. Find $\det(3A)$.'
+    hints:
+      - >-
+        $3A$ multiplies every row of $A$ by $3$.
+      - >-
+        Each of the three rows pulls out its own factor of $3$.
+    steps:
+      - math: '\det(3A) = 3^3 \det A'
+        why: Scaling all $n = 3$ rows by $3$ multiplies the determinant by $3^3$.
+      - math: '= 27 \cdot 2 = 54'
+        why: Substitute $\det A = 2$.
+        expr: '54'
+    answer: '$\det(3A) = 54$'
+    commonMistakes:
+      - >-
+        Answering $3 \cdot 2 = 6$, as if only one row were scaled.
+      - >-
+        Using $3^2$ for a $3 \times 3$ matrix; the exponent is the size $n$, here $3$.
+    verify:
+      type: matrix
+      op: equal
+      mats:
+        A: [[1, 0, 0], [0, 1, 0], [0, 0, 2]]
+      expr: '(3*A).det()'
+      answer: 54
+
+  - id: linalg.determinant-properties.p03
+    difficulty: 1
+    statement: 'Let $A$ and $B$ be $3 \times 3$ matrices with $\det A = 3$ and $\det B = -2$. Find $\det(AB)$, $\det(BA)$ and $\det(A^{-1})$.'
+    hints:
+      - >-
+        Use $\det(AB) = \det A \det B$. Numbers commute even though matrices do not.
+      - >-
+        Use $\det A \det A^{-1} = \det I = 1$.
+    steps:
+      - math: '\det(AB) = \det(BA) = (3)(-2) = -6'
+        why: The product rule, in either order.
+        check:
+          type: matrix
+          op: equal
+          mats:
+            A: [[1, 1, 0], [0, 3, 0], [0, 0, 1]]
+            B: [[1, 0, 0], [2, -2, 0], [0, 0, 1]]
+          expr: '(B*A).det()'
+          answer: -6
+      - math: '\det(A^{-1}) = \tfrac{1}{3}'
+        why: The inverse rule.
+    answer: '$\det(AB) = \det(BA) = -6$ and $\det(A^{-1}) = \tfrac13$'
+    commonMistakes:
+      - >-
+        Thinking $\det(BA)$ might differ from $\det(AB)$ because $BA \ne AB$. The matrices differ, but their determinants are equal.
+      - >-
+        Writing $\det(A^{-1}) = -3$; the inverse gives the reciprocal, not the negative.
+    verify:
+      type: matrix
+      op: equal
+      mats:
+        A: [[1, 1, 0], [0, 3, 0], [0, 0, 1]]
+        B: [[1, 0, 0], [2, -2, 0], [0, 0, 1]]
+      expr: 'Matrix([(A*B).det(), (B*A).det(), (A.inv()).det()])'
+      answer: [-6, -6, '1/3']
+
+  - id: linalg.determinant-properties.p04
+    difficulty: 2
+    statement: 'Compute $\det A$ by row reduction, where $A = \begin{bmatrix} 0 & 2 & 1 \\ 1 & 3 & -1 \\ 2 & 4 & 5 \end{bmatrix}$.'
+    hints:
+      - >-
+        The $(1,1)$ entry is $0$, so start by swapping rows 1 and 2. Record the factor $-1$.
+      - >-
+        Then use replacements only, and multiply the diagonal of the triangle you reach.
+    steps:
+      - math: 'R_1 \leftrightarrow R_2:\ \begin{bmatrix} 1 & 3 & -1 \\ 0 & 2 & 1 \\ 2 & 4 & 5 \end{bmatrix},\ \text{factor } -1'
+        why: Get a nonzero pivot in the corner; a swap flips the sign.
+      - math: 'R_3 - 2R_1:\ (0, -2, 7);\quad R_3 + R_2:\ (0, 0, 8)'
+        why: Replacements clear column 1 and then column 2 without changing the determinant.
+        check:
+          type: matrix
+          op: echelon
+          A: [[0, 2, 1], [1, 3, -1], [2, 4, 5]]
+          answer: [[1, 3, -1], [0, 2, 1], [0, 0, 8]]
+      - math: '\det A = (-1)(1)(2)(8) = -16'
+        why: One swap times the product of the diagonal.
+        expr: '-16'
+    answer: '$\det A = -16$'
+    commonMistakes:
+      - >-
+        Forgetting the factor $-1$ from the swap and answering $16$.
+      - >-
+        Doing $R_3 \to 2R_1 - R_3$, which also scales row 3 by $-1$ and flips the sign again.
+    verify:
+      type: value
+      expr: 'Matrix([[0, 2, 1], [1, 3, -1], [2, 4, 5]]).det()'
+      value: '-16'
+
+  - id: linalg.determinant-properties.p05
+    difficulty: 2
+    statement: 'Let $A$ and $B$ be $3 \times 3$ with $\det A = 2$ and $\det B = -4$. Find $\det(A^{\mathsf T} B^{-1} A^2)$.'
+    hints:
+      - >-
+        Split the determinant into a product of four factors: $\det A^{\mathsf T}$, $\det B^{-1}$, $\det A$, $\det A$.
+      - >-
+        $\det A^{\mathsf T} = \det A$ and $\det B^{-1} = 1/\det B$.
+    steps:
+      - math: '\det(A^{\mathsf T} B^{-1} A^2) = \det A^{\mathsf T} \cdot \det B^{-1} \cdot (\det A)^2'
+        why: The product rule, applied to each factor.
+      - math: '= 2 \cdot \left(-\tfrac14\right) \cdot 4 = -2'
+        why: Substitute the three rules.
+        expr: '-2'
+    answer: '$-2$'
+    commonMistakes:
+      - >-
+        Using $\det B^{-1} = 4$ or $-4$; it is the reciprocal $-\tfrac14$.
+      - >-
+        Treating $\det A^{\mathsf T}$ as $1/\det A$; the transpose has the same determinant.
+    verify:
+      type: matrix
+      op: equal
+      mats:
+        A: [[1, 1, 0], [0, 2, 0], [0, 0, 1]]
+        B: [[1, 0, 0], [3, -4, 0], [0, 0, 1]]
+      expr: '(A.T*B.inv()*A*A).det()'
+      answer: -2
+
+  - id: linalg.determinant-properties.p06
+    difficulty: 2
+    statement: 'A two-port network is a cascade of a $50\ \Omega$ series resistor, a $0.01$ S shunt conductance and a $25\ \Omega$ series resistor. Their transmission (ABCD) matrices are $T_1 = \begin{bmatrix} 1 & 50 \\ 0 & 1 \end{bmatrix}$, $T_2 = \begin{bmatrix} 1 & 0 \\ 0.01 & 1 \end{bmatrix}$ and $T_3 = \begin{bmatrix} 1 & 25 \\ 0 & 1 \end{bmatrix}$, and the cascade has $T = T_1T_2T_3$. Without multiplying, find $\det T$. Then multiply out $T$ and check.'
+    hints:
+      - >-
+        Each $T_k$ is triangular with $1$ on the diagonal.
+      - >-
+        The product rule gives $\det T = \det T_1 \det T_2 \det T_3$.
+    steps:
+      - math: '\det T = (1)(1)(1) = 1'
+        why: Each factor is triangular with determinant $1 \cdot 1$, and determinants multiply.
+      - math: 'T = \begin{bmatrix} 1.5 & 87.5 \\ 0.01 & 1.25 \end{bmatrix}'
+        why: Multiply $T_1T_2 = \begin{bmatrix} 1.5 & 50 \\ 0.01 & 1 \end{bmatrix}$, then multiply by $T_3$.
+        check:
+          type: matrix
+          op: equal
+          mats:
+            T1: [[1, 50], [0, 1]]
+            T2: [[1, 0], ['1/100', 1]]
+            T3: [[1, 25], [0, 1]]
+          expr: 'T1*T2*T3'
+          answer: [['3/2', '175/2'], ['1/100', '5/4']]
+      - math: '(1.5)(1.25) - (87.5)(0.01) = 1.875 - 0.875 = 1'
+        why: The check agrees.
+        expr: '1'
+    answer: '$\det T = 1$, with $T = \begin{bmatrix} 1.5 & 87.5 \\ 0.01 & 1.25 \end{bmatrix}$. Determinant $1$ is the signature of a reciprocal (passive resistor) two-port.'
+    commonMistakes:
+      - >-
+        Adding the determinants of the stages instead of multiplying them.
+      - >-
+        Multiplying the matrices in the wrong order; the determinant is the same either way, but the matrix $T$ is not.
+    verify:
+      type: matrix
+      op: equal
+      mats:
+        T1: [[1, 50], [0, 1]]
+        T2: [[1, 0], ['1/100', 1]]
+        T3: [[1, 25], [0, 1]]
+      expr: '(T1*T2*T3).det()'
+      answer: 1
+
+  - id: linalg.determinant-properties.p07
+    difficulty: 2
+    statement: 'Three nodes are connected by conductances, with no connection to ground. Nodal analysis gives $G = \begin{bmatrix} 4 & -1 & -3 \\ -1 & 3 & -2 \\ -3 & -2 & 5 \end{bmatrix}$ (in siemens). Show that $\det G = 0$ without cofactor expansion, and explain what it means for the circuit.'
+    hints:
+      - >-
+        Add up the entries of each row.
+      - >-
+        Adding columns 2 and 3 to column 1 is a column replacement, which does not change the determinant.
+    steps:
+      - math: 'C_1 + C_2 + C_3 \to C_1:\ \text{column 1 becomes } (0, 0, 0)'
+        why: Every row sums to zero, and column replacements keep the determinant (since $\det A^{\mathsf T} = \det A$).
+      - math: '\det G = 0'
+        why: A matrix with a zero column has determinant zero.
+        expr: '0'
+    answer: '$\det G = 0$. The vector $(1, 1, 1)$ satisfies $G\mathbf v = \mathbf 0$: raising every node voltage by the same amount changes no current. With no ground reference the node voltages are not unique.'
+    commonMistakes:
+      - >-
+        Thinking a column operation is not allowed. Because $\det G^{\mathsf T} = \det G$, column operations follow the same rules as row operations.
+      - >-
+        Concluding the circuit draws no current. A singular $G$ means the voltages are fixed only up to a common offset, not that nothing flows.
+    verify:
+      type: value
+      expr: 'Matrix([[4, -1, -3], [-1, 3, -2], [-3, -2, 5]]).det()'
+      value: '0'
+
+  - id: linalg.determinant-properties.p08
+    difficulty: 3
+    statement: 'Compute $\det A$ by row reduction, where $A = \begin{bmatrix} 1 & 3 & 0 & 2 \\ -2 & -5 & 1 & -1 \\ 3 & 9 & 2 & 8 \\ 1 & 4 & 3 & 5 \end{bmatrix}$.'
+    hints:
+      - >-
+        Clear column 1 with $R_2 + 2R_1$, $R_3 - 3R_1$ and $R_4 - R_1$.
+      - >-
+        After that, row 3 already has a zero in column 2. Clear column 2 in row 4, then column 3.
+    steps:
+      - math: '\begin{bmatrix} 1 & 3 & 0 & 2 \\ 0 & 1 & 1 & 3 \\ 0 & 0 & 2 & 2 \\ 0 & 1 & 3 & 3 \end{bmatrix}'
+        why: Replacements on column 1; no change to the determinant.
+      - math: 'R_4 - R_2:\ (0, 0, 2, 0);\quad R_4 - R_3:\ (0, 0, 0, -2)'
+        why: Two more replacements reach a triangle.
+        check:
+          type: matrix
+          op: echelon
+          A: [[1, 3, 0, 2], [-2, -5, 1, -1], [3, 9, 2, 8], [1, 4, 3, 5]]
+          answer: [[1, 3, 0, 2], [0, 1, 1, 3], [0, 0, 2, 2], [0, 0, 0, -2]]
+      - math: '\det A = (1)(1)(2)(-2) = -4'
+        why: No swaps, so multiply the diagonal.
+        expr: '-4'
+    answer: '$\det A = -4$'
+    commonMistakes:
+      - >-
+        Getting $R_2 + 2R_1 = (0, 1, 1, 3)$ wrong in the last entry: $-1 + 4 = 3$.
+      - >-
+        Stopping before the matrix is triangular and multiplying the diagonal anyway.
+    verify:
+      type: value
+      expr: 'Matrix([[1, 3, 0, 2], [-2, -5, 1, -1], [3, 9, 2, 8], [1, 4, 3, 5]]).det()'
+      value: '-4'
+
+  - id: linalg.determinant-properties.p09
+    difficulty: 3
+    statement: 'Show that $\det \begin{bmatrix} 1 & 1 & 1 \\ 1 & 1 + a & 1 \\ 1 & 1 & 1 + b \end{bmatrix} = ab$, and say for which $a, b$ the matrix is singular.'
+    hints:
+      - >-
+        Subtract row 1 from rows 2 and 3. These replacements do not change the determinant.
+      - >-
+        The result is upper triangular.
+    steps:
+      - math: '\begin{bmatrix} 1 & 1 & 1 \\ 0 & a & 0 \\ 0 & 0 & b \end{bmatrix}'
+        why: $R_2 - R_1$ and $R_3 - R_1$.
+      - math: '\det = 1 \cdot a \cdot b = ab'
+        why: Product of the diagonal of a triangular matrix.
+    answer: '$\det = ab$; the matrix is singular exactly when $a = 0$ or $b = 0$.'
+    commonMistakes:
+      - >-
+        Expanding by cofactors and then failing to simplify; row reduction makes the factorization visible.
+      - >-
+        Saying it is singular only when both $a = 0$ and $b = 0$; one zero is enough.
+    verify:
+      type: matrix
+      op: equal
+      expr: 'Matrix([[1, 1, 1], [1, 1 + a, 1], [1, 1, 1 + b]]).det()'
+      answer: 'a*b'
+
+  - id: linalg.determinant-properties.p10
+    difficulty: 3
+    statement: 'An IMU calibration routine returns the axis-alignment matrix $Q = \tfrac13\begin{bmatrix} 1 & 2 & 2 \\ 2 & 1 & -2 \\ 2 & -2 & 1 \end{bmatrix}$, which satisfies $Q^{\mathsf T}Q = I$. (a) Use determinant rules to show that $\det Q = \pm 1$ for any such matrix. (b) Compute $\det Q$. Is $Q$ a proper rotation ($\det Q = 1$), or does it flip an axis?'
+    hints:
+      - >-
+        Take the determinant of both sides of $Q^{\mathsf T}Q = I$ and use the transpose rule.
+      - >-
+        For (b), $\det Q = \left(\tfrac13\right)^3 \det M$, where $M$ is the integer matrix.
+    steps:
+      - math: '\det(Q^{\mathsf T})\det Q = (\det Q)^2 = \det I = 1 \implies \det Q = \pm 1'
+        why: Product rule and transpose rule.
+      - math: '\det M = 1(1 - 4) - 2(2 + 4) + 2(-4 - 2) = -27'
+        why: Cofactor expansion of the integer matrix along row 1.
+      - math: '\det Q = \tfrac{1}{27}(-27) = -1'
+        why: Pulling $\tfrac13$ out of each of the three rows gives $(\tfrac13)^3$.
+        expr: '-1'
+    answer: '(a) $(\det Q)^2 = 1$, so $\det Q = \pm 1$. (b) $\det Q = -1$: this is a reflection, not a rotation. One sensor axis is flipped (a left-handed frame), which points to a wiring or sign error.'
+    commonMistakes:
+      - >-
+        Using $\det Q = \tfrac13 \det M = -9$; the scalar $\tfrac13$ multiplies all three rows, so it contributes $(\tfrac13)^3$.
+      - >-
+        Assuming every matrix with $Q^{\mathsf T}Q = I$ is a rotation. Reflections satisfy it too, with determinant $-1$.
+    verify:
+      type: value
+      expr: '(Matrix([[1, 2, 2], [2, 1, -2], [2, -2, 1]])/3).det()'
+      value: '-1'

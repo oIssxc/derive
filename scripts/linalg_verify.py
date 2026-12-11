@@ -258,7 +258,8 @@ class _Checker:
         return self.no_steps()
 
     def space_basis(self) -> tuple[list[sp.Matrix], int, Callable[[sp.Matrix], bool]]:
-        space = str(self.b.get("space", "")).strip()
+        raw = self.b.get("space", "")
+        space = "null" if raw is None else str(raw).strip()  # YAML reads a bare `null` as None
         if space in ("null", "col", "row", "left-null", "eigen"):
             self.need("A")
             A = self.mat(self.b["A"], "A")
@@ -284,7 +285,9 @@ class _Checker:
         raise self.Err("space must be null, col, row, left-null, eigen, span or complement")
 
     def op_basis(self):
-        self.need("space", "answer")
+        self.need("answer")
+        if "space" not in self.b:
+            raise self.Err("basis needs `space`")
         ref, n, inside = self.space_basis()
         ans = self.b["answer"]
         if ans in ([], "none", "empty") or (isinstance(ans, str) and self.is_none(ans)):

@@ -1,0 +1,353 @@
+topic: linalg.lu-factorization
+problems:
+  - id: linalg.lu-factorization.p01
+    difficulty: 1
+    statement: 'Write the $3 \times 3$ elementary matrix $E$ that subtracts $4$ times row 1 from row 2. Then compute $EA$ for $A = \begin{bmatrix} 1 & -1 & 2 \\ 4 & 0 & 3 \\ 2 & 5 & 1 \end{bmatrix}$.'
+    hints:
+      - >-
+        Do the row operation to the identity matrix $I_3$.
+      - >-
+        $EA$ is $A$ with that same row operation done to it.
+    steps:
+      - math: 'E = \begin{bmatrix} 1 & 0 & 0 \\ -4 & 1 & 0 \\ 0 & 0 & 1 \end{bmatrix}'
+        why: Row 2 of $I$ becomes $(0, 1, 0) - 4(1, 0, 0) = (-4, 1, 0)$.
+      - math: 'EA = \begin{bmatrix} 1 & -1 & 2 \\ 0 & 4 & -5 \\ 2 & 5 & 1 \end{bmatrix}'
+        why: Row 2 of $A$ becomes $(4, 0, 3) - 4(1, -1, 2) = (0, 4, -5)$. Rows 1 and 3 are copied.
+        check:
+          type: matrix
+          op: equal
+          mats: {E: [[1, 0, 0], [-4, 1, 0], [0, 0, 1]], A: [[1, -1, 2], [4, 0, 3], [2, 5, 1]]}
+          expr: 'E*A'
+          answer: [[1, -1, 2], [0, 4, -5], [2, 5, 1]]
+    answer: '$E = \begin{bmatrix} 1 & 0 & 0 \\ -4 & 1 & 0 \\ 0 & 0 & 1 \end{bmatrix}$, $EA = \begin{bmatrix} 1 & -1 & 2 \\ 0 & 4 & -5 \\ 2 & 5 & 1 \end{bmatrix}$'
+    commonMistakes:
+      - >-
+        Putting the $-4$ in position $(1, 2)$ instead of $(2, 1)$. The entry sits in the row being changed and the column of the row being used.
+      - >-
+        Computing $AE$ instead of $EA$. Multiplying on the right acts on columns, not rows.
+    verify:
+      type: matrix
+      op: equal
+      mats: {E: [[1, 0, 0], [-4, 1, 0], [0, 0, 1]], A: [[1, -1, 2], [4, 0, 3], [2, 5, 1]]}
+      expr: 'E*A'
+      answer: [[1, -1, 2], [0, 4, -5], [2, 5, 1]]
+
+  - id: linalg.lu-factorization.p02
+    difficulty: 1
+    statement: 'Find the inverse of the elementary matrix $E = \begin{bmatrix} 1 & 0 & 0 \\ 0 & 1 & 0 \\ 0 & -5 & 1 \end{bmatrix}$ without row reducing.'
+    hints:
+      - >-
+        What row operation does $E$ perform?
+      - >-
+        The inverse performs the opposite operation.
+    steps:
+      - math: 'E: R_3 \leftarrow R_3 - 5R_2'
+        why: Row 3 of $E$ is row 3 of $I$ minus $5$ times row 2 of $I$.
+      - math: 'E^{-1} = \begin{bmatrix} 1 & 0 & 0 \\ 0 & 1 & 0 \\ 0 & 5 & 1 \end{bmatrix}'
+        why: Undo it with $R_3 \leftarrow R_3 + 5R_2$. Flip the sign of the off-diagonal entry.
+        check:
+          type: matrix
+          op: inverse
+          A: [[1, 0, 0], [0, 1, 0], [0, -5, 1]]
+          answer: [[1, 0, 0], [0, 1, 0], [0, 5, 1]]
+    answer: '$E^{-1} = \begin{bmatrix} 1 & 0 & 0 \\ 0 & 1 & 0 \\ 0 & 5 & 1 \end{bmatrix}$'
+    commonMistakes:
+      - >-
+        Taking the reciprocal of the entry and writing $-\tfrac15$. Undoing a row replacement flips the sign; it does not invert the number.
+      - >-
+        Moving the entry to the transposed position $(2, 3)$.
+    verify:
+      type: matrix
+      op: inverse
+      A: [[1, 0, 0], [0, 1, 0], [0, -5, 1]]
+      answer: [[1, 0, 0], [0, 1, 0], [0, 5, 1]]
+
+  - id: linalg.lu-factorization.p03
+    difficulty: 1
+    statement: 'Find the LU factorization of $A = \begin{bmatrix} 3 & 1 \\ 6 & 5 \end{bmatrix}$.'
+    hints:
+      - >-
+        One elimination step clears the $6$. What multiple of row 1 do you subtract?
+      - >-
+        That multiplier goes into $L$ at position $(2, 1)$.
+    steps:
+      - math: 'R_2 - 2R_1:\quad (6, 5) - 2(3, 1) = (0, 3)'
+        why: The multiplier is $\ell_{21} = 6/3 = 2$.
+      - math: 'L = \begin{bmatrix} 1 & 0 \\ 2 & 1 \end{bmatrix},\quad U = \begin{bmatrix} 3 & 1 \\ 0 & 3 \end{bmatrix}'
+        why: $U$ is the echelon form and $L$ records the multiplier with a plus sign.
+        check:
+          type: matrix
+          op: lu
+          A: [[3, 1], [6, 5]]
+          L: [[1, 0], [2, 1]]
+          U: [[3, 1], [0, 3]]
+    answer: '$L = \begin{bmatrix} 1 & 0 \\ 2 & 1 \end{bmatrix}$, $U = \begin{bmatrix} 3 & 1 \\ 0 & 3 \end{bmatrix}$'
+    commonMistakes:
+      - >-
+        Storing $-2$ in $L$. The step subtracts $2R_1$, and $L$ stores $+2$.
+      - >-
+        Forgetting the $1$s on the diagonal of $L$.
+    verify:
+      type: matrix
+      op: lu
+      A: [[3, 1], [6, 5]]
+      L: [[1, 0], [2, 1]]
+      U: [[3, 1], [0, 3]]
+
+  - id: linalg.lu-factorization.p04
+    difficulty: 2
+    statement: 'Find the LU factorization of $A = \begin{bmatrix} 1 & 2 & 1 \\ 3 & 8 & 1 \\ 0 & 4 & 1 \end{bmatrix}$.'
+    hints:
+      - >-
+        Clear column 1 first. Row 3 already has a $0$ there, so its multiplier is $0$.
+      - >-
+        Then clear the entry below the second pivot.
+    steps:
+      - math: '\begin{bmatrix} 1 & 2 & 1 \\ 0 & 2 & -2 \\ 0 & 4 & 1 \end{bmatrix}'
+        why: $R_2 - 3R_1$, so $\ell_{21} = 3$ and $\ell_{31} = 0$.
+      - math: 'U = \begin{bmatrix} 1 & 2 & 1 \\ 0 & 2 & -2 \\ 0 & 0 & 5 \end{bmatrix}'
+        why: $R_3 - 2R_2$ gives $(0, 4, 1) - 2(0, 2, -2) = (0, 0, 5)$, so $\ell_{32} = 2$.
+      - math: 'L = \begin{bmatrix} 1 & 0 & 0 \\ 3 & 1 & 0 \\ 0 & 2 & 1 \end{bmatrix}'
+        why: Place each multiplier where it made a zero.
+        check:
+          type: matrix
+          op: lu
+          A: [[1, 2, 1], [3, 8, 1], [0, 4, 1]]
+          L: [[1, 0, 0], [3, 1, 0], [0, 2, 1]]
+          U: [[1, 2, 1], [0, 2, -2], [0, 0, 5]]
+    answer: '$L = \begin{bmatrix} 1 & 0 & 0 \\ 3 & 1 & 0 \\ 0 & 2 & 1 \end{bmatrix}$, $U = \begin{bmatrix} 1 & 2 & 1 \\ 0 & 2 & -2 \\ 0 & 0 & 5 \end{bmatrix}$'
+    commonMistakes:
+      - >-
+        Computing $\ell_{32}$ from the original matrix ($4/8$) instead of from the matrix after step 1 ($4/2$).
+      - >-
+        Scaling rows to make the pivots $1$. Plain LU uses only row replacements, so the pivots stay on the diagonal of $U$.
+    verify:
+      type: matrix
+      op: lu
+      A: [[1, 2, 1], [3, 8, 1], [0, 4, 1]]
+      L: [[1, 0, 0], [3, 1, 0], [0, 2, 1]]
+      U: [[1, 2, 1], [0, 2, -2], [0, 0, 5]]
+
+  - id: linalg.lu-factorization.p05
+    difficulty: 2
+    statement: 'A matrix has the factorization $A = LU$ with $L = \begin{bmatrix} 1 & 0 & 0 \\ -1 & 1 & 0 \\ 2 & -3 & 1 \end{bmatrix}$ and $U = \begin{bmatrix} 2 & 1 & 0 \\ 0 & 1 & 3 \\ 0 & 0 & -2 \end{bmatrix}$. Solve $A\mathbf x = (4, -5, 13)$ using forward and back substitution.'
+    hints:
+      - >-
+        First solve $L\mathbf y = \mathbf b$ from the top down.
+      - >-
+        Then solve $U\mathbf x = \mathbf y$ from the bottom up.
+    steps:
+      - math: 'y_1 = 4,\quad y_2 = -5 + y_1 = -1,\quad y_3 = 13 - 2y_1 + 3y_2 = 2'
+        why: Forward substitution in $L\mathbf y = \mathbf b$.
+      - math: 'x_3 = \frac{2}{-2} = -1,\quad x_2 = -1 - 3x_3 = 2,\quad x_1 = \frac{4 - x_2}{2} = 1'
+        why: Back substitution in $U\mathbf x = \mathbf y$.
+    answer: '$\mathbf x = (1, 2, -1)$'
+    commonMistakes:
+      - >-
+        Solving $U\mathbf x = \mathbf b$ directly and skipping the forward solve.
+      - >-
+        Sign slips in the forward step: row 3 of $L\mathbf y = \mathbf b$ reads $2y_1 - 3y_2 + y_3 = 13$, so $y_3 = 13 - 2y_1 + 3y_2$.
+    verify:
+      type: matrix
+      op: solve
+      A: [[2, 1, 0], [-2, 0, 3], [4, -1, -11]]
+      b: [4, -5, 13]
+      answer: [1, 2, -1]
+
+  - id: linalg.lu-factorization.p06
+    difficulty: 2
+    statement: 'Mesh analysis of a two-loop circuit gives $R\mathbf i = \mathbf v$ with $R = \begin{bmatrix} 4 & -2 \\ -2 & 5 \end{bmatrix}$ $\Omega$. Factor $R = LU$, then use the factors to find the mesh currents for $\mathbf v = (12, 0)$ V and for $\mathbf v = (0, 8)$ V.'
+    hints:
+      - >-
+        The multiplier is $\ell_{21} = -2/4$.
+      - >-
+        For each source vector, solve $L\mathbf y = \mathbf v$, then $U\mathbf i = \mathbf y$.
+    steps:
+      - math: 'L = \begin{bmatrix} 1 & 0 \\ -\tfrac12 & 1 \end{bmatrix},\quad U = \begin{bmatrix} 4 & -2 \\ 0 & 4 \end{bmatrix}'
+        why: $R_2 + \tfrac12 R_1$ turns $(-2, 5)$ into $(0, 4)$.
+        check:
+          type: matrix
+          op: lu
+          A: [[4, -2], [-2, 5]]
+          L: [[1, 0], ['-1/2', 1]]
+          U: [[4, -2], [0, 4]]
+      - math: '\mathbf v = (12, 0):\ \mathbf y = (12, 6),\ i_2 = \tfrac64 = 1.5,\ i_1 = \tfrac{12 + 2(1.5)}{4} = 3.75'
+        why: Forward then back substitution.
+      - math: '\mathbf v = (0, 8):\ \mathbf y = (0, 8),\ i_2 = 2,\ i_1 = \tfrac{0 + 2(2)}{4} = 1'
+        why: Same factors, new right-hand side.
+    answer: '$L = \begin{bmatrix} 1 & 0 \\ -1/2 & 1 \end{bmatrix}$, $U = \begin{bmatrix} 4 & -2 \\ 0 & 4 \end{bmatrix}$; $\mathbf i = (3.75, 1.5)$ A for $\mathbf v = (12, 0)$ V and $\mathbf i = (1, 2)$ A for $\mathbf v = (0, 8)$ V'
+    commonMistakes:
+      - >-
+        Writing $\ell_{21} = +\tfrac12$. The step is $R_2 - (-\tfrac12)R_1$, so $L$ stores $-\tfrac12$.
+      - >-
+        Using $\mathbf v$ in place of $\mathbf y$ in the back solve.
+    verify:
+      type: multi
+      parts:
+        - type: matrix
+          op: lu
+          A: [[4, -2], [-2, 5]]
+          L: [[1, 0], ['-1/2', 1]]
+          U: [[4, -2], [0, 4]]
+        - type: matrix
+          op: solve
+          A: [[4, -2], [-2, 5]]
+          b: [12, 0]
+          answer: ['15/4', '3/2']
+        - type: matrix
+          op: solve
+          A: [[4, -2], [-2, 5]]
+          b: [0, 8]
+          answer: [1, 2]
+
+  - id: linalg.lu-factorization.p07
+    difficulty: 2
+    statement: 'The matrix $A = \begin{bmatrix} 0 & 2 & 1 \\ 1 & 1 & 0 \\ 2 & 4 & 3 \end{bmatrix}$ has a zero in the first pivot position. Swap rows 1 and 2 with a permutation matrix $P$, and find $L$ and $U$ with $PA = LU$.'
+    hints:
+      - >-
+        $P$ is the identity with rows 1 and 2 swapped.
+      - >-
+        After the swap, eliminate as usual: no more swaps are needed.
+    steps:
+      - math: 'P = \begin{bmatrix} 0 & 1 & 0 \\ 1 & 0 & 0 \\ 0 & 0 & 1 \end{bmatrix},\quad PA = \begin{bmatrix} 1 & 1 & 0 \\ 0 & 2 & 1 \\ 2 & 4 & 3 \end{bmatrix}'
+        why: Swap the first two rows.
+      - math: 'R_3 - 2R_1 = (0, 2, 3),\quad \text{then } R_3 - R_2 = (0, 0, 2)'
+        why: Multipliers $\ell_{21} = 0$, $\ell_{31} = 2$, $\ell_{32} = 1$.
+      - math: 'L = \begin{bmatrix} 1 & 0 & 0 \\ 0 & 1 & 0 \\ 2 & 1 & 1 \end{bmatrix},\quad U = \begin{bmatrix} 1 & 1 & 0 \\ 0 & 2 & 1 \\ 0 & 0 & 2 \end{bmatrix}'
+        why: Record the multipliers and the final echelon form.
+        check:
+          type: matrix
+          op: lu
+          A: [[0, 2, 1], [1, 1, 0], [2, 4, 3]]
+          P: [[0, 1, 0], [1, 0, 0], [0, 0, 1]]
+          L: [[1, 0, 0], [0, 1, 0], [2, 1, 1]]
+          U: [[1, 1, 0], [0, 2, 1], [0, 0, 2]]
+    answer: '$P = \begin{bmatrix} 0 & 1 & 0 \\ 1 & 0 & 0 \\ 0 & 0 & 1 \end{bmatrix}$, $L = \begin{bmatrix} 1 & 0 & 0 \\ 0 & 1 & 0 \\ 2 & 1 & 1 \end{bmatrix}$, $U = \begin{bmatrix} 1 & 1 & 0 \\ 0 & 2 & 1 \\ 0 & 0 & 2 \end{bmatrix}$'
+    commonMistakes:
+      - >-
+        Factoring $A$ itself and claiming $A = LU$. With a zero first pivot, no factorization $A = LU$ with these shapes exists.
+      - >-
+        Forgetting that the right-hand side must be permuted too: solve $LU\mathbf x = P\mathbf b$.
+    verify:
+      type: matrix
+      op: lu
+      A: [[0, 2, 1], [1, 1, 0], [2, 4, 3]]
+      P: [[0, 1, 0], [1, 0, 0], [0, 0, 1]]
+      L: [[1, 0, 0], [0, 1, 0], [2, 1, 1]]
+      U: [[1, 1, 0], [0, 2, 1], [0, 0, 2]]
+
+  - id: linalg.lu-factorization.p08
+    difficulty: 3
+    statement: 'Four nodes form a ladder: $1$ S between each neighboring pair (1-2, 2-3, 3-4), and $1$ S from nodes 1 and 4 to ground. The nodal matrix is $G = \begin{bmatrix} 2 & -1 & 0 & 0 \\ -1 & 2 & -1 & 0 \\ 0 & -1 & 2 & -1 \\ 0 & 0 & -1 & 2 \end{bmatrix}$. Find $G = LU$, then the node voltages when $1$ A is injected at node 4.'
+    hints:
+      - >-
+        Each row has only one entry below the diagonal, so each column needs one elimination step.
+      - >-
+        The pivots follow a pattern: $2$, $\tfrac32$, $\tfrac43$, ...
+      - >-
+        With $\mathbf i = (0, 0, 0, 1)$, forward substitution gives $\mathbf y = \mathbf i$.
+    steps:
+      - math: '\ell_{21} = -\tfrac12,\ u_{22} = \tfrac32;\quad \ell_{32} = -\tfrac23,\ u_{33} = \tfrac43;\quad \ell_{43} = -\tfrac34,\ u_{44} = \tfrac54'
+        why: Each step divides the $-1$ below by the current pivot $p$, and the next pivot is $2 - 1/p$.
+      - math: 'L = \begin{bmatrix} 1 & 0 & 0 & 0 \\ -\tfrac12 & 1 & 0 & 0 \\ 0 & -\tfrac23 & 1 & 0 \\ 0 & 0 & -\tfrac34 & 1 \end{bmatrix},\quad U = \begin{bmatrix} 2 & -1 & 0 & 0 \\ 0 & \tfrac32 & -1 & 0 \\ 0 & 0 & \tfrac43 & -1 \\ 0 & 0 & 0 & \tfrac54 \end{bmatrix}'
+        why: >-
+          Both factors stay tridiagonal: $L$ and $U$ each have only two nonzero diagonals.
+        check:
+          type: matrix
+          op: lu
+          A: [[2, -1, 0, 0], [-1, 2, -1, 0], [0, -1, 2, -1], [0, 0, -1, 2]]
+          L: [[1, 0, 0, 0], ['-1/2', 1, 0, 0], [0, '-2/3', 1, 0], [0, 0, '-3/4', 1]]
+          U: [[2, -1, 0, 0], [0, '3/2', -1, 0], [0, 0, '4/3', -1], [0, 0, 0, '5/4']]
+      - math: 'v_4 = \tfrac45,\ v_3 = \tfrac34 v_4 = \tfrac35,\ v_2 = \tfrac23 v_3 = \tfrac25,\ v_1 = \tfrac12 v_2 = \tfrac15'
+        why: Back substitution in $U\mathbf v = (0, 0, 0, 1)$.
+    answer: '$L$ has subdiagonal $-\tfrac12, -\tfrac23, -\tfrac34$; $U$ has pivots $2, \tfrac32, \tfrac43, \tfrac54$ and $-1$ above each. $\mathbf v = (0.2, 0.4, 0.6, 0.8)$ V.'
+    commonMistakes:
+      - >-
+        Using the original diagonal entry $2$ as every pivot. Each elimination step lowers the next pivot to $2 - 1/p$.
+      - >-
+        Doing back substitution from the top. In $U\mathbf v = \mathbf y$, start with the last row.
+    verify:
+      type: multi
+      parts:
+        - type: matrix
+          op: lu
+          A: [[2, -1, 0, 0], [-1, 2, -1, 0], [0, -1, 2, -1], [0, 0, -1, 2]]
+          L: [[1, 0, 0, 0], ['-1/2', 1, 0, 0], [0, '-2/3', 1, 0], [0, 0, '-3/4', 1]]
+          U: [[2, -1, 0, 0], [0, '3/2', -1, 0], [0, 0, '4/3', -1], [0, 0, 0, '5/4']]
+        - type: matrix
+          op: solve
+          A: [[2, -1, 0, 0], [-1, 2, -1, 0], [0, -1, 2, -1], [0, 0, -1, 2]]
+          b: [0, 0, 0, 1]
+          answer: ['1/5', '2/5', '3/5', '4/5']
+
+  - id: linalg.lu-factorization.p09
+    difficulty: 3
+    statement: 'A transient circuit simulation has a dense $2000 \times 2000$ system matrix that stays fixed for $5000$ time steps, with a new right-hand side each step. Take LU factoring to cost $\tfrac23 n^3$ operations and one pair of triangular solves to cost $2n^2$. Compare factoring once (then solving each step) with refactoring at every step. How many times faster is factoring once?'
+    hints:
+      - >-
+        Factor once: $\tfrac23 n^3 + 5000 \cdot 2n^2$.
+      - >-
+        Refactor every step: $5000\left(\tfrac23 n^3 + 2n^2\right)$.
+    steps:
+      - math: '\tfrac23 (2000)^3 \approx 5.33 \times 10^9,\qquad 2(2000)^2 = 8 \times 10^6'
+        why: Cost of one factorization and of one pair of solves.
+      - math: '\text{once: } 5.33 \times 10^9 + 5000(8 \times 10^6) \approx 4.53 \times 10^{10}'
+        why: One factorization plus $5000$ solve pairs.
+      - math: '\text{every step: } 5000(5.33 \times 10^9 + 8 \times 10^6) \approx 2.67 \times 10^{13}'
+        why: $5000$ factorizations and solves.
+      - math: '\frac{2.67 \times 10^{13}}{4.53 \times 10^{10}} \approx 589'
+        why: Ratio of the two totals.
+        expr: '(5000*(Rational(2, 3)*2000**3 + 2*2000**2)) / (Rational(2, 3)*2000**3 + 5000*2*2000**2)'
+    answer: 'About $589$ times faster (about $4.5 \times 10^{10}$ operations versus $2.7 \times 10^{13}$).'
+    commonMistakes:
+      - >-
+        Comparing only the factorization costs and answering $5000$. The solves are not free: in the factor-once total they are most of the work.
+      - >-
+        Forgetting the single factorization in the factor-once total.
+    verify:
+      type: value
+      expr: '(5000*(Rational(2, 3)*2000**3 + 2*2000**2)) / (Rational(2, 3)*2000**3 + 5000*2*2000**2)'
+      value: '589.12'
+      tol: 0.01
+
+  - id: linalg.lu-factorization.p10
+    difficulty: 3
+    statement: 'Let $A = \begin{bmatrix} 1 & 2 & 0 \\ 2 & k & 1 \\ 0 & 1 & 1 \end{bmatrix}$. For $k \ne 4$, find $A = LU$ in terms of $k$. For which $k$ does elimination need a row swap, and for which $k$ is $A$ singular?'
+    hints:
+      - >-
+        After $R_2 - 2R_1$, the second pivot is $k - 4$.
+      - >-
+        The third pivot is $1 - \dfrac{1}{k - 4}$. $A$ is singular exactly when some pivot of $U$ is $0$.
+    steps:
+      - math: 'R_2 - 2R_1 = (0, k - 4, 1)'
+        why: $\ell_{21} = 2$, $\ell_{31} = 0$.
+      - math: 'R_3 - \tfrac{1}{k - 4}R_2 = \left(0, 0, 1 - \tfrac{1}{k - 4}\right) = \left(0, 0, \tfrac{k - 5}{k - 4}\right)'
+        why: $\ell_{32} = \dfrac{1}{k - 4}$, which needs $k \ne 4$.
+      - math: 'L = \begin{bmatrix} 1 & 0 & 0 \\ 2 & 1 & 0 \\ 0 & \tfrac{1}{k-4} & 1 \end{bmatrix},\quad U = \begin{bmatrix} 1 & 2 & 0 \\ 0 & k - 4 & 1 \\ 0 & 0 & \tfrac{k-5}{k-4} \end{bmatrix}'
+        why: Collect the multipliers and the echelon form.
+        check:
+          type: matrix
+          op: lu
+          A: [[1, 2, 0], [2, 'k', 1], [0, 1, 1]]
+          L: [[1, 0, 0], [2, 1, 0], [0, '1/(k - 4)', 1]]
+          U: [[1, 2, 0], [0, 'k - 4', 1], [0, 0, '(k - 5)/(k - 4)']]
+      - math: 'k = 4:\ \text{zero pivot, swap rows 2 and 3};\qquad k = 5:\ u_{33} = 0,\ A \text{ singular}'
+        why: At $k = 4$ the matrix is still invertible (swapping gives pivots $1, 1, 1$); at $k = 5$ the last pivot vanishes.
+    answer: 'With $\ell_{32} = \tfrac{1}{k-4}$ and $U$ having pivots $1$, $k - 4$, $\tfrac{k-5}{k-4}$ as above. A row swap is needed only at $k = 4$; $A$ is singular only at $k = 5$.'
+    commonMistakes:
+      - >-
+        Concluding that $A$ is singular at $k = 4$. A zero pivot before the end means a swap is needed, not that the matrix is singular.
+      - >-
+        Simplifying $1 - \frac{1}{k-4}$ to $\frac{k-3}{k-4}$. The numerator is $(k - 4) - 1 = k - 5$.
+    verify:
+      type: multi
+      parts:
+        - type: matrix
+          op: lu
+          A: [[1, 2, 0], [2, 'k', 1], [0, 1, 1]]
+          L: [[1, 0, 0], [2, 1, 0], [0, '1/(k - 4)', 1]]
+          U: [[1, 2, 0], [0, 'k - 4', 1], [0, 0, '(k - 5)/(k - 4)']]
+        - type: solve
+          var: k
+          equation: 'Matrix([[1, 2, 0], [2, k, 1], [0, 1, 1]]).det() = 0'
+          solutions: [5]

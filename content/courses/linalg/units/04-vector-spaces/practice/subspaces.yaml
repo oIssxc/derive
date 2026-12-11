@@ -1,0 +1,348 @@
+topic: linalg.subspaces
+problems:
+  - id: linalg.subspaces.p01
+    difficulty: 1
+    statement: 'Show that $H = \lbrace (x, y, z) : x + y + z = 0 \rbrace$ is a subspace of $\mathbb R^3$ by writing it as a null space, and find two vectors that span it.'
+    hints:
+      - >-
+        $x + y + z = 0$ is the equation $A\mathbf x = \mathbf 0$ for a $1 \times 3$ matrix $A$.
+      - >-
+        Solve for $x$ and treat $y$ and $z$ as free.
+    steps:
+      - math: 'H = \operatorname{Nul}\begin{bmatrix} 1 & 1 & 1 \end{bmatrix}'
+        why: Every null space is a subspace.
+      - math: '\mathbf x = y\begin{bmatrix} -1 \\ 1 \\ 0 \end{bmatrix} + z\begin{bmatrix} -1 \\ 0 \\ 1 \end{bmatrix}'
+        why: $x = -y - z$ with $y, z$ free.
+        check:
+          type: matrix
+          op: basis
+          space: 'null'
+          A: [[1, 1, 1]]
+          answer: [[-1, 1, 0], [-1, 0, 1]]
+    answer: '$H = \operatorname{Nul}\begin{bmatrix} 1 & 1 & 1 \end{bmatrix}$ is a subspace, spanned by $(-1, 1, 0)$ and $(-1, 0, 1)$.'
+    commonMistakes:
+      - >-
+        Giving $(1, 1, 1)$ as a spanning vector; it is perpendicular to the plane, not in it.
+      - >-
+        Checking only that $\mathbf 0 \in H$; closure must hold too (here it follows from being a null space).
+    verify:
+      type: matrix
+      op: basis
+      space: 'null'
+      A: [[1, 1, 1]]
+      answer: [[-1, 1, 0], [-1, 0, 1]]
+
+  - id: linalg.subspaces.p02
+    difficulty: 1
+    statement: 'Let $A = \begin{bmatrix} 1 & 2 & -1 \\ 3 & 0 & 1 \end{bmatrix}$. Is $\mathbf u = (1, -2, -3)$ in $\operatorname{Nul} A$? Is $\mathbf v = (1, 1, 1)$?'
+    hints:
+      - >-
+        Membership in a null space is a direct test: multiply.
+      - >-
+        $\mathbf u \in \operatorname{Nul} A$ exactly when $A\mathbf u = \mathbf 0$.
+    steps:
+      - math: 'A\mathbf u = \begin{bmatrix} 1 - 4 + 3 \\ 3 + 0 - 3 \end{bmatrix} = \begin{bmatrix} 0 \\ 0 \end{bmatrix}'
+        why: So $\mathbf u \in \operatorname{Nul} A$.
+        check:
+          type: matrix
+          op: equal
+          mats:
+            A: [[1, 2, -1], [3, 0, 1]]
+          expr: 'A*Matrix([1, -2, -3])'
+          answer: [0, 0]
+      - math: 'A\mathbf v = \begin{bmatrix} 2 \\ 4 \end{bmatrix} \ne \mathbf 0'
+        why: So $\mathbf v \notin \operatorname{Nul} A$.
+    answer: '$\mathbf u \in \operatorname{Nul} A$ since $A\mathbf u = \mathbf 0$; $\mathbf v \notin \operatorname{Nul} A$ since $A\mathbf v = (2, 4)$.'
+    commonMistakes:
+      - >-
+        Row reducing $A$ to answer a membership question. For a null space, one multiplication is enough.
+      - >-
+        Confusing $\operatorname{Nul} A$ (in $\mathbb R^3$) with $\operatorname{Col} A$ (in $\mathbb R^2$); $\mathbf u$ has three entries, so it can only be tested for the null space.
+    verify:
+      type: matrix
+      op: equal
+      mats:
+        A: [[1, 2, -1], [3, 0, 1]]
+      expr: 'Matrix.hstack(A*Matrix([1, -2, -3]), A*Matrix([1, 1, 1]))'
+      answer: [[0, 2], [0, 4]]
+
+  - id: linalg.subspaces.p03
+    difficulty: 1
+    statement: 'Is the parabola $P = \lbrace (x, y) : y = x^2 \rbrace$ a subspace of $\mathbb R^2$?'
+    hints:
+      - >-
+        $P$ contains the origin, so test closure.
+      - >-
+        Take $(1, 1)$, which is on $P$, and scale it by $2$.
+    steps:
+      - math: '(1, 1) \in P,\quad 2(1, 1) = (2, 2)'
+        why: Scale a point of $P$.
+      - math: '2^2 = 4 \ne 2'
+        why: $(2, 2)$ does not satisfy $y = x^2$, so $P$ is not closed under scaling.
+        expr: '4'
+    answer: 'No. $(1, 1) \in P$ but $2(1, 1) = (2, 2) \notin P$, since $2^2 = 4 \ne 2$.'
+    commonMistakes:
+      - >-
+        Stopping after checking $(0, 0) \in P$; containing zero is necessary, not sufficient.
+      - >-
+        Choosing a counterexample that is not actually on $P$ to start with.
+    verify:
+      type: value
+      expr: '2**2'
+      value: '4'
+
+  - id: linalg.subspaces.p04
+    difficulty: 2
+    statement: 'Find a spanning set for $\operatorname{Nul} A$, where $A = \begin{bmatrix} 1 & 2 & 0 & -1 & 3 \\ 2 & 4 & 1 & 0 & 5 \\ -1 & -2 & 1 & 3 & -4 \end{bmatrix}$.'
+    hints:
+      - >-
+        Row reduce $A$ to reduced echelon form. The pivots are in columns 1 and 3.
+      - >-
+        The free variables are $x_2, x_4, x_5$; write $\mathbf x$ as a combination with those as weights.
+    steps:
+      - math: 'A \sim \begin{bmatrix} 1 & 2 & 0 & -1 & 3 \\ 0 & 0 & 1 & 2 & -1 \\ 0 & 0 & 0 & 0 & 0 \end{bmatrix}'
+        why: $R_2 - 2R_1$, $R_3 + R_1$, then $R_3 - R_2$.
+        check:
+          type: matrix
+          op: rref
+          A: [[1, 2, 0, -1, 3], [2, 4, 1, 0, 5], [-1, -2, 1, 3, -4]]
+          answer: [[1, 2, 0, -1, 3], [0, 0, 1, 2, -1], [0, 0, 0, 0, 0]]
+      - math: 'x_1 = -2x_2 + x_4 - 3x_5,\quad x_3 = -2x_4 + x_5'
+        why: Solve each pivot row for its pivot variable.
+      - math: '\mathbf x = x_2(-2, 1, 0, 0, 0) + x_4(1, 0, -2, 1, 0) + x_5(-3, 0, 1, 0, 1)'
+        why: Parametric vector form.
+    answer: '$\operatorname{Nul} A = \operatorname{Span}\lbrace (-2, 1, 0, 0, 0), (1, 0, -2, 1, 0), (-3, 0, 1, 0, 1) \rbrace$'
+    commonMistakes:
+      - >-
+        Forgetting the sign change when moving free variables to the right side: $x_1 + 2x_2 - x_4 + 3x_5 = 0$ gives $x_1 = -2x_2 + x_4 - 3x_5$.
+      - >-
+        Leaving out a free variable; there must be one spanning vector per free variable.
+    verify:
+      type: matrix
+      op: basis
+      space: 'null'
+      A: [[1, 2, 0, -1, 3], [2, 4, 1, 0, 5], [-1, -2, 1, 3, -4]]
+      answer: [[-2, 1, 0, 0, 0], [1, 0, -2, 1, 0], [-3, 0, 1, 0, 1]]
+
+  - id: linalg.subspaces.p05
+    difficulty: 2
+    statement: 'Let $A = \begin{bmatrix} 1 & 2 \\ 3 & 1 \\ -1 & 4 \end{bmatrix}$. Is $\mathbf b = (4, 7, 2)$ in $\operatorname{Col} A$? If so, write $\mathbf b$ as a combination of the columns.'
+    hints:
+      - >-
+        $\mathbf b \in \operatorname{Col} A$ exactly when $A\mathbf x = \mathbf b$ is consistent.
+      - >-
+        Row reduce $[\,A \mid \mathbf b\,]$.
+    steps:
+      - math: '\left[\begin{array}{cc|c} 1 & 2 & 4 \\ 3 & 1 & 7 \\ -1 & 4 & 2 \end{array}\right] \sim \left[\begin{array}{cc|c} 1 & 0 & 2 \\ 0 & 1 & 1 \\ 0 & 0 & 0 \end{array}\right]'
+        why: No row of the form $[\,0 \ 0 \mid c\,]$ with $c \ne 0$, so the system is consistent.
+        check:
+          type: matrix
+          op: rref
+          A: [[1, 2, 4], [3, 1, 7], [-1, 4, 2]]
+          answer: [[1, 0, 2], [0, 1, 1], [0, 0, 0]]
+      - math: '\mathbf b = 2\mathbf a_1 + 1\mathbf a_2'
+        why: Read $x_1 = 2$, $x_2 = 1$; check $2(1, 3, -1) + (2, 1, 4) = (4, 7, 2)$.
+    answer: 'Yes: $\mathbf b = 2\mathbf a_1 + \mathbf a_2$.'
+    commonMistakes:
+      - >-
+        Testing $A\mathbf b$, which is not even defined here ($A$ is $3 \times 2$ and $\mathbf b$ has three entries).
+      - >-
+        Using only the first two equations and forgetting to check the third.
+    verify:
+      type: matrix
+      op: in-span
+      vectors: [[1, 3, -1], [2, 1, 4]]
+      target: [4, 7, 2]
+      answer: true
+      coeffs: [2, 1]
+
+  - id: linalg.subspaces.p06
+    difficulty: 2
+    statement: 'Let $H = \lbrace p \in \mathbb P_2 : p(2) = 0 \rbrace$. Show that $H$ is a subspace of $\mathbb P_2$ and find two polynomials that span it.'
+    hints:
+      - >-
+        For $p = a + bt + ct^2$, the condition $p(2) = 0$ is the linear equation $a + 2b + 4c = 0$ on the coefficient vector.
+      - >-
+        Treat $b$ and $c$ as free.
+    steps:
+      - math: '(p + q)(2) = p(2) + q(2) = 0,\quad (kp)(2) = k\,p(2) = 0'
+        why: The zero polynomial is in $H$, and $H$ is closed under addition and scaling.
+      - math: 'a = -2b - 4c \implies (a, b, c) = b(-2, 1, 0) + c(-4, 0, 1)'
+        why: Solve the coefficient equation.
+        check:
+          type: matrix
+          op: basis
+          space: 'null'
+          A: [[1, 2, 4]]
+          answer: [[-2, 1, 0], [-4, 0, 1]]
+      - math: 'H = \operatorname{Span}\lbrace t - 2,\ t^2 - 4 \rbrace'
+        why: Turn the coefficient vectors back into polynomials.
+    answer: '$H$ is a subspace, and $H = \operatorname{Span}\lbrace t - 2, t^2 - 4 \rbrace$.'
+    commonMistakes:
+      - >-
+        Writing the condition as $a + 2b + 2c = 0$; the $t^2$ term contributes $4c$.
+      - >-
+        Confusing this with $p(2) = 1$, which would not contain the zero polynomial and is not a subspace.
+    verify:
+      type: matrix
+      op: basis
+      space: 'null'
+      A: [[1, 2, 4]]
+      answer: [[-2, 1, 0], [-4, 0, 1]]
+
+  - id: linalg.subspaces.p07
+    difficulty: 2
+    statement: 'A network has nodes 1 to 4 and branches $e_1: 1 \to 2$, $e_2: 2 \to 3$, $e_3: 3 \to 1$, $e_4: 2 \to 4$, $e_5: 4 \to 3$. KCL (current out minus current in is zero at each node) reads $A\mathbf i = \mathbf 0$ with $A = \begin{bmatrix} 1 & 0 & -1 & 0 & 0 \\ -1 & 1 & 0 & 1 & 0 \\ 0 & -1 & 1 & 0 & -1 \\ 0 & 0 & 0 & -1 & 1 \end{bmatrix}$. Find loop currents that span the space of KCL-allowed branch currents $\operatorname{Nul} A$.'
+    hints:
+      - >-
+        Row reduce $A$. You should find two free variables, $i_3$ and $i_5$.
+      - >-
+        Each spanning vector should be a current circulating around a closed loop.
+    steps:
+      - math: 'A \sim \begin{bmatrix} 1 & 0 & -1 & 0 & 0 \\ 0 & 1 & -1 & 0 & 1 \\ 0 & 0 & 0 & 1 & -1 \\ 0 & 0 & 0 & 0 & 0 \end{bmatrix}'
+        why: Row reduction; the fourth KCL equation is the sum of the others.
+        check:
+          type: matrix
+          op: rref
+          A: [[1, 0, -1, 0, 0], [-1, 1, 0, 1, 0], [0, -1, 1, 0, -1], [0, 0, 0, -1, 1]]
+          answer: [[1, 0, -1, 0, 0], [0, 1, -1, 0, 1], [0, 0, 0, 1, -1], [0, 0, 0, 0, 0]]
+      - math: 'i_1 = i_3,\quad i_2 = i_3 - i_5,\quad i_4 = i_5'
+        why: Solve for the pivot variables.
+      - math: '\mathbf i = i_3(1, 1, 1, 0, 0) + i_5(0, -1, 0, 1, 1)'
+        why: Parametric form.
+    answer: '$\operatorname{Nul} A = \operatorname{Span}\lbrace (1, 1, 1, 0, 0), (0, -1, 0, 1, 1) \rbrace$: the first is the loop $1 \to 2 \to 3 \to 1$, the second the loop $2 \to 4 \to 3 \to 2$ (against the arrow of $e_2$).'
+    commonMistakes:
+      - >-
+        Expecting four independent KCL equations. Each branch leaves one node and enters another, so the rows of $A$ add to zero and one equation is redundant.
+      - >-
+        Getting the sign of $i_2$ in the second loop wrong: that loop goes $3 \to 2$, against branch $e_2$.
+    verify:
+      type: matrix
+      op: basis
+      space: 'null'
+      A: [[1, 0, -1, 0, 0], [-1, 1, 0, 1, 0], [0, -1, 1, 0, -1], [0, 0, 0, -1, 1]]
+      answer: [[1, 1, 1, 0, 0], [0, -1, 0, 1, 1]]
+
+  - id: linalg.subspaces.p08
+    difficulty: 3
+    statement: 'Three speakers with drive levels $\mathbf u$ produce sound levels $\mathbf b = A\mathbf u$ at three microphones, with $A = \begin{bmatrix} 1 & 2 & 1 \\ 0 & 1 & 1 \\ 1 & 3 & 2 \end{bmatrix}$. Find one equation that describes every reachable reading $\mathbf b \in \operatorname{Col} A$. Is the target $(3, 2, 5)$ reachable? Is $(3, 2, 4)$?'
+    hints:
+      - >-
+        Row reduce $[\,A \mid \mathbf b\,]$ with a general $\mathbf b = (b_1, b_2, b_3)$.
+      - >-
+        Row 3 of $A$ is row 1 plus row 2.
+    steps:
+      - math: '\left[\begin{array}{ccc|c} 1 & 2 & 1 & b_1 \\ 0 & 1 & 1 & b_2 \\ 0 & 0 & 0 & b_3 - b_1 - b_2 \end{array}\right]'
+        why: $R_3 - R_1$, then $R_3 - R_2$.
+      - math: 'b_1 + b_2 - b_3 = 0'
+        why: Consistent exactly when the last entry is zero; this plane is $\operatorname{Col} A$.
+        check:
+          type: matrix
+          op: basis
+          space: left-null
+          A: [[1, 2, 1], [0, 1, 1], [1, 3, 2]]
+          answer: [[1, 1, -1]]
+      - math: '3 + 2 - 5 = 0,\quad 3 + 2 - 4 = 1 \ne 0'
+        why: Test the two targets.
+    answer: '$\operatorname{Col} A = \lbrace \mathbf b : b_3 = b_1 + b_2 \rbrace$. The target $(3, 2, 5)$ is reachable (for example $\mathbf u = (-1, 2, 0)$); $(3, 2, 4)$ is not.'
+    commonMistakes:
+      - >-
+        Assuming three speakers can always produce any three readings. The columns are dependent, so $\operatorname{Col} A$ is only a plane.
+      - >-
+        Using the echelon form's columns to describe $\operatorname{Col} A$; row operations change the column space.
+    verify:
+      type: multi
+      parts:
+        - type: matrix
+          op: in-span
+          vectors: [[1, 0, 1], [2, 1, 3], [1, 1, 2]]
+          target: [3, 2, 5]
+          answer: true
+          coeffs: [-1, 2, 0]
+        - type: matrix
+          op: in-span
+          vectors: [[1, 0, 1], [2, 1, 3], [1, 1, 2]]
+          target: [3, 2, 4]
+          answer: false
+
+  - id: linalg.subspaces.p09
+    difficulty: 3
+    statement: 'For which value of $h$ is $\mathbf b = (2, -3, h)$ in $\operatorname{Col} A$, where $A = \begin{bmatrix} 1 & -3 \\ -2 & 5 \\ 3 & -7 \end{bmatrix}$?'
+    hints:
+      - >-
+        Row reduce $[\,A \mid \mathbf b\,]$ and keep $h$ as a symbol.
+      - >-
+        The last row must not read $[\,0 \ 0 \mid c\,]$ with $c \ne 0$.
+    steps:
+      - math: '\left[\begin{array}{cc|c} 1 & -3 & 2 \\ 0 & -1 & 1 \\ 0 & 2 & h - 6 \end{array}\right]'
+        why: $R_2 + 2R_1$ and $R_3 - 3R_1$.
+      - math: '\left[\begin{array}{cc|c} 1 & -3 & 2 \\ 0 & -1 & 1 \\ 0 & 0 & h - 4 \end{array}\right]'
+        why: $R_3 + 2R_2$.
+      - math: 'h - 4 = 0 \implies h = 4'
+        why: Consistency condition. Then $x_2 = -1$, $x_1 = -1$.
+    answer: '$h = 4$ (then $\mathbf b = -\mathbf a_1 - \mathbf a_2$).'
+    commonMistakes:
+      - >-
+        Getting $R_3 - 3R_1 = (0, 2, h - 6)$ wrong in the $h$ entry, for example $h - 2$.
+      - >-
+        Concluding every $h$ works because there are only two unknowns; three equations in two unknowns usually force a condition.
+    verify:
+      type: multi
+      parts:
+        - type: solve
+          var: h
+          equation: 'Matrix([[1, -3, 2], [-2, 5, -3], [3, -7, h]]).det() = 0'
+          solutions: ['4']
+        - type: matrix
+          op: in-span
+          vectors: [[1, -2, 3], [-3, 5, -7]]
+          target: [2, -3, 4]
+          answer: true
+          coeffs: [-1, -1]
+
+  - id: linalg.subspaces.p10
+    difficulty: 3
+    statement: 'A discrete-time system $\mathbf x_{k+1} = A\mathbf x_k + \mathbf b u_k$ starts at $\mathbf x_0 = \mathbf 0$, with $A = \begin{bmatrix} 1 & 1 & 0 \\ 0 & 1 & 0 \\ 0 & 0 & 2 \end{bmatrix}$ and $\mathbf b = (0, 1, 0)$. After three steps, $\mathbf x_3 = A^2\mathbf b\,u_0 + A\mathbf b\,u_1 + \mathbf b\,u_2$, so the reachable states form $\operatorname{Col}[\,\mathbf b \ \ A\mathbf b \ \ A^2\mathbf b\,]$. Find a spanning set of two vectors for the reachable set and decide whether $(5, -2, 0)$ and $(1, 1, 1)$ can be reached.'
+    hints:
+      - >-
+        Compute $A\mathbf b$ and $A^2\mathbf b = A(A\mathbf b)$.
+      - >-
+        All three vectors have third entry $0$.
+    steps:
+      - math: 'A\mathbf b = (1, 1, 0),\quad A^2\mathbf b = (2, 1, 0)'
+        why: Multiply.
+      - math: '\operatorname{Col}\begin{bmatrix} 0 & 1 & 2 \\ 1 & 1 & 1 \\ 0 & 0 & 0 \end{bmatrix} = \operatorname{Span}\lbrace (0, 1, 0), (1, 1, 0) \rbrace'
+        why: $(2, 1, 0) = (0, -1, 0) + 2(1, 1, 0)$ is redundant; the first two are independent.
+        check:
+          type: matrix
+          op: basis
+          space: col
+          A: [[0, 1, 2], [1, 1, 1], [0, 0, 0]]
+          answer: [[0, 1, 0], [1, 1, 0]]
+      - math: '(5, -2, 0) = -7(0, 1, 0) + 5(1, 1, 0)'
+        why: Reachable. But $(1, 1, 1)$ has third entry $1$, which no combination produces.
+    answer: 'The reachable set is the plane $x_3 = 0$, spanned by $(0, 1, 0)$ and $(1, 1, 0)$. The state $(5, -2, 0)$ is reachable; $(1, 1, 1)$ is not (the input never affects the third state).'
+    commonMistakes:
+      - >-
+        Thinking three time steps always give three independent directions. Here the third state is decoupled from the input.
+      - >-
+        Computing $A^2\mathbf b$ as $2A\mathbf b$; multiply by $A$ twice.
+    verify:
+      type: multi
+      parts:
+        - type: matrix
+          op: basis
+          space: col
+          A: [[0, 1, 2], [1, 1, 1], [0, 0, 0]]
+          answer: [[0, 1, 0], [1, 1, 0]]
+        - type: matrix
+          op: in-span
+          vectors: [[0, 1, 0], [1, 1, 0]]
+          target: [5, -2, 0]
+          answer: true
+          coeffs: [-7, 5]
+        - type: matrix
+          op: in-span
+          vectors: [[0, 1, 0], [1, 1, 0]]
+          target: [1, 1, 1]
+          answer: false

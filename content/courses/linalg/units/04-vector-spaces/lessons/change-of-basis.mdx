@@ -1,9 +1,136 @@
 ---
 id: linalg.change-of-basis
 title: Change of basis
-status: planned
+status: ready
 prerequisites:
   - linalg.coordinates
   - linalg.matrix-inverse
 estMinutes: 30
+description: Convert coordinates from one basis to another with a change-of-coordinates matrix, compute it by row reduction, and see how a linear map looks simpler in a well-chosen basis.
+summary:
+  - label: Change-of-coordinates matrix
+    tex: 'P_{\mathcal C \leftarrow \mathcal B} = \begin{bmatrix} [\mathbf b_1]_{\mathcal C} & \cdots & [\mathbf b_n]_{\mathcal C} \end{bmatrix}'
+  - label: Converting coordinates
+    tex: '[\mathbf x]_{\mathcal C} = P_{\mathcal C \leftarrow \mathcal B}[\mathbf x]_{\mathcal B}'
+  - label: Going back
+    tex: 'P_{\mathcal B \leftarrow \mathcal C} = \left(P_{\mathcal C \leftarrow \mathcal B}\right)^{-1}'
+  - label: In R^n
+    tex: '\begin{bmatrix} \mathbf c_1 & \cdots & \mathbf c_n \mid \mathbf b_1 & \cdots & \mathbf b_n \end{bmatrix} \sim \begin{bmatrix} I \mid P_{\mathcal C \leftarrow \mathcal B} \end{bmatrix}'
+  - label: A map in a new basis
+    tex: '[T]_{\mathcal B} = P^{-1}AP,\quad P = P_{\mathcal B}'
 ---
+
+## Two descriptions of the same vector
+
+A vector does not change when you pick new axes. Its **coordinates** do. If an engineer measures a field in a sensor's frame and the control software works in the machine's frame, the same physical vector has two coordinate vectors, and you need a reliable way to convert between them.
+
+Suppose $\mathcal B = \lbrace \mathbf b_1, \dots, \mathbf b_n \rbrace$ and $\mathcal C = \lbrace \mathbf c_1, \dots, \mathbf c_n \rbrace$ are two bases of the same space $V$. You know $[\mathbf x]_{\mathcal B} = (x_1, \dots, x_n)$, so $\mathbf x = x_1\mathbf b_1 + \dots + x_n\mathbf b_n$. Take $\mathcal C$-coordinates of both sides. The coordinate map is linear, so
+
+$$
+[\mathbf x]_{\mathcal C} = x_1[\mathbf b_1]_{\mathcal C} + \dots + x_n[\mathbf b_n]_{\mathcal C}.
+$$
+
+That is a matrix times $[\mathbf x]_{\mathcal B}$. The matrix has columns $[\mathbf b_j]_{\mathcal C}$.
+
+<Theorem name="Change of coordinates">
+Let $\mathcal B$ and $\mathcal C$ be bases of an $n$-dimensional space $V$. There is a unique $n \times n$ matrix $P_{\mathcal C \leftarrow \mathcal B}$ with
+
+$$
+[\mathbf x]_{\mathcal C} = P_{\mathcal C \leftarrow \mathcal B}[\mathbf x]_{\mathcal B} \quad \text{for every } \mathbf x \text{ in } V,
+$$
+
+namely $P_{\mathcal C \leftarrow \mathcal B} = \begin{bmatrix} [\mathbf b_1]_{\mathcal C} & [\mathbf b_2]_{\mathcal C} & \cdots & [\mathbf b_n]_{\mathcal C} \end{bmatrix}$. It is invertible, and its inverse is $P_{\mathcal B \leftarrow \mathcal C}$.
+</Theorem>
+
+Read the subscript right to left: $P_{\mathcal C \leftarrow \mathcal B}$ eats $\mathcal B$-coordinates and returns $\mathcal C$-coordinates. Then the notation checks itself: $P_{\mathcal D \leftarrow \mathcal C}P_{\mathcal C \leftarrow \mathcal B} = P_{\mathcal D \leftarrow \mathcal B}$, with the inner letters matching like units in a unit conversion.
+
+<KeyIdea>
+To build $P_{\mathcal C \leftarrow \mathcal B}$, express each **old** basis vector $\mathbf b_j$ in the **new** basis $\mathcal C$, and use those coordinate vectors as columns. The columns answer the question: "what are the old axes, measured in the new coordinates?"
+</KeyIdea>
+
+## Computing it in $\mathbb R^n$
+
+In $\mathbb R^n$, finding $[\mathbf b_j]_{\mathcal C}$ means solving $P_{\mathcal C}\mathbf y = \mathbf b_j$ where $P_{\mathcal C} = \begin{bmatrix} \mathbf c_1 & \cdots & \mathbf c_n \end{bmatrix}$. All $n$ systems have the same coefficient matrix, so solve them at once:
+
+$$
+\begin{bmatrix} \mathbf c_1 & \cdots & \mathbf c_n \mid \mathbf b_1 & \cdots & \mathbf b_n \end{bmatrix} \sim \begin{bmatrix} I \mid P_{\mathcal C \leftarrow \mathcal B} \end{bmatrix}.
+$$
+
+Equivalently $P_{\mathcal C \leftarrow \mathcal B} = P_{\mathcal C}^{-1}P_{\mathcal B}$: first go from $\mathcal B$ to standard coordinates with $P_{\mathcal B}$, then from standard to $\mathcal C$ with $P_{\mathcal C}^{-1}$. When $\mathcal C$ is the standard basis, $P_{\mathcal C} = I$ and the change-of-basis matrix is just $P_{\mathcal B}$ from the last lesson.
+
+## A linear map in a better basis
+
+Here is the real reason to change basis. Let $T(\mathbf x) = A\mathbf x$ on $\mathbb R^n$, and let $P = P_{\mathcal B}$ hold the vectors of a basis $\mathcal B$. To apply $T$ in $\mathcal B$-coordinates: convert to standard ($P$), apply $A$, convert back ($P^{-1}$). So the matrix of $T$ relative to $\mathcal B$ is
+
+$$
+[T]_{\mathcal B} = P^{-1}AP.
+$$
+
+Matrices related this way are called **similar**. They describe the same map in different coordinates, so they share everything that does not depend on coordinates: determinant, rank, eigenvalues. A good choice of $\mathcal B$ can make $[T]_{\mathcal B}$ diagonal. Then the map just stretches along each basis direction, and coupled equations come apart into independent ones. The eigenvalue unit is about finding that basis.
+
+<Callout kind="tip" title="Habits for change of basis">
+- Write the arrow: $P_{\mathcal C \leftarrow \mathcal B}$ has the $\mathcal B$ vectors, written in $\mathcal C$-coordinates, as columns. Getting the direction backward gives the inverse matrix.
+- In the row reduction, the **target** basis $\mathcal C$ goes on the left of the bar and the **source** basis $\mathcal B$ on the right.
+- Check one column: $P_{\mathcal C}$ times column $j$ should give back $\mathbf b_j$.
+- For polynomial or function spaces, first write everything in a convenient standard basis, then work with the coordinate vectors.
+</Callout>
+
+## Worked examples
+
+<WorkedExample title="Between two bases of the plane">
+Let $\mathcal B = \lbrace (2, 1), (1, 1) \rbrace$ and $\mathcal C = \lbrace (1, 0), (1, 1) \rbrace$. Find $P_{\mathcal C \leftarrow \mathcal B}$, and use it to convert $[\mathbf x]_{\mathcal B} = (3, -2)$ to $\mathcal C$-coordinates.
+
+<Solution>
+Row reduce with $\mathcal C$ on the left:
+
+$$
+\left[\begin{array}{cc|cc} 1 & 1 & 2 & 1 \\ 0 & 1 & 1 & 1 \end{array}\right] \sim \left[\begin{array}{cc|cc} 1 & 0 & 1 & 0 \\ 0 & 1 & 1 & 1 \end{array}\right], \qquad P_{\mathcal C \leftarrow \mathcal B} = \begin{bmatrix} 1 & 0 \\ 1 & 1 \end{bmatrix}.
+$$
+
+Then $[\mathbf x]_{\mathcal C} = \begin{bmatrix} 1 & 0 \\ 1 & 1 \end{bmatrix}\begin{bmatrix} 3 \\ -2 \end{bmatrix} = \begin{bmatrix} 3 \\ 1 \end{bmatrix}$.
+
+Check through standard coordinates: $3(2, 1) - 2(1, 1) = (4, 1)$ and $3(1, 0) + 1(1, 1) = (4, 1)$. The reverse matrix is $P_{\mathcal B \leftarrow \mathcal C} = \begin{bmatrix} 1 & 0 \\ -1 & 1 \end{bmatrix}$.
+</Solution>
+</WorkedExample>
+
+<WorkedExample title="Polynomial bases">
+In $\mathbb P_2$, let $\mathcal E = \lbrace 1, t, t^2 \rbrace$ and $\mathcal C = \lbrace 1,\ 1 + t,\ 1 + t + t^2 \rbrace$. Find $P_{\mathcal E \leftarrow \mathcal C}$ and $P_{\mathcal C \leftarrow \mathcal E}$, then find $[p]_{\mathcal C}$ for $p(t) = 2 + 3t + 4t^2$.
+
+<Solution>
+The columns of $P_{\mathcal E \leftarrow \mathcal C}$ are the standard coordinates of the $\mathcal C$ polynomials:
+
+$$
+P_{\mathcal E \leftarrow \mathcal C} = \begin{bmatrix} 1 & 1 & 1 \\ 0 & 1 & 1 \\ 0 & 0 & 1 \end{bmatrix}, \qquad P_{\mathcal C \leftarrow \mathcal E} = \left(P_{\mathcal E \leftarrow \mathcal C}\right)^{-1} = \begin{bmatrix} 1 & -1 & 0 \\ 0 & 1 & -1 \\ 0 & 0 & 1 \end{bmatrix}.
+$$
+
+So $[p]_{\mathcal C} = P_{\mathcal C \leftarrow \mathcal E}(2, 3, 4) = (-1, -1, 4)$. Check: $-1 - (1 + t) + 4(1 + t + t^2) = 2 + 3t + 4t^2$.
+</Solution>
+</WorkedExample>
+
+<WorkedExample title="Modal coordinates for two coupled oscillators">
+Two equal masses on springs, coupled by a third spring, obey $\ddot{\mathbf x} = -K\mathbf x$ with $K = \begin{bmatrix} 2 & -1 \\ -1 & 2 \end{bmatrix}$ (in suitable units). The same equations describe two identical LC tanks coupled by a capacitor. Use the basis $\mathcal B = \lbrace (1, 1), (1, -1) \rbrace$ to decouple them, and find the modal coordinates of the starting displacement $\mathbf x = (3, 1)$.
+
+<Solution>
+With $P = \begin{bmatrix} 1 & 1 \\ 1 & -1 \end{bmatrix}$, compute $K$ in the new basis:
+
+$$
+P^{-1}KP = \begin{bmatrix} 1 & 0 \\ 0 & 3 \end{bmatrix}.
+$$
+
+Write $\mathbf x = P\mathbf q$, so $\mathbf q = [\mathbf x]_{\mathcal B}$. Then $\ddot{\mathbf q} = -P^{-1}KP\,\mathbf q$ splits into $\ddot q_1 = -q_1$ and $\ddot q_2 = -3q_2$. Mode 1 (both masses moving together) oscillates at $\omega = 1$. Mode 2 (moving opposite) oscillates at $\omega = \sqrt3$.
+
+For the starting point, solve $q_1(1, 1) + q_2(1, -1) = (3, 1)$: $q_1 = 2$, $q_2 = 1$. The motion is $2$ units of the slow mode plus $1$ unit of the fast mode.
+</Solution>
+</WorkedExample>
+
+<Callout kind="ee" title="Change of basis in EE practice">
+- **Park and Clarke transforms.** Field-oriented control converts phase currents into a rotating $dq$ frame, where AC quantities become nearly constant and easy to regulate with PI controllers.
+- **Modal analysis and state-space realizations.** Changing the state variables by $\mathbf x = P\mathbf z$ turns $\dot{\mathbf x} = A\mathbf x$ into $\dot{\mathbf z} = P^{-1}AP\,\mathbf z$. Controllable and modal canonical forms are just good choices of $P$.
+- **Transform coding.** JPEG and MP3 change basis (to cosines) because most of the signal's energy then sits in a few coordinates, and the rest can be dropped.
+</Callout>
+
+## Further reading
+
+- Margalit and Rabinoff, *Interactive Linear Algebra*, [§2.8 Bases as coordinate systems](https://textbooks.math.gatech.edu/ila/bases-as-coord-systems.html) and [§5.3 Similarity](https://textbooks.math.gatech.edu/ila/similarity.html).
+- Gilbert Strang, [MIT OCW 18.06SC Linear Algebra](https://ocw.mit.edu/courses/18-06sc-linear-algebra-fall-2011/): the session on change of basis and image compression.
+- Boyd and Vandenberghe, [*VMLS* ch. 11, matrix inverses (solving for coordinates in a basis)](https://web.stanford.edu/~boyd/vmls/).

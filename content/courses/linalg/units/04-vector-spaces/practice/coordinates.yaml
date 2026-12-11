@@ -1,0 +1,328 @@
+topic: linalg.coordinates
+problems:
+  - id: linalg.coordinates.p01
+    difficulty: 1
+    statement: 'Let $\mathcal B = \lbrace (1, 1), (1, -1) \rbrace$. Find $[\mathbf x]_{\mathcal B}$ for $\mathbf x = (5, 1)$.'
+    hints:
+      - >-
+        Solve $c_1(1, 1) + c_2(1, -1) = (5, 1)$.
+      - >-
+        Adding the two equations eliminates $c_2$.
+    steps:
+      - math: 'c_1 + c_2 = 5,\quad c_1 - c_2 = 1'
+        why: Match each entry.
+      - math: 'c_1 = 3,\quad c_2 = 2'
+        why: Add the equations to get $2c_1 = 6$, then substitute.
+        check:
+          type: matrix
+          op: coords
+          basis: [[1, 1], [1, -1]]
+          vector: [5, 1]
+          answer: [3, 2]
+    answer: '$[\mathbf x]_{\mathcal B} = (3, 2)$'
+    commonMistakes:
+      - >-
+        Answering $(5, 1)$: those are the standard coordinates, not the $\mathcal B$-coordinates.
+      - >-
+        Listing the weights in the wrong order; $c_1$ goes with the first basis vector $(1, 1)$.
+    verify:
+      type: matrix
+      op: coords
+      basis: [[1, 1], [1, -1]]
+      vector: [5, 1]
+      answer: [3, 2]
+
+  - id: linalg.coordinates.p02
+    difficulty: 1
+    statement: 'Let $\mathcal B = \lbrace (1, 0, 0), (1, 1, 0), (1, 1, 1) \rbrace$. If $[\mathbf x]_{\mathcal B} = (2, -1, 3)$, find $\mathbf x$.'
+    hints:
+      - >-
+        Coordinates are weights: $\mathbf x = 2\mathbf b_1 - \mathbf b_2 + 3\mathbf b_3$.
+      - >-
+        Equivalently, $\mathbf x = P_{\mathcal B}[\mathbf x]_{\mathcal B}$ with the basis vectors as columns of $P_{\mathcal B}$.
+    steps:
+      - math: '\mathbf x = 2(1, 0, 0) - (1, 1, 0) + 3(1, 1, 1)'
+        why: Build the combination with the given weights.
+      - math: '\mathbf x = (4, 2, 3)'
+        why: Add entry by entry.
+        check:
+          type: matrix
+          op: equal
+          expr: 'Matrix([[1, 1, 1], [0, 1, 1], [0, 0, 1]])*Matrix([2, -1, 3])'
+          answer: [4, 2, 3]
+    answer: '$\mathbf x = (4, 2, 3)$'
+    commonMistakes:
+      - >-
+        Solving a system for coordinates; here the coordinates are given and you only need to combine.
+      - >-
+        Putting the basis vectors in the rows of $P_{\mathcal B}$, which computes $P_{\mathcal B}^{\mathsf T}[\mathbf x]_{\mathcal B} = (2, 1, 4)$ instead.
+    verify:
+      type: matrix
+      op: equal
+      expr: 'Matrix([[1, 1, 1], [0, 1, 1], [0, 0, 1]])*Matrix([2, -1, 3])'
+      answer: [4, 2, 3]
+
+  - id: linalg.coordinates.p03
+    difficulty: 1
+    statement: 'In $\mathbb P_1$, the polynomials $\mathcal B = \lbrace 1 + t,\ t \rbrace$ form a basis. Find $[p]_{\mathcal B}$ for $p(t) = 3 + 7t$.'
+    hints:
+      - >-
+        Write $3 + 7t = c_1(1 + t) + c_2 t$ and match the constant terms and the $t$ terms.
+      - >-
+        In standard coordinates $1 + t \to (1, 1)$, $t \to (0, 1)$ and $p \to (3, 7)$.
+    steps:
+      - math: 'c_1 = 3,\quad c_1 + c_2 = 7'
+        why: Constant terms, then $t$ terms.
+      - math: 'c_2 = 4'
+        why: Substitute $c_1 = 3$. Check $3(1 + t) + 4t = 3 + 7t$.
+        check:
+          type: matrix
+          op: coords
+          basis: [[1, 1], [0, 1]]
+          vector: [3, 7]
+          answer: [3, 4]
+    answer: '$[p]_{\mathcal B} = (3, 4)$'
+    commonMistakes:
+      - >-
+        Answering $(3, 7)$, the coordinates relative to the standard basis $\lbrace 1, t \rbrace$.
+      - >-
+        Forgetting that $1 + t$ also contributes to the $t$ coefficient, which gives $c_2 = 7$.
+    verify:
+      type: matrix
+      op: coords
+      basis: [[1, 1], [0, 1]]
+      vector: [3, 7]
+      answer: [3, 4]
+
+  - id: linalg.coordinates.p04
+    difficulty: 2
+    statement: 'Let $\mathcal B = \lbrace (1, 0, 1), (2, 1, 0), (0, 1, 1) \rbrace$. Find $[\mathbf x]_{\mathcal B}$ for $\mathbf x = (-1, 1, 3)$.'
+    hints:
+      - >-
+        Row reduce $[\, P_{\mathcal B} \mid \mathbf x \,]$ with the basis vectors as columns.
+      - >-
+        Check by rebuilding $\mathbf x$ from your coordinates.
+    steps:
+      - math: '\left[\begin{array}{ccc|c} 1 & 2 & 0 & -1 \\ 0 & 1 & 1 & 1 \\ 1 & 0 & 1 & 3 \end{array}\right] \sim \left[\begin{array}{ccc|c} 1 & 0 & 0 & 1 \\ 0 & 1 & 0 & -1 \\ 0 & 0 & 1 & 2 \end{array}\right]'
+        why: Row reduction of the augmented matrix.
+        check:
+          type: matrix
+          op: rref
+          A: [[1, 2, 0, -1], [0, 1, 1, 1], [1, 0, 1, 3]]
+          answer: [[1, 0, 0, 1], [0, 1, 0, -1], [0, 0, 1, 2]]
+      - math: '(1, 0, 1) - (2, 1, 0) + 2(0, 1, 1) = (-1, 1, 3)'
+        why: Rebuild $\mathbf x$ to confirm.
+    answer: '$[\mathbf x]_{\mathcal B} = (1, -1, 2)$'
+    commonMistakes:
+      - >-
+        Writing the basis vectors as rows of the augmented matrix; that solves a different system.
+      - >-
+        Reading the answer from the wrong column of the reduced matrix.
+    verify:
+      type: matrix
+      op: coords
+      basis: [[1, 0, 1], [2, 1, 0], [0, 1, 1]]
+      vector: [-1, 1, 3]
+      answer: [1, -1, 2]
+
+  - id: linalg.coordinates.p05
+    difficulty: 2
+    statement: 'Let $H = \operatorname{Span}\lbrace \mathbf v_1, \mathbf v_2 \rbrace$ with $\mathbf v_1 = (1, 2, 0)$ and $\mathbf v_2 = (0, 1, -1)$, and $\mathcal B = \lbrace \mathbf v_1, \mathbf v_2 \rbrace$. Show that $\mathbf x = (2, 1, 3)$ is in $H$ and find $[\mathbf x]_{\mathcal B}$.'
+    hints:
+      - >-
+        Solve $c_1\mathbf v_1 + c_2\mathbf v_2 = \mathbf x$: three equations, two unknowns.
+      - >-
+        The first entry gives $c_1$ at once. Use the second for $c_2$, and the third as a consistency check.
+    steps:
+      - math: 'c_1 = 2,\quad 2c_1 + c_2 = 1 \implies c_2 = -3'
+        why: First and second entries.
+      - math: '-c_2 = 3 \ \checkmark'
+        why: The third entry agrees, so the system is consistent and $\mathbf x$ lies in $H$.
+        check:
+          type: matrix
+          op: in-span
+          vectors: [[1, 2, 0], [0, 1, -1]]
+          target: [2, 1, 3]
+          answer: true
+          coeffs: [2, -3]
+    answer: '$\mathbf x = 2\mathbf v_1 - 3\mathbf v_2$ is in $H$, and $[\mathbf x]_{\mathcal B} = (2, -3)$.'
+    commonMistakes:
+      - >-
+        Giving a coordinate vector with three entries; $H$ is 2-dimensional, so its coordinate vectors are in $\mathbb R^2$.
+      - >-
+        Skipping the third equation; without it you have not shown $\mathbf x$ is in $H$.
+    verify:
+      type: matrix
+      op: coords
+      basis: [[1, 2, 0], [0, 1, -1]]
+      vector: [2, 1, 3]
+      answer: [2, -3]
+
+  - id: linalg.coordinates.p06
+    difficulty: 2
+    statement: 'Use coordinate vectors to decide whether $p_1 = 1 + 2t$, $p_2 = t - t^2$ and $p_3 = 2 + 3t + t^2$ are linearly independent in $\mathbb P_2$.'
+    hints:
+      - >-
+        Relative to $\lbrace 1, t, t^2 \rbrace$ the coordinate vectors are $(1, 2, 0)$, $(0, 1, -1)$ and $(2, 3, 1)$.
+      - >-
+        The coordinate map preserves linear combinations, so test the vectors in $\mathbb R^3$.
+    steps:
+      - math: '\det\begin{bmatrix} 1 & 0 & 2 \\ 2 & 1 & 3 \\ 0 & -1 & 1 \end{bmatrix} = 0'
+        why: The coordinate vectors as columns give a singular matrix, so they are dependent.
+        check:
+          type: matrix
+          op: equal
+          expr: 'Matrix([[1, 0, 2], [2, 1, 3], [0, -1, 1]]).det()'
+          answer: 0
+      - math: '2p_1 - p_2 = 2 + 4t - t + t^2 = p_3'
+        why: An explicit dependence relation, found from the null space of that matrix.
+    answer: 'They are dependent: $p_3 = 2p_1 - p_2$.'
+    commonMistakes:
+      - >-
+        Deciding they are independent because no polynomial is a multiple of another; dependence can involve all three.
+      - >-
+        Writing the coordinate vector of $p_2$ as $(1, -1)$ and dropping the zero constant term; every coordinate vector must have 3 entries.
+    verify:
+      type: matrix
+      op: independent
+      vectors: [[1, 2, 0], [0, 1, -1], [2, 3, 1]]
+      answer: false
+
+  - id: linalg.coordinates.p07
+    difficulty: 2
+    statement: 'A receiver describes a tone at frequency $\omega$ by its coordinates $(a, b)$ relative to $\mathcal B = \lbrace \cos\omega t, \sin\omega t \rbrace$, meaning $s(t) = a\cos\omega t + b\sin\omega t$. Find the coordinates of $s(t) = 10\sin(\omega t + \pi/6)$.'
+    hints:
+      - >-
+        Use $\sin(\alpha + \beta) = \sin\alpha\cos\beta + \cos\alpha\sin\beta$.
+      - >-
+        $\cos(\pi/6) = \sqrt3/2$ and $\sin(\pi/6) = 1/2$.
+    steps:
+      - math: '10\sin(\omega t + \pi/6) = 10\sin\tfrac{\pi}{6}\cos\omega t + 10\cos\tfrac{\pi}{6}\sin\omega t'
+        why: Angle-addition formula, grouped by basis function.
+      - math: '= 5\cos\omega t + 5\sqrt3\,\sin\omega t'
+        why: Evaluate the constants.
+        check:
+          type: matrix
+          op: equal
+          expr: 'Matrix([10*sin(pi/6), 10*cos(pi/6)])'
+          answer: [5, '5*sqrt(3)']
+    answer: '$[s]_{\mathcal B} = (5, 5\sqrt3)$. Check: $\sqrt{25 + 75} = 10$ is the amplitude.'
+    commonMistakes:
+      - >-
+        Swapping the coordinates: the $\cos\omega t$ coefficient comes from $\sin(\pi/6)$, not $\cos(\pi/6)$.
+      - >-
+        Answering $(10, \pi/6)$, which is the amplitude and phase, not the coordinates.
+    verify:
+      type: matrix
+      op: equal
+      expr: 'Matrix([10*sin(pi/6), 10*cos(pi/6)])'
+      answer: [5, '5*sqrt(3)']
+
+  - id: linalg.coordinates.p08
+    difficulty: 3
+    statement: 'In the plane of a three-phase machine, the phase-$a$ axis is $\mathbf a = (1, 0)$ and the phase-$b$ axis is $\mathbf b = (-1/2, \sqrt3/2)$, at $120^\circ$. A current space vector is $\mathbf i = (3, \sqrt3)$ in $(\alpha, \beta)$ components. Find the coordinates of $\mathbf i$ relative to the slanted basis $\mathcal B = \lbrace \mathbf a, \mathbf b \rbrace$.'
+    hints:
+      - >-
+        Solve $c_1(1, 0) + c_2(-1/2, \sqrt3/2) = (3, \sqrt3)$.
+      - >-
+        The second entry involves only $c_2$.
+    steps:
+      - math: '\tfrac{\sqrt3}{2}c_2 = \sqrt3 \implies c_2 = 2'
+        why: Second entry.
+      - math: 'c_1 - \tfrac12 c_2 = 3 \implies c_1 = 4'
+        why: First entry, with $c_2 = 2$.
+        check:
+          type: matrix
+          op: coords
+          basis: [[1, 0], ['-1/2', 'sqrt(3)/2']]
+          vector: [3, 'sqrt(3)']
+          answer: [4, 2]
+    answer: '$[\mathbf i]_{\mathcal B} = (4, 2)$: $\mathbf i = 4\mathbf a + 2\mathbf b$.'
+    commonMistakes:
+      - >-
+        Projecting onto each axis with dot products. That gives $\mathbf i \cdot \mathbf a = 3$ and $\mathbf i \cdot \mathbf b = 0$, which are not coordinates, because the axes are not perpendicular.
+      - >-
+        Forgetting the $-\tfrac12 c_2$ term in the first entry and getting $c_1 = 3$.
+    verify:
+      type: matrix
+      op: coords
+      basis: [[1, 0], ['-1/2', 'sqrt(3)/2']]
+      vector: [3, 'sqrt(3)']
+      answer: [4, 2]
+
+  - id: linalg.coordinates.p09
+    difficulty: 3
+    statement: 'Find the coordinates of $p(t) = t^3$ relative to the basis $\mathcal B = \lbrace 1,\ t - 2,\ (t - 2)^2,\ (t - 2)^3 \rbrace$ of $\mathbb P_3$.'
+    hints:
+      - >-
+        Write $t = (t - 2) + 2$ and expand $\left((t - 2) + 2\right)^3$ with the binomial theorem.
+      - >-
+        Or use Taylor coefficients at $t = 2$: $p(2)$, $p^{\prime}(2)$, $p^{\prime\prime}(2)/2$, $p^{\prime\prime\prime}(2)/6$.
+    steps:
+      - math: 't^3 = \left((t - 2) + 2\right)^3 = 8 + 12(t - 2) + 6(t - 2)^2 + (t - 2)^3'
+        why: Binomial expansion with $u = t - 2$.
+      - math: '[p]_{\mathcal B} = (8, 12, 6, 1)'
+        why: Read off the weights in basis order. In standard coordinates the basis vectors are the columns of an upper triangular matrix.
+        check:
+          type: matrix
+          op: coords
+          basis: [[1, 0, 0, 0], [-2, 1, 0, 0], [4, -4, 1, 0], [-8, 12, -6, 1]]
+          vector: [0, 0, 0, 1]
+          answer: [8, 12, 6, 1]
+    answer: '$[p]_{\mathcal B} = (8, 12, 6, 1)$'
+    commonMistakes:
+      - >-
+        Answering $(0, 0, 0, 1)$, the standard coordinates of $t^3$.
+      - >-
+        Forgetting the binomial coefficients and writing $(8, 4, 2, 1)$.
+    verify:
+      type: matrix
+      op: coords
+      basis: [[1, 0, 0, 0], [-2, 1, 0, 0], [4, -4, 1, 0], [-8, 12, -6, 1]]
+      vector: [0, 0, 0, 1]
+      answer: [8, 12, 6, 1]
+
+  - id: linalg.coordinates.p10
+    difficulty: 3
+    statement: 'A graphics program maps a texture onto a parallelogram with corner $\mathbf o = (1, 1)$ and edge vectors $\mathbf u = (3, 1)$, $\mathbf v = (1, 2)$. A screen point $\mathbf q$ has texture coordinates $(s, t)$ when $\mathbf q - \mathbf o = s\mathbf u + t\mathbf v$, and it lies on the texture when $0 \le s, t \le 1$. Find $(s, t)$ for $\mathbf q_1 = (3, 2.5)$ and $\mathbf q_2 = (2, 4)$. Which point is on the texture?'
+    hints:
+      - >-
+        Subtract the corner first: $\mathbf q_1 - \mathbf o = (2, 1.5)$ and $\mathbf q_2 - \mathbf o = (1, 3)$.
+      - >-
+        Both points use the same matrix $\begin{bmatrix} 3 & 1 \\ 1 & 2 \end{bmatrix}$, so its inverse $\tfrac15\begin{bmatrix} 2 & -1 \\ -1 & 3 \end{bmatrix}$ does both at once.
+    steps:
+      - math: '\begin{bmatrix} s \\ t \end{bmatrix} = \tfrac15\begin{bmatrix} 2 & -1 \\ -1 & 3 \end{bmatrix}\begin{bmatrix} 2 \\ 1.5 \end{bmatrix} = \begin{bmatrix} 0.5 \\ 0.5 \end{bmatrix}'
+        why: Coordinates of $\mathbf q_1 - \mathbf o$ relative to $\lbrace \mathbf u, \mathbf v \rbrace$. It is the center of the texture.
+        check:
+          type: matrix
+          op: coords
+          basis: [[3, 1], [1, 2]]
+          vector: [2, '3/2']
+          answer: ['1/2', '1/2']
+      - math: '\tfrac15\begin{bmatrix} 2 & -1 \\ -1 & 3 \end{bmatrix}\begin{bmatrix} 1 \\ 3 \end{bmatrix} = \begin{bmatrix} -0.2 \\ 1.6 \end{bmatrix}'
+        why: Same matrix, second point. Both coordinates fall outside $[0, 1]$.
+        check:
+          type: matrix
+          op: coords
+          basis: [[3, 1], [1, 2]]
+          vector: [1, 3]
+          answer: ['-1/5', '8/5']
+    answer: '$\mathbf q_1 \to (s, t) = (0.5, 0.5)$, on the texture (its center). $\mathbf q_2 \to (-0.2, 1.6)$, off the texture.'
+    commonMistakes:
+      - >-
+        Forgetting to subtract the corner $\mathbf o$; coordinates relative to a basis describe vectors from the origin.
+      - >-
+        Using the transpose of the edge matrix, which mixes up the roles of $s$ and $t$.
+    verify:
+      type: multi
+      parts:
+        - type: matrix
+          op: coords
+          basis: [[3, 1], [1, 2]]
+          vector: [2, '3/2']
+          answer: ['1/2', '1/2']
+        - type: matrix
+          op: coords
+          basis: [[3, 1], [1, 2]]
+          vector: [1, 3]
+          answer: ['-1/5', '8/5']

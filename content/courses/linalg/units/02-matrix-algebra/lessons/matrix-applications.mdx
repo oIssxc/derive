@@ -1,8 +1,166 @@
 ---
 id: linalg.matrix-applications
 title: "Applications: two-port networks, Markov chains and graphics"
-status: planned
+status: ready
 prerequisites:
   - linalg.matrix-inverse
 estMinutes: 30
+description: Three places where matrix multiplication is the whole story, namely cascaded two-port circuits (ABCD matrices), Markov chains, and homogeneous coordinates in computer graphics.
+summary:
+  - label: ABCD matrix of a two-port
+    tex: '\begin{bmatrix} V_1 \\ I_1 \end{bmatrix} = \begin{bmatrix} A & B \\ C & D \end{bmatrix}\begin{bmatrix} V_2 \\ I_2 \end{bmatrix}'
+  - label: Series and shunt elements
+    tex: '\begin{bmatrix} 1 & Z \\ 0 & 1 \end{bmatrix},\qquad \begin{bmatrix} 1 & 0 \\ Y & 1 \end{bmatrix}'
+  - label: Markov chain
+    tex: '\mathbf x_{k+1} = P\mathbf x_k,\quad P\mathbf q = \mathbf q \text{ (steady state)}'
+  - label: Homogeneous translation
+    tex: '\begin{bmatrix} 1 & 0 & h \\ 0 & 1 & k \\ 0 & 0 & 1 \end{bmatrix}\begin{bmatrix} x \\ y \\ 1 \end{bmatrix} = \begin{bmatrix} x + h \\ y + k \\ 1 \end{bmatrix}'
 ---
+
+## One idea, three uses
+
+Matrix multiplication means "do one linear step, then another". Whenever a system is built as a chain of stages, or evolves one step at a time, its matrix is a product. This lesson shows three such chains: circuit blocks wired in a row, a random process stepping through time, and a stack of moves applied to a picture.
+
+## Two-port networks and ABCD matrices
+
+A **two-port** is a circuit block with an input pair of terminals (voltage $V_1$, current $I_1$ flowing in) and an output pair ($V_2$, current $I_2$ flowing out toward the load). For linear parts, the input quantities are linear in the output quantities:
+
+$$
+\begin{bmatrix} V_1 \\ I_1 \end{bmatrix} = \begin{bmatrix} A & B \\ C & D \end{bmatrix}\begin{bmatrix} V_2 \\ I_2 \end{bmatrix}.
+$$
+
+This is the **ABCD** or **transmission matrix**. It maps the output side back to the input side. That choice of direction is what makes cascading easy.
+
+Two building blocks cover most ladder circuits:
+
+- A **series impedance** $Z$: the current passes straight through ($I_1 = I_2$) and the voltage drops by $ZI_2$, so $V_1 = V_2 + ZI_2$. The matrix is $\begin{bmatrix} 1 & Z \\ 0 & 1 \end{bmatrix}$.
+- A **shunt admittance** $Y$ to ground: the voltage is shared ($V_1 = V_2$) and the shunt draws $YV_2$ extra, so $I_1 = YV_2 + I_2$. The matrix is $\begin{bmatrix} 1 & 0 \\ Y & 1 \end{bmatrix}$.
+
+Now wire block 1 into block 2. The output of block 1 is the input of block 2, so
+
+$$
+\begin{bmatrix} V_1 \\ I_1 \end{bmatrix} = T_1\begin{bmatrix} V_2 \\ I_2 \end{bmatrix} = T_1T_2\begin{bmatrix} V_3 \\ I_3 \end{bmatrix}.
+$$
+
+<Theorem name="Cascade rule">
+The ABCD matrix of two-ports connected in cascade is the product of their ABCD matrices, **in the order the signal passes through them**: $T = T_1T_2\cdots T_m$.
+</Theorem>
+
+Reading off results:
+
+- **Open-circuit voltage gain** ($I_2 = 0$): $V_1 = AV_2$, so $V_2/V_1 = 1/A$.
+- **With a load resistor** $R_L$ ($V_2 = R_LI_2$): the input impedance is $Z_{\text{in}} = \dfrac{AR_L + B}{CR_L + D}$.
+- **Reciprocity check:** a network built only from resistors, capacitors and inductors has $AD - BC = 1$. Both building blocks have determinant $1$, and determinants multiply (Unit 3), so every ladder passes this check.
+
+The inverse matrix runs the chain the other way: $\begin{bmatrix} V_2 \\ I_2 \end{bmatrix} = T^{-1}\begin{bmatrix} V_1 \\ I_1 \end{bmatrix}$ gives the output from the input.
+
+## Markov chains
+
+A **Markov chain** tracks a system that hops between a finite set of states at each time step, with fixed probabilities that depend only on the current state. Put the probabilities in a matrix: $P_{ij}$ is the probability of moving **to** state $i$ **from** state $j$. Each column lists where state $j$ can go, so each column sums to $1$. Such a matrix is **column-stochastic**.
+
+If $\mathbf x_k$ is the probability vector at step $k$ (entries $\ge 0$, summing to $1$), then
+
+$$
+\mathbf x_{k+1} = P\mathbf x_k,\qquad \mathbf x_k = P^k\mathbf x_0.
+$$
+
+Why a product? The chance of being in state $i$ next step is the sum over current states $j$ of (chance of being in $j$) times (chance of moving $j \to i$). That is exactly row $i$ of $P$ times $\mathbf x_k$.
+
+<Definition term="Steady-state vector">
+A **steady-state vector** of a stochastic matrix $P$ is a probability vector $\mathbf q$ with $P\mathbf q = \mathbf q$. Find it by solving $(P - I)\mathbf q = \mathbf 0$ and scaling the solution so its entries sum to $1$.
+</Definition>
+
+If some power of $P$ has all positive entries, then $\mathbf x_k \to \mathbf q$ from every starting vector. In Unit 5 you will see why: $\mathbf q$ is an eigenvector with eigenvalue $1$, and the other eigenvalues are smaller in size, so their parts die out.
+
+<DynamicalSystem preset="markov" />
+
+Each orbit slides along a line where the total stays the same and lands on the steady-state line.
+
+## Homogeneous coordinates in graphics
+
+Rotations, scalings and shears of the plane are linear, so each is a $2 \times 2$ matrix. A **translation** $(x, y) \mapsto (x + h, y + k)$ is not linear: it moves the origin. Graphics systems fix this with one trick. Write the point $(x, y)$ as the 3-vector $(x, y, 1)$. Then a translation becomes a matrix:
+
+$$
+\begin{bmatrix} 1 & 0 & h \\ 0 & 1 & k \\ 0 & 0 & 1 \end{bmatrix}\begin{bmatrix} x \\ y \\ 1 \end{bmatrix} = \begin{bmatrix} x + h \\ y + k \\ 1 \end{bmatrix}.
+$$
+
+A $2 \times 2$ matrix $M$ is embedded as $\begin{bmatrix} M & \mathbf 0 \\ \mathbf 0^{\mathsf T} & 1 \end{bmatrix}$. Now every move is a $3 \times 3$ matrix, and a whole sequence of moves is one product. In 3D the same trick uses $4 \times 4$ matrices acting on $(x, y, z, 1)$.
+
+To rotate about a point $\mathbf p$ instead of the origin: translate $\mathbf p$ to the origin, rotate, translate back. As one matrix, $T(\mathbf p)\,R\,T(-\mathbf p)$. Read the product from right to left, the order in which the moves happen.
+
+<KeyIdea>
+A chain of linear stages is one matrix: the product of the stage matrices. Order matters. For two-ports, multiply in signal order. For a sequence of moves on a vector $\mathbf x$, the first move sits next to $\mathbf x$, on the right.
+</KeyIdea>
+
+<Callout kind="tip" title="Getting the products right">
+- ABCD matrices map output to input. That is why cascades multiply left to right in signal order.
+- Check a computed ABCD matrix of a passive ladder: $AD - BC$ must be $1$.
+- For a Markov matrix, check that every column sums to $1$ before doing anything else. Many books use rows instead; then you multiply $\mathbf x^{\mathsf T}P$.
+- In homogeneous coordinates the last entry of a point must stay $1$. If it does not, a matrix was built wrong.
+</Callout>
+
+## Worked examples
+
+<WorkedExample title="Two cascaded L-sections">
+An L-section is a series $10\ \Omega$ resistor followed by a shunt $20\ \Omega$ resistor to ground. Find its ABCD matrix and its open-circuit voltage gain. Then cascade two identical L-sections and find the new open-circuit gain.
+
+<Solution>
+The shunt admittance is $Y = 1/20 = 0.05$ S. Multiply series then shunt:
+
+$$
+T = \begin{bmatrix} 1 & 10 \\ 0 & 1 \end{bmatrix}\begin{bmatrix} 1 & 0 \\ 0.05 & 1 \end{bmatrix} = \begin{bmatrix} 1.5 & 10 \\ 0.05 & 1 \end{bmatrix}.
+$$
+
+Check: $AD - BC = 1.5 - 0.5 = 1$. The open-circuit gain is $1/A = 2/3$, the plain voltage divider $20/(10 + 20)$.
+
+Two sections in cascade:
+
+$$
+T^2 = \begin{bmatrix} 1.5 & 10 \\ 0.05 & 1 \end{bmatrix}^2 = \begin{bmatrix} 2.75 & 25 \\ 0.125 & 1.5 \end{bmatrix}.
+$$
+
+The gain is $1/2.75 = 4/11 \approx 0.364$, **not** $(2/3)^2 \approx 0.444$. The second section loads the first, and the matrix product accounts for that automatically.
+</Solution>
+</WorkedExample>
+
+<WorkedExample title="A bursty communication channel">
+A radio link is either Good (G) or Bad (B) in each time slot. From Good it stays Good with probability $0.9$; from Bad it recovers with probability $0.4$. The link starts Good. Find the state probabilities after two slots, and the long-run fraction of slots that are Good.
+
+<Solution>
+Columns are "from G" and "from B":
+
+$$
+P = \begin{bmatrix} 0.9 & 0.4 \\ 0.1 & 0.6 \end{bmatrix},\qquad \mathbf x_0 = \begin{bmatrix} 1 \\ 0 \end{bmatrix}.
+$$
+
+Then $\mathbf x_1 = (0.9, 0.1)$ and $\mathbf x_2 = P\mathbf x_1 = (0.81 + 0.04,\ 0.09 + 0.06) = (0.85, 0.15)$.
+
+Steady state: $(P - I)\mathbf q = \mathbf 0$ reads $-0.1q_1 + 0.4q_2 = 0$, so $q_1 = 4q_2$. With $q_1 + q_2 = 1$: $\mathbf q = (0.8, 0.2)$. In the long run the link is Good in $80\%$ of slots, no matter how it starts.
+</Solution>
+</WorkedExample>
+
+<WorkedExample title="Rotating a sprite about its center">
+A sprite's center is at $\mathbf p = (2, 1)$. Find the $3 \times 3$ homogeneous matrix that rotates the plane $90^\circ$ counterclockwise about $\mathbf p$, and apply it to the vertex $(3, 1)$.
+
+<Solution>
+Translate by $-\mathbf p$, rotate, translate by $+\mathbf p$:
+
+$$
+M = \begin{bmatrix} 1 & 0 & 2 \\ 0 & 1 & 1 \\ 0 & 0 & 1 \end{bmatrix}\begin{bmatrix} 0 & -1 & 0 \\ 1 & 0 & 0 \\ 0 & 0 & 1 \end{bmatrix}\begin{bmatrix} 1 & 0 & -2 \\ 0 & 1 & -1 \\ 0 & 0 & 1 \end{bmatrix} = \begin{bmatrix} 0 & -1 & 3 \\ 1 & 0 & -1 \\ 0 & 0 & 1 \end{bmatrix}.
+$$
+
+Apply it: $M(3, 1, 1) = (0 - 1 + 3,\ 3 + 0 - 1,\ 1) = (2, 2, 1)$, so the vertex moves to $(2, 2)$. Check with a picture: $(3, 1)$ is one unit right of the center, and a quarter turn puts it one unit above the center.
+</Solution>
+</WorkedExample>
+
+<Callout kind="ee" title="Where these chains show up">
+- **Transmission lines and filters.** RF engineers chain ABCD matrices of line segments, connectors and matching stubs, often with complex impedances at a given frequency. Ladder filters are designed the same way.
+- **Reliability and queues.** Markov models describe channel fading, packet buffers, and machines that fail and get repaired. The steady state gives long-run availability or average queue length.
+- **GPUs.** Every vertex in a 3D scene is multiplied by a $4 \times 4$ model-view-projection matrix, the product of all the moves, computed once per frame.
+</Callout>
+
+## Further reading
+
+- Margalit and Rabinoff, *Interactive Linear Algebra*, [§5.6 Stochastic matrices](https://textbooks.math.gatech.edu/ila/stochastic-matrices.html).
+- Boyd and Vandenberghe, [*VMLS* ch. 10, matrix multiplication (composition of linear functions and Markov dynamics)](https://web.stanford.edu/~boyd/vmls/).
+- Margalit and Rabinoff, *Interactive Linear Algebra*, [§3.4 Matrix multiplication (composition of transformations)](https://textbooks.math.gatech.edu/ila/matrix-multiplication.html).

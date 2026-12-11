@@ -1,9 +1,154 @@
 ---
 id: linalg.abstract-linear-maps
 title: Linear maps between vector spaces
-status: planned
+status: ready
 prerequisites:
   - linalg.coordinates
   - linalg.linear-transformations
 estMinutes: 30
+description: Extend linear transformations to any vector spaces, find kernels and ranges of maps like differentiation, and represent any linear map between finite-dimensional spaces by a matrix relative to chosen bases.
+summary:
+  - label: Linear map
+    tex: 'T(\mathbf u + \mathbf v) = T(\mathbf u) + T(\mathbf v),\quad T(c\mathbf u) = cT(\mathbf u)'
+  - label: Kernel and range
+    tex: '\ker T = \lbrace \mathbf v : T(\mathbf v) = \mathbf 0 \rbrace \subseteq V,\quad \operatorname{range} T = \lbrace T(\mathbf v) \rbrace \subseteq W'
+  - label: Rank-nullity
+    tex: '\dim \ker T + \dim \operatorname{range} T = \dim V'
+  - label: Matrix relative to bases
+    tex: 'M = \begin{bmatrix} [T(\mathbf b_1)]_{\mathcal C} & \cdots & [T(\mathbf b_n)]_{\mathcal C} \end{bmatrix},\quad [T(\mathbf x)]_{\mathcal C} = M[\mathbf x]_{\mathcal B}'
+  - label: Derivative on cubics
+    tex: '\frac{d}{dt}:\ \mathbb P_3 \to \mathbb P_2,\quad M = \begin{bmatrix} 0 & 1 & 0 & 0 \\ 0 & 0 & 2 & 0 \\ 0 & 0 & 0 & 3 \end{bmatrix}'
 ---
+
+## Linear maps beyond $\mathbb R^n$
+
+Differentiation is linear. You have used that fact since Calculus 1: the derivative of a sum is the sum of the derivatives, and constants pull out. The same is true of integration, of evaluating a function at a point, and of the operator $y \mapsto y^{\prime\prime} + 3y^{\prime} + 2y$ from differential equations. None of these act on columns of numbers. They act on functions. But they obey exactly the rules that matrix maps obey, so the same theory applies.
+
+<Definition term="Linear map">
+Let $V$ and $W$ be vector spaces. A map $T: V \to W$ is **linear** if for all $\mathbf u, \mathbf v$ in $V$ and all scalars $c$,
+
+$$
+T(\mathbf u + \mathbf v) = T(\mathbf u) + T(\mathbf v) \quad \text{and} \quad T(c\mathbf u) = cT(\mathbf u).
+$$
+
+A linear map from a space to itself is often called a **linear operator**.
+</Definition>
+
+Some examples:
+
+- $D(p) = p^{\prime}$ maps $\mathbb P_3$ to $\mathbb P_2$.
+- $J(p) = \int_0^t p(s)\,ds$ maps $\mathbb P_2$ to $\mathbb P_3$.
+- $E(p) = (p(0), p(1))$ maps $\mathbb P_2$ to $\mathbb R^2$. Sampling a signal at chosen times is a map like this.
+- $L(y) = y^{\prime\prime} + y$ maps smooth functions to smooth functions.
+- Not linear: $T(p) = p + 1$, because $T(\mathbf 0) = 1 \ne \mathbf 0$. A linear map always sends zero to zero.
+
+## Kernel and range
+
+The null space and column space of a matrix have direct counterparts.
+
+<Definition term="Kernel and range">
+The **kernel** of $T: V \to W$ is $\ker T = \lbrace \mathbf v \in V : T(\mathbf v) = \mathbf 0 \rbrace$, a subspace of $V$. The **range** is $\operatorname{range} T = \lbrace T(\mathbf v) : \mathbf v \in V \rbrace$, a subspace of $W$. $T$ is one-to-one exactly when $\ker T = \lbrace \mathbf 0 \rbrace$.
+</Definition>
+
+The kernel of $D$ is the constant polynomials: they are exactly the ones with zero derivative. The kernel of $L(y) = y^{\prime\prime} + y$ is the solution set of the homogeneous equation $y^{\prime\prime} + y = 0$, the span of $\cos t$ and $\sin t$. This is why the general solution of a linear ODE is "particular solution plus homogeneous solutions": solving $L(y) = f$ is like solving $A\mathbf x = \mathbf b$, and the kernel plays the role of $\operatorname{Nul} A$.
+
+When $V$ is finite-dimensional, the rank theorem carries over:
+
+$$
+\dim \ker T + \dim \operatorname{range} T = \dim V.
+$$
+
+For $D: \mathbb P_3 \to \mathbb P_2$: the kernel (constants) has dimension $1$, and every quadratic is the derivative of some cubic, so the range has dimension $3$. Indeed $1 + 3 = 4 = \dim \mathbb P_3$.
+
+## The matrix of a linear map relative to bases
+
+Coordinates turn any finite-dimensional space into $\mathbb R^n$. So a linear map between such spaces turns into a matrix. Choose a basis $\mathcal B = \lbrace \mathbf b_1, \dots, \mathbf b_n \rbrace$ of $V$ and a basis $\mathcal C$ of $W$, with $\dim W = m$. If $[\mathbf x]_{\mathcal B} = (x_1, \dots, x_n)$, then linearity gives
+
+$$
+[T(\mathbf x)]_{\mathcal C} = x_1[T(\mathbf b_1)]_{\mathcal C} + \dots + x_n[T(\mathbf b_n)]_{\mathcal C}.
+$$
+
+That is a matrix times $[\mathbf x]_{\mathcal B}$.
+
+<Theorem name="Matrix of a linear map">
+Let $T: V \to W$ be linear, with bases $\mathcal B$ of $V$ ($n$ vectors) and $\mathcal C$ of $W$ ($m$ vectors). The $m \times n$ matrix
+
+$$
+M = \begin{bmatrix} [T(\mathbf b_1)]_{\mathcal C} & [T(\mathbf b_2)]_{\mathcal C} & \cdots & [T(\mathbf b_n)]_{\mathcal C} \end{bmatrix}
+$$
+
+satisfies $[T(\mathbf x)]_{\mathcal C} = M[\mathbf x]_{\mathcal B}$ for every $\mathbf x$ in $V$. Kernel and range of $T$ correspond to $\operatorname{Nul} M$ and $\operatorname{Col} M$ through the coordinate maps.
+</Theorem>
+
+This is the same recipe as the standard matrix, with one extra step: after applying $T$ to a basis vector, write the result in $\mathcal C$-coordinates before using it as a column.
+
+<KeyIdea>
+Column $j$ of the matrix is "what $T$ does to the $j$-th input basis vector, written in output coordinates". Once you have that matrix, every question about $T$ (kernel, range, one-to-one, onto, solving $T(\mathbf x) = \mathbf w$) becomes a row reduction.
+</KeyIdea>
+
+A different choice of bases gives a different matrix for the same map. For an operator $T: V \to V$ using the same basis on both sides, two choices give similar matrices, $P^{-1}MP$, as in the change-of-basis lesson.
+
+<Callout kind="tip" title="Habits for abstract linear maps">
+- To test linearity, check $T(\mathbf 0) = \mathbf 0$ first. If that fails, you are done. If it holds, check sums and scalar multiples.
+- The matrix size is (dimension of the output space) by (dimension of the input space). $D: \mathbb P_3 \to \mathbb P_2$ gives a $3 \times 4$ matrix.
+- Translate each output into coordinates in the stated order. A missing power of $t$ still needs a $0$ in its row.
+- After solving with the matrix, translate back: a null space vector $(c_0, c_1, c_2)$ means the polynomial $c_0 + c_1 t + c_2 t^2$.
+</Callout>
+
+## Worked examples
+
+<WorkedExample title="Differentiation on cubics">
+Find the matrix of $D(p) = p^{\prime}$ from $\mathbb P_3$ to $\mathbb P_2$ relative to $\mathcal B = \lbrace 1, t, t^2, t^3 \rbrace$ and $\mathcal C = \lbrace 1, t, t^2 \rbrace$. Use it to differentiate $p(t) = 5 - t + 4t^2 + 2t^3$, and find the kernel.
+
+<Solution>
+Differentiate the input basis: $D(1) = 0$, $D(t) = 1$, $D(t^2) = 2t$, $D(t^3) = 3t^2$. In $\mathcal C$-coordinates these are $(0, 0, 0)$, $(1, 0, 0)$, $(0, 2, 0)$, $(0, 0, 3)$, so
+
+$$
+M = \begin{bmatrix} 0 & 1 & 0 & 0 \\ 0 & 0 & 2 & 0 \\ 0 & 0 & 0 & 3 \end{bmatrix}.
+$$
+
+Then $M(5, -1, 4, 2) = (-1, 8, 6)$, so $p^{\prime}(t) = -1 + 8t + 6t^2$, as direct differentiation confirms.
+
+$\operatorname{Nul} M$ is spanned by $(1, 0, 0, 0)$, the coordinate vector of the constant polynomial $1$. So $\ker D$ is the constants. $M$ has a pivot in every row, so $D$ is onto $\mathbb P_2$.
+</Solution>
+</WorkedExample>
+
+<WorkedExample title="Evaluation at two points">
+Let $E: \mathbb P_2 \to \mathbb R^2$ be $E(p) = (p(0), p(1))$. Find its matrix relative to $\lbrace 1, t, t^2 \rbrace$ and the standard basis of $\mathbb R^2$, then find its kernel and range.
+
+<Solution>
+$E(1) = (1, 1)$, $E(t) = (0, 1)$ and $E(t^2) = (0, 1)$, so
+
+$$
+M = \begin{bmatrix} 1 & 0 & 0 \\ 1 & 1 & 1 \end{bmatrix}.
+$$
+
+$M$ has two pivots, so the range is all of $\mathbb R^2$. The null space is spanned by $(0, -1, 1)$, which is the polynomial $t^2 - t = t(t - 1)$. That makes sense: the quadratics that vanish at both $0$ and $1$ are the multiples of $t(t - 1)$. Check: $\dim \ker E + \dim \operatorname{range} E = 1 + 2 = 3 = \dim \mathbb P_2$.
+</Solution>
+</WorkedExample>
+
+<WorkedExample title="Differentiating a sinusoid is a rotation">
+Let $V$ be the span of $\cos\omega t$ and $\sin\omega t$, with basis $\mathcal B = \lbrace \cos\omega t, \sin\omega t \rbrace$. Find the matrix of $D = d/dt$ on $V$, and of $D^2$.
+
+<Solution>
+$D(\cos\omega t) = -\omega\sin\omega t$ has coordinates $(0, -\omega)$, and $D(\sin\omega t) = \omega\cos\omega t$ has coordinates $(\omega, 0)$. So
+
+$$
+[D]_{\mathcal B} = \begin{bmatrix} 0 & \omega \\ -\omega & 0 \end{bmatrix} = \omega\begin{bmatrix} 0 & 1 \\ -1 & 0 \end{bmatrix},\qquad [D^2]_{\mathcal B} = [D]_{\mathcal B}^2 = \begin{bmatrix} -\omega^2 & 0 \\ 0 & -\omega^2 \end{bmatrix}.
+$$
+
+So on $V$, differentiating scales by $\omega$ and rotates the coordinate vector by $90^\circ$ (clockwise in this ordering). That is the phasor rule "differentiation is multiplication by $j\omega$": multiplying by $j$ rotates by $90^\circ$. And $D^2 = -\omega^2 I$ on $V$ says every signal in $V$ solves $y^{\prime\prime} + \omega^2 y = 0$, the equation of an LC tank.
+</Solution>
+</WorkedExample>
+
+<Callout kind="ee" title="Linear maps in EE practice">
+- **Phasors and impedance.** On sinusoids of one frequency, $d/dt$ acts like multiplication by $j\omega$. That is why an inductor becomes the impedance $j\omega L$ and a capacitor becomes $1/(j\omega C)$.
+- **Linear time-invariant systems.** A filter maps input signals to output signals linearly. Its kernel is the set of inputs it blocks completely, such as a notch filter's rejected frequency.
+- **ODEs as operator equations.** A circuit equation $L(q) = v(t)$ with $L = \frac{d^2}{dt^2} + 2\zeta\omega_0\frac{d}{dt} + \omega_0^2$ is a linear map problem. The natural response lives in $\ker L$, and undetermined coefficients is solving with the matrix of $L$ on a small space of trial functions.
+</Callout>
+
+## Further reading
+
+- Margalit and Rabinoff, *Interactive Linear Algebra*, [§3.3 Linear transformations](https://textbooks.math.gatech.edu/ila/linear-transformations.html) and [§2.8 Bases as coordinate systems](https://textbooks.math.gatech.edu/ila/bases-as-coord-systems.html).
+- Gilbert Strang, [MIT OCW 18.06SC Linear Algebra](https://ocw.mit.edu/courses/18-06sc-linear-algebra-fall-2011/): the session on linear transformations and their matrices (including the derivative as a matrix).
+- Boyd and Vandenberghe, [*VMLS* ch. 8, linear equations (linear functions and their matrices)](https://web.stanford.edu/~boyd/vmls/).

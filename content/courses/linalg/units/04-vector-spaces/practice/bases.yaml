@@ -1,0 +1,310 @@
+topic: linalg.bases
+problems:
+  - id: linalg.bases.p01
+    difficulty: 1
+    statement: 'Is $\lbrace (1, 2), (3, -1) \rbrace$ a basis for $\mathbb R^2$?'
+    hints:
+      - >-
+        Two vectors in $\mathbb R^2$ form a basis exactly when the matrix with them as columns is invertible.
+      - >-
+        Compute the $2 \times 2$ determinant.
+    steps:
+      - math: '\det \begin{bmatrix} 1 & 3 \\ 2 & -1 \end{bmatrix} = -1 - 6 = -7'
+        why: The vectors are the columns.
+        expr: '-7'
+      - math: '-7 \ne 0'
+        why: Invertible, so the columns are independent and span $\mathbb R^2$.
+    answer: 'Yes. The determinant is $-7 \ne 0$, so the two vectors are independent and span $\mathbb R^2$.'
+    commonMistakes:
+      - >-
+        Thinking a negative determinant means "not a basis". Only $\det = 0$ fails.
+      - >-
+        Checking only that neither vector is zero; they must also not be parallel.
+    verify:
+      type: value
+      expr: 'Matrix([[1, 3], [2, -1]]).det()'
+      value: '-7'
+
+  - id: linalg.bases.p02
+    difficulty: 1
+    statement: 'The vectors $(1, 0, 1)$ and $(0, 1, 1)$ are linearly independent. Are they a basis for $\mathbb R^3$? For which subspace are they a basis?'
+    hints:
+      - >-
+        A basis must also span. How many pivots can a $3 \times 2$ matrix have?
+      - >-
+        Every set is a basis for its own span when it is independent.
+    steps:
+      - math: '\operatorname{rank}\begin{bmatrix} 1 & 0 \\ 0 & 1 \\ 1 & 1 \end{bmatrix} = 2 < 3'
+        why: At most two pivots, so not every row has a pivot and the columns cannot span $\mathbb R^3$.
+        expr: '2'
+      - math: 'H = \operatorname{Span}\lbrace (1, 0, 1), (0, 1, 1) \rbrace = \lbrace \mathbf x : x_3 = x_1 + x_2 \rbrace'
+        why: The two vectors are independent and span this plane, so they are a basis for it.
+    answer: 'Not a basis for $\mathbb R^3$: two vectors cannot span $\mathbb R^3$. They are a basis for the plane $x_3 = x_1 + x_2$ that they span.'
+    commonMistakes:
+      - >-
+        Thinking independence alone makes a basis; spanning is the other half of the definition.
+      - >-
+        Concluding the vectors are useless. They are a perfectly good basis of a 2D subspace.
+    verify:
+      type: value
+      expr: 'Matrix([[1, 0], [0, 1], [1, 1]]).rank()'
+      value: '2'
+
+  - id: linalg.bases.p03
+    difficulty: 1
+    statement: 'Is $\lbrace 1 + t,\ 1 - t,\ 1 + t + t^2 \rbrace$ a basis for $\mathbb P_2$?'
+    hints:
+      - >-
+        Write each polynomial as a coefficient vector $(a_0, a_1, a_2)$.
+      - >-
+        Three vectors in $\mathbb R^3$: use the determinant.
+    steps:
+      - math: '(1, 1, 0),\ (1, -1, 0),\ (1, 1, 1)'
+        why: Coefficient vectors.
+      - math: '\det \begin{bmatrix} 1 & 1 & 1 \\ 1 & -1 & 1 \\ 0 & 0 & 1 \end{bmatrix} = 1 \cdot \begin{vmatrix} 1 & 1 \\ 1 & -1 \end{vmatrix} = -2'
+        why: Expand along row 3.
+        check:
+          type: value
+          expr: 'Matrix([[1, 1, 1], [1, -1, 1], [0, 0, 1]]).det()'
+          value: '-2'
+    answer: 'Yes. The coefficient matrix has determinant $-2 \ne 0$, so the three polynomials are independent and span $\mathbb P_2$.'
+    commonMistakes:
+      - >-
+        Putting the coefficient vectors in the wrong order inside each vector (for example $t^2$ first for one polynomial and last for another).
+      - >-
+        Thinking a basis of $\mathbb P_2$ must be $\lbrace 1, t, t^2 \rbrace$; there are infinitely many bases.
+    verify:
+      type: matrix
+      op: independent
+      vectors: [[1, 1, 0], [1, -1, 0], [1, 1, 1]]
+      answer: true
+
+  - id: linalg.bases.p04
+    difficulty: 2
+    statement: 'Find a basis for $\operatorname{Col} A$, where $A = \begin{bmatrix} 1 & -2 & 3 & 0 & 1 \\ 2 & -4 & 7 & 1 & 0 \\ -1 & 2 & -2 & 1 & -3 \end{bmatrix}$.'
+    hints:
+      - >-
+        Row reduce to find the pivot columns.
+      - >-
+        Take those columns from $A$ itself, not from the echelon form.
+    steps:
+      - math: 'A \sim \begin{bmatrix} 1 & -2 & 0 & -3 & 7 \\ 0 & 0 & 1 & 1 & -2 \\ 0 & 0 & 0 & 0 & 0 \end{bmatrix}'
+        why: Pivots in columns 1 and 3.
+        check:
+          type: matrix
+          op: rref
+          A: [[1, -2, 3, 0, 1], [2, -4, 7, 1, 0], [-1, 2, -2, 1, -3]]
+          answer: [[1, -2, 0, -3, 7], [0, 0, 1, 1, -2], [0, 0, 0, 0, 0]]
+      - math: '\lbrace \mathbf a_1, \mathbf a_3 \rbrace = \lbrace (1, 2, -1),\ (3, 7, -2) \rbrace'
+        why: The pivot columns of the original matrix.
+    answer: '$\lbrace (1, 2, -1), (3, 7, -2) \rbrace$'
+    commonMistakes:
+      - >-
+        Giving $(1, 0, 0)$ and $(0, 1, 0)$, the pivot columns of the reduced form; those need not lie in $\operatorname{Col} A$.
+      - >-
+        Listing all five columns; three of them are combinations of the pivot columns, so that set is dependent.
+    verify:
+      type: matrix
+      op: basis
+      space: col
+      A: [[1, -2, 3, 0, 1], [2, -4, 7, 1, 0], [-1, 2, -2, 1, -3]]
+      answer: [[1, 2, -1], [3, 7, -2]]
+
+  - id: linalg.bases.p05
+    difficulty: 2
+    statement: 'Find a basis for $\operatorname{Nul} A$, where $A = \begin{bmatrix} 1 & -2 & 3 & 0 & 1 \\ 2 & -4 & 7 & 1 & 0 \\ -1 & 2 & -2 & 1 & -3 \end{bmatrix}$. (Its reduced echelon form is $\begin{bmatrix} 1 & -2 & 0 & -3 & 7 \\ 0 & 0 & 1 & 1 & -2 \\ 0 & 0 & 0 & 0 & 0 \end{bmatrix}$.)'
+    hints:
+      - >-
+        The free variables are $x_2, x_4, x_5$.
+      - >-
+        Solve $x_1 = 2x_2 + 3x_4 - 7x_5$ and $x_3 = -x_4 + 2x_5$, then split by free variable.
+    steps:
+      - math: 'x_1 = 2x_2 + 3x_4 - 7x_5,\quad x_3 = -x_4 + 2x_5'
+        why: Move the free variables to the right in each pivot row.
+      - math: '\mathbf x = x_2(2, 1, 0, 0, 0) + x_4(3, 0, -1, 1, 0) + x_5(-7, 0, 2, 0, 1)'
+        why: Parametric vector form; the three vectors are independent because of the $1$s in the free positions.
+        check:
+          type: matrix
+          op: basis
+          space: 'null'
+          A: [[1, -2, 3, 0, 1], [2, -4, 7, 1, 0], [-1, 2, -2, 1, -3]]
+          answer: [[2, 1, 0, 0, 0], [3, 0, -1, 1, 0], [-7, 0, 2, 0, 1]]
+    answer: '$\lbrace (2, 1, 0, 0, 0),\ (3, 0, -1, 1, 0),\ (-7, 0, 2, 0, 1) \rbrace$'
+    commonMistakes:
+      - >-
+        Forgetting to flip signs when moving free terms across: row 1 says $x_1 - 2x_2 - 3x_4 + 7x_5 = 0$.
+      - >-
+        Using the rows of the echelon form as the null space basis; rows describe the equations, not the solutions.
+    verify:
+      type: matrix
+      op: basis
+      space: 'null'
+      A: [[1, -2, 3, 0, 1], [2, -4, 7, 1, 0], [-1, 2, -2, 1, -3]]
+      answer: [[2, 1, 0, 0, 0], [3, 0, -1, 1, 0], [-7, 0, 2, 0, 1]]
+
+  - id: linalg.bases.p06
+    difficulty: 2
+    statement: 'To characterize a three-channel amplifier, a technician plans four test input patterns $\mathbf v_1 = (1, 0, 1)$, $\mathbf v_2 = (2, 1, 3)$, $\mathbf v_3 = (0, 1, 1)$, $\mathbf v_4 = (1, 3, 5)$. Because the amplifier is linear, a redundant pattern teaches nothing new. Find a basis of $\operatorname{Span}\lbrace \mathbf v_1, \dots, \mathbf v_4 \rbrace$ from among these vectors, and say which pattern can be dropped.'
+    hints:
+      - >-
+        Put the four vectors in the columns of a matrix and row reduce.
+      - >-
+        A non-pivot column is a combination of the pivot columns before it.
+    steps:
+      - math: '\begin{bmatrix} 1 & 2 & 0 & 1 \\ 0 & 1 & 1 & 3 \\ 1 & 3 & 1 & 5 \end{bmatrix} \sim \begin{bmatrix} 1 & 0 & -2 & 0 \\ 0 & 1 & 1 & 0 \\ 0 & 0 & 0 & 1 \end{bmatrix}'
+        why: Pivots in columns 1, 2 and 4.
+        check:
+          type: matrix
+          op: rref
+          A: [[1, 2, 0, 1], [0, 1, 1, 3], [1, 3, 1, 5]]
+          answer: [[1, 0, -2, 0], [0, 1, 1, 0], [0, 0, 0, 1]]
+      - math: '\mathbf v_3 = -2\mathbf v_1 + \mathbf v_2'
+        why: Column 3 of the reduced form; check $-2(1, 0, 1) + (2, 1, 3) = (0, 1, 1)$.
+    answer: 'A basis is $\lbrace \mathbf v_1, \mathbf v_2, \mathbf v_4 \rbrace$. Pattern $\mathbf v_3 = -2\mathbf v_1 + \mathbf v_2$ is redundant. The three remaining patterns span all of $\mathbb R^3$, so they fully characterize the amplifier.'
+    commonMistakes:
+      - >-
+        Dropping $\mathbf v_4$ because it comes last; the pivot columns decide which vectors stay.
+      - >-
+        Believing four tests are needed for three channels; three independent tests already span $\mathbb R^3$.
+    verify:
+      type: matrix
+      op: basis
+      space: span
+      vectors: [[1, 0, 1], [2, 1, 3], [0, 1, 1], [1, 3, 5]]
+      answer: [[1, 0, 1], [2, 1, 3], [1, 3, 5]]
+
+  - id: linalg.bases.p07
+    difficulty: 2
+    statement: 'A four-sample audio frame $\mathbf x = (x_1, x_2, x_3, x_4)$ is **DC-free** if its samples sum to zero. Show that the DC-free frames form a subspace $H$ of $\mathbb R^4$ and find a basis for it made of "difference" signals.'
+    hints:
+      - >-
+        $H = \operatorname{Nul}\begin{bmatrix} 1 & 1 & 1 & 1 \end{bmatrix}$.
+      - >-
+        Check that $(1, -1, 0, 0)$, $(0, 1, -1, 0)$, $(0, 0, 1, -1)$ lie in $H$, are independent, and that there are as many as there are free variables.
+    steps:
+      - math: 'H = \operatorname{Nul}\begin{bmatrix} 1 & 1 & 1 & 1 \end{bmatrix}'
+        why: A null space is always a subspace; it has three free variables.
+      - math: '\lbrace (1, -1, 0, 0),\ (0, 1, -1, 0),\ (0, 0, 1, -1) \rbrace'
+        why: Each sums to zero, and they are independent (each new vector has a nonzero entry where the previous ones end), so three of them span the 3-dimensional $H$.
+        check:
+          type: matrix
+          op: basis
+          space: 'null'
+          A: [[1, 1, 1, 1]]
+          answer: [[1, -1, 0, 0], [0, 1, -1, 0], [0, 0, 1, -1]]
+    answer: '$H = \operatorname{Nul}\begin{bmatrix} 1 & 1 & 1 & 1 \end{bmatrix}$ is a subspace with basis $\lbrace (1, -1, 0, 0), (0, 1, -1, 0), (0, 0, 1, -1) \rbrace$.'
+    commonMistakes:
+      - >-
+        Including $(1, 1, 1, 1)$, the constant (DC) signal; it is the one direction that is excluded.
+      - >-
+        Adding a fourth difference such as $(1, 0, 0, -1)$; it equals the sum of the other three, so the set becomes dependent.
+    verify:
+      type: matrix
+      op: basis
+      space: 'null'
+      A: [[1, 1, 1, 1]]
+      answer: [[1, -1, 0, 0], [0, 1, -1, 0], [0, 0, 1, -1]]
+
+  - id: linalg.bases.p08
+    difficulty: 3
+    statement: 'Find a basis for $H = \lbrace p \in \mathbb P_3 : p(1) = 0 \text{ and } p^{\prime}(1) = 0 \rbrace$.'
+    hints:
+      - >-
+        For $p = a + bt + ct^2 + dt^3$, write both conditions as linear equations in $(a, b, c, d)$.
+      - >-
+        $p^{\prime}(1) = b + 2c + 3d$.
+    steps:
+      - math: 'a + b + c + d = 0,\quad b + 2c + 3d = 0'
+        why: The two conditions on the coefficients.
+      - math: '\begin{bmatrix} 1 & 1 & 1 & 1 \\ 0 & 1 & 2 & 3 \end{bmatrix} \sim \begin{bmatrix} 1 & 0 & -1 & -2 \\ 0 & 1 & 2 & 3 \end{bmatrix}'
+        why: $R_1 - R_2$; free variables $c, d$.
+        check:
+          type: matrix
+          op: rref
+          A: [[1, 1, 1, 1], [0, 1, 2, 3]]
+          answer: [[1, 0, -1, -2], [0, 1, 2, 3]]
+      - math: '(a, b, c, d) = c(1, -2, 1, 0) + d(2, -3, 0, 1)'
+        why: $a = c + 2d$, $b = -2c - 3d$.
+      - math: 'H = \operatorname{Span}\lbrace 1 - 2t + t^2,\ 2 - 3t + t^3 \rbrace'
+        why: Back to polynomials. Note $1 - 2t + t^2 = (t - 1)^2$ and $2 - 3t + t^3 = (t - 1)^2(t + 2)$.
+    answer: 'A basis is $\lbrace (t - 1)^2,\ (t - 1)^2(t + 2) \rbrace = \lbrace 1 - 2t + t^2,\ 2 - 3t + t^3 \rbrace$.'
+    commonMistakes:
+      - >-
+        Writing $p^{\prime}(1) = b + c + d$ by forgetting the power rule factors $2$ and $3$.
+      - >-
+        Giving a single polynomial such as $(t - 1)^2$; it misses $(t - 1)^2 t$, which is also in $H$. There are two free variables, so two basis vectors.
+    verify:
+      type: matrix
+      op: basis
+      space: 'null'
+      A: [[1, 1, 1, 1], [0, 1, 2, 3]]
+      answer: [[1, -2, 1, 0], [2, -3, 0, 1]]
+
+  - id: linalg.bases.p09
+    difficulty: 3
+    statement: 'A four-joint robot arm has joint-rate to hand-velocity map $\mathbf v = J\dot{\boldsymbol\theta}$ with $J = \begin{bmatrix} 1 & 1 & 1 & 0 \\ 0 & 1 & 1 & 1 \\ 1 & 2 & 2 & 1 \end{bmatrix}$. Find a basis for $\operatorname{Nul} J$ (the self-motions: joint motions that leave the hand still) and a basis for $\operatorname{Col} J$ (the hand velocities the arm can produce).'
+    hints:
+      - >-
+        Row reduce $J$ once; read the pivot columns and the free variables.
+      - >-
+        Row 3 of $J$ is the sum of rows 1 and 2.
+    steps:
+      - math: 'J \sim \begin{bmatrix} 1 & 0 & 0 & -1 \\ 0 & 1 & 1 & 1 \\ 0 & 0 & 0 & 0 \end{bmatrix}'
+        why: Pivots in columns 1 and 2; free variables $\dot\theta_3, \dot\theta_4$.
+        check:
+          type: matrix
+          op: rref
+          A: [[1, 1, 1, 0], [0, 1, 1, 1], [1, 2, 2, 1]]
+          answer: [[1, 0, 0, -1], [0, 1, 1, 1], [0, 0, 0, 0]]
+      - math: '\dot{\boldsymbol\theta} = \dot\theta_3(0, -1, 1, 0) + \dot\theta_4(1, -1, 0, 1)'
+        why: $\dot\theta_1 = \dot\theta_4$ and $\dot\theta_2 = -\dot\theta_3 - \dot\theta_4$.
+        check:
+          type: matrix
+          op: basis
+          space: 'null'
+          A: [[1, 1, 1, 0], [0, 1, 1, 1], [1, 2, 2, 1]]
+          answer: [[0, -1, 1, 0], [1, -1, 0, 1]]
+      - math: '\operatorname{Col} J = \operatorname{Span}\lbrace (1, 0, 1),\ (1, 1, 2) \rbrace'
+        why: Columns 1 and 2 of $J$ itself.
+    answer: '$\operatorname{Nul} J$ has basis $\lbrace (0, -1, 1, 0), (1, -1, 0, 1) \rbrace$; $\operatorname{Col} J$ has basis $\lbrace (1, 0, 1), (1, 1, 2) \rbrace$. The hand can only move within the plane $v_3 = v_1 + v_2$, and there is a 2-parameter family of self-motions.'
+    commonMistakes:
+      - >-
+        Taking $(1, 0, 0)$ and $(0, 1, 0)$ from the reduced form as a basis of $\operatorname{Col} J$; those vectors are not even reachable hand velocities.
+      - >-
+        Expecting four independent columns because the arm has four joints; three outputs allow at most three pivots, and here there are only two.
+    verify:
+      type: matrix
+      op: basis
+      space: col
+      A: [[1, 1, 1, 0], [0, 1, 1, 1], [1, 2, 2, 1]]
+      answer: [[1, 0, 1], [1, 1, 2]]
+
+  - id: linalg.bases.p10
+    difficulty: 3
+    statement: 'For which real $k$ is $\lbrace (1, 2, k),\ (0, 1, 1),\ (k, 0, 1) \rbrace$ a basis of $\mathbb R^3$?'
+    hints:
+      - >-
+        Three vectors form a basis of $\mathbb R^3$ exactly when the matrix with them as columns has nonzero determinant.
+      - >-
+        Expand along row 1 of $\begin{bmatrix} 1 & 0 & k \\ 2 & 1 & 0 \\ k & 1 & 1 \end{bmatrix}$.
+    steps:
+      - math: '\det = 1(1 - 0) - 0 + k(2 - k) = -k^2 + 2k + 1'
+        why: Cofactor expansion along row 1.
+        check:
+          type: matrix
+          op: equal
+          expr: 'Matrix([[1, 0, k], [2, 1, 0], [k, 1, 1]]).det()'
+          answer: '-k**2 + 2*k + 1'
+      - math: 'k^2 - 2k - 1 = 0 \implies k = 1 \pm \sqrt2'
+        why: Quadratic formula.
+    answer: 'It is a basis for every real $k$ except $k = 1 + \sqrt2$ and $k = 1 - \sqrt2$.'
+    commonMistakes:
+      - >-
+        Answering with the values $k = 1 \pm \sqrt2$ themselves; those are exactly where the set fails.
+      - >-
+        Putting the vectors in rows and expanding a different matrix; that is fine (transpose has the same determinant), as long as you are consistent.
+    verify:
+      type: solve
+      var: k
+      equation: '-k**2 + 2*k + 1 = 0'
+      solutions: ['1 + sqrt(2)', '1 - sqrt(2)']

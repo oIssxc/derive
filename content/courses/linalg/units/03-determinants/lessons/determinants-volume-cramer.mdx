@@ -1,8 +1,154 @@
 ---
 id: linalg.determinants-volume-cramer
 title: Cramer's rule, volume and the adjugate
-status: planned
+status: ready
 prerequisites:
   - linalg.determinant-properties
 estMinutes: 30
+description: Use determinants to solve small systems with Cramer's rule, write the inverse with the adjugate, and measure areas and volumes and how a linear map scales them.
+summary:
+  - label: Cramer's rule
+    tex: 'x_i = \dfrac{\det A_i(\mathbf b)}{\det A}'
+  - label: Adjugate formula
+    tex: 'A^{-1} = \dfrac{1}{\det A}\operatorname{adj} A,\quad (\operatorname{adj} A)_{ij} = C_{ji}'
+  - label: Area and volume
+    tex: '\text{area or volume of the box on the columns of } A = \lvert \det A \rvert'
+  - label: Area scaling
+    tex: '\operatorname{area}(T(S)) = \lvert \det A \rvert \cdot \operatorname{area}(S)'
+  - label: Triangle and tetrahedron
+    tex: '\text{triangle} = \tfrac12 \lvert \det \rvert,\quad \text{tetrahedron} = \tfrac16 \lvert \det \rvert'
 ---
+
+## Determinants measure size
+
+The last two lessons said $\det A$ is a signed volume. Now we make that precise and put it to work.
+
+<Theorem name="Determinants as area and volume">
+If $A$ is $2 \times 2$, the parallelogram spanned by the columns of $A$ has area $\lvert \det A \rvert$. If $A$ is $3 \times 3$, the parallelepiped spanned by the columns of $A$ has volume $\lvert \det A \rvert$.
+</Theorem>
+
+Why is this true? Both sides follow the same rules. Row reduction (or column reduction) is a sequence of shears, swaps and stretches. A shear slides one edge along another and keeps the base and height, so the volume stays the same, just like the determinant. A stretch of one edge by $k$ multiplies the volume by $\lvert k \rvert$ and the determinant by $k$. A swap does not change the box at all, and only flips the sign of $\det$, which the absolute value ignores. At the end you reach a rectangular box whose volume is the product of its edge lengths, which is the product of the diagonal. So the two numbers agree at every step.
+
+A triangle is half a parallelogram, and a tetrahedron is one sixth of a parallelepiped. So for a triangle with vertices $P_0, P_1, P_2$ the area is $\tfrac12 \lvert \det[\,P_1 - P_0 \;\; P_2 - P_0\,] \rvert$, and a tetrahedron has volume $\tfrac16$ of the corresponding $3 \times 3$ determinant.
+
+## How a linear map scales area
+
+Let $T(\mathbf x) = A\mathbf x$. The unit square goes to the parallelogram on the columns of $A$, so its area is multiplied by $\lvert \det A \rvert$. Any region $S$ can be filled with tiny squares, and every tiny square is scaled by the same factor. So
+
+$$
+\operatorname{area}(T(S)) = \lvert \det A \rvert \cdot \operatorname{area}(S),
+$$
+
+and the same holds for volume in 3D. The sign of $\det A$ says whether $T$ keeps orientation ($+$) or mirrors it ($-$). Drag the matrix below and compare the shaded area with $\det A$.
+
+<MatrixTransform preset="general" />
+
+<KeyIdea>
+$\lvert \det A \rvert$ is the factor by which the map $\mathbf x \mapsto A\mathbf x$ multiplies every area (or volume). This is the same factor as the Jacobian in a change of variables from Calc 3: for a linear map, the Jacobian determinant is just $\det A$.
+</KeyIdea>
+
+## Cramer's rule
+
+Write $A_i(\mathbf b)$ for the matrix $A$ with column $i$ replaced by $\mathbf b$.
+
+<Theorem name="Cramer's rule">
+If $A$ is an invertible $n \times n$ matrix, the unique solution of $A\mathbf x = \mathbf b$ has entries
+
+$$
+x_i = \frac{\det A_i(\mathbf b)}{\det A}, \qquad i = 1, \dots, n.
+$$
+</Theorem>
+
+Here is the reason. Let $I_i(\mathbf x)$ be the identity with column $i$ replaced by $\mathbf x$. Then $A\, I_i(\mathbf x) = A_i(\mathbf b)$, because $A$ times column $i$ of $I_i(\mathbf x)$ is $A\mathbf x = \mathbf b$, and $A$ times the other columns gives the other columns of $A$. Expanding along row $i$ shows $\det I_i(\mathbf x) = x_i$. The product rule then gives $\det A \cdot x_i = \det A_i(\mathbf b)$.
+
+Cramer's rule is slow for big systems: it needs $n + 1$ determinants. Its value is that it gives a **formula**. You can read off one unknown without solving for the others, and you can see how the answer depends on a parameter such as a resistor value.
+
+## The adjugate and a formula for the inverse
+
+Apply Cramer's rule to $A\mathbf x = \mathbf e_j$. The solution is column $j$ of $A^{-1}$. Expanding $\det A_i(\mathbf e_j)$ down column $i$ leaves only the cofactor $C_{ji}$. So the $(i, j)$ entry of $A^{-1}$ is $C_{ji}/\det A$.
+
+<Definition term="Adjugate">
+The **adjugate** $\operatorname{adj} A$ is the transpose of the matrix of cofactors: $(\operatorname{adj} A)_{ij} = C_{ji}$. If $\det A \ne 0$, then
+
+$$
+A^{-1} = \frac{1}{\det A}\operatorname{adj} A.
+$$
+</Definition>
+
+For a $2 \times 2$ matrix this is the formula you already know: swap the diagonal, negate the off-diagonal, divide by $ad - bc$.
+
+<Callout kind="tip" title="Habits for this lesson">
+- **Replace a column, not a row**, when forming $A_i(\mathbf b)$. The right-hand side $\mathbf b$ goes into column $i$.
+- **Transpose the cofactor matrix.** The cofactor $C_{ji}$ goes in position $(i, j)$ of the adjugate. Forgetting the transpose is the classic adjugate error.
+- **Take absolute values for size.** A negative determinant means a flipped orientation, not a negative area.
+- **Use Cramer for $2 \times 2$, for one unknown, or for symbols.** For a numeric $4 \times 4$ system, row reduction is far less work.
+</Callout>
+
+## Worked examples
+
+<WorkedExample title="Mesh currents by Cramer's rule">
+A two-loop circuit has mesh equations $10i_1 - 4i_2 = 12$ and $-4i_1 + 6i_2 = 0$ (resistances in ohms, voltages in volts). Find the mesh currents.
+
+<Solution>
+The coefficient matrix is $R = \begin{bmatrix} 10 & -4 \\ -4 & 6 \end{bmatrix}$ with $\det R = 60 - 16 = 44$. Replace column 1, then column 2, by $\mathbf v = (12, 0)$:
+
+$$
+i_1 = \frac{\begin{vmatrix} 12 & -4 \\ 0 & 6 \end{vmatrix}}{44} = \frac{72}{44} = \frac{18}{11}\ \text{A}, \qquad
+i_2 = \frac{\begin{vmatrix} 10 & 12 \\ -4 & 0 \end{vmatrix}}{44} = \frac{48}{44} = \frac{12}{11}\ \text{A}.
+$$
+
+Check the second equation: $-4 \cdot \tfrac{18}{11} + 6 \cdot \tfrac{12}{11} = \tfrac{-72 + 72}{11} = 0$.
+</Solution>
+</WorkedExample>
+
+<WorkedExample title="An inverse by the adjugate">
+Find $A^{-1}$ for $A = \begin{bmatrix} 2 & 1 & 3 \\ 0 & 1 & -1 \\ 1 & 2 & 4 \end{bmatrix}$.
+
+<Solution>
+The nine cofactors, arranged by position, are
+
+$$
+\begin{bmatrix} C_{11} & C_{12} & C_{13} \\ C_{21} & C_{22} & C_{23} \\ C_{31} & C_{32} & C_{33} \end{bmatrix} = \begin{bmatrix} 6 & -1 & -1 \\ 2 & 5 & -3 \\ -4 & 2 & 2 \end{bmatrix}.
+$$
+
+For example, $C_{12} = -\begin{vmatrix} 0 & -1 \\ 1 & 4 \end{vmatrix} = -1$. Expanding along row 1 gives $\det A = 2(6) + 1(-1) + 3(-1) = 8$. Transpose the cofactor matrix and divide by $8$:
+
+$$
+A^{-1} = \frac18 \begin{bmatrix} 6 & 2 & -4 \\ -1 & 5 & 2 \\ -1 & -3 & 2 \end{bmatrix}.
+$$
+
+Check one entry of $AA^{-1}$: row 1 of $A$ times column 1 of the adjugate is $2(6) + 1(-1) + 3(-1) = 8$, and $8/8 = 1$.
+</Solution>
+</WorkedExample>
+
+<WorkedExample title="Area of a triangle on a circuit board">
+A triangular copper pour on a PCB has corners at $(1, 1)$, $(6, 3)$ and $(2, 7)$, in millimetres. Find its area.
+
+<Solution>
+Use edge vectors from the first corner: $(6, 3) - (1, 1) = (5, 2)$ and $(2, 7) - (1, 1) = (1, 6)$. Then
+
+$$
+\text{area} = \tfrac12 \left\lvert \det \begin{bmatrix} 5 & 1 \\ 2 & 6 \end{bmatrix} \right\rvert = \tfrac12 (30 - 2) = 14\ \text{mm}^2.
+$$
+</Solution>
+</WorkedExample>
+
+<WorkedExample title="How much a linear map stretches a disk">
+The map $T(\mathbf x) = A\mathbf x$ with $A = \begin{bmatrix} 2 & 1 \\ 1 & 3 \end{bmatrix}$ sends the unit disk to an ellipse. Find the area of the ellipse.
+
+<Solution>
+The unit disk has area $\pi$ and $\det A = 6 - 1 = 5$. So the ellipse has area $\lvert 5 \rvert \cdot \pi = 5\pi$. We did not need to find the axes of the ellipse.
+</Solution>
+</WorkedExample>
+
+<Callout kind="ee" title="Where these ideas show up">
+- **Circuit formulas.** Cramer's rule gives a closed form for one current or voltage in terms of component values. Symbolic circuit analysis tools and the transfer functions of small networks are built this way.
+- **Graphics and geometry.** Triangle area via a $2 \times 2$ determinant is the core test in rasterizers, mesh tools and PCB layout software; its sign tells whether a triangle is wound clockwise or counterclockwise.
+- **Finite elements and change of variables.** Field solvers for electromagnetics split space into tetrahedra; each element's volume and its Jacobian are $3 \times 3$ determinants.
+</Callout>
+
+## Further reading
+
+- Margalit and Rabinoff, *Interactive Linear Algebra*, [§4.3 Determinants and Volumes](https://textbooks.math.gatech.edu/ila/determinants-volumes.html): the volume theorem and how linear maps scale volume.
+- Margalit and Rabinoff, *Interactive Linear Algebra*, [§4.2 Cofactor Expansions](https://textbooks.math.gatech.edu/ila/determinants-cofactors.html): includes Cramer's rule and the inverse via cofactors.
+- [MIT OCW 18.06SC, Unit II: Cramer's rule, inverse matrix and volume (Strang)](https://ocw.mit.edu/courses/18-06sc-linear-algebra-fall-2011/): the lecture that ties these three ideas together.

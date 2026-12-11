@@ -1,9 +1,170 @@
 ---
 id: linalg.determinant-properties
 title: Properties of determinants
-status: planned
+status: ready
 prerequisites:
   - linalg.determinants-cofactor
   - linalg.matrix-inverse
 estMinutes: 30
+description: Track how each row operation changes a determinant, compute determinants fast by row reduction, and use the product, transpose and inverse rules.
+summary:
+  - label: Row operations
+    tex: '\text{replace: } \det \text{ unchanged};\ \text{swap: } \det \to -\det;\ \text{scale row by } k\text{: } \det \to k\det'
+  - label: By row reduction
+    tex: '\det A = (-1)^{r}\,(\text{product of the pivots of } U)'
+  - label: Product rule
+    tex: '\det(AB) = \det A \,\det B'
+  - label: Transpose and inverse
+    tex: '\det A^{\mathsf T} = \det A,\quad \det A^{-1} = \dfrac{1}{\det A}'
+  - label: Scalar multiple
+    tex: '\det(kA) = k^{n}\det A \quad (A \text{ is } n \times n)'
 ---
+
+## Three rules that define the determinant
+
+Cofactor expansion gives a formula, but it hides what the determinant really is. Think of $\det A$ as the **signed volume** of the box whose edges are the rows of $A$ (or the columns; we will see they give the same number). Three facts about volume pin it down completely:
+
+1. **The unit cube has volume 1:** $\det I = 1$.
+2. **Swapping two edges flips orientation:** swapping two rows changes the sign.
+3. **Volume is linear in each edge:** stretch one edge by $k$ and the volume is multiplied by $k$; split one edge as a sum and the volume splits too.
+
+Every property in this lesson follows from these three rules. In particular, if two rows are equal, swapping them changes nothing and also flips the sign, so $\det A = -\det A$, which forces $\det A = 0$. A box with two equal edges is flat.
+
+## How row operations change the determinant
+
+Row reduction uses three moves. Each has a fixed effect on the determinant.
+
+<Theorem name="Row operations and the determinant">
+Let $B$ be obtained from the square matrix $A$ by one row operation.
+
+- **Replacement** (add a multiple of one row to another): $\det B = \det A$.
+- **Interchange** (swap two rows): $\det B = -\det A$.
+- **Scaling** (multiply one row by $k$): $\det B = k \det A$.
+</Theorem>
+
+Why does replacement change nothing? By linearity in row $i$, adding $c$ times row $j$ to row $i$ gives $\det A$ plus $c$ times the determinant of a matrix with row $j$ appearing twice, and that second determinant is $0$. Geometrically, replacement is a **shear**: it slides one edge of the box parallel to another edge. Shears keep base and height, so they keep volume. Watch the area stay fixed in the widget as you shear the square.
+
+<MatrixTransform preset="shear" />
+
+## Computing a determinant by row reduction
+
+Row reduce $A$ to an echelon form $U$ using only replacements and interchanges. Replacements do nothing, each interchange flips the sign, and $U$ is triangular, so its determinant is the product of its diagonal. If you used $r$ interchanges,
+
+$$
+\det A = (-1)^{r}\, u_{11}u_{22}\cdots u_{nn}.
+$$
+
+For an invertible $A$, those diagonal entries are the pivots, all nonzero. For a singular $A$, some diagonal entry of $U$ is $0$ and $\det A = 0$. This is the method computers use: it costs about $\tfrac23 n^3$ operations instead of the $n!$ of cofactor expansion.
+
+<KeyIdea>
+Row reduce, keep a count of row swaps and any factors you pulled out of rows, then multiply the diagonal of the triangle. The determinant is zero exactly when row reduction produces a row of zeros, which is exactly when $A$ is not invertible.
+</KeyIdea>
+
+## The big algebraic rules
+
+<Theorem name="Multiplicative and transpose properties">
+For $n \times n$ matrices $A$ and $B$:
+
+- $\det(AB) = \det A \,\det B$.
+- $\det A^{\mathsf T} = \det A$.
+- If $A$ is invertible, $\det A^{-1} = 1/\det A$.
+- $\det(kA) = k^{n} \det A$.
+</Theorem>
+
+The product rule is the deep one. Geometrically, $AB$ means "do $B$, then do $A$". The map $B$ scales every volume by $\det B$, then $A$ scales the result by $\det A$, so the total scale factor is the product. The inverse rule follows at once: $\det A \det A^{-1} = \det I = 1$.
+
+The transpose rule means every statement about rows is also true about columns. So column swaps flip the sign, column replacements change nothing, and a column of zeros gives $\det A = 0$.
+
+The rule $\det(kA) = k^n \det A$ catches many people. Multiplying the whole matrix by $k$ multiplies **every** row by $k$, and each row pulls out its own factor of $k$.
+
+There is no sum rule: in general $\det(A + B) \ne \det A + \det B$.
+
+<Callout kind="tip" title="Habits that prevent sign errors">
+- **Log every operation as you go.** Write "swap: $\times(-1)$" or "factor 3 out of row 2: $\times 3$" next to the arrow, then combine them at the end.
+- **Replacement must be "row $i$ + $c$ row $j$".** If you replace row $i$ by $c$ times row $i$ plus something, you have also scaled row $i$ by $c$ and the determinant changes by $c$.
+- **$\det(kA) = k^n \det A$, not $k \det A$.** For a $3 \times 3$ matrix, $\det(2A) = 8 \det A$.
+- **Look for dependent rows or columns first.** Two proportional rows, or columns that add to zero, give $\det A = 0$ with no arithmetic.
+</Callout>
+
+## Worked examples
+
+<WorkedExample title="A 4 by 4 determinant by row reduction">
+Compute $\det A$ for
+
+$$
+A = \begin{bmatrix} 1 & 2 & -1 & 3 \\ 2 & 5 & 0 & 4 \\ -1 & 1 & 4 & 2 \\ 3 & 6 & -2 & 8 \end{bmatrix}.
+$$
+
+<Solution>
+Clear column 1 with replacements $R_2 - 2R_1$, $R_3 + R_1$, $R_4 - 3R_1$ (no change to the determinant):
+
+$$
+\begin{bmatrix} 1 & 2 & -1 & 3 \\ 0 & 1 & 2 & -2 \\ 0 & 3 & 3 & 5 \\ 0 & 0 & 1 & -1 \end{bmatrix}.
+$$
+
+Clear column 2 with $R_3 - 3R_2$, which gives row 3 $= (0, 0, -3, 11)$. Now swap rows 3 and 4 so that the pivot is $1$ (one swap, factor $-1$), then do $R_4 + 3R_3$:
+
+$$
+U = \begin{bmatrix} 1 & 2 & -1 & 3 \\ 0 & 1 & 2 & -2 \\ 0 & 0 & 1 & -1 \\ 0 & 0 & 0 & 8 \end{bmatrix}.
+$$
+
+One swap, so $\det A = (-1)^1 (1)(1)(1)(8) = -8$.
+</Solution>
+</WorkedExample>
+
+<WorkedExample title="Using the algebra rules">
+Let $A$ and $B$ be $3 \times 3$ with $\det A = 2$ and $\det B = -3$. Find $\det(AB)$, $\det(A^{-1}B^{\mathsf T})$, $\det(2A)$ and $\det(B^2 A^{-1})$.
+
+<Solution>
+Use the product rule and its friends one factor at a time:
+
+- $\det(AB) = (2)(-3) = -6$.
+- $\det(A^{-1}B^{\mathsf T}) = \dfrac12 \cdot (-3) = -\dfrac32$.
+- $\det(2A) = 2^3 \cdot 2 = 16$.
+- $\det(B^2A^{-1}) = (-3)^2 \cdot \dfrac12 = \dfrac92$.
+
+None of these needed the matrices themselves.
+</Solution>
+</WorkedExample>
+
+<WorkedExample title="A graphics pipeline">
+A 2D graphics engine maps a sprite by first rotating it by $30^\circ$, then scaling by $3$ horizontally and $2$ vertically, then applying the horizontal shear $\begin{bmatrix} 1 & 0.5 \\ 0 & 1 \end{bmatrix}$. A sprite covers $40$ square pixels. How many square pixels does it cover after the pipeline, and is it mirrored?
+
+<Solution>
+The combined matrix is $M = H S R$, so $\det M = \det H \det S \det R$. A rotation has determinant $\cos^2\theta + \sin^2\theta = 1$. The scaling $S = \begin{bmatrix} 3 & 0 \\ 0 & 2 \end{bmatrix}$ has determinant $6$. The shear is triangular with $1$ on the diagonal, so its determinant is $1$. Therefore
+
+$$
+\det M = 1 \cdot 6 \cdot 1 = 6.
+$$
+
+The sprite covers $6 \cdot 40 = 240$ square pixels. Since $\det M > 0$, it is not mirrored. We never multiplied the three matrices.
+</Solution>
+</WorkedExample>
+
+<WorkedExample title="A floating network is singular">
+Three nodes are joined by conductances, with no connection to ground. Nodal analysis gives
+
+$$
+G = \begin{bmatrix} 2 & -1 & -1 \\ -1 & 3 & -2 \\ -1 & -2 & 3 \end{bmatrix}.
+$$
+
+Show that $\det G = 0$ without expanding.
+
+<Solution>
+Each row sums to zero, because each diagonal entry is the total conductance at that node and the off-diagonal entries are minus the same conductances. Add columns 2 and 3 to column 1. These are column replacements, so the determinant does not change, and column 1 becomes all zeros. A matrix with a zero column has determinant $0$, so $\det G = 0$.
+
+Physically: raising all three node voltages by the same amount drives no current anywhere, so $G(1, 1, 1)^{\mathsf T} = \mathbf 0$ and the node voltages are not unique. Grounding one node removes that freedom.
+</Solution>
+</WorkedExample>
+
+<Callout kind="ee" title="Where these properties matter">
+- **Numerical software.** Every circuit simulator and every `det` routine computes determinants by LU factorization (row reduction), using the swap and replacement rules from this lesson.
+- **Cascaded systems.** Chaining linear stages multiplies their matrices, so the determinants multiply. Two-port networks made of resistors have transmission (ABCD) matrices with determinant $1$, so any cascade of them also has determinant $1$.
+- **Coordinate frames.** A rotation matrix from an IMU or robot arm must have determinant $+1$. A computed frame with determinant $-1$ means an axis is flipped, a common sensor wiring or calibration bug.
+</Callout>
+
+## Further reading
+
+- Margalit and Rabinoff, *Interactive Linear Algebra*, [§4.1 Determinants: Definition](https://textbooks.math.gatech.edu/ila/determinants-definitions-properties.html): the defining rules, row reduction and the product rule.
+- Boyd and Vandenberghe, [*VMLS*, ch. 10, matrix multiplication](https://web.stanford.edu/~boyd/vmls/): composition of linear maps and why products model cascaded systems.
+- [MIT OCW 18.06SC, Unit II: Properties of determinants (Strang)](https://ocw.mit.edu/courses/18-06sc-linear-algebra-fall-2011/): Strang's ten properties derived from the three rules.

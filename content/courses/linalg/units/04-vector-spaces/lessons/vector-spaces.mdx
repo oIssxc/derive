@@ -1,8 +1,157 @@
 ---
 id: linalg.vector-spaces
 title: Vector spaces
-status: planned
+status: ready
 prerequisites:
   - linalg.linear-independence
 estMinutes: 30
+description: See polynomials, matrices, signals and functions as vectors, learn the rules a set must follow to be a vector space, and carry span and independence over to these new spaces.
+summary:
+  - label: Vector space
+    tex: '\mathbf u + \mathbf v \in V,\ c\mathbf u \in V,\ \text{plus the usual algebra rules}'
+  - label: Polynomials
+    tex: '\mathbb P_n = \lbrace a_0 + a_1t + \cdots + a_nt^n \rbrace'
+  - label: Functions and signals
+    tex: '(f + g)(t) = f(t) + g(t),\quad (cf)(t) = c\,f(t)'
+  - label: Superposition
+    tex: 'L(y_1) = 0,\ L(y_2) = 0 \implies L(c_1y_1 + c_2y_2) = 0'
+  - label: Quick non-example test
+    tex: '\mathbf 0 \notin V \implies V \text{ is not a vector space}'
 ---
+
+## What makes something a vector?
+
+In $\mathbb R^n$ we did two things with vectors: we added them and we scaled them. Every idea so far (linear combinations, span, independence, solving $A\mathbf x = \mathbf b$) used only those two operations.
+
+Many other objects can be added and scaled in the same way:
+
+- **Polynomials.** $(1 + 2t) + (3 - t^2) = 4 + 2t - t^2$, and $5(1 + 2t) = 5 + 10t$.
+- **Matrices.** Add entry by entry, scale entry by entry.
+- **Functions.** The sum $f + g$ is the function whose value at $t$ is $f(t) + g(t)$. A voltage waveform $v(t)$ is a vector in this sense.
+- **Discrete-time signals.** A sampled signal $(\dots, y_{-1}, y_0, y_1, y_2, \dots)$ is added and scaled sample by sample.
+
+So we stop asking what a vector **is**, and ask only what you can **do** with it.
+
+<Definition term="Vector space">
+A **vector space** is a nonempty set $V$ of objects called vectors, with an addition and a scalar multiplication, such that for all $\mathbf u, \mathbf v, \mathbf w$ in $V$ and all scalars $c, d$:
+
+1. $\mathbf u + \mathbf v$ is in $V$ (closed under addition).
+2. $\mathbf u + \mathbf v = \mathbf v + \mathbf u$.
+3. $(\mathbf u + \mathbf v) + \mathbf w = \mathbf u + (\mathbf v + \mathbf w)$.
+4. There is a zero vector $\mathbf 0$ in $V$ with $\mathbf u + \mathbf 0 = \mathbf u$.
+5. Each $\mathbf u$ has a negative $-\mathbf u$ in $V$ with $\mathbf u + (-\mathbf u) = \mathbf 0$.
+6. $c\mathbf u$ is in $V$ (closed under scalar multiplication).
+7. $c(\mathbf u + \mathbf v) = c\mathbf u + c\mathbf v$.
+8. $(c + d)\mathbf u = c\mathbf u + d\mathbf u$.
+9. $c(d\mathbf u) = (cd)\mathbf u$.
+10. $1\mathbf u = \mathbf u$.
+</Definition>
+
+Ten rules look like a lot, but for the spaces in this course rules 2, 3 and 7 to 10 are inherited from ordinary arithmetic of numbers. The rules that can actually fail are the **closure** rules (1 and 6) and the existence of the **zero vector** (4).
+
+## The standard examples
+
+- $\mathbb R^n$, the model for everything else.
+- $\mathbb P_n$: all polynomials of degree at most $n$. The zero vector is the zero polynomial. Note "at most": the sum of two degree-2 polynomials can have degree 1.
+- $M_{m \times n}$: all $m \times n$ matrices. The zero vector is the zero matrix.
+- $C[a, b]$ or $C(\mathbb R)$: all continuous functions on an interval. The zero vector is the function that is $0$ everywhere.
+- $\mathbb S$: all discrete-time signals $(y_k)$, $k$ running over the integers. The zero vector is the all-zero signal.
+
+The widget below adds sine waves: each partial sum is a linear combination of the functions $\sin t, \sin 3t, \sin 5t, \dots$ in a function space. Fourier analysis is linear algebra in a space of functions.
+
+<FourierSeriesBuilder wave="square" n={5} />
+
+## Non-examples
+
+A set that breaks one rule is not a vector space. The fastest tests:
+
+- **Is $\mathbf 0$ in it?** The line $y = 2x + 1$ in $\mathbb R^2$ misses the origin, so it is not a vector space.
+- **Does scaling by $-1$ leave the set?** The first quadrant $x \ge 0, y \ge 0$ contains $(1, 2)$ but not $-1(1, 2)$.
+- **Does adding leave the set?** Polynomials of degree **exactly** 2 are not closed: $(t^2 + t) + (-t^2) = t$.
+
+## Span and independence carry over
+
+Since only addition and scaling are needed, the definitions from Unit 1 work word for word in any vector space. A **linear combination** of $\mathbf v_1, \dots, \mathbf v_p$ is $c_1\mathbf v_1 + \cdots + c_p\mathbf v_p$. The **span** is the set of all such combinations. The set is **linearly independent** if $c_1\mathbf v_1 + \cdots + c_p\mathbf v_p = \mathbf 0$ forces every $c_i = 0$.
+
+To compute, turn the new objects into columns of numbers. A polynomial $a_0 + a_1t + a_2t^2$ becomes $(a_0, a_1, a_2)$, and two polynomials are equal exactly when their coefficients match. Then you row reduce as usual. For functions, an equation $c_1f_1 + c_2f_2 = 0$ must hold for **every** $t$, so you can plug in several values of $t$ to get equations for the $c_i$.
+
+<KeyIdea>
+A vector space is any set where adding and scaling make sense and never take you outside the set. Polynomials, matrices, functions and signals all qualify. Every tool from $\mathbb R^n$ works in them, and you compute by converting each vector to its list of coefficients.
+</KeyIdea>
+
+## Superposition is closure
+
+For a linear differential equation such as $q^{\prime\prime} + \omega^2 q = 0$, if $q_1$ and $q_2$ are solutions then so is $c_1q_1 + c_2q_2$, because derivatives respect sums and constant multiples. That is exactly closure under addition and scaling. So the **solution set of a linear homogeneous equation is a vector space**. Engineers call this fact the superposition principle.
+
+<Callout kind="tip" title="Habits for checking a vector space">
+- **Check the zero vector first.** If $\mathbf 0$ is missing, you are done: not a vector space.
+- **Test closure with specific vectors.** To show a rule fails, one concrete counterexample is enough; to show it holds, argue for arbitrary vectors.
+- **Match coefficients for polynomials.** $p = q$ means equal coefficients of $1, t, t^2, \dots$, which gives a linear system.
+- **For functions, equal means equal for every $t$.** Plugging in a few values of $t$ gives necessary conditions; an identity like $\sin^2 t + \cos^2 t = 1$ shows dependence.
+</Callout>
+
+## Worked examples
+
+<WorkedExample title="A linear combination of polynomials">
+In $\mathbb P_2$, write $q(t) = 3 + 2t - t^2$ as a combination of $p_1 = 1$, $p_2 = 1 + t$ and $p_3 = 1 + t + t^2$.
+
+<Solution>
+Set $q = c_1p_1 + c_2p_2 + c_3p_3 = (c_1 + c_2 + c_3) + (c_2 + c_3)t + c_3t^2$ and match coefficients:
+
+$$
+c_1 + c_2 + c_3 = 3, \qquad c_2 + c_3 = 2, \qquad c_3 = -1.
+$$
+
+Back substitution gives $c_3 = -1$, $c_2 = 3$, $c_1 = 1$. Check: $1 + 3(1 + t) - (1 + t + t^2) = 3 + 2t - t^2$.
+</Solution>
+</WorkedExample>
+
+<WorkedExample title="Is this set a vector space?">
+Let $H$ be the set of polynomials $p$ in $\mathbb P_2$ with $p(0) = 1$. Is $H$ a vector space under the usual operations?
+
+<Solution>
+The zero polynomial has value $0$ at $t = 0$, not $1$, so $\mathbf 0$ is not in $H$. Closure fails as well: $p = 1 + t$ is in $H$, but $2p$ has $2p(0) = 2$. So $H$ is not a vector space. (The set with $p(0) = 0$ instead **is** one; the next lesson shows how to check such sets quickly.)
+</Solution>
+</WorkedExample>
+
+<WorkedExample title="Superposition in an LC circuit">
+The charge on the capacitor of an ideal LC circuit with $\omega = 2$ rad/s satisfies $q^{\prime\prime} + 4q = 0$. The functions $\cos 2t$ and $\sin 2t$ are solutions. Find the solution with $q(0) = 2$ and $q^{\prime}(0) = 6$.
+
+<Solution>
+The solution set is a vector space, so $q = c_1\cos 2t + c_2\sin 2t$ is a solution for any $c_1, c_2$. Then $q(0) = c_1 = 2$ and $q^{\prime}(t) = -2c_1\sin 2t + 2c_2\cos 2t$, so $q^{\prime}(0) = 2c_2 = 6$ and $c_2 = 3$:
+
+$$
+q(t) = 2\cos 2t + 3\sin 2t.
+$$
+
+Finding a solution became finding coordinates in the span of two basis functions.
+</Solution>
+</WorkedExample>
+
+<WorkedExample title="Independent functions">
+Show that $\sin t$ and $\cos t$ are linearly independent in $C(\mathbb R)$, but that $1$, $\cos^2 t$ and $\sin^2 t$ are dependent.
+
+<Solution>
+Suppose $c_1\sin t + c_2\cos t = 0$ for every $t$. At $t = 0$ this gives $c_2 = 0$. At $t = \pi/2$ it gives $c_1 = 0$. Only the trivial combination works, so the pair is independent.
+
+For the second set, the identity $\cos^2 t + \sin^2 t = 1$ gives
+
+$$
+1 \cdot 1 - 1 \cdot \cos^2 t - 1 \cdot \sin^2 t = 0 \quad \text{for every } t,
+$$
+
+a nontrivial combination equal to the zero function. So the set is dependent.
+</Solution>
+</WorkedExample>
+
+<Callout kind="ee" title="Vector spaces in EE">
+- **Superposition.** Every linear circuit obeys it: the response to a sum of inputs is the sum of the responses. That is the statement that inputs and outputs live in vector spaces and the circuit is a linear map between them.
+- **Signals as vectors.** A sampled audio clip of $N$ samples is a vector in $\mathbb R^N$; an analog waveform is a vector in a function space. Filtering, mixing and Fourier analysis are all linear algebra on these vectors.
+- **Polynomial models.** Calibration curves, interpolation and filter transfer functions use the polynomial space $\mathbb P_n$, where a model is just its coefficient vector.
+</Callout>
+
+## Further reading
+
+- Margalit and Rabinoff, *Interactive Linear Algebra*, [§2.6 Subspaces](https://textbooks.math.gatech.edu/ila/subspaces.html): the closure rules in $\mathbb R^n$, which are the heart of the general definition.
+- Boyd and Vandenberghe, [*VMLS*, ch. 1, vectors](https://web.stanford.edu/~boyd/vmls/): signals, time series and polynomial coefficients as vectors, with many applied examples.
+- [MIT OCW 18.06SC, Unit I: Vector spaces and subspaces (Strang)](https://ocw.mit.edu/courses/18-06sc-linear-algebra-fall-2011/): Strang's introduction to vector spaces, including spaces of matrices and functions.
