@@ -76,3 +76,9 @@ test('Physics 1 is complete: 7 units, 43 ready topics, a review per unit', () =>
   expect(topics).toHaveLength(43);
   expect(unitsWithReview).toHaveLength(7);
 });
+
+test('Physics 2 is complete: 7 units, 39 ready topics, a review per unit', () => {
+  const { topics, unitsWithReview } = course('physics2');
+  expect(topics).toHaveLength(39);
+  expect(unitsWithReview).toHaveLength(7);
+});

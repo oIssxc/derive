@@ -456,6 +456,9 @@ case("quantity: wrong units caught even when the number matches",
 case("quantity: dimensionally inconsistent formula",
      {**Q, "expr": "v/(mu*g)", "answer": "3.64 s"},
      {**Q, "expr": "v/(mu*g) + v", "answer": "3.64 s"})
+case("quantity: milliradians (Rayleigh resolution)",
+     {"type": "quantity", "given": {"lam": "550 nm", "D": "5.0 mm"}, "expr": "1.22*lam/D", "answer": "0.134 mrad"},
+     {"type": "quantity", "given": {"lam": "550 nm", "D": "5.0 mm"}, "expr": "1.22*lam/D", "answer": "0.134 rad"})
 case("quantity: prefixes and derived units (capacitor energy)",
      {"type": "quantity", "given": {"C": "47 uF", "V": "12 V"}, "expr": "C*V**2/2", "answer": "3.38 mJ"},
      {"type": "quantity", "given": {"C": "47 uF", "V": "12 V"}, "expr": "C*V**2/2", "answer": "3.38 J"})

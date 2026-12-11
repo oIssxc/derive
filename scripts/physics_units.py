@@ -121,6 +121,8 @@ for _name, _val in {**_BASE, **_DERIVED}.items():
         UNITS.setdefault(_p + _name, _f * _val)
 UNITS["kg"] = Md
 UNITS.update(_SPECIAL)
+UNITS["mrad"] = sp.Rational(1, 1000)  # milliradian (beam divergence, resolution)
+UNITS["urad"] = sp.Rational(1, 10**6)
 UNITS["µ"] = sp.Rational(1, 10**6)  # only used after µ-prefix rewriting
 
 CONSTANTS: dict[str, sp.Expr] = {
