@@ -355,6 +355,22 @@ Numeric physics problems use `type: quantity` (implemented in `scripts/physics_u
 - Multi-part problems use `multi` with one `quantity` part per answer. Symbolic derivations use the math types (`equal`, `derivative`, `antiderivative`, `ode`, ...).
 - Avoid the names `E`, `I`, `S` (constants or functions in SymPy) and `lambda` as given symbols: write `Ef`, `I0`, `lam`.
 
+## Probability and statistics problems
+
+`scripts/stats_funcs.py` adds distribution functions to every verify expression (`value`, `quantity`, step `check:`). They evaluate to numbers once their arguments are numbers. Quantiles take the **lower-tail** probability.
+
+| Function | Meaning |
+| --- | --- |
+| `zcdf(z)`, `zinv(p)` | standard normal CDF Φ and quantile (`zinv(0.975)` = 1.960). `Phi` stays a free symbol (magnetic flux). |
+| `normcdf(x, mu, sigma)`, `norminv(p, mu, sigma)` | normal with mean and SD (units allowed in `quantity`) |
+| `tcdf(t, df)`, `tinv(p, df)` | Student t (`tinv(0.975, 9)` = 2.262) |
+| `chi2cdf(x, k)`, `chi2inv(p, k)` | chi-square |
+| `fcdf(x, d1, d2)`, `finv(p, d1, d2)` | F distribution |
+| `binompmf(k, n, p)`, `binomcdf(k, n, p)` | binomial P(X = k), P(X <= k) |
+| `poisspmf(k, lam)`, `poisscdf(k, lam)` | Poisson |
+
+Exact counting answers (`binomial(10, 3)`, `factorial(5)`, fractions) use `value` with no `tol`. Answers read from a normal or t table are rounded, so use `quantity` (0.6% default tolerance) or `value` with an explicit small `tol` (half a unit of the last shown digit). Sums are written with `Sum(k*binompmf(k, n, p), (k, 0, n))` or expanded by hand.
+
 ## Lesson widgets
 
 Widgets are React components registered in `src/widgets/registry.ts` and usable by name in any lesson:

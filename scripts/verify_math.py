@@ -90,6 +90,11 @@ _FUNCS: dict[str, Any] = {
     "Interval": sp.Interval, "atan2": sp.atan2, "Union": sp.Union, "FiniteSet": sp.FiniteSet, "EmptySet": sp.S.EmptySet,
 }
 
+# Probability distributions (Phi, tinv, chi2inv, binomcdf, ...): see stats_funcs.py
+from stats_funcs import FUNCS as _STATS_FUNCS  # noqa: E402
+
+_FUNCS.update(_STATS_FUNCS)
+
 _symbol_cache: dict[str, sp.Symbol] = {}
 
 

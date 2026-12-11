@@ -107,6 +107,22 @@ case("equal modConstant",
 case("value",
      {"type": "value", "expr": "atan(2) - pi/4", "value": "0.3217505544"},
      {"type": "value", "expr": "atan(2) - pi/4", "value": "0.33"})
+# --- probability distributions (scripts/stats_funcs.py)
+case("stats: t critical value (95%, df 9)",
+     {"type": "value", "expr": "tinv(0.975, 9)", "value": "2.262", "tol": 0.0005},
+     {"type": "value", "expr": "tinv(0.975, 9)", "value": "1.960", "tol": 0.0005})
+case("stats: normal CDF and quantile round-trip",
+     {"type": "value", "expr": "zcdf(zinv(0.9))", "value": "0.9"},
+     {"type": "value", "expr": "zcdf(1.645)", "value": "0.90"})
+case("stats: chi-square and F quantiles",
+     {"type": "value", "expr": "chi2inv(0.95, 10) + finv(0.95, 3, 10)", "value": "22.0153", "tol": 0.0001},
+     {"type": "value", "expr": "chi2inv(0.95, 10)", "value": "16.92"})
+case("stats: binomial and Poisson CDFs",
+     {"type": "value", "expr": "binomcdf(2, 10, 1/10) - poisscdf(1, 1) + poisspmf(0, 1)", "value": "0.5619", "tol": 0.0001},
+     {"type": "value", "expr": "binomcdf(2, 10, 1/10)", "value": "0.07"})
+case("stats: quantity with a normal model (dimensionless probability)",
+     {"type": "quantity", "given": {"mu": "5.00 V", "s": "0.05 V", "x": "5.10 V"}, "expr": "1 - normcdf(x, mu, s)", "answer": "0.0228"},
+     {"type": "quantity", "given": {"mu": "5.00 V", "s": "0.05 V", "x": "5.10 V"}, "expr": "1 - normcdf(x, mu, s)", "answer": "0.0455"})
 case("derivative",
      {"type": "derivative", "var": "x", "f": "x**2*sin(x)", "answer": "2*x*sin(x) + x**2*cos(x)"},
      {"type": "derivative", "var": "x", "f": "x**2*sin(x)", "answer": "2*x*cos(x)"})

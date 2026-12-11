@@ -588,13 +588,102 @@ maxwell | Closing: vector calculus and Maxwell's equations | stokes-theorem, div
   },
   {
     id: 'probstats',
-    title: 'Probability & Statistics',
+    title: 'Probability & Statistics for Engineers',
     shortTitle: 'Prob & Stats',
-    description: 'Planned: probability, random variables, distributions and statistical inference for engineers.',
+    description: 'Calculus-based probability, random variables, distributions, sampling, inference, regression, reliability and noise, at the level of Montgomery & Runger and MIT 18.05.',
     color: '#F7E08A',
     order: 9,
-    status: 'planned',
-    units: [],
+    status: 'active',
+    units: [
+      {
+        folder: '01-probability',
+        title: 'Probability foundations',
+        description: 'Sample spaces, counting, the axioms, conditional probability, independence and Bayes.',
+        topics: `
+sample-spaces-events | Sample spaces, events and set operations | precalc.binomial-theorem
+counting | Counting: permutations and combinations | sample-spaces-events
+probability-axioms | Probability axioms and rules | sample-spaces-events
+conditional-probability | Conditional probability and the multiplication rule | probability-axioms, counting
+independence | Independence and system reliability | conditional-probability
+bayes-theorem | Total probability and Bayes' theorem | conditional-probability`,
+      },
+      {
+        folder: '02-discrete-rvs',
+        title: 'Discrete random variables',
+        description: 'PMFs and CDFs, expectation and variance, and the binomial, geometric, hypergeometric and Poisson families.',
+        topics: `
+discrete-rvs | Discrete random variables, PMFs and CDFs | probability-axioms
+expectation-variance | Expected value and variance | discrete-rvs
+binomial-distribution | The binomial distribution | expectation-variance, counting, independence
+geometric-negative-binomial | Geometric and negative binomial distributions | binomial-distribution, calc2.series-basics
+hypergeometric | The hypergeometric distribution and sampling without replacement | binomial-distribution
+poisson-distribution | The Poisson distribution and the Poisson process | binomial-distribution, calc2.taylor-maclaurin`,
+      },
+      {
+        folder: '03-continuous-rvs',
+        title: 'Continuous random variables',
+        description: 'PDFs and CDFs, uniform, exponential, normal, gamma and Weibull models, and functions of a random variable.',
+        topics: `
+continuous-rvs | Continuous random variables, PDFs and CDFs | discrete-rvs, calc2.probability
+continuous-expectation | Expectation, variance and moments of continuous variables | continuous-rvs, expectation-variance, calc2.ibp
+uniform-exponential | Uniform and exponential distributions | continuous-expectation, poisson-distribution
+normal-distribution | The normal distribution | continuous-expectation
+normal-approximation | Normal approximation to the binomial and Poisson | normal-distribution, binomial-distribution
+gamma-weibull | Gamma and Weibull distributions and lifetime models | uniform-exponential
+functions-of-rvs | Functions of a random variable | continuous-rvs, calc1.chain-rule`,
+      },
+      {
+        folder: '04-joint-distributions',
+        title: 'Joint distributions',
+        description: 'Joint, marginal and conditional distributions, covariance and correlation, linear combinations and sums.',
+        topics: `
+joint-discrete | Joint and marginal distributions (discrete) | discrete-rvs
+joint-continuous | Joint densities, marginals and conditionals | joint-discrete, continuous-rvs, calc3.double-integrals-general
+independent-rvs | Independent random variables | joint-continuous, independence
+covariance-correlation | Covariance and correlation | joint-continuous, continuous-expectation
+linear-combinations | Linear combinations: means, variances and error propagation | covariance-correlation
+sums-of-rvs | Sums of random variables, convolution and moment generating functions | independent-rvs, linear-combinations`,
+      },
+      {
+        folder: '05-sampling-estimation',
+        title: 'Sampling, limit theorems and estimation',
+        description: 'Descriptive statistics, sampling distributions, the law of large numbers, the central limit theorem and point estimation.',
+        topics: `
+descriptive-statistics | Descriptive statistics and data displays | expectation-variance
+sampling-distributions | Random samples and sampling distributions | descriptive-statistics, linear-combinations
+law-large-numbers | Chebyshev's inequality and the law of large numbers | sampling-distributions
+central-limit-theorem | The central limit theorem | sampling-distributions, normal-distribution
+t-chi-square-f | The t, chi-square and F distributions | central-limit-theorem, gamma-weibull
+point-estimation | Point estimation: bias, variance and MSE | sampling-distributions
+maximum-likelihood | Maximum likelihood and method of moments | point-estimation, calc1.optimization, calc1.log-differentiation`,
+      },
+      {
+        folder: '06-inference',
+        title: 'Statistical inference',
+        description: 'Confidence intervals, hypothesis tests, P-values, power, two-sample comparisons and goodness of fit.',
+        topics: `
+ci-mean | Confidence intervals for a mean | central-limit-theorem, t-chi-square-f
+ci-proportion-variance | Confidence intervals for a proportion and a variance | ci-mean
+hypothesis-testing | Hypothesis testing: the framework | ci-mean
+tests-mean-proportion | Tests on a mean and a proportion | hypothesis-testing
+p-values-power | P-values, errors, power and sample size | tests-mean-proportion
+two-sample-inference | Comparing two means and two proportions | tests-mean-proportion
+goodness-of-fit | Chi-square goodness of fit and contingency tables | hypothesis-testing, t-chi-square-f`,
+      },
+      {
+        folder: '07-regression-engineering',
+        title: 'Regression and engineering applications',
+        description: 'Least-squares regression and its inference, quality control, reliability, random signals and noise, and Monte Carlo simulation.',
+        flags: ['important-ee'],
+        topics: `
+simple-linear-regression | Simple linear regression and least squares | covariance-correlation, descriptive-statistics, calc3.extrema
+regression-inference | Inference in regression and residual analysis | simple-linear-regression, ci-mean
+statistical-process-control | Statistical process control and control charts | sampling-distributions, hypothesis-testing
+reliability-engineering | Reliability engineering: failure rates and system reliability | gamma-weibull, independence
+random-signals-noise | Random signals and noise: SNR, thermal noise and bit errors | normal-distribution, sums-of-rvs
+monte-carlo | Monte Carlo simulation and error propagation | law-large-numbers, linear-combinations`,
+      },
+    ],
   },
   {
     id: 'physics1',
