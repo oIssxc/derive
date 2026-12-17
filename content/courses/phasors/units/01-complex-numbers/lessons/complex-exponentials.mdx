@@ -1,8 +1,152 @@
 ---
 id: phasors.complex-exponentials
 title: Complex exponentials and the s-plane
-status: planned
+status: ready
 prerequisites:
   - phasors.polar-exponential-form
 estMinutes: 30
+description: Use the complex exponential e^{st} with s = σ + jω to describe growing, decaying and oscillating signals at once, connect it to the natural response of circuits, and read signals off the s-plane.
+summary:
+  - label: Complex frequency
+    tex: 's = \sigma + j\omega,\qquad e^{st} = e^{\sigma t}(\cos\omega t + j\sin\omega t)'
+  - label: Damped sinusoid from a complex exponential
+    tex: '\operatorname{Re}\{A e^{st}\} = \lvert A \rvert e^{\sigma t}\cos(\omega t + \phi),\quad A = \lvert A \rvert\angle\phi'
+  - label: Conjugate pair gives a real signal
+    tex: 'A e^{st} + A^{*}e^{s^{*}t} = 2\lvert A \rvert e^{\sigma t}\cos(\omega t + \phi)'
+  - label: Derivative becomes multiplication
+    tex: '\frac{d}{dt}e^{st} = s\,e^{st}'
+  - label: Time constant and damped frequency
+    tex: '\tau = -\frac{1}{\sigma}\ (\sigma < 0),\qquad \omega_d = \lvert\omega\rvert'
 ---
+
+## One exponent, two behaviours
+
+So far $e^{j\theta}$ has had a purely imaginary exponent, which keeps it on the unit circle. Let the exponent be any complex number times time. Write the **complex frequency**
+
+$$
+s = \sigma + j\omega,
+$$
+
+with $\sigma$ in nepers per second ($\text{s}^{-1}$) and $\omega$ in radians per second. Then the exponent rule splits $e^{st}$ into two factors:
+
+$$
+e^{st} = e^{\sigma t}\,e^{j\omega t} = e^{\sigma t}(\cos\omega t + j\sin\omega t).
+$$
+
+The factor $e^{j\omega t}$ spins around the unit circle $\omega$ radians every second. The factor $e^{\sigma t}$ is an ordinary real exponential that stretches or shrinks the arrow. Together the tip traces a **spiral**: inward if $\sigma < 0$, outward if $\sigma > 0$, a circle if $\sigma = 0$. One complex number $s$ encodes both how fast a signal oscillates and how fast it dies out or blows up.
+
+## Real signals from complex exponentials
+
+Measured voltages are real. Take the real part, and allow a complex amplitude $A = \lvert A \rvert\angle\phi$ to set the size and starting phase:
+
+$$
+\operatorname{Re}\{A e^{st}\} = \operatorname{Re}\{\lvert A \rvert e^{\sigma t} e^{j(\omega t + \phi)}\} = \lvert A \rvert e^{\sigma t}\cos(\omega t + \phi).
+$$
+
+<Definition term="Damped sinusoid">
+A **damped sinusoid** is $x(t) = M e^{\sigma t}\cos(\omega t + \phi)$ with $\sigma < 0$. The curves $\pm M e^{\sigma t}$ form its **envelope**; the **time constant** $\tau = -1/\sigma$ is how long the envelope takes to fall to $e^{-1} \approx 37\%$; and $\omega$ is the **damped frequency** $\omega_d$ of the oscillation.
+</Definition>
+
+Every familiar signal is a special case. With $\omega = 0$, $s$ is real and $e^{st}$ is a plain exponential (an RC discharge). With $\sigma = 0$, $s = j\omega$ and you get a steady sinusoid, the case that phasor analysis handles. With both nonzero you get the ringing of a struck bell, a plucked string or an underdamped RLC circuit.
+
+Another way to get a real signal is to add a conjugate pair. Since $(Ae^{st})^{*} = A^{*}e^{s^{*}t}$, the sum of a term and its conjugate is twice its real part:
+
+$$
+A e^{st} + A^{*} e^{s^{*}t} = 2\lvert A \rvert e^{\sigma t}\cos(\omega t + \phi).
+$$
+
+This is why the complex roots of a real characteristic equation always come in conjugate pairs and still produce real responses.
+
+## Why e^{st} solves circuit equations
+
+The key property is that differentiating $e^{st}$ just multiplies it by $s$:
+
+$$
+\frac{d}{dt}e^{st} = s\,e^{st}, \qquad \frac{d^2}{dt^2}e^{st} = s^2 e^{st}.
+$$
+
+Put $v(t) = e^{st}$ into a constant-coefficient differential equation and every derivative turns into a power of $s$; the factor $e^{st}$ cancels. What is left is a polynomial, the **characteristic equation**, whose roots are the allowed values of $s$. For a source-free series RLC circuit, KVL gives
+
+$$
+L\frac{d^2 i}{dt^2} + R\frac{di}{dt} + \frac{1}{C}i = 0 \quad\Longrightarrow\quad s^2 + \frac{R}{L}s + \frac{1}{LC} = 0.
+$$
+
+When the roots are complex, $s = \sigma \pm j\omega_d$, the natural response is a damped sinusoid with exactly that $\sigma$ and $\omega_d$. This is the same calculation as in differential equations, now read with complex numbers.
+
+<KeyIdea>The exponential $e^{st}$ with $s = \sigma + j\omega$ is the one signal that keeps its shape when differentiated. Its real part is a sinusoid at $\omega$ rad/s inside an exponential envelope $e^{\sigma t}$. The real part $\sigma$ of $s$ sets growth or decay; the imaginary part $\omega$ sets oscillation.</KeyIdea>
+
+## The s-plane
+
+Plot $s$ as a point: $\sigma$ across, $j\omega$ up. That is the **s-plane**, and position tells you the signal at a glance.
+
+- **Left half** ($\sigma < 0$): decaying. Further left means faster decay (shorter $\tau$).
+- **Right half** ($\sigma > 0$): growing without bound. A circuit with a natural frequency here is unstable.
+- **Imaginary axis** ($\sigma = 0$): steady oscillation at $\omega$. This is where phasors and frequency response live.
+- **Height** $\lvert\omega\rvert$ is the oscillation frequency; points on the real axis do not oscillate.
+
+The roots of a circuit's characteristic equation are called its **poles**. Move the conjugate pair below and watch the impulse response change from slow ringing to fast decay to growth.
+
+<PoleZeroExplorer mode="complex" />
+
+<Callout kind="tip" title="Habits for complex exponentials">
+- Keep $\sigma$ in $\text{s}^{-1}$ and $\omega$ in rad/s. Convert to hertz only at the end: $f = \omega/2\pi$.
+- The sign of $\sigma$ decides stability. Check it before anything else.
+- Real signals need conjugate pairs. If a root $\sigma + j\omega$ appears, so does $\sigma - j\omega$, and the response has a single real cosine.
+- Count time constants: the envelope falls to about $5\%$ after $3\tau$ and $1\%$ after $4.6\tau$.
+</Callout>
+
+## Worked examples
+
+<WorkedExample title="Reading a signal from s">
+Describe $x(t) = \operatorname{Re}\{e^{st}\}$ for $s = -2 + j10\ \text{s}^{-1}$, and evaluate it at $t = 0.5$ s.
+
+<Solution>
+$\operatorname{Re}\{e^{(-2 + j10)t}\} = e^{-2t}\cos 10t$. It oscillates at $\omega_d = 10$ rad/s (about $1.59$ Hz) inside an envelope with time constant $\tau = 1/2 = 0.5$ s. At $t = 0.5$ s,
+
+$$
+x(0.5) = e^{-1}\cos 5 \approx 0.3679 \times 0.2837 \approx 0.104.
+$$
+
+(The angle $5$ is in radians.)
+</Solution>
+</WorkedExample>
+
+<WorkedExample title="Natural response of a series RLC circuit">
+A series RLC circuit has $R = 20\ \Omega$, $L = 0.1$ H and $C = 100\ \mu$F. Find its natural frequencies $s$ and describe the natural response.
+
+<Solution>
+$R/L = 200\ \text{s}^{-1}$ and $1/(LC) = 1/(0.1 \times 10^{-4}) = 10^5\ \text{s}^{-2}$. The characteristic equation is
+
+$$
+s^2 + 200s + 10^5 = 0 \quad\Longrightarrow\quad s = \frac{-200 \pm \sqrt{200^2 - 4 \times 10^5}}{2} = -100 \pm j300\ \text{s}^{-1}.
+$$
+
+So the current rings at $\omega_d = 300$ rad/s ($f_d \approx 47.7$ Hz) inside an envelope $e^{-100t}$ with $\tau = 10$ ms. The envelope is down to $1\%$ after $\ln(100)/100 \approx 46$ ms. The poles sit in the left half-plane, so the circuit is stable.
+</Solution>
+</WorkedExample>
+
+<WorkedExample title="A conjugate pair with a complex amplitude">
+Write $x(t) = (1 - j)e^{(-1 + j4)t} + (1 + j)e^{(-1 - j4)t}$ as a real damped sinusoid.
+
+<Solution>
+The two terms are conjugates, with $A = 1 - j = \sqrt 2\angle{-45^\circ}$ and $s = -1 + j4$. So
+
+$$
+x(t) = 2\lvert A \rvert e^{-t}\cos(4t - 45^\circ) = 2\sqrt 2\, e^{-t}\cos(4t - 45^\circ) \approx 2.83\, e^{-t}\cos(4t - 45^\circ).
+$$
+
+At $t = 0$ this gives $2\sqrt 2\cos(-45^\circ) = 2$, which matches $(1 - j) + (1 + j) = 2$.
+</Solution>
+</WorkedExample>
+
+<Callout kind="ee" title="Where complex frequency shows up">
+- **Laplace transforms and transfer functions.** Circuit analysis in the $s$-domain replaces $d/dt$ by $s$; inductors become $sL$ and capacitors $1/(sC)$. Setting $s = j\omega$ recovers the phasor impedances.
+- **Stability of control loops and amplifiers.** Engineers check that every pole of a feedback system has $\sigma < 0$; poles drifting toward the $j\omega$ axis show up as ringing and overshoot in the step response.
+- **Ringing and EMI.** Switching edges excite parasitic LC tanks on PCBs and power converters. The ringing frequency and decay you see on a scope are $\omega_d$ and $\sigma$ of a pole pair, and snubbers are designed to move those poles further left.
+</Callout>
+
+## Further reading
+
+- OpenStax, [*University Physics Vol. 2*, §15.5 Resonance in an AC Circuit](https://openstax.org/books/university-physics-volume-2/pages/15-5-resonance-in-an-ac-circuit): resonance and quality factor in RLC circuits.
+- [MIT OCW 6.002 Circuits and Electronics](https://ocw.mit.edu/courses/6-002-circuits-and-electronics-spring-2007/): the lectures on second-order systems, damping and the natural response.
+- Margalit and Rabinoff, [*Interactive Linear Algebra*, appendix on complex numbers](https://textbooks.math.gatech.edu/ila/complex-numbers.html): Euler's formula and complex exponentials.

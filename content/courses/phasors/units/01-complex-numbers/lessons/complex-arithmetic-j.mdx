@@ -1,8 +1,163 @@
 ---
 id: phasors.complex-arithmetic-j
 title: Complex arithmetic with j
-status: planned
+status: ready
 prerequisites:
   - precalc.complex-arithmetic
 estMinutes: 30
+description: Add, subtract, multiply and divide complex numbers written with the engineer's j, and read each operation as a step in combining impedances, currents and voltages.
+summary:
+  - label: The imaginary unit in EE
+    tex: 'j^2 = -1,\qquad z = a + jb,\quad a = \operatorname{Re} z,\ b = \operatorname{Im} z'
+  - label: Product
+    tex: '(a + jb)(c + jd) = (ac - bd) + j(ad + bc)'
+  - label: Conjugate and modulus squared
+    tex: 'z^{*} = a - jb,\qquad z z^{*} = a^2 + b^2 = \lvert z \rvert^2'
+  - label: Division (multiply by the conjugate)
+    tex: '\frac{1}{a + jb} = \frac{a - jb}{a^2 + b^2}'
+  - label: Impedance and admittance
+    tex: 'Z = R + jX,\qquad Y = \frac{1}{Z} = G + jB'
 ---
+
+## Why engineers write j
+
+In circuits the letter $i$ already means current, often a time-varying one, $i(t)$. So electrical engineers write the imaginary unit as $j$:
+
+$$
+j^2 = -1.
+$$
+
+Nothing else changes. A complex number $z = a + jb$ has a **real part** $a = \operatorname{Re} z$ and an **imaginary part** $b = \operatorname{Im} z$. Both $a$ and $b$ are real numbers. Picture $z$ as the point $(a, b)$, or as an arrow from the origin to that point, in the **complex plane**: real axis to the right, imaginary axis up.
+
+Why do circuits need these numbers at all? A resistor's voltage is in step with its current. An inductor's voltage leads its current by a quarter cycle, and a capacitor's lags by a quarter cycle. A quarter-cycle shift is a $90^\circ$ turn, and multiplying by $j$ is exactly a $90^\circ$ turn in the plane. So the impedance of a load is written
+
+$$
+Z = R + jX,
+$$
+
+with **resistance** $R$ on the real axis and **reactance** $X$ on the imaginary axis, both in ohms. Inductors give $X > 0$, capacitors give $X < 0$. This course builds that model step by step; this lesson makes sure the arithmetic underneath is fast and reliable.
+
+## Adding and subtracting: work part by part
+
+Addition is vector addition. Add the real parts, add the imaginary parts:
+
+$$
+(a + jb) + (c + jd) = (a + c) + j(b + d).
+$$
+
+That is how impedances in series combine. A $3 + j4\ \Omega$ coil in series with a $5 - j2\ \Omega$ capacitive load gives $8 + j2\ \Omega$. Resistances add, and reactances add with their signs, so the capacitor's $-j2$ cancels part of the coil's $+j4$.
+
+<ComplexPlane op="add" />
+
+## Multiplying: distribute, then use j² = −1
+
+Multiply like two binomials and replace $j^2$ by $-1$:
+
+$$
+(a + jb)(c + jd) = ac + jad + jbc + j^2 bd = (ac - bd) + j(ad + bc).
+$$
+
+The $-bd$ term is the one people drop. It comes from $j \cdot j = -1$. A quick check: $(1 + j)^2 = 1 + 2j + j^2 = 2j$. The powers of $j$ repeat every four steps: $j, -1, -j, 1, j, \dots$
+
+## The conjugate and division
+
+<Definition term="Complex conjugate">
+The **conjugate** of $z = a + jb$ is $z^{*} = a - jb$ (math books write $\bar z$). It is the mirror image of $z$ across the real axis. The product $z z^{*} = a^2 + b^2$ is always real and never negative; it equals $\lvert z \rvert^2$, the squared length of the arrow.
+</Definition>
+
+That real product is the whole trick for division. To divide by $c + jd$, multiply the top and bottom by its conjugate. The bottom becomes the real number $c^2 + d^2$, and you can split the result into real and imaginary parts:
+
+$$
+\frac{a + jb}{c + jd} = \frac{(a + jb)(c - jd)}{c^2 + d^2}.
+$$
+
+<KeyIdea>Add and subtract in rectangular form, part by part. Multiply by distributing and using $j^2 = -1$. Divide by multiplying the top and bottom by the conjugate of the bottom, which turns the denominator into the real number $c^2 + d^2$.</KeyIdea>
+
+## Admittance: the reciprocal of impedance
+
+Parallel branches are easier with reciprocals. The **admittance** $Y = 1/Z$, in siemens, splits as $Y = G + jB$: **conductance** $G$ and **susceptance** $B$. Using the division rule,
+
+$$
+Y = \frac{1}{R + jX} = \frac{R}{R^2 + X^2} - j\,\frac{X}{R^2 + X^2}.
+$$
+
+Two facts hide here. First, $G \ne 1/R$ unless $X = 0$. Second, the sign flips: an inductive load ($X > 0$) has negative susceptance. Admittances in parallel add, just as impedances in series add.
+
+<Callout kind="tip" title="Habits for complex arithmetic">
+- Write $a + jb$ with the $j$ in front of the number ($j4$, not $4j$) when it is an impedance; it reads like the textbooks and keeps the sign next to the $j$.
+- In every product, look for the $j^2$ term and turn it into a minus sign before collecting terms.
+- To check a division, multiply your answer back by the denominator; you should get the numerator.
+- Watch the sign of reactance: $+jX$ is inductive, $-jX$ is capacitive. Taking a reciprocal flips the sign of the imaginary part.
+</Callout>
+
+## Worked examples
+
+<WorkedExample title="Series and parallel impedances">
+A coil with $Z_1 = 3 + j4\ \Omega$ and a load with $Z_2 = 5 - j2\ \Omega$ are connected first in series, then in parallel. Find the combined impedance each way.
+
+<Solution>
+Series: add the parts, $Z_s = (3 + 5) + j(4 - 2) = 8 + j2\ \Omega$.
+
+Parallel: use product over sum. The product is
+
+$$
+Z_1 Z_2 = (3 + j4)(5 - j2) = 15 - j6 + j20 - j^2 8 = 23 + j14.
+$$
+
+Divide by the sum $8 + j2$, multiplying top and bottom by $8 - j2$:
+
+$$
+Z_p = \frac{(23 + j14)(8 - j2)}{8^2 + 2^2} = \frac{212 + j66}{68} \approx 3.12 + j0.97\ \Omega.
+$$
+
+The parallel combination has less resistance than either branch, as you would expect from parallel resistors, and it is still slightly inductive.
+</Solution>
+</WorkedExample>
+
+<WorkedExample title="Current through an RL load">
+A $12$ V RMS source, taken as the reference $V = 12 + j0$ V, drives a load $Z = 3 + j4\ \Omega$. Find the current $I = V/Z$ in rectangular form.
+
+<Solution>
+Multiply top and bottom by the conjugate $3 - j4$:
+
+$$
+I = \frac{12}{3 + j4} \cdot \frac{3 - j4}{3 - j4} = \frac{12(3 - j4)}{9 + 16} = \frac{36 - j48}{25} = 1.44 - j1.92\ \text{A RMS}.
+$$
+
+The negative imaginary part means the current lags the voltage, which is what an inductive load does. Check: $(1.44 - j1.92)(3 + j4) = 4.32 + j5.76 - j5.76 + 7.68 = 12$.
+</Solution>
+</WorkedExample>
+
+<WorkedExample title="Admittance of a motor winding">
+A motor winding at $60$ Hz has $Z = 6 + j8\ \Omega$. Find its admittance, conductance and susceptance.
+
+<Solution>
+$$
+Y = \frac{1}{6 + j8} = \frac{6 - j8}{36 + 64} = 0.06 - j0.08\ \text{S}.
+$$
+
+So $G = 60$ mS and $B = -80$ mS. Notice $G \ne 1/6\ \Omega$, and the inductive winding has negative susceptance.
+</Solution>
+</WorkedExample>
+
+<WorkedExample title="A pure-number quotient">
+Compute $\dfrac{4 - j3}{1 + j2}$.
+
+<Solution>
+$$
+\frac{(4 - j3)(1 - j2)}{1^2 + 2^2} = \frac{4 - j8 - j3 + j^2 6}{5} = \frac{-2 - j11}{5} = -0.4 - j2.2.
+$$
+</Solution>
+</WorkedExample>
+
+<Callout kind="ee" title="Where this arithmetic shows up">
+- **Impedance networks.** Every series, parallel or voltage-divider calculation in AC circuits is complex addition, multiplication and division with $Z = R + jX$.
+- **Power systems.** Utilities add admittances of parallel lines and loads to build the bus admittance matrix, then solve complex linear systems for bus voltages.
+- **Signal processing.** Mixers, FFTs and I/Q radios store signals as real (in-phase) and imaginary (quadrature) parts and multiply them in exactly this way.
+</Callout>
+
+## Further reading
+
+- OpenStax, [*College Algebra 2e*, §2.4 Complex Numbers](https://openstax.org/books/college-algebra-2e/pages/2-4-complex-numbers): practice with rectangular arithmetic and conjugates.
+- Margalit and Rabinoff, [*Interactive Linear Algebra*, appendix on complex numbers](https://textbooks.math.gatech.edu/ila/complex-numbers.html): the geometry of addition, conjugation and the modulus.
+- [MIT OCW 6.002 Circuits and Electronics](https://ocw.mit.edu/courses/6-002-circuits-and-electronics-spring-2007/): the lectures on sinusoidal steady state, where complex impedances first appear.

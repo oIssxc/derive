@@ -1,8 +1,134 @@
 ---
 id: phasors.powers-roots-unity
 title: Powers, roots and roots of unity
-status: planned
+status: ready
 prerequisites:
   - phasors.multiplication-geometry
 estMinutes: 30
+description: Raise complex numbers to powers and take their roots in polar form, and use the roots of unity to describe three-phase systems, DFT twiddle factors and filter poles.
+summary:
+  - label: De Moivre (powers)
+    tex: '(r\angle\theta)^n = r^n\angle n\theta'
+  - label: The n roots of a complex number
+    tex: 'z^{1/n} = r^{1/n}\angle\frac{\theta + 360^\circ k}{n},\quad k = 0, 1, \dots, n - 1'
+  - label: Roots of unity
+    tex: '\omega_k = e^{j2\pi k/n},\qquad \sum_{k=0}^{n-1}\omega_k = 0\ \ (n \ge 2)'
+  - label: Three-phase operator
+    tex: 'a = 1\angle 120^\circ,\qquad a^3 = 1,\qquad 1 + a + a^2 = 0'
+  - label: Principal square root (engineering choice)
+    tex: '\sqrt{r\angle\theta} = \sqrt r\angle\frac{\theta}{2},\quad -180^\circ < \theta \le 180^\circ'
 ---
+
+## Powers: repeat the rotation
+
+Multiplying by $z = r\angle\theta$ scales by $r$ and turns by $\theta$. Doing it $n$ times scales by $r^n$ and turns by $n\theta$:
+
+<Theorem name="De Moivre's formula">
+For any whole number $n$ (positive, negative or zero), $(r\angle\theta)^n = r^n\angle n\theta$. In exponential form this is just $(re^{j\theta})^n = r^n e^{jn\theta}$.
+</Theorem>
+
+So a power that would take pages in rectangular form takes two lines in polar form. For example, $1 + j = \sqrt 2\angle 45^\circ$, so $(1 + j)^8 = (\sqrt 2)^8\angle 360^\circ = 16$. The picture explains the size: if $r > 1$ the powers spiral outward, if $r < 1$ they spiral in, and if $r = 1$ they stay on the unit circle and just keep turning. That last case matters most in EE, because a signal sampled at regular times is exactly a sequence of powers $z^0, z^1, z^2, \dots$
+
+## Roots: undo the rotation, in n ways
+
+To solve $w^n = z$, reverse the recipe: take the $n$-th root of the length and divide the angle by $n$. But there is a catch. The angle of $z$ is only known up to whole turns: $\theta$, $\theta + 360^\circ$, $\theta + 720^\circ$ all name the same direction. After dividing by $n$ they are no longer the same.
+
+$$
+w_k = r^{1/n}\angle\frac{\theta + 360^\circ k}{n}, \qquad k = 0, 1, \dots, n - 1.
+$$
+
+That gives exactly $n$ different roots. They all have the same length $r^{1/n}$ and they are spaced $360^\circ/n$ apart: the corners of a regular $n$-gon centered at the origin. After $k = n - 1$ the list repeats.
+
+<KeyIdea>A nonzero complex number has exactly $n$ different $n$-th roots. They share the length $r^{1/n}$ and sit evenly around a circle, $360^\circ/n$ apart, starting at angle $\theta/n$.</KeyIdea>
+
+When an engineer writes $\sqrt z$ for one value, as in the characteristic impedance $Z_0 = \sqrt{Z/Y}$ of a transmission line, the convention is the **principal root**: use the principal angle $-180^\circ < \theta \le 180^\circ$ and halve it. That root has a nonnegative real part, which is the physically sensible choice for an impedance.
+
+## Roots of unity
+
+The $n$-th roots of $1$ are the most important special case.
+
+<Definition term="Roots of unity">
+The **$n$-th roots of unity** are the $n$ solutions of $w^n = 1$: $\omega_k = e^{j2\pi k/n} = 1\angle(360^\circ k/n)$ for $k = 0, \dots, n - 1$. Each is a power of the first one, $\omega_k = \omega_1^k$.
+</Definition>
+
+They are equally spaced arrows of length $1$, and for $n \ge 2$ they **add to zero**. The picture says why: the set is symmetric, so rotating every arrow by $360^\circ/n$ gives the same set and the same sum $S$. But rotating multiplies the sum by $\omega_1 \ne 1$, so $\omega_1 S = S$ and $S = 0$.
+
+Two cases show up everywhere in EE.
+
+- **Cube roots ($n = 3$): three-phase power.** The operator $a = 1\angle 120^\circ$ satisfies $a^3 = 1$ and $1 + a + a^2 = 0$. A balanced set $V$, $a^2 V$, $aV$ therefore adds to zero, which is why a balanced wye load needs no neutral current.
+- **$N$-th roots for the DFT.** The **twiddle factor** $W_N = e^{-j2\pi/N}$ is a root of unity. The DFT correlates a signal with the powers $W_N^{kn}$, and the FFT is fast precisely because $W_N^{N/2} = -1$ and $W_N^2 = W_{N/2}$.
+
+<Callout kind="tip" title="Habits for powers and roots">
+- Convert to polar form first. Raising $a + jb$ to a power in rectangular form is slow and error-prone.
+- When taking roots, add $360^\circ k$ to the angle before dividing, and stop at $k = n - 1$.
+- Sanity-check roots with the picture: $n$ points, equal lengths, equal spacing. Their sum must be $0$ for roots of unity.
+- For a single "engineering" square root, use the principal angle in $(-180^\circ, 180^\circ]$ and halve it; do not halve $350^\circ$ when you mean $-10^\circ$.
+</Callout>
+
+## Worked examples
+
+<WorkedExample title="A high power in polar form">
+Compute $(\sqrt 3 + j)^5$.
+
+<Solution>
+$\sqrt 3 + j$ has length $\sqrt{3 + 1} = 2$ and angle $\tan^{-1}(1/\sqrt 3) = 30^\circ$. By De Moivre,
+
+$$
+(2\angle 30^\circ)^5 = 32\angle 150^\circ = 32\left(-\tfrac{\sqrt 3}{2} + j\tfrac12\right) = -16\sqrt 3 + j16 \approx -27.71 + j16.
+$$
+</Solution>
+</WorkedExample>
+
+<WorkedExample title="The cube roots of 8j">
+Find all solutions of $w^3 = j8$.
+
+<Solution>
+$j8 = 8\angle 90^\circ$. The roots have length $8^{1/3} = 2$ and angles $(90^\circ + 360^\circ k)/3$:
+
+$$
+w_0 = 2\angle 30^\circ = \sqrt 3 + j, \quad w_1 = 2\angle 150^\circ = -\sqrt 3 + j, \quad w_2 = 2\angle 270^\circ = -j2.
+$$
+
+They are $120^\circ$ apart. Check one: $(-j2)^3 = -8j^3 = -8(-j) = j8$.
+</Solution>
+</WorkedExample>
+
+<WorkedExample title="Characteristic impedance of a power line">
+An overhead line has series impedance $z = 0.5\angle 80^\circ\ \Omega$/km and shunt admittance $y = 3.2 \times 10^{-6}\angle 90^\circ$ S/km. Find the characteristic impedance $Z_0 = \sqrt{z/y}$ and the propagation constant $\gamma = \sqrt{zy}$, using principal roots.
+
+<Solution>
+$z/y = (0.5/3.2 \times 10^{-6})\angle(80^\circ - 90^\circ) = 156{,}250\angle{-10^\circ}\ \Omega^2$. Halve the angle:
+
+$$
+Z_0 = \sqrt{156{,}250}\angle{-5^\circ} \approx 395.3\angle{-5^\circ}\ \Omega.
+$$
+
+Similarly $zy = 1.6 \times 10^{-6}\angle 170^\circ$ per km², so $\gamma \approx 1.265 \times 10^{-3}\angle 85^\circ$ per km. The small real part of $\gamma$ is the attenuation and the large imaginary part is the phase shift per kilometre. Overhead lines typically have $Z_0$ around $400\ \Omega$, as here.
+</Solution>
+</WorkedExample>
+
+<WorkedExample title="Poles of a Butterworth filter">
+The poles of a second-order Butterworth low-pass filter with $\omega_c = 1$ rad/s are the left-half-plane solutions of $s^4 = -1$. Find them.
+
+<Solution>
+$-1 = 1\angle 180^\circ$, so the four roots are $1\angle(45^\circ + 90^\circ k)$: angles $45^\circ, 135^\circ, 225^\circ, 315^\circ$. The left-half-plane ones (negative real part) are $1\angle 135^\circ$ and $1\angle 225^\circ$:
+
+$$
+s = -\tfrac{\sqrt 2}{2} \pm j\tfrac{\sqrt 2}{2} \approx -0.707 \pm j0.707.
+$$
+
+These give the denominator $s^2 + \sqrt 2\,s + 1$, the familiar Butterworth polynomial with $Q = 1/\sqrt 2$.
+</Solution>
+</WorkedExample>
+
+<Callout kind="ee" title="Where roots of unity show up">
+- **Three-phase systems.** Symmetrical components (Fortescue) split an unbalanced set of three phasors into balanced sets using $1$, $a$ and $a^2$; fault studies on power systems rely on it.
+- **DSP and the FFT.** Every FFT on a spectrum analyzer or audio plug-in multiplies by roots of unity; the frequency bins are the $N$-th roots of unity on the unit circle of the z-plane.
+- **Filter design.** Butterworth poles sit evenly on a circle of radius $\omega_c$, found as roots of $\pm 1$; Chebyshev poles sit on an ellipse built from the same angles.
+</Callout>
+
+## Further reading
+
+- OpenStax, [*Precalculus 2e*, §8.5 Polar Form of Complex Numbers](https://openstax.org/books/precalculus-2e/pages/8-5-polar-form-of-complex-numbers): De Moivre's theorem and finding $n$-th roots.
+- Margalit and Rabinoff, [*Interactive Linear Algebra*, appendix on complex numbers](https://textbooks.math.gatech.edu/ila/complex-numbers.html): polar form, powers and the roots of polynomials.
+- [MIT OCW 6.002 Circuits and Electronics](https://ocw.mit.edu/courses/6-002-circuits-and-electronics-spring-2007/): second-order circuits, where pole locations set the response.

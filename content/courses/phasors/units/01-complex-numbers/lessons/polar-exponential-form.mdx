@@ -1,9 +1,146 @@
 ---
 id: phasors.polar-exponential-form
 title: Polar and exponential form
-status: planned
+status: ready
 prerequisites:
   - phasors.complex-arithmetic-j
   - calc2.eulers-formula
 estMinutes: 30
+description: Convert between rectangular, polar (angle) and exponential forms with the quadrant handled correctly, and read an impedance or a phasor as a size and a phase angle.
+summary:
+  - label: Three forms of one number
+    tex: 'a + jb = r\angle\theta = r e^{j\theta}'
+  - label: Rectangular to polar
+    tex: 'r = \sqrt{a^2 + b^2},\qquad \theta = \operatorname{atan2}(b, a)'
+  - label: Polar to rectangular
+    tex: 'a = r\cos\theta,\qquad b = r\sin\theta'
+  - label: Euler's formula
+    tex: 'e^{j\theta} = \cos\theta + j\sin\theta'
+  - label: Impedance as size and phase
+    tex: 'Z = \lvert Z \rvert\angle\theta_Z,\qquad \text{PF} = \cos\theta_Z'
 ---
+
+## Size and direction
+
+Rectangular form $a + jb$ tells you how far to go right and how far to go up. Often you care about something else: how long the arrow is and which way it points. That is **polar form**. The **magnitude** (modulus) $r = \lvert z \rvert$ is the length of the arrow, and the **angle** (argument) $\theta$ is measured counterclockwise from the positive real axis.
+
+Engineers write polar form with the angle symbol:
+
+$$
+z = r\angle\theta, \qquad \text{for example}\quad 3 + j4 = 5\angle 53.13^\circ.
+$$
+
+Why bother? In AC work the magnitude is the thing a meter reads (volts, amps, ohms) and the angle is the timing: how far one waveform is shifted from another. Impedance $Z = 8 - j6\ \Omega$ means little at a glance; $Z = 10\angle{-36.87^\circ}\ \Omega$ says "$10\ \Omega$ in size, current leads voltage by $36.87^\circ$".
+
+## Converting both ways
+
+From polar to rectangular, drop the arrow onto the axes:
+
+$$
+a = r\cos\theta, \qquad b = r\sin\theta.
+$$
+
+From rectangular to polar, use Pythagoras for the length. The angle needs care.
+
+$$
+r = \sqrt{a^2 + b^2}, \qquad \tan\theta = \frac{b}{a}.
+$$
+
+The trouble is that $\tan$ cannot tell $3 + j4$ from $-3 - j4$: both have $b/a = 4/3$. A calculator's $\tan^{-1}$ always answers between $-90^\circ$ and $90^\circ$, which is right only when $a > 0$. When $a < 0$ the arrow points left, and you must add or subtract $180^\circ$. The function that does this automatically is the two-argument arctangent, $\operatorname{atan2}(b, a)$, found in every programming language and in the polar-conversion key of an engineering calculator.
+
+<Theorem name="Angle of a + jb by quadrant">
+With $\alpha = \tan^{-1}(b/a)$ from the calculator:
+if $a > 0$, $\theta = \alpha$;
+if $a < 0$ and $b \ge 0$, $\theta = \alpha + 180^\circ$;
+if $a < 0$ and $b < 0$, $\theta = \alpha - 180^\circ$.
+On the imaginary axis ($a = 0$), $\theta = 90^\circ$ for $b > 0$ and $-90^\circ$ for $b < 0$. This gives the **principal angle**, between $-180^\circ$ and $180^\circ$.
+</Theorem>
+
+Any angle that differs by a whole turn names the same number: $5\angle 53.13^\circ = 5\angle 413.13^\circ = 5\angle{-306.87^\circ}$. Engineers usually quote the principal angle.
+
+## Euler's formula and exponential form
+
+Euler's formula, from the calculus sequence, ties the angle to an exponential:
+
+$$
+e^{j\theta} = \cos\theta + j\sin\theta.
+$$
+
+The right side is a point on the unit circle at angle $\theta$. Multiply by $r$ and you have every complex number:
+
+<Definition term="Exponential form">
+The **exponential form** of a complex number is $z = r e^{j\theta}$, with $r = \lvert z \rvert \ge 0$ and $\theta$ in radians. It is the same number as $r\angle\theta$; the angle notation is shorthand engineers use, usually with $\theta$ in degrees.
+</Definition>
+
+Why have a third form? Because exponentials obey $e^{j\alpha}e^{j\beta} = e^{j(\alpha + \beta)}$, multiplying and dividing becomes easy (next lesson), and because a rotating arrow $e^{j\omega t}$ is the cleanest way to describe a sinusoid. Taking the real part gives
+
+$$
+\operatorname{Re}\{A e^{j(\omega t + \phi)}\} = A\cos(\omega t + \phi).
+$$
+
+That one line is the root of phasor analysis: the voltage $A\cos(\omega t + \phi)$ is stored as the complex number $A\angle\phi$.
+
+<KeyIdea>One complex number has three spellings: $a + jb = r\angle\theta = re^{j\theta}$. Rectangular is best for adding, polar and exponential are best for multiplying and for reading size and phase. Get the angle with $\operatorname{atan2}$, or add $180^\circ$ whenever the real part is negative.</KeyIdea>
+
+<UnitCircle angle={30} />
+
+<Callout kind="tip" title="Habits for polar form">
+- Sketch the point first. Knowing the quadrant catches nearly every wrong angle.
+- Check your calculator mode. The $\angle$ notation is in degrees; the exponent in $e^{j\theta}$ must be in radians ($30^\circ = \pi/6$).
+- The magnitude is never negative. $-5\angle 30^\circ$ should be rewritten as $5\angle{-150^\circ}$ (or $5\angle 210^\circ$).
+- Say whether a phasor magnitude is RMS or peak. Polar form does not change it: $120\angle 0^\circ$ V RMS is a $169.7$ V peak sinusoid.
+</Callout>
+
+## Worked examples
+
+<WorkedExample title="Two numbers in different quadrants">
+Write $3 + j4$ and $-4 - j3$ in polar and exponential form.
+
+<Solution>
+For $3 + j4$: $r = \sqrt{9 + 16} = 5$ and, since $a > 0$, $\theta = \tan^{-1}(4/3) = 53.13^\circ$. So $3 + j4 = 5\angle 53.13^\circ = 5e^{j0.9273}$.
+
+For $-4 - j3$: $r = 5$ again. The calculator gives $\tan^{-1}(-3/-4) = \tan^{-1}(0.75) = 36.87^\circ$, which points into the first quadrant. The point is in the third quadrant, so subtract $180^\circ$: $\theta = 36.87^\circ - 180^\circ = -143.13^\circ$. So $-4 - j3 = 5\angle{-143.13^\circ} = 5e^{-j2.498}$.
+</Solution>
+</WorkedExample>
+
+<WorkedExample title="A line voltage phasor in rectangular form">
+A three-phase system has the phase voltage $V = 120\angle{-30^\circ}$ V RMS. Write it in rectangular form.
+
+<Solution>
+$$
+V = 120\cos(-30^\circ) + j\,120\sin(-30^\circ) = 120(0.8660) - j\,120(0.5) \approx 103.9 - j60\ \text{V RMS}.
+$$
+
+The real part is the component in phase with the $0^\circ$ reference, and the $-j60$ part is the component $90^\circ$ behind it.
+</Solution>
+</WorkedExample>
+
+<WorkedExample title="Impedance magnitude, angle and power factor">
+A load has $Z = 8 - j6\ \Omega$. Find $\lvert Z \rvert$, the impedance angle and the power factor. If it is connected to $230$ V RMS, what current magnitude flows?
+
+<Solution>
+$\lvert Z \rvert = \sqrt{64 + 36} = 10\ \Omega$ and $\theta_Z = \tan^{-1}(-6/8) = -36.87^\circ$ (fourth quadrant, $a > 0$, no correction). So $Z = 10\angle{-36.87^\circ}\ \Omega$.
+
+The power factor is $\cos\theta_Z = \cos(-36.87^\circ) = 0.8$, leading, because the negative angle means the load is capacitive and current leads voltage. The current magnitude is $230/10 = 23$ A RMS.
+</Solution>
+</WorkedExample>
+
+<WorkedExample title="From exponential form, radians to degrees">
+Write $10e^{j\pi/3}$ in angle form and in rectangular form.
+
+<Solution>
+$\pi/3$ rad $= 60^\circ$, so $10e^{j\pi/3} = 10\angle 60^\circ$. Then $a = 10\cos 60^\circ = 5$ and $b = 10\sin 60^\circ = 5\sqrt 3 \approx 8.66$, giving $5 + j8.66$.
+</Solution>
+</WorkedExample>
+
+<Callout kind="ee" title="Where polar form shows up">
+- **Nameplates and meters.** Power analyzers display voltage and current as magnitude and phase angle; the power factor printed on motor nameplates is the cosine of the impedance angle.
+- **Network analyzers.** RF engineers read S-parameters as magnitude (often in dB) and phase, and plot them on polar grids such as the Smith chart.
+- **Protection relays.** Distance relays on transmission lines compute the impedance seen by the relay as $\lvert Z \rvert\angle\theta$ and trip when it falls inside a zone drawn in the complex plane.
+</Callout>
+
+## Further reading
+
+- OpenStax, [*Precalculus 2e*, §8.5 Polar Form of Complex Numbers](https://openstax.org/books/precalculus-2e/pages/8-5-polar-form-of-complex-numbers): conversions and quadrant practice.
+- Margalit and Rabinoff, [*Interactive Linear Algebra*, appendix on complex numbers](https://textbooks.math.gatech.edu/ila/complex-numbers.html): polar coordinates and Euler's formula.
+- OpenStax, [*University Physics Vol. 2*, §15.1 AC Sources](https://openstax.org/books/university-physics-volume-2/pages/15-1-ac-sources): sinusoidal sources, phase and RMS values.
