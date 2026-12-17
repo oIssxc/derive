@@ -1,0 +1,511 @@
+unit: probstats.continuous-rvs
+title: 'Continuous random variables · mixed exam review'
+problems:
+  - id: probstats.continuous-rvs.review.r01
+    topic: probstats.normal-distribution
+    difficulty: 1
+    statement: 'The output of a 3.3 V regulator across a production lot is $V \sim N(3.30,\ 0.04^2)$ volts. Find the probability that a randomly chosen regulator reads between $3.25$ V and $3.36$ V.'
+    hints:
+      - >-
+        Standardize both limits with $z = (v - \mu)/\sigma$.
+      - >-
+        The limits become $z = -1.25$ and $z = 1.5$; the answer is $\Phi(1.5) - \Phi(-1.25)$.
+    steps:
+      - math: 'z_1 = \frac{3.25 - 3.30}{0.04} = -1.25,\qquad z_2 = \frac{3.36 - 3.30}{0.04} = 1.5'
+        why: Convert each voltage to standard units.
+        check: {type: value, expr: '(3.36 - 3.30)/0.04', value: '1.5', tol: 0.000001}
+      - math: '\Phi(1.5) \approx 0.93319,\qquad \Phi(-1.25) \approx 0.10565'
+        why: Standard normal table (or $\Phi(-z) = 1 - \Phi(z)$).
+        check: {type: value, expr: 'zcdf(-1.25)', value: '0.10565', tol: 0.000005}
+      - math: 'P(3.25 < V < 3.36) \approx 0.93319 - 0.10565 = 0.8275'
+        why: The probability of an interval is the difference of CDF values.
+        expr: 'zcdf(1.5) - zcdf(-1.25)'
+    answer: '$\approx 0.8275$'
+    commonMistakes:
+      - >-
+        Dividing by the variance $0.0016$ instead of the standard deviation $0.04$.
+      - >-
+        Adding the two tail areas instead of subtracting CDF values.
+    verify:
+      type: value
+      expr: 'zcdf(1.5) - zcdf(-1.25)'
+      value: '0.8275'
+      tol: 0.00005
+
+  - id: probstats.continuous-rvs.review.r02
+    topic: probstats.continuous-rvs
+    difficulty: 2
+    statement: 'The queueing delay $D$ (ms) of a packet in a lightly loaded switch has density $f(d) = \dfrac{c}{(1 + d)^3}$ for $d \ge 0$ and $0$ otherwise. (a) Find $c$. (b) Find $P(D > 1)$. (c) Find the median delay.'
+    hints:
+      - >-
+        The total area under $f$ must be 1; this is an improper integral.
+      - >-
+        $\int_0^\infty (1 + d)^{-3}\,dd = \tfrac12$. The CDF is $F(d) = 1 - (1 + d)^{-2}$; set $F(m) = \tfrac12$ for the median.
+    steps:
+      - math: '\int_0^\infty \frac{dd}{(1 + d)^3} = \left[-\frac{1}{2(1 + d)^2}\right]_0^\infty = \frac12 \;\Rightarrow\; c = 2'
+        why: Normalization with the power rule in $u = 1 + d$.
+        part: 0
+        expr: '1/Integral(1/(1 + d)**3, (d, 0, oo))'
+      - math: 'P(D > 1) = \int_1^\infty \frac{2\,dd}{(1 + d)^3} = \frac{1}{(1 + 1)^2} = \frac14'
+        why: Tail area beyond 1 ms.
+        part: 1
+        expr: 'Integral(2/(1 + d)**3, (d, 1, oo))'
+      - math: 'F(d) = 1 - \frac{1}{(1 + d)^2}'
+        why: Integrate the density from 0 to $d$.
+        check:
+          type: equal
+          lhs: 'Integral(2/(1 + s)**3, (s, 0, d))'
+          rhs: '1 - 1/(1 + d)**2'
+          vars: [d]
+          domain: [0, 5]
+      - math: '1 - \frac{1}{(1 + m)^2} = \frac12 \;\Rightarrow\; (1 + m)^2 = 2 \;\Rightarrow\; m = \sqrt2 - 1 \approx 0.414\ \text{ms}'
+        why: The median splits the probability in half; keep the positive root.
+        part: 2
+        expr: 'sqrt(2) - 1'
+    answer: '(a) $c = 2$; (b) $P(D > 1) = \frac14$; (c) median $= \sqrt2 - 1 \approx 0.414$ ms'
+    commonMistakes:
+      - >-
+        Integrating $(1 + d)^{-3}$ to $-(1 + d)^{-2}$, dropping the factor $\tfrac12$, which gives $c = 1$.
+      - >-
+        Taking the median as the point where $f(m) = \tfrac12$; the median uses the CDF, not the density.
+    verify:
+      type: multi
+      parts:
+        - {type: value, expr: '1/Integral(1/(1 + d)**3, (d, 0, oo))', value: '2'}
+        - {type: improper, var: d, integrand: '2/(1 + d)**3', lower: 1, upper: oo, value: '1/4'}
+        - type: solve
+          var: m
+          equation: '1 - 1/(1 + m)**2 = 1/2'
+          solutions: ['sqrt(2) - 1']
+          interval: 'Interval(0, oo)'
+
+  - id: probstats.continuous-rvs.review.r03
+    topic: probstats.normal-approximation
+    difficulty: 2
+    statement: 'A 1000-bit frame crosses a noisy link where each bit flips independently with probability $0.02$. The forward error-correcting code can repair up to 30 bit errors per frame. Use the normal approximation with continuity correction to estimate the probability that a frame is decoded correctly.'
+    hints:
+      - >-
+        The error count is $X \sim \text{Bin}(1000, 0.02)$. Check $np(1 - p) \ge 10$, then match the mean and variance.
+      - >-
+        $\mu = 20$, $\sigma = \sqrt{19.6}$; "up to 30" becomes $P(Y \le 30.5)$.
+    steps:
+      - math: '\mu = np = 20,\qquad \sigma = \sqrt{np(1 - p)} = \sqrt{19.6} \approx 4.427'
+        why: Binomial mean and standard deviation; $19.6 \ge 10$, so the approximation is reasonable.
+        check: {type: value, expr: 'sqrt(1000*0.02*0.98)', value: '4.427', tol: 0.0005}
+      - math: 'z = \frac{30.5 - 20}{4.427} \approx 2.372'
+        why: Continuity correction for $X \le 30$, then standardize.
+        check: {type: value, expr: '(30.5 - 20)/sqrt(19.6)', value: '2.372', tol: 0.0005}
+      - math: 'P(X \le 30) \approx \Phi(2.372) \approx 0.9911'
+        why: Normal CDF at the corrected boundary.
+        expr: 'zcdf((30.5 - 20)/sqrt(19.6))'
+    answer: '$\approx 0.9911$'
+    commonMistakes:
+      - >-
+        Using $30$ or $29.5$ instead of $30.5$; "at most 30" includes 30, so extend the boundary by half a unit upward.
+      - >-
+        Using $\sigma = np(1 - p) = 19.6$ (the variance) in the $z$-score.
+    verify:
+      type: value
+      expr: 'zcdf((30.5 - 20)/sqrt(19.6))'
+      value: '0.9911'
+      tol: 0.00005
+
+  - id: probstats.continuous-rvs.review.r04
+    topic: probstats.gamma-weibull
+    difficulty: 2
+    statement: 'Radiation-induced soft errors hit an SRAM array as a Poisson process at $0.2$ per day. A scrubbing alarm fires at the 3rd error. Let $T$ be the time (days) until the alarm. (a) Find $E[T]$ and the standard deviation of $T$. (b) Find $P(T > 10)$.'
+    hints:
+      - >-
+        The waiting time to the $k$th Poisson event is gamma (Erlang) with shape $k = 3$ and rate $\lambda = 0.2$.
+      - >-
+        $T > 10$ means fewer than 3 errors occur in 10 days, and that count is Poisson with mean $2$.
+    steps:
+      - math: 'E[T] = \frac{k}{\lambda} = \frac{3}{0.2} = 15\ \text{days},\qquad \sigma_T = \frac{\sqrt{k}}{\lambda} = \frac{\sqrt3}{0.2} \approx 8.660\ \text{days}'
+        why: Gamma mean and variance $k/\lambda^2$, or the sum of three independent $\text{Exp}(0.2)$ gaps.
+        check: {type: value, expr: 'sqrt(3)/0.2', value: '8.660', tol: 0.0005}
+      - math: 'P(T > 10) = P(N(10) \le 2) = e^{-2}\left(1 + 2 + \frac{2^2}{2}\right) = 5e^{-2} \approx 0.6767'
+        why: The alarm has not fired by day 10 exactly when at most two errors have occurred.
+        part: 2
+        expr: 'poisscdf(2, 2)'
+      - math: '\int_{10}^{\infty} \frac{0.2^3\,t^2 e^{-0.2t}}{2}\,dt \approx 0.6767'
+        why: The same tail, integrated from the gamma density $\frac{\lambda^k t^{k-1}e^{-\lambda t}}{(k-1)!}$.
+        check:
+          type: improper
+          var: t
+          integrand: '0.2**3*t**2*exp(-0.2*t)/2'
+          lower: 10
+          upper: oo
+          value: '5*exp(-2)'
+          tol: 0.000001
+    answer: '(a) $E[T] = 15$ days, $\sigma_T \approx 8.660$ days; (b) $P(T > 10) = 5e^{-2} \approx 0.6767$'
+    commonMistakes:
+      - >-
+        Writing $P(T > 10) = P(N(10) \le 3)$; three errors by day 10 means the alarm has already fired.
+      - >-
+        Giving the standard deviation as $k/\lambda^2 = 75$, which is the variance.
+    verify:
+      type: multi
+      parts:
+        - {type: value, expr: '3/0.2', value: '15'}
+        - {type: value, expr: 'sqrt(3)/0.2', value: '8.660', tol: 0.0005}
+        - {type: value, expr: 'poisscdf(2, 2)', value: '0.6767', tol: 0.00005}
+
+  - id: probstats.continuous-rvs.review.r05
+    topic: probstats.continuous-rvs
+    difficulty: 1
+    statement: 'The time $T$ (seconds) to download a firmware image over a congested link has CDF $F(t) = 1 - \dfrac{4}{t^2}$ for $t \ge 2$ (and $0$ for $t < 2$). (a) Find $P(3 < T < 5)$. (b) Find the density of $T$.'
+    hints:
+      - >-
+        Interval probabilities are differences of the CDF; the density is its derivative.
+      - >-
+        $P(3 < T < 5) = F(5) - F(3) = \frac49 - \frac{4}{25}$.
+    steps:
+      - math: 'F(5) - F(3) = \left(1 - \frac{4}{25}\right) - \left(1 - \frac49\right) = \frac49 - \frac{4}{25} = \frac{64}{225} \approx 0.2844'
+        why: For a continuous variable the endpoints carry no probability.
+        part: 0
+        expr: 'Rational(4, 9) - Rational(4, 25)'
+      - math: 'f(t) = F^{\prime}(t) = \frac{8}{t^3},\quad t \ge 2'
+        why: Differentiate $-4t^{-2}$; the density is $0$ for $t < 2$.
+        part: 1
+        expr: '8/t**3'
+    answer: '(a) $\frac{64}{225} \approx 0.2844$; (b) $f(t) = 8/t^3$ for $t \ge 2$, $0$ otherwise'
+    commonMistakes:
+      - >-
+        Computing $F(3) - F(5)$, which is negative.
+      - >-
+        Getting the sign of the derivative wrong and writing $f(t) = -8/t^3$; a density is never negative.
+    verify:
+      type: multi
+      parts:
+        - {type: value, expr: '1 - 4/25 - (1 - Rational(4, 9))', value: '64/225'}
+        - {type: derivative, var: t, f: '1 - 4/t**2', answer: '8/t**3', domain: [2, 10]}
+
+  - id: probstats.continuous-rvs.review.r06
+    topic: probstats.functions-of-rvs
+    difficulty: 3
+    statement: 'A unity-gain amplifier saturates at $\pm 1$ V: its output is $Y = X$ for $\lvert X \rvert \le 1$, $Y = 1$ for $X > 1$ and $Y = -1$ for $X < -1$. The input is $X \sim \text{Uniform}(-2, 2)$ V. (a) Find $P(Y = 1)$. (b) Find the mean output power into $1\ \Omega$, $E[Y^2]$. (c) Find the clipping distortion power $E[(X - Y)^2]$.'
+    hints:
+      - >-
+        $Y$ is a mixed random variable: continuous on $(-1, 1)$ with point masses at $\pm 1$. Compute expectations of $g(X)$ by integrating against the density $f_X = \tfrac14$ of $X$.
+      - >-
+        $E[Y^2] = \int_{-1}^{1} \frac{x^2}{4}\,dx + 1^2 \cdot P(\lvert X \rvert > 1)$; $X - Y = x - 1$ for $x > 1$, and the two tails are symmetric.
+    steps:
+      - math: 'P(Y = 1) = P(X > 1) = \frac{2 - 1}{4} = \frac14'
+        why: The whole interval $(1, 2]$ maps to the single output value 1.
+        part: 0
+        expr: 'Rational(1, 4)'
+      - math: '\int_{-1}^{1} \frac{x^2}{4}\,dx = \frac{1}{6}'
+        why: Contribution from the linear region.
+        check: {type: definite, var: x, integrand: 'x**2/4', lower: -1, upper: 1, value: '1/6'}
+      - math: 'E[Y^2] = \frac16 + 1 \cdot \frac12 = \frac23\ \text{W}'
+        why: Both saturated tails give $Y^2 = 1$, with total probability $\tfrac12$.
+        part: 1
+        expr: 'Rational(1, 6) + Rational(1, 2)'
+      - math: 'E[(X - Y)^2] = 2\int_{1}^{2} \frac{(x - 1)^2}{4}\,dx = 2 \cdot \frac{1}{12} = \frac16\ \text{W}'
+        why: The error is zero in the linear region and $x - 1$ (or $x + 1$) in the tails; symmetry doubles the upper tail.
+        part: 2
+        expr: '2*Integral((x - 1)**2/4, (x, 1, 2))'
+    answer: '(a) $\frac14$; (b) $E[Y^2] = \frac23$ W; (c) $E[(X - Y)^2] = \frac16$ W'
+    commonMistakes:
+      - >-
+        Treating $Y$ as uniform on $[-1, 1]$ and getting $E[Y^2] = \tfrac13$; the saturated input piles up as point masses at $\pm 1$.
+      - >-
+        Answering (a) with $0$ because "a continuous variable has zero probability at a point"; $Y$ is not continuous.
+    verify:
+      type: multi
+      parts:
+        - {type: value, expr: '(2 - 1)/Rational(4)', value: '1/4'}
+        - {type: value, expr: 'Integral(x**2/4, (x, -1, 1)) + 2*Integral(Rational(1, 4), (x, 1, 2))', value: '2/3'}
+        - {type: definite, var: x, integrand: '(x - 1)**2/2', lower: 1, upper: 2, value: '1/6'}
+
+  - id: probstats.continuous-rvs.review.r07
+    topic: probstats.continuous-expectation
+    difficulty: 2
+    statement: 'The traffic $X$ (Gbps) on a 4 Gbps uplink during the busy hour has density $f(x) = \frac{3}{32}(4x - x^2)$ for $0 \le x \le 4$. Find (a) $E[X]$, (b) the standard deviation of $X$, and (c) the probability that traffic exceeds 3 Gbps.'
+    hints:
+      - >-
+        $E[X] = \int x f(x)\,dx$ and $\operatorname{Var}(X) = E[X^2] - (E[X])^2$. The density is symmetric about $x = 2$.
+      - >-
+        $E[X^2] = \frac{3}{32}\int_0^4 (4x^3 - x^4)\,dx = \frac{24}{5}$.
+    steps:
+      - math: 'E[X] = \frac{3}{32}\int_0^4 (4x^2 - x^3)\,dx = \frac{3}{32}\left(\frac{256}{3} - 64\right) = 2\ \text{Gbps}'
+        why: First moment; it matches the symmetry point.
+        part: 0
+        expr: 'Integral(x*Rational(3, 32)*(4*x - x**2), (x, 0, 4))'
+      - math: 'E[X^2] = \frac{3}{32}\left(256 - \frac{1024}{5}\right) = \frac{24}{5}'
+        why: Second moment.
+        check: {type: definite, var: x, integrand: 'x**2*3*(4*x - x**2)/32', lower: 0, upper: 4, value: '24/5'}
+      - math: '\operatorname{Var}(X) = \frac{24}{5} - 4 = \frac45,\qquad \sigma = \sqrt{0.8} \approx 0.894\ \text{Gbps}'
+        why: Shortcut formula, then the square root.
+        part: 1
+        expr: 'sqrt(Rational(24, 5) - 4)'
+      - math: 'P(X > 3) = \frac{3}{32}\left[2x^2 - \frac{x^3}{3}\right]_3^4 = \frac{3}{32}\cdot\frac53 = \frac{5}{32} \approx 0.156'
+        why: Tail area of the density.
+        part: 2
+        expr: 'Integral(Rational(3, 32)*(4*x - x**2), (x, 3, 4))'
+    answer: '(a) $2$ Gbps; (b) $\sigma \approx 0.894$ Gbps; (c) $\frac{5}{32} \approx 0.156$'
+    commonMistakes:
+      - >-
+        Reporting the variance $0.8$ as the standard deviation.
+      - >-
+        Computing $E[X^2]$ as $(E[X])^2 = 4$, which would give zero variance.
+    verify:
+      type: multi
+      parts:
+        - {type: definite, var: x, integrand: 'x*3*(4*x - x**2)/32', lower: 0, upper: 4, value: '2'}
+        - {type: value, expr: 'sqrt(Integral(x**2*3*(4*x - x**2)/32, (x, 0, 4)) - 4)', value: '0.8944', tol: 0.00005}
+        - {type: definite, var: x, integrand: '3*(4*x - x**2)/32', lower: 3, upper: 4, value: '5/32'}
+
+  - id: probstats.continuous-rvs.review.r08
+    topic: probstats.normal-distribution
+    difficulty: 2
+    statement: 'The steady load current on a motor branch circuit is $I \sim N(8,\ 0.6^2)$ amperes. (a) Set an electronic overcurrent trip threshold so that normal load fluctuations cause a false trip only $0.1\%$ of the time. (b) If the threshold is instead set at $9.5$ A, what fraction of the time does the circuit false-trip?'
+    hints:
+      - >-
+        (a) asks for the 99.9th percentile: $i = \mu + z_{0.999}\sigma$.
+      - >-
+        $z_{0.999} \approx 3.090$. For (b), $z = (9.5 - 8)/0.6 = 2.5$.
+    steps:
+      - math: 'z_{0.999} \approx 3.090'
+        why: The standard normal value with $0.1\%$ above it.
+        check: {type: value, expr: 'zinv(0.999)', value: '3.090', tol: 0.0005}
+      - math: 'i_{\text{trip}} = 8 + 3.090(0.6) \approx 9.85\ \text{A}'
+        why: Convert back from standard units.
+        part: 0
+        expr: 'norminv(0.999, mu, sig)'
+      - math: 'P(I > 9.5) = 1 - \Phi(2.5) \approx 0.0062'
+        why: Standardize the lower threshold; about $0.62\%$ of the time.
+        part: 1
+        expr: '1 - zcdf(2.5)'
+    answer: '(a) $\approx 9.85$ A; (b) $\approx 0.0062$'
+    commonMistakes:
+      - >-
+        Using $z_{0.99} = 2.326$ (a $1\%$ false-trip rate) instead of $z_{0.999}$.
+      - >-
+        Subtracting $z\sigma$ from the mean; the trip must sit above the normal load.
+    verify:
+      type: multi
+      parts:
+        - type: quantity
+          given: {mu: '8 A', sig: '0.6 A'}
+          expr: 'norminv(0.999, mu, sig)'
+          answer: '9.85 A'
+        - {type: value, expr: '1 - zcdf(2.5)', value: '0.0062', tol: 0.00005}
+
+  - id: probstats.continuous-rvs.review.r09
+    topic: probstats.uniform-exponential
+    difficulty: 3
+    statement: 'In a Rayleigh-fading channel, the instantaneous SNR on a branch, normalized to its average, is $X \sim \text{Exp}(1)$. The link is in outage when the SNR falls below $0.1$ (10 dB under the average). (a) Find the outage probability for one antenna. (b) A receiver with two independent antennas uses selection combining, $Y = \max(X_1, X_2)$. Find its outage probability. (c) Find the density of $Y$ and its mean $E[Y]$ by integration.'
+    hints:
+      - >-
+        $\max(X_1, X_2) \le y$ exactly when both branches are $\le y$, so $F_Y(y) = F_X(y)^2$.
+      - >-
+        $F_Y(y) = (1 - e^{-y})^2$, so $f_Y(y) = 2e^{-y}(1 - e^{-y}) = 2e^{-y} - 2e^{-2y}$.
+    steps:
+      - math: 'P(X < 0.1) = 1 - e^{-0.1} \approx 0.0952'
+        why: Exponential CDF with rate 1.
+        part: 0
+        expr: '1 - exp(-0.1)'
+      - math: 'P(Y < 0.1) = (1 - e^{-0.1})^2 \approx 0.00906'
+        why: Independence; both branches must fade at once. Diversity cuts the outage by about a factor of 10.
+        part: 1
+        expr: '(1 - exp(-0.1))**2'
+      - math: 'f_Y(y) = \frac{d}{dy}(1 - e^{-y})^2 = 2e^{-y}(1 - e^{-y}),\quad y \ge 0'
+        why: Chain rule on the CDF of the maximum.
+        check: {type: derivative, var: y, f: '(1 - exp(-y))**2', answer: '2*exp(-y)*(1 - exp(-y))', domain: [0, 5]}
+      - math: 'E[Y] = \int_0^\infty y\left(2e^{-y} - 2e^{-2y}\right)dy = 2(1) - 2\left(\tfrac14\right) = \frac32'
+        why: Use $\int_0^\infty y e^{-ay}\,dy = 1/a^2$ on each term. Selection raises the mean SNR by $50\%$.
+        part: 2
+        expr: 'Integral(y*(2*exp(-y) - 2*exp(-2*y)), (y, 0, oo))'
+    answer: '(a) $\approx 0.0952$; (b) $\approx 0.00906$; (c) $f_Y(y) = 2e^{-y}(1 - e^{-y})$ for $y \ge 0$, $E[Y] = \frac32$'
+    commonMistakes:
+      - >-
+        Writing $F_Y(y) = 2F_X(y)$ or $1 - (1 - F_X)^2$; the second is the CDF of the minimum, not the maximum.
+      - >-
+        Assuming $E[\max(X_1, X_2)] = \max(E[X_1], E[X_2]) = 1$.
+    verify:
+      type: multi
+      parts:
+        - {type: value, expr: '1 - exp(-0.1)', value: '0.0952', tol: 0.00005}
+        - {type: value, expr: '(1 - exp(-0.1))**2', value: '0.00906', tol: 0.000005}
+        - {type: improper, var: y, integrand: 'y*2*exp(-y)*(1 - exp(-y))', lower: 0, upper: oo, value: '3/2'}
+
+  - id: probstats.continuous-rvs.review.r10
+    topic: probstats.uniform-exponential
+    difficulty: 1
+    statement: 'The timing jitter $J$ of an ADC sampling clock is modeled as uniform on $[-50, 50]$ ps. (a) Find $P(\lvert J \rvert > 30\ \text{ps})$. (b) Find the RMS jitter (the standard deviation of $J$).'
+    hints:
+      - >-
+        For a uniform variable, probability is length over total length.
+      - >-
+        $\operatorname{Var}(J) = (b - a)^2/12$ with $b - a = 100$ ps.
+    steps:
+      - math: 'P(\lvert J \rvert > 30) = \frac{(50 - 30) + (50 - 30)}{100} = 0.4'
+        why: Two tails of length 20 ps each, out of 100 ps.
+        part: 0
+        expr: '40/100'
+      - math: '\sigma_J = \frac{100}{\sqrt{12}} \approx 28.9\ \text{ps}'
+        why: Uniform standard deviation $(b - a)/\sqrt{12}$.
+        part: 1
+        expr: '2*a/sqrt(12)'
+    answer: '(a) $0.4$; (b) $\sigma_J \approx 28.9$ ps'
+    commonMistakes:
+      - >-
+        Counting only one tail in (a) and answering $0.2$.
+      - >-
+        Using $(b - a)/12$ or $(b - a)^2/12$ for the RMS value; the variance needs a square root.
+    verify:
+      type: multi
+      parts:
+        - {type: value, expr: '2*(50 - 30)/100', value: '0.4'}
+        - type: quantity
+          given: {a: '50 ps'}
+          expr: '2*a/sqrt(12)'
+          answer: '28.9 ps'
+
+  - id: probstats.continuous-rvs.review.r11
+    topic: probstats.normal-distribution
+    difficulty: 3
+    statement: 'A reel of 100 nF capacitors mixes parts from two lines: $70\%$ come from line A, with $C \sim N(100,\ 2^2)$ nF, and $30\%$ from line B, with $C \sim N(104,\ 3^2)$ nF. (a) Find the probability that a capacitor drawn from the reel exceeds $105$ nF. (b) Given that a part exceeds $105$ nF, find the probability that it came from line B. (c) Find the standard deviation of $C$ for the whole reel.'
+    hints:
+      - >-
+        The density of $C$ is the mixture $0.7 f_A + 0.3 f_B$, so probabilities and moments mix with the same weights. Use the law of total probability, then Bayes.
+      - >-
+        For (c), $E[C^2] = 0.7(\sigma_A^2 + \mu_A^2) + 0.3(\sigma_B^2 + \mu_B^2)$; equivalently $\operatorname{Var}(C) = E[\operatorname{Var}] + \operatorname{Var}(\text{means})$.
+    steps:
+      - math: 'P(C > 105 \mid A) = 1 - \Phi(2.5) \approx 0.00621,\qquad P(C > 105 \mid B) = 1 - \Phi\left(\tfrac13\right) \approx 0.3694'
+        why: Standardize within each line.
+        check: {type: value, expr: '1 - zcdf(1/3)', value: '0.3694', tol: 0.00005}
+      - math: 'P(C > 105) = 0.7(0.00621) + 0.3(0.3694) \approx 0.00435 + 0.1108 = 0.1152'
+        why: Law of total probability over the two lines.
+        part: 0
+        expr: '0.7*(1 - zcdf(2.5)) + 0.3*(1 - zcdf(1/3))'
+      - math: 'P(B \mid C > 105) = \frac{0.1108}{0.1152} \approx 0.962'
+        why: Bayes' rule; nearly all high parts come from the shifted line.
+        part: 1
+        expr: '0.3*(1 - zcdf(1/3))/(0.7*(1 - zcdf(2.5)) + 0.3*(1 - zcdf(1/3)))'
+      - math: 'E[C] = 0.7(100) + 0.3(104) = 101.2,\qquad \operatorname{Var}(C) = \underbrace{0.7(4) + 0.3(9)}_{5.5} + \underbrace{0.7(0.3)(104 - 100)^2}_{3.36} = 8.86'
+        why: Within-line spread plus the spread between the line means.
+        check: {type: value, expr: '0.7*(4 + 100**2) + 0.3*(9 + 104**2) - 101.2**2', value: '8.86', tol: 0.000001}
+      - math: '\sigma_C = \sqrt{8.86} \approx 2.977\ \text{nF}'
+        why: Square root of the mixture variance.
+        part: 2
+        expr: 'sqrt(8.86)'
+    answer: '(a) $\approx 0.1152$; (b) $\approx 0.962$; (c) $\sigma_C \approx 2.977$ nF'
+    commonMistakes:
+      - >-
+        Mixing the standard deviations, $0.7(2) + 0.3(3) = 2.3$ nF; variances (second moments) mix, and the gap between the means adds spread.
+      - >-
+        Treating $C$ as normal with mean $101.2$; a mixture of normals is not normal.
+    verify:
+      type: multi
+      parts:
+        - {type: value, expr: '0.7*(1 - zcdf(2.5)) + 0.3*(1 - zcdf(1/3))', value: '0.1152', tol: 0.00005}
+        - {type: value, expr: '0.3*(1 - zcdf(1/3))/(0.7*(1 - zcdf(2.5)) + 0.3*(1 - zcdf(1/3)))', value: '0.962', tol: 0.0005}
+        - {type: value, expr: 'sqrt(0.7*(4 + 100**2) + 0.3*(9 + 104**2) - 101.2**2)', value: '2.977', tol: 0.0005}
+
+  - id: probstats.continuous-rvs.review.r12
+    topic: probstats.functions-of-rvs
+    difficulty: 2
+    statement: 'A MEMS mirror steers a laser beam at an angle $\Theta \sim \text{Uniform}(-\pi/2, \pi/2)$ toward a detector screen 1 m away, so the spot lands at height $Y = \tan\Theta$ (m). (a) Find the CDF and density of $Y$. (b) Find $P(\lvert Y \rvert \le 1)$.'
+    hints:
+      - >-
+        Use the CDF method: $\tan$ is increasing on $(-\pi/2, \pi/2)$, so $Y \le y$ exactly when $\Theta \le \arctan y$.
+      - >-
+        $F_Y(y) = \frac{\arctan y + \pi/2}{\pi} = \frac12 + \frac{\arctan y}{\pi}$; differentiate.
+    steps:
+      - math: 'F_Y(y) = P(\Theta \le \arctan y) = \frac{\arctan y - (-\pi/2)}{\pi} = \frac12 + \frac{\arctan y}{\pi}'
+        why: Uniform CDF evaluated at the inverse transformation.
+      - math: 'f_Y(y) = \frac{1}{\pi(1 + y^2)},\quad -\infty < y < \infty'
+        why: Differentiate; $\frac{d}{dy}\arctan y = \frac{1}{1 + y^2}$. This is the Cauchy density.
+        part: 0
+        expr: '1/(pi*(1 + y**2))'
+      - math: 'P(\lvert Y \rvert \le 1) = F_Y(1) - F_Y(-1) = \frac{\pi/4 - (-\pi/4)}{\pi} = \frac12'
+        why: Equivalently, $\lvert\Theta\rvert \le \pi/4$, half of the angle range.
+        part: 1
+        expr: 'atan(1)/pi - atan(-1)/pi'
+    answer: '(a) $F_Y(y) = \frac12 + \frac{\arctan y}{\pi}$, $f_Y(y) = \frac{1}{\pi(1 + y^2)}$; (b) $\frac12$'
+    commonMistakes:
+      - >-
+        Claiming $E[Y] = 0$ by symmetry; $\int \lvert y \rvert f_Y(y)\,dy$ diverges, so the Cauchy mean does not exist.
+      - >-
+        Writing $f_Y(y) = f_\Theta(\tan y)$ without the derivative of the inverse map.
+    verify:
+      type: multi
+      parts:
+        - {type: derivative, var: y, f: '1/2 + atan(y)/pi', answer: '1/(pi*(1 + y**2))', domain: [-3, 3]}
+        - {type: definite, var: y, integrand: '1/(pi*(1 + y**2))', lower: -1, upper: 1, value: '1/2'}
+
+  - id: probstats.continuous-rvs.review.r13
+    topic: probstats.normal-approximation
+    difficulty: 3
+    statement: 'Resistors from a $1\ \text{k}\Omega$ line have $R \sim N(1000,\ 15^2)$ ohms, independently. The spec is $1000 \pm 25\ \Omega$. A lot of 400 resistors is rejected if more than 50 are out of spec. (a) Find the probability $p$ that one resistor is out of spec. (b) Use the normal approximation with continuity correction to estimate the probability that a lot is rejected.'
+    hints:
+      - >-
+        First a normal calculation for one part: $p = 2\left[1 - \Phi(25/15)\right]$. The count out of spec is then $X \sim \text{Bin}(400, p)$.
+      - >-
+        $p \approx 0.0956$, $\mu = 400p \approx 38.23$, $\sigma = \sqrt{400p(1 - p)} \approx 5.880$; "more than 50" becomes $P(Y \ge 50.5)$.
+    steps:
+      - math: 'p = P(\lvert R - 1000 \rvert > 25) = 2\left[1 - \Phi(1.667)\right] \approx 0.0956'
+        why: Two symmetric tails at $z = \pm 25/15$.
+        part: 0
+        expr: '2*(1 - zcdf(25/15))'
+      - math: '\mu = 400p \approx 38.23,\qquad \sigma = \sqrt{400p(1 - p)} \approx 5.880'
+        why: Binomial mean and SD; $400p(1 - p) \approx 34.6 \ge 10$, so the approximation applies.
+        check: {type: value, expr: 'sqrt(400*2*(1 - zcdf(25/15))*(1 - 2*(1 - zcdf(25/15))))', value: '5.880', tol: 0.0005}
+      - math: 'z = \frac{50.5 - 38.23}{5.880} \approx 2.086,\qquad P(X > 50) \approx 1 - \Phi(2.086) \approx 0.0185'
+        why: Continuity correction for $X \ge 51$, then the upper tail.
+        part: 1
+        expr: '1 - zcdf((50.5 - 400*0.09558)/5.8803)'
+    answer: '(a) $p \approx 0.0956$; (b) $\approx 0.0185$'
+    commonMistakes:
+      - >-
+        Using one tail only, $p = 1 - \Phi(1.667) \approx 0.048$; parts fail on both the low and high side.
+      - >-
+        Using $50$ or $49.5$ as the boundary; "more than 50" starts at 51, so the corrected boundary is $50.5$.
+    verify:
+      type: multi
+      parts:
+        - {type: value, expr: '2*(1 - zcdf(25/15))', value: '0.0956', tol: 0.00005}
+        - type: value
+          expr: '1 - zcdf((50.5 - 400*2*(1 - zcdf(25/15)))/sqrt(400*2*(1 - zcdf(25/15))*(1 - 2*(1 - zcdf(25/15)))))'
+          value: '0.0185'
+          tol: 0.00005
+
+  - id: probstats.continuous-rvs.review.r14
+    topic: probstats.gamma-weibull
+    difficulty: 3
+    statement: 'Aluminum electrolytic capacitors from a new supplier show infant mortality: their lifetime is Weibull with shape $k = 0.5$ and scale $\eta = 1000$ h, so $R(t) = P(T > t) = e^{-\sqrt{t/1000}}$. (a) Find the mean time to failure by integrating $R(t)$. (b) Find the median lifetime. (c) Find the probability that a capacitor outlives the MTTF.'
+    hints:
+      - >-
+        For a nonnegative lifetime, $E[T] = \int_0^\infty R(t)\,dt$. Substitute $u = \sqrt{t/\eta}$, so $t = \eta u^2$ and $dt = 2\eta u\,du$.
+      - >-
+        The integral becomes $2\eta\int_0^\infty u e^{-u}\,du = 2\eta\,\Gamma(2)$. For the median, solve $e^{-\sqrt{m/\eta}} = \tfrac12$.
+    steps:
+      - math: 'E[T] = \int_0^\infty e^{-\sqrt{t/1000}}\,dt = 2(1000)\int_0^\infty u e^{-u}\,du = 2000\ \text{h}'
+        why: The substitution turns the integral into $\Gamma(2) = 1$; in general $E[T] = \eta\,\Gamma(1 + 1/k)$.
+        part: 0
+        expr: '2*1000*Integral(u*exp(-u), (u, 0, oo))'
+      - math: '\sqrt{m/1000} = \ln 2 \;\Rightarrow\; m = 1000(\ln 2)^2 \approx 480.5\ \text{h}'
+        why: Set $R(m) = \tfrac12$ and solve.
+        part: 1
+        expr: '1000*log(2)**2'
+      - math: 'P(T > 2000) = e^{-\sqrt{2}} \approx 0.2431'
+        why: Evaluate the reliability function at the MTTF. Only about a quarter of parts reach the mean, because a long right tail drags the mean far above the median.
+        part: 2
+        expr: 'exp(-sqrt(2000/1000))'
+    answer: '(a) MTTF $= 2000$ h; (b) median $\approx 480.5$ h; (c) $e^{-\sqrt2} \approx 0.2431$'
+    commonMistakes:
+      - >-
+        Using $E[T] = \eta = 1000$ h, which holds only for $k = 1$ (exponential).
+      - >-
+        Assuming half of the parts outlive the MTTF; that is the median, and with $k < 1$ the mean is far larger.
+    verify:
+      type: multi
+      parts:
+        - {type: improper, var: t, integrand: 'exp(-sqrt(t/1000))', lower: 0, upper: oo, value: '2000'}
+        - type: solve
+          var: m
+          equation: 'exp(-sqrt(m/1000)) = 1/2'
+          solutions: ['1000*log(2)**2']
+        - {type: value, expr: 'exp(-sqrt(2000/1000))', value: '0.2431', tol: 0.00005}

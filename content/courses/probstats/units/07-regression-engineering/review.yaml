@@ -1,0 +1,553 @@
+unit: probstats.regression-engineering
+title: 'Regression and engineering applications · mixed exam review'
+problems:
+  - id: probstats.regression-engineering.review.r01
+    topic: probstats.statistical-process-control
+    difficulty: 1
+    statement: 'An RF power amplifier line tests the output power of four consecutive units every hour. Over 25 subgroups the grand mean is $\bar{\bar x} = 27.40$ dBm and the average range is $\bar R = 0.36$ dB. With $n = 4$ the chart constants are $A_2 = 0.729$, $D_3 = 0$ and $D_4 = 2.282$. Find (a) the lower and (b) the upper control limits of the $\bar x$ chart and (c) the upper control limit of the $R$ chart.'
+    hints:
+      - >-
+        Both charts are built from $\bar R$: the $\bar x$ chart is $\bar{\bar x} \pm A_2\bar R$ and the $R$ chart runs from $D_3\bar R$ to $D_4\bar R$.
+      - >-
+        $A_2\bar R = 0.729 \times 0.36 = 0.262$ dB.
+    steps:
+      - math: 'A_2\bar R = 0.729 \times 0.36 = 0.2624\ \text{dB}'
+        why: This is the 3-sigma half-width $3\hat\sigma/\sqrt n$ written with the range-based estimate of $\sigma$.
+        check: {type: value, expr: '0.729*0.36', value: '0.2624', tol: 0.00005}
+      - math: '\text{LCL} = 27.40 - 0.262 = 27.138,\qquad \text{UCL} = 27.40 + 0.262 = 27.662\ \text{dBm}'
+        why: Centre the limits on the grand mean.
+        part: 1
+        expr: '27.40 + 0.729*0.36'
+      - math: '\text{UCL}_R = D_4\bar R = 2.282 \times 0.36 = 0.822\ \text{dB},\qquad \text{LCL}_R = 0'
+        why: For subgroups of 4 the range chart has no lower limit, since $D_3 = 0$.
+        part: 2
+        expr: '2.282*0.36'
+    answer: '(a) $\text{LCL} = 27.138$ dBm; (b) $\text{UCL} = 27.662$ dBm; (c) $\text{UCL}_R = 0.822$ dB'
+    commonMistakes:
+      - >-
+        Using $3\bar R$ or $3\bar R/\sqrt n$ as the half-width; $\bar R$ is not the standard deviation, which is why the table constant $A_2$ exists.
+      - >-
+        Reading the $n = 5$ row of the constants table ($A_2 = 0.577$) for subgroups of four.
+    verify:
+      type: multi
+      parts:
+        - {type: value, expr: '27.40 - 0.729*0.36', value: '27.138', tol: 0.0005}
+        - {type: value, expr: '27.40 + 0.729*0.36', value: '27.662', tol: 0.0005}
+        - {type: value, expr: '2.282*0.36', value: '0.822', tol: 0.0005}
+
+  - id: probstats.regression-engineering.review.r02
+    topic: probstats.simple-linear-regression
+    difficulty: 1
+    statement: 'A current-sense amplifier is calibrated at six load currents $x$ (A), recording its output $y$ (mV). The summaries are $\bar x = 3.5$, $\bar y = 12.4$, $S_{xx} = 17.5$ and $S_{xy} = 42.0$. Find (a) the least-squares slope (the sensitivity), (b) the intercept (the offset), and (c) the predicted output at $5$ A.'
+    hints:
+      - >-
+        $\hat\beta_1 = S_{xy}/S_{xx}$ and the line passes through $(\bar x, \bar y)$.
+      - >-
+        $\hat\beta_0 = \bar y - \hat\beta_1\bar x$.
+    steps:
+      - math: '\hat\beta_1 = \frac{S_{xy}}{S_{xx}} = \frac{42.0}{17.5} = 2.4\ \text{mV/A}'
+        why: The least-squares slope from the normal equations.
+        part: 0
+        expr: '42/17.5'
+      - math: '\hat\beta_0 = 12.4 - 2.4(3.5) = 4.0\ \text{mV}'
+        why: The fitted line always goes through the point of means.
+        part: 1
+        expr: '12.4 - 2.4*3.5'
+      - math: '\hat y(5) = 4.0 + 2.4(5) = 16.0\ \text{mV}'
+        why: Evaluate the fitted line; $x = 5$ A is inside the calibrated range, so this is interpolation.
+        part: 2
+        expr: '4 + 2.4*5'
+    answer: '(a) $\hat\beta_1 = 2.4$ mV/A; (b) $\hat\beta_0 = 4.0$ mV; (c) $\hat y = 16.0$ mV'
+    commonMistakes:
+      - >-
+        Computing $S_{xx}/S_{xy}$, which is the slope of $x$ on $y$ inverted the wrong way.
+      - >-
+        Writing $\hat\beta_0 = \bar y - \hat\beta_1$ and forgetting to multiply by $\bar x$.
+    verify:
+      type: multi
+      parts:
+        - {type: value, expr: '42/17.5', value: '2.4'}
+        - {type: value, expr: '12.4 - 42/17.5*3.5', value: '4.0'}
+        - {type: value, expr: '12.4 - 42/17.5*3.5 + 42/17.5*5', value: '16.0'}
+
+  - id: probstats.regression-engineering.review.r03
+    topic: probstats.reliability-engineering
+    difficulty: 2
+    statement: 'A controller has two **different** power supplies in active parallel; it works while at least one works. Supply A has constant failure rate $\lambda_A = 10^{-4}\ \text{h}^{-1}$ and supply B has $\lambda_B = 2\times10^{-4}\ \text{h}^{-1}$, independent. (a) Write $R_s(t)$. (b) Find the MTTF by evaluating $\int_0^\infty R_s(t)\,dt$.'
+    hints:
+      - >-
+        Parallel: $R_s = 1 - (1 - R_A)(1 - R_B) = R_A + R_B - R_A R_B$.
+      - >-
+        Each term is a decaying exponential, and $\int_0^\infty e^{-at}\,dt = 1/a$.
+    steps:
+      - math: 'R_s(t) = e^{-\lambda_A t} + e^{-\lambda_B t} - e^{-(\lambda_A + \lambda_B)t}'
+        why: The system fails only if both supplies fail; expand $1 - (1 - R_A)(1 - R_B)$.
+      - math: '\text{MTTF} = \int_0^\infty R_s(t)\,dt = \frac{1}{\lambda_A} + \frac{1}{\lambda_B} - \frac{1}{\lambda_A + \lambda_B}'
+        why: Integrate term by term. The MTTF equals the integral of the reliability function because $\int_0^\infty t f(t)\,dt = \int_0^\infty R(t)\,dt$ (integration by parts).
+        check:
+          type: equal
+          lhs: '1/a + 1/b - 1/(a + b)'
+          rhs: '(a**2 + a*b + b**2)/(a*b*(a + b))'
+          vars: [a, b]
+          domain: [0.5, 3]
+      - math: '\text{MTTF} = 10\,000 + 5000 - 3333.3 = 11\,666.7\ \text{h}'
+        why: Better than either supply alone, but far less than the sum $15\,000$ h; a parallel pair with both units hot does not add lifetimes.
+        expr: '10000 + 5000 - 10000/3'
+    answer: '(a) $R_s(t) = e^{-\lambda_A t} + e^{-\lambda_B t} - e^{-(\lambda_A + \lambda_B)t}$; (b) $\text{MTTF} \approx 11\,667$ h'
+    commonMistakes:
+      - >-
+        Adding the two MTTFs ($15\,000$ h); that is the cold-standby result, not active parallel.
+      - >-
+        Using $1/(\lambda_A + \lambda_B)$, which is the MTTF of a **series** pair.
+    verify:
+      type: improper
+      var: t
+      integrand: 'exp(-t/10000) + exp(-t/5000) - exp(-3*t/10000)'
+      lower: 0
+      upper: oo
+      value: '35000/3'
+
+  - id: probstats.regression-engineering.review.r04
+    topic: probstats.random-signals-noise
+    difficulty: 2
+    statement: 'A $10\ \text{k}\Omega$ sensor source at $T = 300$ K feeds an audio-band amplifier with noise bandwidth $B = 20$ kHz. The amplifier adds an independent $1.5\ \mu$V RMS of input-referred noise. Find (a) the RMS thermal noise of the source, (b) the total input-referred RMS noise, and (c) the SNR in dB for a $1$ mV RMS signal.'
+    hints:
+      - >-
+        Thermal (Johnson) noise: $v_n = \sqrt{4kTRB}$ with $k = 1.381\times10^{-23}$ J/K.
+      - >-
+        Independent noise sources add in **power** (mean square), so $v_{tot} = \sqrt{v_n^2 + v_a^2}$. Then SNR $= 20\log_{10}(v_s/v_{tot})$.
+    steps:
+      - math: 'v_n = \sqrt{4(1.381\times10^{-23})(300)(10^4)(2\times10^4)} = \sqrt{3.31\times10^{-12}} = 1.82\ \mu\text{V}'
+        why: Mean-square thermal noise is proportional to temperature, resistance and bandwidth.
+        part: 0
+        expr: 'sqrt(4*kB*T*R*B)'
+      - math: 'v_{tot} = \sqrt{1.82^2 + 1.5^2}\ \mu\text{V} = \sqrt{3.31 + 2.25} = 2.36\ \mu\text{V}'
+        why: Variances of independent zero-mean noises add; RMS values do not.
+        part: 1
+        expr: 'sqrt(4*kB*T*R*B + Va**2)'
+      - math: '\text{SNR} = 20\log_{10}\frac{1000}{2.359} = 52.5\ \text{dB}'
+        why: A ratio of RMS voltages across the same impedance, so use $20\log_{10}$.
+        part: 2
+        expr: '20*log(1000/sqrt(4*1.380649e-23*300*1.0e4*2.0e4*1.0e12 + 2.25), 10)'
+    answer: '(a) $1.82\ \mu$V; (b) $2.36\ \mu$V; (c) $52.5$ dB'
+    commonMistakes:
+      - >-
+        Adding RMS values ($1.82 + 1.5 = 3.32\ \mu$V) instead of mean squares.
+      - >-
+        Using $10\log_{10}$ on a voltage ratio, which halves the decibel figure.
+    verify:
+      type: multi
+      parts:
+        - type: quantity
+          given: {T: '300 K', R: '10 kOhm', B: '20 kHz', Va: '1.5 uV'}
+          expr: 'sqrt(4*kB*T*R*B)'
+          answer: '1.82 uV'
+        - type: quantity
+          given: {T: '300 K', R: '10 kOhm', B: '20 kHz', Va: '1.5 uV'}
+          expr: 'sqrt(4*kB*T*R*B + Va**2)'
+          answer: '2.36 uV'
+        - {type: value, expr: '20*log(1000/sqrt(4*1.380649e-23*300*1.0e4*2.0e4*1.0e12 + 2.25), 10)', value: '52.55', tol: 0.005}
+
+  - id: probstats.regression-engineering.review.r05
+    topic: probstats.regression-inference
+    difficulty: 1
+    statement: 'An instrumentation amplifier is supposed to have unity gain. Regressing its output on a reference input at $n = 12$ levels gives $\hat\beta_1 = 1.046$ with $\operatorname{se}(\hat\beta_1) = 0.019$. Test $H_0\colon \beta_1 = 1$ against $H_1\colon \beta_1 \ne 1$ at $\alpha = 0.05$. Give $t_0$ and the P-value.'
+    hints:
+      - >-
+        The null value is $1$, not $0$: $t_0 = (\hat\beta_1 - 1)/\operatorname{se}(\hat\beta_1)$.
+      - >-
+        Simple linear regression has $n - 2 = 10$ degrees of freedom; the test is two-sided.
+    steps:
+      - math: 't_0 = \frac{1.046 - 1}{0.019} = 2.421'
+        why: Standardize the distance from the hypothesized slope.
+        part: 0
+        expr: '0.046/0.019'
+      - math: 'P = 2P(T_{10} > 2.421) = 0.036'
+        why: Two-sided alternative, so double the upper tail of $t_{10}$.
+        part: 1
+        expr: '2*(1 - tcdf(0.046/0.019, 10))'
+      - math: '|t_0| = 2.421 > t_{0.025,10} = 2.228 \;\Rightarrow\; \text{reject } H_0'
+        why: The gain differs significantly from 1 (about $4.6\%$ high), so the amplifier needs a gain correction.
+        check: {type: value, expr: 'tinv(0.975, 10)', value: '2.228', tol: 0.0005}
+    answer: '$t_0 \approx 2.42$, P-value $\approx 0.036$; reject $H_0$: the gain is not 1'
+    commonMistakes:
+      - >-
+        Testing against $0$ ($t_0 = 1.046/0.019 = 55$), which only shows the amplifier responds at all.
+      - >-
+        Using $n - 1 = 11$ degrees of freedom; two parameters were estimated.
+    verify:
+      type: multi
+      parts:
+        - {type: value, expr: '0.046/0.019', value: '2.421', tol: 0.0005}
+        - {type: value, expr: '2*(1 - tcdf(0.046/0.019, 10))', value: '0.036', tol: 0.0005}
+
+  - id: probstats.regression-engineering.review.r06
+    topic: probstats.monte-carlo
+    difficulty: 2
+    statement: 'You estimate $\theta = \displaystyle\int_0^1 e^{x}\,dx$ by averaging $g(U_i) = e^{U_i}$ over $N$ independent $U_i \sim \text{Uniform}(0, 1)$. (a) Find $\theta$. (b) Compute $E[g(U)^2] = \int_0^1 e^{2x}\,dx$. (c) Find $\sigma^2 = \operatorname{Var}(g(U))$. (d) How many samples give a standard error of $0.001$?'
+    hints:
+      - >-
+        With $U$ uniform on $(0, 1)$, $E[h(U)] = \int_0^1 h(x)\,dx$ for any $h$.
+      - >-
+        $\operatorname{Var}(g) = E[g^2] - (E[g])^2$ and $\operatorname{SE} = \sigma/\sqrt N$, so $N = \sigma^2/\operatorname{SE}^2$.
+    steps:
+      - math: '\theta = \int_0^1 e^x\,dx = e - 1 = 1.71828'
+        why: The estimator is unbiased because its expected value is exactly this integral.
+        part: 0
+        expr: 'E - 1'
+      - math: 'E[g^2] = \int_0^1 e^{2x}\,dx = \frac{e^2 - 1}{2} = 3.19453'
+        why: The second moment is the integral of the squared integrand.
+        part: 1
+        expr: '(exp(2) - 1)/2'
+      - math: '\sigma^2 = 3.19453 - 1.71828^2 = 0.24204'
+        why: Variance is the second moment minus the squared mean.
+        part: 2
+        expr: '(exp(2) - 1)/2 - (E - 1)**2'
+      - math: 'N = \frac{0.24204}{(0.001)^2} \approx 242\,036'
+        why: Halving the error costs four times the runs; Monte Carlo error falls only as $1/\sqrt N$.
+        part: 3
+        expr: '((exp(2) - 1)/2 - (E - 1)**2)/1.0e-6'
+    answer: '(a) $e - 1 \approx 1.7183$; (b) $(e^2 - 1)/2 \approx 3.1945$; (c) $\sigma^2 \approx 0.2420$; (d) $N \approx 242\,000$'
+    commonMistakes:
+      - >-
+        Using $E[g^2]$ itself as the variance, forgetting to subtract $\theta^2$.
+      - >-
+        Setting $N = \sigma/\operatorname{SE}$ instead of $(\sigma/\operatorname{SE})^2$.
+    verify:
+      type: multi
+      parts:
+        - {type: definite, var: x, integrand: 'exp(x)', lower: 0, upper: 1, value: 'E - 1'}
+        - {type: definite, var: x, integrand: 'exp(2*x)', lower: 0, upper: 1, value: '(exp(2) - 1)/2'}
+        - {type: value, expr: '(exp(2) - 1)/2 - (E - 1)**2', value: '0.24204', tol: 0.000005}
+        - {type: value, expr: '((exp(2) - 1)/2 - (E - 1)**2)/1.0e-6', value: '242036', tol: 1}
+
+  - id: probstats.regression-engineering.review.r07
+    topic: probstats.simple-linear-regression
+    difficulty: 3
+    statement: 'To measure a power resistor, currents $I = 1, 2, 3, 4$ A are applied and the dissipated power reads $P = 2.1,\ 7.9,\ 18.3,\ 31.8$ W. Use the model $P_i = R\,I_i^2 + \varepsilon_i$. (a) Write $L(R) = \sum (P_i - R I_i^2)^2$, set $dL/dR = 0$, and find the least-squares $\hat R$. (b) With $s^2 = SS_E/(n - 1)$ and $\operatorname{se}(\hat R) = s/\sqrt{\sum I_i^4}$, give a 95% confidence interval for $R$.'
+    hints:
+      - >-
+        $dL/dR = -2\sum I_i^2 (P_i - R I_i^2)$. Setting it to zero gives $\hat R = \sum I_i^2 P_i \big/ \sum I_i^4$.
+      - >-
+        $\sum I_i^2 P_i = 707.2$ and $\sum I_i^4 = 354$. Only one parameter is estimated, so the residual variance has $n - 1 = 3$ degrees of freedom.
+    steps:
+      - math: 'L^{\prime}(R) = -2\left(707.2 - 354R\right)'
+        why: Differentiate each squared residual by the chain rule and collect the sums $\sum I_i^2 P_i$ and $\sum I_i^4$.
+        check:
+          type: derivative
+          var: R
+          f: '(2.1 - R)**2 + (7.9 - 4*R)**2 + (18.3 - 9*R)**2 + (31.8 - 16*R)**2'
+          answer: '-2*(707.2 - 354*R)'
+      - math: '\hat R = \frac{707.2}{354} = 1.9977\ \Omega'
+        why: The single critical point is a minimum because $L^{\prime\prime}(R) = 2\sum I_i^4 > 0$.
+        part: 0
+        expr: '707.2/354'
+      - math: 'e_i = 0.102,\ -0.091,\ 0.320,\ -0.164;\qquad SS_E = 0.1482,\quad s^2 = 0.0494'
+        why: Residuals $P_i - \hat R I_i^2$; divide $SS_E$ by $n - 1 = 3$.
+        check: {type: value, expr: '(2.1 - 707.2/354)**2 + (7.9 - 4*707.2/354)**2 + (18.3 - 9*707.2/354)**2 + (31.8 - 16*707.2/354)**2', value: '0.1482', tol: 0.00005}
+      - math: '\operatorname{se}(\hat R) = \sqrt{0.0494/354} = 0.01181,\qquad t_{0.025,3} = 3.182'
+        why: The slope of a no-intercept fit has variance $\sigma^2/\sum x_i^2$, here with $x_i = I_i^2$.
+        check: {type: value, expr: 'tinv(0.975, 3)', value: '3.182', tol: 0.0005}
+      - math: '1.9977 \pm 3.182(0.01181) = 1.9977 \pm 0.0376 \;\Rightarrow\; 1.960 \le R \le 2.035\ \Omega'
+        why: Estimate plus or minus $t$ times standard error.
+        part: 1
+        expr: '707.2/354 - tinv(0.975, 3)*sqrt(((2.1 - 707.2/354)**2 + (7.9 - 4*707.2/354)**2 + (18.3 - 9*707.2/354)**2 + (31.8 - 16*707.2/354)**2)/3/354)'
+    answer: '(a) $\hat R = 707.2/354 \approx 1.998\ \Omega$; (b) $1.960\ \Omega \le R \le 2.035\ \Omega$'
+    commonMistakes:
+      - >-
+        Using the ordinary slope formula $S_{xy}/S_{xx}$, which assumes a model with an intercept.
+      - >-
+        Dividing $SS_E$ by $n - 2$; with no intercept only one parameter was estimated.
+      - >-
+        Regressing $P$ on $I$ instead of $I^2$; power is quadratic in current.
+    verify:
+      type: multi
+      parts:
+        - {type: value, expr: '707.2/354', value: '1.9977', tol: 0.00005}
+        - {type: value, expr: '707.2/354 - tinv(0.975, 3)*sqrt(((2.1 - 707.2/354)**2 + (7.9 - 4*707.2/354)**2 + (18.3 - 9*707.2/354)**2 + (31.8 - 16*707.2/354)**2)/3/354)', value: '1.960', tol: 0.0005}
+        - {type: value, expr: '707.2/354 + tinv(0.975, 3)*sqrt(((2.1 - 707.2/354)**2 + (7.9 - 4*707.2/354)**2 + (18.3 - 9*707.2/354)**2 + (31.8 - 16*707.2/354)**2)/3/354)', value: '2.035', tol: 0.0005}
+
+  - id: probstats.regression-engineering.review.r08
+    topic: probstats.statistical-process-control
+    difficulty: 2
+    statement: 'A power MOSFET''s threshold voltage is specified at $1.0$ to $2.0$ V. The stable fab process gives $V_{th} \sim N(1.60,\ 0.10^2)$ V. Find (a) $C_p$, (b) $C_{pk}$, and (c) the expected fraction of parts outside the specification, in parts per million.'
+    hints:
+      - >-
+        $C_p = (\text{USL} - \text{LSL})/(6\sigma)$; $C_{pk}$ uses the nearer limit: $\min(\text{USL} - \mu,\ \mu - \text{LSL})/(3\sigma)$.
+      - >-
+        The limits sit at $z = (2.0 - 1.6)/0.1 = 4$ and $z = (1.0 - 1.6)/0.1 = -6$; add the two tail areas.
+    steps:
+      - math: 'C_p = \frac{2.0 - 1.0}{6(0.10)} = 1.667'
+        why: Potential capability, as if the process were centred.
+        part: 0
+        expr: '1/0.6'
+      - math: 'C_{pk} = \frac{\min(0.40,\ 0.60)}{0.30} = 1.333'
+        why: The mean sits $0.1$ V above centre, so the upper limit is the nearer one.
+        part: 1
+        expr: '0.4/0.3'
+      - math: 'p = 1 - \Phi(4) + \Phi(-6) = 3.17\times10^{-5} \approx 31.7\ \text{ppm}'
+        why: Almost all of the loss comes from the near (upper) limit; the far tail adds only about $0.001$ ppm.
+        part: 2
+        expr: '(1 - zcdf(4) + zcdf(-6))*1.0e6'
+    answer: '(a) $C_p \approx 1.67$; (b) $C_{pk} \approx 1.33$; (c) about $31.7$ ppm'
+    commonMistakes:
+      - >-
+        Reporting $C_p$ alone; it ignores the off-centre mean and overstates capability.
+      - >-
+        Using the far limit in $C_{pk}$ (giving $2.0$) instead of the minimum.
+    verify:
+      type: multi
+      parts:
+        - {type: value, expr: '1/0.6', value: '1.667', tol: 0.0005}
+        - {type: value, expr: '0.4/0.3', value: '1.333', tol: 0.0005}
+        - {type: value, expr: '(1 - zcdf(4) + zcdf(-6))*1.0e6', value: '31.7', tol: 0.05}
+
+  - id: probstats.regression-engineering.review.r09
+    topic: probstats.random-signals-noise
+    difficulty: 3
+    statement: 'A sample-and-hold uses a resistor $R$ and capacitor $C = 10$ pF at $T = 300$ K. The thermal noise of $R$ (one-sided PSD $4kTR$ in V²/Hz) is shaped by the RC low-pass, so the capacitor voltage has mean square $\overline{v^2} = \displaystyle\int_0^\infty \frac{4kTR}{1 + (2\pi f RC)^2}\,df$. (a) Evaluate the integral and show $\overline{v^2} = kT/C$, independent of $R$. (b) Find the RMS noise for $C = 10$ pF. (c) Treating each held sample as Gaussian with that SD, find $P(|v| > 50\ \mu\text{V})$. (d) A Monte Carlo check of (c) counts exceedances; how many simulated samples give a standard error of $0.001$ for that probability?'
+    hints:
+      - >-
+        Substitute $u = 2\pi f RC$, so $df = du/(2\pi RC)$, and use $\int_0^\infty du/(1 + u^2) = \pi/2$.
+      - >-
+        For (c) standardize: $z = 50/\sigma_v$ and the probability is $2(1 - \Phi(z))$. For (d) a proportion estimate has $\operatorname{SE} = \sqrt{p(1 - p)/N}$.
+    steps:
+      - math: '\int_0^\infty \frac{du}{1 + u^2} = \frac{\pi}{2}'
+        why: After $u = 2\pi f RC$ the integral is the standard arctangent one.
+        check: {type: improper, var: u, integrand: '1/(1 + u**2)', lower: 0, upper: oo, value: 'pi/2'}
+      - math: '\overline{v^2} = \frac{4kTR}{2\pi RC}\cdot\frac{\pi}{2} = \frac{kT}{C}'
+        why: A larger $R$ makes more noise but narrows the bandwidth by the same factor, so $R$ cancels.
+        check:
+          type: equal
+          lhs: '4*k*T*R/(2*pi*R*C)*pi/2'
+          rhs: 'k*T/C'
+          vars: [k, T, R, C]
+          domain: [0.5, 3]
+      - math: 'v_{rms} = \sqrt{\frac{(1.381\times10^{-23})(300)}{10^{-11}}} = 20.35\ \mu\text{V}'
+        why: This "kT/C noise" sets the floor of every switched-capacitor circuit; only a larger capacitor lowers it.
+        part: 0
+        expr: 'sqrt(kB*T/C)'
+      - math: 'z = \frac{50}{20.35} = 2.457,\qquad P = 2\big(1 - \Phi(2.457)\big) = 0.0140'
+        why: Two tails, since a large negative sample also exceeds $50\ \mu$V in magnitude.
+        part: 1
+        expr: '2*(1 - zcdf(50/20.3518))'
+      - math: 'N = \frac{p(1 - p)}{\operatorname{SE}^2} = \frac{0.0140(0.9860)}{10^{-6}} \approx 13\,800'
+        why: Solve $\operatorname{SE} = \sqrt{p(1 - p)/N}$ for $N$.
+        part: 2
+        expr: '0.014019*(1 - 0.014019)/1.0e-6'
+    answer: '(a) $\overline{v^2} = kT/C$; (b) $20.4\ \mu$V; (c) $P \approx 0.0140$; (d) $N \approx 13\,800$'
+    commonMistakes:
+      - >-
+        Multiplying $4kTR$ by the 3 dB bandwidth $1/(2\pi RC)$ instead of the noise bandwidth $1/(4RC)$, which is $\pi/2$ times larger.
+      - >-
+        Counting one tail in (c), which halves the probability.
+    verify:
+      type: multi
+      parts:
+        - type: quantity
+          given: {T: '300 K', C: '10 pF'}
+          expr: 'sqrt(kB*T/C)'
+          answer: '20.4 uV'
+        - {type: value, expr: '2*(1 - zcdf(50/20.3518))', value: '0.0140', tol: 0.00005}
+        - {type: value, expr: '0.014019*(1 - 0.014019)/1.0e-6', value: '13822', tol: 5}
+
+  - id: probstats.regression-engineering.review.r10
+    topic: probstats.regression-inference
+    difficulty: 2
+    statement: 'A thermocouple amplifier is calibrated at $n = 10$ temperatures with $\bar x = 50$ °C and $S_{xx} = 8250$ °C². The fit is $\hat y = 0.25 + 0.0398x$ (volts) with $s = 0.12$ V. At $x_0 = 80$ °C find (a) the predicted output, (b) the half-width of a 95% **prediction** interval for one new reading, and (c) the half-width of a 95% **confidence** interval for the mean output.'
+    hints:
+      - >-
+        Prediction: $t\,s\sqrt{1 + \frac1n + \frac{(x_0 - \bar x)^2}{S_{xx}}}$. Mean response: the same without the leading $1$.
+      - >-
+        $t_{0.025,8} = 2.306$ and $(x_0 - \bar x)^2/S_{xx} = 900/8250 = 0.1091$.
+    steps:
+      - math: '\hat y_0 = 0.25 + 0.0398(80) = 3.434\ \text{V}'
+        why: The same point estimate serves both intervals.
+        part: 0
+        expr: '0.25 + 0.0398*80'
+      - math: 's\sqrt{1 + 0.1 + 0.1091} = 0.12\sqrt{1.2091} = 0.1320,\qquad 2.306 \times 0.1320 = 0.304\ \text{V}'
+        why: A single new reading carries its own noise $\sigma^2$ on top of the uncertainty in the fitted line.
+        part: 1
+        expr: 'tinv(0.975, 8)*0.12*sqrt(1 + 0.1 + 900/8250)'
+      - math: '2.306 \times 0.12\sqrt{0.1 + 0.1091} = 2.306 \times 0.0549 = 0.127\ \text{V}'
+        why: The mean response only has the uncertainty of the line, so its interval is much narrower.
+        part: 2
+        expr: 'tinv(0.975, 8)*0.12*sqrt(0.1 + 900/8250)'
+    answer: '(a) $3.434$ V; (b) $\pm 0.304$ V; (c) $\pm 0.127$ V'
+    commonMistakes:
+      - >-
+        Quoting the confidence interval for the mean when the question is where one new reading will fall.
+      - >-
+        Using $z = 1.96$ or $t$ with $n - 1 = 9$ degrees of freedom.
+    verify:
+      type: multi
+      parts:
+        - {type: value, expr: '0.25 + 0.0398*80', value: '3.434'}
+        - {type: value, expr: 'tinv(0.975, 8)*0.12*sqrt(1 + 0.1 + 900/8250)', value: '0.304', tol: 0.0005}
+        - {type: value, expr: 'tinv(0.975, 8)*0.12*sqrt(0.1 + 900/8250)', value: '0.127', tol: 0.0005}
+
+  - id: probstats.regression-engineering.review.r11
+    topic: probstats.reliability-engineering
+    difficulty: 3
+    statement: 'A sensor node has a microcontroller ($\lambda_A = 2\times10^{-5}\ \text{h}^{-1}$) in series with a redundant pair of identical radios in active parallel ($\lambda_B = 10^{-4}\ \text{h}^{-1}$ each), all exponential and independent. (a) Find the system reliability for a $5000$ h mission. (b) A Monte Carlo model of the node is run $N = 20\,000$ times; what standard error should its reliability estimate have? (c) Find the system MTTF by integrating $R_s(t)$.'
+    hints:
+      - >-
+        $R_s(t) = R_A(t)\,\big[1 - (1 - R_B(t))^2\big] = e^{-\lambda_A t}\big(2e^{-\lambda_B t} - e^{-2\lambda_B t}\big)$.
+      - >-
+        The Monte Carlo estimate is a proportion of successful runs, so $\operatorname{SE} = \sqrt{R(1 - R)/N}$. For the MTTF integrate each exponential term: $\int_0^\infty e^{-at}dt = 1/a$.
+    steps:
+      - math: 'R_A = e^{-0.1} = 0.9048,\quad R_B = e^{-0.5} = 0.6065,\quad R_{pair} = 1 - 0.3935^2 = 0.8452'
+        why: Each part survives $t = 5000$ h with probability $e^{-\lambda t}$; the pair fails only if both radios fail.
+        check: {type: value, expr: '1 - (1 - exp(-0.5))**2', value: '0.8452', tol: 0.00005}
+      - math: 'R_s = 0.9048 \times 0.8452 = 0.7648'
+        why: Series blocks multiply.
+        part: 0
+        expr: 'exp(-0.1)*(1 - (1 - exp(-0.5))**2)'
+      - math: '\operatorname{SE} = \sqrt{\frac{0.7648(0.2352)}{20\,000}} = 0.0030'
+        why: Each run is a Bernoulli trial with success probability $R_s$; a 95% margin is about $\pm 0.006$.
+        part: 1
+        expr: 'sqrt(0.76475*(1 - 0.76475)/20000)'
+      - math: '\text{MTTF} = \int_0^\infty \left(2e^{-(\lambda_A + \lambda_B)t} - e^{-(\lambda_A + 2\lambda_B)t}\right)dt = \frac{2}{1.2\times10^{-4}} - \frac{1}{2.2\times10^{-4}}'
+        why: Distribute $e^{-\lambda_A t}$ and integrate term by term.
+        check:
+          type: improper
+          var: t
+          integrand: 'exp(-t/50000)*(2*exp(-t/10000) - exp(-t/5000))'
+          lower: 0
+          upper: oo
+          value: '2/1.2e-4 - 1/2.2e-4'
+      - math: '\text{MTTF} = 16\,667 - 4545 = 12\,121\ \text{h}'
+        why: The microcontroller, with no redundancy, keeps the MTTF far below the $50\,000$ h it would have alone in series with perfect radios.
+        part: 2
+        expr: '2/1.2e-4 - 1/2.2e-4'
+    answer: '(a) $R_s \approx 0.7648$; (b) $\operatorname{SE} \approx 0.0030$; (c) $\text{MTTF} \approx 12\,121$ h'
+    commonMistakes:
+      - >-
+        Treating the radio pair as series ($R_B^2$) or adding failure rates across the parallel pair.
+      - >-
+        Computing the MTTF as $1/(\lambda_A + \lambda_B)$, which ignores the redundancy.
+      - >-
+        Using $\sqrt{R/N}$ for the Monte Carlo standard error instead of the binomial $\sqrt{R(1 - R)/N}$.
+    verify:
+      type: multi
+      parts:
+        - {type: value, expr: 'exp(-0.1)*(1 - (1 - exp(-0.5))**2)', value: '0.7648', tol: 0.00005}
+        - {type: value, expr: 'sqrt(0.76475*(1 - 0.76475)/20000)', value: '0.0030', tol: 0.00005}
+        - {type: improper, var: t, integrand: 'exp(-t/50000)*(2*exp(-t/10000) - exp(-t/5000))', lower: 0, upper: oo, value: '12121.2', tol: 0.1}
+
+  - id: probstats.regression-engineering.review.r12
+    topic: probstats.simple-linear-regression
+    difficulty: 2
+    statement: 'Ten readings of a solar panel''s output power $y$ (W) against irradiance $x$ (in units of $100$ W/m²) give $S_{xx} = 40$, $S_{yy} = 26.0$ and $S_{xy} = 32.0$. Find (a) the slope, (b) the coefficient of determination $R^2$, and (c) the residual standard deviation $s$.'
+    hints:
+      - >-
+        $SS_T = S_{yy}$ and $SS_R = \hat\beta_1 S_{xy}$; $SS_E = SS_T - SS_R$.
+      - >-
+        $R^2 = SS_R/SS_T$ and $s^2 = SS_E/(n - 2)$.
+    steps:
+      - math: '\hat\beta_1 = \frac{32.0}{40} = 0.80\ \text{W per }100\ \text{W/m}^2'
+        why: Least-squares slope.
+        part: 0
+        expr: '32/40'
+      - math: 'SS_R = 0.80(32.0) = 25.6,\qquad SS_E = 26.0 - 25.6 = 0.4'
+        why: Partition the total variation into the part the line explains and the residual part.
+        check: {type: value, expr: '26 - 0.8*32', value: '0.4'}
+      - math: 'R^2 = \frac{25.6}{26.0} = 0.985'
+        why: The line explains about $98.5\%$ of the variation in output power.
+        part: 1
+        expr: '25.6/26'
+      - math: 's = \sqrt{0.4/8} = 0.224\ \text{W}'
+        why: Two parameters were estimated, so divide by $n - 2 = 8$.
+        part: 2
+        expr: 'sqrt(0.4/8)'
+    answer: '(a) $0.80$ W per $100$ W/m²; (b) $R^2 \approx 0.985$; (c) $s \approx 0.224$ W'
+    commonMistakes:
+      - >-
+        Computing $SS_R = S_{xy}^2/S_{yy}$ instead of $S_{xy}^2/S_{xx}$.
+      - >-
+        Dividing $SS_E$ by $n$ or $n - 1$ for $s^2$.
+    verify:
+      type: multi
+      parts:
+        - {type: value, expr: '32/40', value: '0.80'}
+        - {type: value, expr: '25.6/26', value: '0.985', tol: 0.0005}
+        - {type: value, expr: 'sqrt(0.4/8)', value: '0.224', tol: 0.0005}
+
+  - id: probstats.regression-engineering.review.r13
+    topic: probstats.regression-inference
+    difficulty: 3
+    statement: 'A battery''s terminal voltage $V$ is logged at load currents $I = 0, 1, 2, 3, 4$ A: $V = 12.62,\ 12.38,\ 12.27,\ 11.98,\ 11.86$ V. The model $V = V_{oc} - r_{int} I$ is a straight line with slope $-r_{int}$. (a) Fit the least-squares line and estimate $r_{int}$. (b) Find $s$ and the standard error of the slope. (c) Give a 95% confidence interval for $r_{int}$.'
+    hints:
+      - >-
+        $\bar I = 2$, $S_{xx} = 10$, $\bar V = 12.222$. Compute $S_{xy} = \sum (I_i - 2)V_i$.
+      - >-
+        Residuals give $SS_E$; $s^2 = SS_E/3$ and $\operatorname{se}(\hat\beta_1) = s/\sqrt{S_{xx}}$. Use $t_{0.025,3} = 3.182$.
+    steps:
+      - math: 'S_{xy} = -2(12.62) - 12.38 + 0 + 11.98 + 2(11.86) = -1.92'
+        why: With $\bar I = 2$ the centred currents are $-2, -1, 0, 1, 2$.
+        check: {type: value, expr: '-2*12.62 - 12.38 + 11.98 + 2*11.86', value: '-1.92'}
+      - math: '\hat\beta_1 = -0.192\ \text{V/A},\qquad \hat\beta_0 = 12.222 + 0.192(2) = 12.606\ \text{V}'
+        why: So $\hat r_{int} = 0.192\ \Omega$ and $\hat V_{oc} = 12.606$ V.
+        part: 0
+        expr: '1.92/10'
+      - math: 'e_i = 0.014,\ -0.034,\ 0.048,\ -0.050,\ 0.022;\quad SS_E = 0.00664,\quad s = \sqrt{0.00664/3} = 0.0470\ \text{V}'
+        why: Residuals $V_i - (12.606 - 0.192 I_i)$; two parameters were estimated, so 3 degrees of freedom.
+        part: 1
+        expr: 'sqrt((0.014**2 + 0.034**2 + 0.048**2 + 0.05**2 + 0.022**2)/3)'
+      - math: '\operatorname{se}(\hat\beta_1) = \frac{0.0470}{\sqrt{10}} = 0.01488'
+        why: Slope variance is $\sigma^2/S_{xx}$.
+        part: 2
+        expr: 'sqrt((0.014**2 + 0.034**2 + 0.048**2 + 0.05**2 + 0.022**2)/3/10)'
+      - math: '0.192 \pm 3.182(0.01488) = 0.192 \pm 0.047 \;\Rightarrow\; 0.145 \le r_{int} \le 0.239\ \Omega'
+        why: The interval excludes zero by a wide margin ($t_0 = -12.9$), but with only 3 degrees of freedom it is still about $\pm 25\%$ wide.
+        part: 3
+        expr: '0.192 - tinv(0.975, 3)*sqrt((0.014**2 + 0.034**2 + 0.048**2 + 0.05**2 + 0.022**2)/30)'
+    answer: '(a) $\hat V = 12.606 - 0.192I$, $\hat r_{int} = 0.192\ \Omega$; (b) $s \approx 0.0470$ V, $\operatorname{se} \approx 0.0149$; (c) $0.145 \le r_{int} \le 0.239\ \Omega$'
+    commonMistakes:
+      - >-
+        Using $z = 1.96$ instead of $t$ with 3 degrees of freedom, which makes the interval far too narrow.
+      - >-
+        Reporting $r_{int} = -0.192\ \Omega$; the model already carries the minus sign.
+    verify:
+      type: multi
+      parts:
+        - {type: value, expr: '1.92/10', value: '0.192'}
+        - {type: value, expr: 'sqrt((0.014**2 + 0.034**2 + 0.048**2 + 0.05**2 + 0.022**2)/3)', value: '0.0470', tol: 0.00005}
+        - {type: value, expr: 'sqrt((0.014**2 + 0.034**2 + 0.048**2 + 0.05**2 + 0.022**2)/30)', value: '0.01488', tol: 0.000005}
+        - {type: value, expr: '0.192 - tinv(0.975, 3)*sqrt((0.014**2 + 0.034**2 + 0.048**2 + 0.05**2 + 0.022**2)/30)', value: '0.145', tol: 0.0005}
+        - {type: value, expr: '0.192 + tinv(0.975, 3)*sqrt((0.014**2 + 0.034**2 + 0.048**2 + 0.05**2 + 0.022**2)/30)', value: '0.239', tol: 0.0005}
+
+  - id: probstats.regression-engineering.review.r14
+    topic: probstats.statistical-process-control
+    difficulty: 3
+    statement: 'A PCB drill wears steadily. A regression of via diameter on hours since the bit was changed gives $\mu(t) = 10.000 + 0.0012t$ mm, and the short-term SD is $\sigma = 0.004$ mm. The upper spec limit is $10.020$ mm (the lower limit is far away). (a) After how many hours does $C_{pk}$ (set by the upper limit) fall to $1.33$? (b) What fraction of vias is above the USL at $t = 8$ h? (c) An $\bar x$ chart with $n = 4$ and limits $10.000 \pm 3\sigma/\sqrt 4$ was set up on a fresh bit. What is the probability that a subgroup taken at $t = 3$ h signals?'
+    hints:
+      - >-
+        $C_{pk} = (\text{USL} - \mu(t))/(3\sigma)$. Set it equal to $1.33$ and solve the linear equation for $t$.
+      - >-
+        For (c) the chart limits are fixed at $10.000 \pm 0.006$ mm while the subgroup mean has SD $0.002$ mm and mean $\mu(3)$.
+    steps:
+      - math: '\frac{0.020 - 0.0012t}{0.012} = 1.33 \;\Rightarrow\; 0.0012t = 0.020 - 0.01596 \;\Rightarrow\; t = 3.37\ \text{h}'
+        why: The fitted drift line turns capability into a function of time.
+        part: 0
+        expr: '(0.020 - 3*1.33*0.004)/0.0012'
+      - math: '\mu(8) = 10.0096,\quad z = \frac{10.020 - 10.0096}{0.004} = 2.6,\quad 1 - \Phi(2.6) = 0.00466'
+        why: About $0.47\%$ of vias are oversize after 8 hours, so the bit should be changed well before then.
+        part: 1
+        expr: '1 - zcdf(2.6)'
+      - math: '\mu(3) = 10.0036,\quad z = \frac{10.006 - 10.0036}{0.002} = 1.2,\quad P = 1 - \Phi(1.2) = 0.115'
+        why: The lower limit is $4.8$ standard errors below, so its tail is negligible. One subgroup at 3 h signals only about one time in nine.
+        part: 2
+        expr: '1 - zcdf(1.2)'
+    answer: '(a) $t \approx 3.37$ h; (b) about $0.466\%$; (c) $P \approx 0.115$'
+    commonMistakes:
+      - >-
+        Using $\sigma/\sqrt n$ in $C_{pk}$; capability concerns individual vias, not subgroup means.
+      - >-
+        Using $\sigma = 0.004$ for the subgroup mean in (c) instead of $0.004/\sqrt 4 = 0.002$.
+    verify:
+      type: multi
+      parts:
+        - {type: value, expr: '(0.020 - 3*1.33*0.004)/0.0012', value: '3.367', tol: 0.0005}
+        - {type: value, expr: '1 - zcdf(2.6)', value: '0.00466', tol: 0.000005}
+        - {type: value, expr: '1 - zcdf(1.2)', value: '0.1151', tol: 0.00005}

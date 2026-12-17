@@ -1,0 +1,473 @@
+unit: probstats.probability
+title: 'Probability foundations · mixed exam review'
+problems:
+  - id: probstats.probability.review.r01
+    topic: probstats.probability-axioms
+    difficulty: 1
+    statement: 'In a batch of power transistors, 8% fail the leakage test ($A$), 5% fail the gain test ($B$), and 10% fail at least one of the two. For a transistor chosen at random, find (a) the probability it fails both tests and (b) the probability it fails exactly one.'
+    hints:
+      - >-
+        "At least one" is the union. The addition rule links $P(A \cup B)$, $P(A)$, $P(B)$ and $P(A \cap B)$.
+      - >-
+        Exactly one is the union minus the intersection.
+    steps:
+      - math: 'P(A \cap B) = P(A) + P(B) - P(A \cup B) = 0.08 + 0.05 - 0.10 = 0.03'
+        why: Rearrange the addition rule.
+        part: 0
+        expr: '0.08 + 0.05 - 0.10'
+      - math: 'P(\text{exactly one}) = P(A \cup B) - P(A \cap B) = 0.10 - 0.03 = 0.07'
+        why: The union splits into "exactly one" and "both", which are disjoint.
+        part: 1
+        expr: '0.10 - 0.03'
+    answer: '(a) $0.03$; (b) $0.07$'
+    commonMistakes:
+      - >-
+        Multiplying $0.08 \times 0.05$ for the intersection, which assumes independence that was never given.
+      - >-
+        Answering $0.08 + 0.05 = 0.13$ for exactly one, which counts the both-fail transistors twice.
+    verify:
+      type: multi
+      parts:
+        - {type: value, expr: '0.08 + 0.05 - 0.10', value: '0.03', tol: 1.0e-9}
+        - {type: value, expr: '0.10 - (0.08 + 0.05 - 0.10)', value: '0.07', tol: 1.0e-9}
+
+  - id: probstats.probability.review.r02
+    topic: probstats.bayes-theorem
+    difficulty: 2
+    statement: 'A ternary signaling scheme sends symbols $-1$, $0$, $+1$ with prior probabilities $0.25$, $0.50$, $0.25$. Because of noise, the receiver''s sampled voltage lands in its "high" region with probability $0.05$, $0.20$ and $0.90$ for the three symbols. The sample lands in the high region. Find (a) $P(\text{high})$, (b) $P(+1 \mid \text{high})$ and (c) $P(0 \mid \text{high})$. Which symbol should the receiver decide?'
+    hints:
+      - >-
+        The three symbols partition the sample space, so use the law of total probability for $P(\text{high})$.
+      - >-
+        Each posterior is (prior times likelihood) divided by $P(\text{high})$. Decide the symbol with the largest posterior.
+    steps:
+      - math: 'P(\text{high}) = 0.25(0.05) + 0.50(0.20) + 0.25(0.90) = 0.0125 + 0.100 + 0.225 = 0.3375'
+        why: Total probability over the partition $\{-1, 0, +1\}$.
+        part: 0
+        expr: '0.25*0.05 + 0.5*0.2 + 0.25*0.9'
+      - math: 'P(+1 \mid \text{high}) = \frac{0.225}{0.3375} = \frac23 \approx 0.667'
+        why: Bayes' theorem.
+        part: 1
+        expr: '0.225/0.3375'
+      - math: 'P(0 \mid \text{high}) = \frac{0.100}{0.3375} \approx 0.296'
+        why: Same denominator. The remaining $0.037$ belongs to $-1$, so $+1$ has the largest posterior and is the MAP decision.
+        part: 2
+        expr: '0.1/0.3375'
+    answer: '(a) $0.3375$; (b) $2/3 \approx 0.667$; (c) $0.296$; decide $+1$'
+    commonMistakes:
+      - >-
+        Reporting the likelihood $0.90$ as $P(+1 \mid \text{high})$; it is $P(\text{high} \mid +1)$.
+      - >-
+        Deciding $0$ because it has the largest prior, without weighting by the likelihoods.
+    verify:
+      type: multi
+      parts:
+        - {type: value, expr: '0.25*0.05 + 0.5*0.2 + 0.25*0.9', value: '0.3375', tol: 1.0e-9}
+        - {type: value, expr: '0.25*0.9/(0.25*0.05 + 0.5*0.2 + 0.25*0.9)', value: '2/3', tol: 1.0e-9}
+        - {type: value, expr: '0.5*0.2/(0.25*0.05 + 0.5*0.2 + 0.25*0.9)', value: '0.2963', tol: 5.0e-5}
+
+  - id: probstats.probability.review.r03
+    topic: probstats.counting
+    difficulty: 2
+    statement: 'A scheduler hands out 10 identical batch jobs to 4 distinct servers; only the number of jobs on each server matters. (a) How many allocations are possible? (b) How many allocations give every server at least one job?'
+    hints:
+      - >-
+        Identical items into distinct bins: stars and bars. $n$ stars and $k - 1$ bars give $\binom{n + k - 1}{k - 1}$.
+      - >-
+        For (b), first give each server one job, then distribute the remaining 6 freely.
+    steps:
+      - math: '\binom{10 + 4 - 1}{4 - 1} = \binom{13}{3} = 286'
+        why: Arrange 10 stars and 3 bars in a row; the bars split the jobs into 4 groups.
+        part: 0
+        expr: 'binomial(13, 3)'
+      - math: '\binom{6 + 4 - 1}{3} = \binom{9}{3} = 84'
+        why: After one job per server, 6 identical jobs remain for 4 servers with no restriction.
+        part: 1
+        expr: 'binomial(9, 3)'
+    answer: '(a) $286$; (b) $84$'
+    commonMistakes:
+      - >-
+        Using $4^{10}$, which counts assignments of distinguishable jobs.
+      - >-
+        Using $\binom{10}{4}$ or $\binom{13}{4}$: the bar count is $k - 1 = 3$.
+    verify:
+      type: multi
+      parts:
+        - {type: value, expr: 'binomial(13, 3)', value: '286'}
+        - {type: value, expr: 'binomial(9, 3)', value: '84'}
+
+  - id: probstats.probability.review.r04
+    topic: probstats.conditional-probability
+    difficulty: 2
+    statement: 'The output voltage $V$ (volts) of a photodiode amplifier under random illumination has density $f(v) = v e^{-v}$ for $v \ge 0$. Given that the reading exceeds $1$ V, find the probability that it exceeds $2$ V.'
+    hints:
+      - >-
+        Write $P(V > 2 \mid V > 1) = P(V > 2)/P(V > 1)$, since $\{V > 2\} \subset \{V > 1\}$.
+      - >-
+        Integrate by parts to get the survival function $P(V > t) = \int_t^\infty v e^{-v}\,dv = (1 + t)e^{-t}$.
+    steps:
+      - math: 'P(V > t) = \Big[-(1 + v)e^{-v}\Big]_t^\infty = (1 + t)e^{-t}'
+        why: Integration by parts with $u = v$, $dv = e^{-v}\,dv$. At $t = 0$ it gives 1, so the density is valid.
+        check: {type: improper, var: v, integrand: 'v*exp(-v)', lower: '1', upper: 'oo', value: '2*exp(-1)'}
+      - math: 'P(V > 1) = 2e^{-1},\quad P(V > 2) = 3e^{-2}'
+        why: Evaluate the survival function at the two thresholds.
+        check: {type: improper, var: v, integrand: 'v*exp(-v)', lower: '2', upper: 'oo', value: '3*exp(-2)'}
+      - math: 'P(V > 2 \mid V > 1) = \frac{3e^{-2}}{2e^{-1}} = \tfrac32 e^{-1} \approx 0.552'
+        why: The intersection of the two events is $\{V > 2\}$.
+        expr: '3*exp(-2)/(2*exp(-1))'
+    answer: '$\tfrac32 e^{-1} \approx 0.552$'
+    commonMistakes:
+      - >-
+        Assuming memorylessness and answering $P(V > 1) = 2e^{-1} \approx 0.736$; only the exponential density is memoryless.
+      - >-
+        Answering the unconditional $P(V > 2) = 3e^{-2} \approx 0.406$.
+    verify:
+      type: value
+      expr: 'Integral(v*exp(-v), (v, 2, oo))/Integral(v*exp(-v), (v, 1, oo))'
+      value: '3*exp(-1)/2'
+
+  - id: probstats.probability.review.r05
+    topic: probstats.sample-spaces-events
+    difficulty: 1
+    statement: 'Relay 1 is in series with a parallel pair of relays 2 and 3. Each relay is either closed (C) or open (O), and an outcome records the states of relays 1, 2, 3 in order, for example COC. (a) How many outcomes are in the sample space? (b) List the event $F$ = "current flows from input to output". (c) If all outcomes are equally likely, find $P(F)$.'
+    hints:
+      - >-
+        Each relay has 2 states, so multiply.
+      - >-
+        Current flows when relay 1 is closed and at least one of relays 2, 3 is closed.
+    steps:
+      - math: '\lvert S \rvert = 2^3 = 8'
+        why: Three relays, two states each.
+        part: 0
+        expr: '2**3'
+      - math: 'F = \{CCC,\ CCO,\ COC\}'
+        why: Relay 1 must be C; of the four patterns for relays 2 and 3, only OO blocks the parallel branch.
+        part: 1
+        expr: '3'
+      - math: 'P(F) = \frac{3}{8}'
+        why: Equally likely outcomes, so probability is a ratio of counts.
+        part: 2
+        expr: 'Rational(3, 8)'
+    answer: '(a) $8$; (b) $F = \{CCC, CCO, COC\}$, 3 outcomes; (c) $3/8$'
+    commonMistakes:
+      - >-
+        Including OCC: with relay 1 open the series path is broken no matter what the pair does.
+      - >-
+        Forgetting CCC, the case where both parallel relays are closed.
+    verify:
+      type: multi
+      parts:
+        - {type: value, expr: '2**3', value: '8'}
+        - {type: value, expr: '1*(2**2 - 1)', value: '3'}
+        - {type: value, expr: 'Rational(1*(2**2 - 1), 2**3)', value: '3/8'}
+
+  - id: probstats.probability.review.r06
+    topic: probstats.independence
+    difficulty: 3
+    statement: 'A link uses a Hamming (7,4) code: every 4 data bits go out as a 7-bit block, and the decoder corrects any single bit error in a block (two or more errors cause a decoding failure). Each transmitted bit flips independently with probability $0.01$. (a) Find the probability that a block is decoded correctly. (b) A 1000-bit data message needs 250 blocks. Find the probability that the whole message is decoded correctly. (c) For comparison, find the probability that 1000 uncoded bits all arrive correctly.'
+    hints:
+      - >-
+        A block succeeds with 0 or 1 errors among 7 independent bits. Count which bit flipped: $\binom71$ ways.
+      - >-
+        Blocks are independent (they use different bits), so multiply the block probability 250 times.
+    steps:
+      - math: 'P(0\ \text{errors}) = 0.99^7 = 0.93207,\qquad P(1\ \text{error}) = \binom71 (0.01)(0.99)^6 = 0.06590'
+        why: Independence multiplies the bit probabilities; the single error can be any of 7 positions.
+        check: {type: value, expr: '7*0.01*0.99**6', value: '0.065904', tol: 1.0e-6}
+      - math: 'P(\text{block OK}) = 0.93207 + 0.06590 = 0.99797'
+        why: The two cases are disjoint, so add.
+        part: 0
+        expr: 'binomcdf(1, 7, 0.01)'
+      - math: 'P(\text{message OK}) = 0.99797^{250} \approx 0.602'
+        why: The 250 blocks fail or succeed independently.
+        part: 1
+        expr: '(0.99**7 + 7*0.01*0.99**6)**250'
+      - math: '0.99^{1000} \approx 4.32\times10^{-5}'
+        why: Without coding, every one of the 1000 bits must be right. The code turns a near-certain failure into a 60% success, at the cost of 75% more bits.
+        part: 2
+        expr: '0.99**1000'
+    answer: '(a) $0.99797$; (b) $0.602$; (c) $4.32\times10^{-5}$'
+    commonMistakes:
+      - >-
+        Using $0.99^7$ for a block, ignoring that one error is corrected.
+      - >-
+        Writing $P(1\ \text{error}) = 0.01(0.99)^6$ without the factor 7 for the error position.
+    verify:
+      type: multi
+      parts:
+        - {type: value, expr: '0.99**7 + 7*0.01*0.99**6', value: '0.997969', tol: 1.0e-6}
+        - {type: value, expr: '(0.99**7 + 7*0.01*0.99**6)**250', value: '0.6015', tol: 1.0e-4}
+        - {type: value, expr: '0.99**1000', value: '4.317e-5', tol: 1.0e-8}
+
+  - id: probstats.probability.review.r07
+    topic: probstats.probability-axioms
+    difficulty: 2
+    statement: 'The time to failure $T$ (years) of an LED driver is modeled on $S = [0, 4]$ by the density $f(t) = c(4 - t)$. Let $A = \{T < 1\}$ and $B = \{0.5 < T < 2\}$. (a) Find $c$ so that $P(S) = 1$. (b) Find $P(A \cap B)$. (c) Find $P(A \cup B)$ using the addition rule, and check it directly.'
+    hints:
+      - >-
+        Axiom 2 says $\int_0^4 c(4 - t)\,dt = 1$.
+      - >-
+        $A \cap B = \{0.5 < T < 1\}$ and $A \cup B = \{T < 2\}$. Compute $P(A)$, $P(B)$ and $P(A \cap B)$ as integrals of $f$.
+    steps:
+      - math: 'c\int_0^4 (4 - t)\,dt = 8c = 1 \;\Rightarrow\; c = \tfrac18'
+        why: The whole sample space must have probability 1.
+        part: 0
+        expr: '1/Integral(4 - t, (t, 0, 4))'
+      - math: 'P(A \cap B) = \int_{0.5}^{1} \frac{4 - t}{8}\,dt = \frac{13}{64} \approx 0.203'
+        why: The overlap of the two intervals is $(0.5, 1)$.
+        part: 1
+        expr: 'Integral((4 - t)/8, (t, Rational(1, 2), 1))'
+      - math: 'P(A) = \int_0^1 \frac{4 - t}{8}\,dt = \frac{28}{64},\qquad P(B) = \int_{0.5}^2 \frac{4 - t}{8}\,dt = \frac{33}{64}'
+        why: Integrate the density over each event.
+        check: {type: definite, var: t, integrand: '(4 - t)/8', lower: '1/2', upper: '2', value: '33/64'}
+      - math: 'P(A \cup B) = \frac{28 + 33 - 13}{64} = \frac{48}{64} = \frac34'
+        why: Addition rule. Directly, $\int_0^2 \frac{4 - t}{8}\,dt = \frac{6}{8} = \frac34$ agrees.
+        part: 2
+        expr: 'Rational(28 + 33 - 13, 64)'
+    answer: '(a) $c = 1/8$; (b) $13/64 \approx 0.203$; (c) $3/4$'
+    commonMistakes:
+      - >-
+        Adding $P(A) + P(B) = 61/64$ for the union, counting the overlap $(0.5, 1)$ twice.
+      - >-
+        Taking $c = 1/4$ from the length of $S$; the density is not uniform.
+    verify:
+      type: multi
+      parts:
+        - {type: value, expr: '1/Integral(4 - t, (t, 0, 4))', value: '1/8'}
+        - {type: definite, var: t, integrand: '(4 - t)/8', lower: '1/2', upper: '1', value: '13/64'}
+        - {type: definite, var: t, integrand: '(4 - t)/8', lower: '0', upper: '2', value: '3/4'}
+
+  - id: probstats.probability.review.r08
+    topic: probstats.bayes-theorem
+    difficulty: 3
+    statement: 'A board house buys crystal oscillators from two suppliers. Supplier 1 provides 70% of them, and its frequency error $X$ (ppm) is uniform on $[-10, 10]$. Supplier 2 provides 30%, and its error has the triangular density $f_2(x) = \dfrac{20 - \lvert x \rvert}{400}$ on $[-20, 20]$. An oscillator is measured with $\lvert X \rvert > 8$ ppm. Find (a) $P(\lvert X \rvert > 8)$ for each supplier and (b) the probability that it came from supplier 2.'
+    hints:
+      - >-
+        Each likelihood $P(\lvert X \rvert > 8 \mid S_i)$ is the integral of that supplier's density over $8 < \lvert x \rvert$. Use symmetry to integrate over one tail and double.
+      - >-
+        Then Bayes: $P(S_2 \mid \lvert X \rvert > 8) = \dfrac{0.3\,P(\cdot \mid S_2)}{0.7\,P(\cdot \mid S_1) + 0.3\,P(\cdot \mid S_2)}$.
+    steps:
+      - math: 'P(\lvert X \rvert > 8 \mid S_1) = \frac{2 \cdot 2}{20} = 0.20'
+        why: Uniform density $1/20$ over the two tails $(8, 10]$ and $[-10, -8)$, total length 4.
+        part: 0
+        expr: '4/20'
+      - math: 'P(\lvert X \rvert > 8 \mid S_2) = 2\int_8^{20} \frac{20 - x}{400}\,dx = 2 \cdot \frac{72}{400} = 0.36'
+        why: By symmetry, double the right tail. The integral is the triangle area $\tfrac12(12)(12/400)$.
+        check: {type: definite, var: x, integrand: '2*(20 - x)/400', lower: '8', upper: '20', value: '9/25'}
+      - math: 'P(S_2 \mid \lvert X \rvert > 8) = \frac{0.3(0.36)}{0.7(0.20) + 0.3(0.36)} = \frac{0.108}{0.248} = \frac{27}{62} \approx 0.435'
+        why: Bayes' theorem over the two-supplier partition.
+        part: 1
+        expr: '0.3*0.36/(0.7*0.2 + 0.3*0.36)'
+    answer: '(a) $0.20$ for supplier 1, $0.36$ for supplier 2; (b) $27/62 \approx 0.435$'
+    commonMistakes:
+      - >-
+        Integrating only one tail ($x > 8$), which halves both likelihoods; the ratio survives, but the likelihoods in (a) are wrong.
+      - >-
+        Answering $0.36$ for (b): that is $P(\text{big error} \mid S_2)$, not $P(S_2 \mid \text{big error})$.
+    verify:
+      type: multi
+      parts:
+        - {type: definite, var: x, integrand: '2/20', lower: '8', upper: '10', value: '1/5'}
+        - {type: value, expr: '0.3*Integral(2*(20 - x)/400, (x, 8, 20))/(0.7*Rational(1, 5) + 0.3*Integral(2*(20 - x)/400, (x, 8, 20)))', value: '27/62', tol: 1.0e-9}
+
+  - id: probstats.probability.review.r09
+    topic: probstats.sample-spaces-events
+    difficulty: 2
+    statement: 'A comparator output is sampled three times and each sample is recorded as H or L, so $S$ has 8 equally likely outcomes. Let $A$ = "the first sample is H", $B$ = "exactly two samples are H", and $C$ = "no two consecutive samples are H". (a) How many outcomes are in $A \cap B$? (b) List $(A \cup C)^c$. (c) Find $P(B \cap C^c)$.'
+    hints:
+      - >-
+        Write out all 8 outcomes and mark membership in $A$, $B$ and $C$.
+      - >-
+        By De Morgan, $(A \cup C)^c = A^c \cap C^c$: first sample L and some pair of consecutive H.
+    steps:
+      - math: 'A \cap B = \{HHL,\ HLH\}'
+        why: Outcomes starting with H that have exactly two H.
+        part: 0
+        expr: '2'
+      - math: 'C = \{LLL, LLH, LHL, HLL, HLH\},\quad (A \cup C)^c = A^c \cap C^c = \{LHH\}'
+        why: Starting with L leaves only the last two samples to form an HH pair.
+        check: {type: value, expr: '8 - 7', value: '1'}
+      - math: 'B \cap C^c = \{HHL,\ LHH\},\quad P = \frac{2}{8} = \frac14'
+        why: Exactly two H that are adjacent. HLH has two H but they are not consecutive.
+        part: 1
+        expr: 'Rational(2, 8)'
+    answer: '(a) $2$; (b) $\{LHH\}$; (c) $1/4$'
+    commonMistakes:
+      - >-
+        Putting HLH in $C^c$: its two H are separated by an L.
+      - >-
+        Taking $(A \cup C)^c = A^c \cup C^c$, the wrong form of De Morgan.
+    verify:
+      type: multi
+      parts:
+        - {type: value, expr: '2', value: '2'}
+        - {type: value, expr: 'Rational(2, 8)', value: '1/4'}
+
+  - id: probstats.probability.review.r10
+    topic: probstats.independence
+    difficulty: 1
+    statement: 'On a power board, $A$ = "the voltage regulator passes burn-in" and $B$ = "the oscillator passes burn-in" are independent, with $P(A) = 0.6$ and $P(A \cup B) = 0.8$. Find $P(B)$. Are $A$ and $B$ mutually exclusive?'
+    hints:
+      - >-
+        For independent events, $P(A \cup B) = P(A) + P(B) - P(A)P(B)$.
+      - >-
+        Solve the linear equation $0.6 + 0.4\,P(B) = 0.8$.
+    steps:
+      - math: '0.8 = 0.6 + P(B) - 0.6P(B) = 0.6 + 0.4P(B)'
+        why: Addition rule with $P(A \cap B) = P(A)P(B)$.
+      - math: 'P(B) = \frac{0.2}{0.4} = 0.5'
+        why: Solve for $P(B)$. Then $P(A \cap B) = 0.3 \ne 0$, so the events are not mutually exclusive.
+        expr: '0.2/0.4'
+    answer: '$P(B) = 0.5$; not mutually exclusive, since $P(A \cap B) = 0.3$'
+    commonMistakes:
+      - >-
+        Using $P(A \cup B) = P(A) + P(B)$, which gives $0.2$ and treats the events as disjoint.
+      - >-
+        Thinking independent events must be mutually exclusive; with positive probabilities they never are.
+    verify:
+      type: value
+      expr: '(0.8 - 0.6)/(1 - 0.6)'
+      value: '0.5'
+      tol: 1.0e-9
+
+  - id: probstats.probability.review.r11
+    topic: probstats.counting
+    difficulty: 3
+    statement: 'A rack holds 15 boards: 10 from line A and 5 from line B. A technician pulls 4 at random for teardown. (a) Find the probability that at least one board is from line B. (b) Given that at least one is from line B, find the probability that exactly two are.'
+    hints:
+      - >-
+        All $\binom{15}{4}$ samples are equally likely. "At least one B" is easiest by the complement, all four from A.
+      - >-
+        Exactly two B is $\binom52\binom{10}{2}$ samples; it lies inside "at least one B", so the conditional probability is a ratio of counts.
+    steps:
+      - math: '\binom{15}{4} = 1365,\qquad \binom{10}{4} = 210'
+        why: Total samples, and samples with no line-B board.
+        check: {type: value, expr: 'binomial(15, 4)', value: '1365'}
+      - math: 'P(\ge 1\ B) = 1 - \frac{210}{1365} = \frac{1155}{1365} = \frac{11}{13} \approx 0.846'
+        why: Complement rule.
+        part: 0
+        expr: '1 - binomial(10, 4)/binomial(15, 4)'
+      - math: '\binom52\binom{10}{2} = 10 \cdot 45 = 450'
+        why: Choose the two B boards and the two A boards.
+        check: {type: value, expr: 'binomial(5, 2)*binomial(10, 2)', value: '450'}
+      - math: 'P(2\ B \mid \ge 1\ B) = \frac{450}{1155} = \frac{30}{77} \approx 0.390'
+        why: The intersection is "exactly two B", so divide its count by the count of the condition.
+        part: 1
+        expr: 'Rational(450, 1155)'
+    answer: '(a) $11/13 \approx 0.846$; (b) $30/77 \approx 0.390$'
+    commonMistakes:
+      - >-
+        Answering (b) with the unconditional $450/1365 \approx 0.330$.
+      - >-
+        Counting "at least one B" as $\binom51\binom{14}{3}$, which counts samples with several B boards more than once.
+    verify:
+      type: multi
+      parts:
+        - {type: value, expr: '1 - binomial(10, 4)/binomial(15, 4)', value: '11/13'}
+        - {type: value, expr: 'binomial(5, 2)*binomial(10, 2)/(binomial(15, 4) - binomial(10, 4))', value: '30/77'}
+
+  - id: probstats.probability.review.r12
+    topic: probstats.conditional-probability
+    difficulty: 3
+    statement: 'A motor drive needs both its gate-driver IC and its DC-link capacitor (a series system). Their lifetimes $T_1$ and $T_2$ (years) are independent and exponential, with densities $f_1(t) = 0.2e^{-0.2t}$ and $f_2(t) = 0.3e^{-0.3t}$. (a) Find the probability that the drive survives 2 years. (b) The drive has failed by year 2. Find the probability that the gate driver is still working at year 2 (so the capacitor caused the failure).'
+    hints:
+      - >-
+        Integrate each density to get $P(T_i > t)$. A series system survives only if both parts survive; independence lets you multiply.
+      - >-
+        For (b), the event "gate driver alive and capacitor dead at 2 years" is a subset of "drive failed by 2 years". Divide.
+    steps:
+      - math: 'P(T_1 > 2) = \int_2^\infty 0.2e^{-0.2t}\,dt = e^{-0.4},\qquad P(T_2 > 2) = e^{-0.6}'
+        why: Exponential survival functions.
+        check: {type: improper, var: t, integrand: '0.3*exp(-0.3*t)', lower: '2', upper: 'oo', value: 'exp(-0.6)'}
+      - math: 'P(\text{drive survives}) = e^{-0.4}e^{-0.6} = e^{-1} \approx 0.368'
+        why: Series system, independent lifetimes.
+        part: 0
+        expr: 'exp(-0.4)*exp(-0.6)'
+      - math: 'P(T_1 > 2,\ T_2 \le 2) = e^{-0.4}(1 - e^{-0.6}) \approx 0.3024'
+        why: Independence again; the capacitor failed while the gate driver survived.
+        check: {type: value, expr: 'exp(-0.4)*(1 - exp(-0.6))', value: '0.30244', tol: 1.0e-5}
+      - math: 'P(T_1 > 2 \mid \text{failed}) = \frac{e^{-0.4}(1 - e^{-0.6})}{1 - e^{-1}} = \frac{0.3024}{0.6321} \approx 0.478'
+        why: Conditional probability, with $P(\text{failed}) = 1 - e^{-1}$ from part (a).
+        part: 1
+        expr: 'exp(-0.4)*(1 - exp(-0.6))/(1 - exp(-1))'
+    answer: '(a) $e^{-1} \approx 0.368$; (b) $0.478$'
+    commonMistakes:
+      - >-
+        Answering (b) with $P(T_1 > 2) = e^{-0.4} \approx 0.670$, ignoring the information that the drive failed.
+      - >-
+        Treating the system as parallel in (a) and computing $1 - (1 - e^{-0.4})(1 - e^{-0.6})$.
+    verify:
+      type: multi
+      parts:
+        - {type: value, expr: 'Integral(0.2*exp(-0.2*t), (t, 2, oo))*Integral(0.3*exp(-0.3*t), (t, 2, oo))', value: 'exp(-1)', tol: 1.0e-9}
+        - {type: value, expr: 'exp(-0.4)*(1 - exp(-0.6))/(1 - exp(-1))', value: '0.47845', tol: 1.0e-5}
+
+  - id: probstats.probability.review.r13
+    topic: probstats.independence
+    difficulty: 2
+    statement: 'Of 1000 boards, 120 fail in-circuit test ($A$), 80 fail functional test ($B$), and 30 fail both. For a board chosen at random, find (a) $P(A \cap B)$, (b) $P(A)P(B)$ and (c) $P(B \mid A)$. Are the two failures independent, and what does that suggest?'
+    hints:
+      - >-
+        Independence means $P(A \cap B) = P(A)P(B)$, or equivalently $P(B \mid A) = P(B)$.
+      - >-
+        Compute all the probabilities as counts over 1000.
+    steps:
+      - math: 'P(A \cap B) = \frac{30}{1000} = 0.03'
+        why: Relative frequency of boards failing both.
+        part: 0
+        expr: '30/1000'
+      - math: 'P(A)P(B) = (0.12)(0.08) = 0.0096'
+        why: What the intersection would be under independence.
+        part: 1
+        expr: '0.12*0.08'
+      - math: 'P(B \mid A) = \frac{30}{120} = 0.25 \ne P(B) = 0.08'
+        why: A board that fails ICT is about three times as likely to fail functional test, so the failures are dependent, pointing to a shared root cause such as a bad solder joint.
+        part: 2
+        expr: '30/120'
+    answer: '(a) $0.03$; (b) $0.0096$; (c) $0.25$; not independent (positively associated)'
+    commonMistakes:
+      - >-
+        Concluding independence because the events overlap; overlap is required but not enough, and the product test decides it.
+      - >-
+        Computing $P(B \mid A) = 30/80$, which is $P(A \mid B)$.
+    verify:
+      type: multi
+      parts:
+        - {type: value, expr: '30/1000', value: '0.03', tol: 1.0e-9}
+        - {type: value, expr: '(120/1000)*(80/1000)', value: '0.0096', tol: 1.0e-9}
+        - {type: value, expr: '30/120', value: '0.25', tol: 1.0e-9}
+
+  - id: probstats.probability.review.r14
+    topic: probstats.bayes-theorem
+    difficulty: 3
+    statement: 'In a lot of DRAM chips, 4% are "weak". A high-temperature stress test fails 70% of weak chips and 5% of good chips. (a) A chip passes the test. Find the probability it is weak. (b) A chip fails the test. Find the probability it is weak. (c) A chip fails, and is retested; given its true status, the two test results are independent. It fails again. Find the probability it is weak now.'
+    hints:
+      - >-
+        For (a), the likelihoods of passing are $0.30$ (weak) and $0.95$ (good).
+      - >-
+        For (c), conditional independence gives $P(F_1 F_2 \mid W) = 0.7^2$ and $P(F_1 F_2 \mid G) = 0.05^2$. Alternatively, use the answer to (b) as the new prior.
+    steps:
+      - math: 'P(W \mid \text{pass}) = \frac{0.04(0.30)}{0.04(0.30) + 0.96(0.95)} = \frac{0.012}{0.924} \approx 0.0130'
+        why: Bayes with the pass likelihoods; a pass cuts the weak fraction from 4% to 1.3%.
+        part: 0
+        expr: '0.04*0.3/(0.04*0.3 + 0.96*0.95)'
+      - math: 'P(W \mid \text{fail}) = \frac{0.04(0.70)}{0.04(0.70) + 0.96(0.05)} = \frac{0.028}{0.076} \approx 0.368'
+        why: Bayes with the fail likelihoods. Most failing chips are still good, because good chips are so common.
+        part: 1
+        expr: '0.028/0.076'
+      - math: 'P(W \mid F_1F_2) = \frac{0.04(0.49)}{0.04(0.49) + 0.96(0.0025)} = \frac{0.0196}{0.0220} \approx 0.891'
+        why: Conditional independence multiplies the likelihoods. Updating the prior $0.368$ from (b) with one more fail gives the same result.
+        part: 2
+        expr: '0.0196/0.022'
+    answer: '(a) $1/77 \approx 0.0130$; (b) $7/19 \approx 0.368$; (c) $49/55 \approx 0.891$'
+    commonMistakes:
+      - >-
+        Answering (b) with $0.70$, the probability a weak chip fails, instead of the probability a failing chip is weak.
+      - >-
+        Squaring the posterior from (b) in (c); it is the likelihoods that multiply, not the posteriors.
+    verify:
+      type: multi
+      parts:
+        - {type: value, expr: '0.04*0.3/(0.04*0.3 + 0.96*0.95)', value: '1/77', tol: 1.0e-9}
+        - {type: value, expr: '0.04*0.7/(0.04*0.7 + 0.96*0.05)', value: '7/19', tol: 1.0e-9}
+        - {type: value, expr: '0.04*0.7**2/(0.04*0.7**2 + 0.96*0.05**2)', value: '49/55', tol: 1.0e-9}

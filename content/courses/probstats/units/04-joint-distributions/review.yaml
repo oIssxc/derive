@@ -1,0 +1,522 @@
+unit: probstats.joint-distributions
+title: 'Joint distributions · mixed exam review'
+problems:
+  - id: probstats.joint-distributions.review.r01
+    topic: probstats.linear-combinations
+    difficulty: 1
+    statement: 'A battery pack has 4 lithium cells in series. Each cell voltage has mean $3.70$ V and SD $0.05$ V, independently of the others. Find the mean and SD of the pack voltage.'
+    hints:
+      - >-
+        The pack voltage is the sum $V = V_1 + V_2 + V_3 + V_4$. Means add; for independent terms, variances add.
+      - >-
+        $\operatorname{Var}(V) = 4(0.05)^2$, so the SD is $0.05\sqrt{4}$, not $4 \times 0.05$.
+    steps:
+      - math: 'E[V] = 4(3.70) = 14.8\ \text{V}'
+        why: Linearity of expectation holds with or without independence.
+        part: 0
+        expr: '4*mu'
+      - math: '\operatorname{Var}(V) = 4(0.05)^2 = 0.01\ \text{V}^2'
+        why: Independent terms, so there are no covariance terms.
+        check: {type: quantity, expr: '4*s**2', answer: '0.01 V^2'}
+      - math: '\sigma_V = \sqrt{0.01} = 0.10\ \text{V}'
+        why: Spreads add in quadrature, so the SD grows like $\sqrt{n}$.
+        part: 1
+        expr: 'sqrt(4)*s'
+    answer: 'Mean $14.8$ V, SD $0.10$ V'
+    commonMistakes:
+      - >-
+        Adding the SDs: $4 \times 0.05 = 0.20$ V. Only variances add.
+      - >-
+        Writing $\operatorname{Var}(4V_1) = 16\sigma^2$; four different cells are not one cell scaled by 4.
+    verify:
+      type: multi
+      parts:
+        - type: quantity
+          given: {mu: '3.70 V', s: '0.05 V'}
+          expr: '4*mu'
+          answer: '14.8 V'
+        - type: quantity
+          given: {mu: '3.70 V', s: '0.05 V'}
+          expr: 'sqrt(4)*s'
+          answer: '0.10 V'
+
+  - id: probstats.joint-distributions.review.r02
+    topic: probstats.joint-continuous
+    difficulty: 2
+    statement: 'In a timing circuit, $X$ is the arrival time of a reset pulse and $Y$ the arrival time of an enable pulse (both in µs, normalized to a 1 µs window). The enable always comes first, and the joint density is $f(x, y) = c\,(x + y)$ on $0 < y < x < 1$. (a) Find $c$. (b) Find $P(X + Y < 1)$.'
+    hints:
+      - >-
+        Sketch the triangle under the diagonal. For normalization, integrate $y$ from 0 to $x$, then $x$ from 0 to 1.
+      - >-
+        For (b) the region is $y < x < 1 - y$, which is nonempty only for $y < \tfrac12$. Integrate $x$ first.
+    steps:
+      - math: '\int_0^1\!\!\int_0^x (x + y)\,dy\,dx = \int_0^1 \tfrac32 x^2\,dx = \tfrac12 \;\Rightarrow\; c = 2'
+        why: Total probability must be 1; the inner limits follow the triangle.
+        part: 0
+        expr: '1/Integral(Integral(x + y, (y, 0, x)), (x, 0, 1))'
+      - math: '\int_y^{1-y} 2(x + y)\,dx = \Big[x^2 + 2xy\Big]_y^{1-y} = 1 - 4y^2'
+        why: Inner integral over $x$ at fixed $y$, between the diagonal and the line $x + y = 1$.
+        check: {type: equal, lhs: 'Integral(2*(x + y), (x, y, 1 - y))', rhs: '1 - 4*y**2', vars: [y], domain: [0, 0.5]}
+      - math: 'P(X + Y < 1) = \int_0^{1/2} (1 - 4y^2)\,dy = \tfrac12 - \tfrac16 = \tfrac13'
+        why: The two lines meet at $y = \tfrac12$, which is the upper limit of $y$.
+        part: 1
+        expr: 'Integral(1 - 4*y**2, (y, 0, Rational(1, 2)))'
+    answer: '(a) $c = 2$; (b) $P(X + Y < 1) = \tfrac13$'
+    commonMistakes:
+      - >-
+        Normalizing over the whole unit square, which gives $c = 1$.
+      - >-
+        Letting $y$ run to 1 in part (b); for $y > \tfrac12$ the lower limit $y$ exceeds the upper limit $1 - y$.
+    verify:
+      type: multi
+      parts:
+        - {type: value, expr: '1/Integral(Integral(x + y, (y, 0, x)), (x, 0, 1))', value: '2'}
+        - {type: value, expr: 'Integral(Integral(2*(x + y), (x, y, 1 - y)), (y, 0, Rational(1, 2)))', value: '1/3'}
+
+  - id: probstats.joint-distributions.review.r03
+    topic: probstats.joint-discrete
+    difficulty: 1
+    statement: 'A serial link logs, per frame, the number of retries $X$ and the number of CRC errors $Y$. The joint PMF is $$\begin{array}{c|ccc} & Y = 0 & Y = 1 & Y = 2 \\ \hline X = 0 & 0.40 & 0.15 & 0.05 \\ X = 1 & 0.10 & 0.20 & 0.10 \end{array}$$ Find (a) $P(X + Y \ge 2)$ and (b) $E[Y \mid X = 1]$.'
+    hints:
+      - >-
+        For (a), list the cells where $x + y \ge 2$ and add them.
+      - >-
+        For (b), divide the $X = 1$ row by its total $p_X(1)$ to get the conditional PMF, then take its mean.
+    steps:
+      - math: 'P(X + Y \ge 2) = p(0, 2) + p(1, 1) + p(1, 2) = 0.05 + 0.20 + 0.10 = 0.35'
+        why: The cells $(0, 2)$, $(1, 1)$ and $(1, 2)$ are the only ones with $x + y \ge 2$.
+        part: 0
+        expr: '0.05 + 0.20 + 0.10'
+      - math: 'p_X(1) = 0.10 + 0.20 + 0.10 = 0.40'
+        why: Marginal of $X$ is the row sum.
+        check: {type: value, expr: '0.10 + 0.20 + 0.10', value: '0.40'}
+      - math: 'E[Y \mid X = 1] = \frac{0(0.10) + 1(0.20) + 2(0.10)}{0.40} = 1'
+        why: Mean of the conditional PMF $p(1, y)/p_X(1)$.
+        part: 1
+        expr: '(0*0.10 + 1*0.20 + 2*0.10)/0.40'
+    answer: '(a) $0.35$; (b) $E[Y \mid X = 1] = 1$'
+    commonMistakes:
+      - >-
+        Forgetting to divide by $p_X(1)$, which gives $0.4$ instead of 1.
+      - >-
+        Missing the cell $(0, 2)$ in part (a).
+    verify:
+      type: multi
+      parts:
+        - {type: value, expr: '0.05 + 0.20 + 0.10', value: '0.35', tol: 0.000001}
+        - {type: value, expr: '(0*0.10 + 1*0.20 + 2*0.10)/0.40', value: '1', tol: 0.000001}
+
+  - id: probstats.joint-distributions.review.r04
+    topic: probstats.covariance-correlation
+    difficulty: 2
+    statement: 'The noise in the left and right channels of a stereo ADC, $L$ and $R$ (in mV), is measured indirectly: the sum channel has $\operatorname{Var}(L + R) = 29$ mV², the difference channel has $\operatorname{Var}(L - R) = 13$ mV², and $\operatorname{Var}(L) = 9$ mV². Find (a) $\operatorname{Cov}(L, R)$, (b) $\operatorname{Var}(R)$ and (c) $\rho_{LR}$.'
+    hints:
+      - >-
+        Expand both variances: $\operatorname{Var}(L \pm R) = \operatorname{Var}(L) + \operatorname{Var}(R) \pm 2\operatorname{Cov}(L, R)$.
+      - >-
+        Subtracting the two equations isolates the covariance; adding them gives $\operatorname{Var}(L) + \operatorname{Var}(R)$.
+    steps:
+      - math: '\operatorname{Var}(L + R) - \operatorname{Var}(L - R) = 4\operatorname{Cov}(L, R) \;\Rightarrow\; \operatorname{Cov}(L, R) = \frac{29 - 13}{4} = 4\ \text{mV}^2'
+        why: The variance terms cancel and the covariance terms double.
+        part: 0
+        expr: '(29 - 13)/4'
+      - math: '\operatorname{Var}(L) + \operatorname{Var}(R) = \frac{29 + 13}{2} = 21 \;\Rightarrow\; \operatorname{Var}(R) = 21 - 9 = 12\ \text{mV}^2'
+        why: Adding the two expansions cancels the covariance.
+        part: 1
+        expr: '(29 + 13)/2 - 9'
+      - math: '\rho_{LR} = \frac{4}{\sqrt{9 \cdot 12}} = \frac{4}{\sqrt{108}} \approx 0.385'
+        why: Correlation is covariance divided by the product of the SDs.
+        part: 2
+        expr: '4/sqrt(9*12)'
+    answer: '(a) $4$ mV²; (b) $12$ mV²; (c) $\rho \approx 0.385$'
+    commonMistakes:
+      - >-
+        Dividing the difference by 2 instead of 4: the covariance appears as $+2\operatorname{Cov}$ in one and $-2\operatorname{Cov}$ in the other.
+      - >-
+        Using variances instead of SDs in the denominator of $\rho$.
+    verify:
+      type: multi
+      parts:
+        - {type: value, expr: '(29 - 13)/4', value: '4'}
+        - {type: value, expr: '(29 + 13)/2 - 9', value: '12'}
+        - {type: value, expr: '4/sqrt(9*12)', value: '0.3849', tol: 0.00005}
+
+  - id: probstats.joint-distributions.review.r05
+    topic: probstats.independent-rvs
+    difficulty: 2
+    statement: 'A watchdog timer fires at a jittered time $X \sim \text{Uniform}(0, 2)$ ms. The firmware heartbeat that resets it arrives at time $Y$, exponential with mean 1 ms, independent of $X$. Find the probability that the heartbeat arrives before the watchdog fires, $P(Y < X)$.'
+    hints:
+      - >-
+        Independence lets you write the joint density as a product: $f(x, y) = \tfrac12 e^{-y}$ on $0 < x < 2$, $y > 0$.
+      - >-
+        Integrate $y$ from 0 to $x$ first: the inner integral is the exponential CDF $1 - e^{-x}$.
+    steps:
+      - math: 'f(x, y) = f_X(x)\,f_Y(y) = \tfrac12 e^{-y},\quad 0 < x < 2,\ y > 0'
+        why: For independent random variables the joint density factors into the marginals.
+        check: {type: value, expr: 'Integral(Integral(exp(-y)/2, (y, 0, oo)), (x, 0, 2))', value: '1'}
+      - math: 'P(Y < X) = \int_0^2 \tfrac12 \left(1 - e^{-x}\right)dx'
+        why: The inner integral $\int_0^x e^{-y}\,dy = 1 - e^{-x}$ is $P(Y < x)$, averaged over the uniform $X$.
+        expr: 'Integral((1 - exp(-x))/2, (x, 0, 2))'
+      - math: '= \tfrac12\left[2 - (1 - e^{-2})\right] = \frac{1 + e^{-2}}{2} \approx 0.5677'
+        why: Evaluate $\int_0^2 e^{-x}\,dx = 1 - e^{-2}$.
+        expr: '(1 + exp(-2))/2'
+    answer: '$P(Y < X) = \dfrac{1 + e^{-2}}{2} \approx 0.5677$'
+    commonMistakes:
+      - >-
+        Plugging in the mean, $P(Y < 1) = 1 - e^{-1} \approx 0.632$; $X$ is random, so you must average over it.
+      - >-
+        Forgetting the factor $\tfrac12$ from the uniform density, which gives a probability above 1.
+    verify:
+      type: value
+      expr: 'Integral(Integral(exp(-y)/2, (y, 0, x)), (x, 0, 2))'
+      value: '(1 + exp(-2))/2'
+
+  - id: probstats.joint-distributions.review.r06
+    topic: probstats.covariance-correlation
+    difficulty: 3
+    statement: 'Two packets arrive at independent times, each uniform over a 1 ms slot. Let $Y$ be the earlier arrival and $X$ the later one. Then $(X, Y)$ is uniform on the triangle $0 < y < x < 1$, with density $f(x, y) = 2$. Find (a) $\operatorname{Cov}(X, Y)$, (b) $\rho_{XY}$, and (c) the mean and variance of the gap $G = X - Y$.'
+    hints:
+      - >-
+        Get the marginals first: $f_X(x) = 2x$ and $f_Y(y) = 2(1 - y)$. Use them for the means and variances.
+      - >-
+        $E[XY] = \int_0^1\!\int_0^x 2xy\,dy\,dx$. Then $\operatorname{Var}(X - Y) = \operatorname{Var}(X) + \operatorname{Var}(Y) - 2\operatorname{Cov}(X, Y)$.
+    steps:
+      - math: 'E[X] = \int_0^1 2x^2\,dx = \tfrac23,\quad E[Y] = \int_0^1 2y(1 - y)\,dy = \tfrac13'
+        why: Means from the marginals. The later arrival tends to come late, the earlier one early.
+        check: {type: value, expr: 'Integral(Integral(2*y, (y, 0, x)), (x, 0, 1))', value: '1/3'}
+      - math: '\operatorname{Var}(X) = \tfrac12 - \tfrac49 = \tfrac1{18},\quad \operatorname{Var}(Y) = \tfrac16 - \tfrac19 = \tfrac1{18}'
+        why: $E[X^2] = \int 2x^3\,dx = \tfrac12$ and $E[Y^2] = \int 2y^2(1 - y)\,dy = \tfrac16$.
+        check: {type: value, expr: 'Integral(Integral(2*x**2, (y, 0, x)), (x, 0, 1)) - Rational(4, 9)', value: '1/18'}
+      - math: 'E[XY] = \int_0^1\!\!\int_0^x 2xy\,dy\,dx = \int_0^1 x^3\,dx = \tfrac14'
+        why: The product moment needs the joint density, with triangle limits.
+        check: {type: value, expr: 'Integral(Integral(2*x*y, (y, 0, x)), (x, 0, 1))', value: '1/4'}
+      - math: '\operatorname{Cov}(X, Y) = \tfrac14 - \tfrac23 \cdot \tfrac13 = \tfrac1{36}'
+        why: $\operatorname{Cov} = E[XY] - E[X]E[Y]$. It is positive, since a late first arrival forces a late second one.
+        part: 0
+        expr: 'Rational(1, 4) - Rational(2, 9)'
+      - math: '\rho_{XY} = \frac{1/36}{\sqrt{(1/18)(1/18)}} = \tfrac12'
+        why: Divide by the product of the SDs.
+        part: 1
+        expr: 'Rational(1, 36)/Rational(1, 18)'
+      - math: 'E[G] = \tfrac23 - \tfrac13 = \tfrac13,\quad \operatorname{Var}(G) = \tfrac1{18} + \tfrac1{18} - 2 \cdot \tfrac1{36} = \tfrac1{18}'
+        why: Linear combination rule. Positive covariance makes the gap less variable than independent arrivals would.
+        part: 3
+        expr: 'Rational(1, 18) + Rational(1, 18) - 2*Rational(1, 36)'
+    answer: '(a) $\tfrac1{36}$; (b) $\rho = \tfrac12$; (c) $E[G] = \tfrac13$ ms, $\operatorname{Var}(G) = \tfrac1{18}$ ms²'
+    commonMistakes:
+      - >-
+        Treating $X$ and $Y$ as independent because the original arrival times are. The ordered times (max and min) are dependent.
+      - >-
+        Integrating over the unit square instead of the triangle when computing $E[XY]$.
+      - >-
+        Using $+2\operatorname{Cov}$ in $\operatorname{Var}(X - Y)$.
+    verify:
+      type: multi
+      parts:
+        - {type: value, expr: 'Integral(Integral(2*x*y, (y, 0, x)), (x, 0, 1)) - Integral(Integral(2*x, (y, 0, x)), (x, 0, 1))*Integral(Integral(2*y, (y, 0, x)), (x, 0, 1))', value: '1/36'}
+        - {type: value, expr: 'Rational(1, 36)/sqrt(Rational(1, 18)*Rational(1, 18))', value: '1/2'}
+        - {type: value, expr: 'Integral(Integral(2*(x - y), (y, 0, x)), (x, 0, 1))', value: '1/3'}
+        - {type: value, expr: 'Integral(Integral(2*(x - y)**2, (y, 0, x)), (x, 0, 1)) - Rational(1, 9)', value: '1/18'}
+
+  - id: probstats.joint-distributions.review.r07
+    topic: probstats.sums-of-rvs
+    difficulty: 1
+    statement: 'Faults on two sections of a distribution feeder occur independently as Poisson counts, with means $0.8$ and $1.2$ per year. Find the probability that the feeder as a whole has at least 2 faults in a year.'
+    hints:
+      - >-
+        A sum of independent Poisson random variables is Poisson, with the means added.
+      - >-
+        $Z \sim \text{Poisson}(2)$; use $P(Z \ge 2) = 1 - P(Z = 0) - P(Z = 1)$.
+    steps:
+      - math: 'Z = X + Y \sim \text{Poisson}(0.8 + 1.2) = \text{Poisson}(2)'
+        why: The MGFs multiply, $e^{0.8(e^t - 1)}e^{1.2(e^t - 1)} = e^{2(e^t - 1)}$, which is the Poisson(2) MGF.
+        check: {type: value, expr: '0.8 + 1.2', value: '2'}
+      - math: 'P(Z \le 1) = e^{-2}(1 + 2) = 3e^{-2} \approx 0.4060'
+        why: Poisson PMF at 0 and 1.
+        check: {type: value, expr: 'poisscdf(1, 2)', value: '0.4060', tol: 0.00005}
+      - math: 'P(Z \ge 2) = 1 - 3e^{-2} \approx 0.5940'
+        why: Complement rule.
+        expr: '1 - poisscdf(1, 2)'
+    answer: '$1 - 3e^{-2} \approx 0.5940$'
+    commonMistakes:
+      - >-
+        Adding the probabilities $P(X \ge 2) + P(Y \ge 2)$, which misses outcomes such as one fault on each section.
+      - >-
+        Computing $1 - P(Z = 0)$, which is $P(Z \ge 1)$.
+    verify:
+      type: value
+      expr: '1 - poisscdf(1, 2)'
+      value: '0.5940'
+      tol: 0.00005
+
+  - id: probstats.joint-distributions.review.r08
+    topic: probstats.linear-combinations
+    difficulty: 2
+    statement: 'A 3-tap FIR smoothing filter outputs $Y = \tfrac14(X_1 + 2X_2 + X_3)$ from three consecutive noise samples, each with SD $4$ mV. Find the SD of $Y$ (a) if the samples are independent, and (b) if adjacent samples have correlation $0.5$ while $X_1$ and $X_3$ are uncorrelated.'
+    hints:
+      - >-
+        $\operatorname{Var}\left(\sum a_i X_i\right) = \sum a_i^2 \sigma_i^2 + 2\sum_{i<j} a_i a_j \operatorname{Cov}(X_i, X_j)$.
+      - >-
+        Adjacent covariance is $0.5 \cdot 4 \cdot 4 = 8$ mV². Only the pairs $(1, 2)$ and $(2, 3)$ contribute.
+    steps:
+      - math: '\operatorname{Var}(Y) = \tfrac1{16}(1 + 4 + 1)(16) = 6\ \text{mV}^2,\quad \sigma_Y = \sqrt6 \approx 2.449\ \text{mV}'
+        why: With independent samples only the squared coefficients appear.
+        part: 0
+        expr: 's*sqrt(1 + 4 + 1)/4'
+      - math: '2\left[(1)(2)(8) + (2)(1)(8)\right] = 64\ \text{mV}^2\ \text{(before the }1/16\text{)}'
+        why: Each correlated pair adds $2a_ia_j\operatorname{Cov}$; the pair $(1, 3)$ adds nothing.
+        check: {type: quantity, expr: '2*(1*2*r*s**2 + 2*1*r*s**2)', answer: '64 mV^2'}
+      - math: '\operatorname{Var}(Y) = \tfrac1{16}(96 + 64) = 10\ \text{mV}^2,\quad \sigma_Y = \sqrt{10} \approx 3.162\ \text{mV}'
+        why: Positively correlated noise averages out less well, so the output SD goes up.
+        part: 1
+        expr: 'sqrt(6*s**2 + 2*(1*2*r*s**2 + 2*1*r*s**2))/4'
+    answer: '(a) $\sqrt6 \approx 2.449$ mV; (b) $\sqrt{10} \approx 3.162$ mV'
+    commonMistakes:
+      - >-
+        Forgetting to square the coefficients $\tfrac14$, $\tfrac12$, $\tfrac14$.
+      - >-
+        Counting each covariance pair once instead of twice.
+    verify:
+      type: multi
+      parts:
+        - type: quantity
+          given: {s: '4 mV', r: 0.5}
+          expr: 's*sqrt(1 + 4 + 1)/4'
+          answer: '2.449 mV'
+        - type: quantity
+          given: {s: '4 mV', r: 0.5}
+          expr: 'sqrt(6*s**2 + 2*(1*2*r*s**2 + 2*1*r*s**2))/4'
+          answer: '3.162 mV'
+
+  - id: probstats.joint-distributions.review.r09
+    topic: probstats.sums-of-rvs
+    difficulty: 3
+    statement: 'A packet''s latency is $Z = X + Y$, where the serialization jitter $X$ is uniform on $(0, 1)$ ms and the queueing wait $Y$ is exponential with rate $2$ per ms, independent of $X$. (a) Find the density of $Z$ for $0 < z < 1$. (b) Find $P(Z \le 1)$. (c) Find $P(Z > 1.5)$ ms.'
+    hints:
+      - >-
+        Convolution: $f_Z(z) = \int f_X(x)\,f_Y(z - x)\,dx$, over the $x$ where both densities are nonzero, namely $0 < x < 1$ and $x < z$.
+      - >-
+        For $z < 1$, $x$ runs from 0 to $z$. For $z > 1$, $x$ runs from 0 to 1, which gives $f_Z(z) = (e^2 - 1)e^{-2z}$.
+    steps:
+      - math: 'f_Z(z) = \int_0^z 2e^{-2(z - x)}\,dx = 1 - e^{-2z},\quad 0 < z < 1'
+        why: $f_X = 1$ on $(0, 1)$ and $f_Y(z - x)$ needs $z - x > 0$, so $x < z$.
+        part: 0
+        expr: 'Integral(2*exp(-2*(z - x)), (x, 0, z))'
+      - math: 'P(Z \le 1) = \int_0^1 (1 - e^{-2z})\,dz = 1 - \frac{1 - e^{-2}}{2} = \frac{1 + e^{-2}}{2} \approx 0.5677'
+        why: Integrate the density over $(0, 1)$.
+        part: 1
+        expr: 'Integral(1 - exp(-2*z), (z, 0, 1))'
+      - math: 'f_Z(z) = \int_0^1 2e^{-2(z - x)}\,dx = (e^2 - 1)e^{-2z},\quad z > 1'
+        why: Now the whole uniform interval lies below $z$.
+        check: {type: equal, lhs: 'Integral(2*exp(-2*(z - x)), (x, 0, 1))', rhs: '(exp(2) - 1)*exp(-2*z)', vars: [z], domain: [1, 3]}
+      - math: 'P(Z > 1.5) = \int_{1.5}^{\infty} (e^2 - 1)e^{-2z}\,dz = \frac{(e^2 - 1)e^{-3}}{2} = \frac{e^{-1} - e^{-3}}{2} \approx 0.1590'
+        why: Tail integral of the $z > 1$ piece.
+        part: 2
+        expr: 'Integral((exp(2) - 1)*exp(-2*z), (z, Rational(3, 2), oo))'
+    answer: '(a) $f_Z(z) = 1 - e^{-2z}$; (b) $\tfrac{1 + e^{-2}}{2} \approx 0.5677$; (c) $\tfrac{e^{-1} - e^{-3}}{2} \approx 0.1590$'
+    commonMistakes:
+      - >-
+        Integrating $x$ from 0 to 1 for every $z$; for $z < 1$ the exponential density is zero when $x > z$.
+      - >-
+        Using the $0 < z < 1$ formula for the tail probability in (c).
+      - >-
+        Treating $Z$ as exponential or uniform. A sum of two different families is neither.
+    verify:
+      type: multi
+      parts:
+        - {type: equal, lhs: 'Integral(2*exp(-2*(z - x)), (x, 0, z))', rhs: '1 - exp(-2*z)', vars: [z], domain: [0, 1]}
+        - {type: value, expr: 'Integral(Integral(2*exp(-2*(z - x)), (x, 0, z)), (z, 0, 1))', value: '(1 + exp(-2))/2'}
+        - {type: value, expr: 'Integral(Integral(2*exp(-2*(z - x)), (x, 0, 1)), (z, Rational(3, 2), oo))', value: '(exp(-1) - exp(-3))/2'}
+
+  - id: probstats.joint-distributions.review.r10
+    topic: probstats.independent-rvs
+    difficulty: 2
+    statement: 'For a power supply, $X = 1$ if the fan-fault flag is set (0 otherwise) and $Y \in \lbrace 0, 1, 2 \rbrace$ is the number of thermal alarms in a test. Some of the joint PMF is known: $p(0, 0) = 0.12$, $p(0, 1) = 0.12$, $p(1, 0) = 0.28$, $p(1, 2) = 0.14$. Assuming $X$ and $Y$ are independent, find (a) $p(0, 2)$, (b) $p(1, 1)$ and (c) $P(X + Y = 2)$.'
+    hints:
+      - >-
+        Independence means $p(x, y) = p_X(x)\,p_Y(y)$ in every cell. The $Y = 0$ column gives $p_Y(0)$ and the split of $p_X$.
+      - >-
+        $p_Y(0) = 0.40$, so $p_X(0) = 0.12/0.40 = 0.3$. Then $p_Y(2) = 0.14/0.7$.
+    steps:
+      - math: 'p_Y(0) = 0.12 + 0.28 = 0.40,\quad p_X(0) = \frac{0.12}{0.40} = 0.3,\quad p_X(1) = 0.7'
+        why: Under independence $p(0, 0) = p_X(0)\,p_Y(0)$.
+        check: {type: value, expr: '0.12/(0.12 + 0.28)', value: '0.3', tol: 0.000001}
+      - math: 'p_Y(2) = \frac{0.14}{0.7} = 0.2 \;\Rightarrow\; p(0, 2) = 0.3 \times 0.2 = 0.06'
+        why: Use the known cell $p(1, 2)$ to get $p_Y(2)$, then multiply.
+        part: 0
+        expr: '0.3*(0.14/0.7)'
+      - math: 'p(1, 1) = 1 - (0.12 + 0.12 + 0.06 + 0.28 + 0.14) = 0.28'
+        why: The table must sum to 1. Check that $p_Y(1) = 0.12/0.3 = 0.4$ and $0.7 \times 0.4 = 0.28$ agree.
+        part: 1
+        expr: '1 - (0.12 + 0.12 + 0.06 + 0.28 + 0.14)'
+      - math: 'P(X + Y = 2) = p(0, 2) + p(1, 1) = 0.06 + 0.28 = 0.34'
+        why: The two cells with $x + y = 2$.
+        part: 2
+        expr: '0.06 + 0.28'
+    answer: '(a) $0.06$; (b) $0.28$; (c) $0.34$'
+    commonMistakes:
+      - >-
+        Filling in the two unknowns only from the sum-to-1 condition; that gives one equation for two unknowns.
+      - >-
+        Assuming $Y$ is uniform on $\lbrace 0, 1, 2 \rbrace$ instead of computing $p_Y$ from the table.
+    verify:
+      type: multi
+      parts:
+        - {type: value, expr: '(0.12/(0.12 + 0.28))*(0.14/(1 - 0.12/(0.12 + 0.28)))', value: '0.06', tol: 0.000001}
+        - {type: value, expr: '(1 - 0.12/(0.12 + 0.28))*(0.12/(0.12/(0.12 + 0.28)))', value: '0.28', tol: 0.000001}
+        - {type: value, expr: '0.06 + 0.28', value: '0.34', tol: 0.000001}
+
+  - id: probstats.joint-distributions.review.r11
+    topic: probstats.joint-discrete
+    difficulty: 3
+    statement: 'On a 3-level PAM line, $X \in \lbrace 0, 1, 2 \rbrace$ is the level sent and $Y$ the level the receiver decides. The joint PMF is $$\begin{array}{c|ccc} & Y = 0 & Y = 1 & Y = 2 \\ \hline X = 0 & 0.20 & 0.10 & 0 \\ X = 1 & 0.10 & 0.25 & 0.05 \\ X = 2 & 0 & 0.10 & 0.20 \end{array}$$ Find (a) $\operatorname{Cov}(X, Y)$, (b) $\rho_{XY}$ and (c) the variance of the decision error $X - Y$.'
+    hints:
+      - >-
+        Marginals first: $p_X = (0.3, 0.4, 0.3)$ and $p_Y = (0.3, 0.45, 0.25)$. Then $E[XY] = \sum xy\,p(x, y)$, which only involves the four cells with $x, y \ge 1$.
+      - >-
+        $\operatorname{Var}(X - Y) = \operatorname{Var}(X) + \operatorname{Var}(Y) - 2\operatorname{Cov}(X, Y)$.
+    steps:
+      - math: 'E[X] = 1,\ \operatorname{Var}(X) = 1.6 - 1 = 0.6;\quad E[Y] = 0.95,\ \operatorname{Var}(Y) = 1.45 - 0.9025 = 0.5475'
+        why: Moments from the row and column sums.
+        check: {type: value, expr: '(0.45 + 4*0.25) - (0.45 + 2*0.25)**2', value: '0.5475', tol: 0.000001}
+      - math: 'E[XY] = 1(0.25) + 2(0.05) + 2(0.10) + 4(0.20) = 1.35'
+        why: Cells with $x = 0$ or $y = 0$ contribute nothing.
+        check: {type: value, expr: '1*0.25 + 2*0.05 + 2*0.10 + 4*0.20', value: '1.35', tol: 0.000001}
+      - math: '\operatorname{Cov}(X, Y) = 1.35 - (1)(0.95) = 0.40'
+        why: Shortcut formula.
+        part: 0
+        expr: '1.35 - 1*0.95'
+      - math: '\rho_{XY} = \frac{0.40}{\sqrt{0.6 \times 0.5475}} \approx 0.698'
+        why: Strong positive dependence, as expected from a mostly correct receiver.
+        part: 1
+        expr: '0.40/sqrt(0.6*0.5475)'
+      - math: '\operatorname{Var}(X - Y) = 0.6 + 0.5475 - 2(0.40) = 0.3475'
+        why: Linear combination rule with the covariance term.
+        part: 2
+        expr: '0.6 + 0.5475 - 2*0.40'
+    answer: '(a) $0.40$; (b) $\rho \approx 0.698$; (c) $0.3475$'
+    commonMistakes:
+      - >-
+        Using $E[X]E[Y]$ for $E[XY]$, which assumes independence and gives zero covariance.
+      - >-
+        Adding $2\operatorname{Cov}$ for a difference, which gives $1.9475$, the variance of $X + Y$.
+    verify:
+      type: multi
+      parts:
+        - {type: value, expr: '(1*0.25 + 2*0.05 + 2*0.10 + 4*0.20) - (0.4 + 2*0.3)*(0.45 + 2*0.25)', value: '0.40', tol: 0.000001}
+        - {type: value, expr: '0.40/sqrt(0.6*0.5475)', value: '0.6979', tol: 0.00005}
+        - {type: value, expr: '0.6 + 0.5475 - 2*0.40', value: '0.3475', tol: 0.000001}
+
+  - id: probstats.joint-distributions.review.r12
+    topic: probstats.joint-continuous
+    difficulty: 2
+    statement: 'The normalized gain error $X$ and offset error $Y$ of a trimmed op-amp have joint density $f(x, y) = c\,(x^2 + y^2)$ on the unit square $0 < x < 1$, $0 < y < 1$. (a) Find $c$. (b) Find $E[Y \mid X = \tfrac12]$. (c) Find $P(Y > \tfrac12 \mid X = \tfrac12)$.'
+    hints:
+      - >-
+        Normalize first. Then $f_{Y \mid X}(y \mid x) = f(x, y)/f_X(x)$, with $f_X(x) = \int_0^1 f(x, y)\,dy$.
+      - >-
+        At $x = \tfrac12$ the conditional density is $\dfrac{\tfrac14 + y^2}{\tfrac14 + \tfrac13} = \dfrac{12}{7}\left(\tfrac14 + y^2\right)$.
+    steps:
+      - math: 'c\int_0^1\!\!\int_0^1 (x^2 + y^2)\,dy\,dx = c\left(\tfrac13 + \tfrac13\right) = 1 \;\Rightarrow\; c = \tfrac32'
+        why: Normalization of the joint density.
+        part: 0
+        expr: '1/Integral(Integral(x**2 + y**2, (y, 0, 1)), (x, 0, 1))'
+      - math: 'f_X(x) = \tfrac32\left(x^2 + \tfrac13\right),\qquad f_{Y \mid X}(y \mid x) = \frac{x^2 + y^2}{x^2 + \tfrac13}'
+        why: Integrate $y$ out for the marginal; the constant $c$ cancels in the conditional density.
+        check: {type: equal, lhs: 'Rational(3, 2)*(x**2 + y**2)/Integral(Rational(3, 2)*(x**2 + y**2), (y, 0, 1))', rhs: '(x**2 + y**2)/(x**2 + Rational(1, 3))', vars: [x, y], domain: [0, 1]}
+      - math: 'E[Y \mid X = \tfrac12] = \frac{12}{7}\int_0^1 y\left(\tfrac14 + y^2\right)dy = \frac{12}{7}\left(\tfrac18 + \tfrac14\right) = \frac{9}{14}'
+        why: Mean of the conditional density at $x = \tfrac12$.
+        part: 1
+        expr: 'Rational(12, 7)*Integral(y*(Rational(1, 4) + y**2), (y, 0, 1))'
+      - math: 'P(Y > \tfrac12 \mid X = \tfrac12) = \frac{12}{7}\int_{1/2}^1 \left(\tfrac14 + y^2\right)dy = \frac{12}{7}\left(\tfrac18 + \tfrac{7}{24}\right) = \frac57'
+        why: Integrate the conditional density over the event.
+        part: 2
+        expr: 'Rational(12, 7)*Integral(Rational(1, 4) + y**2, (y, Rational(1, 2), 1))'
+    answer: '(a) $c = \tfrac32$; (b) $\tfrac{9}{14}$; (c) $\tfrac57$'
+    commonMistakes:
+      - >-
+        Using the joint density $f(\tfrac12, y)$ as if it were the conditional density, without dividing by $f_X(\tfrac12)$.
+      - >-
+        Using the marginal $f_Y$ instead of the conditional density. $X$ and $Y$ are not independent here, since $x^2 + y^2$ does not factor.
+    verify:
+      type: multi
+      parts:
+        - {type: value, expr: '1/Integral(Integral(x**2 + y**2, (y, 0, 1)), (x, 0, 1))', value: '3/2'}
+        - {type: value, expr: 'Integral(y*(Rational(1, 4) + y**2), (y, 0, 1))/Integral(Rational(1, 4) + y**2, (y, 0, 1))', value: '9/14'}
+        - {type: value, expr: 'Integral(Rational(1, 4) + y**2, (y, Rational(1, 2), 1))/Integral(Rational(1, 4) + y**2, (y, 0, 1))', value: '5/7'}
+
+  - id: probstats.joint-distributions.review.r13
+    topic: probstats.covariance-correlation
+    difficulty: 3
+    statement: 'Two current sensors on the same busbar give unbiased readings $X$ and $Y$ with error SDs $2$ mA and $3$ mA. Because they share a reference, their errors have correlation $\rho = 0.25$. You fuse them as $T = wX + (1 - w)Y$. (a) Find the weight $w$ that minimizes $\operatorname{Var}(T)$. (b) Find the minimum variance and the SD of $T$.'
+    hints:
+      - >-
+        $\operatorname{Var}(T) = 4w^2 + 9(1 - w)^2 + 2w(1 - w)\operatorname{Cov}(X, Y)$, with $\operatorname{Cov} = \rho\sigma_X\sigma_Y = 1.5$ mA².
+      - >-
+        Set $\dfrac{d}{dw}\operatorname{Var}(T) = 0$. It is a quadratic in $w$ that opens upward.
+    steps:
+      - math: '\operatorname{Cov}(X, Y) = 0.25(2)(3) = 1.5\ \text{mA}^2'
+        why: Covariance from the correlation and the SDs.
+        check: {type: value, expr: '0.25*2*3', value: '1.5'}
+      - math: 'V(w) = 4w^2 + 9(1 - w)^2 + 3w(1 - w) = 10w^2 - 15w + 9'
+        why: Variance of a linear combination with the covariance term.
+        check: {type: equal, lhs: '4*w**2 + 9*(1 - w)**2 + 2*w*(1 - w)*Rational(3, 2)', rhs: '10*w**2 - 15*w + 9', vars: [w], domain: [0, 1]}
+      - math: 'V''(w) = 20w - 15 = 0 \;\Rightarrow\; w^* = \tfrac34'
+        why: Minimize. In general $w^* = \dfrac{\sigma_Y^2 - c}{\sigma_X^2 + \sigma_Y^2 - 2c}$ with $c = \operatorname{Cov}(X, Y)$.
+        part: 0
+        expr: '(9 - Rational(3, 2))/(4 + 9 - 3)'
+      - math: 'V(\tfrac34) = 10\left(\tfrac9{16}\right) - \tfrac{45}{4} + 9 = \tfrac{27}{8} = 3.375\ \text{mA}^2,\quad \sigma_T \approx 1.837\ \text{mA}'
+        why: Substitute back. The fused SD is below the better sensor's 2 mA.
+        part: 1
+        expr: '10*Rational(9, 16) - 15*Rational(3, 4) + 9'
+    answer: '(a) $w^* = \tfrac34$; (b) $\operatorname{Var}(T) = \tfrac{27}{8} = 3.375$ mA², $\sigma_T \approx 1.837$ mA'
+    commonMistakes:
+      - >-
+        Using the independent-sensor weight $\sigma_Y^2/(\sigma_X^2 + \sigma_Y^2) = \tfrac{9}{13}$, which ignores the covariance.
+      - >-
+        Writing $\operatorname{Cov}$ as $\rho$ alone ($0.25$) instead of $\rho\sigma_X\sigma_Y$.
+    verify:
+      type: multi
+      parts:
+        - type: solve
+          var: w
+          equation: '8*w - 18*(1 - w) + 3*(1 - 2*w) = 0'
+          solutions: ['3/4']
+        - {type: value, expr: '4*Rational(9, 16) + 9*Rational(1, 16) + 3*Rational(3, 4)*Rational(1, 4)', value: '27/8'}
+        - {type: value, expr: 'sqrt(Rational(27, 8))', value: '1.8371', tol: 0.00005}
+
+  - id: probstats.joint-distributions.review.r14
+    topic: probstats.sums-of-rvs
+    difficulty: 3
+    statement: 'At a flip-flop, the data arrival time $D$ is normal with mean $820$ ps and SD $25$ ps, and the clock arrival $C$ is normal with mean $900$ ps and SD $30$ ps. A setup violation occurs when $D > C$. Find $P(D > C)$ (a) if $D$ and $C$ are independent, and (b) if they have correlation $0.6$ because both depend on the supply voltage. Treat $(D, C)$ as jointly normal.'
+    hints:
+      - >-
+        $P(D > C) = P(D - C > 0)$. A linear combination of jointly normal variables is normal.
+      - >-
+        $E[D - C] = -80$ ps and $\operatorname{Var}(D - C) = 25^2 + 30^2 - 2\rho(25)(30)$.
+    steps:
+      - math: 'D - C \sim N\!\left(-80,\ \sqrt{625 + 900}\right) = N(-80,\ 39.05)\ \text{(independent)}'
+        why: Means subtract; variances add when there is no covariance.
+        check: {type: value, expr: 'sqrt(25**2 + 30**2)', value: '39.05', tol: 0.005}
+      - math: 'P(D - C > 0) = 1 - \Phi\!\left(\frac{80}{39.05}\right) = 1 - \Phi(2.049) \approx 0.0203'
+        why: Standardize the difference.
+        part: 0
+        expr: '1 - zcdf(80/sqrt(25**2 + 30**2))'
+      - math: '\operatorname{Var}(D - C) = 625 + 900 - 2(0.6)(25)(30) = 625\ \text{ps}^2,\quad \sigma = 25\ \text{ps}'
+        why: Positive correlation cancels part of the variation in the difference, since common-mode shifts move both edges together.
+        check: {type: value, expr: '25**2 + 30**2 - 2*0.6*25*30', value: '625'}
+      - math: 'P(D - C > 0) = 1 - \Phi\!\left(\frac{80}{25}\right) = 1 - \Phi(3.2) \approx 0.00069'
+        why: The same margin is now 3.2 SDs, so violations are about 30 times rarer.
+        part: 1
+        expr: '1 - zcdf(80/sqrt(25**2 + 30**2 - 2*0.6*25*30))'
+    answer: '(a) $\approx 0.0203$; (b) $\approx 0.00069$'
+    commonMistakes:
+      - >-
+        Adding the SDs ($25 + 30 = 55$ ps) instead of the variances.
+      - >-
+        Using $+2\rho\sigma_D\sigma_C$ for a difference, which makes violations look more likely when correlation actually helps.
+    verify:
+      type: multi
+      parts:
+        - {type: value, expr: '1 - zcdf(80/sqrt(25**2 + 30**2))', value: '0.02025', tol: 0.00005}
+        - {type: value, expr: '1 - zcdf(80/sqrt(25**2 + 30**2 - 2*0.6*25*30))', value: '0.000687', tol: 0.000005}

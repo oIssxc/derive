@@ -1,0 +1,493 @@
+unit: probstats.sampling-estimation
+title: 'Sampling, limit theorems and estimation · mixed exam review'
+problems:
+  - id: probstats.sampling-estimation.review.r01
+    topic: probstats.sampling-distributions
+    difficulty: 1
+    statement: 'The frequency error of a batch of 10 MHz crystal oscillators is normal with mean $0$ ppm and standard deviation $4$ ppm. A test fixture measures $25$ oscillators and reports their average error $\bar{X}$. Find (a) the standard error of $\bar{X}$ and (b) $P(\lvert \bar{X} \rvert > 1.5\ \text{ppm})$.'
+    hints:
+      - >-
+        The standard error of a sample mean is $\sigma/\sqrt{n}$.
+      - >-
+        The population is normal, so $\bar{X}$ is exactly normal. Standardize $1.5$ with the standard error, not with $\sigma$.
+    steps:
+      - math: '\sigma_{\bar X} = \frac{4}{\sqrt{25}} = 0.8\ \text{ppm}'
+        why: Averaging $n$ independent readings divides the variance by $n$.
+        part: 0
+        expr: '4/sqrt(25)'
+      - math: 'z = \frac{1.5}{0.8} = 1.875'
+        why: Standardize the cutoff with the SD of $\bar X$.
+        check: {type: value, expr: '1.5/0.8', value: '1.875'}
+      - math: 'P(\lvert \bar X \rvert > 1.5) = 2\,[1 - \Phi(1.875)] \approx 0.0608'
+        why: The normal curve is symmetric, so the two tails are equal.
+        part: 1
+        expr: '2*(1 - zcdf(1.875))'
+    answer: '(a) $0.8$ ppm; (b) $\approx 0.0608$'
+    commonMistakes:
+      - >-
+        Standardizing with $\sigma = 4$ instead of $\sigma/\sqrt{n} = 0.8$, which gives a probability near $0.71$.
+      - >-
+        Reporting one tail only ($0.0304$).
+    verify:
+      type: multi
+      parts:
+        - {type: value, expr: '4/sqrt(25)', value: '0.8'}
+        - {type: value, expr: '2*(1 - zcdf(1.875))', value: '0.0608', tol: 0.0005}
+
+  - id: probstats.sampling-estimation.review.r02
+    topic: probstats.maximum-likelihood
+    difficulty: 2
+    statement: 'Electrolytic capacitor lifetimes (in thousands of hours) are modelled by the gamma density $f(x; \theta) = \theta^2 x e^{-\theta x}$ for $x > 0$, with rate $\theta > 0$. Five capacitors fail at $6.2,\ 9.5,\ 7.1,\ 11.4,\ 5.8$. (a) Derive the MLE $\hat\theta$ in terms of $n$ and $T = \sum x_i$ and confirm it is a maximum. (b) Evaluate $\hat\theta$ for these data.'
+    hints:
+      - >-
+        Take the log of the product of densities first: $\ell(\theta) = \sum \ln f(x_i; \theta)$.
+      - >-
+        $\ln f = 2\ln\theta + \ln x - \theta x$, so $\ell(\theta) = 2n\ln\theta + \sum\ln x_i - \theta T$. Differentiate in $\theta$ and set it to zero.
+    steps:
+      - math: '\ln f(x; \theta) = 2\ln\theta + \ln x - \theta x'
+        why: The log turns the product into a sum, which is easier to differentiate.
+        check: {type: equal, lhs: 'log(theta**2*x*exp(-theta*x))', rhs: '2*log(theta) + log(x) - theta*x', vars: [theta, x], domain: [0.2, 3]}
+      - math: '\ell^{\prime}(\theta) = \frac{2n}{\theta} - T = 0 \;\Rightarrow\; \hat\theta = \frac{2n}{T}'
+        why: The $\sum \ln x_i$ term does not depend on $\theta$, so it drops out.
+        check: {type: derivative, var: theta, f: '10*log(theta) - 40*theta', answer: '10/theta - 40', domain: [0.1, 2]}
+      - math: '\ell^{\prime\prime}(\theta) = -\frac{2n}{\theta^2} < 0'
+        why: The log-likelihood is concave, so the critical point is the maximum.
+        check: {type: derivative, var: theta, f: '10*log(theta) - 40*theta', answer: '-10/theta**2', order: 2, domain: [0.1, 2]}
+      - math: 'T = 40.0,\quad \hat\theta = \frac{2(5)}{40.0} = 0.25\ \text{per thousand hours}'
+        why: The fitted mean lifetime $2/\hat\theta = 8$ thousand hours equals $\bar x$, as it should.
+        part: 1
+        expr: '2*5/(6.2 + 9.5 + 7.1 + 11.4 + 5.8)'
+    answer: '(a) $\hat\theta = 2n/T$; (b) $\hat\theta = 0.25$ per thousand hours'
+    commonMistakes:
+      - >-
+        Writing $\hat\theta = n/T$, the exponential MLE; the $\theta^2$ in the gamma density contributes $2n\ln\theta$.
+      - >-
+        Differentiating the likelihood itself instead of its log, which leads to a messy product rule.
+    verify:
+      type: multi
+      parts:
+        - {type: derivative, var: theta, f: '10*log(theta) - 40*theta', answer: '10/theta - 40', domain: [0.1, 2]}
+        - {type: value, expr: '2*5/(6.2 + 9.5 + 7.1 + 11.4 + 5.8)', value: '0.25', tol: 0.000001}
+
+  - id: probstats.sampling-estimation.review.r03
+    topic: probstats.descriptive-statistics
+    difficulty: 1
+    statement: 'Six measurements of an LDO regulator''s dropout voltage (mV) are $182,\ 175,\ 190,\ 178,\ 185,\ 170$. Find the sample mean, the sample median and the sample standard deviation $s$.'
+    hints:
+      - >-
+        Sort the data for the median; with an even count it is the average of the middle two.
+      - >-
+        For $s$, square the deviations from $\bar x$, add them, and divide by $n - 1 = 5$ before taking the square root.
+    steps:
+      - math: '\bar x = \frac{1080}{6} = 180\ \text{mV}'
+        why: Sum the readings and divide by $n$.
+        part: 0
+        expr: '(182 + 175 + 190 + 178 + 185 + 170)/6'
+      - math: '170,\ 175,\ 178,\ 182,\ 185,\ 190 \;\Rightarrow\; \tilde x = \frac{178 + 182}{2} = 180\ \text{mV}'
+        why: The two middle values of the sorted list.
+        part: 1
+        expr: '(178 + 182)/2'
+      - math: '\sum (x_i - \bar x)^2 = 4 + 25 + 100 + 4 + 25 + 100 = 258'
+        why: Deviations are $2, -5, 10, -2, 5, -10$.
+        check: {type: value, expr: '2**2 + 5**2 + 10**2 + 2**2 + 5**2 + 10**2', value: '258'}
+      - math: 's = \sqrt{258/5} = \sqrt{51.6} \approx 7.18\ \text{mV}'
+        why: Divide by $n - 1$ because $\bar x$ was estimated from the same data.
+        part: 2
+        expr: 'sqrt(258/5)'
+    answer: 'Mean $180$ mV, median $180$ mV, $s \approx 7.18$ mV'
+    commonMistakes:
+      - >-
+        Dividing by $n = 6$, which gives $6.56$ mV, the biased version.
+      - >-
+        Taking the median of the unsorted list.
+    verify:
+      type: multi
+      parts:
+        - {type: value, expr: '(182 + 175 + 190 + 178 + 185 + 170)/6', value: '180'}
+        - {type: value, expr: '(178 + 182)/2', value: '180'}
+        - {type: value, expr: 'sqrt(258/5)', value: '7.183', tol: 0.0005}
+
+  - id: probstats.sampling-estimation.review.r04
+    topic: probstats.central-limit-theorem
+    difficulty: 2
+    statement: 'A digital filter accumulates $200$ rounded products. Each rounding error is independent and uniform on $[-0.5, 0.5]$ LSB. (a) Find the variance of one rounding error by integration. (b) Use the CLT to approximate the probability that the accumulated error exceeds $5$ LSB in magnitude.'
+    hints:
+      - >-
+        For (a), the density is $1$ on an interval of length 1 and the mean is $0$, so $\sigma^2 = \int x^2\,dx$.
+      - >-
+        For (b), the total has mean $0$ and variance $200\sigma^2$. Standardize $\pm 5$ with its SD.
+    steps:
+      - math: '\sigma^2 = \int_{-1/2}^{1/2} x^2\,dx = \frac{1}{12}\ \text{LSB}^2'
+        why: The mean is zero by symmetry, so the variance is $E[X^2]$.
+        check: {type: definite, var: x, integrand: 'x**2', lower: '-1/2', upper: '1/2', value: '1/12'}
+      - math: '\sigma_S = \sqrt{200/12} \approx 4.082\ \text{LSB}'
+        why: Variances of independent errors add.
+        check: {type: value, expr: 'sqrt(200/12)', value: '4.082', tol: 0.0005}
+      - math: 'P(\lvert S \rvert > 5) \approx 2\left[1 - \Phi\!\left(\frac{5}{4.082}\right)\right] = 2[1 - \Phi(1.225)] \approx 0.221'
+        why: With 200 terms the sum is close to normal even though each term is uniform.
+        part: 1
+        expr: '2*(1 - zcdf(5/sqrt(200/12)))'
+    answer: '(a) $\tfrac{1}{12}$ LSB²; (b) $\approx 0.221$'
+    commonMistakes:
+      - >-
+        Using $\sigma_S = 200 \times \sqrt{1/12}$, adding SDs instead of variances.
+      - >-
+        Applying a continuity correction; the errors are continuous, so none is needed.
+    verify:
+      type: multi
+      parts:
+        - {type: definite, var: x, integrand: 'x**2', lower: '-1/2', upper: '1/2', value: '1/12'}
+        - {type: value, expr: '2*(1 - zcdf(5/sqrt(200/12)))', value: '0.2207', tol: 0.0005}
+
+  - id: probstats.sampling-estimation.review.r05
+    topic: probstats.t-chi-square-f
+    difficulty: 1
+    statement: 'Eight gate-delay measurements come from a normal population with unknown mean $\mu$ and unknown SD. Find the constant $c$ such that $P(\lvert \bar X - \mu \rvert \le c\,S) = 0.95$, where $S$ is the sample standard deviation.'
+    hints:
+      - >-
+        $T = \dfrac{\bar X - \mu}{S/\sqrt{n}}$ has a $t$ distribution with $n - 1$ degrees of freedom.
+      - >-
+        $\lvert \bar X - \mu \rvert \le cS$ is the same as $\lvert T \rvert \le c\sqrt{8}$, so $c\sqrt 8 = t_{0.975,\,7}$.
+    steps:
+      - math: 't_{0.975,\,7} \approx 2.365'
+        why: A central probability of 0.95 leaves 0.025 in each tail, so read the 0.975 quantile with 7 degrees of freedom.
+        part: 0
+        expr: 'tinv(0.975, 7)'
+      - math: 'c = \frac{2.365}{\sqrt 8} \approx 0.836'
+        why: Rewrite the event in terms of $T$ and solve for $c$.
+        part: 1
+        expr: 'tinv(0.975, 7)/sqrt(8)'
+    answer: '$t_{0.975,7} \approx 2.365$, so $c \approx 0.836$'
+    commonMistakes:
+      - >-
+        Using $z_{0.975} = 1.96$; with $\sigma$ replaced by $S$ and only 8 readings, the $t_7$ tails are much heavier.
+      - >-
+        Using 8 degrees of freedom instead of $n - 1 = 7$.
+    verify:
+      type: multi
+      parts:
+        - {type: value, expr: 'tinv(0.975, 7)', value: '2.365', tol: 0.0005}
+        - {type: value, expr: 'tinv(0.975, 7)/sqrt(8)', value: '0.836', tol: 0.0005}
+
+  - id: probstats.sampling-estimation.review.r06
+    topic: probstats.point-estimation
+    difficulty: 2
+    statement: 'A peak detector''s reading $X$ (V) has density $f(x; \theta) = \dfrac{2x}{\theta^2}$ on $0 < x < \theta$, where $\theta$ is the unknown full-scale voltage. (a) Find $E[X]$ by integration and the constant $c$ that makes $\hat\theta = c\bar X$ unbiased. (b) Find $\operatorname{Var}(\hat\theta)$ for a sample of size $n$. (c) Eight readings average $\bar x = 2.4$ V; estimate $\theta$.'
+    hints:
+      - >-
+        $E[X] = \int_0^\theta x \cdot \frac{2x}{\theta^2}\,dx$. Then choose $c$ so that $c\,E[X] = \theta$.
+      - >-
+        $\operatorname{Var}(X) = E[X^2] - (E[X])^2$ and $\operatorname{Var}(c\bar X) = c^2\operatorname{Var}(X)/n$.
+    steps:
+      - math: 'E[X] = \int_0^\theta \frac{2x^2}{\theta^2}\,dx = \frac{2\theta}{3} \;\Rightarrow\; c = \frac32'
+        why: Unbiased means $E[c\bar X] = c\,E[X] = \theta$ for every $\theta$.
+        check: {type: equal, lhs: 'Integral(2*x**2/theta**2, (x, 0, theta))', rhs: '2*theta/3', vars: [theta], domain: [0.5, 5]}
+      - math: 'E[X^2] = \int_0^\theta \frac{2x^3}{\theta^2}\,dx = \frac{\theta^2}{2},\quad \operatorname{Var}(X) = \frac{\theta^2}{2} - \frac{4\theta^2}{9} = \frac{\theta^2}{18}'
+        why: Second moment minus the squared mean.
+        check: {type: equal, lhs: 'Integral(2*x**3/theta**2, (x, 0, theta)) - (2*theta/3)**2', rhs: 'theta**2/18', vars: [theta], domain: [0.5, 5]}
+      - math: '\operatorname{Var}(\hat\theta) = \frac94 \cdot \frac{\theta^2}{18n} = \frac{\theta^2}{8n}'
+        why: Constants come out squared, and averaging divides by $n$.
+        part: 1
+      - math: '\hat\theta = \tfrac32(2.4) = 3.6\ \text{V}'
+        why: Apply the unbiased estimator to the observed mean.
+        part: 2
+        expr: '3*2.4/2'
+    answer: '(a) $E[X] = 2\theta/3$, $c = 3/2$; (b) $\theta^2/(8n)$; (c) $\hat\theta = 3.6$ V'
+    commonMistakes:
+      - >-
+        Using $\hat\theta = 2\bar X$, which is the uniform-distribution answer; this density puts more weight near $\theta$.
+      - >-
+        Forgetting to square $c$ in the variance.
+    verify:
+      type: multi
+      parts:
+        - {type: equal, lhs: '(3/2)*Integral(2*x**2/theta**2, (x, 0, theta))', rhs: 'theta', vars: [theta], domain: [0.5, 5]}
+        - {type: equal, lhs: '(9/4)*(Integral(2*x**3/theta**2, (x, 0, theta)) - (2*theta/3)**2)/n', rhs: 'theta**2/(8*n)', vars: [theta, n], domain: [1, 6]}
+        - {type: value, expr: '3*2.4/2', value: '3.6', tol: 0.000001}
+
+  - id: probstats.sampling-estimation.review.r07
+    topic: probstats.law-large-numbers
+    difficulty: 2
+    statement: 'A power meter''s readings of a steady RF source have standard deviation $0.6$ W, distribution unknown. The meter averages $n = 50$ readings. (a) Use Chebyshev''s inequality to give a lower bound on $P(\lvert \bar X - \mu \rvert < 0.25\ \text{W})$. (b) Compare with the CLT approximation of the same probability.'
+    hints:
+      - >-
+        Apply Chebyshev to $\bar X$, whose variance is $\sigma^2/n$: $P(\lvert \bar X - \mu \rvert \ge \varepsilon) \le \dfrac{\sigma^2}{n\varepsilon^2}$.
+      - >-
+        For the CLT, the standard error is $0.6/\sqrt{50} \approx 0.0849$ W, so $0.25$ W is about $2.95$ standard errors.
+    steps:
+      - math: 'P(\lvert \bar X - \mu \rvert \ge 0.25) \le \frac{0.36}{50(0.0625)} = 0.1152'
+        why: Chebyshev needs only the mean and variance of $\bar X$.
+        check: {type: value, expr: '0.36/(50*0.0625)', value: '0.1152', tol: 0.000001}
+      - math: 'P(\lvert \bar X - \mu \rvert < 0.25) \ge 1 - 0.1152 = 0.8848'
+        why: Complement of the bounded event.
+        part: 0
+        expr: '1 - 0.36/(50*0.0625)'
+      - math: 'P \approx 2\Phi\!\left(\frac{0.25}{0.6/\sqrt{50}}\right) - 1 = 2\Phi(2.946) - 1 \approx 0.9968'
+        why: The CLT uses the near-normal shape of $\bar X$, so it is much sharper than the distribution-free bound.
+        part: 1
+        expr: '2*zcdf(0.25/(0.6/sqrt(50))) - 1'
+    answer: '(a) at least $0.8848$; (b) about $0.9968$'
+    commonMistakes:
+      - >-
+        Using $\sigma^2/\varepsilon^2$ without the factor $1/n$, which gives a useless bound greater than 1.
+      - >-
+        Thinking the two answers conflict: Chebyshev is a guaranteed lower bound, the CLT value is an approximation.
+    verify:
+      type: multi
+      parts:
+        - {type: value, expr: '1 - 0.36/(50*0.0625)', value: '0.8848', tol: 0.000001}
+        - {type: value, expr: '2*zcdf(0.25/(0.6/sqrt(50))) - 1', value: '0.9968', tol: 0.0005}
+
+  - id: probstats.sampling-estimation.review.r08
+    topic: probstats.maximum-likelihood
+    difficulty: 3
+    statement: 'Impulsive noise on a powerline modem is modelled as Laplace with zero mean: $f(x; b) = \dfrac{1}{2b}e^{-\lvert x \rvert/b}$, $b > 0$. Six samples (mV) are $-0.8,\ 1.5,\ 0.3,\ -2.1,\ 0.9,\ -0.4$. (a) Derive the MLE $\hat b$ and evaluate it. (b) Show by integration that $\hat b$ is unbiased. (c) Using $E[X^2] = 2b^2$, find the standard error of $\hat b$ and estimate it.'
+    hints:
+      - >-
+        $\ell(b) = -n\ln(2b) - \frac{1}{b}\sum \lvert x_i \rvert$. Differentiate in $b$.
+      - >-
+        For (b), $E\lvert X \rvert = 2\int_0^\infty \frac{x}{2b}e^{-x/b}\,dx$ by symmetry. For (c), $\operatorname{Var}\lvert X \rvert = E[X^2] - (E\lvert X\rvert)^2$.
+    steps:
+      - math: '\ell^{\prime}(b) = -\frac{n}{b} + \frac{\sum \lvert x_i \rvert}{b^2} = 0 \;\Rightarrow\; \hat b = \frac1n \sum \lvert x_i \rvert'
+        why: Here $n = 6$ and $\sum \lvert x_i \rvert = 6.0$, so $\ell(b) = -6\ln(2b) - 6/b$.
+        check: {type: derivative, var: b, f: '-6*log(2*b) - 6/b', answer: '-6/b + 6/b**2', domain: [0.2, 4]}
+      - math: '\hat b = \frac{0.8 + 1.5 + 0.3 + 2.1 + 0.9 + 0.4}{6} = 1.0\ \text{mV}'
+        why: Average the magnitudes; the signs carry no information about the scale.
+        part: 0
+        expr: '(0.8 + 1.5 + 0.3 + 2.1 + 0.9 + 0.4)/6'
+      - math: 'E\lvert X \rvert = 2\int_0^\infty \frac{x}{2b}e^{-x/b}\,dx = b \;\Rightarrow\; E[\hat b] = b'
+        why: The density is even, so integrate over $x > 0$ and double.
+        check: {type: equal, lhs: '2*Integral(x*exp(-x/b)/(2*b), (x, 0, oo))', rhs: 'b', vars: [b], domain: [0.5, 3]}
+      - math: '\operatorname{Var}\lvert X \rvert = 2b^2 - b^2 = b^2,\quad \operatorname{SE}(\hat b) = \frac{b}{\sqrt n}'
+        why: $\hat b$ is a sample mean of the $\lvert X_i \rvert$.
+        part: 1
+      - math: '\widehat{\operatorname{SE}} = \frac{1.0}{\sqrt 6} \approx 0.408\ \text{mV}'
+        why: Plug in the estimate for the unknown $b$.
+        part: 2
+        expr: '1.0/sqrt(6)'
+    answer: '(a) $\hat b = \tfrac1n\sum\lvert x_i\rvert = 1.0$ mV; (b) $E\lvert X\rvert = b$; (c) $\operatorname{SE} = b/\sqrt n \approx 0.408$ mV'
+    commonMistakes:
+      - >-
+        Using the sample standard deviation; for Laplace noise the MLE of the scale is the mean absolute value, and $\sigma = \sqrt2\,b$.
+      - >-
+        Averaging the signed values, which estimates the mean (about 0), not the scale.
+    verify:
+      type: multi
+      parts:
+        - {type: value, expr: '(0.8 + 1.5 + 0.3 + 2.1 + 0.9 + 0.4)/6', value: '1.0', tol: 0.000001}
+        - {type: equal, lhs: '2*Integral(x*exp(-x/b)/(2*b), (x, 0, oo))', rhs: 'b', vars: [b], domain: [0.5, 3]}
+        - {type: value, expr: '1.0/sqrt(6)', value: '0.408', tol: 0.0005}
+
+  - id: probstats.sampling-estimation.review.r09
+    topic: probstats.t-chi-square-f
+    difficulty: 2
+    statement: 'Two PLL designs are claimed to have the same jitter variance. Design A is measured $11$ times and design B $16$ times; jitter is normal. If the true variances are equal, find (a) $P(S_A^2/S_B^2 > 2.5)$ and (b) the value $r$ with $P(S_A^2/S_B^2 \le r) = 0.95$.'
+    hints:
+      - >-
+        With equal population variances, $S_A^2/S_B^2$ has an $F$ distribution with $(n_A - 1, n_B - 1)$ degrees of freedom.
+      - >-
+        Here that is $F(10, 15)$. Part (a) is an upper tail, $1 - F_{\text{cdf}}(2.5)$; part (b) is the 0.95 quantile.
+    steps:
+      - math: '\frac{S_A^2}{S_B^2} \sim F(10, 15)'
+        why: Each $(n - 1)S^2/\sigma^2$ is chi-square, and the ratio of independent chi-squares over their degrees of freedom is $F$; the equal $\sigma^2$ cancels.
+        check: {type: value, expr: '11 - 1 + 16 - 1', value: '25'}
+      - math: 'P(F > 2.5) \approx 0.053'
+        why: Upper tail of $F(10, 15)$.
+        part: 0
+        expr: '1 - fcdf(2.5, 10, 15)'
+      - math: 'r = F_{0.95}(10, 15) \approx 2.54'
+        why: Lower-tail quantile, numerator degrees of freedom first.
+        part: 1
+        expr: 'finv(0.95, 10, 15)'
+    answer: '(a) $\approx 0.053$; (b) $r \approx 2.54$'
+    commonMistakes:
+      - >-
+        Using $(11, 16)$ degrees of freedom instead of $(10, 15)$.
+      - >-
+        Swapping the degrees of freedom; $F(15, 10)$ has a different 0.95 quantile (about 2.85).
+    verify:
+      type: multi
+      parts:
+        - {type: value, expr: '1 - fcdf(2.5, 10, 15)', value: '0.0531', tol: 0.0005}
+        - {type: value, expr: 'finv(0.95, 10, 15)', value: '2.544', tol: 0.001}
+
+  - id: probstats.sampling-estimation.review.r10
+    topic: probstats.central-limit-theorem
+    difficulty: 3
+    statement: 'The service time $X$ (ms) of one packet at a router has MGF $M(t) = (1 - t/2)^{-2}$ for $t < 2$. (a) Find $E[X]$ and $\operatorname{Var}(X)$ from the MGF. (b) The router serves $64$ independent packets back to back. Use the CLT to approximate the probability that the total service time exceeds $72$ ms.'
+    hints:
+      - >-
+        $E[X] = M^{\prime}(0)$ and $E[X^2] = M^{\prime\prime}(0)$.
+      - >-
+        $M^{\prime}(t) = (1 - t/2)^{-3}$ and $M^{\prime\prime}(t) = \tfrac32(1 - t/2)^{-4}$. Then the total has mean $64\mu$ and variance $64\sigma^2$.
+    steps:
+      - math: 'M^{\prime}(0) = 1 \;\Rightarrow\; E[X] = 1\ \text{ms}'
+        why: The first derivative of the MGF at 0 is the mean.
+        check: {type: derivative, var: t, f: '(1 - t/2)**(-2)', answer: '1', at: 0}
+      - math: 'M^{\prime\prime}(0) = \tfrac32 \;\Rightarrow\; \operatorname{Var}(X) = \tfrac32 - 1^2 = \tfrac12\ \text{ms}^2'
+        why: Second moment minus the squared mean.
+        check: {type: derivative, var: t, f: '(1 - t/2)**(-2)', answer: '3/2', order: 2, at: 0}
+      - math: 'E[S] = 64,\quad \sigma_S = \sqrt{64 \cdot 0.5} = \sqrt{32} \approx 5.657\ \text{ms}'
+        why: Means and variances of independent terms add.
+        check: {type: value, expr: 'sqrt(64*0.5)', value: '5.657', tol: 0.0005}
+      - math: 'P(S > 72) \approx 1 - \Phi\!\left(\frac{8}{5.657}\right) = 1 - \Phi(1.414) \approx 0.0786'
+        why: The sum of 64 skewed service times is close to normal by the CLT.
+        part: 1
+        expr: '1 - zcdf(8/sqrt(32))'
+    answer: '(a) $E[X] = 1$ ms, $\operatorname{Var}(X) = 0.5$ ms²; (b) $\approx 0.0786$'
+    commonMistakes:
+      - >-
+        Taking $M^{\prime\prime}(0) = 1.5$ as the variance; it is $E[X^2]$.
+      - >-
+        Using $64 \times \sigma$ for the SD of the total instead of $\sqrt{64}\,\sigma$.
+    verify:
+      type: multi
+      parts:
+        - {type: derivative, var: t, f: '(1 - t/2)**(-2)', answer: '1', at: 0}
+        - {type: value, expr: '1 - zcdf(8/sqrt(32))', value: '0.0786', tol: 0.0005}
+
+  - id: probstats.sampling-estimation.review.r11
+    topic: probstats.descriptive-statistics
+    difficulty: 2
+    statement: 'Nine readings of a reference diode''s forward voltage have $\bar x = 3.30$ V and $s = 0.12$ V. A tenth reading of $3.52$ V is added. Find the new sample mean and sample standard deviation.'
+    hints:
+      - >-
+        Recover the totals: $\sum x_i = n\bar x$ and $\sum (x_i - \bar x)^2 = (n - 1)s^2$, or work with $\sum x_i^2$.
+      - >-
+        $\sum x_i^2 = (n - 1)s^2 + n\bar x^2$. Add the new reading to both totals, then use $s^2 = \dfrac{\sum x_i^2 - n\bar x^2}{n - 1}$ with $n = 10$.
+    steps:
+      - math: '\sum x_i = 9(3.30) = 29.70,\quad \sum x_i^2 = 8(0.0144) + 9(3.30)^2 = 98.1252'
+        why: Undo the definitions of $\bar x$ and $s^2$ for the original nine readings.
+        check: {type: value, expr: '8*0.12**2 + 9*3.30**2', value: '98.1252', tol: 0.000001}
+      - math: '\bar x_{\text{new}} = \frac{29.70 + 3.52}{10} = 3.322\ \text{V}'
+        why: Add the new reading to the total and divide by 10.
+        part: 0
+        expr: '(9*3.30 + 3.52)/10'
+      - math: '\sum (x_i - \bar x)^2 = 98.1252 + 3.52^2 - 10(3.322)^2 = 0.15876'
+        why: Computing formula with the updated totals.
+        check: {type: value, expr: '98.1252 + 3.52**2 - 10*3.322**2', value: '0.15876', tol: 0.00001}
+      - math: 's_{\text{new}} = \sqrt{0.15876/9} \approx 0.133\ \text{V}'
+        why: Divide by $n - 1 = 9$; the high reading widened the spread.
+        part: 1
+        expr: 'sqrt((98.1252 + 3.52**2 - 10*3.322**2)/9)'
+    answer: 'New mean $3.322$ V, new $s \approx 0.133$ V'
+    commonMistakes:
+      - >-
+        Averaging the old mean and the new reading, $(3.30 + 3.52)/2$, which gives the new reading the weight of nine.
+      - >-
+        Rounding $\bar x_{\text{new}}$ before the subtraction $\sum x_i^2 - n\bar x^2$, which loses most of the significant figures.
+    verify:
+      type: multi
+      parts:
+        - {type: value, expr: '(9*3.30 + 3.52)/10', value: '3.322', tol: 0.000001}
+        - {type: value, expr: 'sqrt((8*0.12**2 + 9*3.30**2 + 3.52**2 - 10*3.322**2)/9)', value: '0.1328', tol: 0.0005}
+
+  - id: probstats.sampling-estimation.review.r12
+    topic: probstats.sampling-distributions
+    difficulty: 3
+    statement: 'A wafer prober estimates the defect fraction $p$ of a process from a random sample of dies. (a) Using calculus on $p(1 - p)$, find the smallest $n$ that guarantees a standard error of $\hat P$ at most $0.015$ whatever $p$ is. (b) With that $n$ and a true $p = 0.08$, use the normal approximation to find $P(\hat P > 0.095)$.'
+    hints:
+      - >-
+        $\operatorname{SE}(\hat P) = \sqrt{p(1 - p)/n}$. Maximize $p(1 - p)$ on $[0, 1]$.
+      - >-
+        The maximum is at $p = \tfrac12$, so require $\sqrt{0.25/n} \le 0.015$. In (b), the SE uses $p = 0.08$ and the chosen $n$.
+    steps:
+      - math: '\frac{d}{dp}\,p(1 - p) = 1 - 2p = 0 \;\Rightarrow\; p = \tfrac12,\quad \max p(1 - p) = \tfrac14'
+        why: The worst case for the variance is $p = \tfrac12$.
+        check: {type: derivative, var: p, f: 'p*(1 - p)', answer: '1 - 2*p'}
+      - math: '\frac{0.25}{n} \le 0.015^2 \;\Rightarrow\; n \ge 1111.1 \;\Rightarrow\; n = 1112'
+        why: Round up, since $n$ must be a whole number that meets the bound.
+        part: 0
+        expr: 'ceiling(0.25/0.015**2)'
+      - math: '\operatorname{SE} = \sqrt{\frac{0.08(0.92)}{1112}} \approx 0.00814'
+        why: The actual SE at $p = 0.08$ is well below the worst case.
+        check: {type: value, expr: 'sqrt(0.08*0.92/1112)', value: '0.00814', tol: 0.00001}
+      - math: 'P(\hat P > 0.095) \approx 1 - \Phi\!\left(\frac{0.015}{0.00814}\right) = 1 - \Phi(1.844) \approx 0.0326'
+        why: $n p = 89$ and $n(1 - p) = 1023$ are both large, so $\hat P$ is close to normal.
+        part: 1
+        expr: '1 - zcdf(0.015/sqrt(0.08*0.92/1112))'
+    answer: '(a) $n = 1112$; (b) $\approx 0.0326$'
+    commonMistakes:
+      - >-
+        Rounding $1111.1$ down to $1111$, which misses the guarantee.
+      - >-
+        Using the worst-case SE $0.015$ in part (b); once $p$ is given, use $\sqrt{p(1 - p)/n}$.
+    verify:
+      type: multi
+      parts:
+        - {type: value, expr: 'ceiling(0.25/0.015**2)', value: '1112'}
+        - {type: value, expr: '1 - zcdf(0.015/sqrt(0.08*0.92/1112))', value: '0.0326', tol: 0.0005}
+
+  - id: probstats.sampling-estimation.review.r13
+    topic: probstats.point-estimation
+    difficulty: 3
+    statement: 'The noise variance $\sigma^2$ of an amplifier is estimated from $n = 6$ normal noise samples by $\hat\sigma_c^2 = cS^2$. (a) Use the chi-square distribution of $5S^2/\sigma^2$ to find $\operatorname{Var}(S^2)$. (b) Write $\operatorname{MSE}(c)$ in units of $\sigma^4$ and find the $c$ that minimizes it. (c) By what factor does this $c$ reduce the MSE compared with the unbiased $S^2$?'
+    hints:
+      - >-
+        $\chi^2_k$ has variance $2k$, so $\operatorname{Var}(S^2) = \dfrac{\sigma^4}{25}\cdot 2(5)$. Then $\operatorname{MSE} = \text{bias}^2 + \text{variance}$.
+      - >-
+        Bias of $cS^2$ is $(c - 1)\sigma^2$ and its variance is $c^2 \cdot \tfrac25\sigma^4$, so $\operatorname{MSE}(c)/\sigma^4 = (c - 1)^2 + \tfrac25 c^2$. Set the derivative to zero.
+    steps:
+      - math: '\operatorname{Var}(S^2) = \frac{\sigma^4}{25}\operatorname{Var}(\chi^2_5) = \frac{10\sigma^4}{25} = \frac25\sigma^4'
+        why: $S^2 = \frac{\sigma^2}{5}\chi^2_5$ and $\operatorname{Var}(\chi^2_5) = 10$.
+        check: {type: value, expr: '2*5/25', value: '2/5'}
+      - math: '\frac{\operatorname{MSE}(c)}{\sigma^4} = (c - 1)^2 + \tfrac25 c^2,\qquad \frac{d}{dc} = 2(c - 1) + \tfrac45 c'
+        why: MSE is squared bias plus variance; differentiate in $c$.
+        check: {type: derivative, var: c, f: '(c - 1)**2 + 2*c**2/5', answer: '2*(c - 1) + 4*c/5'}
+      - math: '2(c - 1) + \tfrac45 c = 0 \;\Rightarrow\; c = \frac57 = \frac{n - 1}{n + 1}'
+        why: The MSE is a parabola opening upward, so the critical point is the minimum.
+        check: {type: solve, var: c, equation: '2*(c - 1) + 4*c/5 = 0', solutions: ['5/7']}
+      - math: '\operatorname{MSE}(\tfrac57) = \left(\tfrac27\right)^2 + \tfrac25\cdot\tfrac{25}{49} = \tfrac27\,\sigma^4,\qquad \frac{2/5}{2/7} = 1.4'
+        why: Shrinking $S^2$ adds a little bias but removes more variance.
+        part: 1
+        expr: '(2/5)/((5/7 - 1)**2 + 2*(5/7)**2/5)'
+    answer: '(a) $\tfrac25\sigma^4$; (b) $c = 5/7$, $\operatorname{MSE} = \tfrac27\sigma^4$; (c) a factor of $1.4$'
+    commonMistakes:
+      - >-
+        Using $\operatorname{Var}(\chi^2_k) = k$; the variance of chi-square is $2k$.
+      - >-
+        Concluding that $c = (n - 1)/n$ is optimal; that is the MLE, which has smaller MSE than $S^2$ but not the smallest.
+    verify:
+      type: multi
+      parts:
+        - {type: derivative, var: c, f: '(c - 1)**2 + 2*c**2/5', answer: '2*(c - 1) + 4*c/5'}
+        - {type: value, expr: '(2/5)/((5/7 - 1)**2 + 2*(5/7)**2/5)', value: '1.4', tol: 0.000001}
+
+  - id: probstats.sampling-estimation.review.r14
+    topic: probstats.maximum-likelihood
+    difficulty: 3
+    statement: 'A photon-counting optical receiver records Poisson($\lambda$) counts in each time slot. Over $40$ slots it records $260$ photons in total. (a) Find the MLE $\hat\lambda$. (b) Use the curvature of the log-likelihood at $\hat\lambda$ to estimate the standard error of $\hat\lambda$. (c) Give an approximate 95% confidence interval for $\lambda$, using the large-sample normality of the MLE.'
+    hints:
+      - >-
+        $\ell(\lambda) = (\sum x_i)\ln\lambda - n\lambda + \text{const} = 260\ln\lambda - 40\lambda + \text{const}$.
+      - >-
+        $\operatorname{SE} \approx 1/\sqrt{-\ell^{\prime\prime}(\hat\lambda)}$, and the interval is $\hat\lambda \pm 1.96\,\operatorname{SE}$.
+    steps:
+      - math: '\ell^{\prime}(\lambda) = \frac{260}{\lambda} - 40 = 0 \;\Rightarrow\; \hat\lambda = 6.5'
+        why: The MLE of a Poisson mean is the sample mean.
+        part: 0
+        expr: '260/40'
+      - math: '\ell^{\prime\prime}(\hat\lambda) = -\frac{260}{6.5^2} \approx -6.154'
+        why: The observed information is minus the second derivative at the MLE.
+        check: {type: derivative, var: lam, f: '260*log(lam) - 40*lam', answer: '-260/6.5**2', order: 2, at: 6.5}
+      - math: '\operatorname{SE} \approx \frac{1}{\sqrt{6.154}} \approx 0.403'
+        why: A sharper peak in $\ell$ means a more precise estimate.
+        part: 1
+        expr: '1/sqrt(260/6.5**2)'
+      - math: '6.5 \pm 1.96(0.403) = (5.71,\ 7.29)'
+        why: By the CLT the MLE is approximately normal with this SE.
+        part: 2
+        expr: '6.5 - 1.96/sqrt(260/6.5**2)'
+    answer: '(a) $\hat\lambda = 6.5$ photons per slot; (b) $\operatorname{SE} \approx 0.403$; (c) about $(5.71, 7.29)$'
+    commonMistakes:
+      - >-
+        Using $\sqrt{\hat\lambda} = 2.55$ as the SE; that is the SD of one count, not of the mean of 40 counts.
+      - >-
+        Forgetting the square root: the SE is $1/\sqrt{\text{information}}$, not $1/\text{information}$.
+    verify:
+      type: multi
+      parts:
+        - {type: value, expr: '260/40', value: '6.5'}
+        - {type: value, expr: '1/sqrt(260/6.5**2)', value: '0.403', tol: 0.0005}
+        - {type: value, expr: '6.5 - 1.96/sqrt(260/6.5**2)', value: '5.71', tol: 0.005}
+        - {type: value, expr: '6.5 + 1.96/sqrt(260/6.5**2)', value: '7.29', tol: 0.005}

@@ -1,0 +1,521 @@
+unit: probstats.inference
+title: 'Statistical inference · mixed exam review'
+problems:
+  - id: probstats.inference.review.r01
+    topic: probstats.tests-mean-proportion
+    difficulty: 1
+    statement: 'An op-amp''s datasheet gives a typical input offset of $1.0$ mV. Ten parts from a new lot measure $\bar x = 1.32$ mV with $s = 0.45$ mV. Assuming normal offsets, test $H_0\!: \mu = 1.0$ mV against $H_1\!: \mu > 1.0$ mV at $\alpha = 0.05$. Give $t_0$ and the P-value.'
+    hints:
+      - >-
+        $\sigma$ is unknown and $n$ is small, so use the one-sample $t$ statistic with $n - 1 = 9$ degrees of freedom.
+      - >-
+        $t_0 = (\bar x - \mu_0)/(s/\sqrt n)$; the P-value is the upper tail $P(T_9 > t_0)$.
+    steps:
+      - math: 't_0 = \frac{1.32 - 1.0}{0.45/\sqrt{10}} = \frac{0.32}{0.1423} = 2.249'
+        why: Standardize the sample mean with the estimated standard error.
+        part: 0
+        expr: '0.32/(0.45/sqrt(10))'
+      - math: 'P = P(T_9 > 2.249) = 0.0256'
+        why: Upper-tailed alternative, so the P-value is the right tail of $t_9$.
+        part: 1
+        expr: '1 - tcdf(0.32/(0.45/sqrt(10)), 9)'
+      - math: 't_0 = 2.249 > t_{0.05,9} = 1.833 \;\Rightarrow\; \text{reject } H_0'
+        why: Equivalently $P = 0.026 < 0.05$; the lot's mean offset is above the typical value.
+        check: {type: value, expr: 'tinv(0.95, 9)', value: '1.833', tol: 0.0005}
+    answer: '$t_0 \approx 2.249$, P-value $\approx 0.0256$; reject $H_0$ at $\alpha = 0.05$'
+    commonMistakes:
+      - >-
+        Using $z_{0.05} = 1.645$ instead of a $t$ critical value with 9 degrees of freedom.
+      - >-
+        Doubling the tail probability for a one-sided alternative.
+    verify:
+      type: multi
+      parts:
+        - {type: value, expr: '0.32/(0.45/sqrt(10))', value: '2.249', tol: 0.0005}
+        - {type: value, expr: '1 - tcdf(0.32/(0.45/sqrt(10)), 9)', value: '0.0256', tol: 0.00005}
+
+  - id: probstats.inference.review.r02
+    topic: probstats.goodness-of-fit
+    difficulty: 2
+    statement: 'Field failures of a controller board are classified by firmware version and failure mode. Version 1: watchdog reset 45, brownout 30, comm timeout 25. Version 2: 30, 40, 50. At $\alpha = 0.05$, is failure mode independent of firmware version? Give $\chi^2_0$ and the P-value.'
+    hints:
+      - >-
+        Expected count in each cell is (row total)(column total)/(grand total). Row totals are 100 and 120; column totals are 75, 70, 75; $N = 220$.
+      - >-
+        Degrees of freedom are $(r - 1)(c - 1) = (2 - 1)(3 - 1) = 2$.
+    steps:
+      - math: 'E_{11} = \frac{100 \cdot 75}{220} = 34.09,\quad E_{12} = 31.82,\quad E_{13} = 34.09;\qquad E_{21} = 40.91,\ E_{22} = 38.18,\ E_{23} = 40.91'
+        why: Under independence the joint proportion is the product of the marginal proportions.
+        check: {type: value, expr: '100*75/220', value: '34.09', tol: 0.005}
+      - math: '\chi^2_0 = \sum \frac{(O - E)^2}{E} = 3.40 + 0.10 + 2.42 + 2.91 + 0.09 + 2.02 = 11.03'
+        why: Sum the standardized squared deviations over all six cells.
+        part: 0
+        expr: '(45 - 7500/220)**2/(7500/220) + (30 - 7000/220)**2/(7000/220) + (25 - 7500/220)**2/(7500/220) + (30 - 9000/220)**2/(9000/220) + (40 - 8400/220)**2/(8400/220) + (50 - 9000/220)**2/(9000/220)'
+      - math: 'P = P(\chi^2_2 > 11.03) = 0.0040 < 0.05'
+        why: The statistic far exceeds $\chi^2_{0.05,2} = 5.99$, so reject independence; version 2 shifts failures toward comm timeouts.
+        part: 1
+        expr: '1 - chi2cdf(11.0349, 2)'
+    answer: '$\chi^2_0 \approx 11.03$ with 2 df, P-value $\approx 0.0040$; reject independence'
+    commonMistakes:
+      - >-
+        Using $rc - 1 = 5$ degrees of freedom, as for a goodness-of-fit test with fully specified probabilities.
+      - >-
+        Dividing by the observed count instead of the expected count.
+    verify:
+      type: multi
+      parts:
+        - {type: value, expr: '(45 - 7500/220)**2/(7500/220) + (30 - 7000/220)**2/(7000/220) + (25 - 7500/220)**2/(7500/220) + (30 - 9000/220)**2/(9000/220) + (40 - 8400/220)**2/(8400/220) + (50 - 9000/220)**2/(9000/220)', value: '11.03', tol: 0.005}
+        - {type: value, expr: '1 - chi2cdf(11.0349, 2)', value: '0.0040', tol: 0.00005}
+
+  - id: probstats.inference.review.r03
+    topic: probstats.ci-mean
+    difficulty: 3
+    statement: 'Laser diode lifetimes are exponential with mean $\theta$, $f(x) = \tfrac{1}{\theta}e^{-x/\theta}$. Eight diodes run to failure with total life $T = \sum x_i = 9600$ h. (a) Write the log-likelihood $\ell(\theta)$ and find the MLE $\hat\theta$ by calculus. (b) Using the fact that $2T/\theta \sim \chi^2_{2n}$, find an exact 95% confidence interval for $\theta$.'
+    hints:
+      - >-
+        $L(\theta) = \prod \theta^{-1}e^{-x_i/\theta} = \theta^{-n}e^{-T/\theta}$. Take the log, differentiate in $\theta$ and set it to zero.
+      - >-
+        With $2n = 16$ df, $P\big(\chi^2_{0.975,16} \le 2T/\theta \le \chi^2_{0.025,16}\big) = 0.95$ (upper-tail notation). Solve each inequality for $\theta$; the large quantile gives the lower limit.
+    steps:
+      - math: '\ell(\theta) = -8\ln\theta - \frac{9600}{\theta},\qquad \ell^{\prime}(\theta) = -\frac{8}{\theta} + \frac{9600}{\theta^2}'
+        why: The log turns the product into a sum; differentiate term by term.
+        check:
+          type: derivative
+          var: theta
+          f: '-8*log(theta) - 9600/theta'
+          answer: '-8/theta + 9600/theta**2'
+          domain: [100, 5000]
+      - math: '\ell^{\prime}(\theta) = 0 \;\Rightarrow\; \hat\theta = \frac{9600}{8} = 1200\ \text{h}'
+        why: The single critical point is a maximum, since $\ell^{\prime} > 0$ to its left and $< 0$ to its right. The MLE is the sample mean.
+        check:
+          type: solve
+          var: theta
+          equation: '-8/theta + 9600/theta**2 = 0'
+          solutions: ['1200']
+      - math: '\chi^2_{0.025,16} = 28.845,\qquad \chi^2_{0.975,16} = 6.908'
+        why: Upper and lower 2.5% points of chi-square with $2n = 16$ degrees of freedom.
+        check: {type: value, expr: 'chi2inv(0.975, 16)', value: '28.845', tol: 0.0005}
+      - math: '\frac{2T}{28.845} \le \theta \le \frac{2T}{6.908} \;\Rightarrow\; 665.6 \le \theta \le 2780\ \text{h}'
+        why: Inverting $2T/\theta$ flips the inequalities. The interval is far from symmetric about 1200 h because the chi-square is skewed.
+        part: 2
+        expr: '19200/chi2inv(0.025, 16)'
+    answer: '(a) $\hat\theta = 1200$ h; (b) $665.6 \le \theta \le 2780$ h'
+    commonMistakes:
+      - >-
+        Using $n = 8$ instead of $2n = 16$ degrees of freedom.
+      - >-
+        Pairing the large chi-square quantile with the upper limit; dividing by a larger number gives the smaller $\theta$.
+      - >-
+        Forcing a symmetric $\hat\theta \pm$ margin interval onto a skewed sampling distribution.
+    verify:
+      type: multi
+      parts:
+        - {type: value, expr: '9600/8', value: '1200'}
+        - {type: value, expr: '19200/chi2inv(0.975, 16)', value: '665.6', tol: 0.05}
+        - {type: value, expr: '19200/chi2inv(0.025, 16)', value: '2780', tol: 0.5}
+
+  - id: probstats.inference.review.r04
+    topic: probstats.hypothesis-testing
+    difficulty: 1
+    statement: 'A $3.30$ V regulator is flagged as off-target if the average of $n = 16$ readings differs from $3.30$ V by more than $0.05$ V. The meter noise is $\sigma = 0.10$ V. Treating this rule as a test of $H_0\!: \mu = 3.30$ V, what is its significance level?'
+    hints:
+      - >-
+        $\alpha$ is the probability of flagging a regulator whose true mean is exactly $3.30$ V.
+      - >-
+        Under $H_0$, $\bar X \sim N(3.30,\ (0.10/4)^2)$. Convert $\pm 0.05$ V to $z$ units.
+    steps:
+      - math: '\sigma_{\bar X} = \frac{0.10}{\sqrt{16}} = 0.025\ \text{V},\qquad z = \frac{0.05}{0.025} = 2'
+        why: The cutoffs sit two standard errors from $3.30$ V.
+        check: {type: value, expr: '0.05/(0.10/sqrt(16))', value: '2'}
+      - math: '\alpha = P(|Z| > 2) = 2\big(1 - \Phi(2)\big) = 0.0455'
+        why: The rule rejects in both tails, so add the two tail areas.
+        expr: '2*(1 - zcdf(2))'
+    answer: '$\alpha \approx 0.0455$'
+    commonMistakes:
+      - >-
+        Using $\sigma = 0.10$ instead of the standard error of the mean, $0.025$.
+      - >-
+        Counting only one tail, which gives $0.0228$.
+    verify: {type: value, expr: '2*(1 - zcdf(2))', value: '0.0455', tol: 0.00005}
+
+  - id: probstats.inference.review.r05
+    topic: probstats.two-sample-inference
+    difficulty: 2
+    statement: 'The ESR of electrolytic capacitors from two vendors (in m$\Omega$): vendor A, $n_1 = 8$, $\bar x_1 = 42.5$, $s_1 = 3.1$; vendor B, $n_2 = 10$, $\bar x_2 = 38.9$, $s_2 = 2.8$. Assuming normal populations with equal variances, find a 95% confidence interval for $\mu_A - \mu_B$.'
+    hints:
+      - >-
+        Pool the variances: $s_p^2 = \frac{(n_1 - 1)s_1^2 + (n_2 - 1)s_2^2}{n_1 + n_2 - 2}$, with $16$ degrees of freedom.
+      - >-
+        The interval is $(\bar x_1 - \bar x_2) \pm t_{0.025,16}\, s_p\sqrt{1/n_1 + 1/n_2}$.
+    steps:
+      - math: 's_p^2 = \frac{7(3.1)^2 + 9(2.8)^2}{16} = 8.614,\qquad s_p = 2.935'
+        why: Weight each sample variance by its degrees of freedom.
+        check: {type: value, expr: '(7*3.1**2 + 9*2.8**2)/16', value: '8.614', tol: 0.0005}
+      - math: 'SE = 2.935\sqrt{\tfrac18 + \tfrac1{10}} = 1.392,\qquad t_{0.025,16} = 2.120'
+        why: Standard error of the difference of independent means.
+        check: {type: value, expr: 'sqrt((7*3.1**2 + 9*2.8**2)/16)*sqrt(1/8 + 1/10)', value: '1.392', tol: 0.0005}
+      - math: '3.6 \pm 2.120(1.392) = 3.6 \pm 2.95 \;\Rightarrow\; [0.65,\ 6.55]\ \text{m}\Omega'
+        why: The interval excludes 0, so vendor A's mean ESR is higher at the 5% level.
+        part: 0
+        expr: '3.6 - tinv(0.975, 16)*sqrt((7*3.1**2 + 9*2.8**2)/16)*sqrt(1/8 + 1/10)'
+    answer: '$[0.65,\ 6.55]$ m$\Omega$'
+    commonMistakes:
+      - >-
+        Averaging $s_1$ and $s_2$ instead of pooling the variances with weights $n_i - 1$.
+      - >-
+        Using $n_1 + n_2 - 1 = 17$ or $\min(n_1, n_2) - 1$ degrees of freedom for the pooled interval.
+    verify:
+      type: multi
+      parts:
+        - {type: value, expr: '3.6 - tinv(0.975, 16)*sqrt((7*3.1**2 + 9*2.8**2)/16)*sqrt(1/8 + 1/10)', value: '0.65', tol: 0.005}
+        - {type: value, expr: '3.6 + tinv(0.975, 16)*sqrt((7*3.1**2 + 9*2.8**2)/16)*sqrt(1/8 + 1/10)', value: '6.55', tol: 0.005}
+
+  - id: probstats.inference.review.r06
+    topic: probstats.ci-proportion-variance
+    difficulty: 2
+    statement: 'With its input shorted, an ADC''s output code is sampled 20 times; the sample SD is $s = 1.8$ LSB. Assuming normal noise, find a 95% confidence interval for the noise SD $\sigma$. The datasheet claims $\sigma = 1.5$ LSB; is that consistent with the data?'
+    hints:
+      - >-
+        $(n - 1)S^2/\sigma^2 \sim \chi^2_{n-1}$ with 19 degrees of freedom. Build the interval for $\sigma^2$ first, then take square roots.
+      - >-
+        Lower limit uses the upper quantile: $\sigma^2 \ge 19s^2/\chi^2_{0.025,19}$, where $\chi^2_{0.025,19} = 32.852$ and $\chi^2_{0.975,19} = 8.907$.
+    steps:
+      - math: '(n - 1)s^2 = 19(1.8)^2 = 61.56'
+        why: Numerator of the pivot.
+        check: {type: value, expr: '19*1.8**2', value: '61.56'}
+      - math: '\frac{61.56}{32.852} \le \sigma^2 \le \frac{61.56}{8.907} \;\Rightarrow\; 1.874 \le \sigma^2 \le 6.912'
+        why: Invert the chi-square pivot; the larger quantile gives the smaller variance.
+        check: {type: value, expr: '61.56/chi2inv(0.975, 19)', value: '1.874', tol: 0.0005}
+      - math: '1.369 \le \sigma \le 2.629\ \text{LSB}'
+        why: Square roots preserve the order, so this is a 95% interval for $\sigma$.
+        part: 0
+        expr: 'sqrt(61.56/chi2inv(0.975, 19))'
+      - math: '1.5 \in [1.369,\ 2.629]'
+        why: The datasheet value lies inside the interval, so the data do not contradict it at the 5% level (but the interval is wide).
+        check: {type: value, expr: 'sqrt(61.56/chi2inv(0.025, 19))', value: '2.629', tol: 0.0005}
+    answer: '$1.369 \le \sigma \le 2.629$ LSB; $1.5$ LSB is consistent with the data'
+    commonMistakes:
+      - >-
+        Taking $\pm$ a margin around $s$; the chi-square interval is not symmetric.
+      - >-
+        Using $n = 20$ instead of $n - 1 = 19$ degrees of freedom.
+    verify:
+      type: multi
+      parts:
+        - {type: value, expr: 'sqrt(61.56/chi2inv(0.975, 19))', value: '1.369', tol: 0.0005}
+        - {type: value, expr: 'sqrt(61.56/chi2inv(0.025, 19))', value: '2.629', tol: 0.0005}
+
+  - id: probstats.inference.review.r07
+    topic: probstats.p-values-power
+    difficulty: 3
+    statement: 'A rail monitor tests $H_0\!: \mu = 5.00$ V against $H_1\!: \mu > 5.00$ V at $\alpha = 0.05$ from $n$ readings with known $\sigma = 0.05$ V. The fault to detect is $\mu = 5.02$ V. (a) Show that the power is $\pi(n) = \Phi(0.4\sqrt n - z_{0.05})$ and evaluate it at $n = 36$. (b) Find $\pi^{\prime}(n)$ and its value at $n = 36$ (power gained per extra reading). (c) Find the smallest $n$ with power at least $0.90$.'
+    hints:
+      - >-
+        Reject when $\bar x > 5.00 + z_{0.05}\,\sigma/\sqrt n$. Under $\mu = 5.02$, standardize this cutoff; the shift in SE units is $\delta\sqrt n/\sigma = 0.4\sqrt n$.
+      - >-
+        Chain rule: $\frac{d}{dn}\Phi(g(n)) = \varphi(g(n))\,g^{\prime}(n)$ with $g^{\prime}(n) = 0.2/\sqrt n$.
+      - >-
+        For (c) set $0.4\sqrt n - 1.645 \ge z_{0.10} = 1.2816$ and solve for $n$.
+    steps:
+      - math: '\pi(n) = P\!\left(Z > \frac{c - 5.02}{0.05/\sqrt n}\right) = P\big(Z > z_{0.05} - 0.4\sqrt n\big) = \Phi(0.4\sqrt n - 1.645)'
+        why: Power is the rejection probability computed under the alternative mean, using $1 - \Phi(-x) = \Phi(x)$.
+        check: {type: value, expr: '0.02/0.05', value: '0.4'}
+      - math: '\pi(36) = \Phi(2.4 - 1.645) = \Phi(0.755) = 0.775'
+        why: With $\sqrt{36} = 6$ the shift is $2.4$ standard errors.
+        part: 0
+        expr: 'zcdf(0.4*6 - zinv(0.95))'
+      - math: '\pi^{\prime}(n) = \varphi\big(0.4\sqrt n - 1.645\big)\cdot\frac{0.2}{\sqrt n}'
+        why: Derivative of $\Phi$ is the normal density $\varphi$; $\frac{d}{dn}0.4\sqrt n = 0.2/\sqrt n$.
+        check:
+          type: derivative
+          var: n
+          f: '(1 + erf((0.4*sqrt(n) - 1.6449)/sqrt(2)))/2'
+          answer: 'exp(-(0.4*sqrt(n) - 1.6449)**2/2)/sqrt(2*pi)*0.2/sqrt(n)'
+          domain: [4, 100]
+      - math: '\pi^{\prime}(36) = \varphi(0.755)\cdot\frac{0.2}{6} = 0.2998 \times 0.0333 = 0.0100'
+        why: Near $n = 36$ each extra reading adds about one percentage point of power, and the gain shrinks as $n$ grows.
+        part: 1
+        expr: 'exp(-(2.4 - zinv(0.95))**2/2)/sqrt(2*pi)*0.2/6'
+      - math: 'n \ge \left(\frac{1.645 + 1.2816}{0.4}\right)^2 = 53.5 \;\Rightarrow\; n = 54'
+        why: Power $\ge 0.90$ means $\Phi(\cdot) \ge 0.90$; round up since $n$ is an integer.
+        part: 2
+        expr: '54'
+    answer: '(a) $\pi(36) \approx 0.775$; (b) $\pi^{\prime}(36) \approx 0.0100$ per reading; (c) $n = 54$'
+    commonMistakes:
+      - >-
+        Computing the power with the null mean, which always returns $\alpha$.
+      - >-
+        Forgetting the chain-rule factor $0.2/\sqrt n$ and reporting $\varphi(0.755)$ as the derivative.
+      - >-
+        Rounding $53.5$ down to 53, which falls just short of 0.90 power.
+    verify:
+      type: multi
+      parts:
+        - {type: value, expr: 'zcdf(0.4*6 - zinv(0.95))', value: '0.775', tol: 0.0005}
+        - {type: value, expr: 'exp(-(2.4 - zinv(0.95))**2/2)/sqrt(2*pi)*0.2/6', value: '0.0100', tol: 0.00005}
+        - {type: value, expr: 'ceiling(((zinv(0.95) + zinv(0.90))/0.4)**2)', value: '54'}
+
+  - id: probstats.inference.review.r08
+    topic: probstats.ci-proportion-variance
+    difficulty: 1
+    statement: 'Of 250 thermistors pulled from a reel, 38 are outside their $\pm 1\%$ tolerance. Find a 95% Wald confidence interval for the fraction of out-of-tolerance parts on the reel.'
+    hints:
+      - >-
+        $\hat p = x/n$ and the standard error is $\sqrt{\hat p(1 - \hat p)/n}$.
+      - >-
+        $\hat p = 0.152$; multiply the standard error by $z_{0.025} = 1.960$.
+    steps:
+      - math: '\hat p = \frac{38}{250} = 0.152,\qquad SE = \sqrt{\frac{0.152(0.848)}{250}} = 0.02271'
+        why: Large-sample standard error of a sample proportion, with $\hat p$ plugged in.
+        check: {type: value, expr: 'sqrt(0.152*0.848/250)', value: '0.02271', tol: 0.000005}
+      - math: '0.152 \pm 1.960(0.02271) = 0.152 \pm 0.0445 \;\Rightarrow\; [0.1075,\ 0.1965]'
+        why: Both $n\hat p = 38$ and $n(1 - \hat p) = 212$ are well above 10, so the Wald interval is reasonable here.
+        part: 0
+        expr: '0.152 - zinv(0.975)*sqrt(0.152*0.848/250)'
+    answer: '$[0.1075,\ 0.1965]$'
+    commonMistakes:
+      - >-
+        Using $\sqrt{\hat p(1 - \hat p)}$ without dividing by $n$.
+      - >-
+        Using $z = 1.645$, the one-sided 95% value.
+    verify:
+      type: multi
+      parts:
+        - {type: value, expr: '0.152 - zinv(0.975)*sqrt(0.152*0.848/250)', value: '0.1075', tol: 0.00005}
+        - {type: value, expr: '0.152 + zinv(0.975)*sqrt(0.152*0.848/250)', value: '0.1965', tol: 0.00005}
+
+  - id: probstats.inference.review.r09
+    topic: probstats.tests-mean-proportion
+    difficulty: 2
+    statement: 'A foundry guarantees a wafer-level die yield of at least 95%. A customer probes 500 dice and 460 pass. Test $H_0\!: p = 0.95$ against $H_1\!: p < 0.95$ at $\alpha = 0.01$. Give $z_0$, the P-value and the decision.'
+    hints:
+      - >-
+        For a test on a proportion, the standard error uses the null value $p_0$, not $\hat p$.
+      - >-
+        $\hat p = 0.92$ and $\sqrt{0.95(0.05)/500} = 0.00975$. Lower-tailed, so $P = \Phi(z_0)$.
+    steps:
+      - math: 'z_0 = \frac{0.92 - 0.95}{\sqrt{0.95(0.05)/500}} = \frac{-0.03}{0.009747} = -3.078'
+        why: Under $H_0$ the sample proportion is approximately $N\big(p_0,\ p_0(1 - p_0)/n\big)$; $np_0(1 - p_0) = 23.75$ is large enough.
+        part: 0
+        expr: '(0.92 - 0.95)/sqrt(0.95*0.05/500)'
+      - math: 'P = \Phi(-3.078) = 0.00104 < 0.01'
+        why: Lower-tailed alternative. Reject $H_0$; the yield is below the guarantee.
+        part: 1
+        expr: 'zcdf((0.92 - 0.95)/sqrt(0.95*0.05/500))'
+    answer: '$z_0 \approx -3.078$, P-value $\approx 0.00104$; reject $H_0$ at $\alpha = 0.01$'
+    commonMistakes:
+      - >-
+        Using $\hat p = 0.92$ in the standard error; the test assumes $H_0$ is true.
+      - >-
+        Reporting the upper tail $1 - \Phi(z_0) \approx 0.999$ for a lower-tailed test.
+    verify:
+      type: multi
+      parts:
+        - {type: value, expr: '(0.92 - 0.95)/sqrt(0.95*0.05/500)', value: '-3.078', tol: 0.0005}
+        - {type: value, expr: 'zcdf((0.92 - 0.95)/sqrt(0.95*0.05/500))', value: '0.00104', tol: 0.000005}
+
+  - id: probstats.inference.review.r10
+    topic: probstats.two-sample-inference
+    difficulty: 3
+    statement: 'Two solder pastes are trialled on 400 boards each. Paste A gives 24 boards with bridging defects; paste B gives 12. (a) Test $H_0\!: p_A = p_B$ against a two-sided alternative at $\alpha = 0.05$: give $z_0$ and the P-value. (b) Planning a confirmation run with equal group sizes, how many boards per paste are needed to detect $p_A = 0.06$ versus $p_B = 0.03$ with power $0.90$ at $\alpha = 0.05$ (two-sided)? Use $n = \dfrac{\big[z_{\alpha/2}\sqrt{2\bar p\bar q} + z_\beta\sqrt{p_Aq_A + p_Bq_B}\big]^2}{(p_A - p_B)^2}$ with $\bar p = (p_A + p_B)/2$.'
+    hints:
+      - >-
+        Under $H_0$ pool the samples: $\hat p = 36/800 = 0.045$, and $SE = \sqrt{\hat p(1 - \hat p)(1/400 + 1/400)}$.
+      - >-
+        For (b), $\bar p = 0.045$, $z_{0.025} = 1.960$, $z_{0.10} = 1.2816$. Round $n$ up.
+    steps:
+      - math: '\hat p = 0.045,\qquad SE = \sqrt{0.045(0.955)\left(\tfrac{2}{400}\right)} = 0.01466'
+        why: The null says both pastes share one defect rate, best estimated by pooling.
+        check: {type: value, expr: 'sqrt(0.045*0.955*2/400)', value: '0.01466', tol: 0.000005}
+      - math: 'z_0 = \frac{0.060 - 0.030}{0.01466} = 2.047,\qquad P = 2\big(1 - \Phi(2.047)\big) = 0.0407'
+        why: Two-sided, so double the tail. $P < 0.05$, so reject $H_0$; paste A bridges more often.
+        part: 0
+        expr: '0.03/sqrt(0.045*0.955*2/400)'
+      - math: 'P = 0.0407'
+        why: The evidence is real but modest, which is why a larger confirmation run is planned.
+        part: 1
+        expr: '2*(1 - zcdf(0.03/sqrt(0.045*0.955*2/400)))'
+      - math: '1.960\sqrt{2(0.045)(0.955)} = 0.5746,\qquad 1.2816\sqrt{0.0564 + 0.0291} = 0.3747'
+        why: The first term sets the cutoff under $H_0$; the second covers the spread under $H_1$.
+        check: {type: value, expr: 'zinv(0.975)*sqrt(2*0.045*0.955)', value: '0.5746', tol: 0.00005}
+      - math: 'n = \frac{(0.5746 + 0.3747)^2}{0.03^2} = 1001.4 \;\Rightarrow\; n = 1002\ \text{per paste}'
+        why: Small differences between small proportions need large samples; round up to guarantee the power.
+        part: 2
+        expr: '1002'
+    answer: '(a) $z_0 \approx 2.047$, P-value $\approx 0.0407$, reject $H_0$; (b) $n = 1002$ boards per paste'
+    commonMistakes:
+      - >-
+        Using unpooled standard errors in the test statistic; under $H_0$ the common $p$ is estimated by pooling.
+      - >-
+        Using $z_{0.05} = 1.645$ in the sample-size formula for a two-sided test.
+    verify:
+      type: multi
+      parts:
+        - {type: value, expr: '0.03/sqrt(0.045*0.955*2/400)', value: '2.047', tol: 0.0005}
+        - {type: value, expr: '2*(1 - zcdf(0.03/sqrt(0.045*0.955*2/400)))', value: '0.0407', tol: 0.00005}
+        - {type: value, expr: 'ceiling((zinv(0.975)*sqrt(2*0.045*0.955) + zinv(0.90)*sqrt(0.06*0.94 + 0.03*0.97))**2/0.03**2)', value: '1002'}
+
+  - id: probstats.inference.review.r11
+    topic: probstats.ci-mean
+    difficulty: 2
+    statement: 'A test report gives a 95% $t$ confidence interval of $[-1.8,\ 4.6]$ ppm for the mean frequency offset of a crystal oscillator, from $n = 10$ units. Recover $\bar x$ and $s$, and compute the 99% interval from the same data.'
+    hints:
+      - >-
+        The interval is symmetric: $\bar x$ is the midpoint and the margin is half the width. The margin equals $t_{0.025,9}\,s/\sqrt n$ with $t_{0.025,9} = 2.262$.
+      - >-
+        Only the critical value changes for 99%: $t_{0.005,9} = 3.250$, so the new margin is $3.2 \times 3.250/2.262$.
+    steps:
+      - math: '\bar x = \frac{-1.8 + 4.6}{2} = 1.4\ \text{ppm},\qquad E = \frac{4.6 - (-1.8)}{2} = 3.2\ \text{ppm}'
+        why: A $t$ interval is centered on the sample mean.
+        part: 0
+        expr: '(-1.8 + 4.6)/2'
+      - math: 's = \frac{E\sqrt n}{t_{0.025,9}} = \frac{3.2\sqrt{10}}{2.262} = 4.473\ \text{ppm}'
+        why: Solve the margin formula for $s$.
+        part: 1
+        expr: '3.2*sqrt(10)/tinv(0.975, 9)'
+      - math: 'E_{99} = 3.250 \times \frac{4.473}{\sqrt{10}} = 4.597 \;\Rightarrow\; [-3.20,\ 6.00]\ \text{ppm}'
+        why: Higher confidence costs width; the center does not move.
+        part: 2
+        expr: '1.4 - tinv(0.995, 9)*3.2/tinv(0.975, 9)'
+    answer: '$\bar x = 1.4$ ppm, $s \approx 4.473$ ppm; 99% interval $[-3.20,\ 6.00]$ ppm'
+    commonMistakes:
+      - >-
+        Recovering $s$ with $z_{0.025} = 1.960$ instead of the $t$ value with 9 degrees of freedom.
+      - >-
+        Forgetting the $\sqrt n$ and reporting $s = E/t = 1.41$ ppm.
+    verify:
+      type: multi
+      parts:
+        - {type: value, expr: '(-1.8 + 4.6)/2', value: '1.4'}
+        - {type: value, expr: '3.2*sqrt(10)/tinv(0.975, 9)', value: '4.473', tol: 0.0005}
+        - {type: value, expr: '1.4 - tinv(0.995, 9)*3.2/tinv(0.975, 9)', value: '-3.20', tol: 0.005}
+        - {type: value, expr: '1.4 + tinv(0.995, 9)*3.2/tinv(0.975, 9)', value: '6.00', tol: 0.005}
+
+  - id: probstats.inference.review.r12
+    topic: probstats.goodness-of-fit
+    difficulty: 3
+    statement: 'A wireless link retransmits each packet until it gets through, so the number of attempts $X$ should be geometric: $P(X = k) = (1 - p)^{k-1}p$, $k = 1, 2, \ldots$ For 200 packets the total number of attempts was $\sum x_i = 320$, with 128 packets needing 1 attempt, 44 needing 2, 18 needing 3 and 10 needing 4 or more. (a) Write the log-likelihood and find the MLE $\hat p$ by calculus. (b) Test at $\alpha = 0.05$ whether the geometric model fits.'
+    hints:
+      - >-
+        $L(p) = p^n (1 - p)^{\sum x_i - n}$. Differentiate $\ell(p) = n\ln p + (\sum x_i - n)\ln(1 - p)$.
+      - >-
+        With $\hat p = 0.625$, the cell probabilities are $\hat p$, $\hat p(1 - \hat p)$, $\hat p(1 - \hat p)^2$ and $(1 - \hat p)^3$ for $X \ge 4$.
+      - >-
+        Estimating $p$ from the data costs one degree of freedom: $k - 1 - 1 = 2$.
+    steps:
+      - math: '\ell(p) = 200\ln p + 120\ln(1 - p),\qquad \ell^{\prime}(p) = \frac{200}{p} - \frac{120}{1 - p}'
+        why: Here $n = 200$ and $\sum x_i - n = 120$ failed attempts.
+        check:
+          type: derivative
+          var: p
+          f: '200*log(p) + 120*log(1 - p)'
+          answer: '200/p - 120/(1 - p)'
+          domain: [0.1, 0.9]
+      - math: '\ell^{\prime}(p) = 0 \;\Rightarrow\; \hat p = \frac{200}{320} = 0.625'
+        why: The MLE is $n/\sum x_i = 1/\bar x$; $\ell$ is concave, so this is a maximum.
+        check:
+          type: solve
+          var: p
+          equation: '200/p - 120/(1 - p) = 0'
+          solutions: ['5/8']
+      - math: 'E = 200\big(0.625,\ 0.2344,\ 0.0879,\ 0.0527\big) = 125,\ 46.88,\ 17.58,\ 10.55'
+        why: All expected counts exceed 5, so the chi-square approximation is fine.
+        check: {type: value, expr: '200*0.375**3', value: '10.55', tol: 0.005}
+      - math: '\chi^2_0 = \frac{3^2}{125} + \frac{2.875^2}{46.88} + \frac{0.422^2}{17.58} + \frac{0.547^2}{10.55} = 0.287'
+        why: Sum over the four cells.
+        part: 1
+        expr: '(128 - 125)**2/125 + (44 - 46.875)**2/46.875 + (18 - 17.578125)**2/17.578125 + (10 - 10.546875)**2/10.546875'
+      - math: 'P = P(\chi^2_2 > 0.287) = 0.866'
+        why: Far below $\chi^2_{0.05,2} = 5.99$. Do not reject; the geometric model fits well.
+        part: 2
+        expr: '1 - chi2cdf(0.2868, 2)'
+    answer: '(a) $\hat p = 0.625$; (b) $\chi^2_0 \approx 0.287$, 2 df, P-value $\approx 0.866$; the geometric model is not rejected'
+    commonMistakes:
+      - >-
+        Using 3 degrees of freedom; one more is lost because $p$ was estimated from the same data.
+      - >-
+        Writing the last cell as $P(X = 4)$ instead of $P(X \ge 4) = (1 - p)^3$, so the probabilities do not sum to 1.
+      - >-
+        Estimating $\hat p$ as the fraction of first-attempt successes, $128/200$, rather than by maximum likelihood.
+    verify:
+      type: multi
+      parts:
+        - {type: value, expr: '200/320', value: '0.625'}
+        - {type: value, expr: '(128 - 125)**2/125 + (44 - 46.875)**2/46.875 + (18 - 17.578125)**2/17.578125 + (10 - 10.546875)**2/10.546875', value: '0.287', tol: 0.0005}
+        - {type: value, expr: '1 - chi2cdf(0.2868, 2)', value: '0.866', tol: 0.0005}
+
+  - id: probstats.inference.review.r13
+    topic: probstats.p-values-power
+    difficulty: 2
+    statement: 'The gate threshold voltage of a MOSFET lot should average $2.00$ V. Twelve devices give $\bar x = 1.94$ V and $s = 0.085$ V. For the two-sided test of $H_0\!: \mu = 2.00$ V, find $t_0$ and the P-value. Without computing it, would a 99% confidence interval for $\mu$ contain $2.00$ V?'
+    hints:
+      - >-
+        $t_0 = (\bar x - \mu_0)/(s/\sqrt n)$ with 11 degrees of freedom; the two-sided P-value is $2P(T_{11} > |t_0|)$.
+      - >-
+        A $100(1 - \alpha)\%$ interval excludes $\mu_0$ exactly when the two-sided P-value is below $\alpha$.
+    steps:
+      - math: 't_0 = \frac{1.94 - 2.00}{0.085/\sqrt{12}} = \frac{-0.06}{0.02454} = -2.445'
+        why: One-sample $t$ statistic.
+        part: 0
+        expr: '-0.06/(0.085/sqrt(12))'
+      - math: 'P = 2\,P(T_{11} < -2.445) = 0.0325'
+        why: Double the tail beyond $|t_0|$ for a two-sided alternative.
+        part: 1
+        expr: '2*tcdf(-0.06/(0.085/sqrt(12)), 11)'
+      - math: '0.01 < P = 0.0325 < 0.05'
+        why: Reject at 5% but not at 1%. So the 95% interval excludes 2.00 V while the 99% interval contains it.
+        check: {type: value, expr: 'tinv(0.995, 11)', value: '3.106', tol: 0.0005}
+    answer: '$t_0 \approx -2.445$, P-value $\approx 0.0325$; yes, the 99% interval contains $2.00$ V'
+    commonMistakes:
+      - >-
+        Reporting the one-sided tail $0.016$ as the P-value.
+      - >-
+        Concluding that a significant result at 5% must also be significant at 1%.
+    verify:
+      type: multi
+      parts:
+        - {type: value, expr: '-0.06/(0.085/sqrt(12))', value: '-2.445', tol: 0.0005}
+        - {type: value, expr: '2*tcdf(-0.06/(0.085/sqrt(12)), 11)', value: '0.0325', tol: 0.00005}
+
+  - id: probstats.inference.review.r14
+    topic: probstats.two-sample-inference
+    difficulty: 3
+    statement: 'Junction temperatures (°C) of six power boards were measured with the old thermal pad and again after fitting a new pad. Old: $78.2,\ 81.5,\ 75.9,\ 84.1,\ 79.6,\ 82.3$. New: $76.8,\ 80.1,\ 75.0,\ 82.2,\ 78.5,\ 80.6$. (a) Use a paired $t$ test of $H_1\!: \mu_{\text{old}} - \mu_{\text{new}} > 0$: give $t_0$ and the P-value. (b) An intern instead runs a pooled two-sample $t$ test on the same numbers. Find that $t_0$ and P-value, and explain the difference.'
+    hints:
+      - >-
+        Paired: work with the differences $d_i = \text{old} - \text{new}$ and test their mean with $n - 1 = 5$ df.
+      - >-
+        The differences are $1.4, 1.4, 0.9, 1.9, 1.1, 1.7$. For (b), $s_{\text{old}} = 2.971$, $s_{\text{new}} = 2.645$, $\bar x_{\text{old}} - \bar x_{\text{new}} = 1.4$, with 10 df.
+    steps:
+      - math: '\bar d = 1.40,\qquad s_d = 0.3688'
+        why: Mean and SD of the six board-by-board differences.
+        check: {type: value, expr: 'sqrt(((0)**2 + (0)**2 + (0.5)**2 + (0.5)**2 + (0.3)**2 + (0.3)**2)/5)', value: '0.3688', tol: 0.00005}
+      - math: 't_0 = \frac{1.40}{0.3688/\sqrt6} = 9.30,\qquad P = P(T_5 > 9.30) = 0.00012'
+        why: Pairing removes the large board-to-board variation, so the consistent 1.4 °C drop is overwhelming evidence.
+        part: 0
+        expr: '1.4/(sqrt(0.68/5)/sqrt(6))'
+      - math: 'P_{\text{paired}} = 0.00012'
+        why: Upper tail of $t_5$.
+        part: 1
+        expr: '1 - tcdf(1.4/(sqrt(0.68/5)/sqrt(6)), 5)'
+      - math: 's_p = \sqrt{\tfrac{2.971^2 + 2.645^2}{2}} = 2.813,\qquad t_0 = \frac{1.4}{2.813\sqrt{2/6}} = 0.862'
+        why: The pooled test treats the two columns as independent samples, so board-to-board spread (SD near 3 °C) swamps the 1.4 °C effect.
+        part: 2
+        expr: '1.4/(2.8129*sqrt(2/6))'
+      - math: 'P = P(T_{10} > 0.862) = 0.204'
+        why: Not significant. The unpaired analysis is wrong here because each board appears in both columns; the measurements are strongly positively correlated, which the paired test exploits.
+        part: 3
+        expr: '1 - tcdf(0.8620, 10)'
+    answer: '(a) $t_0 \approx 9.30$, P-value $\approx 0.00012$; (b) $t_0 \approx 0.862$, P-value $\approx 0.204$. The paired test is correct and removes board-to-board variation.'
+    commonMistakes:
+      - >-
+        Running an independent-samples test on paired data, which throws away the pairing and inflates the standard error.
+      - >-
+        Using $2n - 2 = 10$ degrees of freedom for the paired test; it has $n - 1 = 5$.
+    verify:
+      type: multi
+      parts:
+        - {type: value, expr: '1.4/(sqrt(0.68/5)/sqrt(6))', value: '9.30', tol: 0.005}
+        - {type: value, expr: '1 - tcdf(1.4/(sqrt(0.68/5)/sqrt(6)), 5)', value: '0.00012', tol: 0.000005}
+        - {type: value, expr: '1.4/(2.8129*sqrt(2/6))', value: '0.862', tol: 0.0005}
+        - {type: value, expr: '1 - tcdf(0.8620, 10)', value: '0.204', tol: 0.0005}

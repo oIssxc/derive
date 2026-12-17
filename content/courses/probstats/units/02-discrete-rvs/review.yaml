@@ -1,0 +1,524 @@
+unit: probstats.discrete-rvs
+title: 'Discrete random variables · mixed exam review'
+problems:
+  - id: probstats.discrete-rvs.review.r01
+    topic: probstats.binomial-distribution
+    difficulty: 1
+    statement: 'An 8-channel data-acquisition card samples a transient. Each channel saturates independently with probability $0.1$. Find the probability that at most one channel saturates.'
+    hints:
+      - >-
+        Count saturated channels out of 8 independent trials: $X \sim \text{Bin}(8, 0.1)$.
+      - >-
+        $P(X \le 1) = P(X = 0) + P(X = 1)$.
+    steps:
+      - math: 'P(X = 0) = 0.9^8 \approx 0.43047'
+        why: All eight channels stay in range.
+        check: {type: value, expr: 'binompmf(0, 8, 0.1)', value: '0.43047', tol: 0.000005}
+      - math: 'P(X = 1) = \binom{8}{1}(0.1)(0.9)^7 \approx 0.38264'
+        why: Choose which channel saturates; the other seven do not.
+        check: {type: value, expr: 'binompmf(1, 8, 0.1)', value: '0.38264', tol: 0.000005}
+      - math: 'P(X \le 1) \approx 0.43047 + 0.38264 = 0.8131'
+        why: The two events are disjoint, so add.
+        expr: 'binomcdf(1, 8, 0.1)'
+    answer: '$\approx 0.8131$'
+    commonMistakes:
+      - >-
+        Forgetting the factor $\binom{8}{1} = 8$ in $P(X = 1)$.
+      - >-
+        Computing only $P(X = 1)$; "at most one" includes zero.
+    verify:
+      type: value
+      expr: 'binomcdf(1, 8, 0.1)'
+      value: '0.8131'
+      tol: 0.00005
+
+  - id: probstats.discrete-rvs.review.r02
+    topic: probstats.discrete-rvs
+    difficulty: 2
+    statement: 'In a mesh sensor network, the number of hops $X$ a packet takes to reach the gateway has PMF $p(k) = \dfrac{c}{k(k+1)}$ for $k = 1, 2, \dots, 9$ and $0$ otherwise. (a) Find $c$. (b) Find $P(X \ge 4)$.'
+    hints:
+      - >-
+        The probabilities must sum to 1. Write $\frac{1}{k(k+1)}$ as a difference of two fractions.
+      - >-
+        $\frac{1}{k(k+1)} = \frac{1}{k} - \frac{1}{k+1}$, so the sum telescopes.
+    steps:
+      - math: '\sum_{k=1}^{9}\left(\frac{1}{k} - \frac{1}{k+1}\right) = 1 - \frac{1}{10} = \frac{9}{10}'
+        why: Partial fractions; all the middle terms cancel, leaving the first and last.
+        check: {type: value, expr: 'Sum(1/(k*(k + 1)), (k, 1, 9))', value: '9/10'}
+      - math: 'c \cdot \frac{9}{10} = 1 \;\Rightarrow\; c = \frac{10}{9}'
+        why: Normalization.
+        part: 0
+        expr: '10/9'
+      - math: 'P(X \ge 4) = \frac{10}{9}\sum_{k=4}^{9}\left(\frac{1}{k} - \frac{1}{k+1}\right) = \frac{10}{9}\left(\frac{1}{4} - \frac{1}{10}\right) = \frac{1}{6}'
+        why: The same telescoping on $k = 4, \dots, 9$.
+        part: 1
+        expr: '(10/9)*(Rational(1, 4) - Rational(1, 10))'
+    answer: '(a) $c = \frac{10}{9}$; (b) $P(X \ge 4) = \frac{1}{6}$'
+    commonMistakes:
+      - >-
+        Using the infinite sum (which is 1) and concluding $c = 1$; the support stops at $k = 9$.
+      - >-
+        Summing $k = 5, \dots, 9$ for $P(X \ge 4)$ (an off-by-one in the lower limit).
+    verify:
+      type: multi
+      parts:
+        - {type: value, expr: '1/Sum(1/(k*(k + 1)), (k, 1, 9))', value: '10/9'}
+        - {type: value, expr: '(10/9)*Sum(1/(k*(k + 1)), (k, 4, 9))', value: '1/6'}
+
+  - id: probstats.discrete-rvs.review.r03
+    topic: probstats.poisson-distribution
+    difficulty: 1
+    statement: 'Interrupt requests reach a microcontroller as a Poisson process at an average rate of 3 per millisecond. Find the probability that at least 2 interrupts arrive in a $0.5$ ms window.'
+    hints:
+      - >-
+        Scale the rate to the window first.
+      - >-
+        $\lambda = 1.5$; use the complement $1 - P(0) - P(1)$.
+    steps:
+      - math: '\lambda = 3\ \text{ms}^{-1} \times 0.5\ \text{ms} = 1.5'
+        why: The expected count is rate times window length.
+        check: {type: value, expr: '3*0.5', value: '1.5'}
+      - math: 'P(X \le 1) = e^{-1.5}(1 + 1.5) \approx 0.5578'
+        why: Poisson PMF at $k = 0$ and $k = 1$.
+        check: {type: value, expr: 'poisscdf(1, 1.5)', value: '0.5578', tol: 0.00005}
+      - math: 'P(X \ge 2) = 1 - 0.5578 \approx 0.4422'
+        why: Complement rule.
+        expr: '1 - poisscdf(1, 1.5)'
+    answer: '$\approx 0.4422$'
+    commonMistakes:
+      - >-
+        Using $\lambda = 3$ without scaling to the half-millisecond window.
+      - >-
+        Computing $1 - P(X = 0)$ only, which is $P(X \ge 1)$.
+    verify:
+      type: value
+      expr: '1 - poisscdf(1, 1.5)'
+      value: '0.4422'
+      tol: 0.00005
+
+  - id: probstats.discrete-rvs.review.r04
+    topic: probstats.expectation-variance
+    difficulty: 2
+    statement: 'A processor memory access takes 1 ns on an L1 hit (probability $0.90$), 10 ns on an L2 hit (probability $0.08$) and 100 ns when it goes to DRAM (probability $0.02$). Let $T$ be the access time. Find (a) $E[T]$ and (b) the standard deviation of $T$.'
+    hints:
+      - >-
+        $E[T] = \sum t\,p(t)$. For the spread, use $\operatorname{Var}(T) = E[T^2] - (E[T])^2$.
+      - >-
+        $E[T^2] = 0.9(1)^2 + 0.08(10)^2 + 0.02(100)^2$ in ns².
+    steps:
+      - math: 'E[T] = 0.9(1) + 0.08(10) + 0.02(100) = 3.7\ \text{ns}'
+        why: Probability-weighted average of the three access times.
+        part: 0
+        expr: 'pL1*t1 + pL2*t2 + pD*t3'
+      - math: 'E[T^2] = 0.9 + 8 + 200 = 208.9\ \text{ns}^2'
+        why: Second moment; the rare DRAM access dominates it.
+        check: {type: quantity, expr: 'pL1*t1**2 + pL2*t2**2 + pD*t3**2', answer: '208.9 ns^2'}
+      - math: '\operatorname{Var}(T) = 208.9 - 3.7^2 = 195.21\ \text{ns}^2,\quad \sigma_T \approx 13.97\ \text{ns}'
+        why: Shortcut formula, then the square root.
+        part: 1
+        expr: 'sqrt(pL1*t1**2 + pL2*t2**2 + pD*t3**2 - (pL1*t1 + pL2*t2 + pD*t3)**2)'
+    answer: '(a) $E[T] = 3.7$ ns; (b) $\sigma_T \approx 13.97$ ns'
+    commonMistakes:
+      - >-
+        Averaging the three times equally, $(1 + 10 + 100)/3$, ignoring the probabilities.
+      - >-
+        Writing $\operatorname{Var}(T) = E[T^2] - E[T]$ or forgetting to square $E[T]$.
+    verify:
+      type: multi
+      parts:
+        - type: quantity
+          given: {t1: '1 ns', t2: '10 ns', t3: '100 ns', pL1: 0.9, pL2: 0.08, pD: 0.02}
+          expr: 'pL1*t1 + pL2*t2 + pD*t3'
+          answer: '3.7 ns'
+        - type: quantity
+          given: {t1: '1 ns', t2: '10 ns', t3: '100 ns', pL1: 0.9, pL2: 0.08, pD: 0.02}
+          expr: 'sqrt(pL1*t1**2 + pL2*t2**2 + pD*t3**2 - (pL1*t1 + pL2*t2 + pD*t3)**2)'
+          answer: '13.97 ns'
+
+  - id: probstats.discrete-rvs.review.r05
+    topic: probstats.hypergeometric
+    difficulty: 2
+    statement: 'A reel of 40 quartz crystals contains 6 that are off-frequency. Incoming inspection tests 5 crystals chosen at random without replacement and accepts the reel only if all 5 are on frequency. (a) Find the exact probability of acceptance. (b) Find the binomial approximation and say whether it over- or under-states the acceptance probability.'
+    hints:
+      - >-
+        Sampling without replacement from a small lot: hypergeometric with $N = 40$, $K = 6$, $n = 5$.
+      - >-
+        $P(X = 0) = \binom{34}{5}/\binom{40}{5}$; the binomial uses $p = 6/40 = 0.15$.
+    steps:
+      - math: 'P(X = 0) = \frac{\binom{6}{0}\binom{34}{5}}{\binom{40}{5}} = \frac{278256}{658008} \approx 0.4229'
+        why: Choose all 5 from the 34 good crystals, out of all ways to choose 5.
+        part: 0
+        expr: 'binomial(34, 5)/binomial(40, 5)'
+      - math: 'P_{\text{bin}}(X = 0) = 0.85^5 \approx 0.4437'
+        why: Treats the draws as independent with $p = 0.15$ each.
+        part: 1
+        expr: '0.85**5'
+      - math: '0.4437 > 0.4229'
+        why: Each good crystal removed makes the next draw slightly more likely to be bad, so the binomial overstates the acceptance probability.
+    answer: '(a) $\approx 0.4229$; (b) $0.85^5 \approx 0.4437$, which overstates it'
+    commonMistakes:
+      - >-
+        Using the binomial as if it were exact; with $n/N = 1/8$ the difference is noticeable.
+      - >-
+        Writing $\binom{6}{5}$ instead of $\binom{34}{5}$ in the numerator.
+    verify:
+      type: multi
+      parts:
+        - {type: value, expr: 'binomial(34, 5)/binomial(40, 5)', value: '0.4229', tol: 0.00005}
+        - {type: value, expr: 'binompmf(0, 5, 0.15)', value: '0.4437', tol: 0.00005}
+
+  - id: probstats.discrete-rvs.review.r06
+    topic: probstats.geometric-negative-binomial
+    difficulty: 1
+    statement: 'A phase-locked loop tries to acquire lock repeatedly; each attempt succeeds independently with probability $0.4$. Let $N$ be the number of attempts until lock. Find (a) $E[N]$ and (b) $P(N > 3)$.'
+    hints:
+      - >-
+        $N$ is geometric (trials until the first success) with $p = 0.4$.
+      - >-
+        $E[N] = 1/p$, and $N > 3$ means the first three attempts all fail.
+    steps:
+      - math: 'E[N] = \frac{1}{0.4} = 2.5'
+        why: Mean of the geometric distribution.
+        part: 0
+        expr: '1/0.4'
+      - math: 'P(N > 3) = (0.6)^3 = 0.216'
+        why: Needing more than 3 attempts is the same as failing attempts 1, 2 and 3.
+        part: 1
+        expr: '0.6**3'
+    answer: '(a) $E[N] = 2.5$; (b) $P(N > 3) = 0.216$'
+    commonMistakes:
+      - >-
+        Writing $P(N > 3) = 0.6^3 \cdot 0.4$, which is $P(N = 4)$.
+      - >-
+        Giving $E[N] = q/p = 1.5$, the mean number of failures, not attempts.
+    verify:
+      type: multi
+      parts:
+        - {type: value, expr: '1/0.4', value: '2.5'}
+        - {type: value, expr: '1 - Sum(0.6**(k - 1)*0.4, (k, 1, 3))', value: '0.216', tol: 0.000001}
+
+  - id: probstats.discrete-rvs.review.r07
+    topic: probstats.expectation-variance
+    difficulty: 3
+    statement: 'A board test station uses group testing. Boards are defective independently with probability $0.02$. Groups of $k$ boards are wired in series and tested once; if the group passes, all $k$ are cleared, otherwise each board is retested individually ($k$ more tests). (a) For $k = 5$, find the expected number of tests per board. (b) For $k = 5$, find the standard deviation of the number of tests used on one group. (c) Compare $k = 7$, $8$ and $9$ and give the best group size.'
+    hints:
+      - >-
+        The tests on a group take only two values, $1$ or $1 + k$. The group passes when the binomial count of defectives is 0.
+      - >-
+        With $q = 1 - 0.98^k$, $T = 1 + kB$ where $B$ is Bernoulli($q$). Then $E[T] = 1 + kq$ and $\operatorname{Var}(T) = k^2 q(1 - q)$.
+      - >-
+        Per board: $f(k) = E[T]/k = \frac{1}{k} + 1 - 0.98^k$.
+    steps:
+      - math: 'q = 1 - 0.98^5 \approx 0.09608'
+        why: The group fails unless the binomial number of defectives among 5 is zero.
+        check: {type: value, expr: '1 - binompmf(0, 5, 0.02)', value: '0.09608', tol: 0.000005}
+      - math: '\frac{E[T]}{5} = \frac{1 + 5q}{5} = 0.2 + 0.09608 \approx 0.2961'
+        why: Linearity of expectation for $T = 1 + 5B$, divided over 5 boards.
+        part: 0
+        expr: '(1 + 5*(1 - 0.98**5))/5'
+      - math: '\sigma_T = 5\sqrt{q(1 - q)} = 5\sqrt{0.09608(0.90392)} \approx 1.473'
+        why: Adding a constant does not change variance; scaling by 5 multiplies the SD by 5.
+        part: 1
+        expr: '5*sqrt((1 - 0.98**5)*0.98**5)'
+      - math: 'f(7) \approx 0.2747,\quad f(8) \approx 0.2742,\quad f(9) \approx 0.2774'
+        why: Evaluate $f(k) = 1/k + 1 - 0.98^k$; it decreases, bottoms out, then rises as failed groups become too costly.
+        check: {type: value, expr: '1/8 + 1 - 0.98**8', value: '0.2742', tol: 0.00005}
+      - math: 'k = 8'
+        why: The smallest of the three; about 0.274 tests per board, a 73% saving over testing each board.
+        part: 2
+        expr: '8'
+    answer: '(a) $\approx 0.2961$ tests per board; (b) $\sigma_T \approx 1.473$ tests; (c) $k = 8$ (about $0.2742$ tests per board)'
+    commonMistakes:
+      - >-
+        Counting $k$ tests instead of $k + 1$ for a failed group (the group test itself still happened).
+      - >-
+        Using $\operatorname{Var}(T) = 5q(1-q)$; the factor is $k^2 = 25$, not $k$.
+    verify:
+      type: multi
+      parts:
+        - {type: value, expr: '(1 + 5*(1 - binompmf(0, 5, 0.02)))/5', value: '0.2961', tol: 0.00005}
+        - {type: value, expr: 'sqrt(25*(1 - 0.98**5)*0.98**5)', value: '1.473', tol: 0.0005}
+        - {type: value, expr: '8', value: '8'}
+
+  - id: probstats.discrete-rvs.review.r08
+    topic: probstats.poisson-distribution
+    difficulty: 2
+    statement: 'In slotted ALOHA with many stations, the number of packets attempting a given slot is Poisson with mean $G$ (the offered load). A slot carries a packet successfully only if exactly one packet attempts it, so the throughput is $S(G) = P(X = 1)$. (a) Find $S(0.5)$. (b) Use calculus to find the load $G$ that maximizes $S$, and the maximum throughput.'
+    hints:
+      - >-
+        $S(G) = G e^{-G}$ from the Poisson PMF at $k = 1$.
+      - >-
+        Differentiate with the product rule and set $S^{\prime}(G) = 0$.
+    steps:
+      - math: 'S(0.5) = 0.5e^{-0.5} \approx 0.3033'
+        why: Poisson PMF at $k = 1$ with $\lambda = 0.5$.
+        part: 0
+        expr: 'poisspmf(1, 0.5)'
+      - math: 'S^{\prime}(G) = e^{-G} - Ge^{-G} = (1 - G)e^{-G}'
+        why: Product rule.
+        check:
+          type: derivative
+          var: G
+          f: 'G*exp(-G)'
+          answer: '(1 - G)*exp(-G)'
+      - math: 'S^{\prime}(G) = 0 \Rightarrow G = 1'
+        why: The factor $e^{-G}$ is never zero; $S^{\prime}$ is positive for $G < 1$ and negative for $G > 1$, so this is a maximum.
+        part: 1
+        expr: '1'
+      - math: 'S_{\max} = 1 \cdot e^{-1} \approx 0.3679'
+        why: About 37% of slots carry a packet at best.
+        part: 2
+        expr: 'exp(-1)'
+    answer: '(a) $\approx 0.3033$; (b) $G = 1$, $S_{\max} = e^{-1} \approx 0.3679$'
+    commonMistakes:
+      - >-
+        Using $P(X \ge 1)$ as the throughput; collisions ($X \ge 2$) carry nothing.
+      - >-
+        Concluding that throughput keeps rising with load; past $G = 1$ collisions dominate.
+    verify:
+      type: multi
+      parts:
+        - {type: value, expr: 'poisspmf(1, 0.5)', value: '0.3033', tol: 0.00005}
+        - type: solve
+          var: G
+          equation: '(1 - G)*exp(-G) = 0'
+          solutions: ['1']
+        - {type: value, expr: 'exp(-1)', value: '0.3679', tol: 0.00005}
+
+  - id: probstats.discrete-rvs.review.r09
+    topic: probstats.geometric-negative-binomial
+    difficulty: 3
+    statement: 'An RFID reader must collect 3 successful reads of a tag before it registers it. Each read attempt succeeds independently with probability $0.7$. Let $N$ be the number of attempts needed. (a) Find $P(N = 5)$. (b) Find $P(N \le 5)$ by relating it to a binomial count. (c) Find $E[N]$ and the standard deviation of $N$.'
+    hints:
+      - >-
+        $N$ is negative binomial with $r = 3$, $p = 0.7$: the 3rd success lands on attempt $N$.
+      - >-
+        $N \le 5$ happens exactly when the first 5 attempts contain at least 3 successes.
+      - >-
+        $E[N] = r/p$ and $\operatorname{Var}(N) = r(1-p)/p^2$.
+    steps:
+      - math: 'P(N = 5) = \binom{4}{2}(0.7)^3(0.3)^2 = 6(0.343)(0.09) = 0.18522'
+        why: Two of the first 4 attempts succeed (in any order), then attempt 5 succeeds.
+        part: 0
+        expr: 'binomial(4, 2)*0.7**3*0.3**2'
+      - math: 'P(N \le 5) = P(Y \ge 3),\ Y \sim \text{Bin}(5, 0.7)'
+        why: The third success has arrived by attempt 5 exactly when 5 attempts hold 3 or more successes.
+      - math: 'P(Y \ge 3) = 1 - P(Y \le 2) \approx 0.8369'
+        why: Complement of the binomial CDF.
+        part: 1
+        expr: '1 - binomcdf(2, 5, 0.7)'
+      - math: 'E[N] = \frac{3}{0.7} \approx 4.286,\quad \sigma_N = \sqrt{\frac{3(0.3)}{0.49}} \approx 1.355'
+        why: Negative binomial mean and variance (sum of 3 independent geometric waits).
+        part: 2
+        expr: '3/0.7'
+    answer: '(a) $0.18522$; (b) $\approx 0.8369$; (c) $E[N] \approx 4.286$, $\sigma_N \approx 1.355$'
+    commonMistakes:
+      - >-
+        Using $\binom{5}{3}$ in part (a); the last attempt must be a success, so only the first 4 are arranged.
+      - >-
+        Using the geometric variance $q/p^2$ without the factor $r = 3$.
+    verify:
+      type: multi
+      parts:
+        - {type: value, expr: 'binomial(4, 2)*0.7**3*0.3**2', value: '0.18522', tol: 0.000005}
+        - {type: value, expr: 'Sum(binomial(k - 1, 2)*0.7**3*0.3**(k - 3), (k, 3, 5))', value: '0.8369', tol: 0.00005}
+        - {type: value, expr: '3/0.7', value: '4.286', tol: 0.0005}
+        - {type: value, expr: 'sqrt(3*0.3/0.7**2)', value: '1.355', tol: 0.0005}
+
+  - id: probstats.discrete-rvs.review.r10
+    topic: probstats.discrete-rvs
+    difficulty: 3
+    statement: 'A battery-management chip reports the number of weak cells $X$ in a pack. Over a fleet, $X$ has CDF $F(k) = 1 - \dfrac{1}{(k+2)^2}$ for $k = 0, 1, 2, \dots$ (and $F(x) = F(\lfloor x \rfloor)$ between integers, $0$ for $x < 0$). (a) Find $P(X = 0)$ and $P(X = 1)$. (b) Find $P(2 \le X \le 4)$. (c) Find $E[X]$ using the tail-sum formula $E[X] = \sum_{k \ge 0} P(X > k)$ and the series $\sum_{n \ge 1} 1/n^2 = \pi^2/6$.'
+    hints:
+      - >-
+        For an integer-valued variable, $p(k) = F(k) - F(k - 1)$.
+      - >-
+        $P(2 \le X \le 4) = F(4) - F(1)$, and $P(X > k) = 1 - F(k) = 1/(k+2)^2$.
+      - >-
+        $\sum_{k \ge 0} \frac{1}{(k+2)^2} = \sum_{n \ge 2}\frac{1}{n^2}$: the Basel sum without its first term.
+    steps:
+      - math: 'P(X = 0) = F(0) = 1 - \tfrac14 = 0.75'
+        why: The CDF jumps from 0 to $F(0)$ at $x = 0$.
+        part: 0
+        expr: '1 - Rational(1, 4)'
+      - math: 'P(X = 1) = F(1) - F(0) = \tfrac14 - \tfrac19 = \tfrac{5}{36} \approx 0.1389'
+        why: Size of the jump at $k = 1$.
+        part: 1
+        expr: 'Rational(1, 4) - Rational(1, 9)'
+      - math: 'P(2 \le X \le 4) = F(4) - F(1) = \tfrac19 - \tfrac1{36} = \tfrac1{12}'
+        why: Subtract the CDF just below 2, which is $F(1)$.
+        part: 2
+        expr: 'Rational(1, 9) - Rational(1, 36)'
+      - math: 'E[X] = \sum_{k \ge 0}\frac{1}{(k+2)^2} = \frac{\pi^2}{6} - 1 \approx 0.6449'
+        why: Tail-sum formula with $P(X > k) = 1/(k+2)^2$; shift the index to $n = k + 2$ and remove the $n = 1$ term.
+        part: 3
+        expr: 'pi**2/6 - 1'
+    answer: '(a) $P(X = 0) = 0.75$, $P(X = 1) = \frac{5}{36}$; (b) $\frac{1}{12}$; (c) $E[X] = \frac{\pi^2}{6} - 1 \approx 0.6449$'
+    commonMistakes:
+      - >-
+        Computing $P(2 \le X \le 4)$ as $F(4) - F(2)$, which drops $P(X = 2)$.
+      - >-
+        Forgetting to remove the $n = 1$ term of the Basel sum, giving $E[X] = \pi^2/6$.
+    verify:
+      type: multi
+      parts:
+        - {type: value, expr: '1 - Rational(1, 4)', value: '3/4'}
+        - {type: value, expr: '(1 - Rational(1, 9)) - (1 - Rational(1, 4))', value: '5/36'}
+        - {type: value, expr: 'Rational(1, 9) - Rational(1, 36)', value: '1/12'}
+        - type: series-sum
+          term: '1/(k + 2)**2'
+          index: k
+          start: 0
+          value: 'pi**2/6 - 1'
+
+  - id: probstats.discrete-rvs.review.r11
+    topic: probstats.binomial-distribution
+    difficulty: 2
+    statement: 'A DRAM row has $10^4$ cells, and each cell independently fails its retention test with probability $5\times10^{-5}$. The row''s ECC repairs up to 2 failed cells. (a) Use the Poisson approximation to find the probability that the row is unrepairable. (b) The exact binomial answer is $0.014385$; find the relative error of the approximation.'
+    hints:
+      - >-
+        Large $n$, small $p$: approximate $\text{Bin}(n, p)$ by Poisson with $\lambda = np$.
+      - >-
+        Unrepairable means $X \ge 3$, so compute $1 - P(X \le 2)$ with $\lambda = 0.5$.
+    steps:
+      - math: '\lambda = np = 10^4 \times 5\times10^{-5} = 0.5'
+        why: Match the binomial mean.
+        check: {type: value, expr: '10**4*5.0e-5', value: '0.5'}
+      - math: 'P(X \ge 3) \approx 1 - e^{-0.5}\left(1 + 0.5 + \tfrac{0.25}{2}\right) = 1 - 1.625e^{-0.5} \approx 0.014388'
+        why: Poisson CDF at 2, then the complement.
+        part: 0
+        expr: '1 - poisscdf(2, 0.5)'
+      - math: '\frac{0.014388 - 0.014385}{0.014385} \approx 2\times10^{-4}'
+        why: The approximation is off by about 0.02%, which is excellent at these $n$ and $p$.
+        part: 1
+        expr: '(1 - poisscdf(2, 0.5) - (1 - binomcdf(2, 10000, 5.0e-5)))/(1 - binomcdf(2, 10000, 5.0e-5))'
+    answer: '(a) $\approx 0.01439$; (b) relative error $\approx 2\times10^{-4}$ (about 0.02%)'
+    commonMistakes:
+      - >-
+        Computing $1 - P(X \le 3)$, i.e. treating 3 failures as repairable.
+      - >-
+        Leaving out the $\lambda^2/2$ term in $P(X \le 2)$.
+    verify:
+      type: multi
+      parts:
+        - {type: value, expr: '1 - poisscdf(2, 0.5)', value: '0.014388', tol: 0.000001}
+        - {type: value, expr: '(1 - poisscdf(2, 0.5) - (1 - binomcdf(2, 10000, 5.0e-5)))/(1 - binomcdf(2, 10000, 5.0e-5))', value: '0.0002', tol: 0.00005}
+
+  - id: probstats.discrete-rvs.review.r12
+    topic: probstats.poisson-distribution
+    difficulty: 3
+    statement: 'Photons hit a detector pixel as a Poisson count with mean 8 per exposure. Each photon is detected independently with probability $0.6$ (the quantum efficiency). Let $D$ be the number detected. (a) By conditioning on the number of photons $N$ and summing the series, show that $P(D = 0) = e^{-4.8}$. (b) It can be shown the same way that $D \sim \text{Poisson}(4.8)$. Find $P(D \ge 3)$.'
+    hints:
+      - >-
+        Given $N = n$, $D \sim \text{Bin}(n, 0.6)$, so $P(D = 0 \mid N = n) = 0.4^n$.
+      - >-
+        $P(D = 0) = \sum_{n \ge 0} e^{-8}\frac{8^n}{n!}(0.4)^n = e^{-8}\sum_{n \ge 0}\frac{3.2^n}{n!}$, an exponential series.
+    steps:
+      - math: 'P(D = 0) = \sum_{n=0}^{\infty} P(N = n)\,(0.4)^n = e^{-8}\sum_{n=0}^{\infty}\frac{3.2^n}{n!}'
+        why: Law of total probability over the photon count; every one of the $n$ photons must be missed.
+        check:
+          type: series-sum
+          term: 'exp(-8)*3.2**n/factorial(n)'
+          index: n
+          start: 0
+          value: 'exp(-4.8)'
+      - math: '= e^{-8}e^{3.2} = e^{-4.8} \approx 0.00823'
+        why: '$\sum x^n/n! = e^x$ with $x = 3.2$.'
+        part: 0
+        expr: 'exp(-4.8)'
+      - math: 'P(D \ge 3) = 1 - e^{-4.8}\left(1 + 4.8 + \tfrac{4.8^2}{2}\right) = 1 - 17.32e^{-4.8} \approx 0.8575'
+        why: Thinning a Poisson count gives a Poisson count with mean $0.6 \times 8 = 4.8$; take the complement of $P(D \le 2)$.
+        part: 1
+        expr: '1 - poisscdf(2, 4.8)'
+    answer: '(a) $P(D = 0) = e^{-4.8} \approx 0.00823$; (b) $P(D \ge 3) \approx 0.8575$'
+    commonMistakes:
+      - >-
+        Treating $D$ as $\text{Bin}(8, 0.6)$; the number of photons is itself random, not fixed at 8.
+      - >-
+        Using $P(D = 0 \mid N = n) = 0.6^n$ (the probability all are detected) instead of $0.4^n$.
+    verify:
+      type: multi
+      parts:
+        - type: series-sum
+          term: 'exp(-8)*8**n/factorial(n)*0.4**n'
+          index: n
+          start: 0
+          value: 'exp(-4.8)'
+        - {type: value, expr: '1 - poisscdf(2, 4.8)', value: '0.8575', tol: 0.00005}
+
+  - id: probstats.discrete-rvs.review.r13
+    topic: probstats.geometric-negative-binomial
+    difficulty: 2
+    statement: 'A transmitter alternates antennas on retries: attempts $1, 3, 5, \dots$ use antenna A and attempts $2, 4, 6, \dots$ use antenna B. Each attempt succeeds independently with probability $0.3$, and the transmitter stops at the first success. Find the probability that the successful attempt uses antenna B.'
+    hints:
+      - >-
+        The attempt number $N$ is geometric with $p = 0.3$. You need $P(N \text{ even})$.
+      - >-
+        $\sum_{j \ge 1} q^{2j-1}p = pq\sum_{j \ge 0} (q^2)^j$, a geometric series with ratio $q^2$.
+    steps:
+      - math: 'P(N\ \text{even}) = \sum_{j=1}^{\infty} (0.7)^{2j-1}(0.3)'
+        why: Geometric PMF $q^{k-1}p$ at $k = 2j$.
+        check:
+          type: series-sum
+          term: '0.7**(2*j - 1)*0.3'
+          index: j
+          start: 1
+          value: '7/17'
+      - math: '= \frac{0.3(0.7)}{1 - 0.49} = \frac{0.21}{0.51} = \frac{q}{1+q} = \frac{7}{17} \approx 0.4118'
+        why: Sum the geometric series $\sum (q^2)^j = 1/(1 - q^2)$ and simplify with $1 - q^2 = (1-q)(1+q)$.
+        expr: '0.21/0.51'
+    answer: '$\frac{7}{17} \approx 0.4118$'
+    commonMistakes:
+      - >-
+        Answering $1/2$ by symmetry; antenna A always gets the first try, so it is favored.
+      - >-
+        Using the ratio $q$ instead of $q^2$ when summing over every other term.
+    verify:
+      type: series-sum
+      term: '0.7**(2*j - 1)*0.3'
+      index: j
+      start: 1
+      value: '7/17'
+
+  - id: probstats.discrete-rvs.review.r14
+    topic: probstats.hypergeometric
+    difficulty: 3
+    statement: 'A lot of 50 power MOSFETs contains 4 defectives. A double sampling plan draws 5 at random without replacement: accept if none is defective, reject if 2 or more are. If exactly 1 is defective, draw 5 more from the remaining 45 and accept only if none of those is defective. Find (a) $P(\text{exactly 1 defective in the first sample})$, (b) the probability the lot is accepted, and (c) the expected total number of MOSFETs inspected.'
+    hints:
+      - >-
+        The first sample is hypergeometric with $N = 50$, $K = 4$, $n = 5$. After finding exactly 1 defective, the remaining 45 hold 3 defectives and 42 good.
+      - >-
+        $P(\text{accept}) = P(X_1 = 0) + P(X_1 = 1)\,P(X_2 = 0 \mid X_1 = 1)$.
+      - >-
+        The number inspected is 5, or 10 when the second sample is drawn.
+    steps:
+      - math: 'P(X_1 = 0) = \frac{\binom{46}{5}}{\binom{50}{5}} \approx 0.6470'
+        why: All 5 from the 46 good units.
+        check: {type: value, expr: 'binomial(46, 5)/binomial(50, 5)', value: '0.6470', tol: 0.00005}
+      - math: 'P(X_1 = 1) = \frac{\binom{4}{1}\binom{46}{4}}{\binom{50}{5}} \approx 0.3081'
+        why: One of the 4 defectives and 4 of the 46 good units.
+        part: 0
+        expr: '4*binomial(46, 4)/binomial(50, 5)'
+      - math: 'P(X_2 = 0 \mid X_1 = 1) = \frac{\binom{42}{5}}{\binom{45}{5}} \approx 0.6963'
+        why: The second sample is hypergeometric from the depleted lot (45 units, 3 defective).
+        check: {type: value, expr: 'binomial(42, 5)/binomial(45, 5)', value: '0.6963', tol: 0.00005}
+      - math: 'P(\text{accept}) \approx 0.6470 + 0.3081(0.6963) \approx 0.8615'
+        why: Total probability over the two ways of accepting.
+        part: 1
+        expr: 'binomial(46, 5)/binomial(50, 5) + 4*binomial(46, 4)/binomial(50, 5)*binomial(42, 5)/binomial(45, 5)'
+      - math: 'E[\text{inspected}] = 5 + 5\,P(X_1 = 1) \approx 5 + 5(0.3081) \approx 6.54'
+        why: Five more units are inspected only in the "exactly one" case.
+        part: 2
+        expr: '5 + 5*4*binomial(46, 4)/binomial(50, 5)'
+    answer: '(a) $\approx 0.3081$; (b) $\approx 0.8615$; (c) $\approx 6.54$ MOSFETs'
+    commonMistakes:
+      - >-
+        Drawing the second sample from the original lot (4 defectives out of 50) instead of the remaining 45 with 3 defectives.
+      - >-
+        Using the binomial with $p = 0.08$; with only 50 units the draws are clearly dependent.
+    verify:
+      type: multi
+      parts:
+        - {type: value, expr: '4*binomial(46, 4)/binomial(50, 5)', value: '0.3081', tol: 0.00005}
+        - {type: value, expr: 'binomial(46, 5)/binomial(50, 5) + 4*binomial(46, 4)/binomial(50, 5)*binomial(42, 5)/binomial(45, 5)', value: '0.8615', tol: 0.00005}
+        - {type: value, expr: '5 + 5*4*binomial(46, 4)/binomial(50, 5)', value: '6.540', tol: 0.0005}
