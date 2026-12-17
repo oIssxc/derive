@@ -1,0 +1,383 @@
+topic: linalg.eigenvectors
+problems:
+  - id: linalg.eigenvectors.p01
+    difficulty: 1
+    statement: 'Let $A = \begin{bmatrix} 3 & 1 \\ 2 & 2 \end{bmatrix}$. Is $\mathbf u = (1, 1)$ an eigenvector of $A$? If so, give its eigenvalue. Is $\mathbf z = (1, 0)$ an eigenvector?'
+    hints:
+      - >-
+        Multiply $A\mathbf u$ and compare the result with $\mathbf u$.
+      - >-
+        An eigenvector is sent to a multiple of itself; the ratio must be the same in every entry.
+    steps:
+      - math: 'A\mathbf u = \begin{bmatrix} 3 + 1 \\ 2 + 2 \end{bmatrix} = \begin{bmatrix} 4 \\ 4 \end{bmatrix} = 4\mathbf u'
+        why: Row times column, then factor out the common number.
+        check:
+          type: matrix
+          op: equal
+          expr: 'Matrix([[3, 1], [2, 2]])*Matrix([1, 1])'
+          answer: [4, 4]
+      - math: 'A\mathbf z = \begin{bmatrix} 3 \\ 2 \end{bmatrix} \ne c\begin{bmatrix} 1 \\ 0 \end{bmatrix}'
+        why: The second entry of $A\mathbf z$ is $2$, but every multiple of $(1, 0)$ has second entry $0$.
+        check:
+          type: matrix
+          op: equal
+          expr: 'Matrix([[3, 1], [2, 2]])*Matrix([1, 0])'
+          answer: [3, 2]
+    answer: '$\mathbf u$ is an eigenvector with $\lambda = 4$; $\mathbf z$ is not an eigenvector.'
+    commonMistakes:
+      - >-
+        Saying $\mathbf z$ is an eigenvector with $\lambda = 3$ by looking only at the first entry.
+      - >-
+        Reporting the vector $(4, 4)$ as the eigenvalue instead of the scalar $4$.
+    verify:
+      type: eigen
+      matrix: [['3', '1'], ['2', '2']]
+      eigenvalues: ['4', '1']
+      eigenvectors:
+        - {value: '4', vector: ['1', '1']}
+
+  - id: linalg.eigenvectors.p02
+    difficulty: 1
+    statement: 'Is $\lambda = 2$ an eigenvalue of $A = \begin{bmatrix} 3 & 2 \\ 3 & 8 \end{bmatrix}$? If so, find a basis for the eigenspace $E_2$.'
+    hints:
+      - >-
+        Subtract $2$ from each diagonal entry and ask whether $A - 2I$ is singular.
+      - >-
+        If it is, solve $(A - 2I)\mathbf x = \mathbf 0$.
+    steps:
+      - math: 'A - 2I = \begin{bmatrix} 1 & 2 \\ 3 & 6 \end{bmatrix} \sim \begin{bmatrix} 1 & 2 \\ 0 & 0 \end{bmatrix}'
+        why: The second row is $3$ times the first, so there is a free variable and $2$ is an eigenvalue.
+        check:
+          type: matrix
+          op: rref
+          A: [[1, 2], [3, 6]]
+          answer: [[1, 2], [0, 0]]
+      - math: 'x_1 = -2x_2 \Rightarrow \mathbf x = x_2\begin{bmatrix} -2 \\ 1 \end{bmatrix}'
+        why: Let $x_2$ be free and read $x_1$ from the pivot row.
+        check:
+          type: matrix
+          op: basis
+          space: eigen
+          A: [[3, 2], [3, 8]]
+          value: 2
+          answer: [[-2, 1]]
+    answer: 'Yes. $E_2 = \operatorname{Span}\lbrace (-2, 1) \rbrace$.'
+    commonMistakes:
+      - >-
+        Subtracting $2$ from every entry of $A$ instead of only the diagonal.
+      - >-
+        Giving $\mathbf x = \mathbf 0$ as the eigenvector; the zero vector never counts.
+    verify:
+      type: matrix
+      op: basis
+      space: eigen
+      A: [[3, 2], [3, 8]]
+      value: 2
+      answer: [[-2, 1]]
+
+  - id: linalg.eigenvectors.p03
+    difficulty: 1
+    statement: 'Find the eigenvalues of $A = \begin{bmatrix} 4 & 0 & 0 \\ -2 & 1 & 0 \\ 5 & 3 & -3 \end{bmatrix}$ without any computation beyond reading the matrix.'
+    hints:
+      - >-
+        The matrix is lower triangular.
+      - >-
+        $A - \lambda I$ is triangular too, and a triangular matrix is singular exactly when a diagonal entry is $0$.
+    steps:
+      - math: 'A - \lambda I \text{ has diagonal } 4 - \lambda,\ 1 - \lambda,\ -3 - \lambda'
+        why: Subtracting $\lambda I$ only touches the diagonal, so the matrix stays triangular.
+      - math: '\lambda = 4,\ 1,\ -3'
+        why: Each value makes one diagonal entry zero, so $A - \lambda I$ is singular.
+        check:
+          type: eigen
+          matrix: [['4', '0', '0'], ['-2', '1', '0'], ['5', '3', '-3']]
+          eigenvalues: ['4', '1', '-3']
+    answer: '$\lambda = 4,\ 1,\ -3$'
+    commonMistakes:
+      - >-
+        Thinking the off-diagonal entries matter; for a triangular matrix they do not change the eigenvalues.
+      - >-
+        Applying this shortcut to a matrix that is not triangular.
+    verify:
+      type: eigen
+      matrix: [['4', '0', '0'], ['-2', '1', '0'], ['5', '3', '-3']]
+      eigenvalues: ['4', '1', '-3']
+
+  - id: linalg.eigenvectors.p04
+    difficulty: 2
+    statement: 'Given that $\lambda = 3$ is an eigenvalue of $A = \begin{bmatrix} 4 & 2 & 3 \\ -1 & 1 & -3 \\ 2 & 4 & 9 \end{bmatrix}$, find a basis for $E_3$ and state its dimension.'
+    hints:
+      - >-
+        Write $A - 3I$ and row reduce.
+      - >-
+        All three rows of $A - 3I$ are multiples of $(1, 2, 3)$, so there are two free variables.
+    steps:
+      - math: 'A - 3I = \begin{bmatrix} 1 & 2 & 3 \\ -1 & -2 & -3 \\ 2 & 4 & 6 \end{bmatrix} \sim \begin{bmatrix} 1 & 2 & 3 \\ 0 & 0 & 0 \\ 0 & 0 & 0 \end{bmatrix}'
+        why: Add row 1 to row 2 and subtract twice row 1 from row 3.
+        check:
+          type: matrix
+          op: rref
+          A: [[1, 2, 3], [-1, -2, -3], [2, 4, 6]]
+          answer: [[1, 2, 3], [0, 0, 0], [0, 0, 0]]
+      - math: 'x_1 = -2s - 3t,\ x_2 = s,\ x_3 = t \Rightarrow \mathbf x = s\begin{bmatrix} -2 \\ 1 \\ 0 \end{bmatrix} + t\begin{bmatrix} -3 \\ 0 \\ 1 \end{bmatrix}'
+        why: Parametric vector form of the null space.
+        check:
+          type: matrix
+          op: basis
+          space: eigen
+          A: [[4, 2, 3], [-1, 1, -3], [2, 4, 9]]
+          value: 3
+          answer: [[-2, 1, 0], [-3, 0, 1]]
+    answer: 'Basis $\lbrace (-2, 1, 0), (-3, 0, 1) \rbrace$; $\dim E_3 = 2$.'
+    commonMistakes:
+      - >-
+        Giving a single vector; two free variables mean two basis vectors.
+      - >-
+        Forgetting the minus signs when moving $2x_2 + 3x_3$ to the other side.
+    verify:
+      type: matrix
+      op: basis
+      space: eigen
+      A: [[4, 2, 3], [-1, 1, -3], [2, 4, 9]]
+      value: 3
+      answer: [[-2, 1, 0], [-3, 0, 1]]
+
+  - id: linalg.eigenvectors.p05
+    difficulty: 2
+    statement: 'For the same matrix $A = \begin{bmatrix} 4 & 2 & 3 \\ -1 & 1 & -3 \\ 2 & 4 & 9 \end{bmatrix}$, show that $\lambda = 8$ is an eigenvalue and find a basis for $E_8$.'
+    hints:
+      - >-
+        Row reduce $A - 8I$; a free variable means $8$ is an eigenvalue.
+      - >-
+        Clear the fraction in the eigenvector by scaling.
+    steps:
+      - math: 'A - 8I = \begin{bmatrix} -4 & 2 & 3 \\ -1 & -7 & -3 \\ 2 & 4 & 1 \end{bmatrix} \sim \begin{bmatrix} 1 & 0 & -\frac12 \\ 0 & 1 & \frac12 \\ 0 & 0 & 0 \end{bmatrix}'
+        why: There is a zero row, so $x_3$ is free and $A - 8I$ is singular.
+        check:
+          type: matrix
+          op: rref
+          A: [[-4, 2, 3], [-1, -7, -3], [2, 4, 1]]
+          answer: [[1, 0, '-1/2'], [0, 1, '1/2'], [0, 0, 0]]
+      - math: 'x_1 = \tfrac12 x_3,\ x_2 = -\tfrac12 x_3 \Rightarrow \mathbf x = x_3\begin{bmatrix} \frac12 \\ -\frac12 \\ 1 \end{bmatrix}'
+        why: Read the pivot variables in terms of the free one.
+      - math: 'E_8 = \operatorname{Span}\left\lbrace \begin{bmatrix} 1 \\ -1 \\ 2 \end{bmatrix} \right\rbrace'
+        why: Scale by $2$. Check $A(1, -1, 2) = (8, -8, 16)$.
+        check:
+          type: matrix
+          op: equal
+          expr: 'Matrix([[4, 2, 3], [-1, 1, -3], [2, 4, 9]])*Matrix([1, -1, 2])'
+          answer: [8, -8, 16]
+    answer: '$E_8 = \operatorname{Span}\lbrace (1, -1, 2) \rbrace$'
+    commonMistakes:
+      - >-
+        Reading the eigenvector straight off the last column of the RREF without the sign change: $x_1 - \tfrac12 x_3 = 0$ gives $x_1 = +\tfrac12 x_3$.
+      - >-
+        Stopping after finding a zero row and never writing the eigenvector.
+    verify:
+      type: matrix
+      op: basis
+      space: eigen
+      A: [[4, 2, 3], [-1, 1, -3], [2, 4, 9]]
+      value: 8
+      answer: [[1, -1, 2]]
+
+  - id: linalg.eigenvectors.p06
+    difficulty: 2
+    statement: 'Is $0$ an eigenvalue of $A = \begin{bmatrix} 1 & 2 & 3 \\ 2 & 4 & 6 \\ 1 & 1 & 1 \end{bmatrix}$? If so, find a basis for $E_0$. What does this say about $A^{-1}$?'
+    hints:
+      - >-
+        $E_0 = \operatorname{Nul}(A - 0I) = \operatorname{Nul} A$.
+      - >-
+        Row 2 is twice row 1, so $A$ is singular.
+    steps:
+      - math: 'A \sim \begin{bmatrix} 1 & 0 & -1 \\ 0 & 1 & 2 \\ 0 & 0 & 0 \end{bmatrix}'
+        why: Row reduce $A$ itself, since $A - 0I = A$.
+        check:
+          type: matrix
+          op: rref
+          A: [[1, 2, 3], [2, 4, 6], [1, 1, 1]]
+          answer: [[1, 0, -1], [0, 1, 2], [0, 0, 0]]
+      - math: 'x_1 = x_3,\ x_2 = -2x_3 \Rightarrow E_0 = \operatorname{Span}\lbrace (1, -2, 1) \rbrace'
+        why: One free variable gives a one-dimensional eigenspace.
+        check:
+          type: matrix
+          op: basis
+          space: 'null'
+          A: [[1, 2, 3], [2, 4, 6], [1, 1, 1]]
+          answer: [[1, -2, 1]]
+    answer: 'Yes, $0$ is an eigenvalue with $E_0 = \operatorname{Span}\lbrace (1, -2, 1) \rbrace$, so $A$ is not invertible and $A^{-1}$ does not exist.'
+    commonMistakes:
+      - >-
+        Thinking an eigenvalue of $0$ is forbidden; only the zero eigenvector is forbidden.
+      - >-
+        Concluding $A$ is invertible because no row is entirely zero.
+    verify:
+      type: matrix
+      op: basis
+      space: eigen
+      A: [[1, 2, 3], [2, 4, 6], [1, 1, 1]]
+      value: 0
+      answer: [[1, -2, 1]]
+
+  - id: linalg.eigenvectors.p07
+    difficulty: 2
+    statement: 'In a graphics program, the matrix $R = \frac15\begin{bmatrix} -3 & 4 \\ 4 & 3 \end{bmatrix}$ reflects the plane across the line $y = 2x$. Without solving any equations, guess two eigenvectors of $R$ from the geometry, give their eigenvalues, and confirm by multiplying.'
+    hints:
+      - >-
+        Points on the mirror line do not move at all.
+      - >-
+        A vector perpendicular to the mirror is flipped to its negative.
+    steps:
+      - math: 'R\begin{bmatrix} 1 \\ 2 \end{bmatrix} = \frac15\begin{bmatrix} -3 + 8 \\ 4 + 6 \end{bmatrix} = \begin{bmatrix} 1 \\ 2 \end{bmatrix}'
+        why: '$(1, 2)$ lies on the line $y = 2x$, so it is fixed: $\lambda = 1$.'
+        check:
+          type: matrix
+          op: equal
+          expr: 'Matrix([[-3, 4], [4, 3]])/5*Matrix([1, 2])'
+          answer: [1, 2]
+      - math: 'R\begin{bmatrix} -2 \\ 1 \end{bmatrix} = \frac15\begin{bmatrix} 6 + 4 \\ -8 + 3 \end{bmatrix} = \begin{bmatrix} 2 \\ -1 \end{bmatrix}'
+        why: '$(-2, 1)$ is perpendicular to the mirror, so it is reversed: $\lambda = -1$.'
+        check:
+          type: matrix
+          op: equal
+          expr: 'Matrix([[-3, 4], [4, 3]])/5*Matrix([-2, 1])'
+          answer: [2, -1]
+    answer: '$(1, 2)$ with $\lambda = 1$ and $(-2, 1)$ with $\lambda = -1$.'
+    commonMistakes:
+      - >-
+        Expecting $\lambda = 0$ for the perpendicular direction; that would be a projection, not a reflection.
+      - >-
+        Using $(2, 1)$ as the direction of $y = 2x$; the line rises $2$ for each $1$ across, so it is $(1, 2)$.
+    verify:
+      type: eigen
+      matrix: [['-3/5', '4/5'], ['4/5', '3/5']]
+      eigenvalues: ['1', '-1']
+      eigenvectors:
+        - {value: '1', vector: ['1', '2']}
+        - {value: '-1', vector: ['-2', '1']}
+
+  - id: linalg.eigenvectors.p08
+    difficulty: 3
+    statement: 'The matrix $A = \begin{bmatrix} 1 & 2 \\ 2 & 1 \end{bmatrix}$ has eigenvectors $(1, 1)$ and $(1, -1)$. Use them to compute $A^5\mathbf x$ for $\mathbf x = (3, 1)$ without multiplying $A$ by itself.'
+    hints:
+      - >-
+        Find the eigenvalues by multiplying $A$ by each eigenvector.
+      - >-
+        Write $\mathbf x = c_1(1, 1) + c_2(1, -1)$, then use $A^k\mathbf v = \lambda^k\mathbf v$ on each piece.
+    steps:
+      - math: 'A\begin{bmatrix} 1 \\ 1 \end{bmatrix} = 3\begin{bmatrix} 1 \\ 1 \end{bmatrix},\quad A\begin{bmatrix} 1 \\ -1 \end{bmatrix} = -\begin{bmatrix} 1 \\ -1 \end{bmatrix}'
+        why: The eigenvalues are $3$ and $-1$.
+        check:
+          type: eigen
+          matrix: [['1', '2'], ['2', '1']]
+          eigenvalues: ['3', '-1']
+          eigenvectors:
+            - {value: '3', vector: ['1', '1']}
+            - {value: '-1', vector: ['1', '-1']}
+      - math: '\mathbf x = 2\begin{bmatrix} 1 \\ 1 \end{bmatrix} + 1\begin{bmatrix} 1 \\ -1 \end{bmatrix}'
+        why: 'Solve $c_1 + c_2 = 3$, $c_1 - c_2 = 1$.'
+        check:
+          type: matrix
+          op: coords
+          basis: [[1, 1], [1, -1]]
+          vector: [3, 1]
+          answer: [2, 1]
+      - math: 'A^5\mathbf x = 2\cdot 3^5\begin{bmatrix} 1 \\ 1 \end{bmatrix} + (-1)^5\begin{bmatrix} 1 \\ -1 \end{bmatrix} = \begin{bmatrix} 485 \\ 487 \end{bmatrix}'
+        why: '$2 \cdot 243 = 486$; then subtract $(1, -1)$.'
+        check:
+          type: matrix
+          op: equal
+          expr: 'Matrix([[1, 2], [2, 1]])**5*Matrix([3, 1])'
+          answer: [485, 487]
+    answer: '$A^5\mathbf x = (485, 487)$'
+    commonMistakes:
+      - >-
+        Computing $3^5\mathbf x$, as if $\mathbf x$ itself were an eigenvector. Only the eigenvector components scale cleanly.
+      - >-
+        Dropping the sign: $(-1)^5 = -1$, so the second component is subtracted.
+    verify:
+      type: matrix
+      op: equal
+      expr: 'Matrix([[1, 2], [2, 1]])**5*Matrix([3, 1])'
+      answer: [485, 487]
+
+  - id: linalg.eigenvectors.p09
+    difficulty: 3
+    statement: 'Two equal masses $m$ sit between two walls, joined wall-mass-mass-wall by three identical springs of stiffness $k$. The motion obeys $m\mathbf x^{\prime\prime} = -k K\mathbf x$ with $K = \begin{bmatrix} 2 & -1 \\ -1 & 2 \end{bmatrix}$. A **normal mode** is a motion $\mathbf x = \mathbf v\cos\omega t$ with $K\mathbf v = \lambda\mathbf v$, and then $\omega^2 = \lambda k/m$. Check that $(1, 1)$ and $(1, -1)$ are eigenvectors of $K$ and find both mode frequencies $\omega$.'
+    hints:
+      - >-
+        Multiply $K$ by each vector.
+      - >-
+        $(1, 1)$ means the masses move together; $(1, -1)$ means they move in opposite directions.
+    steps:
+      - math: 'K\begin{bmatrix} 1 \\ 1 \end{bmatrix} = \begin{bmatrix} 1 \\ 1 \end{bmatrix},\qquad K\begin{bmatrix} 1 \\ -1 \end{bmatrix} = \begin{bmatrix} 3 \\ -3 \end{bmatrix}'
+        why: Eigenvalues $1$ and $3$.
+        check:
+          type: eigen
+          matrix: [['2', '-1'], ['-1', '2']]
+          eigenvalues: ['1', '3']
+          eigenvectors:
+            - {value: '1', vector: ['1', '1']}
+            - {value: '3', vector: ['1', '-1']}
+      - math: '\omega_1 = \sqrt{k/m},\qquad \omega_2 = \sqrt{3k/m}'
+        why: 'Use $\omega^2 = \lambda k/m$. In the in-phase mode the middle spring never stretches, so it is slower.'
+    answer: 'In phase, $(1, 1)$: $\omega = \sqrt{k/m}$. Out of phase, $(1, -1)$: $\omega = \sqrt{3k/m}$.'
+    commonMistakes:
+      - >-
+        Taking $\omega = \lambda k/m$ and forgetting the square root.
+      - >-
+        Matching the faster frequency to the in-phase mode; the out-of-phase mode stretches the middle spring and is stiffer.
+    verify:
+      type: eigen
+      matrix: [['2', '-1'], ['-1', '2']]
+      eigenvalues: ['1', '3']
+      eigenvectors:
+        - {value: '1', vector: ['1', '1']}
+        - {value: '3', vector: ['1', '-1']}
+
+  - id: linalg.eigenvectors.p10
+    difficulty: 3
+    statement: 'Three wireless sensors in a ring run a consensus update: each replaces its reading with half its own value plus a quarter of each neighbor''s, $\mathbf x_{k+1} = W\mathbf x_k$ with $W = \frac14\begin{bmatrix} 2 & 1 & 1 \\ 1 & 2 & 1 \\ 1 & 1 & 2 \end{bmatrix}$. Show that $(1, 1, 1)$ is an eigenvector, find a basis for $E_{1/4}$, and explain what happens to a disagreement between the sensors.'
+    hints:
+      - >-
+        Each row of $W$ sums to $1$.
+      - >-
+        $W - \tfrac14 I = \tfrac14\begin{bmatrix} 1 & 1 & 1 \\ 1 & 1 & 1 \\ 1 & 1 & 1 \end{bmatrix}$.
+    steps:
+      - math: 'W\begin{bmatrix} 1 \\ 1 \\ 1 \end{bmatrix} = \begin{bmatrix} 1 \\ 1 \\ 1 \end{bmatrix}'
+        why: >-
+          Row sums are $1$, so agreement is preserved: $\lambda = 1$.
+        check:
+          type: matrix
+          op: equal
+          expr: 'Matrix([[2, 1, 1], [1, 2, 1], [1, 1, 2]])/4*Matrix([1, 1, 1])'
+          answer: [1, 1, 1]
+      - math: '(W - \tfrac14 I)\mathbf x = \mathbf 0 \iff x_1 + x_2 + x_3 = 0'
+        why: All three rows of $W - \tfrac14 I$ are the same.
+        check:
+          type: matrix
+          op: rref
+          A: [[1, 1, 1], [1, 1, 1], [1, 1, 1]]
+          answer: [[1, 1, 1], [0, 0, 0], [0, 0, 0]]
+      - math: 'E_{1/4} = \operatorname{Span}\lbrace (-1, 1, 0), (-1, 0, 1) \rbrace'
+        why: Two free variables, $x_2$ and $x_3$.
+        check:
+          type: matrix
+          op: basis
+          space: eigen
+          A: [['1/2', '1/4', '1/4'], ['1/4', '1/2', '1/4'], ['1/4', '1/4', '1/2']]
+          value: '1/4'
+          answer: [[-1, 1, 0], [-1, 0, 1]]
+    answer: '$(1, 1, 1)$ has $\lambda = 1$. $E_{1/4} = \operatorname{Span}\lbrace (-1, 1, 0), (-1, 0, 1) \rbrace$, the zero-sum vectors. Any reading splits into its average (kept forever) plus a zero-sum disagreement, which is multiplied by $\tfrac14$ every step, so the sensors converge to the average.'
+    commonMistakes:
+      - >-
+        Thinking the readings converge to $0$; only the zero-sum part decays, the average is kept.
+      - >-
+        Giving only one vector for $E_{1/4}$; the plane $x_1 + x_2 + x_3 = 0$ is two-dimensional.
+    verify:
+      type: matrix
+      op: basis
+      space: eigen
+      A: [['1/2', '1/4', '1/4'], ['1/4', '1/2', '1/4'], ['1/4', '1/4', '1/2']]
+      value: '1/4'
+      answer: [[-1, 1, 0], [-1, 0, 1]]

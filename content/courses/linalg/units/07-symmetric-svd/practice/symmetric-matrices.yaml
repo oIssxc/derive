@@ -1,0 +1,400 @@
+topic: linalg.symmetric-matrices
+problems:
+  - id: linalg.symmetric-matrices.p01
+    difficulty: 1
+    statement: 'Find the eigenvalues and eigenvectors of the symmetric matrix $A = \begin{bmatrix} 5 & 2 \\ 2 & 2 \end{bmatrix}$, and check that the eigenvectors are perpendicular.'
+    hints:
+      - >-
+        The trace is $7$ and the determinant is $10 - 4 = 6$, so $\lambda^2 - 7\lambda + 6 = 0$.
+      - >-
+        Find one eigenvector by row reducing $A - \lambda I$. The other is perpendicular to it.
+    steps:
+      - math: '\lambda^2 - 7\lambda + 6 = (\lambda - 6)(\lambda - 1) = 0\ \Rightarrow\ \lambda = 6,\ 1'
+        why: Characteristic polynomial $\lambda^2 - (\operatorname{tr} A)\lambda + \det A$.
+      - math: 'A - 6I = \begin{bmatrix} -1 & 2 \\ 2 & -4 \end{bmatrix}\ \Rightarrow\ \mathbf v_1 = (2, 1)'
+        why: The first row says $-x_1 + 2x_2 = 0$, so $x_1 = 2x_2$.
+        check:
+          type: matrix
+          op: basis
+          space: eigen
+          A: [[5, 2], [2, 2]]
+          value: 6
+          answer: [[2, 1]]
+      - math: '\mathbf v_2 = (-1, 2),\qquad \mathbf v_1 \cdot \mathbf v_2 = -2 + 2 = 0'
+        why: 'For $\lambda = 1$, $A - I$ has first row $(4, 2)$, so $x_2 = -2x_1$. The dot product is zero, as the theorem promises.'
+        check:
+          type: matrix
+          op: basis
+          space: eigen
+          A: [[5, 2], [2, 2]]
+          value: 1
+          answer: [[-1, 2]]
+    answer: '$\lambda = 6$ with $\mathbf v_1 = (2, 1)$ and $\lambda = 1$ with $\mathbf v_2 = (-1, 2)$. Their dot product is $0$.'
+    commonMistakes:
+      - >-
+        Writing the characteristic polynomial as $\lambda^2 + 7\lambda + 6$ (wrong sign on the trace), which gives $-1$ and $-6$.
+      - >-
+        Taking $(1, 2)$ as the eigenvector for $\lambda = 6$; it is the transpose of the right answer and is not an eigenvector.
+    verify:
+      type: eigen
+      matrix: [[5, 2], [2, 2]]
+      eigenvalues: [6, 1]
+      eigenvectors:
+        - {value: 6, vector: [2, 1]}
+        - {value: 1, vector: [-1, 2]}
+
+  - id: linalg.symmetric-matrices.p02
+    difficulty: 1
+    statement: 'Orthogonally diagonalize $A = \begin{bmatrix} 3 & 1 \\ 1 & 3 \end{bmatrix}$: find an orthogonal $P$ and a diagonal $D$ with $A = PDP^{\mathsf T}$.'
+    hints:
+      - >-
+        Each row sums to $4$, so $(1, 1)$ is an eigenvector with $\lambda = 4$.
+      - >-
+        The trace is $6$, so the other eigenvalue is $2$, with the perpendicular eigenvector $(1, -1)$. Normalize both.
+    steps:
+      - math: 'A\begin{bmatrix} 1 \\ 1 \end{bmatrix} = 4\begin{bmatrix} 1 \\ 1 \end{bmatrix},\qquad A\begin{bmatrix} 1 \\ -1 \end{bmatrix} = 2\begin{bmatrix} 1 \\ -1 \end{bmatrix}'
+        why: Equal row sums give the eigenvector $(1, 1)$; the second eigenvector is perpendicular to it.
+        check:
+          type: eigen
+          matrix: [[3, 1], [1, 3]]
+          eigenvalues: [4, 2]
+          eigenvectors:
+            - {value: 4, vector: [1, 1]}
+            - {value: 2, vector: [1, -1]}
+      - math: 'P = \frac{1}{\sqrt2}\begin{bmatrix} 1 & 1 \\ 1 & -1 \end{bmatrix},\qquad D = \begin{bmatrix} 4 & 0 \\ 0 & 2 \end{bmatrix}'
+        why: Both vectors have length $\sqrt2$. The columns of $P$ go in the same order as the eigenvalues in $D$.
+    answer: '$P = \frac{1}{\sqrt2}\begin{bmatrix} 1 & 1 \\ 1 & -1 \end{bmatrix}$, $D = \begin{bmatrix} 4 & 0 \\ 0 & 2 \end{bmatrix}$'
+    commonMistakes:
+      - >-
+        Using the unnormalized columns $(1, 1)$ and $(1, -1)$. Then $P^{\mathsf T}P = 2I$, so $P^{\mathsf T}$ is not $P^{-1}$.
+      - >-
+        Listing the eigenvalues in $D$ in a different order from the columns of $P$.
+    verify:
+      type: matrix
+      op: diagonalize
+      A: [[3, 1], [1, 3]]
+      P: [['1/sqrt(2)', '1/sqrt(2)'], ['1/sqrt(2)', '-1/sqrt(2)']]
+      D: [[4, 0], [0, 2]]
+      orthogonal: true
+
+  - id: linalg.symmetric-matrices.p03
+    difficulty: 1
+    statement: 'Without computing any eigenvectors, decide which of $A = \begin{bmatrix} 2 & 3 \\ 3 & -1 \end{bmatrix}$ and $B = \begin{bmatrix} 2 & 3 \\ -3 & -1 \end{bmatrix}$ is orthogonally diagonalizable. Then explain why the other one is not.'
+    hints:
+      - >-
+        The spectral theorem says a real matrix is orthogonally diagonalizable exactly when it is symmetric.
+      - >-
+        For $B$, look at the discriminant $T^2 - 4D$ of its characteristic polynomial.
+    steps:
+      - math: 'A^{\mathsf T} = A,\qquad B^{\mathsf T} - B = \begin{bmatrix} 0 & -6 \\ 6 & 0 \end{bmatrix} \ne 0'
+        why: '$A$ is symmetric and $B$ is not, so by the spectral theorem only $A$ is orthogonally diagonalizable.'
+        check:
+          type: matrix
+          op: equal
+          mats: {B: [[2, 3], [-3, -1]]}
+          expr: 'B.T - B'
+          answer: [[0, -6], [6, 0]]
+      - math: 'B:\ T = 1,\ D = -2 + 9 = 7,\ T^2 - 4D = -27 < 0'
+        why: '$B$ has complex eigenvalues $\tfrac12 \pm \tfrac{3\sqrt3}{2}i$, so it has no real eigenvectors at all. It is not even diagonalizable over the reals.'
+    answer: '$A$ is orthogonally diagonalizable because it is symmetric. $B$ is not symmetric, and its eigenvalues $\tfrac12 \pm \tfrac{3\sqrt3}{2}i$ are not even real.'
+    commonMistakes:
+      - >-
+        Thinking that equal diagonal entries or the same numbers off the diagonal are enough. The off-diagonal entries must be equal, sign included.
+      - >-
+        Trying to Gram-Schmidt the eigenvectors of a non-symmetric matrix. Orthonormalizing eigenvectors only works when they are already orthogonal across eigenvalues.
+    verify:
+      type: multi
+      parts:
+        - type: matrix
+          op: equal
+          mats: {A: [[2, 3], [3, -1]]}
+          expr: 'A.T - A'
+          answer: [[0, 0], [0, 0]]
+        - type: matrix
+          op: equal
+          mats: {B: [[2, 3], [-3, -1]]}
+          expr: 'B.T - B'
+          answer: [[0, -6], [6, 0]]
+        - type: matrix
+          op: characteristic
+          A: [[2, 3], [-3, -1]]
+          var: lam
+          answer: 'lam**2 - lam + 7'
+
+  - id: linalg.symmetric-matrices.p04
+    difficulty: 2
+    statement: 'A symmetric $2 \times 2$ matrix $A$ has eigenvalues $7$ and $2$, and $(1, 2)$ is an eigenvector for $\lambda = 7$. Find $A$.'
+    hints:
+      - >-
+        Because $A$ is symmetric, the eigenvector for $\lambda = 2$ is perpendicular to $(1, 2)$: take $(-2, 1)$.
+      - >-
+        Use the spectral decomposition $A = 7\mathbf u_1\mathbf u_1^{\mathsf T} + 2\mathbf u_2\mathbf u_2^{\mathsf T}$ with unit vectors.
+    steps:
+      - math: '\mathbf u_1 = \tfrac{1}{\sqrt5}(1, 2),\qquad \mathbf u_2 = \tfrac{1}{\sqrt5}(-2, 1)'
+        why: The second eigenvector is forced by orthogonality. Both have length $\sqrt5$.
+      - math: 'A = \frac75\begin{bmatrix} 1 & 2 \\ 2 & 4 \end{bmatrix} + \frac25\begin{bmatrix} 4 & -2 \\ -2 & 1 \end{bmatrix} = \begin{bmatrix} 3 & 2 \\ 2 & 6 \end{bmatrix}'
+        why: Each $\mathbf u_i\mathbf u_i^{\mathsf T}$ is $\tfrac15$ times the outer product of the integer vector with itself.
+        check:
+          type: matrix
+          op: equal
+          expr: 'Rational(7, 5)*Matrix([[1, 2], [2, 4]]) + Rational(2, 5)*Matrix([[4, -2], [-2, 1]])'
+          answer: [[3, 2], [2, 6]]
+      - math: 'A\begin{bmatrix} 1 \\ 2 \end{bmatrix} = \begin{bmatrix} 7 \\ 14 \end{bmatrix}'
+        why: A quick check that $(1, 2)$ is an eigenvector for $7$. The trace $9 = 7 + 2$ also agrees.
+    answer: '$A = \begin{bmatrix} 3 & 2 \\ 2 & 6 \end{bmatrix}$'
+    commonMistakes:
+      - >-
+        Forgetting to normalize, which gives $5$ times the right matrix.
+      - >-
+        Using some non-perpendicular second eigenvector such as $(1, 0)$; then the result is not symmetric.
+    verify:
+      type: matrix
+      op: diagonalize
+      A: [[3, 2], [2, 6]]
+      P: [['1/sqrt(5)', '-2/sqrt(5)'], ['2/sqrt(5)', '1/sqrt(5)']]
+      D: [[7, 0], [0, 2]]
+      orthogonal: true
+
+  - id: linalg.symmetric-matrices.p05
+    difficulty: 2
+    statement: 'Three equal masses sit in a line between two walls, joined by four identical springs. With $k/m = 1$, the equations of motion are $\ddot{\mathbf x} = -K\mathbf x$ with $K = \begin{bmatrix} 2 & -1 & 0 \\ -1 & 2 & -1 \\ 0 & -1 & 2 \end{bmatrix}$. Orthogonally diagonalize $K$. Its unit eigenvectors are the normal modes.'
+    hints:
+      - >-
+        Try the patterns $(1, 0, -1)$ (middle mass still) and $(1, c, 1)$ (outer masses together).
+      - >-
+        For $(1, c, 1)$: the first row gives $2 - c = \lambda$ and the middle row gives $-2 + 2c = \lambda c$. Solve for $c$.
+    steps:
+      - math: 'K(1, 0, -1) = (2, 0, -2)\ \Rightarrow\ \lambda = 2'
+        why: The middle mass stays put, so each outer mass feels only its two springs.
+      - math: '2 - c = \lambda,\ -2 + 2c = \lambda c\ \Rightarrow\ c^2 = 2,\ c = \pm\sqrt2,\ \lambda = 2 \mp \sqrt2'
+        why: 'Substitute $\lambda = 2 - c$ into the second equation: $-2 + 2c = 2c - c^2$.'
+        check:
+          type: eigen
+          matrix: [[2, -1, 0], [-1, 2, -1], [0, -1, 2]]
+          eigenvalues: ['2 - sqrt(2)', '2', '2 + sqrt(2)']
+          eigenvectors:
+            - {value: '2 - sqrt(2)', vector: [1, 'sqrt(2)', 1]}
+            - {value: 2, vector: [1, 0, -1]}
+            - {value: '2 + sqrt(2)', vector: [1, '-sqrt(2)', 1]}
+      - math: 'P = \begin{bmatrix} \frac12 & \frac{1}{\sqrt2} & \frac12 \\ \frac{\sqrt2}{2} & 0 & -\frac{\sqrt2}{2} \\ \frac12 & -\frac{1}{\sqrt2} & \frac12 \end{bmatrix},\quad D = \begin{bmatrix} 2 - \sqrt2 & 0 & 0 \\ 0 & 2 & 0 \\ 0 & 0 & 2 + \sqrt2 \end{bmatrix}'
+        why: '$(1, \pm\sqrt2, 1)$ has length $2$ and $(1, 0, -1)$ has length $\sqrt2$. The eigenvalues are distinct, so the vectors are already orthogonal.'
+    answer: '$\lambda = 2 - \sqrt2, 2, 2 + \sqrt2$ with unit eigenvectors $\tfrac12(1, \sqrt2, 1)$, $\tfrac{1}{\sqrt2}(1, 0, -1)$, $\tfrac12(1, -\sqrt2, 1)$. The mode frequencies are $\omega = \sqrt{\lambda}$.'
+    commonMistakes:
+      - >-
+        Dividing $(1, \sqrt2, 1)$ by $3$ or $\sqrt3$; its length is $\sqrt{1 + 2 + 1} = 2$.
+      - >-
+        Reading the eigenvalues as frequencies. The angular frequencies are $\sqrt{\lambda_i}$, since $\ddot x = -\lambda x$ has solution $\cos(\sqrt\lambda\, t)$.
+    verify:
+      type: matrix
+      op: diagonalize
+      A: [[2, -1, 0], [-1, 2, -1], [0, -1, 2]]
+      P: [['1/2', '1/sqrt(2)', '1/2'], ['sqrt(2)/2', 0, '-sqrt(2)/2'], ['1/2', '-1/sqrt(2)', '1/2']]
+      D: [['2 - sqrt(2)', 0, 0], [0, 2, 0], [0, 0, '2 + sqrt(2)']]
+      orthogonal: true
+
+  - id: linalg.symmetric-matrices.p06
+    difficulty: 2
+    statement: 'Two temperature sensors on a board give readings whose covariance matrix is $C = \begin{bmatrix} 6 & 2 \\ 2 & 3 \end{bmatrix}$ (in $^\circ\mathrm C^2$). Find the eigenvalues and unit eigenvectors of $C$. Along which unit direction do the readings vary the most, and what fraction of the total variance lies along it?'
+    hints:
+      - >-
+        The trace is $9$ and the determinant is $18 - 4 = 14$.
+      - >-
+        The total variance is the trace, which equals the sum of the eigenvalues.
+    steps:
+      - math: '\lambda^2 - 9\lambda + 14 = (\lambda - 7)(\lambda - 2)'
+        why: Characteristic polynomial from the trace and determinant.
+        check:
+          type: matrix
+          op: characteristic
+          A: [[6, 2], [2, 3]]
+          var: lam
+          answer: 'lam**2 - 9*lam + 14'
+      - math: '\lambda = 7:\ \mathbf u_1 = \tfrac{1}{\sqrt5}(2, 1);\qquad \lambda = 2:\ \mathbf u_2 = \tfrac{1}{\sqrt5}(-1, 2)'
+        why: '$C - 7I$ has first row $(-1, 2)$, so $x_1 = 2x_2$. The second eigenvector is perpendicular.'
+        check:
+          type: matrix
+          op: diagonalize
+          A: [[6, 2], [2, 3]]
+          P: [['2/sqrt(5)', '-1/sqrt(5)'], ['1/sqrt(5)', '2/sqrt(5)']]
+          D: [[7, 0], [0, 2]]
+          orthogonal: true
+      - math: '\frac{7}{7 + 2} = \frac79 \approx 0.78'
+        why: The variance along a unit direction $\mathbf u_i$ is $\lambda_i$, and the total is the trace.
+    answer: 'Eigenvalues $7$ and $2$ with $\mathbf u_1 = \tfrac{1}{\sqrt5}(2, 1)$, $\mathbf u_2 = \tfrac{1}{\sqrt5}(-1, 2)$. The readings vary most along $\mathbf u_1$, which carries $\tfrac79 \approx 78\%$ of the variance.'
+    commonMistakes:
+      - >-
+        Picking the direction of the larger diagonal entry, $(1, 0)$. The correlation term tilts the main axis to $(2, 1)$.
+      - >-
+        Computing the fraction as $7/6$ against the first diagonal entry instead of against the trace $9$.
+    verify:
+      type: value
+      expr: 'Rational(7, 9)'
+      value: '7/9'
+
+  - id: linalg.symmetric-matrices.p07
+    difficulty: 2
+    statement: 'Let $A = \begin{bmatrix} 2 & 1 \\ 1 & 2 \end{bmatrix}$ and $\mathbf x = (3, 1)$. Use the eigenvectors of $A$ to compute $A^{10}\mathbf x$ without multiplying matrices ten times.'
+    hints:
+      - >-
+        The eigenvectors are $(1, 1)$ with $\lambda = 3$ and $(1, -1)$ with $\lambda = 1$.
+      - >-
+        Write $\mathbf x = c_1(1, 1) + c_2(1, -1)$. Because the eigenvectors are orthogonal, $c_i = \frac{\mathbf x \cdot \mathbf v_i}{\mathbf v_i \cdot \mathbf v_i}$.
+    steps:
+      - math: 'c_1 = \frac{4}{2} = 2,\quad c_2 = \frac{2}{2} = 1,\qquad \mathbf x = 2(1, 1) + (1, -1)'
+        why: Orthogonal eigenvectors let you find coordinates with dot products, no row reduction.
+        check:
+          type: matrix
+          op: coords
+          basis: [[1, 1], [1, -1]]
+          vector: [3, 1]
+          answer: [2, 1]
+      - math: 'A^{10}\mathbf x = 2 \cdot 3^{10}(1, 1) + 1^{10}(1, -1) = (118099,\ 118097)'
+        why: 'Each component is scaled by $\lambda^{10}$, and $3^{10} = 59049$.'
+        check:
+          type: matrix
+          op: equal
+          mats: {A: [[2, 1], [1, 2]]}
+          expr: 'A**10*Matrix([3, 1])'
+          answer: [118099, 118097]
+    answer: '$A^{10}\mathbf x = (118099, 118097)$'
+    commonMistakes:
+      - >-
+        Raising the entries of $A$ to the 10th power. Matrix powers do not work entry by entry.
+      - >-
+        Forgetting the coefficient: writing $3^{10}(1, 1)$ instead of $2 \cdot 3^{10}(1, 1)$.
+    verify:
+      type: matrix
+      op: equal
+      mats: {A: [[2, 1], [1, 2]]}
+      expr: 'A**10*Matrix([3, 1])'
+      answer: [118099, 118097]
+
+  - id: linalg.symmetric-matrices.p08
+    difficulty: 3
+    statement: 'Orthogonally diagonalize $A = \begin{bmatrix} 8 & -2 & -2 \\ -2 & 5 & -4 \\ -2 & -4 & 5 \end{bmatrix}$. (Hint: check $A(1, 2, 2)$ first.)'
+    hints:
+      - >-
+        $A(1, 2, 2) = (0, 0, 0)$, so $\lambda = 0$ is an eigenvalue. The trace is $18$, and $A - 9I$ has rank 1, so $\lambda = 9$ is a double eigenvalue.
+      - >-
+        The $\lambda = 9$ eigenspace is the plane $x_1 + 2x_2 + 2x_3 = 0$. Pick a basis and run Gram-Schmidt on it.
+    steps:
+      - math: 'A - 9I = \begin{bmatrix} -1 & -2 & -2 \\ -2 & -4 & -4 \\ -2 & -4 & -4 \end{bmatrix}'
+        why: 'Every row is a multiple of $(1, 2, 2)$, so the rank is 1 and the eigenspace for $9$ is 2-dimensional. With the trace $18 = 0 + 9 + 9$, the eigenvalues are $0, 9, 9$.'
+        check:
+          type: matrix
+          op: basis
+          space: eigen
+          A: [[8, -2, -2], [-2, 5, -4], [-2, -4, 5]]
+          value: 9
+          answer: [[-2, 1, 0], [-2, 0, 1]]
+      - math: '\mathbf w_2 = (-2, 0, 1) - \tfrac45(-2, 1, 0) = \left(-\tfrac25, -\tfrac45, 1\right) \sim (-2, -4, 5)'
+        why: 'The basis $(-2, 1, 0)$, $(-2, 0, 1)$ is not orthogonal (dot product $4$), so subtract the projection.'
+        check:
+          type: matrix
+          op: orthogonal-basis
+          vectors: [[-2, 1, 0], [-2, 0, 1]]
+          answer: [[-2, 1, 0], [-2, -4, 5]]
+      - math: 'P = \begin{bmatrix} \frac13 & -\frac{2}{\sqrt5} & -\frac{2}{3\sqrt5} \\ \frac23 & \frac{1}{\sqrt5} & -\frac{4}{3\sqrt5} \\ \frac23 & 0 & \frac{5}{3\sqrt5} \end{bmatrix},\quad D = \begin{bmatrix} 0 & 0 & 0 \\ 0 & 9 & 0 \\ 0 & 0 & 9 \end{bmatrix}'
+        why: 'Lengths: $\lVert(1, 2, 2)\rVert = 3$, $\lVert(-2, 1, 0)\rVert = \sqrt5$, $\lVert(-2, -4, 5)\rVert = \sqrt{45} = 3\sqrt5$.'
+    answer: '$A = PDP^{\mathsf T}$ with $D = \operatorname{diag}(0, 9, 9)$ and columns of $P$ equal to $\tfrac13(1, 2, 2)$, $\tfrac{1}{\sqrt5}(-2, 1, 0)$, $\tfrac{1}{3\sqrt5}(-2, -4, 5)$.'
+    commonMistakes:
+      - >-
+        Using $(-2, 1, 0)$ and $(-2, 0, 1)$ as columns without Gram-Schmidt. They are eigenvectors, but not perpendicular, so $P$ is not orthogonal.
+      - >-
+        Missing the eigenvalue $0$. A symmetric matrix can be singular; that just means one stretch factor is zero.
+    verify:
+      type: matrix
+      op: diagonalize
+      A: [[8, -2, -2], [-2, 5, -4], [-2, -4, 5]]
+      P: [['1/3', '-2/sqrt(5)', '-2/(3*sqrt(5))'], ['2/3', '1/sqrt(5)', '-4/(3*sqrt(5))'], ['2/3', 0, '5/(3*sqrt(5))']]
+      D: [[0, 0, 0], [0, 9, 0], [0, 0, 9]]
+      orthogonal: true
+
+  - id: linalg.symmetric-matrices.p09
+    difficulty: 3
+    statement: 'Two identical LC tanks coupled through a shared element obey $\ddot{\mathbf x} = -K\mathbf x$ with $K = \begin{bmatrix} 2 & -1 \\ -1 & 2 \end{bmatrix}$ (time in units where the uncoupled frequency scale is $1$). Find the two normal-mode frequencies, and solve for $\mathbf x(t)$ when $\mathbf x(0) = (1, 0)$ and $\dot{\mathbf x}(0) = (0, 0)$.'
+    hints:
+      - >-
+        $K$ has eigenvectors $(1, 1)$ with $\lambda = 1$ and $(1, -1)$ with $\lambda = 3$. Each mode oscillates at $\omega = \sqrt\lambda$.
+      - >-
+        Split $\mathbf x(0) = \tfrac12(1, 1) + \tfrac12(1, -1)$. With zero initial velocity, each mode is a cosine.
+    steps:
+      - math: '\lambda_1 = 1,\ \mathbf v_1 = (1, 1);\qquad \lambda_2 = 3,\ \mathbf v_2 = (1, -1)'
+        why: Equal row sums give $(1, 1)$; symmetry gives the perpendicular $(1, -1)$.
+        check:
+          type: eigen
+          matrix: [[2, -1], [-1, 2]]
+          eigenvalues: [1, 3]
+          eigenvectors:
+            - {value: 1, vector: [1, 1]}
+            - {value: 3, vector: [1, -1]}
+      - math: '\omega_1 = 1,\qquad \omega_2 = \sqrt3'
+        why: 'Along an eigenvector, $\ddot y = -\lambda y$, whose solutions are $\cos(\sqrt\lambda\, t)$ and $\sin(\sqrt\lambda\, t)$.'
+      - math: '\mathbf x(t) = \tfrac12\cos t\,(1, 1) + \tfrac12\cos(\sqrt3\, t)\,(1, -1)'
+        why: The coordinates of $\mathbf x(0)$ along the orthogonal eigenvectors are $\tfrac{(1, 0) \cdot (1, \pm 1)}{2} = \tfrac12$.
+        check:
+          type: matrix
+          op: equal
+          mats: {K: [[2, -1], [-1, 2]]}
+          expr: 'Matrix([cos(t)/2 + cos(sqrt(3)*t)/2, cos(t)/2 - cos(sqrt(3)*t)/2]).diff(t, 2) + K*Matrix([cos(t)/2 + cos(sqrt(3)*t)/2, cos(t)/2 - cos(sqrt(3)*t)/2])'
+          answer: [0, 0]
+    answer: '$\omega = 1$ and $\omega = \sqrt3$. $x_1(t) = \tfrac12\cos t + \tfrac12\cos(\sqrt3\, t)$, $x_2(t) = \tfrac12\cos t - \tfrac12\cos(\sqrt3\, t)$.'
+    commonMistakes:
+      - >-
+        Using $\cos(3t)$ for the second mode. The frequency is the square root of the eigenvalue.
+      - >-
+        Including sine terms: with zero initial velocity every sine coefficient is $0$.
+    verify:
+      type: multi
+      parts:
+        - type: matrix
+          op: equal
+          mats: {K: [[2, -1], [-1, 2]]}
+          expr: 'Matrix([cos(t)/2 + cos(sqrt(3)*t)/2, cos(t)/2 - cos(sqrt(3)*t)/2]).diff(t, 2) + K*Matrix([cos(t)/2 + cos(sqrt(3)*t)/2, cos(t)/2 - cos(sqrt(3)*t)/2])'
+          answer: [0, 0]
+        - type: matrix
+          op: equal
+          expr: 'Matrix([cos(t)/2 + cos(sqrt(3)*t)/2, cos(t)/2 - cos(sqrt(3)*t)/2]).subs(t, 0)'
+          answer: [1, 0]
+        - type: matrix
+          op: equal
+          expr: 'Matrix([cos(t)/2 + cos(sqrt(3)*t)/2, cos(t)/2 - cos(sqrt(3)*t)/2]).diff(t).subs(t, 0)'
+          answer: [0, 0]
+
+  - id: linalg.symmetric-matrices.p10
+    difficulty: 3
+    statement: 'A three-node resistor network has a symmetric conductance matrix $G$ (in siemens). Measurements show that the common-mode pattern $(1, 1, 1)$ is an eigenvector with $\lambda = 2$, and every pattern with $v_1 + v_2 + v_3 = 0$ is an eigenvector with $\lambda = 5$. Find $G$.'
+    hints:
+      - >-
+        Use the spectral decomposition in projection form: $G = 2P_1 + 5P_2$, where $P_1$ projects onto the line through $(1, 1, 1)$ and $P_2 = I - P_1$ projects onto the plane.
+      - >-
+        $P_1 = \tfrac13 J$, where $J$ is the all-ones matrix.
+    steps:
+      - math: 'P_1 = \frac{\mathbf u\mathbf u^{\mathsf T}}{\mathbf u^{\mathsf T}\mathbf u} = \frac13\begin{bmatrix} 1 & 1 & 1 \\ 1 & 1 & 1 \\ 1 & 1 & 1 \end{bmatrix}'
+        why: Projection onto the line through $\mathbf u = (1, 1, 1)$.
+        check:
+          type: matrix
+          op: projection-matrix
+          vectors: [[1, 1, 1]]
+          answer: [['1/3', '1/3', '1/3'], ['1/3', '1/3', '1/3'], ['1/3', '1/3', '1/3']]
+      - math: 'G = 2P_1 + 5(I - P_1) = 5I - 3P_1 = 5I - J'
+        why: The eigenspaces are orthogonal complements, so their projections add to $I$.
+      - math: 'G = \begin{bmatrix} 4 & -1 & -1 \\ -1 & 4 & -1 \\ -1 & -1 & 4 \end{bmatrix}'
+        why: Check $G(1, 1, 1) = (2, 2, 2)$ and $G(1, -1, 0) = (5, -5, 0)$.
+        check:
+          type: matrix
+          op: equal
+          expr: '5*eye(3) - ones(3, 3)'
+          answer: [[4, -1, -1], [-1, 4, -1], [-1, -1, 4]]
+    answer: '$G = \begin{bmatrix} 4 & -1 & -1 \\ -1 & 4 & -1 \\ -1 & -1 & 4 \end{bmatrix}$ (each node has $2$ S to ground and $1$ S to each other node).'
+    commonMistakes:
+      - >-
+        Writing $G = 2P_1 + 5P_1$ or forgetting that $P_2 = I - P_1$; the second projection covers a whole plane, not a line.
+      - >-
+        Using $\mathbf u\mathbf u^{\mathsf T}$ without dividing by $\mathbf u^{\mathsf T}\mathbf u = 3$.
+    verify:
+      type: matrix
+      op: diagonalize
+      A: [[4, -1, -1], [-1, 4, -1], [-1, -1, 4]]
+      P: [[1, 1, 1], [1, -1, 0], [1, 0, -1]]
+      D: [[2, 0, 0], [0, 5, 0], [0, 0, 5]]

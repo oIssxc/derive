@@ -1,8 +1,146 @@
 ---
 id: linalg.orthogonal-projections
 title: Orthogonal projections
-status: planned
+status: ready
 prerequisites:
   - linalg.orthogonal-sets
 estMinutes: 30
+description: Split any vector into a part inside a subspace and a part perpendicular to it, see why that inside part is the closest point of the subspace, and build the matrix that projects.
+summary:
+  - label: Orthogonal decomposition
+    tex: '\mathbf y = \hat{\mathbf y} + \mathbf z,\quad \hat{\mathbf y} \in W,\ \mathbf z \in W^{\perp}'
+  - label: Projection with an orthogonal basis
+    tex: '\operatorname{proj}_W \mathbf y = \frac{\mathbf y \cdot \mathbf u_1}{\mathbf u_1 \cdot \mathbf u_1}\mathbf u_1 + \cdots + \frac{\mathbf y \cdot \mathbf u_p}{\mathbf u_p \cdot \mathbf u_p}\mathbf u_p'
+  - label: Best approximation
+    tex: '\lVert \mathbf y - \hat{\mathbf y} \rVert < \lVert \mathbf y - \mathbf v \rVert \text{ for every other } \mathbf v \in W'
+  - label: Projection matrix
+    tex: 'P = UU^{\mathsf T}\ (\text{orthonormal columns}),\qquad P^2 = P = P^{\mathsf T}'
+  - label: Projection onto the complement
+    tex: '\operatorname{proj}_{W^{\perp}}\mathbf y = \mathbf y - \operatorname{proj}_W \mathbf y = (I - P)\mathbf y'
 ---
+
+## The closest point in a subspace
+
+Stand above a flat floor and drop a plumb line. Where it hits the floor is the point of the floor closest to you, and the line itself is perpendicular to the floor. That picture is the whole lesson. Replace the floor by a subspace $W$ of $\mathbb R^n$ and yourself by a vector $\mathbf y$: the foot of the perpendicular is the **orthogonal projection** $\hat{\mathbf y} = \operatorname{proj}_W \mathbf y$.
+
+Why care? Because "find the closest point in $W$" is what every approximation problem looks like. Fitting a line to data, cleaning interference from a signal, or keeping the in-plane part of a measured field are all projections.
+
+<MatrixTransform preset="projection" />
+
+## Splitting a vector in two
+
+For a line $W = \operatorname{Span}\lbrace \mathbf u \rbrace$ you already know the answer: $\hat{\mathbf y} = \dfrac{\mathbf y \cdot \mathbf u}{\mathbf u \cdot \mathbf u}\mathbf u$, and the leftover $\mathbf y - \hat{\mathbf y}$ is perpendicular to $\mathbf u$. With an orthogonal basis of a bigger subspace, you project onto each basis line and add. The leftover is then perpendicular to every basis vector, so it is in $W^{\perp}$.
+
+<Theorem name="Orthogonal decomposition">
+Let $W$ be a subspace of $\mathbb R^n$. Every $\mathbf y$ in $\mathbb R^n$ can be written in exactly one way as
+
+$$
+\mathbf y = \hat{\mathbf y} + \mathbf z, \qquad \hat{\mathbf y} \in W,\quad \mathbf z \in W^{\perp}.
+$$
+
+If $\lbrace \mathbf u_1, \dots, \mathbf u_p \rbrace$ is an orthogonal basis of $W$, then
+
+$$
+\hat{\mathbf y} = \operatorname{proj}_W \mathbf y = \frac{\mathbf y \cdot \mathbf u_1}{\mathbf u_1 \cdot \mathbf u_1}\mathbf u_1 + \cdots + \frac{\mathbf y \cdot \mathbf u_p}{\mathbf u_p \cdot \mathbf u_p}\mathbf u_p.
+$$
+
+</Theorem>
+
+The answer $\hat{\mathbf y}$ does not depend on which orthogonal basis you use, only on $W$. But the formula **needs** an orthogonal basis. With a non-orthogonal basis, the separate shadows overlap and their sum is wrong. (The next lesson shows how to make any basis orthogonal.)
+
+If $\mathbf y$ is already in $W$, then $\mathbf z = \mathbf 0$ and the projection gives $\mathbf y$ back. That is the coordinate formula of the last lesson.
+
+## Why it is the closest point
+
+Take any other $\mathbf v$ in $W$. Then $\mathbf y - \mathbf v = (\mathbf y - \hat{\mathbf y}) + (\hat{\mathbf y} - \mathbf v)$. The first piece is in $W^{\perp}$, the second is in $W$, so they are orthogonal and the Pythagorean theorem applies:
+
+$$
+\lVert \mathbf y - \mathbf v \rVert^2 = \lVert \mathbf y - \hat{\mathbf y} \rVert^2 + \lVert \hat{\mathbf y} - \mathbf v \rVert^2.
+$$
+
+The second term is positive unless $\mathbf v = \hat{\mathbf y}$.
+
+<KeyIdea>
+$\hat{\mathbf y} = \operatorname{proj}_W \mathbf y$ is the **best approximation** to $\mathbf y$ by vectors of $W$. The error $\mathbf y - \hat{\mathbf y}$ is perpendicular to $W$, and its length $\lVert \mathbf y - \hat{\mathbf y} \rVert$ is the distance from $\mathbf y$ to $W$. "Closest" and "error perpendicular to $W$" are the same condition.
+</KeyIdea>
+
+## The projection matrix
+
+Projection is a linear map, so it has a matrix. If $U$ has an **orthonormal** basis of $W$ as its columns, the denominators are all $1$ and the formula becomes $\hat{\mathbf y} = \sum (\mathbf u_j^{\mathsf T}\mathbf y)\mathbf u_j = UU^{\mathsf T}\mathbf y$. So
+
+$$
+P = UU^{\mathsf T}.
+$$
+
+Every projection matrix satisfies $P^2 = P$ (projecting twice changes nothing) and $P^{\mathsf T} = P$. Its rank is $\dim W$. Projection onto the complement is $I - P$. That is often the quicker route: to project onto a plane in $\mathbb R^3$ with normal $\mathbf n$, use
+
+$$
+P = I - \frac{\mathbf n\mathbf n^{\mathsf T}}{\mathbf n \cdot \mathbf n}.
+$$
+
+<Callout kind="tip" title="Habits for projections">
+- Check that your basis of $W$ is orthogonal **before** using the sum formula. If it is not, orthogonalize it first or use the normal vector.
+- Always check the error: $\mathbf y - \hat{\mathbf y}$ must dot to $0$ with every basis vector of $W$.
+- When $W$ is big and $W^{\perp}$ is small (a plane in $\mathbb R^3$, a hyperplane in $\mathbb R^n$), project onto $W^{\perp}$ and subtract.
+- $UU^{\mathsf T}$ is the projection; $U^{\mathsf T}U = I$ is a different product.
+</Callout>
+
+## Worked examples
+
+<WorkedExample title="Projection onto a plane and the distance to it">
+Let $W = \operatorname{Span}\lbrace \mathbf u_1, \mathbf u_2 \rbrace$ with $\mathbf u_1 = (1, 1, 0)$ and $\mathbf u_2 = (1, -1, 1)$, and let $\mathbf y = (3, 1, 2)$. Find $\operatorname{proj}_W \mathbf y$ and the distance from $\mathbf y$ to $W$.
+
+<Solution>
+$\mathbf u_1 \cdot \mathbf u_2 = 0$, so the basis is orthogonal and the formula applies. $\mathbf y \cdot \mathbf u_1 = 4$, $\mathbf u_1 \cdot \mathbf u_1 = 2$, $\mathbf y \cdot \mathbf u_2 = 4$, $\mathbf u_2 \cdot \mathbf u_2 = 3$:
+
+$$
+\hat{\mathbf y} = 2(1, 1, 0) + \tfrac43(1, -1, 1) = \left(\tfrac{10}{3}, \tfrac23, \tfrac43\right).
+$$
+
+The error is $\mathbf z = \mathbf y - \hat{\mathbf y} = \left(-\tfrac13, \tfrac13, \tfrac23\right)$. Check: $\mathbf z \cdot \mathbf u_1 = 0$ and $\mathbf z \cdot \mathbf u_2 = -\tfrac13 - \tfrac13 + \tfrac23 = 0$. The distance is $\lVert \mathbf z \rVert = \sqrt{\tfrac{1 + 1 + 4}{9}} = \tfrac{\sqrt6}{3} \approx 0.816$.
+</Solution>
+</WorkedExample>
+
+<WorkedExample title="The matrix that projects onto that plane">
+Find the projection matrix $P$ onto the same $W$, two ways.
+
+<Solution>
+**With an orthonormal basis.** Normalize: $\mathbf q_1 = \tfrac{1}{\sqrt2}(1, 1, 0)$, $\mathbf q_2 = \tfrac{1}{\sqrt3}(1, -1, 1)$. Then $P = \mathbf q_1\mathbf q_1^{\mathsf T} + \mathbf q_2\mathbf q_2^{\mathsf T}$.
+
+**With the normal.** $W^{\perp}$ is spanned by $\mathbf n = (1, -1, -2)$ (it is orthogonal to both $\mathbf u_1$ and $\mathbf u_2$), and $\mathbf n \cdot \mathbf n = 6$. So $P = I - \tfrac16\mathbf n\mathbf n^{\mathsf T}$.
+
+Both give
+
+$$
+P = \begin{bmatrix} 5/6 & 1/6 & 1/3 \\ 1/6 & 5/6 & -1/3 \\ 1/3 & -1/3 & 1/3 \end{bmatrix}.
+$$
+
+$P$ is symmetric, and $P(3, 1, 2) = \left(\tfrac{10}{3}, \tfrac23, \tfrac43\right)$, matching the previous example.
+</Solution>
+</WorkedExample>
+
+<WorkedExample title="Removing offset and switching ripple from samples">
+A sensor signal is sampled four times. The samples are corrupted by a DC offset and by ripple from a switching converter that alternates sign every sample. So the interference lives in $W = \operatorname{Span}\lbrace \mathbf 1, \mathbf a \rbrace$ with $\mathbf 1 = (1, 1, 1, 1)$ and $\mathbf a = (1, -1, 1, -1)$. The measured samples are $\mathbf x = (3, 5, 1, 7)$. Remove the interference.
+
+<Solution>
+$\mathbf 1 \cdot \mathbf a = 0$, and both have squared length $4$. The coefficients are $\mathbf x \cdot \mathbf 1 / 4 = 16/4 = 4$ (the offset) and $\mathbf x \cdot \mathbf a / 4 = -8/4 = -2$ (the ripple amplitude). So
+
+$$
+\operatorname{proj}_W \mathbf x = 4\cdot\mathbf 1 - 2\mathbf a = (2, 6, 2, 6).
+$$
+
+The cleaned signal is the part orthogonal to the interference: $\mathbf x - \operatorname{proj}_W \mathbf x = (1, -1, -1, 1)$. It has no offset and no alternating component, and it is the smallest change to $\mathbf x$ that removes both.
+</Solution>
+</WorkedExample>
+
+<Callout kind="ee" title="Projections in EE and physics">
+- **Interference cancellation.** Projecting out a known subspace (mains hum, DC offset, a jammer's direction in an antenna array) is how adaptive filters and beamformers null unwanted signals. The cleaned signal is $(I - P)\mathbf x$.
+- **Components of fields and forces.** A planar sensor measures the projection of a 3-D field onto its plane, and only the projection of a force onto a track does work.
+- **Approximation.** Every least-squares fit, Fourier truncation and model reduction in this course is a projection onto a well-chosen subspace.
+</Callout>
+
+## Further reading
+
+- Margalit and Rabinoff, *Interactive Linear Algebra*, [§6.3 Orthogonal projection](https://textbooks.math.gatech.edu/ila/projections.html).
+- Gilbert Strang, [MIT OCW 18.06SC Linear Algebra](https://ocw.mit.edu/courses/18-06sc-linear-algebra-fall-2011/): the session on projections onto subspaces.
+- Boyd and Vandenberghe, [*VMLS* ch. 5, linear independence (orthonormal expansion)](https://web.stanford.edu/~boyd/vmls/).

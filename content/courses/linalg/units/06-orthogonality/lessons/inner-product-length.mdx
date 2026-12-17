@@ -1,8 +1,166 @@
 ---
 id: linalg.inner-product-length
 title: Inner product, length and orthogonality
-status: planned
+status: ready
 prerequisites:
   - linalg.subspaces
 estMinutes: 30
+description: Measure length, distance and angle in R^n with the inner product, test orthogonality with one dot product, and find the orthogonal complement of a subspace as a null space.
+summary:
+  - label: Inner product
+    tex: '\mathbf u \cdot \mathbf v = \mathbf u^{\mathsf T}\mathbf v = u_1v_1 + \cdots + u_nv_n'
+  - label: Length and distance
+    tex: '\lVert \mathbf v \rVert = \sqrt{\mathbf v \cdot \mathbf v},\qquad \operatorname{dist}(\mathbf u, \mathbf v) = \lVert \mathbf u - \mathbf v \rVert'
+  - label: Pythagorean theorem
+    tex: '\mathbf u \perp \mathbf v \iff \lVert \mathbf u + \mathbf v \rVert^2 = \lVert \mathbf u \rVert^2 + \lVert \mathbf v \rVert^2'
+  - label: Angle
+    tex: '\cos\theta = \frac{\mathbf u \cdot \mathbf v}{\lVert \mathbf u \rVert\,\lVert \mathbf v \rVert}'
+  - label: Complements of the row and column space
+    tex: '(\operatorname{Row} A)^{\perp} = \operatorname{Nul} A,\qquad (\operatorname{Col} A)^{\perp} = \operatorname{Nul} A^{\mathsf T}'
 ---
+
+## Geometry comes from one product
+
+So far this course has used only two operations on vectors: add them and scale them. Those are enough for spans, bases and dimension, but they say nothing about **length** or **angle**. In $\mathbb R^2$ and $\mathbb R^3$ you already know where length and angle come from: the dot product. The idea in this unit is to take that same product to $\mathbb R^n$ for any $n$, and then use it to answer approximation questions ("what is the closest point?") that the earlier units could not even ask.
+
+<Definition term="Inner product in R^n">
+For $\mathbf u$ and $\mathbf v$ in $\mathbb R^n$, the **inner product** (dot product) is the number
+
+$$
+\mathbf u \cdot \mathbf v = \mathbf u^{\mathsf T}\mathbf v = u_1v_1 + u_2v_2 + \cdots + u_nv_n.
+$$
+
+</Definition>
+
+Writing it as $\mathbf u^{\mathsf T}\mathbf v$, a $1 \times n$ row times an $n \times 1$ column, is the habit to build. It lets the inner product sit inside matrix algebra: the entries of $A\mathbf x$ are the inner products of the rows of $A$ with $\mathbf x$.
+
+Four rules make it behave like ordinary multiplication: $\mathbf u \cdot \mathbf v = \mathbf v \cdot \mathbf u$; $(\mathbf u + \mathbf v)\cdot \mathbf w = \mathbf u \cdot \mathbf w + \mathbf v \cdot \mathbf w$; $(c\mathbf u)\cdot \mathbf v = c(\mathbf u \cdot \mathbf v)$; and $\mathbf u \cdot \mathbf u \ge 0$, with equality only for $\mathbf u = \mathbf 0$.
+
+## Length, unit vectors and distance
+
+The last rule lets us define length. In $\mathbb R^2$, $\sqrt{v_1^2 + v_2^2}$ is the Pythagorean length. The same formula in $n$ coordinates is
+
+$$
+\lVert \mathbf v \rVert = \sqrt{\mathbf v \cdot \mathbf v} = \sqrt{v_1^2 + \cdots + v_n^2}.
+$$
+
+Scaling stretches length by $\lvert c \rvert$: $\lVert c\mathbf v \rVert = \lvert c \rvert\,\lVert \mathbf v \rVert$. So dividing a nonzero vector by its length gives a **unit vector** in the same direction, $\mathbf v / \lVert \mathbf v \rVert$. This is called **normalizing**.
+
+The **distance** between two points is the length of the arrow between them: $\operatorname{dist}(\mathbf u, \mathbf v) = \lVert \mathbf u - \mathbf v \rVert$. In signal terms, if $\mathbf u$ is a measured waveform and $\mathbf v$ a model, the distance is the root of the summed squared error. Least squares, later in this unit, is all about making that number small.
+
+## Orthogonality
+
+Two lines through the origin are perpendicular when $\mathbf u$ is as far from $\mathbf v$ as from $-\mathbf v$. Square both distances and expand:
+
+$$
+\lVert \mathbf u - \mathbf v \rVert^2 = \lVert \mathbf u \rVert^2 - 2\,\mathbf u \cdot \mathbf v + \lVert \mathbf v \rVert^2, \qquad \lVert \mathbf u + \mathbf v \rVert^2 = \lVert \mathbf u \rVert^2 + 2\,\mathbf u \cdot \mathbf v + \lVert \mathbf v \rVert^2.
+$$
+
+They are equal exactly when $\mathbf u \cdot \mathbf v = 0$. That is the definition we keep in any dimension.
+
+<Definition term="Orthogonal vectors">
+$\mathbf u$ and $\mathbf v$ in $\mathbb R^n$ are **orthogonal**, written $\mathbf u \perp \mathbf v$, when $\mathbf u \cdot \mathbf v = 0$. The zero vector is orthogonal to every vector.
+</Definition>
+
+<Theorem name="Pythagorean theorem">
+$\mathbf u \perp \mathbf v$ if and only if $\lVert \mathbf u + \mathbf v \rVert^2 = \lVert \mathbf u \rVert^2 + \lVert \mathbf v \rVert^2$.
+</Theorem>
+
+The expansion above also gives the **Cauchy-Schwarz inequality** $\lvert \mathbf u \cdot \mathbf v \rvert \le \lVert \mathbf u \rVert\,\lVert \mathbf v \rVert$, which is what makes the angle formula $\cos\theta = \dfrac{\mathbf u \cdot \mathbf v}{\lVert \mathbf u \rVert\,\lVert \mathbf v \rVert}$ legal in $\mathbb R^n$: the ratio always lies between $-1$ and $1$. It also gives the triangle inequality $\lVert \mathbf u + \mathbf v \rVert \le \lVert \mathbf u \rVert + \lVert \mathbf v \rVert$.
+
+## Orthogonal complements
+
+Orthogonality extends from single vectors to whole subspaces.
+
+<Definition term="Orthogonal complement">
+If $W$ is a subspace of $\mathbb R^n$, its **orthogonal complement** $W^{\perp}$ is the set of all vectors orthogonal to every vector in $W$. It is a subspace, and $\dim W + \dim W^{\perp} = n$.
+</Definition>
+
+To test whether $\mathbf x$ is in $W^{\perp}$ you only need the vectors of a spanning set: if $\mathbf x$ is orthogonal to $\mathbf w_1, \dots, \mathbf w_k$, it is orthogonal to every combination of them. Put the $\mathbf w_i$ as the **rows** of a matrix $A$. Then the conditions $\mathbf w_i \cdot \mathbf x = 0$ are exactly the equations $A\mathbf x = \mathbf 0$.
+
+<KeyIdea>
+$A\mathbf x = \mathbf 0$ says that $\mathbf x$ is orthogonal to every row of $A$. So the null space is the orthogonal complement of the row space: $(\operatorname{Row} A)^{\perp} = \operatorname{Nul} A$. Applied to $A^{\mathsf T}$, the same fact reads $(\operatorname{Col} A)^{\perp} = \operatorname{Nul} A^{\mathsf T}$. To find $W^{\perp}$, put a spanning set of $W$ in the rows and row reduce.
+</KeyIdea>
+
+This is why the four fundamental subspaces come in perpendicular pairs. In $\mathbb R^3$, the null space of a rank-2 matrix is the line normal to the plane of its rows.
+
+<Callout kind="tip" title="Habits for inner products">
+- The inner product is a **number**. Multiply matching entries, then add all of them.
+- $\lVert \mathbf v \rVert^2 = \mathbf v \cdot \mathbf v$ has no square root. Work with squared lengths as long as you can and take the root at the end.
+- To find $W^{\perp}$, put the spanning vectors of $W$ in the **rows** (not the columns) and solve $A\mathbf x = \mathbf 0$.
+- Check a complement by counting: $\dim W + \dim W^{\perp} = n$, and spot-check one dot product.
+</Callout>
+
+## Worked examples
+
+<WorkedExample title="Normalize and measure">
+Let $\mathbf v = (1, -2, 2, 4)$ and $\mathbf u = (3, 0, 1, 2)$. Find a unit vector in the direction of $\mathbf v$, the distance between $\mathbf u$ and $\mathbf v$, and decide whether they are orthogonal.
+
+<Solution>
+$\lVert \mathbf v \rVert^2 = 1 + 4 + 4 + 16 = 25$, so $\lVert \mathbf v \rVert = 5$ and the unit vector is
+
+$$
+\frac{\mathbf v}{\lVert \mathbf v \rVert} = \left(\tfrac15, -\tfrac25, \tfrac25, \tfrac45\right).
+$$
+
+$\mathbf u - \mathbf v = (2, 2, -1, -2)$, whose squared length is $4 + 4 + 1 + 4 = 13$. So $\operatorname{dist}(\mathbf u, \mathbf v) = \sqrt{13}$.
+
+$\mathbf u \cdot \mathbf v = 3 + 0 + 2 + 8 = 13 \ne 0$, so they are not orthogonal. The angle is $\arccos\dfrac{13}{5\sqrt{14}} \approx 46^\circ$.
+</Solution>
+</WorkedExample>
+
+<WorkedExample title="An orthogonal complement in R^4">
+Let $W = \operatorname{Span}\lbrace (1, 0, 1, 2),\ (0, 1, -1, 1) \rbrace$. Find a basis for $W^{\perp}$.
+
+<Solution>
+Put the spanning vectors in the rows. The matrix is already in reduced echelon form:
+
+$$
+A = \begin{bmatrix} 1 & 0 & 1 & 2 \\ 0 & 1 & -1 & 1 \end{bmatrix}.
+$$
+
+With free variables $x_3 = s$ and $x_4 = t$, the equations give $x_1 = -s - 2t$ and $x_2 = s - t$. So
+
+$$
+W^{\perp} = \operatorname{Nul} A = \operatorname{Span}\lbrace (-1, 1, 1, 0),\ (-2, -1, 0, 1) \rbrace.
+$$
+
+Check one: $(1, 0, 1, 2)\cdot(-2, -1, 0, 1) = -2 + 0 + 0 + 2 = 0$. The dimensions add up, $2 + 2 = 4$.
+</Solution>
+</WorkedExample>
+
+<WorkedExample title="Tellegen's theorem: power balance as orthogonality">
+A circuit has nodes $1$, $2$ and ground. Branch 1 runs from ground into node 1 (the source), branch 2 from node 1 to node 2, branch 3 from node 2 to ground, and branch 4 from node 1 to ground. The node-branch incidence matrix (rows: nodes 1 and 2; $+1$ where a branch leaves the node, $-1$ where it enters) is
+
+$$
+A = \begin{bmatrix} -1 & 1 & 0 & 1 \\ 0 & -1 & 1 & 0 \end{bmatrix}.
+$$
+
+Branch currents are $\mathbf i = (3, 1, 1, 2)$ A and node voltages are $\mathbf e = (10, 4)$ V. Show that the total power absorbed by all branches is zero.
+
+<Solution>
+KCL at every node says $A\mathbf i = \mathbf 0$: here $(-3 + 1 + 2,\ -1 + 1) = (0, 0)$. So $\mathbf i$ is in $\operatorname{Nul} A$.
+
+Each branch voltage is the potential at its tail minus the potential at its head, which is $\mathbf v = A^{\mathsf T}\mathbf e = (-10, 6, 4, 10)$ V. So $\mathbf v$ is in $\operatorname{Col} A^{\mathsf T} = \operatorname{Row} A$.
+
+Row space and null space are orthogonal complements, so $\mathbf v \cdot \mathbf i$ must be $0$:
+
+$$
+\mathbf v \cdot \mathbf i = (-10)(3) + (6)(1) + (4)(1) + (10)(2) = -30 + 6 + 4 + 20 = 0.
+$$
+
+The source delivers $30$ W and the three other branches absorb $6 + 4 + 20 = 30$ W. The proof never used Ohm's law: $\mathbf v^{\mathsf T}\mathbf i = \mathbf e^{\mathsf T}A\mathbf i = 0$ for any element types.
+</Solution>
+</WorkedExample>
+
+<Callout kind="ee" title="Inner products in EE">
+- **RMS and energy.** A signal sampled into $N$ values $\mathbf x$ has energy $\lVert \mathbf x \rVert^2$ and RMS value $\lVert \mathbf x \rVert / \sqrt N$. The distance $\lVert \mathbf x - \mathbf y \rVert$ is the usual error measure between a signal and its model.
+- **Tellegen's theorem.** KCL puts currents in $\operatorname{Nul} A$ and KVL puts branch voltages in $\operatorname{Row} A$, so $\mathbf v \cdot \mathbf i = 0$ in every lumped circuit. Power balance is a statement about orthogonal subspaces.
+- **Power factor.** With sampled voltage and current, $P_{\text{avg}} = \frac1N\,\mathbf v \cdot \mathbf i$, and the cosine of the angle between the two sample vectors is the power factor.
+</Callout>
+
+## Further reading
+
+- Margalit and Rabinoff, *Interactive Linear Algebra*, [§6.1 Dot products and orthogonality](https://textbooks.math.gatech.edu/ila/dot-product.html) and [§6.2 Orthogonal complements](https://textbooks.math.gatech.edu/ila/orthogonal-complements.html).
+- Boyd and Vandenberghe, [*VMLS* ch. 3, norm and distance](https://web.stanford.edu/~boyd/vmls/): RMS value, distance between signals, angle and correlation.
+- Gilbert Strang, [MIT OCW 18.06SC Linear Algebra](https://ocw.mit.edu/courses/18-06sc-linear-algebra-fall-2011/): the session on orthogonal vectors and subspaces.

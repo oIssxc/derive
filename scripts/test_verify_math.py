@@ -385,6 +385,9 @@ case("matrix projection matrix",
 case("matrix least squares line",
      M("least-squares", A=[[1, 0], [1, 1], [1, 2]], b=[6, 0, 0], answer=[5, -3]),
      M("least-squares", A=[[1, 0], [1, 1], [1, 2]], b=[6, 0, 0], answer=[6, -3]))
+case("matrix least squares, rank deficient, minimum norm",
+     M("least-squares", **{"A": [[1, 2], [1, 2], [1, 2]], "b": [4, 6, 8], "answer": ["6/5", "12/5"], "min-norm": True}),
+     M("least-squares", **{"A": [[1, 2], [1, 2], [1, 2]], "b": [4, 6, 8], "answer": [6, 0], "min-norm": True}))
 case("matrix Gram-Schmidt",
      M("orthogonal-basis", vectors=[[1, 1, 0], [1, 0, 1]], answer=[[1, 1, 0], ["1/2", "-1/2", 1]]),
      M("orthogonal-basis", vectors=[[1, 1, 0], [1, 0, 1]], answer=[[1, 0, 1], ["1/2", "-1/2", 1]]))

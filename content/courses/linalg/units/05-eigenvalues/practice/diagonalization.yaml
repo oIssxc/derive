@@ -1,0 +1,385 @@
+topic: linalg.diagonalization
+problems:
+  - id: linalg.diagonalization.p01
+    difficulty: 1
+    statement: 'A matrix has eigenvector $(1, 1)$ with eigenvalue $2$ and eigenvector $(1, 2)$ with eigenvalue $3$. Write $P$ and $D$ and compute $A = PDP^{-1}$.'
+    hints:
+      - >-
+        Eigenvectors go in the columns of $P$, eigenvalues on the diagonal of $D$, in the same order.
+      - >-
+        $\det P = 1$, so $P^{-1} = \begin{bmatrix} 2 & -1 \\ -1 & 1 \end{bmatrix}$.
+    steps:
+      - math: 'P = \begin{bmatrix} 1 & 1 \\ 1 & 2 \end{bmatrix},\quad D = \begin{bmatrix} 2 & 0 \\ 0 & 3 \end{bmatrix}'
+        why: Column order matches eigenvalue order.
+      - math: 'PD = \begin{bmatrix} 2 & 3 \\ 2 & 6 \end{bmatrix}'
+        why: Multiplying by $D$ on the right scales the columns of $P$.
+        check:
+          type: matrix
+          op: equal
+          expr: 'Matrix([[1, 1], [1, 2]])*diag(2, 3)'
+          answer: [[2, 3], [2, 6]]
+      - math: 'A = PDP^{-1} = \begin{bmatrix} 1 & 1 \\ -2 & 4 \end{bmatrix}'
+        why: Multiply by $P^{-1}$. Check $A(1, 1) = (2, 2)$.
+        check:
+          type: matrix
+          op: equal
+          expr: 'Matrix([[1, 1], [1, 2]])*diag(2, 3)*Matrix([[1, 1], [1, 2]]).inv()'
+          answer: [[1, 1], [-2, 4]]
+    answer: '$A = \begin{bmatrix} 1 & 1 \\ -2 & 4 \end{bmatrix}$'
+    commonMistakes:
+      - >-
+        Computing $P^{-1}DP$ instead of $PDP^{-1}$.
+      - >-
+        Writing the eigenvectors as rows of $P$.
+    verify:
+      type: matrix
+      op: diagonalize
+      A: [[1, 1], [-2, 4]]
+      P: [[1, 1], [1, 2]]
+      D: [[2, 0], [0, 3]]
+
+  - id: linalg.diagonalization.p02
+    difficulty: 1
+    statement: 'Let $A = PDP^{-1}$ with $P = \begin{bmatrix} 1 & 1 \\ -1 & 1 \end{bmatrix}$ and $D = \begin{bmatrix} 3 & 0 \\ 0 & 1 \end{bmatrix}$. Compute $A^3$.'
+    hints:
+      - >-
+        $A^3 = PD^3P^{-1}$ and $D^3 = \operatorname{diag}(27, 1)$.
+      - >-
+        $P^{-1} = \tfrac12\begin{bmatrix} 1 & -1 \\ 1 & 1 \end{bmatrix}$.
+    steps:
+      - math: 'PD^3 = \begin{bmatrix} 27 & 1 \\ -27 & 1 \end{bmatrix}'
+        why: Scale the columns of $P$ by $27$ and $1$.
+        check:
+          type: matrix
+          op: equal
+          expr: 'Matrix([[1, 1], [-1, 1]])*diag(27, 1)'
+          answer: [[27, 1], [-27, 1]]
+      - math: 'A^3 = \frac12\begin{bmatrix} 27 & 1 \\ -27 & 1 \end{bmatrix}\begin{bmatrix} 1 & -1 \\ 1 & 1 \end{bmatrix} = \begin{bmatrix} 14 & -13 \\ -13 & 14 \end{bmatrix}'
+        why: Multiply by $P^{-1}$.
+        check:
+          type: matrix
+          op: equal
+          expr: 'Matrix([[1, 1], [-1, 1]])*diag(27, 1)*Matrix([[1, 1], [-1, 1]]).inv()'
+          answer: [[14, -13], [-13, 14]]
+    answer: '$A^3 = \begin{bmatrix} 14 & -13 \\ -13 & 14 \end{bmatrix}$'
+    commonMistakes:
+      - >-
+        Cubing the entries of $A$ instead of the diagonal of $D$.
+      - >-
+        Forgetting the factor $\tfrac12$ in $P^{-1}$.
+    verify:
+      type: matrix
+      op: equal
+      expr: '(Matrix([[1, 1], [-1, 1]])*diag(3, 1)*Matrix([[1, 1], [-1, 1]]).inv())**3'
+      answer: [[14, -13], [-13, 14]]
+
+  - id: linalg.diagonalization.p03
+    difficulty: 1
+    statement: 'Explain why $A = \begin{bmatrix} 3 & 2 \\ 0 & 5 \end{bmatrix}$ is diagonalizable, then diagonalize it.'
+    hints:
+      - >-
+        The matrix is triangular, so its eigenvalues are on the diagonal, and they are distinct.
+      - >-
+        For $\lambda = 5$, $A - 5I = \begin{bmatrix} -2 & 2 \\ 0 & 0 \end{bmatrix}$.
+    steps:
+      - math: '\lambda = 3,\ 5 \text{ (distinct)}'
+        why: Two distinct eigenvalues for a $2 \times 2$ matrix guarantee two independent eigenvectors.
+        check:
+          type: eigen
+          matrix: [['3', '2'], ['0', '5']]
+          eigenvalues: ['3', '5']
+          eigenvectors:
+            - {value: '3', vector: ['1', '0']}
+            - {value: '5', vector: ['1', '1']}
+      - math: 'E_3 = \operatorname{Span}\lbrace (1, 0) \rbrace,\quad E_5 = \operatorname{Span}\lbrace (1, 1) \rbrace'
+        why: '$A - 3I = \begin{bmatrix} 0 & 2 \\ 0 & 2 \end{bmatrix}$ forces $x_2 = 0$; $A - 5I$ forces $x_1 = x_2$.'
+      - math: 'P = \begin{bmatrix} 1 & 1 \\ 0 & 1 \end{bmatrix},\quad D = \begin{bmatrix} 3 & 0 \\ 0 & 5 \end{bmatrix}'
+        why: Pair each eigenvector with its eigenvalue.
+    answer: 'Distinct eigenvalues $3$ and $5$, so it is diagonalizable: $P = \begin{bmatrix} 1 & 1 \\ 0 & 1 \end{bmatrix}$, $D = \begin{bmatrix} 3 & 0 \\ 0 & 5 \end{bmatrix}$.'
+    commonMistakes:
+      - >-
+        Thinking a triangular matrix is already diagonal; the $2$ above the diagonal matters for the eigenvectors.
+      - >-
+        Using $(0, 1)$ for $\lambda = 5$; check $A(0, 1) = (2, 5)$, which is not a multiple of $(0, 1)$.
+    verify:
+      type: matrix
+      op: diagonalize
+      A: [[3, 2], [0, 5]]
+      P: [[1, 1], [0, 1]]
+      D: [[3, 0], [0, 5]]
+
+  - id: linalg.diagonalization.p04
+    difficulty: 2
+    statement: 'Diagonalize $A = \begin{bmatrix} 1 & 2 \\ 4 & 3 \end{bmatrix}$.'
+    hints:
+      - >-
+        $T = 4$, $D = 3 - 8 = -5$, so $\lambda = 5, -1$.
+      - >-
+        Row reduce $A - 5I$ and $A + I$.
+    steps:
+      - math: '\lambda^2 - 4\lambda - 5 = (\lambda - 5)(\lambda + 1)'
+        why: Characteristic equation.
+        check:
+          type: eigen
+          matrix: [['1', '2'], ['4', '3']]
+          eigenvalues: ['5', '-1']
+      - math: 'A - 5I = \begin{bmatrix} -4 & 2 \\ 4 & -2 \end{bmatrix} \Rightarrow \mathbf v_1 = \begin{bmatrix} 1 \\ 2 \end{bmatrix};\quad A + I = \begin{bmatrix} 2 & 2 \\ 4 & 4 \end{bmatrix} \Rightarrow \mathbf v_2 = \begin{bmatrix} 1 \\ -1 \end{bmatrix}'
+        why: '$-4x_1 + 2x_2 = 0$ gives $x_2 = 2x_1$; $2x_1 + 2x_2 = 0$ gives $x_2 = -x_1$.'
+        check:
+          type: matrix
+          op: basis
+          space: eigen
+          A: [[1, 2], [4, 3]]
+          value: 5
+          answer: [[1, 2]]
+      - math: 'P = \begin{bmatrix} 1 & 1 \\ 2 & -1 \end{bmatrix},\quad D = \begin{bmatrix} 5 & 0 \\ 0 & -1 \end{bmatrix}'
+        why: Check $AP = \begin{bmatrix} 5 & -1 \\ 10 & 1 \end{bmatrix} = PD$.
+        check:
+          type: matrix
+          op: diagonalize
+          A: [[1, 2], [4, 3]]
+          P: [[1, 1], [2, -1]]
+          D: [[5, 0], [0, -1]]
+    answer: '$P = \begin{bmatrix} 1 & 1 \\ 2 & -1 \end{bmatrix}$, $D = \begin{bmatrix} 5 & 0 \\ 0 & -1 \end{bmatrix}$ (other orders and scalings also work).'
+    commonMistakes:
+      - >-
+        Listing $D = \operatorname{diag}(-1, 5)$ while keeping $P$ in the order $\mathbf v_1, \mathbf v_2$.
+      - >-
+        Reading the eigenvector from a row of $A - \lambda I$ directly, giving $(-4, 2)$ instead of a vector perpendicular to that row.
+    verify:
+      type: matrix
+      op: diagonalize
+      A: [[1, 2], [4, 3]]
+      P: [[1, 1], [2, -1]]
+      D: [[5, 0], [0, -1]]
+
+  - id: linalg.diagonalization.p05
+    difficulty: 2
+    statement: 'Is $A = \begin{bmatrix} 2 & 0 & 0 \\ 1 & 2 & 0 \\ 0 & 0 & 3 \end{bmatrix}$ diagonalizable? Justify by computing eigenspace dimensions.'
+    hints:
+      - >-
+        The matrix is triangular: $\lambda = 2$ (twice) and $3$.
+      - >-
+        Find $\operatorname{rank}(A - 2I)$; the eigenspace dimension is $3$ minus that rank.
+    steps:
+      - math: 'A - 2I = \begin{bmatrix} 0 & 0 & 0 \\ 1 & 0 & 0 \\ 0 & 0 & 1 \end{bmatrix},\quad \operatorname{rank} = 2'
+        why: Two nonzero rows, clearly independent.
+      - math: '\dim E_2 = 3 - 2 = 1 < 2'
+        why: The eigenspace is smaller than the algebraic multiplicity; it is spanned by $(0, 1, 0)$.
+        check:
+          type: matrix
+          op: basis
+          space: eigen
+          A: [[2, 0, 0], [1, 2, 0], [0, 0, 3]]
+          value: 2
+          answer: [[0, 1, 0]]
+      - math: '\dim E_2 + \dim E_3 = 1 + 1 = 2 < 3'
+        why: Only two independent eigenvectors in $\mathbb R^3$, so no invertible $P$ exists.
+    answer: 'No. $\lambda = 2$ has algebraic multiplicity $2$ but $\dim E_2 = 1$, so there are only two independent eigenvectors.'
+    commonMistakes:
+      - >-
+        Saying yes because every eigenvalue is real; real eigenvalues are not enough.
+      - >-
+        Concluding no just because an eigenvalue repeats; you must check the eigenspace dimension.
+    verify:
+      type: matrix
+      op: diagonalize
+      A: [[2, 0, 0], [1, 2, 0], [0, 0, 3]]
+      answer: none
+
+  - id: linalg.diagonalization.p06
+    difficulty: 2
+    statement: 'Diagonalize $A = \begin{bmatrix} 3 & 1 & 1 \\ 0 & 2 & 0 \\ 1 & 1 & 3 \end{bmatrix}$, given that its characteristic polynomial is $(2 - \lambda)^2(4 - \lambda)$.'
+    hints:
+      - >-
+        $A - 2I = \begin{bmatrix} 1 & 1 & 1 \\ 0 & 0 & 0 \\ 1 & 1 & 1 \end{bmatrix}$ has rank $1$.
+      - >-
+        For $\lambda = 4$, row reduce $A - 4I$.
+    steps:
+      - math: 'E_2:\ x_1 + x_2 + x_3 = 0 \Rightarrow \lbrace (-1, 1, 0), (-1, 0, 1) \rbrace'
+        why: Rank $1$ leaves two free variables, matching the multiplicity $2$.
+        check:
+          type: matrix
+          op: basis
+          space: eigen
+          A: [[3, 1, 1], [0, 2, 0], [1, 1, 3]]
+          value: 2
+          answer: [[-1, 1, 0], [-1, 0, 1]]
+      - math: 'A - 4I = \begin{bmatrix} -1 & 1 & 1 \\ 0 & -2 & 0 \\ 1 & 1 & -1 \end{bmatrix} \Rightarrow E_4 = \operatorname{Span}\lbrace (1, 0, 1) \rbrace'
+        why: Row 2 gives $x_2 = 0$, then row 1 gives $x_1 = x_3$.
+        check:
+          type: matrix
+          op: basis
+          space: eigen
+          A: [[3, 1, 1], [0, 2, 0], [1, 1, 3]]
+          value: 4
+          answer: [[1, 0, 1]]
+      - math: 'P = \begin{bmatrix} -1 & -1 & 1 \\ 1 & 0 & 0 \\ 0 & 1 & 1 \end{bmatrix},\quad D = \begin{bmatrix} 2 & 0 & 0 \\ 0 & 2 & 0 \\ 0 & 0 & 4 \end{bmatrix}'
+        why: Three independent eigenvectors, so $A = PDP^{-1}$.
+    answer: '$P = \begin{bmatrix} -1 & -1 & 1 \\ 1 & 0 & 0 \\ 0 & 1 & 1 \end{bmatrix}$, $D = \operatorname{diag}(2, 2, 4)$.'
+    commonMistakes:
+      - >-
+        Putting only one eigenvector for $\lambda = 2$ into $P$, which leaves $P$ with two columns.
+      - >-
+        Using $(1, 0, -1)$ for $\lambda = 4$; check $A(1, 0, -1) = (2, 0, -2)$, which belongs to $\lambda = 2$.
+    verify:
+      type: matrix
+      op: diagonalize
+      A: [[3, 1, 1], [0, 2, 0], [1, 1, 3]]
+      P: [[-1, -1, 1], [1, 0, 0], [0, 1, 1]]
+      D: [[2, 0, 0], [0, 2, 0], [0, 0, 4]]
+
+  - id: linalg.diagonalization.p07
+    difficulty: 2
+    statement: 'Two coupled RC nodes obey $\mathbf v^{\prime} = A\mathbf v$ with $A = \begin{bmatrix} -3 & 1 \\ 1 & -3 \end{bmatrix}$ (in units of $1/RC$). Diagonalize $A$. Which combination of node voltages decays at each rate?'
+    hints:
+      - >-
+        Try the common mode $(1, 1)$ and the differential mode $(1, -1)$.
+      - >-
+        $A(1, 1) = (-2, -2)$.
+    steps:
+      - math: 'A\begin{bmatrix} 1 \\ 1 \end{bmatrix} = -2\begin{bmatrix} 1 \\ 1 \end{bmatrix},\quad A\begin{bmatrix} 1 \\ -1 \end{bmatrix} = -4\begin{bmatrix} 1 \\ -1 \end{bmatrix}'
+        why: Eigenvalues $-2$ and $-4$; their sum is $-6 = \operatorname{tr} A$.
+        check:
+          type: eigen
+          matrix: [['-3', '1'], ['1', '-3']]
+          eigenvalues: ['-2', '-4']
+          eigenvectors:
+            - {value: '-2', vector: ['1', '1']}
+            - {value: '-4', vector: ['1', '-1']}
+      - math: 'P = \begin{bmatrix} 1 & 1 \\ 1 & -1 \end{bmatrix},\quad D = \begin{bmatrix} -2 & 0 \\ 0 & -4 \end{bmatrix}'
+        why: Columns are the eigenvectors in eigenvalue order.
+    answer: '$P = \begin{bmatrix} 1 & 1 \\ 1 & -1 \end{bmatrix}$, $D = \operatorname{diag}(-2, -4)$. The common mode $\tfrac12(v_1 + v_2)$ decays like $e^{-2t}$; the differential mode $\tfrac12(v_1 - v_2)$ decays faster, like $e^{-4t}$.'
+    commonMistakes:
+      - >-
+        Saying the individual voltages $v_1$ and $v_2$ decay at separate rates; it is their sum and difference that decouple.
+      - >-
+        Matching $-4$ with the common mode; equal voltages put no current through the coupling resistor, so that mode is slower.
+    verify:
+      type: matrix
+      op: diagonalize
+      A: [[-3, 1], [1, -3]]
+      P: [[1, 1], [1, -1]]
+      D: [[-2, 0], [0, -4]]
+
+  - id: linalg.diagonalization.p08
+    difficulty: 3
+    statement: 'A discrete-time signal obeys $y_{k+1} = 3y_k - 2y_{k-1}$. With state $\mathbf x_k = (y_k, y_{k-1})$ this is $\mathbf x_{k+1} = A\mathbf x_k$, $A = \begin{bmatrix} 3 & -2 \\ 1 & 0 \end{bmatrix}$. Diagonalize $A$ and find a formula for $A^k$.'
+    hints:
+      - >-
+        $T = 3$, $D = 2$, so $\lambda = 1, 2$.
+      - >-
+        Eigenvectors $(1, 1)$ and $(2, 1)$. $P^{-1} = \begin{bmatrix} -1 & 2 \\ 1 & -1 \end{bmatrix}$.
+    steps:
+      - math: 'P = \begin{bmatrix} 1 & 2 \\ 1 & 1 \end{bmatrix},\quad D = \begin{bmatrix} 1 & 0 \\ 0 & 2 \end{bmatrix}'
+        why: '$A - I = \begin{bmatrix} 2 & -2 \\ 1 & -1 \end{bmatrix}$ gives $(1, 1)$; $A - 2I = \begin{bmatrix} 1 & -2 \\ 1 & -2 \end{bmatrix}$ gives $(2, 1)$.'
+        check:
+          type: matrix
+          op: diagonalize
+          A: [[3, -2], [1, 0]]
+          P: [[1, 2], [1, 1]]
+          D: [[1, 0], [0, 2]]
+      - math: 'A^k = \begin{bmatrix} 1 & 2^{k+1} \\ 1 & 2^k \end{bmatrix}\begin{bmatrix} -1 & 2 \\ 1 & -1 \end{bmatrix} = \begin{bmatrix} 2^{k+1} - 1 & 2 - 2^{k+1} \\ 2^k - 1 & 2 - 2^k \end{bmatrix}'
+        why: '$PD^k$ scales the second column of $P$ by $2^k$; then multiply by $P^{-1}$. At $k = 1$ this gives back $A$.'
+        check:
+          type: matrix
+          op: equal
+          expr: 'Matrix([[1, 2], [1, 1]])*diag(1, 2**k)*Matrix([[1, 2], [1, 1]]).inv()'
+          answer: [['2**(k + 1) - 1', '2 - 2**(k + 1)'], ['2**k - 1', '2 - 2**k']]
+    answer: '$A^k = \begin{bmatrix} 2^{k+1} - 1 & 2 - 2^{k+1} \\ 2^k - 1 & 2 - 2^k \end{bmatrix}$'
+    commonMistakes:
+      - >-
+        Writing $A^k$ with entries $3^k$ and $(-2)^k$, raising the entries of $A$ to the power.
+      - >-
+        Using $P^{-1}D^kP$ instead of $PD^kP^{-1}$; check the result at $k = 1$.
+    verify:
+      type: matrix
+      op: equal
+      expr: 'Matrix([[3, -2], [1, 0]])**5'
+      answer: [[63, -62], [31, -30]]
+
+  - id: linalg.diagonalization.p09
+    difficulty: 3
+    statement: 'A balanced three-phase line has impedance matrix $Z = \begin{bmatrix} 5 & 1 & 1 \\ 1 & 5 & 1 \\ 1 & 1 & 5 \end{bmatrix}\ \Omega$. Diagonalize $Z$, and explain why this turns the coupled three-phase problem into three uncoupled ones.'
+    hints:
+      - >-
+        Each row sums to $7$, so $(1, 1, 1)$ is an eigenvector.
+      - >-
+        $Z - 4I$ is the all-ones matrix.
+    steps:
+      - math: 'Z\begin{bmatrix} 1 \\ 1 \\ 1 \end{bmatrix} = 7\begin{bmatrix} 1 \\ 1 \\ 1 \end{bmatrix}'
+        why: Equal row sums.
+      - math: 'E_4 = \lbrace \mathbf i : i_1 + i_2 + i_3 = 0 \rbrace = \operatorname{Span}\lbrace (1, -1, 0), (1, 0, -1) \rbrace'
+        why: The all-ones matrix has rank $1$, so $\dim E_4 = 2$.
+        check:
+          type: matrix
+          op: basis
+          space: eigen
+          A: [[5, 1, 1], [1, 5, 1], [1, 1, 5]]
+          value: 4
+          answer: [[1, -1, 0], [1, 0, -1]]
+      - math: 'P = \begin{bmatrix} 1 & 1 & 1 \\ 1 & -1 & 0 \\ 1 & 0 & -1 \end{bmatrix},\quad D = \begin{bmatrix} 7 & 0 & 0 \\ 0 & 4 & 0 \\ 0 & 0 & 4 \end{bmatrix}'
+        why: Three independent eigenvectors.
+        check:
+          type: matrix
+          op: diagonalize
+          A: [[5, 1, 1], [1, 5, 1], [1, 1, 5]]
+          P: [[1, 1, 1], [1, -1, 0], [1, 0, -1]]
+          D: [[7, 0, 0], [0, 4, 0], [0, 0, 4]]
+    answer: '$P = \begin{bmatrix} 1 & 1 & 1 \\ 1 & -1 & 0 \\ 1 & 0 & -1 \end{bmatrix}$, $D = \operatorname{diag}(7, 4, 4)$. In the coordinates $\mathbf y = P^{-1}\mathbf i$, $\mathbf v = Z\mathbf i$ becomes $P^{-1}\mathbf v = D\mathbf y$: each component sees a single impedance ($7\ \Omega$ for the zero-sequence pattern, $4\ \Omega$ for the two zero-sum patterns), so each can be solved alone.'
+    commonMistakes:
+      - >-
+        Stopping at one vector for $\lambda = 4$; its multiplicity is $2$ and so is its eigenspace.
+      - >-
+        Concluding $Z$ is not diagonalizable because $4$ repeats. Symmetric matrices are always diagonalizable.
+    verify:
+      type: matrix
+      op: diagonalize
+      A: [[5, 1, 1], [1, 5, 1], [1, 1, 5]]
+      P: [[1, 1, 1], [1, -1, 0], [1, 0, -1]]
+      D: [[7, 0, 0], [0, 4, 0], [0, 0, 4]]
+
+  - id: linalg.diagonalization.p10
+    difficulty: 3
+    statement: 'For which values of $h$ is $A = \begin{bmatrix} 2 & h & 1 \\ 0 & 2 & 3 \\ 0 & 0 & 5 \end{bmatrix}$ diagonalizable?'
+    hints:
+      - >-
+        The eigenvalues are $2, 2, 5$. Only $\lambda = 2$ can cause trouble.
+      - >-
+        Find $\operatorname{rank}(A - 2I)$ when $h \ne 0$ and when $h = 0$.
+    steps:
+      - math: 'A - 2I = \begin{bmatrix} 0 & h & 1 \\ 0 & 0 & 3 \\ 0 & 0 & 3 \end{bmatrix}'
+        why: Subtract $2$ on the diagonal.
+      - math: 'h \ne 0:\ \operatorname{rank} = 2,\ \dim E_2 = 1 < 2'
+        why: Rows $(0, h, 1)$ and $(0, 0, 3)$ are independent, so there is only one free variable and $A$ is not diagonalizable.
+        check:
+          type: matrix
+          op: diagonalize
+          A: [[2, 1, 1], [0, 2, 3], [0, 0, 5]]
+          answer: none
+      - math: 'h = 0:\ \operatorname{rank} = 1,\ \dim E_2 = 2'
+        why: All rows are multiples of $(0, 0, 1)$, so $E_2 = \operatorname{Span}\lbrace (1, 0, 0), (0, 1, 0) \rbrace$ and, with $E_5$, there are three independent eigenvectors.
+        check:
+          type: matrix
+          op: diagonalize
+          A: [[2, 0, 1], [0, 2, 3], [0, 0, 5]]
+          P: [[1, 0, 1], [0, 1, 3], [0, 0, 3]]
+          D: [[2, 0, 0], [0, 2, 0], [0, 0, 5]]
+    answer: 'Only for $h = 0$.'
+    commonMistakes:
+      - >-
+        Answering for every $h$ because the eigenvalues do not depend on $h$; the eigenvectors do.
+      - >-
+        Looking at $\lambda = 5$; an eigenvalue of multiplicity $1$ always has a one-dimensional eigenspace and never causes trouble.
+    verify:
+      type: multi
+      parts:
+        - type: matrix
+          op: diagonalize
+          A: [[2, 1, 1], [0, 2, 3], [0, 0, 5]]
+          answer: none
+        - type: matrix
+          op: diagonalize
+          A: [[2, 0, 1], [0, 2, 3], [0, 0, 5]]
+          P: [[1, 0, 1], [0, 1, 3], [0, 0, 3]]
+          D: [[2, 0, 0], [0, 2, 0], [0, 0, 5]]

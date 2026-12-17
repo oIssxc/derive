@@ -1,9 +1,164 @@
 ---
 id: linalg.symmetric-matrices
 title: Symmetric matrices and the spectral theorem
-status: planned
+status: ready
 prerequisites:
   - linalg.diagonalization
   - linalg.orthogonal-sets
 estMinutes: 30
+description: A real symmetric matrix always has real eigenvalues and perpendicular eigenvectors, so it can be diagonalized by an orthogonal matrix and written as a sum of rank-1 projections.
+summary:
+  - label: Symmetric
+    tex: 'A^{\mathsf T} = A'
+  - label: Orthogonal eigenvectors
+    tex: 'A\mathbf u_1 = \lambda_1\mathbf u_1,\ A\mathbf u_2 = \lambda_2\mathbf u_2,\ \lambda_1 \ne \lambda_2 \Rightarrow \mathbf u_1 \cdot \mathbf u_2 = 0'
+  - label: Spectral theorem
+    tex: 'A = PDP^{\mathsf T},\quad P^{\mathsf T}P = I'
+  - label: Spectral decomposition
+    tex: 'A = \lambda_1\mathbf u_1\mathbf u_1^{\mathsf T} + \cdots + \lambda_n\mathbf u_n\mathbf u_n^{\mathsf T}'
 ---
+
+## Why symmetric matrices are special
+
+A matrix is **symmetric** when $A^{\mathsf T} = A$: the entry in row $i$, column $j$ equals the entry in row $j$, column $i$. These matrices are not rare curiosities. They show up whenever an influence goes both ways with the same strength:
+
+- the conductance matrix of a resistor network (a resistor between nodes 1 and 2 couples node 1 to node 2 exactly as much as node 2 to node 1),
+- the stiffness matrix of masses joined by springs,
+- the covariance matrix of a set of sensor readings,
+- $A^{\mathsf T}A$ for any matrix $A$, which you met in least squares.
+
+In the eigenvalue unit, a general matrix could have complex eigenvalues, too few eigenvectors, or eigenvectors at awkward angles. A symmetric matrix has none of these problems. Its eigenvalues are real, and its eigenvectors can always be chosen **perpendicular**.
+
+Try it below. For the symmetric matrix $\begin{bmatrix} 2 & 1 \\ 1 & 2 \end{bmatrix}$ the two eigen-directions are at right angles, and the unit circle is mapped to an ellipse whose axes are exactly those directions. Switch to a non-symmetric preset and the eigen-directions lean toward each other.
+
+<EigenExplorer preset="symmetric" />
+
+## Eigenvectors of different eigenvalues are orthogonal
+
+<Theorem name="Orthogonal eigenvectors">
+If $A$ is symmetric and $\mathbf v_1, \mathbf v_2$ are eigenvectors for **different** eigenvalues $\lambda_1 \ne \lambda_2$, then $\mathbf v_1 \cdot \mathbf v_2 = 0$.
+</Theorem>
+
+The proof is short and worth knowing. Compute $\lambda_1(\mathbf v_1 \cdot \mathbf v_2)$ two ways. Using $A\mathbf v_1 = \lambda_1\mathbf v_1$ and $A^{\mathsf T} = A$,
+
+$$
+\lambda_1\,\mathbf v_1^{\mathsf T}\mathbf v_2 = (A\mathbf v_1)^{\mathsf T}\mathbf v_2 = \mathbf v_1^{\mathsf T}A^{\mathsf T}\mathbf v_2 = \mathbf v_1^{\mathsf T}A\mathbf v_2 = \lambda_2\,\mathbf v_1^{\mathsf T}\mathbf v_2.
+$$
+
+So $(\lambda_1 - \lambda_2)\,\mathbf v_1 \cdot \mathbf v_2 = 0$, and since $\lambda_1 \ne \lambda_2$ the dot product is zero. The only place symmetry was used is $A^{\mathsf T} = A$ in the middle. A similar argument with complex conjugates shows that every eigenvalue of a real symmetric matrix is real.
+
+## The spectral theorem
+
+<Definition term="Orthogonally diagonalizable">
+A square matrix $A$ is **orthogonally diagonalizable** if $A = PDP^{\mathsf T}$ where $D$ is diagonal and $P$ is an orthogonal matrix ($P^{\mathsf T}P = I$, so $P^{-1} = P^{\mathsf T}$). The columns of $P$ are then an orthonormal basis of eigenvectors.
+</Definition>
+
+<Theorem name="Spectral theorem for real symmetric matrices">
+An $n \times n$ real matrix is orthogonally diagonalizable **if and only if** it is symmetric. In that case all its eigenvalues are real, each eigenspace has dimension equal to the multiplicity of its eigenvalue, and eigenspaces of different eigenvalues are orthogonal.
+</Theorem>
+
+One direction is easy: if $A = PDP^{\mathsf T}$, then $A^{\mathsf T} = (P^{\mathsf T})^{\mathsf T}D^{\mathsf T}P^{\mathsf T} = PDP^{\mathsf T} = A$. The other direction is the deep part: symmetry guarantees enough eigenvectors, even when an eigenvalue repeats.
+
+The recipe for orthogonal diagonalization:
+
+1. Find the eigenvalues (they are real).
+2. For each eigenvalue, find a basis of its eigenspace.
+3. If an eigenspace has dimension 2 or more, run Gram-Schmidt **inside that eigenspace**. Vectors from different eigenspaces are already orthogonal.
+4. Normalize every vector, and use them as the columns of $P$, in the same order as the eigenvalues on the diagonal of $D$.
+
+## The spectral decomposition
+
+Write $P = \begin{bmatrix} \mathbf u_1 & \cdots & \mathbf u_n \end{bmatrix}$. Multiplying out $PDP^{\mathsf T}$ column by row gives
+
+$$
+A = \lambda_1\mathbf u_1\mathbf u_1^{\mathsf T} + \lambda_2\mathbf u_2\mathbf u_2^{\mathsf T} + \cdots + \lambda_n\mathbf u_n\mathbf u_n^{\mathsf T}.
+$$
+
+Each $\mathbf u_i\mathbf u_i^{\mathsf T}$ is the projection matrix onto the line through $\mathbf u_i$. So a symmetric matrix acts on $\mathbf x$ by splitting it into perpendicular components along the eigenvectors, scaling each component by its eigenvalue, and adding them back up:
+
+$$
+A\mathbf x = \lambda_1(\mathbf u_1 \cdot \mathbf x)\,\mathbf u_1 + \cdots + \lambda_n(\mathbf u_n \cdot \mathbf x)\,\mathbf u_n.
+$$
+
+<KeyIdea>
+A symmetric matrix is a pure stretch along $n$ perpendicular axes, with no rotation or shear. Powers, inverses and other functions of $A$ act on each axis separately: $A^k = \sum \lambda_i^k\mathbf u_i\mathbf u_i^{\mathsf T}$, and $A^{-1} = \sum \lambda_i^{-1}\mathbf u_i\mathbf u_i^{\mathsf T}$ when no $\lambda_i$ is zero.
+</KeyIdea>
+
+<Callout kind="tip" title="Habits for symmetric matrices">
+- Check $A^{\mathsf T} = A$ first. Only then can you count on perpendicular eigenvectors.
+- Once you have one eigenvector of a $2 \times 2$ symmetric matrix, the other is just a perpendicular vector: $(a, b) \to (-b, a)$.
+- For a repeated eigenvalue, the eigenvectors that row reduction hands you are usually **not** orthogonal. Gram-Schmidt them within the eigenspace.
+- Normalize before writing $P$. With unnormalized columns, $P^{-1} \ne P^{\mathsf T}$.
+</Callout>
+
+## Worked examples
+
+<WorkedExample title="A 2 by 2 orthogonal diagonalization">
+Orthogonally diagonalize $A = \begin{bmatrix} 6 & -2 \\ -2 & 9 \end{bmatrix}$.
+
+<Solution>
+The characteristic polynomial is $\lambda^2 - 15\lambda + 50 = (\lambda - 5)(\lambda - 10)$, so $\lambda = 5, 10$.
+
+For $\lambda = 5$: $A - 5I = \begin{bmatrix} 1 & -2 \\ -2 & 4 \end{bmatrix}$, so $x_1 = 2x_2$ and $\mathbf v_1 = (2, 1)$. For $\lambda = 10$ we do not need to row reduce: the eigenvector must be perpendicular to $(2, 1)$, so $\mathbf v_2 = (-1, 2)$. Check: $A(-1, 2) = (-10, 20)$.
+
+Both vectors have length $\sqrt5$. So
+
+$$
+P = \frac{1}{\sqrt5}\begin{bmatrix} 2 & -1 \\ 1 & 2 \end{bmatrix}, \qquad D = \begin{bmatrix} 5 & 0 \\ 0 & 10 \end{bmatrix}, \qquad A = PDP^{\mathsf T}.
+$$
+</Solution>
+</WorkedExample>
+
+<WorkedExample title="A repeated eigenvalue in 3 by 3">
+Orthogonally diagonalize $A = \begin{bmatrix} 2 & 1 & 1 \\ 1 & 2 & 1 \\ 1 & 1 & 2 \end{bmatrix}$.
+
+<Solution>
+Every row sums to $4$, so $(1, 1, 1)$ is an eigenvector with $\lambda = 4$. The trace is $6$ and $A - I$ is the all-ones matrix, which has rank 1, so $\lambda = 1$ has a 2-dimensional eigenspace: the plane $x_1 + x_2 + x_3 = 0$. The eigenvalues are $4, 1, 1$.
+
+Row reduction gives the eigenspace basis $(-1, 1, 0)$ and $(-1, 0, 1)$. These are not orthogonal (their dot product is $1$), so apply Gram-Schmidt:
+
+$$
+\mathbf w_2 = (-1, 0, 1) - \frac{1}{2}(-1, 1, 0) = \left(-\tfrac12, -\tfrac12, 1\right) \sim (-1, -1, 2).
+$$
+
+Both are automatically perpendicular to $(1, 1, 1)$, which lives in a different eigenspace. Normalize:
+
+$$
+P = \begin{bmatrix} \frac{1}{\sqrt3} & -\frac{1}{\sqrt2} & -\frac{1}{\sqrt6} \\ \frac{1}{\sqrt3} & \frac{1}{\sqrt2} & -\frac{1}{\sqrt6} \\ \frac{1}{\sqrt3} & 0 & \frac{2}{\sqrt6} \end{bmatrix}, \qquad D = \begin{bmatrix} 4 & 0 & 0 \\ 0 & 1 & 0 \\ 0 & 0 & 1 \end{bmatrix}.
+$$
+</Solution>
+</WorkedExample>
+
+<WorkedExample title="Common and differential modes of a resistor network">
+Two nodes are each tied to ground through a $\frac13\ \Omega$ resistor (conductance $3$ S), and to each other through a $1\ \Omega$ resistor ($1$ S). Nodal analysis gives $G\mathbf v = \mathbf i$ with
+
+$$
+G = \begin{bmatrix} 4 & -1 \\ -1 & 4 \end{bmatrix}.
+$$
+
+Use the spectral decomposition to find the node voltages when $2$ A is injected into node 1 and nothing into node 2.
+
+<Solution>
+$G$ is symmetric. Its eigenvectors are the **common mode** $\mathbf u_1 = \frac{1}{\sqrt2}(1, 1)$ with $\lambda_1 = 3$ (both nodes at the same voltage, so only the ground resistors carry current) and the **differential mode** $\mathbf u_2 = \frac{1}{\sqrt2}(1, -1)$ with $\lambda_2 = 5$ (the coupling resistor adds its conductance).
+
+Since $G^{-1} = \frac13\mathbf u_1\mathbf u_1^{\mathsf T} + \frac15\mathbf u_2\mathbf u_2^{\mathsf T}$,
+
+$$
+\mathbf v = \frac{\mathbf u_1 \cdot \mathbf i}{3}\,\mathbf u_1 + \frac{\mathbf u_2 \cdot \mathbf i}{5}\,\mathbf u_2 = \frac13(1, 1) + \frac15(1, -1) = \left(\tfrac{8}{15}, \tfrac{2}{15}\right)\ \text{V}.
+$$
+
+Check: $G\mathbf v = \left(\frac{32 - 2}{15}, \frac{-8 + 8}{15}\right) = (2, 0)$. The injected current splits into a common-mode part, which sees conductance $3$ S, and a differential part, which sees $5$ S.
+</Solution>
+</WorkedExample>
+
+<Callout kind="ee" title="Symmetric matrices in EE and physics">
+- **Nodal analysis.** A network of resistors (no dependent sources) always has a symmetric, positive definite conductance matrix. Its eigenvectors are the network's natural voltage patterns, and that symmetry is the matrix form of reciprocity.
+- **Normal modes.** Masses on springs, or coupled LC tanks, give $\ddot{\mathbf x} = -K\mathbf x$ with $K$ symmetric. The orthogonal eigenvectors are the normal modes, and $\omega_i = \sqrt{\lambda_i}$ are the natural frequencies.
+- **Principal stresses and inertia.** The stress tensor and the inertia tensor are symmetric. Their eigenvectors are the principal axes, where shear vanishes or a body spins without wobble.
+</Callout>
+
+## Further reading
+
+- Margalit and Rabinoff, *Interactive Linear Algebra*, [§5.4 Diagonalization](https://textbooks.math.gatech.edu/ila/diagonalization.html) and [§6.4 Orthogonal sets](https://textbooks.math.gatech.edu/ila/orthogonal-sets.html).
+- Gilbert Strang, [MIT OCW 18.06SC Linear Algebra](https://ocw.mit.edu/courses/18-06sc-linear-algebra-fall-2011/): the session on symmetric matrices and positive definiteness.
+- Boyd and Vandenberghe, [*VMLS* ch. 10, matrix multiplication (Gram matrices and outer products)](https://web.stanford.edu/~boyd/vmls/).

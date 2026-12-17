@@ -1,0 +1,376 @@
+topic: linalg.svd
+problems:
+  - id: linalg.svd.p01
+    difficulty: 1
+    statement: 'Find an SVD of $A = \begin{bmatrix} 3 & 0 \\ 0 & -2 \end{bmatrix}$.'
+    hints:
+      - >-
+        $A^{\mathsf T}A = \begin{bmatrix} 9 & 0 \\ 0 & 4 \end{bmatrix}$, so the singular values are $3$ and $2$.
+      - >-
+        Take $V = I$. Then $\mathbf u_i = A\mathbf v_i/\sigma_i$; the minus sign ends up in $U$.
+    steps:
+      - math: '\sigma_1 = \sqrt9 = 3,\quad \sigma_2 = \sqrt4 = 2'
+        why: Square roots of the eigenvalues of $A^{\mathsf T}A$. Singular values are never negative.
+        check:
+          type: matrix
+          op: equal
+          mats: {A: [[3, 0], [0, -2]]}
+          expr: 'A.T*A'
+          answer: [[9, 0], [0, 4]]
+      - math: '\mathbf u_1 = \tfrac13 A\mathbf e_1 = (1, 0),\qquad \mathbf u_2 = \tfrac12 A\mathbf e_2 = (0, -1)'
+        why: The left singular vectors absorb the sign.
+    answer: '$A = \begin{bmatrix} 1 & 0 \\ 0 & -1 \end{bmatrix}\begin{bmatrix} 3 & 0 \\ 0 & 2 \end{bmatrix}\begin{bmatrix} 1 & 0 \\ 0 & 1 \end{bmatrix}^{\mathsf T}$, singular values $3$ and $2$.'
+    commonMistakes:
+      - >-
+        Writing $\sigma_2 = -2$. Singular values are lengths, so they are nonnegative.
+      - >-
+        Taking $U = V = I$, which gives $\Sigma = A$ with a negative entry; the sign must move into $U$ or $V$.
+    verify:
+      type: matrix
+      op: svd
+      A: [[3, 0], [0, -2]]
+      answer: [3, 2]
+      U: [[1, 0], [0, -1]]
+      S: [[3, 0], [0, 2]]
+      V: [[1, 0], [0, 1]]
+
+  - id: linalg.svd.p02
+    difficulty: 1
+    statement: 'Find the singular values of the symmetric matrix $A = \begin{bmatrix} 1 & 2 \\ 2 & 1 \end{bmatrix}$. How do they relate to its eigenvalues?'
+    hints:
+      - >-
+        The eigenvalues of $A$ are $3$ and $-1$.
+      - >-
+        For symmetric $A$, $A^{\mathsf T}A = A^2$, whose eigenvalues are the squares $\lambda^2$.
+    steps:
+      - math: 'A^{\mathsf T}A = A^2 = \begin{bmatrix} 5 & 4 \\ 4 & 5 \end{bmatrix},\quad \text{eigenvalues } 9,\ 1'
+        why: Row sums $9$, trace $10$.
+        check:
+          type: matrix
+          op: equal
+          mats: {A: [[1, 2], [2, 1]]}
+          expr: 'A.T*A'
+          answer: [[5, 4], [4, 5]]
+      - math: '\sigma_1 = 3,\quad \sigma_2 = 1'
+        why: For a symmetric matrix the singular values are the absolute values of the eigenvalues.
+    answer: '$\sigma_1 = 3$, $\sigma_2 = 1$: the absolute values of the eigenvalues $3$ and $-1$.'
+    commonMistakes:
+      - >-
+        Answering $3$ and $-1$. A negative eigenvalue flips direction; the stretch factor is still $1$.
+      - >-
+        Forgetting the square root and answering $9$ and $1$.
+    verify:
+      type: matrix
+      op: svd
+      A: [[1, 2], [2, 1]]
+      answer: [3, 1]
+
+  - id: linalg.svd.p03
+    difficulty: 1
+    statement: 'Find the singular values of $A = \begin{bmatrix} 1 & 2 \\ 2 & 4 \end{bmatrix}$ and its rank.'
+    hints:
+      - >-
+        Both columns are multiples of $(1, 2)$, so $A = (1, 2)(1, 2)^{\mathsf T}$.
+      - >-
+        A rank-1 matrix $\mathbf a\mathbf b^{\mathsf T}$ has one nonzero singular value, $\lVert \mathbf a\rVert\,\lVert \mathbf b\rVert$.
+    steps:
+      - math: 'A = \begin{bmatrix} 1 \\ 2 \end{bmatrix}\begin{bmatrix} 1 & 2 \end{bmatrix} = 5\,\mathbf u\mathbf u^{\mathsf T},\quad \mathbf u = \tfrac{1}{\sqrt5}(1, 2)'
+        why: Normalizing both factors pulls out $\sqrt5 \cdot \sqrt5 = 5$.
+      - math: 'A^{\mathsf T}A = \begin{bmatrix} 5 & 10 \\ 10 & 20 \end{bmatrix}:\ \lambda = 25,\ 0'
+        why: 'Trace $25$, determinant $0$. So $\sigma_1 = 5$ and $\sigma_2 = 0$.'
+        check:
+          type: matrix
+          op: characteristic
+          A: [[5, 10], [10, 20]]
+          var: lam
+          answer: 'lam**2 - 25*lam'
+    answer: '$\sigma_1 = 5$, $\sigma_2 = 0$; the rank is $1$ (one nonzero singular value).'
+    commonMistakes:
+      - >-
+        Answering $\sigma_1 = 25$, the eigenvalue of $A^{\mathsf T}A$, without taking the square root.
+      - >-
+        Leaving out $\sigma_2 = 0$. A $2 \times 2$ matrix has two singular values; the zero one shows the rank drop.
+    verify:
+      type: matrix
+      op: svd
+      A: [[1, 2], [2, 4]]
+      answer: [5, 0]
+
+  - id: linalg.svd.p04
+    difficulty: 2
+    statement: 'Find a full SVD $A = U\Sigma V^{\mathsf T}$ of $A = \begin{bmatrix} 4 & 0 \\ 3 & -5 \end{bmatrix}$.'
+    hints:
+      - >-
+        $A^{\mathsf T}A = \begin{bmatrix} 25 & -15 \\ -15 & 25 \end{bmatrix}$. Try $(1, -1)$ and $(1, 1)$.
+      - >-
+        Then $\mathbf u_i = A\mathbf v_i/\sigma_i$.
+    steps:
+      - math: 'A^{\mathsf T}A = \begin{bmatrix} 25 & -15 \\ -15 & 25 \end{bmatrix}:\ \lambda_1 = 40\ \text{along}\ (1, -1),\ \lambda_2 = 10\ \text{along}\ (1, 1)'
+        why: 'Both diagonal entries are $25$; the off-diagonal $-15$ adds to $(1, -1)$ and subtracts from $(1, 1)$.'
+        check:
+          type: eigen
+          matrix: [[25, -15], [-15, 25]]
+          eigenvalues: [40, 10]
+          eigenvectors:
+            - {value: 40, vector: [1, -1]}
+            - {value: 10, vector: [1, 1]}
+      - math: '\sigma_1 = 2\sqrt{10},\ \sigma_2 = \sqrt{10};\quad \mathbf v_1 = \tfrac{1}{\sqrt2}(1, -1),\ \mathbf v_2 = \tfrac{1}{\sqrt2}(1, 1)'
+        why: Square roots of the eigenvalues, and unit eigenvectors.
+      - math: '\mathbf u_1 = \frac{A\mathbf v_1}{\sigma_1} = \frac{(4, 8)}{\sqrt2 \cdot 2\sqrt{10}} = \tfrac{1}{\sqrt5}(1, 2),\quad \mathbf u_2 = \frac{(4, -2)}{\sqrt2 \cdot \sqrt{10}} = \tfrac{1}{\sqrt5}(2, -1)'
+        why: The left singular vectors come from $A\mathbf v_i$. They are perpendicular, as they must be.
+        check:
+          type: matrix
+          op: svd
+          A: [[4, 0], [3, -5]]
+          answer: ['2*sqrt(10)', 'sqrt(10)']
+          U: [['1/sqrt(5)', '2/sqrt(5)'], ['2/sqrt(5)', '-1/sqrt(5)']]
+          S: [['2*sqrt(10)', 0], [0, 'sqrt(10)']]
+          V: [['1/sqrt(2)', '1/sqrt(2)'], ['-1/sqrt(2)', '1/sqrt(2)']]
+    answer: '$U = \tfrac{1}{\sqrt5}\begin{bmatrix} 1 & 2 \\ 2 & -1 \end{bmatrix}$, $\Sigma = \begin{bmatrix} 2\sqrt{10} & 0 \\ 0 & \sqrt{10} \end{bmatrix}$, $V = \tfrac{1}{\sqrt2}\begin{bmatrix} 1 & 1 \\ -1 & 1 \end{bmatrix}$.'
+    commonMistakes:
+      - >-
+        Using the eigenvalues of $A$ itself ($4$ and $-5$). $A$ is not symmetric, so they are not singular values.
+      - >-
+        Finding $U$ by diagonalizing $AA^{\mathsf T}$ separately and getting a sign mismatch, so that $U\Sigma V^{\mathsf T} \ne A$.
+    verify:
+      type: matrix
+      op: svd
+      A: [[4, 0], [3, -5]]
+      answer: ['2*sqrt(10)', 'sqrt(10)']
+      U: [['1/sqrt(5)', '2/sqrt(5)'], ['2/sqrt(5)', '-1/sqrt(5)']]
+      S: [['2*sqrt(10)', 0], [0, 'sqrt(10)']]
+      V: [['1/sqrt(2)', '1/sqrt(2)'], ['-1/sqrt(2)', '1/sqrt(2)']]
+
+  - id: linalg.svd.p05
+    difficulty: 2
+    statement: 'For the wide matrix $A = \begin{bmatrix} 1 & 0 & 1 \\ 0 & 1 & 1 \end{bmatrix}$, find the singular values (use the smaller matrix $AA^{\mathsf T}$) and a basis for $\operatorname{Nul} A$, which is spanned by the last right singular vector.'
+    hints:
+      - >-
+        $AA^{\mathsf T} = \begin{bmatrix} 2 & 1 \\ 1 & 2 \end{bmatrix}$ has the same nonzero eigenvalues as $A^{\mathsf T}A$.
+      - >-
+        $\operatorname{Nul} A$ is the line perpendicular to both rows of $A$.
+    steps:
+      - math: 'AA^{\mathsf T} = \begin{bmatrix} 2 & 1 \\ 1 & 2 \end{bmatrix}:\ \lambda = 3,\ 1'
+        why: Row sums $3$, trace $4$. So $\sigma_1 = \sqrt3$, $\sigma_2 = 1$.
+        check:
+          type: matrix
+          op: equal
+          mats: {A: [[1, 0, 1], [0, 1, 1]]}
+          expr: 'A*A.T'
+          answer: [[2, 1], [1, 2]]
+      - math: '\operatorname{Nul} A = \operatorname{span}\lbrace (1, 1, -1)\rbrace,\qquad \mathbf v_3 = \tfrac{1}{\sqrt3}(1, 1, -1)'
+        why: '$x_1 + x_3 = 0$ and $x_2 + x_3 = 0$. This is the eigenvector of $A^{\mathsf T}A$ for $\lambda = 0$.'
+        check:
+          type: matrix
+          op: basis
+          space: 'null'
+          A: [[1, 0, 1], [0, 1, 1]]
+          answer: [[1, 1, -1]]
+    answer: 'Singular values $\sqrt3$ and $1$ (the $3 \times 3$ matrix $A^{\mathsf T}A$ also has eigenvalue $0$). $\operatorname{Nul} A$ has basis $(1, 1, -1)$.'
+    commonMistakes:
+      - >-
+        Listing a third singular value. A $2 \times 3$ matrix has $\min(2, 3) = 2$ singular values; the zero eigenvalue of $A^{\mathsf T}A$ just reflects the null space.
+      - >-
+        Reporting the eigenvalues $3$ and $1$ of $AA^{\mathsf T}$ instead of their square roots.
+    verify:
+      type: multi
+      parts:
+        - type: matrix
+          op: svd
+          A: [[1, 0, 1], [0, 1, 1]]
+          answer: ['sqrt(3)', 1]
+        - type: matrix
+          op: basis
+          space: 'null'
+          A: [[1, 0, 1], [0, 1, 1]]
+          answer: [[1, 1, -1]]
+
+  - id: linalg.svd.p06
+    difficulty: 2
+    statement: 'Two pressure sensors have cross-talk: their readings are $\mathbf b = A\mathbf x$ with $A = \begin{bmatrix} 5 & 4 \\ 4 & 5 \end{bmatrix}$, where $\mathbf x$ is the true pair of pressures. Find the singular values, the condition number, and the input direction the sensors respond to most weakly.'
+    hints:
+      - >-
+        $A$ is symmetric with positive eigenvalues, so its singular values are its eigenvalues.
+      - >-
+        The condition number is $\sigma_{\max}/\sigma_{\min}$.
+    steps:
+      - math: '\lambda = 9\ \text{along}\ (1, 1),\qquad \lambda = 1\ \text{along}\ (1, -1)'
+        why: Row sums $9$; trace $10$ gives the other eigenvalue.
+        check:
+          type: matrix
+          op: svd
+          A: [[5, 4], [4, 5]]
+          answer: [9, 1]
+      - math: '\kappa = \frac{9}{1} = 9'
+        why: When reconstructing $\mathbf x = A^{-1}\mathbf b$, relative errors in $\mathbf b$ can be amplified by up to this factor.
+        expr: '9'
+    answer: '$\sigma_1 = 9$, $\sigma_2 = 1$, condition number $9$. The weakest response is to the differential input $\tfrac{1}{\sqrt2}(1, -1)$, which has gain $1$.'
+    commonMistakes:
+      - >-
+        Thinking that large entries mean a strong response in every direction. The cross-talk nearly cancels a differential input.
+      - >-
+        Computing the condition number as $\sigma_1 - \sigma_2$ or as $\det A = 9$; the latter only coincides here because $\sigma_2 = 1$.
+    verify:
+      type: value
+      expr: '9/1'
+      value: '9'
+
+  - id: linalg.svd.p07
+    difficulty: 2
+    statement: 'A wireless link has 2 transmit and 3 receive antennas, with channel matrix $H = \begin{bmatrix} 1 & 1 \\ 1 & -1 \\ 1 & 1 \end{bmatrix}$. Find the gains $\sigma_1, \sigma_2$ of the two parallel streams, the transmit directions $\mathbf v_1, \mathbf v_2$ and the receive directions $\mathbf u_1, \mathbf u_2$.'
+    hints:
+      - >-
+        $H^{\mathsf T}H = \begin{bmatrix} 3 & 1 \\ 1 & 3 \end{bmatrix}$.
+      - >-
+        Its eigenvectors are $(1, 1)$ and $(1, -1)$. Then $\mathbf u_i = H\mathbf v_i/\sigma_i$.
+    steps:
+      - math: 'H^{\mathsf T}H = \begin{bmatrix} 3 & 1 \\ 1 & 3 \end{bmatrix}:\ \lambda = 4,\ 2\ \Rightarrow\ \sigma_1 = 2,\ \sigma_2 = \sqrt2'
+        why: Row sums $4$, trace $6$.
+        check:
+          type: matrix
+          op: equal
+          mats: {H: [[1, 1], [1, -1], [1, 1]]}
+          expr: 'H.T*H'
+          answer: [[3, 1], [1, 3]]
+      - math: '\mathbf u_1 = \frac{H(1, 1)}{2\sqrt2} = \tfrac{1}{\sqrt2}(1, 0, 1),\qquad \mathbf u_2 = \frac{H(1, -1)}{\sqrt2 \cdot \sqrt2} = (0, 1, 0)'
+        why: '$H(1, 1) = (2, 0, 2)$ and $H(1, -1) = (0, 2, 0)$.'
+        check:
+          type: matrix
+          op: svd
+          A: [[1, 1], [1, -1], [1, 1]]
+          answer: [2, 'sqrt(2)']
+          U: [['1/sqrt(2)', 0, '1/sqrt(2)'], [0, 1, 0], ['1/sqrt(2)', 0, '-1/sqrt(2)']]
+          S: [[2, 0], [0, 'sqrt(2)'], [0, 0]]
+          V: [['1/sqrt(2)', '1/sqrt(2)'], ['1/sqrt(2)', '-1/sqrt(2)']]
+    answer: 'Stream gains $\sigma_1 = 2$ and $\sigma_2 = \sqrt2$. Transmit along $\mathbf v_1 = \tfrac{1}{\sqrt2}(1, 1)$ and $\mathbf v_2 = \tfrac{1}{\sqrt2}(1, -1)$; receive along $\mathbf u_1 = \tfrac{1}{\sqrt2}(1, 0, 1)$ and $\mathbf u_2 = (0, 1, 0)$.'
+    commonMistakes:
+      - >-
+        Looking for three gains because there are three receive antennas. The number of streams is at most $\min(2, 3) = 2$.
+      - >-
+        Forgetting to normalize $H\mathbf v_i$, giving receive vectors that are not unit length.
+    verify:
+      type: matrix
+      op: svd
+      A: [[1, 1], [1, -1], [1, 1]]
+      answer: [2, 'sqrt(2)']
+      U: [['1/sqrt(2)', 0, '1/sqrt(2)'], [0, 1, 0], ['1/sqrt(2)', 0, '-1/sqrt(2)']]
+      S: [[2, 0], [0, 'sqrt(2)'], [0, 0]]
+      V: [['1/sqrt(2)', '1/sqrt(2)'], ['1/sqrt(2)', '-1/sqrt(2)']]
+
+  - id: linalg.svd.p08
+    difficulty: 3
+    statement: 'Find a full SVD of the rank-1 matrix $A = \begin{bmatrix} 2 & 2 \\ 1 & 1 \\ 2 & 2 \end{bmatrix}$, including a complete orthogonal $3 \times 3$ matrix $U$.'
+    hints:
+      - >-
+        $A = (2, 1, 2)(1, 1)^{\mathsf T}$. Normalize: $\lVert (2, 1, 2)\rVert = 3$ and $\lVert (1, 1)\rVert = \sqrt2$.
+      - >-
+        Complete $U$ with two orthonormal vectors perpendicular to $(2, 1, 2)$, for example along $(1, 0, -1)$ and $(1, -4, 1)$.
+    steps:
+      - math: 'A = 3\sqrt2\;\mathbf u_1\mathbf v_1^{\mathsf T},\quad \mathbf u_1 = \tfrac13(2, 1, 2),\ \mathbf v_1 = \tfrac{1}{\sqrt2}(1, 1)'
+        why: 'So $\sigma_1 = 3\sqrt2$ and $\sigma_2 = 0$. Check: $A^{\mathsf T}A = \begin{bmatrix} 9 & 9 \\ 9 & 9 \end{bmatrix}$ has eigenvalues $18$ and $0$.'
+        check:
+          type: matrix
+          op: svd
+          A: [[2, 2], [1, 1], [2, 2]]
+          answer: ['3*sqrt(2)', 0]
+      - math: '\mathbf v_2 = \tfrac{1}{\sqrt2}(1, -1),\quad \mathbf u_2 = \tfrac{1}{\sqrt2}(1, 0, -1),\quad \mathbf u_3 = \tfrac{1}{3\sqrt2}(1, -4, 1)'
+        why: '$\mathbf v_2$ spans $\operatorname{Nul} A$. The vectors $\mathbf u_2, \mathbf u_3$ span $\operatorname{Nul} A^{\mathsf T}$; check $(2, 1, 2) \cdot (1, -4, 1) = 0$ and $(1, 0, -1) \cdot (1, -4, 1) = 0$.'
+        check:
+          type: matrix
+          op: basis
+          space: left-null
+          A: [[2, 2], [1, 1], [2, 2]]
+          answer: [[1, 0, -1], [1, -4, 1]]
+    answer: '$U = \begin{bmatrix} \frac23 & \frac{1}{\sqrt2} & \frac{1}{3\sqrt2} \\ \frac13 & 0 & -\frac{4}{3\sqrt2} \\ \frac23 & -\frac{1}{\sqrt2} & \frac{1}{3\sqrt2} \end{bmatrix}$, $\Sigma = \begin{bmatrix} 3\sqrt2 & 0 \\ 0 & 0 \\ 0 & 0 \end{bmatrix}$, $V = \tfrac{1}{\sqrt2}\begin{bmatrix} 1 & 1 \\ 1 & -1 \end{bmatrix}$.'
+    commonMistakes:
+      - >-
+        Trying to compute $\mathbf u_2 = A\mathbf v_2/\sigma_2$ with $\sigma_2 = 0$. When a singular value is zero, the extra $\mathbf u$'s come from completing an orthonormal basis.
+      - >-
+        Choosing $\mathbf u_2, \mathbf u_3$ perpendicular to $\mathbf u_1$ but not to each other.
+    verify:
+      type: matrix
+      op: svd
+      A: [[2, 2], [1, 1], [2, 2]]
+      answer: ['3*sqrt(2)', 0]
+      U: [['2/3', '1/sqrt(2)', '1/(3*sqrt(2))'], ['1/3', 0, '-4/(3*sqrt(2))'], ['2/3', '-1/sqrt(2)', '1/(3*sqrt(2))']]
+      S: [['3*sqrt(2)', 0], [0, 0], [0, 0]]
+      V: [['1/sqrt(2)', '1/sqrt(2)'], ['1/sqrt(2)', '-1/sqrt(2)']]
+
+  - id: linalg.svd.p09
+    difficulty: 3
+    statement: 'Using the SVD of $A = \begin{bmatrix} 4 & 0 \\ 3 & -5 \end{bmatrix}$ (singular values $2\sqrt{10}$ and $\sqrt{10}$), explain why $A^{-1} = V\Sigma^{-1}U^{\mathsf T}$, state the singular values of $A^{-1}$, and compute $A^{-1}$.'
+    hints:
+      - >-
+        Invert each factor of $U\Sigma V^{\mathsf T}$ in reverse order. For orthogonal matrices the inverse is the transpose.
+      - >-
+        $\Sigma^{-1}$ has diagonal entries $1/\sigma_i$, so the largest singular value of $A^{-1}$ is $1/\sigma_{\min}$ of $A$.
+    steps:
+      - math: 'A^{-1} = (V^{\mathsf T})^{-1}\Sigma^{-1}U^{-1} = V\Sigma^{-1}U^{\mathsf T}'
+        why: 'This is an SVD of $A^{-1}$ (after reordering): the roles of $U$ and $V$ swap.'
+      - math: '\sigma(A^{-1}) = \frac{1}{\sqrt{10}},\ \frac{1}{2\sqrt{10}}'
+        why: The weakest direction of $A$ becomes the strongest direction of $A^{-1}$.
+        check:
+          type: matrix
+          op: svd
+          A: [['1/4', 0], ['3/20', '-1/5']]
+          answer: ['1/sqrt(10)', '1/(2*sqrt(10))']
+      - math: 'A^{-1} = \frac{1}{-20}\begin{bmatrix} -5 & 0 \\ -3 & 4 \end{bmatrix} = \begin{bmatrix} \frac14 & 0 \\ \frac{3}{20} & -\frac15 \end{bmatrix}'
+        why: The $2 \times 2$ inverse formula with $\det A = -20$; it agrees with $V\Sigma^{-1}U^{\mathsf T}$.
+        check:
+          type: matrix
+          op: inverse
+          A: [[4, 0], [3, -5]]
+          answer: [['1/4', 0], ['3/20', '-1/5']]
+    answer: '$A^{-1} = V\Sigma^{-1}U^{\mathsf T} = \begin{bmatrix} \frac14 & 0 \\ \frac{3}{20} & -\frac15 \end{bmatrix}$, with singular values $\tfrac{1}{\sqrt{10}}$ and $\tfrac{1}{2\sqrt{10}}$.'
+    commonMistakes:
+      - >-
+        Writing $A^{-1} = U\Sigma^{-1}V^{\mathsf T}$. Inverting a product reverses the order, so $U$ and $V$ trade places.
+      - >-
+        Keeping the singular values in the same order: $1/\sigma_2$ is now the largest.
+    verify:
+      type: matrix
+      op: equal
+      expr: 'Matrix([[1, 1], [-1, 1]])/sqrt(2)*diag(1/(2*sqrt(10)), 1/sqrt(10))*(Matrix([[1, 2], [2, -1]])/sqrt(5)).T'
+      answer: [['1/4', 0], ['3/20', '-1/5']]
+
+  - id: linalg.svd.p10
+    difficulty: 3
+    statement: 'A two-link robot arm with unit link lengths, at joint angles $\theta_1 = 0$ and $\theta_2 = 90^\circ$, has Jacobian $J = \begin{bmatrix} -1 & -1 \\ 1 & 0 \end{bmatrix}$ mapping joint speeds to hand velocity. Find the singular values of $J$: the fastest and slowest hand speeds produced by unit joint-speed vectors. Check that their product equals $\lvert \det J\rvert$.'
+    hints:
+      - >-
+        $J^{\mathsf T}J = \begin{bmatrix} 2 & 1 \\ 1 & 1 \end{bmatrix}$, with trace $3$ and determinant $1$.
+      - >-
+        $\lambda = \tfrac{3 \pm \sqrt5}{2}$. Note $\left(\tfrac{1 \pm \sqrt5}{2}\right)^2 = \tfrac{3 \pm \sqrt5}{2}$.
+    steps:
+      - math: 'J^{\mathsf T}J = \begin{bmatrix} 2 & 1 \\ 1 & 1 \end{bmatrix},\quad \lambda^2 - 3\lambda + 1 = 0'
+        why: Trace $3$ and determinant $1$.
+        check:
+          type: matrix
+          op: characteristic
+          A: [[2, 1], [1, 1]]
+          var: lam
+          answer: 'lam**2 - 3*lam + 1'
+      - math: '\sigma_1 = \frac{\sqrt5 + 1}{2} \approx 1.618,\qquad \sigma_2 = \frac{\sqrt5 - 1}{2} \approx 0.618'
+        why: Square roots of $\tfrac{3 \pm \sqrt5}{2}$, which denest to the golden ratio and its reciprocal.
+        check:
+          type: matrix
+          op: svd
+          A: [[-1, -1], [1, 0]]
+          answer: ['(sqrt(5) + 1)/2', '(sqrt(5) - 1)/2']
+      - math: '\sigma_1\sigma_2 = \frac{5 - 1}{4} = 1 = \lvert \det J\rvert'
+        why: '$\det J = 0 + 1 = 1$. The product of singular values is the area scaling factor, the arm''s manipulability.'
+        check:
+          type: value
+          expr: '((sqrt(5) + 1)/2)*((sqrt(5) - 1)/2)'
+          value: '1'
+    answer: 'Fastest hand speed $\sigma_1 = \tfrac{1 + \sqrt5}{2} \approx 1.618$, slowest $\sigma_2 = \tfrac{\sqrt5 - 1}{2} \approx 0.618$; $\sigma_1\sigma_2 = 1 = \lvert \det J\rvert$.'
+    commonMistakes:
+      - >-
+        Using the eigenvalues of $J$ (complex here, since $T^2 - 4D = 1 - 4 < 0$). Speeds come from singular values.
+      - >-
+        Stopping at the eigenvalues $\tfrac{3 \pm \sqrt5}{2}$ of $J^{\mathsf T}J$ without the square root.
+    verify:
+      type: matrix
+      op: svd
+      A: [[-1, -1], [1, 0]]
+      answer: ['(sqrt(5) + 1)/2', '(sqrt(5) - 1)/2']

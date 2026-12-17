@@ -1,8 +1,127 @@
 ---
 id: linalg.complex-eigenvalues
 title: Complex eigenvalues
-status: planned
+status: ready
 prerequisites:
   - linalg.diagonalization
 estMinutes: 30
+description: Interpret complex eigenvalues of a real 2×2 matrix as rotation plus scaling, and factor the matrix as A = PCP⁻¹ with a rotation-scaling matrix C.
+summary:
+  - label: Rotation-scaling matrix
+    tex: 'C = \begin{bmatrix} a & -b \\ b & a \end{bmatrix} = r\begin{bmatrix} \cos\theta & -\sin\theta \\ \sin\theta & \cos\theta \end{bmatrix}'
+  - label: Its eigenvalues
+    tex: '\lambda = a \pm bi,\quad r = \lvert \lambda \rvert = \sqrt{a^2 + b^2}'
+  - label: Conjugate pairs
+    tex: 'A\mathbf v = \lambda\mathbf v \Rightarrow A\bar{\mathbf v} = \bar\lambda\bar{\mathbf v}'
+  - label: Real factorization
+    tex: '\lambda = a - bi,\ A\mathbf v = \lambda\mathbf v \Rightarrow A = PCP^{-1},\ P = [\operatorname{Re}\mathbf v\ \ \operatorname{Im}\mathbf v]'
 ---
+
+## When no direction survives
+
+A rotation of the plane by $90^\circ$ turns every nonzero vector. No line through the origin is mapped onto itself, so there is no real eigenvector. The algebra agrees: for $\begin{bmatrix} 0 & -1 \\ 1 & 0 \end{bmatrix}$ the characteristic equation is $\lambda^2 + 1 = 0$, with roots $\pm i$. Turn the vector in the widget: $A\mathbf x$ is always perpendicular to $\mathbf x$.
+
+<EigenExplorer preset="rotation" />
+
+So complex eigenvalues of a real matrix signal **rotation**. This lesson shows that this is the whole story for $2 \times 2$ matrices: up to a change of coordinates, a real matrix with complex eigenvalues is a rotation combined with a scaling.
+
+## Complex arithmetic carries over
+
+Everything from the last three lessons works with complex numbers: solve $\det(A - \lambda I) = 0$ over $\mathbb C$, then row reduce $A - \lambda I$ with complex entries. Two facts save half the work.
+
+<Theorem name="Conjugate pairs">
+If $A$ has real entries and $A\mathbf v = \lambda\mathbf v$, then $A\bar{\mathbf v} = \bar\lambda\bar{\mathbf v}$. Complex eigenvalues of a real matrix come in conjugate pairs $a \pm bi$, and their eigenvectors can be taken as conjugates of each other.
+</Theorem>
+
+Proof: take the complex conjugate of both sides of $A\mathbf v = \lambda\mathbf v$; since $\bar A = A$, you get $A\bar{\mathbf v} = \bar\lambda\bar{\mathbf v}$.
+
+The second shortcut: for a $2 \times 2$ matrix $A - \lambda I$ is singular, so its two rows are complex multiples of each other. Use either row alone. If a row is $(p, q)$, then $\mathbf v = (-q, p)$ is an eigenvector.
+
+## The model matrix: rotate and scale
+
+<Definition term="Rotation-scaling matrix">
+For real $a, b$ not both zero, $C = \begin{bmatrix} a & -b \\ b & a \end{bmatrix}$. Write $a + bi = re^{i\theta}$ in polar form, so $r = \sqrt{a^2 + b^2}$ and $\theta$ is the angle of the point $(a, b)$. Then
+$$
+C = r\begin{bmatrix} \cos\theta & -\sin\theta \\ \sin\theta & \cos\theta \end{bmatrix}:
+$$
+rotate counterclockwise by $\theta$, then scale by $r$. Its eigenvalues are $a \pm bi$.
+</Definition>
+
+The modulus of the eigenvalue is the scale factor and its argument is the rotation angle. For $C = \begin{bmatrix} 1 & -1 \\ 1 & 1 \end{bmatrix}$, $\lambda = 1 \pm i$, so $r = \sqrt2$ and $\theta = 45^\circ$.
+
+<Theorem name="Rotation-scaling theorem">
+Let $A$ be a real $2 \times 2$ matrix with a non-real eigenvalue $\lambda = a - bi$ and eigenvector $\mathbf v$. Then
+$$
+A = PCP^{-1}, \qquad P = \big[\operatorname{Re}\mathbf v\ \ \operatorname{Im}\mathbf v\big], \qquad C = \begin{bmatrix} a & -b \\ b & a \end{bmatrix}.
+$$
+</Theorem>
+
+Watch the sign: the theorem uses the eigenvalue $a - bi$ and its eigenvector. (Using $a + bi$ instead would flip the direction of rotation.) $P$ is real and invertible, so $A$ is a rotation-scaling in the coordinate system given by the columns of $P$. In those coordinates the orbit of a point under repeated multiplication by $A$ is a circle if $r = 1$, a spiral inward if $r < 1$, and a spiral outward if $r > 1$. In the original coordinates the circles become ellipses.
+
+<DynamicalSystem preset="spiralIn" />
+
+<KeyIdea>
+For a real $2 \times 2$ matrix with eigenvalues $a \pm bi$: $\lvert \lambda \rvert$ says how much $A$ scales, $\arg\lambda$ says how much it turns, and the real and imaginary parts of an eigenvector give the coordinate system in which this is exact.
+</KeyIdea>
+
+<Callout kind="tip" title="Habits for complex eigenvalues">
+- Find one eigenvalue and one eigenvector. The other pair is just the conjugate.
+- For a $2 \times 2$ matrix, use one row $(p, q)$ of $A - \lambda I$ and take $\mathbf v = (-q, p)$. Do not row reduce complex fractions you do not need.
+- Match signs carefully: $\lambda = a - bi$ goes with $C = \begin{bmatrix} a & -b \\ b & a \end{bmatrix}$. Check with $AP = PC$, which uses only real numbers.
+- Angles: compute $\theta$ from the point $(a, b)$, not from $b/a$ alone, so that you land in the right quadrant.
+</Callout>
+
+## Worked examples
+
+<WorkedExample title="Reading off rotation and scale">
+Find the eigenvalues of $A = \begin{bmatrix} \sqrt3 & -1 \\ 1 & \sqrt3 \end{bmatrix}$ and describe what $A$ does geometrically.
+
+<Solution>
+$A$ already has the form $\begin{bmatrix} a & -b \\ b & a \end{bmatrix}$ with $a = \sqrt3$, $b = 1$. So $\lambda = \sqrt3 \pm i$, and
+
+$$
+r = \sqrt{3 + 1} = 2, \qquad \cos\theta = \tfrac{\sqrt3}{2},\ \sin\theta = \tfrac12 \Rightarrow \theta = 30^\circ.
+$$
+
+$A$ rotates every vector counterclockwise by $30^\circ$ and doubles its length. After $12$ applications a vector has turned a full circle and grown by $2^{12} = 4096$, so $A^{12} = 4096I$.
+</Solution>
+</WorkedExample>
+
+<WorkedExample title="Factoring A = PCP⁻¹">
+Let $A = \begin{bmatrix} 1 & -2 \\ 1 & 3 \end{bmatrix}$. Find $P$ and $C$ with $A = PCP^{-1}$, and find the scale factor and rotation angle.
+
+<Solution>
+$T = 4$, $D = 3 + 2 = 5$, so $\lambda^2 - 4\lambda + 5 = 0$ and $\lambda = 2 \pm i$. Take $\lambda = 2 - i$ (so $a = 2$, $b = 1$). The second row of $A - \lambda I$ is $(1,\ 1 + i)$, so $x_1 = -(1 + i)x_2$ and
+
+$$
+\mathbf v = \begin{bmatrix} -1 - i \\ 1 \end{bmatrix} = \begin{bmatrix} -1 \\ 1 \end{bmatrix} + i\begin{bmatrix} -1 \\ 0 \end{bmatrix}, \qquad P = \begin{bmatrix} -1 & -1 \\ 1 & 0 \end{bmatrix}, \qquad C = \begin{bmatrix} 2 & -1 \\ 1 & 2 \end{bmatrix}.
+$$
+
+Check $AP = PC$: both equal $\begin{bmatrix} -3 & -1 \\ 2 & -1 \end{bmatrix}$. The scale factor is $r = \sqrt5 \approx 2.24$ and the angle is $\theta = \arctan\frac12 \approx 26.6^\circ$. Repeated multiplication by $A$ makes points spiral outward.
+</Solution>
+</WorkedExample>
+
+<WorkedExample title="An underdamped RLC circuit">
+A series RLC circuit with $L = 1$ H, $R = 2\ \Omega$ and $C = 0.2$ F has state $\mathbf x = (q, i)$ and $\mathbf x^{\prime} = A\mathbf x$ with $A = \begin{bmatrix} 0 & 1 \\ -5 & -2 \end{bmatrix}$. Find the eigenvalues and interpret them.
+
+<Solution>
+$T = -2$ and $D = 5$, so $\lambda^2 + 2\lambda + 5 = 0$ and
+
+$$
+\lambda = \frac{-2 \pm \sqrt{4 - 20}}{2} = -1 \pm 2i.
+$$
+
+In continuous time an eigenvalue $\alpha \pm i\omega$ means a factor $e^{\alpha t}$ times a rotation at $\omega$ radians per second (the next lessons make this precise). Here the charge oscillates at $\omega = 2$ rad/s inside an envelope $e^{-t}$: the underdamped response $e^{-t}(c_1\cos 2t + c_2\sin 2t)$ from the Diff Eq course. The phase-plane trajectories spiral into the origin.
+</Solution>
+</WorkedExample>
+
+<Callout kind="ee" title="Complex eigenvalues in EE">
+- **Oscillators and resonance.** Any LC tank, RLC filter or mechanical resonator has a complex pair $-\alpha \pm i\omega_d$: $\omega_d$ is the ringing frequency and $\alpha$ the decay rate.
+- **Digital filters.** A second-order IIR section has a state matrix whose eigenvalues are its poles $re^{\pm i\theta}$. It rings at $\theta$ radians per sample and is stable exactly when $r < 1$.
+- **Phasors.** Writing a sinusoid as the real part of $Ve^{i\omega t}$ is the same trick as $P = [\operatorname{Re}\mathbf v\ \operatorname{Im}\mathbf v]$: complex numbers package a rotating pair of real signals.
+</Callout>
+
+## Further reading
+
+- Margalit and Rabinoff, *Interactive Linear Algebra*, [§5.5 Complex eigenvalues](https://textbooks.math.gatech.edu/ila/complex-eigenvalues.html).
+- Gilbert Strang, [MIT OCW 18.06SC Linear Algebra](https://ocw.mit.edu/courses/18-06sc-linear-algebra-fall-2011/): the session on complex matrices and eigenvalues.

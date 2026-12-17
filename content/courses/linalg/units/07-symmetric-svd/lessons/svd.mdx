@@ -1,8 +1,164 @@
 ---
 id: linalg.svd
 title: The singular value decomposition
-status: planned
+status: ready
 prerequisites:
   - linalg.symmetric-matrices
 estMinutes: 30
+description: Every matrix, square or not, maps some orthonormal set of input directions to an orthogonal set of output directions, scaled by singular values, which gives the factorization A = U Sigma V^T.
+summary:
+  - label: Singular values
+    tex: '\sigma_i = \sqrt{\lambda_i(A^{\mathsf T}A)},\quad \sigma_1 \ge \sigma_2 \ge \cdots \ge 0'
+  - label: Key relation
+    tex: 'A\mathbf v_i = \sigma_i\mathbf u_i,\qquad A^{\mathsf T}\mathbf u_i = \sigma_i\mathbf v_i'
+  - label: SVD
+    tex: 'A = U\Sigma V^{\mathsf T},\quad U^{\mathsf T}U = I,\ V^{\mathsf T}V = I'
+  - label: Outer-product form
+    tex: 'A = \sigma_1\mathbf u_1\mathbf v_1^{\mathsf T} + \cdots + \sigma_r\mathbf u_r\mathbf v_r^{\mathsf T},\quad r = \operatorname{rank} A'
+  - label: Largest stretch
+    tex: '\max_{\lVert \mathbf x\rVert = 1}\lVert A\mathbf x\rVert = \sigma_1'
 ---
+
+## Every matrix turns a circle into an ellipse
+
+The spectral theorem is beautiful, but it only works for symmetric matrices. Most matrices in practice are not symmetric, and many are not even square: a sensor array with 8 outputs and 3 inputs, a data table with 1000 rows and 20 columns. Their eigenvectors are unhelpful or do not exist.
+
+There is a fact that works for **every** matrix. Look at what $A$ does to the unit circle. A linear map sends it to an ellipse (possibly flattened to a segment). An ellipse has perpendicular axes. Call the unit vectors along its axes $\mathbf u_1, \mathbf u_2$ and the semi-axis lengths $\sigma_1 \ge \sigma_2$. The points on the circle that land on the ends of those axes, $\mathbf v_1$ and $\mathbf v_2$, turn out to be perpendicular too.
+
+So for every matrix there are perpendicular input directions that go to perpendicular output directions:
+
+$$
+A\mathbf v_1 = \sigma_1\mathbf u_1, \qquad A\mathbf v_2 = \sigma_2\mathbf u_2.
+$$
+
+Try the presets below. Even a shear, which has only one eigen-direction, has two perpendicular singular directions.
+
+<SvdExplorer preset="general" />
+
+## Where the singular values come from
+
+How do we find the $\mathbf v_i$? The length of $A\mathbf x$ is controlled by a symmetric matrix:
+
+$$
+\lVert A\mathbf x\rVert^2 = (A\mathbf x)^{\mathsf T}(A\mathbf x) = \mathbf x^{\mathsf T}(A^{\mathsf T}A)\mathbf x.
+$$
+
+$A^{\mathsf T}A$ is symmetric and positive semidefinite, so it has an orthonormal set of eigenvectors $\mathbf v_1, \dots, \mathbf v_n$ with eigenvalues $\lambda_1 \ge \cdots \ge \lambda_n \ge 0$. By the previous lesson, the longest stretch of a unit vector happens along $\mathbf v_1$, and $\lVert A\mathbf v_i\rVert^2 = \lambda_i$.
+
+<Definition term="Singular values">
+The singular values of an $m \times n$ matrix $A$ are $\sigma_i = \sqrt{\lambda_i}$, where $\lambda_1 \ge \cdots \ge \lambda_n \ge 0$ are the eigenvalues of $A^{\mathsf T}A$. Equivalently, $\sigma_i = \lVert A\mathbf v_i\rVert$ for the orthonormal eigenvectors $\mathbf v_i$ of $A^{\mathsf T}A$.
+</Definition>
+
+The images $A\mathbf v_i$ are automatically perpendicular: for $i \ne j$,
+
+$$
+(A\mathbf v_i) \cdot (A\mathbf v_j) = \mathbf v_i^{\mathsf T}A^{\mathsf T}A\mathbf v_j = \lambda_j\,\mathbf v_i \cdot \mathbf v_j = 0.
+$$
+
+So for every nonzero $\sigma_i$ we can define the unit vector $\mathbf u_i = A\mathbf v_i / \sigma_i$. If $A$ has rank $r$, exactly $r$ singular values are nonzero.
+
+## The factorization
+
+<Theorem name="Singular value decomposition">
+Every $m \times n$ matrix $A$ of rank $r$ can be written
+
+$$
+A = U\Sigma V^{\mathsf T},
+$$
+
+where $V$ is an $n \times n$ orthogonal matrix (columns $\mathbf v_i$), $U$ is an $m \times m$ orthogonal matrix (columns $\mathbf u_i$), and $\Sigma$ is $m \times n$ with $\sigma_1 \ge \cdots \ge \sigma_r > 0$ on its diagonal and zeros elsewhere.
+</Theorem>
+
+Read $A\mathbf x = U\Sigma V^{\mathsf T}\mathbf x$ from right to left. $V^{\mathsf T}$ rotates the input so the $\mathbf v_i$ line up with the axes. $\Sigma$ stretches axis $i$ by $\sigma_i$ (and drops or pads dimensions if $m \ne n$). $U$ rotates the result onto the $\mathbf u_i$. **Every matrix is a rotation, a stretch along axes, and another rotation.**
+
+<KeyIdea>
+The SVD picks the right coordinates on both sides. In $\mathbf v$-coordinates for inputs and $\mathbf u$-coordinates for outputs, every matrix is diagonal: input component $i$ is multiplied by $\sigma_i$ and becomes output component $i$.
+</KeyIdea>
+
+Recipe:
+
+1. Compute $A^{\mathsf T}A$ and its eigenvalues, in decreasing order. Their square roots are the $\sigma_i$.
+2. Find orthonormal eigenvectors $\mathbf v_i$ of $A^{\mathsf T}A$. These are the columns of $V$.
+3. For each $\sigma_i > 0$, set $\mathbf u_i = A\mathbf v_i / \sigma_i$.
+4. If $r < m$, complete $\mathbf u_1, \dots, \mathbf u_r$ to an orthonormal basis of $\mathbb R^m$ (these extra vectors span $\operatorname{Nul} A^{\mathsf T}$).
+
+The SVD also hands you orthonormal bases of all four fundamental subspaces: $\mathbf u_1, \dots, \mathbf u_r$ span $\operatorname{Col} A$, the remaining $\mathbf u$'s span $\operatorname{Nul} A^{\mathsf T}$, $\mathbf v_1, \dots, \mathbf v_r$ span $\operatorname{Row} A$, and the remaining $\mathbf v$'s span $\operatorname{Nul} A$. Multiplying out $U\Sigma V^{\mathsf T}$ column by row gives the **outer-product form** $A = \sum_{i=1}^r \sigma_i\mathbf u_i\mathbf v_i^{\mathsf T}$, a sum of $r$ rank-1 pieces ordered by importance. That is the starting point for the applications in the next lesson.
+
+Two numbers summarize a matrix. The **largest singular value** $\sigma_1$ is the biggest gain, $\max\lVert A\mathbf x\rVert$ over unit $\mathbf x$. For a square invertible matrix, the **condition number** $\kappa = \sigma_1/\sigma_n$ measures how unequal the stretching is. A large $\kappa$ means some input directions are nearly crushed, and solving $A\mathbf x = \mathbf b$ amplifies noise in $\mathbf b$ by up to that factor.
+
+<Callout kind="tip" title="Habits for computing an SVD">
+- Always use $A^{\mathsf T}A$ (or $AA^{\mathsf T}$, whichever is smaller), never the eigenvalues of $A$ itself. For a non-symmetric $A$ they are different numbers.
+- Get $\mathbf u_i$ from $A\mathbf v_i/\sigma_i$, not by separately diagonalizing $AA^{\mathsf T}$. Separate computations can pick mismatched signs, and then $U\Sigma V^{\mathsf T} \ne A$.
+- Singular values are never negative. Order them largest first.
+- For a symmetric positive semidefinite matrix the SVD is the spectral decomposition: $U = V$ and $\sigma_i = \lambda_i$.
+</Callout>
+
+## Worked examples
+
+<WorkedExample title="A 2 by 2 SVD">
+Find the SVD of $A = \begin{bmatrix} 3 & 0 \\ 4 & 5 \end{bmatrix}$ (the "general" preset above).
+
+<Solution>
+First $A^{\mathsf T}A = \begin{bmatrix} 25 & 20 \\ 20 & 25 \end{bmatrix}$. Its row sums are $45$, so $\lambda_1 = 45$ with $\mathbf v_1 = \frac{1}{\sqrt2}(1, 1)$, and the trace $50$ gives $\lambda_2 = 5$ with $\mathbf v_2 = \frac{1}{\sqrt2}(1, -1)$. So $\sigma_1 = \sqrt{45} = 3\sqrt5$ and $\sigma_2 = \sqrt5$.
+
+Now the left vectors:
+
+$$
+\mathbf u_1 = \frac{A\mathbf v_1}{\sigma_1} = \frac{1}{3\sqrt5}\cdot\frac{1}{\sqrt2}\begin{bmatrix} 3 \\ 9 \end{bmatrix} = \frac{1}{\sqrt{10}}\begin{bmatrix} 1 \\ 3 \end{bmatrix}, \qquad \mathbf u_2 = \frac{A\mathbf v_2}{\sigma_2} = \frac{1}{\sqrt5}\cdot\frac{1}{\sqrt2}\begin{bmatrix} 3 \\ -1 \end{bmatrix} = \frac{1}{\sqrt{10}}\begin{bmatrix} 3 \\ -1 \end{bmatrix}.
+$$
+
+They are perpendicular, as promised. So
+
+$$
+A = \frac{1}{\sqrt{10}}\begin{bmatrix} 1 & 3 \\ 3 & -1 \end{bmatrix}\begin{bmatrix} 3\sqrt5 & 0 \\ 0 & \sqrt5 \end{bmatrix}\frac{1}{\sqrt2}\begin{bmatrix} 1 & 1 \\ 1 & -1 \end{bmatrix}^{\mathsf T}.
+$$
+
+The condition number is $\sigma_1/\sigma_2 = 3$. Note that the eigenvalues of $A$ are $3$ and $5$: not the singular values.
+</Solution>
+</WorkedExample>
+
+<WorkedExample title="A tall matrix: full and reduced SVD">
+Find the SVD of $A = \begin{bmatrix} 1 & 1 \\ 0 & 1 \\ 1 & 0 \end{bmatrix}$.
+
+<Solution>
+Here $A^{\mathsf T}A = \begin{bmatrix} 2 & 1 \\ 1 & 2 \end{bmatrix}$, with $\lambda = 3$ along $(1, 1)$ and $\lambda = 1$ along $(1, -1)$. So $\sigma_1 = \sqrt3$, $\sigma_2 = 1$, $\mathbf v_1 = \frac{1}{\sqrt2}(1, 1)$ and $\mathbf v_2 = \frac{1}{\sqrt2}(1, -1)$.
+
+Then $\mathbf u_1 = A\mathbf v_1/\sqrt3 = \frac{1}{\sqrt6}(2, 1, 1)$ and $\mathbf u_2 = A\mathbf v_2/1 = \frac{1}{\sqrt2}(0, -1, 1)$.
+
+$U$ must be $3 \times 3$, so we need a third unit vector perpendicular to both. The cross product of $(2, 1, 1)$ and $(0, -1, 1)$ is $(2, -2, -2)$, so $\mathbf u_3 = \frac{1}{\sqrt3}(1, -1, -1)$. It spans $\operatorname{Nul} A^{\mathsf T}$: the output direction that $A$ can never produce.
+
+$$
+\Sigma = \begin{bmatrix} \sqrt3 & 0 \\ 0 & 1 \\ 0 & 0 \end{bmatrix}, \qquad A = \begin{bmatrix} \mathbf u_1 & \mathbf u_2 & \mathbf u_3 \end{bmatrix}\Sigma\begin{bmatrix} \mathbf v_1 & \mathbf v_2 \end{bmatrix}^{\mathsf T}.
+$$
+
+The **reduced SVD** drops $\mathbf u_3$ and the zero row of $\Sigma$: $A = \sigma_1\mathbf u_1\mathbf v_1^{\mathsf T} + \sigma_2\mathbf u_2\mathbf v_2^{\mathsf T}$. It holds the same information.
+</Solution>
+</WorkedExample>
+
+<WorkedExample title="A rank-1 mixing system">
+Two signals $x_1, x_2$ enter a cheap mixer whose outputs are $y_1 = 2x_1 + 2x_2$ and $y_2 = x_1 + x_2$, so $A = \begin{bmatrix} 2 & 2 \\ 1 & 1 \end{bmatrix}$. Find the SVD and explain what it says about the mixer.
+
+<Solution>
+Every column is a multiple of $(2, 1)$, so the rank is 1 and there is a single nonzero singular value. Writing $A = (2, 1)(1, 1)^{\mathsf T}$ and normalizing both vectors,
+
+$$
+A = \sqrt{10}\,\mathbf u_1\mathbf v_1^{\mathsf T}, \qquad \mathbf u_1 = \tfrac{1}{\sqrt5}(2, 1), \quad \mathbf v_1 = \tfrac{1}{\sqrt2}(1, 1),
+$$
+
+so $\sigma_1 = \sqrt5 \cdot \sqrt2 = \sqrt{10}$ and $\sigma_2 = 0$. Check with $A^{\mathsf T}A = \begin{bmatrix} 5 & 5 \\ 5 & 5 \end{bmatrix}$, whose eigenvalues are $10$ and $0$.
+
+Interpretation: only the sum $x_1 + x_2$ (the $\mathbf v_1$ component) gets through, amplified by $\sqrt{10}$. The difference signal along $\mathbf v_2 = \frac{1}{\sqrt2}(1, -1)$ is lost completely: it spans $\operatorname{Nul} A$. And every output lies on the line through $(2, 1)$, so the mixer can never produce an output along $\mathbf u_2 = \frac{1}{\sqrt5}(-1, 2)$.
+</Solution>
+</WorkedExample>
+
+<Callout kind="ee" title="The SVD in EE">
+- **MIMO channels.** A wireless link with several transmit and receive antennas is $\mathbf y = H\mathbf x + \text{noise}$. Precoding with $V$ and decoding with $U^{\mathsf T}$ splits the channel into independent parallel channels with gains $\sigma_i$. The number of usable streams is the number of significant singular values.
+- **Gain and robustness.** In control, $\sigma_{\max}$ of a transfer matrix at each frequency is its worst-case gain, and $\sigma_{\min}$ shows the directions where actuators are weak.
+- **Numerical health.** The condition number $\sigma_1/\sigma_n$ of a nodal or calibration matrix warns you before you trust a solution: with $\kappa = 10^6$, measurement noise in $\mathbf b$ can be amplified a million times in $\mathbf x$.
+</Callout>
+
+## Further reading
+
+- Gilbert Strang, [MIT OCW 18.06SC Linear Algebra](https://ocw.mit.edu/courses/18-06sc-linear-algebra-fall-2011/): the session on the singular value decomposition.
+- Boyd and Vandenberghe, [*VMLS* ch. 10, matrix multiplication](https://web.stanford.edu/~boyd/vmls/), for Gram matrices and outer products.
+- Margalit and Rabinoff, *Interactive Linear Algebra*, [§6.2 Orthogonal complements](https://textbooks.math.gatech.edu/ila/orthogonal-complements.html), for the four subspaces the SVD diagonalizes.

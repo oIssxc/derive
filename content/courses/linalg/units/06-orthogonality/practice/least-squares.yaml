@@ -1,0 +1,329 @@
+topic: linalg.least-squares
+problems:
+  - id: linalg.least-squares.p01
+    difficulty: 1
+    statement: 'Write the normal equations for $A\mathbf x = \mathbf b$ with $A = \begin{bmatrix} 2 & 1 \\ 1 & 0 \\ 0 & 1 \end{bmatrix}$ and $\mathbf b = (1, 2, 3)$, and solve them.'
+    hints:
+      - >-
+        Compute $A^{\mathsf T}A$ (a $2 \times 2$ matrix) and $A^{\mathsf T}\mathbf b$ (a vector in $\mathbb R^2$).
+      - >-
+        Entry $(i, j)$ of $A^{\mathsf T}A$ is the dot product of columns $i$ and $j$ of $A$.
+    steps:
+      - math: 'A^{\mathsf T}A = \begin{bmatrix} 5 & 2 \\ 2 & 2 \end{bmatrix},\quad A^{\mathsf T}\mathbf b = \begin{bmatrix} 4 \\ 4 \end{bmatrix}'
+        why: Dot products of the columns with each other and with $\mathbf b$.
+        check:
+          type: matrix
+          op: equal
+          mats: {A: [[2, 1], [1, 0], [0, 1]]}
+          expr: 'A.T*A'
+          answer: [[5, 2], [2, 2]]
+      - math: '5x_1 + 2x_2 = 4,\ 2x_1 + 2x_2 = 4 \implies \hat{\mathbf x} = (0, 2)'
+        why: Subtract the equations to get $3x_1 = 0$.
+        check:
+          type: matrix
+          op: least-squares
+          A: [[2, 1], [1, 0], [0, 1]]
+          b: [1, 2, 3]
+          answer: [0, 2]
+    answer: '$\begin{bmatrix} 5 & 2 \\ 2 & 2 \end{bmatrix}\mathbf x = \begin{bmatrix} 4 \\ 4 \end{bmatrix}$, so $\hat{\mathbf x} = (0, 2)$.'
+    commonMistakes:
+      - >-
+        Computing $AA^{\mathsf T}$, a $3 \times 3$ matrix, instead of $A^{\mathsf T}A$.
+      - >-
+        Trying to solve $A\mathbf x = \mathbf b$ directly; it is inconsistent.
+    verify:
+      type: matrix
+      op: least-squares
+      A: [[2, 1], [1, 0], [0, 1]]
+      b: [1, 2, 3]
+      answer: [0, 2]
+
+  - id: linalg.least-squares.p02
+    difficulty: 1
+    statement: 'Let $A = \begin{bmatrix} 1 & 0 \\ 1 & 1 \\ 1 & 2 \end{bmatrix}$ and $\mathbf b = (0, 4, 2)$. Is $\mathbf x = (1, 1)$ a least-squares solution of $A\mathbf x = \mathbf b$? Decide without solving the normal equations.'
+    hints:
+      - >-
+        $\hat{\mathbf x}$ is a least-squares solution exactly when the residual $\mathbf b - A\hat{\mathbf x}$ is orthogonal to every column of $A$.
+      - >-
+        Compute the residual, then two dot products.
+    steps:
+      - math: 'A\mathbf x = (1, 2, 3),\quad \mathbf r = \mathbf b - A\mathbf x = (-1, 2, -1)'
+        why: The residual.
+      - math: '\mathbf r \cdot (1, 1, 1) = 0,\quad \mathbf r \cdot (0, 1, 2) = 2 - 2 = 0'
+        why: Orthogonal to both columns, so $A^{\mathsf T}\mathbf r = \mathbf 0$.
+        check:
+          type: matrix
+          op: least-squares
+          A: [[1, 0], [1, 1], [1, 2]]
+          b: [0, 4, 2]
+          answer: [1, 1]
+    answer: 'Yes. The residual $(-1, 2, -1)$ is orthogonal to both columns of $A$, so $(1, 1)$ satisfies the normal equations.'
+    commonMistakes:
+      - >-
+        Answering no because $A\mathbf x \ne \mathbf b$; a least-squares solution almost never solves the original system exactly.
+      - >-
+        Checking only one column.
+    verify:
+      type: matrix
+      op: least-squares
+      A: [[1, 0], [1, 1], [1, 2]]
+      b: [0, 4, 2]
+      answer: [1, 1]
+
+  - id: linalg.least-squares.p03
+    difficulty: 1
+    statement: 'To measure a resistor, a technician sets currents $\mathbf i = (1, 2, 3, 4)$ mA and reads voltages $\mathbf v = (2.0, 4.1, 5.9, 8.2)$ V. Fit Ohm''s law $v = Ri$ (a line through the origin) by least squares. Give $R$ in kΩ.'
+    hints:
+      - >-
+        The matrix $A$ has a single column $\mathbf i$, so the normal equation is one scalar equation $(\mathbf i \cdot \mathbf i)R = \mathbf i \cdot \mathbf v$.
+      - >-
+        Volts divided by milliamps gives kilohms.
+    steps:
+      - math: '\mathbf i \cdot \mathbf i = 30,\quad \mathbf i \cdot \mathbf v = 2.0 + 8.2 + 17.7 + 32.8 = 60.7'
+        why: The two ingredients.
+      - math: '\hat R = \frac{60.7}{30} \approx 2.023\ \text{k}\Omega'
+        why: Solve the one-line normal equation.
+        expr: '60.7/30'
+    answer: '$\hat R = 60.7/30 \approx 2.02$ kΩ'
+    commonMistakes:
+      - >-
+        Averaging the ratios $v_k/i_k$; that gives $2.016$, a different (and less efficient) estimate.
+      - >-
+        Fitting a line with an intercept when the physics says $v = 0$ at $i = 0$.
+    verify:
+      type: value
+      expr: 'Matrix([1, 2, 3, 4]).dot(Matrix([2.0, 4.1, 5.9, 8.2]))/30'
+      value: '60.7/30'
+      tol: 1e-9
+
+  - id: linalg.least-squares.p04
+    difficulty: 2
+    statement: 'Find the least-squares solution of $A\mathbf x = \mathbf b$ with $A = \begin{bmatrix} 1 & 2 \\ 1 & 0 \\ 1 & 1 \\ 1 & 3 \end{bmatrix}$ and $\mathbf b = (4, 1, 3, 6)$.'
+    hints:
+      - >-
+        $A^{\mathsf T}A = \begin{bmatrix} 4 & 6 \\ 6 & 14 \end{bmatrix}$.
+      - >-
+        $\det(A^{\mathsf T}A) = 56 - 36 = 20$; use the $2 \times 2$ inverse or eliminate.
+    steps:
+      - math: 'A^{\mathsf T}A = \begin{bmatrix} 4 & 6 \\ 6 & 14 \end{bmatrix},\quad A^{\mathsf T}\mathbf b = \begin{bmatrix} 14 \\ 29 \end{bmatrix}'
+        why: Dot products of columns with columns and with $\mathbf b$.
+        check:
+          type: matrix
+          op: equal
+          mats: {A: [[1, 2], [1, 0], [1, 1], [1, 3]]}
+          expr: 'A.T*Matrix([4, 1, 3, 6])'
+          answer: [14, 29]
+      - math: '\hat{\mathbf x} = \frac{1}{20}\begin{bmatrix} 14 & -6 \\ -6 & 4 \end{bmatrix}\begin{bmatrix} 14 \\ 29 \end{bmatrix} = \begin{bmatrix} 11/10 \\ 8/5 \end{bmatrix}'
+        why: Invert the $2 \times 2$ matrix.
+        check:
+          type: matrix
+          op: least-squares
+          A: [[1, 2], [1, 0], [1, 1], [1, 3]]
+          b: [4, 1, 3, 6]
+          answer: ['11/10', '8/5']
+    answer: '$\hat{\mathbf x} = \left(\tfrac{11}{10}, \tfrac85\right)$'
+    commonMistakes:
+      - >-
+        Getting $A^{\mathsf T}\mathbf b$ entry 2 wrong: it is $2\cdot 4 + 0 + 3 + 18 = 29$.
+      - >-
+        Forgetting the factor $\tfrac{1}{20}$ from the inverse.
+    verify:
+      type: matrix
+      op: least-squares
+      A: [[1, 2], [1, 0], [1, 1], [1, 3]]
+      b: [4, 1, 3, 6]
+      answer: ['11/10', '8/5']
+
+  - id: linalg.least-squares.p05
+    difficulty: 2
+    statement: 'For the previous problem ($A$ with rows $(1, 2), (1, 0), (1, 1), (1, 3)$, $\mathbf b = (4, 1, 3, 6)$, $\hat{\mathbf x} = (1.1, 1.6)$), find the residual and the least-squares error.'
+    hints:
+      - >-
+        The residual is $\mathbf b - A\hat{\mathbf x}$.
+      - >-
+        The error is its length. Check that the residual is orthogonal to both columns first.
+    steps:
+      - math: 'A\hat{\mathbf x} = (4.3, 1.1, 2.7, 5.9),\quad \mathbf r = (-0.3, -0.1, 0.3, 0.1)'
+        why: Multiply, then subtract from $\mathbf b$. The entries of $\mathbf r$ add to $0$, and $\mathbf r \cdot (2, 0, 1, 3) = -0.6 + 0.3 + 0.3 = 0$.
+      - math: '\lVert \mathbf r \rVert = \sqrt{0.09 + 0.01 + 0.09 + 0.01} = \sqrt{0.2} = \frac{\sqrt5}{5} \approx 0.447'
+        why: Length of the residual.
+        expr: 'sqrt(5)/5'
+    answer: 'Residual $(-0.3, -0.1, 0.3, 0.1)$; least-squares error $\sqrt{0.2} = \tfrac{\sqrt5}{5} \approx 0.447$.'
+    commonMistakes:
+      - >-
+        Reporting $\lVert \mathbf r \rVert^2 = 0.2$ as the error; the error is the length, not the squared length.
+      - >-
+        Computing $A\hat{\mathbf x} - \mathbf b$ and then dropping signs; the length is the same, but the orthogonality check needs consistent signs.
+    verify:
+      type: value
+      expr: '(Matrix([4, 1, 3, 6]) - Matrix([[1, 2], [1, 0], [1, 1], [1, 3]])*Matrix([Rational(11, 10), Rational(8, 5)])).norm()'
+      value: 'sqrt(5)/5'
+
+  - id: linalg.least-squares.p06
+    difficulty: 2
+    statement: 'A battery pack''s temperature is logged at $t = 0, 1, 2$ min as $1$, $2$, $4$ (degrees above ambient). Find the least-squares line $T = c_0 + c_1 t$.'
+    hints:
+      - >-
+        The design matrix has columns $(1, 1, 1)$ and $(0, 1, 2)$; the right side is $(1, 2, 4)$.
+      - >-
+        $A^{\mathsf T}A = \begin{bmatrix} 3 & 3 \\ 3 & 5 \end{bmatrix}$.
+    steps:
+      - math: 'A^{\mathsf T}A = \begin{bmatrix} 3 & 3 \\ 3 & 5 \end{bmatrix},\quad A^{\mathsf T}\mathbf y = \begin{bmatrix} 7 \\ 10 \end{bmatrix}'
+        why: $\sum 1 = 3$, $\sum t = 3$, $\sum t^2 = 5$, $\sum y = 7$, $\sum ty = 10$.
+      - math: '2c_1 = 3 \implies c_1 = \tfrac32,\quad c_0 = \tfrac{7 - 3c_1}{3} = \tfrac56'
+        why: Subtract the first normal equation from the second.
+        check:
+          type: matrix
+          op: least-squares
+          A: [[1, 0], [1, 1], [1, 2]]
+          b: [1, 2, 4]
+          answer: ['5/6', '3/2']
+    answer: '$T \approx \tfrac56 + \tfrac32 t$ (about $0.83 + 1.5t$)'
+    commonMistakes:
+      - >-
+        Using the first and last points only, which gives slope $\tfrac32$ but intercept $1$; least squares uses every point.
+      - >-
+        Swapping the roles of $c_0$ and $c_1$ when reading off the answer.
+    verify:
+      type: matrix
+      op: least-squares
+      A: [[1, 0], [1, 1], [1, 2]]
+      b: [1, 2, 4]
+      answer: ['5/6', '3/2']
+
+  - id: linalg.least-squares.p07
+    difficulty: 2
+    statement: 'The columns of $A = \begin{bmatrix} 1 & -1 \\ 1 & 1 \\ 1 & 0 \end{bmatrix}$ are orthogonal. Find the least-squares solution of $A\mathbf x = \mathbf b$ for $\mathbf b = (2, 4, 3)$ without forming the full normal equations.'
+    hints:
+      - >-
+        With orthogonal columns, $\hat x_j = \dfrac{\mathbf b \cdot \mathbf a_j}{\mathbf a_j \cdot \mathbf a_j}$.
+      - >-
+        $\mathbf a_1 \cdot \mathbf a_1 = 3$ and $\mathbf a_2 \cdot \mathbf a_2 = 2$.
+    steps:
+      - math: '\hat x_1 = \frac{2 + 4 + 3}{3} = 3,\quad \hat x_2 = \frac{-2 + 4 + 0}{2} = 1'
+        why: $A^{\mathsf T}A$ is diagonal, so the unknowns separate.
+        check:
+          type: matrix
+          op: least-squares
+          A: [[1, -1], [1, 1], [1, 0]]
+          b: [2, 4, 3]
+          answer: [3, 1]
+      - math: '\mathbf b - A\hat{\mathbf x} = (2, 4, 3) - (2, 4, 3) = \mathbf 0'
+        why: Here the system happens to be consistent, so the least-squares solution is an exact solution.
+    answer: '$\hat{\mathbf x} = (3, 1)$, and in fact $A\hat{\mathbf x} = \mathbf b$ exactly.'
+    commonMistakes:
+      - >-
+        Dividing by the lengths $\sqrt3$ and $\sqrt2$ instead of the squared lengths.
+      - >-
+        Assuming the least-squares error must be positive; when $\mathbf b$ is in $\operatorname{Col} A$ it is $0$.
+    verify:
+      type: matrix
+      op: least-squares
+      A: [[1, -1], [1, 1], [1, 0]]
+      b: [2, 4, 3]
+      answer: [3, 1]
+
+  - id: linalg.least-squares.p08
+    difficulty: 3
+    statement: 'The matrix $A = \begin{bmatrix} 1 & 2 \\ 0 & 1 \\ 1 & 0 \end{bmatrix}$ has $A = QR$ with $Q = \begin{bmatrix} 1/\sqrt2 & 1/\sqrt3 \\ 0 & 1/\sqrt3 \\ 1/\sqrt2 & -1/\sqrt3 \end{bmatrix}$ and $R = \begin{bmatrix} \sqrt2 & \sqrt2 \\ 0 & \sqrt3 \end{bmatrix}$. Use $R\hat{\mathbf x} = Q^{\mathsf T}\mathbf b$ to find the least-squares solution for $\mathbf b = (1, 2, 3)$.'
+    hints:
+      - >-
+        Compute $Q^{\mathsf T}\mathbf b$: dot each column of $Q$ with $\mathbf b$.
+      - >-
+        Back-substitute in the triangular system, bottom row first.
+    steps:
+      - math: 'Q^{\mathsf T}\mathbf b = \left(\tfrac{1 + 3}{\sqrt2},\ \tfrac{1 + 2 - 3}{\sqrt3}\right) = (2\sqrt2,\ 0)'
+        why: Two dot products.
+      - math: '\sqrt3\,\hat x_2 = 0 \implies \hat x_2 = 0,\quad \sqrt2\,\hat x_1 + \sqrt2 \cdot 0 = 2\sqrt2 \implies \hat x_1 = 2'
+        why: Back-substitution.
+        check:
+          type: matrix
+          op: least-squares
+          A: [[1, 2], [0, 1], [1, 0]]
+          b: [1, 2, 3]
+          answer: [2, 0]
+    answer: '$\hat{\mathbf x} = (2, 0)$'
+    commonMistakes:
+      - >-
+        Solving $R\mathbf x = \mathbf b$; $\mathbf b$ has three entries and must first be multiplied by $Q^{\mathsf T}$.
+      - >-
+        Using $Q\mathbf b$ instead of $Q^{\mathsf T}\mathbf b$ (the shapes do not even match).
+    verify:
+      type: matrix
+      op: least-squares
+      A: [[1, 2], [0, 1], [1, 0]]
+      b: [1, 2, 3]
+      answer: [2, 0]
+
+  - id: linalg.least-squares.p09
+    difficulty: 3
+    statement: 'Find all least-squares solutions of $A\mathbf x = \mathbf b$ with $A = \begin{bmatrix} 1 & 1 & 0 \\ 1 & 1 & 0 \\ 1 & 0 & 1 \\ 1 & 0 & 1 \end{bmatrix}$ and $\mathbf b = (1, 3, 8, 2)$.'
+    hints:
+      - >-
+        Column 1 is the sum of columns 2 and 3, so $A^{\mathsf T}A$ is singular and there will be a free variable.
+      - >-
+        Row reduce the augmented normal equations $[\,A^{\mathsf T}A \mid A^{\mathsf T}\mathbf b\,]$.
+    steps:
+      - math: 'A^{\mathsf T}A = \begin{bmatrix} 4 & 2 & 2 \\ 2 & 2 & 0 \\ 2 & 0 & 2 \end{bmatrix},\quad A^{\mathsf T}\mathbf b = \begin{bmatrix} 14 \\ 4 \\ 10 \end{bmatrix}'
+        why: Form the normal equations.
+      - math: '\left[\begin{array}{ccc|c} 4 & 2 & 2 & 14 \\ 2 & 2 & 0 & 4 \\ 2 & 0 & 2 & 10 \end{array}\right] \sim \left[\begin{array}{ccc|c} 1 & 0 & 1 & 5 \\ 0 & 1 & -1 & -3 \\ 0 & 0 & 0 & 0 \end{array}\right]'
+        why: Row reduce.
+        check:
+          type: matrix
+          op: rref
+          A: [[4, 2, 2, 14], [2, 2, 0, 4], [2, 0, 2, 10]]
+          answer: [[1, 0, 1, 5], [0, 1, -1, -3], [0, 0, 0, 0]]
+      - math: '\hat{\mathbf x} = (5 - t,\ -3 + t,\ t)'
+        why: $x_3 = t$ is free.
+    answer: '$\hat{\mathbf x} = (5, -3, 0) + t(-1, 1, 1)$ for any $t$. Every one gives the same $A\hat{\mathbf x} = (2, 2, 5, 5)$.'
+    commonMistakes:
+      - >-
+        Trying to invert $A^{\mathsf T}A$; it is singular because the columns of $A$ are dependent.
+      - >-
+        Concluding there is no least-squares solution; the normal equations are always consistent.
+    verify:
+      type: matrix
+      op: solve
+      A: [[4, 2, 2], [2, 2, 0], [2, 0, 2]]
+      b: [14, 4, 10]
+      params: [t]
+      answer: ['5 - t', '-3 + t', 't']
+
+  - id: linalg.least-squares.p10
+    difficulty: 3
+    statement: 'Three ammeters watch two branch currents. Meter 1 reads $i_1 \approx 2.0$ A, meter 2 reads $i_2 \approx 1.1$ A, and meter 3, on the feeder, reads $i_1 + i_2 \approx 3.3$ A. Find the least-squares estimates of $i_1$ and $i_2$ and the least-squares error.'
+    hints:
+      - >-
+        $A = \begin{bmatrix} 1 & 0 \\ 0 & 1 \\ 1 & 1 \end{bmatrix}$ and $\mathbf b = (2.0, 1.1, 3.3)$.
+      - >-
+        $(A^{\mathsf T}A)^{-1} = \tfrac13\begin{bmatrix} 2 & -1 \\ -1 & 2 \end{bmatrix}$.
+    steps:
+      - math: 'A^{\mathsf T}A = \begin{bmatrix} 2 & 1 \\ 1 & 2 \end{bmatrix},\quad A^{\mathsf T}\mathbf b = \begin{bmatrix} 5.3 \\ 4.4 \end{bmatrix}'
+        why: Normal equations.
+      - math: '\hat{\mathbf i} = \tfrac13(10.6 - 4.4,\ -5.3 + 8.8) = \left(\tfrac{31}{15},\ \tfrac76\right) \approx (2.067,\ 1.167)\ \text{A}'
+        why: Multiply by the inverse.
+        check:
+          type: matrix
+          op: least-squares
+          A: [[1, 0], [0, 1], [1, 1]]
+          b: ['2', '11/10', '33/10']
+          answer: ['31/15', '7/6']
+      - math: '\mathbf r = \mathbf b - A\hat{\mathbf i} = \left(-\tfrac{1}{15}, -\tfrac{1}{15}, \tfrac{1}{15}\right),\quad \lVert \mathbf r \rVert = \tfrac{\sqrt3}{15} \approx 0.115\ \text{A}'
+        why: The $0.2$ A disagreement ($2.0 + 1.1$ vs $3.3$) is split evenly over the three meters.
+    answer: '$\hat i_1 = \tfrac{31}{15} \approx 2.067$ A, $\hat i_2 = \tfrac76 \approx 1.167$ A, least-squares error $\tfrac{\sqrt3}{15} \approx 0.115$ A.'
+    commonMistakes:
+      - >-
+        Trusting meters 1 and 2 and ignoring meter 3; least squares uses all three readings.
+      - >-
+        Getting $A^{\mathsf T}A = \begin{bmatrix} 2 & 0 \\ 0 & 2 \end{bmatrix}$ by forgetting that column 1 and column 2 overlap in row 3.
+    verify:
+      type: multi
+      parts:
+        - type: matrix
+          op: least-squares
+          A: [[1, 0], [0, 1], [1, 1]]
+          b: ['2', '11/10', '33/10']
+          answer: ['31/15', '7/6']
+        - type: value
+          expr: '(Matrix([2, Rational(11, 10), Rational(33, 10)]) - Matrix([[1, 0], [0, 1], [1, 1]])*Matrix([Rational(31, 15), Rational(7, 6)])).norm()'
+          value: 'sqrt(3)/15'

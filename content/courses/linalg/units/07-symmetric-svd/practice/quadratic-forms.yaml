@@ -1,0 +1,360 @@
+topic: linalg.quadratic-forms
+problems:
+  - id: linalg.quadratic-forms.p01
+    difficulty: 1
+    statement: 'Find the symmetric matrix $A$ with $Q(\mathbf x) = \mathbf x^{\mathsf T}A\mathbf x$ for $Q = 3x_1^2 - 6x_1x_2 + 7x_2^2$.'
+    hints:
+      - >-
+        The squared terms go on the diagonal.
+      - >-
+        The cross term $x_1x_2$ comes from both $a_{12}$ and $a_{21}$, so each gets half of $-6$.
+    steps:
+      - math: 'a_{11} = 3,\quad a_{22} = 7'
+        why: Coefficients of $x_1^2$ and $x_2^2$.
+      - math: 'a_{12} = a_{21} = \tfrac{-6}{2} = -3'
+        why: '$\mathbf x^{\mathsf T}A\mathbf x$ contains $(a_{12} + a_{21})x_1x_2 = 2a_{12}x_1x_2$.'
+        check:
+          type: matrix
+          op: quadratic-form
+          vars: [x1, x2]
+          form: '3*x1**2 - 6*x1*x2 + 7*x2**2'
+          answer: [[3, -3], [-3, 7]]
+    answer: '$A = \begin{bmatrix} 3 & -3 \\ -3 & 7 \end{bmatrix}$'
+    commonMistakes:
+      - >-
+        Putting the full $-6$ in both off-diagonal spots, which gives the form $3x_1^2 - 12x_1x_2 + 7x_2^2$.
+      - >-
+        Putting $-6$ in one corner and $0$ in the other. That reproduces $Q$ but the matrix is not symmetric.
+    verify:
+      type: matrix
+      op: quadratic-form
+      vars: [x1, x2]
+      form: '3*x1**2 - 6*x1*x2 + 7*x2**2'
+      answer: [[3, -3], [-3, 7]]
+
+  - id: linalg.quadratic-forms.p02
+    difficulty: 1
+    statement: 'Write $Q = x_1^2 + 2x_2^2 - x_3^2 + 4x_1x_2 - 6x_2x_3$ as $\mathbf x^{\mathsf T}A\mathbf x$ with $A$ symmetric.'
+    hints:
+      - >-
+        Diagonal: $1, 2, -1$.
+      - >-
+        Halve each cross term: $x_1x_2$ gives $2$, $x_2x_3$ gives $-3$, and there is no $x_1x_3$ term.
+    steps:
+      - math: '\operatorname{diag}(A) = (1, 2, -1)'
+        why: Coefficients of the squares.
+      - math: 'a_{12} = 2,\quad a_{23} = -3,\quad a_{13} = 0'
+        why: Half of each cross-term coefficient, placed symmetrically.
+        check:
+          type: matrix
+          op: quadratic-form
+          vars: [x1, x2, x3]
+          form: 'x1**2 + 2*x2**2 - x3**2 + 4*x1*x2 - 6*x2*x3'
+          answer: [[1, 2, 0], [2, 2, -3], [0, -3, -1]]
+    answer: '$A = \begin{bmatrix} 1 & 2 & 0 \\ 2 & 2 & -3 \\ 0 & -3 & -1 \end{bmatrix}$'
+    commonMistakes:
+      - >-
+        Putting the $x_2x_3$ coefficient in the $(1, 3)$ position. Entry $(i, j)$ pairs with $x_ix_j$.
+      - >-
+        Forgetting to halve: writing $4$ and $-6$ off the diagonal doubles the cross terms.
+    verify:
+      type: matrix
+      op: quadratic-form
+      vars: [x1, x2, x3]
+      form: 'x1**2 + 2*x2**2 - x3**2 + 4*x1*x2 - 6*x2*x3'
+      answer: [[1, 2, 0], [2, 2, -3], [0, -3, -1]]
+
+  - id: linalg.quadratic-forms.p03
+    difficulty: 1
+    statement: 'Classify the quadratic form $Q = 2x_1^2 + 2x_1x_2 + 3x_2^2$ as positive definite, negative definite, indefinite or semidefinite.'
+    hints:
+      - >-
+        The matrix is $\begin{bmatrix} 2 & 1 \\ 1 & 3 \end{bmatrix}$.
+      - >-
+        For a $2 \times 2$ symmetric matrix, look at the sign of the top-left entry and of the determinant.
+    steps:
+      - math: 'A = \begin{bmatrix} 2 & 1 \\ 1 & 3 \end{bmatrix},\quad \det A = 6 - 1 = 5 > 0'
+        why: A positive determinant means the two eigenvalues have the same sign.
+        check:
+          type: matrix
+          op: equal
+          expr: 'Matrix([[2, 1], [1, 3]]).det()'
+          answer: 5
+      - math: 'a_{11} = 2 > 0\ \Rightarrow\ \text{both eigenvalues positive}'
+        why: The eigenvalues sum to the trace $5 > 0$, so the common sign is positive.
+    answer: 'Positive definite (the eigenvalues are $\tfrac{5 \pm \sqrt5}{2}$, both positive).'
+    commonMistakes:
+      - >-
+        Calling it indefinite because of the cross term. A cross term alone does not make a form take negative values.
+      - >-
+        Computing the determinant as $6 - 4$ by using the full cross-term coefficient $2$ instead of $1$.
+    verify:
+      type: matrix
+      op: definiteness
+      A: [[2, 1], [1, 3]]
+      answer: positive definite
+
+  - id: linalg.quadratic-forms.p04
+    difficulty: 2
+    statement: 'Find a change of variable $\mathbf x = P\mathbf y$ (with $P$ orthogonal) that removes the cross term from $Q = 3x_1^2 + 2x_1x_2 + 3x_2^2$. Write $Q$ in the new variables and describe the curve $Q = 8$.'
+    hints:
+      - >-
+        The matrix is $\begin{bmatrix} 3 & 1 \\ 1 & 3 \end{bmatrix}$. Its eigenvectors are $(1, 1)$ and $(1, -1)$.
+      - >-
+        In principal axes $Q = \lambda_1y_1^2 + \lambda_2y_2^2$. Divide $Q = 8$ by $8$ to read off the semi-axes.
+    steps:
+      - math: '\lambda_1 = 4,\ \mathbf u_1 = \tfrac{1}{\sqrt2}(1, 1);\qquad \lambda_2 = 2,\ \mathbf u_2 = \tfrac{1}{\sqrt2}(1, -1)'
+        why: Row sums are $4$, and the trace $6$ gives the second eigenvalue $2$.
+        check:
+          type: matrix
+          op: diagonalize
+          A: [[3, 1], [1, 3]]
+          P: [['1/sqrt(2)', '1/sqrt(2)'], ['1/sqrt(2)', '-1/sqrt(2)']]
+          D: [[4, 0], [0, 2]]
+          orthogonal: true
+      - math: 'Q = 4y_1^2 + 2y_2^2'
+        why: The principal axes theorem with $P = [\mathbf u_1\ \mathbf u_2]$.
+      - math: '4y_1^2 + 2y_2^2 = 8 \iff \frac{y_1^2}{2} + \frac{y_2^2}{4} = 1'
+        why: An ellipse with semi-axis $\sqrt2$ along $(1, 1)$ and semi-axis $2$ along $(1, -1)$.
+    answer: '$P = \tfrac{1}{\sqrt2}\begin{bmatrix} 1 & 1 \\ 1 & -1 \end{bmatrix}$, $Q = 4y_1^2 + 2y_2^2$. The curve $Q = 8$ is an ellipse with semi-axis $\sqrt2$ along $(1, 1)$ and $2$ along $(1, -1)$.'
+    commonMistakes:
+      - >-
+        Matching the semi-axes the wrong way round. The larger eigenvalue gives the shorter semi-axis, $\sqrt{8/\lambda}$.
+      - >-
+        Using unnormalized eigenvectors, which gives $Q = 8y_1^2 + 4y_2^2$ instead.
+    verify:
+      type: matrix
+      op: diagonalize
+      A: [[3, 1], [1, 3]]
+      P: [['1/sqrt(2)', '1/sqrt(2)'], ['1/sqrt(2)', '-1/sqrt(2)']]
+      D: [[4, 0], [0, 2]]
+      orthogonal: true
+
+  - id: linalg.quadratic-forms.p05
+    difficulty: 2
+    statement: 'For which values of $k$ is $Q = 2x_1^2 + 2kx_1x_2 + 8x_2^2$ positive definite?'
+    hints:
+      - >-
+        The matrix is $\begin{bmatrix} 2 & k \\ k & 8 \end{bmatrix}$.
+      - >-
+        Positive definite needs $a_{11} > 0$ and $\det A > 0$.
+    steps:
+      - math: 'A = \begin{bmatrix} 2 & k \\ k & 8 \end{bmatrix},\quad a_{11} = 2 > 0'
+        why: Half of the cross-term coefficient $2k$ goes in each off-diagonal spot. The first condition always holds.
+      - math: '\det A = 16 - k^2 > 0 \iff -4 < k < 4'
+        why: The determinant is the product of the eigenvalues; it must be positive.
+        check:
+          type: inequality
+          var: k
+          lhs: '16 - k**2'
+          rel: '>'
+          rhs: '0'
+          answer: 'Interval.open(-4, 4)'
+    answer: '$-4 < k < 4$'
+    commonMistakes:
+      - >-
+        Using $2k$ off the diagonal, which gives $16 - 4k^2 > 0$ and the wrong range $-2 < k < 2$.
+      - >-
+        Including $k = \pm 4$. There the determinant is $0$ and the form is only semidefinite.
+    verify:
+      type: inequality
+      var: k
+      lhs: '16 - k**2'
+      rel: '>'
+      rhs: '0'
+      answer: 'Interval.open(-4, 4)'
+
+  - id: linalg.quadratic-forms.p06
+    difficulty: 2
+    statement: 'Use the leading principal minors (Sylvester''s criterion) to decide whether $A = \begin{bmatrix} 2 & -1 & 0 \\ -1 & 2 & -1 \\ 0 & -1 & 2 \end{bmatrix}$ is positive definite.'
+    hints:
+      - >-
+        Compute the determinants of the upper-left $1 \times 1$, $2 \times 2$ and $3 \times 3$ blocks.
+      - >-
+        $A$ is positive definite exactly when all three are positive.
+    steps:
+      - math: 'D_1 = 2,\quad D_2 = \det\begin{bmatrix} 2 & -1 \\ -1 & 2 \end{bmatrix} = 3'
+        why: The first two leading minors.
+      - math: 'D_3 = \det A = 2 \cdot 3 - (-1)(-2) = 4'
+        why: Cofactor expansion along the first row.
+        check:
+          type: matrix
+          op: equal
+          expr: 'Matrix([[2, -1, 0], [-1, 2, -1], [0, -1, 2]]).det()'
+          answer: 4
+      - math: '2,\ 3,\ 4 > 0\ \Rightarrow\ \text{positive definite}'
+        why: All leading minors are positive. (The eigenvalues are $2 - \sqrt2$, $2$, $2 + \sqrt2$, all positive.)
+    answer: 'Positive definite: the leading minors are $2, 3, 4$.'
+    commonMistakes:
+      - >-
+        Concluding indefinite because of the negative off-diagonal entries. Signs of individual entries say little.
+      - >-
+        Checking only $\det A > 0$. A $3 \times 3$ matrix with two negative eigenvalues also has a positive determinant.
+    verify:
+      type: matrix
+      op: definiteness
+      A: [[2, -1, 0], [-1, 2, -1], [0, -1, 2]]
+      answer: positive definite
+
+  - id: linalg.quadratic-forms.p07
+    difficulty: 2
+    statement: 'Two carts on a track are tied to the left wall by a spring with $k_1 = 2$ N/m, to each other by $k_2 = 1$ N/m, and to the right wall by $k_3 = 2$ N/m. Write the stored energy $U = \tfrac12\left[k_1x_1^2 + k_2(x_2 - x_1)^2 + k_3x_2^2\right]$ as $\tfrac12\mathbf x^{\mathsf T}K\mathbf x$, and decide whether $K$ is positive definite.'
+    hints:
+      - >-
+        Expand $2U = 2x_1^2 + (x_2 - x_1)^2 + 2x_2^2$ and collect terms.
+      - >-
+        Then halve the cross-term coefficient to get the off-diagonal entries.
+    steps:
+      - math: '2U = 3x_1^2 - 2x_1x_2 + 3x_2^2'
+        why: Expand $(x_2 - x_1)^2 = x_1^2 - 2x_1x_2 + x_2^2$ and add.
+      - math: 'K = \begin{bmatrix} 3 & -1 \\ -1 & 3 \end{bmatrix}'
+        why: The stiffness matrix is the matrix of the form $2U$.
+        check:
+          type: matrix
+          op: quadratic-form
+          vars: [x1, x2]
+          form: '2*x1**2 + (x2 - x1)**2 + 2*x2**2'
+          answer: [[3, -1], [-1, 3]]
+      - math: '3 > 0,\quad \det K = 9 - 1 = 8 > 0'
+        why: Positive definite. Any nonzero displacement stores energy, because both carts are anchored to walls.
+        check:
+          type: matrix
+          op: definiteness
+          A: [[3, -1], [-1, 3]]
+          answer: positive definite
+    answer: '$K = \begin{bmatrix} 3 & -1 \\ -1 & 3 \end{bmatrix}$, positive definite (eigenvalues $2$ and $4$).'
+    commonMistakes:
+      - >-
+        Forgetting the factor $\tfrac12$ and writing $K$ with entries $\tfrac32$ and $-\tfrac12$.
+      - >-
+        Writing $+1$ off the diagonal. Stretching the middle spring depends on the difference $x_2 - x_1$, so the coupling is negative.
+    verify:
+      type: matrix
+      op: quadratic-form
+      vars: [x1, x2]
+      form: '2*x1**2 + (x2 - x1)**2 + 2*x2**2'
+      answer: [[3, -1], [-1, 3]]
+
+  - id: linalg.quadratic-forms.p08
+    difficulty: 3
+    statement: 'Two coupled coils store $W = \tfrac12 L_1i_1^2 + Mi_1i_2 + \tfrac12 L_2i_2^2$ with $L_1 = 2$ H and $L_2 = 8$ H. A data sheet claims a mutual inductance $M = 5$ H. Show that this is impossible by finding currents $(i_1, i_2)$ that would make the stored energy negative. What is the largest $M$ that is physically possible?'
+    hints:
+      - >-
+        $W = \tfrac12\mathbf i^{\mathsf T}\begin{bmatrix} L_1 & M \\ M & L_2 \end{bmatrix}\mathbf i$. Energy must be nonnegative, so the matrix must be positive semidefinite.
+      - >-
+        With $M = 5$, $\det = 16 - 25 < 0$, so the form is indefinite. Try $i_1$ and $i_2$ of opposite signs, such as $(5, -2)$.
+    steps:
+      - math: '\det\begin{bmatrix} 2 & 5 \\ 5 & 8 \end{bmatrix} = 16 - 25 = -9 < 0'
+        why: A negative determinant means one eigenvalue is negative, so the form is indefinite.
+        check:
+          type: matrix
+          op: definiteness
+          A: [[2, 5], [5, 8]]
+          answer: indefinite
+      - math: 'W(5, -2) = \tfrac12(2)(25) + 5(5)(-2) + \tfrac12(8)(4) = 25 - 50 + 16 = -9\ \text{J}'
+        why: A negative stored energy is impossible for passive coils.
+        check:
+          type: value
+          expr: 'Rational(1, 2)*2*5**2 + 5*5*(-2) + Rational(1, 2)*8*(-2)**2'
+          value: '-9'
+      - math: 'L_1L_2 - M^2 \ge 0 \iff \lvert M\rvert \le \sqrt{16} = 4\ \text{H}'
+        why: Semidefiniteness needs a nonnegative determinant. This is the coupling-coefficient rule $k = M/\sqrt{L_1L_2} \le 1$.
+    answer: 'With $M = 5$ H, the currents $(5, -2)$ A give $W = -9$ J, which is impossible. The largest possible value is $M = 4$ H (perfect coupling, $k = 1$).'
+    commonMistakes:
+      - >-
+        Using $2M$ as the off-diagonal entry. The cross term $Mi_1i_2$ already equals $\tfrac12(2M)i_1i_2$, so the matrix entry is $M$.
+      - >-
+        Testing only currents of the same sign. With $M > 0$ those always give positive energy; the trouble shows up when the currents oppose.
+    verify:
+      type: multi
+      parts:
+        - type: matrix
+          op: definiteness
+          A: [[2, 5], [5, 8]]
+          answer: indefinite
+        - type: value
+          expr: 'Rational(1, 2)*2*5**2 + 5*5*(-2) + Rational(1, 2)*8*(-2)**2'
+          value: '-9'
+        - type: matrix
+          op: definiteness
+          A: [[2, 4], [4, 8]]
+          answer: positive semidefinite
+
+  - id: linalg.quadratic-forms.p09
+    difficulty: 3
+    statement: 'Find the principal axes of $Q = 7x_1^2 + 48x_1x_2 - 7x_2^2$, write $Q$ without a cross term, and describe the curve $Q = 25$.'
+    hints:
+      - >-
+        The matrix is $\begin{bmatrix} 7 & 24 \\ 24 & -7 \end{bmatrix}$. The trace is $0$ and the determinant is $-49 - 576 = -625$.
+      - >-
+        So $\lambda^2 = 625$. For $\lambda = 25$, $A - 25I$ has first row $(-18, 24)$.
+    steps:
+      - math: '\lambda^2 - 625 = 0\ \Rightarrow\ \lambda = 25,\ -25'
+        why: Trace $0$, determinant $-625$. Opposite signs, so $Q$ is indefinite.
+        check:
+          type: matrix
+          op: characteristic
+          A: [[7, 24], [24, -7]]
+          var: lam
+          answer: 'lam**2 - 625'
+      - math: '\mathbf u_1 = \tfrac15(4, 3),\qquad \mathbf u_2 = \tfrac15(-3, 4)'
+        why: '$-18x_1 + 24x_2 = 0$ gives $(4, 3)$; the second axis is perpendicular. Both have length $5$.'
+        check:
+          type: matrix
+          op: diagonalize
+          A: [[7, 24], [24, -7]]
+          P: [['4/5', '-3/5'], ['3/5', '4/5']]
+          D: [[25, 0], [0, -25]]
+          orthogonal: true
+      - math: 'Q = 25y_1^2 - 25y_2^2,\qquad Q = 25 \iff y_1^2 - y_2^2 = 1'
+        why: A hyperbola opening along the $\mathbf u_1$ axis, with vertices at $\mathbf x = \pm\tfrac15(4, 3)$.
+    answer: 'Principal axes $\tfrac15(4, 3)$ and $\tfrac15(-3, 4)$; $Q = 25y_1^2 - 25y_2^2$. The curve $Q = 25$ is the hyperbola $y_1^2 - y_2^2 = 1$, with vertices at $\pm(0.8, 0.6)$.'
+    commonMistakes:
+      - >-
+        Using $48$ as the off-diagonal entry, which gives eigenvalues $\pm\sqrt{2353}$.
+      - >-
+        Calling the curve an ellipse because the equation has $x_1^2$ and $x_2^2$ terms; the sign of $\det A$ decides.
+    verify:
+      type: matrix
+      op: diagonalize
+      A: [[7, 24], [24, -7]]
+      P: [['4/5', '-3/5'], ['3/5', '4/5']]
+      D: [[25, 0], [0, -25]]
+      orthogonal: true
+
+  - id: linalg.quadratic-forms.p10
+    difficulty: 3
+    statement: 'Three sensors sit in a chain, and a monitor tracks the differences between neighbours: $B\mathbf x = (x_2 - x_1,\ x_3 - x_2)$ with $B = \begin{bmatrix} -1 & 1 & 0 \\ 0 & -1 & 1 \end{bmatrix}$. The mismatch energy is $Q(\mathbf x) = \lVert B\mathbf x\rVert^2 = \mathbf x^{\mathsf T}(B^{\mathsf T}B)\mathbf x$. Find $L = B^{\mathsf T}B$ and classify it. Which readings give $Q = 0$?'
+    hints:
+      - >-
+        Multiply out $B^{\mathsf T}B$, or expand $(x_2 - x_1)^2 + (x_3 - x_2)^2$.
+      - >-
+        $Q = \lVert B\mathbf x\rVert^2 \ge 0$ always. It is zero exactly when $B\mathbf x = \mathbf 0$.
+    steps:
+      - math: 'L = B^{\mathsf T}B = \begin{bmatrix} 1 & -1 & 0 \\ -1 & 2 & -1 \\ 0 & -1 & 1 \end{bmatrix}'
+        why: 'This is the graph Laplacian of a three-node path: degrees on the diagonal, $-1$ for each link.'
+        check:
+          type: matrix
+          op: equal
+          mats: {B: [[-1, 1, 0], [0, -1, 1]]}
+          expr: 'B.T*B'
+          answer: [[1, -1, 0], [-1, 2, -1], [0, -1, 1]]
+      - math: 'Q \ge 0,\quad L(1, 1, 1) = \mathbf 0'
+        why: A Gram matrix is always positive semidefinite, and $B$ has dependent columns, so it is not definite.
+        check:
+          type: matrix
+          op: basis
+          space: 'null'
+          A: [[1, -1, 0], [-1, 2, -1], [0, -1, 1]]
+          answer: [[1, 1, 1]]
+    answer: '$L = \begin{bmatrix} 1 & -1 & 0 \\ -1 & 2 & -1 \\ 0 & -1 & 1 \end{bmatrix}$ is positive semidefinite (eigenvalues $0, 1, 3$). $Q = 0$ exactly when $x_1 = x_2 = x_3$: all three sensors agree.'
+    commonMistakes:
+      - >-
+        Computing $BB^{\mathsf T}$ (a $2 \times 2$ matrix) instead of $B^{\mathsf T}B$.
+      - >-
+        Calling $L$ positive definite because its diagonal is positive. The common-mode vector $(1, 1, 1)$ gives zero.
+    verify:
+      type: matrix
+      op: definiteness
+      A: [[1, -1, 0], [-1, 2, -1], [0, -1, 1]]
+      answer: positive semidefinite

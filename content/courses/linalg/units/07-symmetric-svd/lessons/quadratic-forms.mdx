@@ -1,8 +1,165 @@
 ---
 id: linalg.quadratic-forms
 title: Quadratic forms and definiteness
-status: planned
+status: ready
 prerequisites:
   - linalg.symmetric-matrices
 estMinutes: 30
+description: A quadratic form is a sum of squares and cross terms written as x^T A x with A symmetric; rotating to the eigenvector axes removes the cross terms, and the signs of the eigenvalues decide whether the form is positive, negative or mixed.
+summary:
+  - label: Quadratic form
+    tex: 'Q(\mathbf x) = \mathbf x^{\mathsf T}A\mathbf x,\quad A^{\mathsf T} = A'
+  - label: Matrix of a 2-variable form
+    tex: 'ax_1^2 + bx_1x_2 + cx_2^2 = \mathbf x^{\mathsf T}\begin{bmatrix} a & b/2 \\ b/2 & c \end{bmatrix}\mathbf x'
+  - label: Principal axes
+    tex: '\mathbf x = P\mathbf y \Rightarrow Q = \lambda_1y_1^2 + \cdots + \lambda_ny_n^2'
+  - label: Positive definite
+    tex: 'Q(\mathbf x) > 0 \text{ for all } \mathbf x \ne \mathbf 0 \iff \text{all } \lambda_i > 0'
+  - label: 2 by 2 test
+    tex: '\begin{bmatrix} a & b \\ b & c \end{bmatrix} \text{ pos. def.} \iff a > 0,\ ac - b^2 > 0'
 ---
+
+## Energy is a quadratic form
+
+Many physical quantities are built from squares. The energy stored in a capacitor is $\frac12 Cv^2$. The energy in a spring is $\frac12 kx^2$. The power burned in a resistor is $Gv^2$. When several of these are coupled, cross terms appear. Two masses joined by a spring store $\frac12 k(x_2 - x_1)^2 = \frac12 k(x_1^2 - 2x_1x_2 + x_2^2)$.
+
+A **quadratic form** is a function made only of such degree-2 terms, for example
+
+$$
+Q(x_1, x_2) = 5x_1^2 + 4x_1x_2 + 2x_2^2.
+$$
+
+Every quadratic form can be written with a symmetric matrix.
+
+<Definition term="Quadratic form">
+A quadratic form on $\mathbb R^n$ is a function $Q(\mathbf x) = \mathbf x^{\mathsf T}A\mathbf x$, where $A$ is a symmetric $n \times n$ matrix, called the **matrix of the form**.
+</Definition>
+
+Multiply out: $\mathbf x^{\mathsf T}A\mathbf x = \sum_{i,j} a_{ij}x_ix_j$. A diagonal entry $a_{ii}$ is the coefficient of $x_i^2$. The cross term $x_ix_j$ shows up twice, once from $a_{ij}$ and once from $a_{ji}$. So to keep $A$ symmetric, **split each cross-term coefficient in half**:
+
+$$
+5x_1^2 + 4x_1x_2 + 2x_2^2 = \begin{bmatrix} x_1 & x_2 \end{bmatrix}\begin{bmatrix} 5 & 2 \\ 2 & 2 \end{bmatrix}\begin{bmatrix} x_1 \\ x_2 \end{bmatrix}.
+$$
+
+Why insist on the symmetric matrix? Other matrices give the same form (the upper triangular $\begin{bmatrix} 5 & 4 \\ 0 & 2 \end{bmatrix}$ does too), but only the symmetric one comes with the spectral theorem.
+
+## Principal axes: removing the cross terms
+
+Cross terms make a form hard to read. Can $5x_1^2 + 4x_1x_2 + 2x_2^2$ ever be negative? The cross term can be negative, so it is not obvious.
+
+The fix is to turn the coordinate axes onto the eigenvectors. Orthogonally diagonalize $A = PDP^{\mathsf T}$ and substitute $\mathbf x = P\mathbf y$. The new variable $\mathbf y = P^{\mathsf T}\mathbf x$ lists the components of $\mathbf x$ along the unit eigenvectors. Then
+
+$$
+\mathbf x^{\mathsf T}A\mathbf x = (P\mathbf y)^{\mathsf T}A(P\mathbf y) = \mathbf y^{\mathsf T}(P^{\mathsf T}AP)\mathbf y = \mathbf y^{\mathsf T}D\mathbf y = \lambda_1y_1^2 + \cdots + \lambda_ny_n^2.
+$$
+
+<Theorem name="Principal axes theorem">
+If $A$ is symmetric with orthogonal diagonalization $A = PDP^{\mathsf T}$, the change of variable $\mathbf x = P\mathbf y$ turns $\mathbf x^{\mathsf T}A\mathbf x$ into $\lambda_1y_1^2 + \cdots + \lambda_ny_n^2$, a form with no cross terms. The columns of $P$ are the **principal axes** of the form.
+</Theorem>
+
+Because $P$ is orthogonal, this is a rotation (possibly with a reflection). Lengths and angles do not change, so the picture is the same picture seen from turned axes. For our example the eigenvalues are $6$ and $1$, so $Q = 6y_1^2 + y_2^2$. That is clearly never negative.
+
+Geometrically, the level curve $Q(\mathbf x) = 1$ becomes $6y_1^2 + y_2^2 = 1$: an ellipse whose axes lie along the eigenvectors, with semi-axis lengths $1/\sqrt{6}$ and $1$. A larger eigenvalue means the form grows faster in that direction, so the ellipse is narrower there.
+
+## Definiteness
+
+<Definition term="Definiteness">
+A quadratic form $Q$ (and its symmetric matrix $A$) is:
+
+- **positive definite** if $Q(\mathbf x) > 0$ for every $\mathbf x \ne \mathbf 0$;
+- **positive semidefinite** if $Q(\mathbf x) \ge 0$ for every $\mathbf x$;
+- **negative definite** or **negative semidefinite** with the inequalities reversed;
+- **indefinite** if $Q$ takes both positive and negative values.
+</Definition>
+
+In principal axes, $Q = \sum \lambda_iy_i^2$, and each $y_i^2 \ge 0$. So the signs of the eigenvalues settle everything.
+
+<KeyIdea>
+A symmetric matrix is positive definite exactly when all its eigenvalues are positive, positive semidefinite when all are $\ge 0$, and indefinite when it has eigenvalues of both signs. Definiteness is a question about the signs of $\lambda_i$, and the principal axes make it visible.
+</KeyIdea>
+
+For a $2 \times 2$ matrix $\begin{bmatrix} a & b \\ b & c \end{bmatrix}$ you do not even need the eigenvalues. Their product is $\det A = ac - b^2$ and their sum is $a + c$:
+
+- $\det A > 0$ and $a > 0$: both eigenvalues positive, **positive definite**. The level curves $Q = 1$ are ellipses.
+- $\det A > 0$ and $a < 0$: **negative definite**.
+- $\det A < 0$: one eigenvalue of each sign, **indefinite**. The level curves are hyperbolas, and the graph of $Q$ is a saddle.
+- $\det A = 0$: one eigenvalue is zero, **semidefinite**. The form is flat along the null direction.
+
+For $n \times n$ matrices the corresponding shortcut (Sylvester's criterion) is that $A$ is positive definite exactly when all its upper-left square determinants are positive. Two more facts are worth knowing. If $A$ is positive definite, every diagonal entry $a_{ii} = \mathbf e_i^{\mathsf T}A\mathbf e_i$ is positive. And for any matrix $B$, the Gram matrix $B^{\mathsf T}B$ is positive semidefinite, since $\mathbf x^{\mathsf T}B^{\mathsf T}B\mathbf x = \lVert B\mathbf x\rVert^2 \ge 0$. It is positive definite when the columns of $B$ are independent.
+
+You met this idea in calculus: at a critical point, the Hessian matrix of second partials is a quadratic form. Positive definite means a local minimum, negative definite a local maximum, indefinite a saddle.
+
+<Callout kind="tip" title="Habits for quadratic forms">
+- Halve the cross-term coefficients when you build $A$. The coefficient of $x_1x_2$ is $2a_{12}$, not $a_{12}$.
+- Positive diagonal entries do **not** make a matrix positive definite. $\begin{bmatrix} 1 & 3 \\ 3 & 1 \end{bmatrix}$ has eigenvalues $4$ and $-2$.
+- To show a form is indefinite, one positive value and one negative value are enough. Try the eigenvectors.
+- A zero eigenvalue means there is a direction where the form is exactly zero. In mechanics that is a motion that costs no energy.
+</Callout>
+
+## Worked examples
+
+<WorkedExample title="Principal axes of an ellipse">
+Find the matrix of $Q = 5x_1^2 + 4x_1x_2 + 2x_2^2$, change to principal axes, and describe the curve $Q = 1$.
+
+<Solution>
+Halving the cross term gives $A = \begin{bmatrix} 5 & 2 \\ 2 & 2 \end{bmatrix}$. The trace is $7$ and the determinant is $6$, so $\lambda^2 - 7\lambda + 6 = 0$ and $\lambda = 6, 1$.
+
+For $\lambda = 6$: $A - 6I$ has first row $(-1, 2)$, so $\mathbf u_1 = \frac{1}{\sqrt5}(2, 1)$. The other unit eigenvector is perpendicular: $\mathbf u_2 = \frac{1}{\sqrt5}(-1, 2)$. With $\mathbf x = P\mathbf y$ and $P = [\mathbf u_1\ \mathbf u_2]$,
+
+$$
+Q = 6y_1^2 + y_2^2.
+$$
+
+Both eigenvalues are positive, so $Q$ is positive definite. The curve $Q = 1$ is an ellipse with semi-axis $1/\sqrt6 \approx 0.41$ along $(2, 1)$ and semi-axis $1$ along $(-1, 2)$.
+</Solution>
+</WorkedExample>
+
+<WorkedExample title="An indefinite form and a hyperbola">
+Classify $Q = x_1^2 - 8x_1x_2 - 5x_2^2$ and describe the curve $Q = 3$.
+
+<Solution>
+The matrix is $A = \begin{bmatrix} 1 & -4 \\ -4 & -5 \end{bmatrix}$. Its determinant is $-5 - 16 = -21 < 0$, so the eigenvalues have opposite signs and $Q$ is indefinite. To find them: the trace is $-4$, so $\lambda^2 + 4\lambda - 21 = (\lambda - 3)(\lambda + 7) = 0$, giving $\lambda = 3$ and $\lambda = -7$.
+
+Eigenvectors: $A(2, -1) = (6, -3) = 3(2, -1)$ and $A(1, 2) = (-7, -14) = -7(1, 2)$. In principal axes $Q = 3y_1^2 - 7y_2^2$, so $Q = 3$ is the hyperbola
+
+$$
+y_1^2 - \tfrac73 y_2^2 = 1,
+$$
+
+with vertices at $y_1 = \pm 1$ on the axis through $(2, -1)$. For instance $Q$ is positive at $\mathbf x = (2, -1)$ (value $15$) and negative at $(1, 2)$ (value $-35$).
+</Solution>
+</WorkedExample>
+
+<WorkedExample title="Power dissipated in a resistor network">
+In the two-node network from the previous lesson, each node has $3$ S to ground and the nodes share a $1$ S resistor. Write the total power dissipated as a quadratic form in the node voltages, and show it is positive definite.
+
+<Solution>
+Each resistor burns $G(\Delta v)^2$, where $\Delta v$ is the voltage across it:
+
+$$
+P = 3v_1^2 + 3v_2^2 + 1\,(v_1 - v_2)^2 = 4v_1^2 - 2v_1v_2 + 4v_2^2 = \mathbf v^{\mathsf T}\begin{bmatrix} 4 & -1 \\ -1 & 4 \end{bmatrix}\mathbf v.
+$$
+
+The matrix is the nodal conductance matrix $G$. Its leading entry is $4 > 0$ and its determinant is $16 - 1 = 15 > 0$, so $P$ is positive definite: any nonzero set of node voltages burns power. In principal axes (eigenvalues $3$ and $5$),
+
+$$
+P = 3y_1^2 + 5y_2^2,
+$$
+
+where $y_1$ is the common-mode component and $y_2$ the differential component. Differential voltages cost more power because they also drive the coupling resistor.
+
+If the ground resistors were removed, only $(v_1 - v_2)^2$ would remain. Then $G = \begin{bmatrix} 1 & -1 \\ -1 & 1 \end{bmatrix}$ is only positive semidefinite: raising both nodes by the same voltage burns nothing, which is why a floating network needs a ground reference.
+</Solution>
+</WorkedExample>
+
+<Callout kind="ee" title="Quadratic forms in EE and physics">
+- **Stored energy.** A multi-capacitor circuit stores $\frac12\mathbf v^{\mathsf T}C\mathbf v$, coupled inductors store $\frac12\mathbf i^{\mathsf T}L\mathbf i$, and a spring system stores $\frac12\mathbf x^{\mathsf T}K\mathbf x$. Physical energy can never be negative, so these matrices must be positive (semi)definite. A mutual inductance with $M^2 > L_1L_2$ is impossible for exactly this reason.
+- **Power and passivity.** A resistive network dissipates $\mathbf v^{\mathsf T}G\mathbf v \ge 0$. Passive networks have positive semidefinite conductance matrices.
+- **Stability.** In control, a Lyapunov function $V(\mathbf x) = \mathbf x^{\mathsf T}P\mathbf x$ with $P$ positive definite acts like an energy that must decrease along trajectories to prove that a system is stable.
+</Callout>
+
+## Further reading
+
+- Boyd and Vandenberghe, [*VMLS* ch. 10, matrix multiplication (Gram matrices)](https://web.stanford.edu/~boyd/vmls/), where $A^{\mathsf T}A$ first appears.
+- Gilbert Strang, [MIT OCW 18.06SC Linear Algebra](https://ocw.mit.edu/courses/18-06sc-linear-algebra-fall-2011/): the sessions on positive definite matrices and minima.
+- Margalit and Rabinoff, *Interactive Linear Algebra*, [§5.4 Diagonalization](https://textbooks.math.gatech.edu/ila/diagonalization.html), for the change of variables $\mathbf x = P\mathbf y$.

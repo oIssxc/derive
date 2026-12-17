@@ -1,0 +1,363 @@
+topic: linalg.discrete-dynamical-systems
+problems:
+  - id: linalg.discrete-dynamical-systems.p01
+    difficulty: 1
+    statement: 'A $2 \times 2$ matrix $A$ has eigenvector $\mathbf v_1 = (1, 1)$ with $\lambda_1 = 2$ and $\mathbf v_2 = (1, -1)$ with $\lambda_2 = \tfrac12$. For $\mathbf x_{k+1} = A\mathbf x_k$ with $\mathbf x_0 = (7, -1)$, write $\mathbf x_k$ and compute $\mathbf x_3$.'
+    hints:
+      - >-
+        Solve $c_1(1, 1) + c_2(1, -1) = (7, -1)$.
+      - >-
+        Then $\mathbf x_k = c_1 2^k\mathbf v_1 + c_2\left(\tfrac12\right)^k\mathbf v_2$.
+    steps:
+      - math: '\mathbf x_0 = 3\begin{bmatrix} 1 \\ 1 \end{bmatrix} + 4\begin{bmatrix} 1 \\ -1 \end{bmatrix}'
+        why: '$c_1 + c_2 = 7$ and $c_1 - c_2 = -1$.'
+        check:
+          type: matrix
+          op: coords
+          basis: [[1, 1], [1, -1]]
+          vector: [7, -1]
+          answer: [3, 4]
+      - math: '\mathbf x_k = 3\cdot 2^k\begin{bmatrix} 1 \\ 1 \end{bmatrix} + 4\left(\tfrac12\right)^k\begin{bmatrix} 1 \\ -1 \end{bmatrix}'
+        why: Each component is multiplied by its eigenvalue at every step.
+      - math: '\mathbf x_3 = 24\begin{bmatrix} 1 \\ 1 \end{bmatrix} + \tfrac12\begin{bmatrix} 1 \\ -1 \end{bmatrix} = \begin{bmatrix} 24.5 \\ 23.5 \end{bmatrix}'
+        why: '$3 \cdot 8 = 24$ and $4 \cdot \tfrac18 = \tfrac12$.'
+        check:
+          type: matrix
+          op: equal
+          expr: '(Matrix([[1, 1], [1, -1]])*diag(2, Rational(1, 2))*Matrix([[1, 1], [1, -1]]).inv())**3*Matrix([7, -1])'
+          answer: ['49/2', '47/2']
+    answer: '$\mathbf x_k = 3\cdot 2^k(1, 1) + 4\cdot 2^{-k}(1, -1)$; $\mathbf x_3 = (24.5, 23.5)$.'
+    commonMistakes:
+      - >-
+        Using the entries of $\mathbf x_0$ as the weights $c_1, c_2$.
+      - >-
+        Multiplying by $\lambda k$ instead of $\lambda^k$.
+    verify:
+      type: matrix
+      op: equal
+      expr: '(Matrix([[1, 1], [1, -1]])*diag(2, Rational(1, 2))*Matrix([[1, 1], [1, -1]]).inv())**3*Matrix([7, -1])'
+      answer: ['49/2', '47/2']
+
+  - id: linalg.discrete-dynamical-systems.p02
+    difficulty: 1
+    statement: 'Find the steady-state vector of the stochastic matrix $P = \begin{bmatrix} 0.7 & 0.4 \\ 0.3 & 0.6 \end{bmatrix}$.'
+    hints:
+      - >-
+        Solve $(P - I)\mathbf q = \mathbf 0$.
+      - >-
+        Scale the solution so its entries add up to $1$.
+    steps:
+      - math: 'P - I = \begin{bmatrix} -0.3 & 0.4 \\ 0.3 & -0.4 \end{bmatrix} \Rightarrow 0.3q_1 = 0.4q_2'
+        why: The two rows say the same thing.
+      - math: '\mathbf v = (4, 3) \Rightarrow \mathbf q = \left(\tfrac47, \tfrac37\right)'
+        why: Divide by $4 + 3 = 7$.
+        check:
+          type: matrix
+          op: steady-state
+          A: [['7/10', '4/10'], ['3/10', '6/10']]
+          answer: ['4/7', '3/7']
+    answer: '$\mathbf q = \left(\tfrac47, \tfrac37\right) \approx (0.571, 0.429)$'
+    commonMistakes:
+      - >-
+        Normalizing to unit length, $(0.8, 0.6)$, instead of making the entries sum to $1$.
+      - >-
+        Swapping the entries: $0.3q_1 = 0.4q_2$ means $q_1$ is the larger one.
+    verify:
+      type: matrix
+      op: steady-state
+      A: [['7/10', '4/10'], ['3/10', '6/10']]
+      answer: ['4/7', '3/7']
+
+  - id: linalg.discrete-dynamical-systems.p03
+    difficulty: 1
+    statement: 'For $\mathbf x_{k+1} = A\mathbf x_k$ with $A = \begin{bmatrix} 0.5 & 0.3 \\ 0 & 1.2 \end{bmatrix}$, find the eigenvalues and classify the origin as an attractor, repeller or saddle.'
+    hints:
+      - >-
+        $A$ is triangular.
+      - >-
+        Compare each $\lvert \lambda \rvert$ with $1$.
+    steps:
+      - math: '\lambda_1 = 0.5,\quad \lambda_2 = 1.2'
+        why: Diagonal entries of a triangular matrix.
+        check:
+          type: eigen
+          matrix: [['1/2', '3/10'], ['0', '6/5']]
+          eigenvalues: ['1/2', '6/5']
+      - math: '\lvert 0.5 \rvert < 1 < \lvert 1.2 \rvert \Rightarrow \text{saddle}'
+        why: One component shrinks and the other grows.
+    answer: '$\lambda = 0.5$ and $1.2$: the origin is a saddle.'
+    commonMistakes:
+      - >-
+        Calling it an attractor because one eigenvalue is below $1$; every eigenvalue must be.
+      - >-
+        Classifying by the sign of the eigenvalues, which is the rule for differential equations, not for steps.
+    verify:
+      type: eigen
+      matrix: [['1/2', '3/10'], ['0', '6/5']]
+      eigenvalues: ['1/2', '6/5']
+
+  - id: linalg.discrete-dynamical-systems.p04
+    difficulty: 2
+    statement: 'A router is in one of three states each second: idle (I), light load (L) or heavy load (H). Its transitions are given by the stochastic matrix (columns are the current state I, L, H) $P = \begin{bmatrix} 0.6 & 0.2 & 0.1 \\ 0.3 & 0.7 & 0.3 \\ 0.1 & 0.1 & 0.6 \end{bmatrix}$. What fraction of the time is the router in each state in the long run?'
+    hints:
+      - >-
+        Row reduce $P - I$ (multiply by $10$ first to clear decimals).
+      - >-
+        Scale the null-space vector so its entries sum to $1$.
+    steps:
+      - math: '10(P - I) = \begin{bmatrix} -4 & 2 & 1 \\ 3 & -3 & 3 \\ 1 & 1 & -4 \end{bmatrix} \sim \begin{bmatrix} 1 & 0 & -\frac32 \\ 0 & 1 & -\frac52 \\ 0 & 0 & 0 \end{bmatrix}'
+        why: The rows of $P - I$ are dependent because $1$ is an eigenvalue.
+        check:
+          type: matrix
+          op: rref
+          A: [[-4, 2, 1], [3, -3, 3], [1, 1, -4]]
+          answer: [[1, 0, '-3/2'], [0, 1, '-5/2'], [0, 0, 0]]
+      - math: '\mathbf v = (3, 5, 2) \Rightarrow \mathbf q = (0.3,\ 0.5,\ 0.2)'
+        why: Take $x_3 = 2$, then divide by $3 + 5 + 2 = 10$.
+        check:
+          type: matrix
+          op: steady-state
+          A: [['6/10', '2/10', '1/10'], ['3/10', '7/10', '3/10'], ['1/10', '1/10', '6/10']]
+          answer: ['3/10', '5/10', '2/10']
+    answer: 'Idle $30\%$, light load $50\%$, heavy load $20\%$ of the time.'
+    commonMistakes:
+      - >-
+        Reading the steady state off the diagonal of $P$.
+      - >-
+        Solving $(P^{\mathsf T} - I)\mathbf q = \mathbf 0$; with columns as current states, use $P$ itself.
+    verify:
+      type: matrix
+      op: steady-state
+      A: [['6/10', '2/10', '1/10'], ['3/10', '7/10', '3/10'], ['1/10', '1/10', '6/10']]
+      answer: ['3/10', '5/10', '2/10']
+
+  - id: linalg.discrete-dynamical-systems.p05
+    difficulty: 2
+    statement: 'The Jacobsthal numbers satisfy $J_{k+1} = J_k + 2J_{k-1}$ with $J_0 = 0$, $J_1 = 1$. Using the state $\mathbf x_k = (J_{k+1}, J_k)$ and the matrix $A = \begin{bmatrix} 1 & 2 \\ 1 & 0 \end{bmatrix}$, find a closed formula for $J_k$ and compute $J_{10}$.'
+    hints:
+      - >-
+        $\lambda^2 - \lambda - 2 = 0$ gives $\lambda = 2, -1$, with eigenvectors $(\lambda, 1)$.
+      - >-
+        Write $\mathbf x_0 = (1, 0)$ as a combination of $(2, 1)$ and $(-1, 1)$.
+    steps:
+      - math: '\lambda = 2:\ (2, 1);\qquad \lambda = -1:\ (-1, 1)'
+        why: The second row of $A - \lambda I$ is $(1, -\lambda)$, so $x_1 = \lambda x_2$.
+        check:
+          type: eigen
+          matrix: [['1', '2'], ['1', '0']]
+          eigenvalues: ['2', '-1']
+          eigenvectors:
+            - {value: '2', vector: ['2', '1']}
+            - {value: '-1', vector: ['-1', '1']}
+      - math: '\begin{bmatrix} 1 \\ 0 \end{bmatrix} = \tfrac13\begin{bmatrix} 2 \\ 1 \end{bmatrix} - \tfrac13\begin{bmatrix} -1 \\ 1 \end{bmatrix}'
+        why: 'Solve $2c_1 - c_2 = 1$, $c_1 + c_2 = 0$.'
+        check:
+          type: matrix
+          op: coords
+          basis: [[2, 1], [-1, 1]]
+          vector: [1, 0]
+          answer: ['1/3', '-1/3']
+      - math: 'J_k = \frac{2^k - (-1)^k}{3},\qquad J_{10} = \frac{1024 - 1}{3} = 341'
+        why: Second entry of $\tfrac13 2^k(2, 1) - \tfrac13(-1)^k(-1, 1)$.
+        check:
+          type: value
+          expr: '(2**10 - (-1)**10)/3'
+          value: '341'
+    answer: '$J_k = \dfrac{2^k - (-1)^k}{3}$; $J_{10} = 341$.'
+    commonMistakes:
+      - >-
+        Reading $J_k$ from the first entry of $\mathbf x_k$, which is $J_{k+1}$.
+      - >-
+        Dropping the alternating sign of the $(-1)^k$ term.
+    verify:
+      type: matrix
+      op: equal
+      expr: 'Matrix([[1, 2], [1, 0]])**10*Matrix([1, 0])'
+      answer: [683, 341]
+
+  - id: linalg.discrete-dynamical-systems.p06
+    difficulty: 2
+    statement: 'A fish population has juveniles $j_k$ and adults $a_k$ with $\begin{bmatrix} j_{k+1} \\ a_{k+1} \end{bmatrix} = \begin{bmatrix} 0 & 1.2 \\ 0.3 & 0.5 \end{bmatrix}\begin{bmatrix} j_k \\ a_k \end{bmatrix}$. Find the eigenvalues. Is the population growing or declining in the long run, by what percent per year, and with what juvenile-to-adult ratio?'
+    hints:
+      - >-
+        $T = 0.5$, $D = -0.36$.
+      - >-
+        The dominant eigenvalue sets the growth rate; its eigenvector sets the ratio.
+    steps:
+      - math: '\lambda^2 - 0.5\lambda - 0.36 = (\lambda - 0.9)(\lambda + 0.4) = 0'
+        why: Characteristic equation.
+        check:
+          type: eigen
+          matrix: [['0', '6/5'], ['3/10', '1/2']]
+          eigenvalues: ['9/10', '-2/5']
+          eigenvectors:
+            - {value: '9/10', vector: ['4', '3']}
+      - math: '\lambda = 0.9:\ -0.9j + 1.2a = 0 \Rightarrow \mathbf v_1 = (4, 3)'
+        why: First row of $A - 0.9I$.
+      - math: '\mathbf x_k \approx c_1(0.9)^k\begin{bmatrix} 4 \\ 3 \end{bmatrix}'
+        why: The $(-0.4)^k$ mode dies faster.
+    answer: '$\lambda = 0.9$ and $-0.4$. The population declines by $10\%$ per year, with $4$ juveniles for every $3$ adults.'
+    commonMistakes:
+      - >-
+        Using $\lvert -0.4 \rvert$ to judge growth; only the dominant eigenvalue matters in the long run.
+      - >-
+        Concluding the population grows because the fecundity $1.2$ is bigger than $1$.
+    verify:
+      type: eigen
+      matrix: [['0', '6/5'], ['3/10', '1/2']]
+      eigenvalues: ['9/10', '-2/5']
+      eigenvectors:
+        - {value: '9/10', vector: ['4', '3']}
+
+  - id: linalg.discrete-dynamical-systems.p07
+    difficulty: 2
+    statement: 'A data link is up (U) or down (D) in each time slot. From U it stays up with probability $0.95$; from D it is repaired with probability $0.5$. Find the long-run availability (fraction of slots up) and the second eigenvalue, which sets how fast the chain forgets its start.'
+    hints:
+      - >-
+        $P = \begin{bmatrix} 0.95 & 0.5 \\ 0.05 & 0.5 \end{bmatrix}$ with columns "from U", "from D".
+      - >-
+        The eigenvalues add up to the trace, and one of them is $1$.
+    steps:
+      - math: '(P - I)\mathbf q = \mathbf 0 \Rightarrow 0.05q_1 = 0.5q_2 \Rightarrow \mathbf q = \left(\tfrac{10}{11}, \tfrac{1}{11}\right)'
+        why: Take $(10, 1)$ and divide by $11$.
+        check:
+          type: matrix
+          op: steady-state
+          A: [['19/20', '1/2'], ['1/20', '1/2']]
+          answer: ['10/11', '1/11']
+      - math: '\lambda_2 = \operatorname{tr}P - 1 = 1.45 - 1 = 0.45'
+        why: Sum of eigenvalues equals the trace.
+        check:
+          type: eigen
+          matrix: [['19/20', '1/2'], ['1/20', '1/2']]
+          eigenvalues: ['1', '9/20']
+    answer: 'Availability $\tfrac{10}{11} \approx 90.9\%$; $\lambda_2 = 0.45$, so the effect of the starting state shrinks by a factor $0.45$ per slot.'
+    commonMistakes:
+      - >-
+        Putting the probabilities in rows; columns must sum to $1$.
+      - >-
+        Answering $95\%$; repairs are slow enough that the long-run fraction is lower.
+    verify:
+      type: matrix
+      op: steady-state
+      A: [['19/20', '1/2'], ['1/20', '1/2']]
+      answer: ['10/11', '1/11']
+
+  - id: linalg.discrete-dynamical-systems.p08
+    difficulty: 3
+    statement: 'For the Markov chain $P = \begin{bmatrix} 0.7 & 0.4 \\ 0.3 & 0.6 \end{bmatrix}$ starting from $\mathbf x_0 = (1, 0)$, find an exact formula for $\mathbf x_k$. After how many steps is the first entry within $0.001$ of its limit?'
+    hints:
+      - >-
+        Eigenvalues $1$ and $\operatorname{tr}P - 1 = 0.3$; eigenvectors $(4, 3)$ and $(1, -1)$.
+      - >-
+        Write $\mathbf x_0 = \mathbf q + c(1, -1)$ with $\mathbf q = \left(\tfrac47, \tfrac37\right)$.
+    steps:
+      - math: '\lambda_1 = 1,\ \mathbf q = \left(\tfrac47, \tfrac37\right);\quad \lambda_2 = 0.3,\ \mathbf v_2 = (1, -1)'
+        why: For $\lambda = 0.3$, $P - 0.3I = \begin{bmatrix} 0.4 & 0.4 \\ 0.3 & 0.3 \end{bmatrix}$.
+        check:
+          type: eigen
+          matrix: [['7/10', '4/10'], ['3/10', '6/10']]
+          eigenvalues: ['1', '3/10']
+          eigenvectors:
+            - {value: '3/10', vector: ['1', '-1']}
+      - math: '\begin{bmatrix} 1 \\ 0 \end{bmatrix} = \begin{bmatrix} \frac47 \\ \frac37 \end{bmatrix} + \frac37\begin{bmatrix} 1 \\ -1 \end{bmatrix}'
+        why: The difference $(1, 0) - \mathbf q = \left(\tfrac37, -\tfrac37\right)$.
+      - math: '\mathbf x_k = \begin{bmatrix} \frac47 \\ \frac37 \end{bmatrix} + \frac37(0.3)^k\begin{bmatrix} 1 \\ -1 \end{bmatrix}'
+        why: The steady-state part is unchanged by $P$; the other part is multiplied by $0.3$ each step.
+        check:
+          type: matrix
+          op: equal
+          expr: 'Matrix([[Rational(7, 10), Rational(4, 10)], [Rational(3, 10), Rational(6, 10)]])**k*Matrix([1, 0])'
+          answer: ['4/7 + (3/7)*(3/10)**k', '3/7 - (3/7)*(3/10)**k']
+      - math: '\tfrac37(0.3)^k < 0.001 \iff k \ge 6'
+        why: '$\tfrac37(0.3)^5 \approx 0.00104$ and $\tfrac37(0.3)^6 \approx 0.00031$.'
+    answer: '$\mathbf x_k = \left(\tfrac47 + \tfrac37(0.3)^k,\ \tfrac37 - \tfrac37(0.3)^k\right)$; within $0.001$ from $k = 6$ on.'
+    commonMistakes:
+      - >-
+        Forgetting that $\mathbf q$ itself is the $c_1\mathbf v_1$ part, and scaling it by $1^k$ incorrectly or dropping it.
+      - >-
+        Stopping at $k = 5$, where the error is still just above $0.001$.
+    verify:
+      type: matrix
+      op: equal
+      expr: 'Matrix([[Rational(7, 10), Rational(4, 10)], [Rational(3, 10), Rational(6, 10)]])**k*Matrix([1, 0])'
+      answer: ['4/7 + (3/7)*(3/10)**k', '3/7 - (3/7)*(3/10)**k']
+
+  - id: linalg.discrete-dynamical-systems.p09
+    difficulty: 3
+    statement: 'Show that the Fibonacci matrix $A = \begin{bmatrix} 1 & 1 \\ 1 & 0 \end{bmatrix}$ has eigenvalues $\varphi = \frac{1 + \sqrt5}{2}$ and $\psi = \frac{1 - \sqrt5}{2}$ with eigenvectors $(\varphi, 1)$ and $(\psi, 1)$. Use them to compute $F_{20}$ from $F_k = (\varphi^k - \psi^k)/\sqrt5$, and explain why $F_k$ is the nearest integer to $\varphi^k/\sqrt5$.'
+    hints:
+      - >-
+        Each root of $\lambda^2 = \lambda + 1$ makes $A(\lambda, 1) = (\lambda + 1, \lambda) = \lambda(\lambda, 1)$.
+      - >-
+        $\lvert \psi \rvert \approx 0.618$, so $\lvert \psi^k/\sqrt5 \rvert < \tfrac12$ for every $k \ge 0$.
+    steps:
+      - math: '\lambda^2 - \lambda - 1 = 0 \Rightarrow \lambda = \tfrac{1 \pm \sqrt5}{2}'
+        why: '$T = 1$, $D = -1$.'
+        check:
+          type: eigen
+          matrix: [['1', '1'], ['1', '0']]
+          eigenvalues: ['(1 - sqrt(5))/2', '(1 + sqrt(5))/2']
+          eigenvectors:
+            - {value: '(1 + sqrt(5))/2', vector: ['(1 + sqrt(5))/2', '1']}
+            - {value: '(1 - sqrt(5))/2', vector: ['(1 - sqrt(5))/2', '1']}
+      - math: 'F_{20} = \frac{\varphi^{20} - \psi^{20}}{\sqrt5} = 6765'
+        why: '$\varphi^{20}/\sqrt5 \approx 6765.00003$ and $\psi^{20}/\sqrt5 \approx 0.00003$.'
+        check:
+          type: value
+          expr: '(((1 + sqrt(5))/2)**20 - ((1 - sqrt(5))/2)**20)/sqrt(5)'
+          value: '6765'
+      - math: '\left\lvert \frac{\psi^k}{\sqrt5} \right\rvert \le \frac{1}{\sqrt5} < \frac12'
+        why: The $\psi$ term is a correction smaller than one half, so rounding $\varphi^k/\sqrt5$ gives the integer $F_k$.
+    answer: '$F_{20} = 6765$. The $\psi^k$ term is always smaller than $\tfrac12$ in size, so $F_k = \operatorname{round}(\varphi^k/\sqrt5)$.'
+    commonMistakes:
+      - >-
+        Treating $\psi^k$ as negligible only for large $k$; it is already below $\tfrac12$ for $k = 0$.
+      - >-
+        Using eigenvectors $(1, \varphi)$, which are not eigenvectors of this $A$.
+    verify:
+      type: value
+      expr: '(((1 + sqrt(5))/2)**20 - ((1 - sqrt(5))/2)**20)/sqrt(5)'
+      value: '6765'
+
+  - id: linalg.discrete-dynamical-systems.p10
+    difficulty: 3
+    statement: 'A linearized predator-prey model (predators $p_k$, prey $r_k$, in thousands, measured from a reference level) is $\begin{bmatrix} p_{k+1} \\ r_{k+1} \end{bmatrix} = \begin{bmatrix} 0.5 & 0.4 \\ -0.15 & 1.2 \end{bmatrix}\begin{bmatrix} p_k \\ r_k \end{bmatrix}$. Find the eigenvalues and eigenvectors and describe the long-run behavior for a typical start.'
+    hints:
+      - >-
+        $T = 1.7$ and $D = 0.6 + 0.06 = 0.66$.
+      - >-
+        Use the first row of $A - \lambda I$ for each eigenvector.
+    steps:
+      - math: '\lambda^2 - 1.7\lambda + 0.66 = (\lambda - 1.1)(\lambda - 0.6) = 0'
+        why: Characteristic equation.
+        check:
+          type: matrix
+          op: characteristic
+          A: [['1/2', '2/5'], ['-3/20', '6/5']]
+          var: lam
+          answer: '(lam - 11/10)*(lam - 3/5)'
+      - math: '\lambda = 1.1:\ (2, 3);\qquad \lambda = 0.6:\ (4, 1)'
+        why: '$-0.6p + 0.4r = 0$ gives $r = 1.5p$; $-0.1p + 0.4r = 0$ gives $p = 4r$.'
+        check:
+          type: eigen
+          matrix: [['1/2', '2/5'], ['-3/20', '6/5']]
+          eigenvalues: ['11/10', '3/5']
+          eigenvectors:
+            - {value: '11/10', vector: ['2', '3']}
+            - {value: '3/5', vector: ['4', '1']}
+      - math: '\mathbf x_k \approx c_1(1.1)^k\begin{bmatrix} 2 \\ 3 \end{bmatrix}'
+        why: The $0.6^k$ mode dies out; the dominant mode remains whenever $c_1 \ne 0$.
+    answer: '$\lambda = 1.1$ with $(2, 3)$ and $\lambda = 0.6$ with $(4, 1)$. Both populations eventually grow about $10\%$ per step, with $2$ predators for every $3$ prey (in thousands).'
+    commonMistakes:
+      - >-
+        Expecting the populations to settle because one eigenvalue is below $1$.
+      - >-
+        Writing the eigenvector for $1.1$ as $(3, 2)$; the first entry is predators.
+    verify:
+      type: eigen
+      matrix: [['1/2', '2/5'], ['-3/20', '6/5']]
+      eigenvalues: ['11/10', '3/5']
+      eigenvectors:
+        - {value: '11/10', vector: ['2', '3']}
+        - {value: '3/5', vector: ['4', '1']}

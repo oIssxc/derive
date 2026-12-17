@@ -1,8 +1,144 @@
 ---
 id: linalg.discrete-dynamical-systems
 title: Discrete dynamical systems and Markov chains
-status: planned
+status: ready
 prerequisites:
   - linalg.diagonalization
 estMinutes: 30
+description: Predict the long-run behavior of a system updated by a matrix at every step by expanding the start in eigenvectors, with Markov chains, stage-structured populations and the Fibonacci numbers as examples.
+summary:
+  - label: Eigenvector expansion
+    tex: '\mathbf x_k = A^k\mathbf x_0 = c_1\lambda_1^k\mathbf v_1 + \dots + c_n\lambda_n^k\mathbf v_n'
+  - label: Origin
+    tex: '\text{all } \lvert \lambda \rvert < 1 \Rightarrow \text{attractor};\ \text{all} > 1 \Rightarrow \text{repeller};\ \text{mixed} \Rightarrow \text{saddle}'
+  - label: Markov steady state
+    tex: 'P\mathbf q = \mathbf q,\quad q_i \ge 0,\quad \textstyle\sum q_i = 1'
+  - label: Fibonacci
+    tex: 'F_k = \frac{\varphi^k - \psi^k}{\sqrt5},\quad \varphi, \psi = \frac{1 \pm \sqrt5}{2}'
 ---
+
+## Systems that update in steps
+
+Many systems are naturally described one step at a time: a population counted once a year, a sampled signal, a network whose state is recorded every second. If the next state depends linearly on the current one,
+
+$$
+\mathbf x_{k+1} = A\mathbf x_k, \qquad \text{so} \qquad \mathbf x_k = A^k\mathbf x_0.
+$$
+
+The sequence $\mathbf x_0, \mathbf x_1, \mathbf x_2, \dots$ is a **trajectory** (or orbit). The questions are always the same: where does it go, how fast, and along which direction? Drag the starting point in the widget and watch the orbit. In every preset it ends up hugging one particular line.
+
+<DynamicalSystem preset="saddle" />
+
+## The eigenvector expansion
+
+Suppose $A$ has a basis of eigenvectors $\mathbf v_1, \dots, \mathbf v_n$. Write the start in that basis, $\mathbf x_0 = c_1\mathbf v_1 + \dots + c_n\mathbf v_n$. Each piece just gets multiplied by its own eigenvalue at every step:
+
+$$
+\mathbf x_k = c_1\lambda_1^k\mathbf v_1 + c_2\lambda_2^k\mathbf v_2 + \dots + c_n\lambda_n^k\mathbf v_n.
+$$
+
+This is $A^k = PD^kP^{-1}$ read column by column: $P^{-1}\mathbf x_0$ gives the weights $c_i$, and $D^k$ raises each eigenvalue to the $k$th power.
+
+<KeyIdea>
+In the long run the eigenvalue of largest absolute value wins. If $\lvert \lambda_1 \rvert > \lvert \lambda_i \rvert$ for every other $i$ and $c_1 \ne 0$, then $\mathbf x_k \approx c_1\lambda_1^k\mathbf v_1$: the state lines up with the **dominant eigenvector** and grows or shrinks by the factor $\lambda_1$ each step.
+</KeyIdea>
+
+For a $2 \times 2$ matrix with real eigenvalues this gives the possible pictures:
+
+- **Attractor**: both $\lvert \lambda \rvert < 1$. Every orbit goes to $\mathbf 0$, finally along the eigenvector whose eigenvalue is closer to $1$ in size.
+- **Repeller**: both $\lvert \lambda \rvert > 1$. Every orbit (except $\mathbf 0$) runs off to infinity.
+- **Saddle**: one above $1$, one below. Orbits come in along one eigenvector and leave along the other.
+- A **negative** eigenvalue makes that component flip sign every step, so orbits zigzag. Complex eigenvalues make them spiral, as in the last lesson.
+
+## Markov chains
+
+A **probability vector** has nonnegative entries that add up to $1$. A **stochastic matrix** is square with probability vectors as columns: entry $p_{ij}$ is the chance of moving **from** state $j$ **to** state $i$ in one step. Then $\mathbf x_{k+1} = P\mathbf x_k$ updates the probabilities (or population shares) of each state. Because every column sums to $1$, the total is conserved.
+
+<Theorem name="Steady state of a Markov chain">
+Every stochastic matrix $P$ has $\lambda = 1$ as an eigenvalue, and no eigenvalue has $\lvert \lambda \rvert > 1$. If $P$ is **regular** (some power $P^m$ has all entries positive), then there is a unique **steady-state vector** $\mathbf q$, a probability vector with $P\mathbf q = \mathbf q$, and $\mathbf x_k \to \mathbf q$ for every starting probability vector $\mathbf x_0$.
+</Theorem>
+
+Why $1$ is an eigenvalue: the rows of $P^{\mathsf T}$ each sum to $1$, so $P^{\mathsf T}(1, \dots, 1) = (1, \dots, 1)$. A matrix and its transpose have the same characteristic polynomial. All the other eigenvalues of a regular $P$ are smaller than $1$ in size, so their components die out and only the $\lambda = 1$ component, the steady state, survives. To find $\mathbf q$, solve $(P - I)\mathbf q = \mathbf 0$ and scale so the entries sum to $1$.
+
+<Callout kind="tip" title="Habits for discrete dynamical systems">
+- Always decompose $\mathbf x_0$ in the eigenvector basis first; everything else is bookkeeping.
+- For long-run questions, you only need the dominant eigenvalue and its eigenvector, provided $c_1 \ne 0$.
+- In a Markov matrix the **columns** sum to $1$ (from-state is the column). If the rows sum to $1$, you have the transpose convention; transpose before using $P\mathbf x$.
+- Scale a steady-state vector so its entries add to $1$, not so that it has length $1$.
+</Callout>
+
+## Worked examples
+
+<WorkedExample title="A channel that switches between good and bad">
+A wireless link is either good (G) or bad (B) during each time slot. From G it stays G with probability $0.9$; from B it recovers with probability $0.2$. Find the long-run fraction of good slots, and $\mathbf x_k$ if the link starts in an even mix $\mathbf x_0 = (0.5, 0.5)$.
+
+<Solution>
+Columns are "from G" and "from B":
+
+$$
+P = \begin{bmatrix} 0.9 & 0.2 \\ 0.1 & 0.8 \end{bmatrix}.
+$$
+
+$P - I = \begin{bmatrix} -0.1 & 0.2 \\ 0.1 & -0.2 \end{bmatrix}$ gives $q_1 = 2q_2$, so $\mathbf v_1 = (2, 1)$ and $\mathbf q = \left(\tfrac23, \tfrac13\right)$. The other eigenvalue is $\operatorname{tr}P - 1 = 0.7$, with eigenvector $(1, -1)$. Solving $c_1(2, 1) + c_2(1, -1) = (0.5, 0.5)$ gives $c_1 = \tfrac13$, $c_2 = -\tfrac16$:
+
+$$
+\mathbf x_k = \begin{bmatrix} \frac23 \\ \frac13 \end{bmatrix} - \frac16(0.7)^k\begin{bmatrix} 1 \\ -1 \end{bmatrix}.
+$$
+
+The link is good two thirds of the time in the long run, and the start is forgotten at the rate $0.7^k$ (after $10$ slots, $0.7^{10} \approx 0.03$).
+</Solution>
+</WorkedExample>
+
+<DynamicalSystem preset="markov" />
+
+<WorkedExample title="A stage-structured population">
+A species has juveniles $j_k$ and adults $a_k$. Each year every adult produces $1.5$ juveniles, $40\%$ of juveniles become adults, and $70\%$ of adults survive:
+
+$$
+\begin{bmatrix} j_{k+1} \\ a_{k+1} \end{bmatrix} = \begin{bmatrix} 0 & 1.5 \\ 0.4 & 0.7 \end{bmatrix}\begin{bmatrix} j_k \\ a_k \end{bmatrix}.
+$$
+
+Does the population grow, and what is its long-run age structure?
+
+<Solution>
+$T = 0.7$ and $D = -0.6$: $\lambda^2 - 0.7\lambda - 0.6 = (\lambda - 1.2)(\lambda + 0.5) = 0$. For $\lambda = 1.2$, the first row of $A - 1.2I$ is $(-1.2,\ 1.5)$, so $1.2j = 1.5a$ and $\mathbf v_1 = (5, 4)$. The other mode, $(-0.5)^k$, shrinks and alternates in sign. So for large $k$
+
+$$
+\mathbf x_k \approx c_1(1.2)^k\begin{bmatrix} 5 \\ 4 \end{bmatrix}:
+$$
+
+the population grows $20\%$ per year, with $5$ juveniles for every $4$ adults. Lowering the adult survival rate until the dominant eigenvalue drops below $1$ would doom the species, which is how such models are used in conservation.
+</Solution>
+</WorkedExample>
+
+<WorkedExample title="Fibonacci numbers from A^k">
+The Fibonacci numbers satisfy $F_{k+1} = F_k + F_{k-1}$, $F_0 = 0$, $F_1 = 1$. Find a closed formula for $F_k$.
+
+<Solution>
+Use the state $\mathbf x_k = (F_{k+1}, F_k)$. Then
+
+$$
+\mathbf x_{k+1} = \begin{bmatrix} 1 & 1 \\ 1 & 0 \end{bmatrix}\mathbf x_k, \qquad \mathbf x_0 = \begin{bmatrix} 1 \\ 0 \end{bmatrix}.
+$$
+
+The characteristic equation is $\lambda^2 - \lambda - 1 = 0$, so $\varphi = \frac{1 + \sqrt5}{2} \approx 1.618$ and $\psi = \frac{1 - \sqrt5}{2} \approx -0.618$. Since $\lambda^2 = \lambda + 1$, the vector $(\lambda, 1)$ is an eigenvector for each root. Then $(\varphi, 1) - (\psi, 1) = (\sqrt5, 0)$, so
+
+$$
+\mathbf x_0 = \frac{1}{\sqrt5}\left(\begin{bmatrix} \varphi \\ 1 \end{bmatrix} - \begin{bmatrix} \psi \\ 1 \end{bmatrix}\right) \quad\Rightarrow\quad F_k = \frac{\varphi^k - \psi^k}{\sqrt5}.
+$$
+
+Because $\lvert \psi \rvert < 1$, $F_k$ is the integer nearest to $\varphi^k/\sqrt5$: for example $\varphi^{10}/\sqrt5 \approx 55.004$ and $F_{10} = 55$. The ratio $F_{k+1}/F_k$ tends to the dominant eigenvalue $\varphi$.
+</Solution>
+</WorkedExample>
+
+<Callout kind="ee" title="Where this shows up in EE">
+- **Digital filters and recurrences.** Every linear difference equation, like an IIR filter, is $\mathbf x_{k+1} = A\mathbf x_k$ in state form. Its eigenvalues are the filter poles, and stability means all $\lvert \lambda \rvert < 1$.
+- **Markov models of channels and queues.** Bursty-error channels, buffer occupancy and component reliability are modeled as Markov chains; the steady state gives long-run error rates and availability.
+- **PageRank and power iteration.** Repeatedly multiplying by $A$ is how numerical software finds the dominant eigenvector of very large matrices, such as link graphs and network models.
+</Callout>
+
+## Further reading
+
+- Margalit and Rabinoff, *Interactive Linear Algebra*, [§5.6 Stochastic matrices](https://textbooks.math.gatech.edu/ila/stochastic-matrices.html) and [§5.4 Diagonalization](https://textbooks.math.gatech.edu/ila/diagonalization.html) (powers and difference equations).
+- Boyd and Vandenberghe, [*VMLS* ch. 9, linear dynamical systems (population dynamics, epidemics, Markov models)](https://web.stanford.edu/~boyd/vmls/).
+- Gilbert Strang, [MIT OCW 18.06SC Linear Algebra](https://ocw.mit.edu/courses/18-06sc-linear-algebra-fall-2011/): the sessions on difference equations and Markov matrices.

@@ -1,9 +1,160 @@
 ---
 id: linalg.svd-applications
 title: "SVD applications: low-rank approximation, pseudoinverse and PCA"
-status: planned
+status: ready
 prerequisites:
   - linalg.svd
   - linalg.least-squares
 estMinutes: 30
+description: Truncating the SVD gives the best low-rank approximation of a matrix, inverting only its nonzero singular values gives the pseudoinverse, and the SVD of a centered data matrix finds the principal components of sensor data.
+summary:
+  - label: Best rank-k approximation
+    tex: 'A_k = \sigma_1\mathbf u_1\mathbf v_1^{\mathsf T} + \cdots + \sigma_k\mathbf u_k\mathbf v_k^{\mathsf T},\quad \lVert A - A_k\rVert_2 = \sigma_{k+1}'
+  - label: Frobenius error
+    tex: '\lVert A - A_k\rVert_F = \sqrt{\sigma_{k+1}^2 + \cdots + \sigma_r^2}'
+  - label: Pseudoinverse
+    tex: 'A^{+} = V_r\Sigma_r^{-1}U_r^{\mathsf T} = \sum_{i=1}^{r} \frac{1}{\sigma_i}\mathbf v_i\mathbf u_i^{\mathsf T}'
+  - label: Minimum-norm least squares
+    tex: '\mathbf x^{+} = A^{+}\mathbf b'
+  - label: PCA
+    tex: 'X = U\Sigma V^{\mathsf T}\ (\text{centered}),\quad \text{variance along } \mathbf v_i = \frac{\sigma_i^2}{N - 1}'
 ---
+
+## The SVD sorts a matrix by importance
+
+The outer-product form of the SVD writes any matrix of rank $r$ as a sum of rank-1 layers:
+
+$$
+A = \sigma_1\mathbf u_1\mathbf v_1^{\mathsf T} + \sigma_2\mathbf u_2\mathbf v_2^{\mathsf T} + \cdots + \sigma_r\mathbf u_r\mathbf v_r^{\mathsf T}.
+$$
+
+Each layer is a simple pattern: a column shape $\mathbf u_i$ times a row shape $\mathbf v_i^{\mathsf T}$. The layers are sorted by their strength $\sigma_i$. In real data the singular values usually fall off quickly, so the first few layers carry almost everything. That single fact drives compression, denoising and PCA.
+
+## Low-rank approximation
+
+Keep only the first $k$ layers:
+
+$$
+A_k = \sigma_1\mathbf u_1\mathbf v_1^{\mathsf T} + \cdots + \sigma_k\mathbf u_k\mathbf v_k^{\mathsf T}.
+$$
+
+$A_k$ has rank $k$. The error is the sum of the dropped layers, $A - A_k = \sum_{i > k}\sigma_i\mathbf u_i\mathbf v_i^{\mathsf T}$, which is itself written in SVD form. So its largest stretch is $\sigma_{k+1}$, and its total size (the Frobenius norm, the square root of the sum of the squares of all entries) is $\sqrt{\sigma_{k+1}^2 + \cdots + \sigma_r^2}$.
+
+<Theorem name="Eckart-Young">
+Among all matrices $B$ of rank at most $k$, the truncated SVD $A_k$ is closest to $A$, both in the largest-stretch norm, where $\lVert A - A_k\rVert_2 = \sigma_{k+1}$, and in the Frobenius norm, where $\lVert A - A_k\rVert_F = \sqrt{\sigma_{k+1}^2 + \cdots + \sigma_r^2}$.
+</Theorem>
+
+**Image compression.** A grayscale image is an $m \times n$ matrix of pixel brightness. Storing $A_k$ takes $k$ singular values, $k$ vectors of length $m$ and $k$ vectors of length $n$: $k(m + n + 1)$ numbers instead of $mn$. For a $1000 \times 1000$ image with $k = 50$, that is $50 \cdot 2001 = 100{,}050$ numbers, about $10\%$ of the original, and for most photos the difference is hard to see.
+
+## Rank and noise
+
+In exact arithmetic the rank is the number of nonzero singular values. Measured data is never exact. A $100 \times 3$ matrix of readings from three sensors that really depend on only two hidden quantities will still have rank 3, because noise makes the third singular value small but not zero.
+
+So in practice you look for a **gap**. If the singular values are $41.2,\ 17.5,\ 0.03$, the **numerical rank** is 2: the third layer is at the noise level. Dropping it (taking $A_2$) removes noise, because the noise is spread over all directions while the signal is concentrated in the top ones. The SVD is the reliable way to compute rank. Row reduction can be thrown off by tiny pivots that are really noise.
+
+Below, the rank-1 preset collapses the circle onto a segment: $\sigma_2 = 0$. A noisy version of this matrix would give a very thin ellipse instead, and the thinness ratio $\sigma_2/\sigma_1$ tells you how close it is to rank 1.
+
+<SvdExplorer preset="rank1" />
+
+## The pseudoinverse
+
+When $A$ is not square, or is singular, it has no inverse. But the SVD tells us exactly which directions $A$ keeps and which it destroys, so we can undo the part that can be undone.
+
+<Definition term="Pseudoinverse">
+If $A = U\Sigma V^{\mathsf T}$ has rank $r$, its (Moore-Penrose) pseudoinverse is the $n \times m$ matrix
+
+$$
+A^{+} = \frac{1}{\sigma_1}\mathbf v_1\mathbf u_1^{\mathsf T} + \cdots + \frac{1}{\sigma_r}\mathbf v_r\mathbf u_r^{\mathsf T} = V_r\Sigma_r^{-1}U_r^{\mathsf T},
+$$
+
+where $U_r$ and $V_r$ hold the first $r$ singular vectors and $\Sigma_r = \operatorname{diag}(\sigma_1, \dots, \sigma_r)$.
+</Definition>
+
+$A^{+}$ sends each $\mathbf u_i$ back to $\mathbf v_i/\sigma_i$ and sends the output directions $A$ can never reach (in $\operatorname{Nul} A^{\mathsf T}$) to zero. If $A$ is invertible, $A^{+} = A^{-1}$. If $A$ has independent columns, $A^{+} = (A^{\mathsf T}A)^{-1}A^{\mathsf T}$, the matrix you met in least squares.
+
+<KeyIdea>
+$\mathbf x^{+} = A^{+}\mathbf b$ is always a least-squares solution of $A\mathbf x = \mathbf b$, and among all least-squares solutions it is the one of smallest length. The pseudoinverse solves every linear system as well as it can be solved, even when there are no solutions or infinitely many.
+</KeyIdea>
+
+Why: $A\mathbf x^{+}$ is the projection of $\mathbf b$ onto $\operatorname{Col} A$, so the residual is as small as possible. And $\mathbf x^{+}$ is built from $\mathbf v_1, \dots, \mathbf v_r$ only, so it has no component in $\operatorname{Nul} A$; adding a null vector would only make it longer.
+
+A practical warning: a tiny $\sigma_i$ becomes a huge $1/\sigma_i$. If a singular value is at the noise level, treat it as zero before inverting. This **truncated pseudoinverse** is the standard cure for ill-conditioned fits.
+
+## Principal component analysis
+
+Suppose $N$ readings of $p$ sensors fill the rows of a data matrix. Subtract each column's mean, so every column averages to zero; call the result $X$ ($N \times p$). The **covariance matrix** is $C = \frac{1}{N - 1}X^{\mathsf T}X$. It is symmetric and positive semidefinite.
+
+The variance of the data along a unit direction $\mathbf w$ is $\frac{1}{N - 1}\lVert X\mathbf w\rVert^2 = \mathbf w^{\mathsf T}C\mathbf w$. By the constrained-optimization lesson, this is largest along the top eigenvector of $C$, which is the top right singular vector $\mathbf v_1$ of $X$. So:
+
+- the **principal directions** are $\mathbf v_1, \mathbf v_2, \dots$, the right singular vectors of $X$;
+- the variance along $\mathbf v_i$ is $\sigma_i^2/(N - 1)$, and the fraction of the total variance it explains is $\sigma_i^2/(\sigma_1^2 + \cdots + \sigma_p^2)$;
+- the **scores** $X\mathbf v_i = \sigma_i\mathbf u_i$ give each sample's coordinate along that direction.
+
+Keeping the top $k$ components replaces $p$ correlated sensor channels with $k$ uncorrelated ones, often with little loss. Computing PCA from the SVD of $X$ is more accurate than forming $X^{\mathsf T}X$ first, which squares the condition number.
+
+<Callout kind="tip" title="Habits for SVD applications">
+- Center the data (subtract column means) before PCA. Otherwise $\mathbf v_1$ mostly points toward the mean, not along the spread.
+- To choose $k$, plot the singular values and look for the gap or the elbow, or keep enough components to explain, say, $95\%$ of $\sum\sigma_i^2$.
+- In the pseudoinverse, invert only the nonzero (or above-noise) singular values. Never divide by zero or by noise.
+- Count storage as $k(m + n + 1)$. Low-rank compression pays off only when $k$ is much smaller than $m$ and $n$.
+</Callout>
+
+## Worked examples
+
+<WorkedExample title="Best rank-1 approximation">
+Find the best rank-1 approximation of $A = \begin{bmatrix} 3 & 0 \\ 4 & 5 \end{bmatrix}$ and the size of the error.
+
+<Solution>
+From the previous lesson, $\sigma_1 = 3\sqrt5$, $\sigma_2 = \sqrt5$, $\mathbf u_1 = \frac{1}{\sqrt{10}}(1, 3)$ and $\mathbf v_1 = \frac{1}{\sqrt2}(1, 1)$. So
+
+$$
+A_1 = \sigma_1\mathbf u_1\mathbf v_1^{\mathsf T} = \frac{3\sqrt5}{\sqrt{20}}\begin{bmatrix} 1 & 1 \\ 3 & 3 \end{bmatrix} = \frac32\begin{bmatrix} 1 & 1 \\ 3 & 3 \end{bmatrix} = \begin{bmatrix} 1.5 & 1.5 \\ 4.5 & 4.5 \end{bmatrix}.
+$$
+
+The error is $A - A_1 = \begin{bmatrix} 1.5 & -1.5 \\ -0.5 & 0.5 \end{bmatrix}$. Its Frobenius norm is $\sqrt{2.25 + 2.25 + 0.25 + 0.25} = \sqrt5 = \sigma_2$, exactly as Eckart-Young predicts. The rank-1 piece holds $\sigma_1^2/(\sigma_1^2 + \sigma_2^2) = 45/50 = 90\%$ of the squared size of $A$.
+</Solution>
+</WorkedExample>
+
+<WorkedExample title="Pseudoinverse of conflicting meters">
+Two meters both measure the total $x_1 + x_2$ of two sources, so $A = \begin{bmatrix} 1 & 1 \\ 1 & 1 \end{bmatrix}$. They read $\mathbf b = (1, 3)$. Find $A^{+}$ and the minimum-norm least-squares solution.
+
+<Solution>
+$A = (1, 1)(1, 1)^{\mathsf T} = 2\,\mathbf u\mathbf u^{\mathsf T}$ with $\mathbf u = \frac{1}{\sqrt2}(1, 1)$. So $\sigma_1 = 2$, $\sigma_2 = 0$, and $\mathbf u_1 = \mathbf v_1 = \mathbf u$. Invert only the nonzero singular value:
+
+$$
+A^{+} = \frac12\mathbf u\mathbf u^{\mathsf T} = \begin{bmatrix} \frac14 & \frac14 \\ \frac14 & \frac14 \end{bmatrix}, \qquad \mathbf x^{+} = A^{+}\mathbf b = \begin{bmatrix} 1 \\ 1 \end{bmatrix}.
+$$
+
+Check: $A\mathbf x^{+} = (2, 2)$, the projection of $(1, 3)$ onto $\operatorname{Col} A$. The best estimate of the total is the average reading $2$. Every $\mathbf x$ with $x_1 + x_2 = 2$ is a least-squares solution, and $(1, 1)$ is the shortest of them. Here $A^{\mathsf T}A$ is singular, so the normal-equation formula $(A^{\mathsf T}A)^{-1}A^{\mathsf T}$ fails, but $A^{+}$ still works.
+</Solution>
+</WorkedExample>
+
+<WorkedExample title="PCA on two thermistors">
+Two thermistors on the same board give four readings. After subtracting the means, the data matrix is
+
+$$
+X = \begin{bmatrix} -2 & -1 \\ -1 & -2 \\ 1 & 2 \\ 2 & 1 \end{bmatrix}.
+$$
+
+Find the principal directions, the variance along each, and the fraction explained by the first.
+
+<Solution>
+$X^{\mathsf T}X = \begin{bmatrix} 10 & 8 \\ 8 & 10 \end{bmatrix}$, with eigenvalues $18$ along $(1, 1)$ and $2$ along $(1, -1)$. So $\sigma_1 = \sqrt{18} = 3\sqrt2$ and $\sigma_2 = \sqrt2$, with $\mathbf v_1 = \frac{1}{\sqrt2}(1, 1)$ and $\mathbf v_2 = \frac{1}{\sqrt2}(1, -1)$.
+
+With $N - 1 = 3$, the variances are $18/3 = 6$ along $\mathbf v_1$ and $2/3$ along $\mathbf v_2$. The first component explains $18/20 = 90\%$ of the variance.
+
+Interpretation: $\mathbf v_1$ is the common mode, the board temperature that both sensors track. The scores $X\mathbf v_1 = \frac{3}{\sqrt2}(-1, -1, 1, 1)$ are a cleaner temperature signal than either sensor alone. The small $\mathbf v_2$ component, the difference between sensors, is mostly sensor noise and mismatch.
+</Solution>
+</WorkedExample>
+
+<Callout kind="ee" title="SVD applications in EE">
+- **Array signal processing.** The covariance of signals at an antenna or microphone array has a few large singular values (the sources) and many small ones (the noise floor). Splitting the two subspaces is the basis of direction-finding methods such as MUSIC.
+- **Model reduction.** Large circuit or control models are shrunk by keeping the states with the largest Hankel singular values (balanced truncation), the same "keep the top layers" idea.
+- **Calibration and inverse problems.** Fitting sensor gains, deblurring images and estimating conductivities in tomography all use truncated pseudoinverses to keep noise from blowing up through tiny singular values.
+</Callout>
+
+## Further reading
+
+- Boyd and Vandenberghe, [*VMLS* ch. 12, least squares](https://web.stanford.edu/~boyd/vmls/), for the least-squares and pseudoinverse background.
+- Gilbert Strang, [MIT OCW 18.06SC Linear Algebra](https://ocw.mit.edu/courses/18-06sc-linear-algebra-fall-2011/): the sessions on the SVD and on left and right inverses (the pseudoinverse).
+- Margalit and Rabinoff, *Interactive Linear Algebra*, [§6.5 The method of least squares](https://textbooks.math.gatech.edu/ila/least-squares.html).

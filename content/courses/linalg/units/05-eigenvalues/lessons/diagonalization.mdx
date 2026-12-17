@@ -1,9 +1,160 @@
 ---
 id: linalg.diagonalization
 title: Diagonalization
-status: planned
+status: ready
 prerequisites:
   - linalg.characteristic-equation
   - linalg.bases
 estMinutes: 30
+description: Factor A = PDP⁻¹ using a basis of eigenvectors, use it to compute powers, and recognize when a matrix cannot be diagonalized.
+summary:
+  - label: Factorization
+    tex: 'A = PDP^{-1},\quad P = [\mathbf v_1\ \cdots\ \mathbf v_n],\ D = \operatorname{diag}(\lambda_1, \dots, \lambda_n)'
+  - label: Powers
+    tex: 'A^k = PD^kP^{-1}'
+  - label: Test
+    tex: 'A \text{ diagonalizable} \iff \textstyle\sum_\lambda \dim E_\lambda = n'
+  - label: Sufficient condition
+    tex: 'n \text{ distinct eigenvalues} \Rightarrow \text{diagonalizable}'
+  - label: Multiplicities
+    tex: '1 \le \dim E_\lambda \le \text{algebraic multiplicity of } \lambda'
 ---
+
+## A matrix that is diagonal in the right coordinates
+
+A diagonal matrix is the easiest kind there is. $D = \operatorname{diag}(5, 2)$ stretches the $x_1$ axis by $5$ and the $x_2$ axis by $2$, and nothing else happens. Its powers are free: $D^k = \operatorname{diag}(5^k, 2^k)$.
+
+Most matrices are not diagonal, but many of them **are diagonal in a different coordinate system**. If $A$ has enough eigenvectors to form a basis, then in eigenvector coordinates $A$ just stretches each axis by its eigenvalue. Watch the widget: when the two eigen-directions are different lines, every vector splits into two pieces that are scaled independently. For the shear, there is only one eigen-direction, and that splitting is impossible.
+
+<EigenExplorer preset="shear" />
+
+## The factorization
+
+Put $n$ eigenvectors into the columns of $P$ and the matching eigenvalues on the diagonal of $D$. Then column $j$ of $AP$ is $A\mathbf v_j = \lambda_j\mathbf v_j$, which is also column $j$ of $PD$. So
+
+$$
+AP = PD.
+$$
+
+If the eigenvectors are independent, $P$ is invertible and you can solve for $A$.
+
+<Theorem name="Diagonalization theorem">
+An $n \times n$ matrix $A$ is **diagonalizable**, meaning $A = PDP^{-1}$ with $D$ diagonal, if and only if $A$ has $n$ linearly independent eigenvectors. In that case the columns of $P$ are those eigenvectors and the diagonal entries of $D$ are their eigenvalues, in the same order.
+</Theorem>
+
+Read $A = PDP^{-1}$ from right to left as three steps acting on a vector $\mathbf x$: $P^{-1}$ converts $\mathbf x$ to eigenvector coordinates, $D$ scales each coordinate, and $P$ converts back. This is the change-of-basis idea from the last unit, with the best possible basis.
+
+<KeyIdea>
+Diagonalizing is choosing the eigenvector basis. In that basis the matrix is diagonal, so powers, exponentials and long-run behavior reduce to one number per direction.
+</KeyIdea>
+
+## Powers become easy
+
+The inner factors cancel when you multiply:
+
+$$
+A^2 = PDP^{-1}PDP^{-1} = PD^2P^{-1}, \qquad A^k = PD^kP^{-1}.
+$$
+
+Computing $A^{100}$ by repeated multiplication takes 99 matrix products; with the factorization it takes two.
+
+## When does it work?
+
+Each eigenvalue gives an eigenspace, and you need the eigenspace dimensions to add up to $n$.
+
+<Theorem name="Counting eigenvectors">
+1. Eigenvectors from different eigenvalues are independent, so bases of the separate eigenspaces combine into an independent set.
+2. For each eigenvalue, $1 \le \dim E_\lambda \le$ its algebraic multiplicity.
+3. $A$ is diagonalizable exactly when $\dim E_\lambda$ equals the algebraic multiplicity for every eigenvalue (assuming the characteristic polynomial factors completely). In particular, $n$ distinct eigenvalues guarantee it.
+</Theorem>
+
+So a repeated eigenvalue is the only danger. It is fine when its eigenspace is as big as its multiplicity, and fatal when it is smaller. The shear $\begin{bmatrix} 1 & 1 \\ 0 & 1 \end{bmatrix}$ has $\lambda = 1$ twice but only one eigenvector direction, so it cannot be diagonalized.
+
+<Callout kind="tip" title="Habits for diagonalizing">
+- Order matters: the $j$-th column of $P$ must be an eigenvector for the $j$-th diagonal entry of $D$.
+- Check your work with $AP = PD$. It needs no inverse and catches almost every slip.
+- Distinct eigenvalues: done, no need to check eigenspace sizes. Repeated eigenvalue: compute $\dim E_\lambda$ before going further.
+- Diagonalizable and invertible are different questions. A zero eigenvalue blocks invertibility, not diagonalization.
+</Callout>
+
+## Worked examples
+
+<WorkedExample title="Diagonalize and find a formula for the powers">
+Diagonalize $A = \begin{bmatrix} 4 & 1 \\ 2 & 3 \end{bmatrix}$ and find $A^k$.
+
+<Solution>
+From the eigenvector lesson, $(1, 1)$ has $\lambda = 5$ and $(1, -2)$ has $\lambda = 2$. So
+
+$$
+P = \begin{bmatrix} 1 & 1 \\ 1 & -2 \end{bmatrix}, \qquad D = \begin{bmatrix} 5 & 0 \\ 0 & 2 \end{bmatrix}, \qquad P^{-1} = \frac13\begin{bmatrix} 2 & 1 \\ 1 & -1 \end{bmatrix}.
+$$
+
+($\det P = -3$.) Then $A^k = PD^kP^{-1}$:
+
+$$
+A^k = \frac13\begin{bmatrix} 2\cdot 5^k + 2^k & 5^k - 2^k \\ 2\cdot 5^k - 2\cdot 2^k & 5^k + 2\cdot 2^k \end{bmatrix}.
+$$
+
+Check at $k = 1$: $\frac13(10 + 2) = 4$, $\frac13(5 - 2) = 1$, $\frac13(10 - 4) = 2$, $\frac13(5 + 4) = 3$. For large $k$ the $5^k$ terms dominate, so $A^k$ is nearly a multiple of a fixed rank-one matrix.
+</Solution>
+</WorkedExample>
+
+<WorkedExample title="A repeated eigenvalue that is harmless">
+Diagonalize $A = \begin{bmatrix} 2 & 0 & 0 \\ -1 & 3 & 1 \\ -1 & 1 & 3 \end{bmatrix}$, whose characteristic polynomial is $(2 - \lambda)^2(4 - \lambda)$.
+
+<Solution>
+For $\lambda = 2$:
+
+$$
+A - 2I = \begin{bmatrix} 0 & 0 & 0 \\ -1 & 1 & 1 \\ -1 & 1 & 1 \end{bmatrix} \sim \begin{bmatrix} 1 & -1 & -1 \\ 0 & 0 & 0 \\ 0 & 0 & 0 \end{bmatrix}.
+$$
+
+Two free variables, so $\dim E_2 = 2$, matching the multiplicity: basis $(1, 1, 0)$, $(1, 0, 1)$. For $\lambda = 4$, $A - 4I = \begin{bmatrix} -2 & 0 & 0 \\ -1 & -1 & 1 \\ -1 & 1 & -1 \end{bmatrix}$ gives $x_1 = 0$ and $x_2 = x_3$, so $E_4 = \operatorname{Span}\lbrace (0, 1, 1) \rbrace$. Therefore
+
+$$
+P = \begin{bmatrix} 1 & 1 & 0 \\ 1 & 0 & 1 \\ 0 & 1 & 1 \end{bmatrix}, \qquad D = \begin{bmatrix} 2 & 0 & 0 \\ 0 & 2 & 0 \\ 0 & 0 & 4 \end{bmatrix}.
+$$
+
+Check one column of $AP = PD$: $A(0, 1, 1) = (0, 4, 4) = 4(0, 1, 1)$.
+</Solution>
+</WorkedExample>
+
+<WorkedExample title="A repeated eigenvalue that is fatal">
+Is $A = \begin{bmatrix} 2 & 1 \\ -1 & 4 \end{bmatrix}$ diagonalizable?
+
+<Solution>
+$T = 6$ and $D = 8 + 1 = 9$, so $\lambda^2 - 6\lambda + 9 = (\lambda - 3)^2$: one eigenvalue, multiplicity $2$. Then
+
+$$
+A - 3I = \begin{bmatrix} -1 & 1 \\ -1 & 1 \end{bmatrix}
+$$
+
+has rank $1$, so $\dim E_3 = 1$. There is only one independent eigenvector, $(1, 1)$, and two are needed. $A$ is not diagonalizable. (It behaves like a shear in suitable coordinates; differential equations with such a matrix produce the $te^{3t}$ terms you met in the Diff Eq course.)
+</Solution>
+</WorkedExample>
+
+<WorkedExample title="Common mode and differential mode">
+Two equal capacitors are each tied to ground through a resistor and to each other through an equal resistor. In units of $1/RC$ their voltages obey $\mathbf v^{\prime} = A\mathbf v$ with $A = \begin{bmatrix} -2 & 1 \\ 1 & -2 \end{bmatrix}$. Diagonalize $A$ and interpret the new coordinates.
+
+<Solution>
+$T = -4$, $D = 3$, so $\lambda = -1, -3$. Eigenvectors: $(1, 1)$ for $-1$ and $(1, -1)$ for $-3$.
+
+$$
+P = \begin{bmatrix} 1 & 1 \\ 1 & -1 \end{bmatrix}, \quad D = \begin{bmatrix} -1 & 0 \\ 0 & -3 \end{bmatrix}, \quad P^{-1}\mathbf v = \begin{bmatrix} \frac12(v_1 + v_2) \\ \frac12(v_1 - v_2) \end{bmatrix}.
+$$
+
+The new coordinates are the **common-mode** voltage (average) and the **differential-mode** voltage (half the difference). In them, the system splits into two separate equations: the common mode decays like $e^{-t}$ and the differential mode like $e^{-3t}$. The differential mode is faster because the coupling resistor only carries current when the voltages differ.
+</Solution>
+</WorkedExample>
+
+<Callout kind="ee" title="Diagonalization in EE practice">
+- **Modal decomposition.** Coupled circuits, transmission lines and mechanical structures are analyzed one mode at a time after diagonalizing. Differential signaling (USB, Ethernet, LVDS) relies on the common/differential split.
+- **Modal state-space form.** Control engineers change state coordinates with $P$ so that $\mathbf x^{\prime} = A\mathbf x$ becomes $n$ separate first-order equations, one per pole.
+- **Fast powers and filters.** $A^k = PD^kP^{-1}$ is how you get closed forms for discrete-time systems and linear recurrences, as the next lessons show.
+</Callout>
+
+## Further reading
+
+- Margalit and Rabinoff, *Interactive Linear Algebra*, [§5.4 Diagonalization](https://textbooks.math.gatech.edu/ila/diagonalization.html) and [§5.3 Similarity](https://textbooks.math.gatech.edu/ila/similarity.html).
+- Gilbert Strang, [MIT OCW 18.06SC Linear Algebra](https://ocw.mit.edu/courses/18-06sc-linear-algebra-fall-2011/): the session on diagonalization and powers of A.
+- Boyd and Vandenberghe, [*VMLS* ch. 9, linear dynamical systems](https://web.stanford.edu/~boyd/vmls/).

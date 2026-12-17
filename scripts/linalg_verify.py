@@ -31,7 +31,8 @@ Ops and their fields (A is a matrix; vectors are flat lists; `answer: none` wher
                        orthogonal: true             also P^T P = I
   projection           vectors, target, answer      answer in span(vectors), target - answer ⊥ each
   projection-matrix    vectors, answer              P^2 = P = P^T, P w = w for each w, rank = dim W
-  least-squares        A, b, answer                 A^T (A x - b) = 0
+  least-squares        A, b, answer, min-norm       A^T (A x - b) = 0; with dependent columns set
+                                                    min-norm: true (answer must lie in Row A = pseudoinverse)
   orthogonal-basis     vectors, answer, normalize (bool, default false), ordered (default true)
                                                     pairwise orthogonal (unit if normalize), spans
                                                     match prefix by prefix (Gram-Schmidt order)
@@ -387,11 +388,15 @@ class _Checker:
     def op_least_squares(self):
         self.need("A", "b", "answer")
         A, bb, x = self.mat(self.b["A"], "A"), self.mat(self.b["b"], "b"), self.mat(self.b["answer"], "answer")
-        if A.rank() != A.cols:
-            raise self.Err("least-squares check needs independent columns (unique solution)")
         R = A.T * (A * x - bb)
         if not self.is_zero_mat(R):
             raise self.Err(f"normal equations fail: A^T(Ax - b) = {list(R.applyfunc(lambda z: sp.N(z, 6)))}")
+        if self.b.get("min-norm"):
+            for k, z in enumerate(A.nullspace()):
+                if not self.zero(z.dot(x)):
+                    raise self.Err("not the minimum-norm solution: x has a component in Nul A")
+        elif A.rank() != A.cols:
+            raise self.Err("A has dependent columns, so least squares has many solutions; set `min-norm: true` for the pseudoinverse one")
         return self.no_steps()
 
     def op_orthogonal_basis(self):

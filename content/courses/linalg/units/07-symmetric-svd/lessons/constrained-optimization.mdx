@@ -1,8 +1,131 @@
 ---
 id: linalg.constrained-optimization
 title: Constrained optimization and the Rayleigh quotient
-status: planned
+status: ready
 prerequisites:
   - linalg.quadratic-forms
 estMinutes: 30
+description: On the unit sphere a quadratic form x^T A x ranges exactly between the smallest and largest eigenvalue of A, reaching them at the matching eigenvectors, and the Rayleigh quotient turns this into a tool for estimating eigenvalues.
+summary:
+  - label: Extreme values on the unit sphere
+    tex: '\lambda_{\min} \le \mathbf x^{\mathsf T}A\mathbf x \le \lambda_{\max}\quad \text{for } \lVert \mathbf x\rVert = 1'
+  - label: Where they occur
+    tex: '\max = \lambda_1 \text{ at } \mathbf x = \pm\mathbf u_1,\qquad \min = \lambda_n \text{ at } \mathbf x = \pm\mathbf u_n'
+  - label: Rayleigh quotient
+    tex: 'R(\mathbf x) = \frac{\mathbf x^{\mathsf T}A\mathbf x}{\mathbf x^{\mathsf T}\mathbf x},\quad \lambda_{\min} \le R(\mathbf x) \le \lambda_{\max}'
+  - label: Next eigenvalue
+    tex: '\max\lbrace \mathbf x^{\mathsf T}A\mathbf x : \lVert \mathbf x\rVert = 1,\ \mathbf x \perp \mathbf u_1\rbrace = \lambda_2'
 ---
+
+## The question
+
+Engineers often ask "what is the worst case?" under a fixed budget. Out of all input vectors of a given size, which one makes a quadratic quantity (energy, power, error) as large as possible? Which one makes it as small as possible?
+
+In symbols: $A$ is symmetric, and we want the largest and smallest values of $Q(\mathbf x) = \mathbf x^{\mathsf T}A\mathbf x$ subject to the constraint $\lVert \mathbf x\rVert = 1$, which is $\mathbf x^{\mathsf T}\mathbf x = 1$.
+
+In calculus you would reach for Lagrange multipliers. Linear algebra gives the answer directly, and the answer is the eigenvalues.
+
+## The answer: eigenvalues are the extremes
+
+Order the eigenvalues $\lambda_1 \ge \lambda_2 \ge \cdots \ge \lambda_n$, with orthonormal eigenvectors $\mathbf u_1, \dots, \mathbf u_n$. Change to principal axes, $\mathbf x = P\mathbf y$. Because $P$ is orthogonal it preserves length, so $\lVert \mathbf y\rVert = \lVert \mathbf x\rVert = 1$, and
+
+$$
+Q = \lambda_1y_1^2 + \lambda_2y_2^2 + \cdots + \lambda_ny_n^2.
+$$
+
+This is a weighted average of the eigenvalues, with weights $y_i^2 \ge 0$ that add up to $1$. A weighted average can never exceed its largest ingredient or fall below its smallest:
+
+$$
+\lambda_n = \lambda_n(y_1^2 + \cdots + y_n^2) \le Q \le \lambda_1(y_1^2 + \cdots + y_n^2) = \lambda_1.
+$$
+
+The top is reached when all the weight sits on $y_1$, that is $\mathbf y = \mathbf e_1$ and $\mathbf x = \mathbf u_1$. The bottom is reached at $\mathbf x = \mathbf u_n$.
+
+<Theorem name="Extreme values of a quadratic form">
+Let $A$ be symmetric with largest eigenvalue $\lambda_1$ and smallest eigenvalue $\lambda_n$. On the unit sphere $\lVert \mathbf x\rVert = 1$, the maximum of $\mathbf x^{\mathsf T}A\mathbf x$ is $\lambda_1$, attained at a unit eigenvector for $\lambda_1$, and the minimum is $\lambda_n$, attained at a unit eigenvector for $\lambda_n$.
+</Theorem>
+
+You can watch this happen below. As $\mathbf x$ travels around the unit circle, the number $\mathbf x^{\mathsf T}A\mathbf x = \mathbf x \cdot A\mathbf x$ measures how much $A\mathbf x$ points along $\mathbf x$. It is largest ($3$) when $\mathbf x$ lines up with the long axis of the ellipse and smallest ($1$) along the short axis. Those are the two eigen-directions.
+
+<EigenExplorer preset="symmetric" />
+
+Lagrange multipliers agree. Setting $\nabla(\mathbf x^{\mathsf T}A\mathbf x) = \lambda\nabla(\mathbf x^{\mathsf T}\mathbf x)$ gives $2A\mathbf x = 2\lambda\mathbf x$. So every critical point on the sphere is an eigenvector, and the value there is $\mathbf x^{\mathsf T}A\mathbf x = \lambda\mathbf x^{\mathsf T}\mathbf x = \lambda$. The multiplier **is** the eigenvalue.
+
+## The Rayleigh quotient
+
+To drop the unit-length requirement, divide by the length squared.
+
+<Definition term="Rayleigh quotient">
+For a symmetric matrix $A$ and a nonzero vector $\mathbf x$, the Rayleigh quotient is
+
+$$
+R(\mathbf x) = \frac{\mathbf x^{\mathsf T}A\mathbf x}{\mathbf x^{\mathsf T}\mathbf x}.
+$$
+
+It does not change when $\mathbf x$ is scaled, and $\lambda_{\min} \le R(\mathbf x) \le \lambda_{\max}$.
+</Definition>
+
+<KeyIdea>
+The largest eigenvalue of a symmetric matrix is the maximum of its Rayleigh quotient, and the smallest eigenvalue is the minimum. Any trial vector you plug in gives a bound: $R(\mathbf x) \ge \lambda_{\min}$ and $R(\mathbf x) \le \lambda_{\max}$, with equality exactly at the eigenvectors.
+</KeyIdea>
+
+This has a useful accuracy property. If $\mathbf x$ is close to an eigenvector, with an error of size $\varepsilon$, then $R(\mathbf x)$ is within about $\varepsilon^2$ of the eigenvalue. A rough guess of the shape gives a good estimate of the number. That is Rayleigh's method for natural frequencies.
+
+## Beyond the top eigenvalue
+
+What if we forbid the winning direction? Add the constraint $\mathbf x \perp \mathbf u_1$. In principal axes that forces $y_1 = 0$, so $Q = \lambda_2y_2^2 + \cdots + \lambda_ny_n^2 \le \lambda_2$, with equality at $\mathbf u_2$. In general, the maximum of $\mathbf x^{\mathsf T}A\mathbf x$ over unit vectors orthogonal to $\mathbf u_1, \dots, \mathbf u_{k-1}$ is $\lambda_k$. Each eigenvalue is the best you can do once the better directions are ruled out.
+
+The same idea handles other constraint sizes. On the sphere $\lVert \mathbf x\rVert = r$, write $\mathbf x = r\mathbf z$ with $\lVert \mathbf z\rVert = 1$; then $Q(\mathbf x) = r^2Q(\mathbf z)$, so the extremes are $r^2\lambda_1$ and $r^2\lambda_n$.
+
+<Callout kind="tip" title="Habits for constrained extremes">
+- Make sure the matrix is the **symmetric** matrix of the form (cross terms halved) before you find eigenvalues.
+- The maximizer is a **unit** eigenvector. Report $\pm\mathbf u_1$: both signs give the same value.
+- If the top eigenvalue repeats, the maximum is reached on a whole circle (or sphere) of unit vectors in that eigenspace, not at just two points.
+- Watch the constraint size. On $\lVert \mathbf x\rVert = r$ the extremes are $r^2\lambda$, not $\lambda$.
+</Callout>
+
+## Worked examples
+
+<WorkedExample title="Maximum and minimum on the unit circle">
+Find the maximum and minimum of $Q = 5x_1^2 + 4x_1x_2 + 2x_2^2$ subject to $x_1^2 + x_2^2 = 1$, and where they occur.
+
+<Solution>
+The matrix is $A = \begin{bmatrix} 5 & 2 \\ 2 & 2 \end{bmatrix}$, with eigenvalues $6$ and $1$ (trace $7$, determinant $6$). The unit eigenvectors are $\mathbf u_1 = \frac{1}{\sqrt5}(2, 1)$ for $6$ and $\mathbf u_2 = \frac{1}{\sqrt5}(-1, 2)$ for $1$.
+
+So the maximum is $6$, at $\mathbf x = \pm\frac{1}{\sqrt5}(2, 1)$, and the minimum is $1$, at $\mathbf x = \pm\frac{1}{\sqrt5}(-1, 2)$. Check: $Q\left(\frac{2}{\sqrt5}, \frac{1}{\sqrt5}\right) = \frac{20 + 8 + 2}{5} = 6$.
+</Solution>
+</WorkedExample>
+
+<WorkedExample title="A second constraint">
+Let $Q = 3x_1^2 + 3x_2^2 + 3x_3^2 + 2x_1x_2 + 2x_1x_3 + 2x_2x_3$. Find the maximum of $Q$ on the unit sphere, and then the maximum on the unit sphere subject to the extra condition $x_1 + x_2 + x_3 = 0$.
+
+<Solution>
+The matrix is $A = \begin{bmatrix} 3 & 1 & 1 \\ 1 & 3 & 1 \\ 1 & 1 & 3 \end{bmatrix}$. Every row sums to $5$, so $\mathbf u_1 = \frac{1}{\sqrt3}(1, 1, 1)$ is an eigenvector with $\lambda = 5$. Also $A - 2I$ is the all-ones matrix, of rank 1, so $\lambda = 2$ has a 2-dimensional eigenspace: the plane $x_1 + x_2 + x_3 = 0$.
+
+The maximum on the sphere is $5$, at $\pm\frac{1}{\sqrt3}(1, 1, 1)$. The extra condition says exactly $\mathbf x \perp \mathbf u_1$, so the constrained maximum is the next eigenvalue, $2$. Here every unit vector in that plane gives $Q = 2$, for example $\frac{1}{\sqrt2}(1, -1, 0)$: $Q = \frac{3 + 3 - 2}{2} = 2$.
+</Solution>
+</WorkedExample>
+
+<WorkedExample title="Rayleigh's estimate of a natural frequency">
+Three equal masses between two walls, joined by four identical springs ($k/m = 1$), obey $\ddot{\mathbf x} = -K\mathbf x$ with $K = \begin{bmatrix} 2 & -1 & 0 \\ -1 & 2 & -1 \\ 0 & -1 & 2 \end{bmatrix}$. Estimate the lowest natural frequency $\omega = \sqrt{\lambda_{\min}}$ using Rayleigh quotients with the trial shapes $(1, 1, 1)$ and $(1, 1.5, 1)$.
+
+<Solution>
+For $\mathbf x = (1, 1, 1)$: $K\mathbf x = (1, 0, 1)$, so $\mathbf x^{\mathsf T}K\mathbf x = 2$ and $R = 2/3 \approx 0.667$.
+
+For $\mathbf x = (1, 1.5, 1)$: $K\mathbf x = (0.5, 1, 0.5)$, so $\mathbf x^{\mathsf T}K\mathbf x = 0.5 + 1.5 + 0.5 = 2.5$, and $\mathbf x^{\mathsf T}\mathbf x = 4.25$. Then $R = 2.5/4.25 = 10/17 \approx 0.588$.
+
+Both are upper bounds for $\lambda_{\min}$. The second guess (middle mass moving more, which is physically sensible) gives $\omega \approx \sqrt{0.588} \approx 0.767$. The exact value is $\lambda_{\min} = 2 - \sqrt2 \approx 0.586$, so $\omega \approx 0.765$. A rough shape gave a frequency correct to about $0.2\%$.
+</Solution>
+</WorkedExample>
+
+<Callout kind="ee" title="Where constrained extremes show up">
+- **Worst-case gain.** The largest value of $\lVert A\mathbf x\rVert^2 = \mathbf x^{\mathsf T}A^{\mathsf T}A\mathbf x$ over unit inputs is the top eigenvalue of $A^{\mathsf T}A$. Its square root is the largest singular value, the gain of a system in its worst direction (next lessons).
+- **Vibration and finite elements.** Rayleigh quotients give quick, reliable bounds on the fundamental frequency of beams, membranes and circuits, and they are the core of many large-scale eigenvalue solvers.
+- **Beamforming and signal-to-noise.** Choosing antenna or sensor weights $\mathbf w$ of unit norm to maximize received signal power $\mathbf w^{\mathsf T}R\mathbf w$ is exactly this problem: the best weights are the top eigenvector of the correlation matrix $R$.
+</Callout>
+
+## Further reading
+
+- Gilbert Strang, [MIT OCW 18.06SC Linear Algebra](https://ocw.mit.edu/courses/18-06sc-linear-algebra-fall-2011/): the sessions on symmetric matrices and positive definite matrices and minima.
+- Boyd and Vandenberghe, [*VMLS* ch. 16, constrained least squares](https://web.stanford.edu/~boyd/vmls/), for optimization with equality constraints.
+- Margalit and Rabinoff, *Interactive Linear Algebra*, [§5.1 Eigenvalues and eigenvectors](https://textbooks.math.gatech.edu/ila/eigenvectors.html).

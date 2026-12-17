@@ -1,8 +1,142 @@
 ---
 id: linalg.gram-schmidt
 title: Gram-Schmidt and QR factorization
-status: planned
+status: ready
 prerequisites:
   - linalg.orthogonal-projections
 estMinutes: 30
+description: Turn any basis into an orthogonal one by subtracting projections, one vector at a time, and record the process as the factorization A = QR.
+summary:
+  - label: Gram-Schmidt step
+    tex: '\mathbf v_k = \mathbf x_k - \sum_{j < k}\frac{\mathbf x_k \cdot \mathbf v_j}{\mathbf v_j \cdot \mathbf v_j}\mathbf v_j'
+  - label: Spans are kept
+    tex: '\operatorname{Span}\lbrace \mathbf v_1, \dots, \mathbf v_k \rbrace = \operatorname{Span}\lbrace \mathbf x_1, \dots, \mathbf x_k \rbrace'
+  - label: QR factorization
+    tex: 'A = QR,\quad Q^{\mathsf T}Q = I,\quad R \text{ upper triangular with positive diagonal}'
+  - label: Finding R
+    tex: 'R = Q^{\mathsf T}A,\qquad r_{ij} = \mathbf q_i \cdot \mathbf a_j'
 ---
+
+## Making a basis orthogonal
+
+The last two lessons showed what an orthogonal basis buys you: coordinates by dot products, projections by a simple sum. But subspaces rarely arrive with one. A column space, a null space or a set of measured signals comes with whatever basis the problem hands you, and those vectors usually lean on each other.
+
+The fix is a simple idea, applied over and over. Keep the first vector. From the second, remove its shadow on the first; what is left is perpendicular to the first. From the third, remove its shadows on the first two new vectors; what is left is perpendicular to both. Continue. Each step is a projection from the previous lesson, used to **subtract** rather than to approximate.
+
+<Theorem name="Gram-Schmidt process">
+Let $\lbrace \mathbf x_1, \dots, \mathbf x_p \rbrace$ be a basis of a subspace $W$ of $\mathbb R^n$. Define
+
+$$
+\begin{aligned}
+\mathbf v_1 &= \mathbf x_1, \\
+\mathbf v_2 &= \mathbf x_2 - \frac{\mathbf x_2 \cdot \mathbf v_1}{\mathbf v_1 \cdot \mathbf v_1}\mathbf v_1, \\
+\mathbf v_3 &= \mathbf x_3 - \frac{\mathbf x_3 \cdot \mathbf v_1}{\mathbf v_1 \cdot \mathbf v_1}\mathbf v_1 - \frac{\mathbf x_3 \cdot \mathbf v_2}{\mathbf v_2 \cdot \mathbf v_2}\mathbf v_2,
+\end{aligned}
+$$
+
+and so on up to $\mathbf v_p$. Then $\lbrace \mathbf v_1, \dots, \mathbf v_p \rbrace$ is an orthogonal basis of $W$, and for every $k$, $\operatorname{Span}\lbrace \mathbf v_1, \dots, \mathbf v_k \rbrace = \operatorname{Span}\lbrace \mathbf x_1, \dots, \mathbf x_k \rbrace$.
+</Theorem>
+
+Why does it work? Let $W_{k-1}$ be the span of the first $k - 1$ vectors. The subtracted terms are exactly $\operatorname{proj}_{W_{k-1}}\mathbf x_k$, computed with the orthogonal basis already built. So $\mathbf v_k = \mathbf x_k - \operatorname{proj}_{W_{k-1}}\mathbf x_k$ lies in $W_{k-1}^{\perp}$, which makes it orthogonal to every earlier $\mathbf v_j$. It is not zero, because $\mathbf x_k$ is not in $W_{k-1}$ (the $\mathbf x$'s are independent). If a $\mathbf v_k$ ever comes out zero, that is a signal: $\mathbf x_k$ depended on the earlier vectors.
+
+<KeyIdea>
+Gram-Schmidt keeps, from each new vector, only the part that is genuinely new: the part perpendicular to everything before it. Scale any $\mathbf v_k$ to clear fractions whenever you like (it changes neither orthogonality nor the span), and normalize at the end to get an orthonormal basis.
+</KeyIdea>
+
+## The QR factorization
+
+Run Gram-Schmidt on the columns $\mathbf a_1, \dots, \mathbf a_n$ of an $m \times n$ matrix $A$ with independent columns, and normalize to get $\mathbf q_1, \dots, \mathbf q_n$. Because spans are kept prefix by prefix, each $\mathbf a_j$ is a combination of $\mathbf q_1, \dots, \mathbf q_j$ only, never of later $\mathbf q$'s. Written as matrices, that says
+
+$$
+A = QR,
+$$
+
+where $Q = \begin{bmatrix} \mathbf q_1 & \cdots & \mathbf q_n \end{bmatrix}$ has orthonormal columns and $R$ is $n \times n$ **upper triangular**. Its diagonal entries are the lengths $\lVert \mathbf v_j \rVert$, so they are positive and $R$ is invertible.
+
+You never need to track the coefficients during Gram-Schmidt. Multiply $A = QR$ on the left by $Q^{\mathsf T}$ and use $Q^{\mathsf T}Q = I$:
+
+$$
+R = Q^{\mathsf T}A, \qquad r_{ij} = \mathbf q_i \cdot \mathbf a_j.
+$$
+
+QR is to least squares what LU is to square systems. Library routines (numpy.linalg.qr, MATLAB qr) compute it with Householder reflections, which are more stable in floating point than textbook Gram-Schmidt, but the factors are the same.
+
+<Callout kind="tip" title="Habits for Gram-Schmidt">
+- Project onto the **new** vectors $\mathbf v_j$, never onto the original $\mathbf x_j$. Only the $\mathbf v$'s are orthogonal, so only they make the sum formula valid.
+- Scale away fractions as you go: replace $(\tfrac12, -\tfrac12, 1)$ by $(1, -1, 2)$. The next projections get much easier.
+- After each step, check $\mathbf v_k \cdot \mathbf v_j = 0$ for the earlier $j$. A slip caught early saves the rest of the work.
+- For QR, normalize first, then get $R$ from $R = Q^{\mathsf T}A$. Check that $R$ is upper triangular with a positive diagonal.
+</Callout>
+
+## Worked examples
+
+<WorkedExample title="Gram-Schmidt in R^3">
+Apply Gram-Schmidt to $\mathbf x_1 = (1, 1, 0)$, $\mathbf x_2 = (1, 0, 1)$, $\mathbf x_3 = (0, 1, 1)$.
+
+<Solution>
+$\mathbf v_1 = (1, 1, 0)$, with $\mathbf v_1 \cdot \mathbf v_1 = 2$.
+
+$\mathbf x_2 \cdot \mathbf v_1 = 1$, so $\mathbf v_2 = (1, 0, 1) - \tfrac12(1, 1, 0) = \left(\tfrac12, -\tfrac12, 1\right)$. Scale by $2$: $\mathbf v_2 = (1, -1, 2)$, with $\mathbf v_2 \cdot \mathbf v_2 = 6$.
+
+$\mathbf x_3 \cdot \mathbf v_1 = 1$ and $\mathbf x_3 \cdot \mathbf v_2 = -1 + 2 = 1$, so
+
+$$
+\mathbf v_3 = (0, 1, 1) - \tfrac12(1, 1, 0) - \tfrac16(1, -1, 2) = \left(-\tfrac23, \tfrac23, \tfrac23\right).
+$$
+
+Scale by $\tfrac32$: $\mathbf v_3 = (-1, 1, 1)$. Check: $\mathbf v_3 \cdot \mathbf v_1 = 0$ and $\mathbf v_3 \cdot \mathbf v_2 = -1 - 1 + 2 = 0$. The orthogonal basis is $\lbrace (1, 1, 0), (1, -1, 2), (-1, 1, 1) \rbrace$.
+</Solution>
+</WorkedExample>
+
+<WorkedExample title="A QR factorization">
+Find the QR factorization of $A = \begin{bmatrix} 1 & 1 \\ 1 & 0 \\ 0 & 1 \end{bmatrix}$.
+
+<Solution>
+The columns are $\mathbf x_1$ and $\mathbf x_2$ of the previous example, so Gram-Schmidt gives $(1, 1, 0)$ and $(1, -1, 2)$. Normalize:
+
+$$
+Q = \begin{bmatrix} 1/\sqrt2 & 1/\sqrt6 \\ 1/\sqrt2 & -1/\sqrt6 \\ 0 & 2/\sqrt6 \end{bmatrix}.
+$$
+
+Then $R = Q^{\mathsf T}A$: $r_{11} = \mathbf q_1 \cdot \mathbf a_1 = \tfrac{2}{\sqrt2} = \sqrt2$, $r_{12} = \mathbf q_1 \cdot \mathbf a_2 = \tfrac{1}{\sqrt2}$, $r_{21} = \mathbf q_2 \cdot \mathbf a_1 = 0$, $r_{22} = \mathbf q_2 \cdot \mathbf a_2 = \tfrac{3}{\sqrt6}$. So
+
+$$
+R = \begin{bmatrix} \sqrt2 & \sqrt2/2 \\ 0 & \sqrt6/2 \end{bmatrix}.
+$$
+
+Check column 2: $\tfrac{\sqrt2}{2}\mathbf q_1 + \tfrac{\sqrt6}{2}\mathbf q_2 = \left(\tfrac12, \tfrac12, 0\right) + \left(\tfrac12, -\tfrac12, 1\right) = (1, 0, 1)$.
+</Solution>
+</WorkedExample>
+
+<WorkedExample title="Orthogonal regressors for a straight-line fit">
+To fit $y = c_0 + c_1 t$ to samples taken at $t = 0, 1, 2, 3$ s, the design matrix has columns $\mathbf 1 = (1, 1, 1, 1)$ and $\mathbf t = (0, 1, 2, 3)$. Orthogonalize the columns and find $A = QR$.
+
+<Solution>
+$\mathbf v_1 = \mathbf 1$. Then $\mathbf t \cdot \mathbf 1 = 6$ and $\mathbf 1 \cdot \mathbf 1 = 4$, so
+
+$$
+\mathbf v_2 = \mathbf t - \tfrac64\mathbf 1 = (-1.5, -0.5, 0.5, 1.5).
+$$
+
+That is the time vector with its mean $1.5$ removed. **Centering the data is Gram-Schmidt.** With centered time, the intercept and slope estimates no longer interfere with each other.
+
+$\lVert \mathbf v_1 \rVert = 2$ and $\lVert \mathbf v_2 \rVert = \sqrt{2.25 + 0.25 + 0.25 + 2.25} = \sqrt5$, so $\mathbf q_1 = \tfrac12\mathbf 1$ and $\mathbf q_2 = \mathbf v_2/\sqrt5$. Then $r_{11} = \mathbf q_1 \cdot \mathbf 1 = 2$, $r_{12} = \mathbf q_1 \cdot \mathbf t = 3$, and $r_{22} = \mathbf q_2 \cdot \mathbf t = \tfrac{5}{\sqrt5} = \sqrt5$:
+
+$$
+A = \begin{bmatrix} 1/2 & -3/(2\sqrt5) \\ 1/2 & -1/(2\sqrt5) \\ 1/2 & 1/(2\sqrt5) \\ 1/2 & 3/(2\sqrt5) \end{bmatrix}\begin{bmatrix} 2 & 3 \\ 0 & \sqrt5 \end{bmatrix}.
+$$
+
+</Solution>
+</WorkedExample>
+
+<Callout kind="ee" title="Gram-Schmidt and QR in practice">
+- **Numerical least squares.** Curve fitting and system identification software solves $R\hat{\mathbf x} = Q^{\mathsf T}\mathbf b$ instead of the normal equations, because QR does not square the condition number.
+- **Orthogonal polynomials and signal bases.** Gram-Schmidt applied to $1, t, t^2, \dots$ on an interval gives the Legendre polynomials; applied to sampled waveforms it builds orthogonal templates for detection.
+- **MIMO receivers and adaptive arrays.** Successive interference cancellation in multi-antenna receivers is a QR decomposition of the channel matrix: detect one stream, subtract it, move to the next.
+</Callout>
+
+## Further reading
+
+- Margalit and Rabinoff, *Interactive Linear Algebra*, [§6.4 Orthogonal sets (Gram-Schmidt)](https://textbooks.math.gatech.edu/ila/orthogonal-sets.html).
+- Boyd and Vandenberghe, [*VMLS* ch. 5, linear independence (Gram-Schmidt algorithm) and ch. 10, matrix multiplication (QR factorization)](https://web.stanford.edu/~boyd/vmls/).
+- Gilbert Strang, [MIT OCW 18.06SC Linear Algebra](https://ocw.mit.edu/courses/18-06sc-linear-algebra-fall-2011/): the session on orthogonal matrices and Gram-Schmidt.

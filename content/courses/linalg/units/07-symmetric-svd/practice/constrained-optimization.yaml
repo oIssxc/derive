@@ -1,0 +1,361 @@
+topic: linalg.constrained-optimization
+problems:
+  - id: linalg.constrained-optimization.p01
+    difficulty: 1
+    statement: 'Find the maximum and minimum of $Q = 3x_1^2 + 2x_1x_2 + 3x_2^2$ subject to $x_1^2 + x_2^2 = 1$, and the unit vectors where they occur.'
+    hints:
+      - >-
+        The matrix is $\begin{bmatrix} 3 & 1 \\ 1 & 3 \end{bmatrix}$.
+      - >-
+        The extremes on the unit circle are the largest and smallest eigenvalues.
+    steps:
+      - math: '\lambda_1 = 4,\ \mathbf u_1 = \tfrac{1}{\sqrt2}(1, 1);\qquad \lambda_2 = 2,\ \mathbf u_2 = \tfrac{1}{\sqrt2}(1, -1)'
+        why: Row sums are $4$; the trace $6$ gives the other eigenvalue.
+        check:
+          type: eigen
+          matrix: [[3, 1], [1, 3]]
+          eigenvalues: [4, 2]
+          eigenvectors:
+            - {value: 4, vector: [1, 1]}
+            - {value: 2, vector: [1, -1]}
+      - math: 'Q\left(\tfrac{1}{\sqrt2}, \tfrac{1}{\sqrt2}\right) = \tfrac{3 + 2 + 3}{2} = 4'
+        why: A direct check of the maximum.
+        check:
+          type: value
+          expr: '3*(1/sqrt(2))**2 + 2*(1/sqrt(2))**2 + 3*(1/sqrt(2))**2'
+          value: '4'
+    answer: 'Maximum $4$ at $\pm\tfrac{1}{\sqrt2}(1, 1)$; minimum $2$ at $\pm\tfrac{1}{\sqrt2}(1, -1)$.'
+    commonMistakes:
+      - >-
+        Using $2$ as the off-diagonal entry; the matrix entry is half the cross-term coefficient.
+      - >-
+        Giving the eigenvector $(1, 1)$ as the maximizer. It is not on the unit circle; normalize it.
+    verify:
+      type: eigen
+      matrix: [[3, 1], [1, 3]]
+      eigenvalues: [4, 2]
+      eigenvectors:
+        - {value: 4, vector: [1, 1]}
+        - {value: 2, vector: [1, -1]}
+
+  - id: linalg.constrained-optimization.p02
+    difficulty: 1
+    statement: 'Find the maximum and minimum of $Q = 4x_1^2 + 9x_2^2 - x_3^2$ on the unit sphere $x_1^2 + x_2^2 + x_3^2 = 1$.'
+    hints:
+      - >-
+        There are no cross terms, so the matrix is already diagonal.
+      - >-
+        $Q$ is a weighted average of $4, 9, -1$ with weights $x_i^2$ adding to $1$.
+    steps:
+      - math: 'A = \operatorname{diag}(4, 9, -1)'
+        why: The eigenvalues of a diagonal matrix are its diagonal entries, with eigenvectors $\mathbf e_1, \mathbf e_2, \mathbf e_3$.
+        check:
+          type: matrix
+          op: quadratic-form
+          vars: [x1, x2, x3]
+          form: '4*x1**2 + 9*x2**2 - x3**2'
+          answer: [[4, 0, 0], [0, 9, 0], [0, 0, -1]]
+      - math: '-1 \le Q \le 9'
+        why: Put all the weight on $x_2^2$ for the maximum and on $x_3^2$ for the minimum.
+    answer: 'Maximum $9$ at $\pm(0, 1, 0)$; minimum $-1$ at $\pm(0, 0, 1)$.'
+    commonMistakes:
+      - >-
+        Answering $0$ for the minimum because squares are nonnegative. The coefficient of $x_3^2$ is negative.
+      - >-
+        Choosing the first variable for the maximum just because it comes first.
+    verify:
+      type: eigen
+      matrix: [[4, 0, 0], [0, 9, 0], [0, 0, -1]]
+      eigenvalues: [4, 9, -1]
+      eigenvectors:
+        - {value: 9, vector: [0, 1, 0]}
+        - {value: -1, vector: [0, 0, 1]}
+
+  - id: linalg.constrained-optimization.p03
+    difficulty: 1
+    statement: 'Compute the Rayleigh quotient $R(\mathbf x) = \dfrac{\mathbf x^{\mathsf T}A\mathbf x}{\mathbf x^{\mathsf T}\mathbf x}$ for $A = \begin{bmatrix} 5 & 2 \\ 2 & 2 \end{bmatrix}$ at $\mathbf x = (1, 1)$. The eigenvalues of $A$ are $6$ and $1$; is your answer between them?'
+    hints:
+      - >-
+        $A\mathbf x = (7, 4)$.
+      - >-
+        Then $\mathbf x^{\mathsf T}A\mathbf x = \mathbf x \cdot A\mathbf x$ and $\mathbf x^{\mathsf T}\mathbf x = 2$.
+    steps:
+      - math: '\mathbf x^{\mathsf T}A\mathbf x = (1, 1) \cdot (7, 4) = 11'
+        why: Multiply, then dot with $\mathbf x$.
+        check:
+          type: value
+          expr: '(Matrix([[1, 1]])*Matrix([[5, 2], [2, 2]])*Matrix([1, 1]))[0]'
+          value: '11'
+      - math: 'R = \frac{11}{2} = 5.5'
+        why: Divide by $\lVert \mathbf x\rVert^2 = 2$.
+        expr: '11/2'
+    answer: '$R(1, 1) = \tfrac{11}{2} = 5.5$, which lies between $1$ and $6$ (close to $6$, since $(1, 1)$ is near the eigenvector $(2, 1)$).'
+    commonMistakes:
+      - >-
+        Forgetting to divide by $\mathbf x^{\mathsf T}\mathbf x$ and reporting $11$, which is larger than any eigenvalue.
+      - >-
+        Dividing by $\lVert \mathbf x\rVert = \sqrt2$ instead of $\lVert \mathbf x\rVert^2 = 2$.
+    verify:
+      type: value
+      expr: '(Matrix([[1, 1]])*Matrix([[5, 2], [2, 2]])*Matrix([1, 1]))[0]/2'
+      value: '11/2'
+
+  - id: linalg.constrained-optimization.p04
+    difficulty: 2
+    statement: 'Find the maximum and minimum of $Q = x_1^2 + 4x_1x_2 + x_2^2$ on the circle $x_1^2 + x_2^2 = 9$.'
+    hints:
+      - >-
+        The matrix is $\begin{bmatrix} 1 & 2 \\ 2 & 1 \end{bmatrix}$, with eigenvalues $3$ and $-1$.
+      - >-
+        Write $\mathbf x = 3\mathbf z$ with $\lVert \mathbf z\rVert = 1$. Then $Q(\mathbf x) = 9Q(\mathbf z)$.
+    steps:
+      - math: '\lambda_1 = 3\ \text{along}\ (1, 1),\qquad \lambda_2 = -1\ \text{along}\ (1, -1)'
+        why: Row sums are $3$, and the trace $2$ gives the other eigenvalue.
+        check:
+          type: eigen
+          matrix: [[1, 2], [2, 1]]
+          eigenvalues: [3, -1]
+          eigenvectors:
+            - {value: 3, vector: [1, 1]}
+            - {value: -1, vector: [1, -1]}
+      - math: '\max Q = 9 \cdot 3 = 27,\qquad \min Q = 9 \cdot (-1) = -9'
+        why: On a circle of radius $r$, the extremes are $r^2\lambda$.
+        expr: '27'
+    answer: 'Maximum $27$ at $\pm\tfrac{3}{\sqrt2}(1, 1)$; minimum $-9$ at $\pm\tfrac{3}{\sqrt2}(1, -1)$.'
+    commonMistakes:
+      - >-
+        Reporting $3$ and $-1$, which are the extremes on the unit circle, not on the circle of radius $3$.
+      - >-
+        Multiplying by the radius $3$ instead of its square.
+    verify:
+      type: value
+      expr: '(3/sqrt(2))**2 + 4*(3/sqrt(2))*(3/sqrt(2)) + (3/sqrt(2))**2'
+      value: '27'
+
+  - id: linalg.constrained-optimization.p05
+    difficulty: 2
+    statement: 'Find the maximum and minimum of $Q = 2x_1^2 + 3x_2^2 + 8x_2x_3 - 3x_3^2$ on the unit sphere, and where they occur.'
+    hints:
+      - >-
+        The matrix is block diagonal: $2$ for $x_1$, and $\begin{bmatrix} 3 & 4 \\ 4 & -3 \end{bmatrix}$ for $(x_2, x_3)$.
+      - >-
+        The $2 \times 2$ block has trace $0$ and determinant $-25$.
+    steps:
+      - math: 'A = \begin{bmatrix} 2 & 0 & 0 \\ 0 & 3 & 4 \\ 0 & 4 & -3 \end{bmatrix}'
+        why: Halve the cross-term coefficient $8$.
+        check:
+          type: matrix
+          op: quadratic-form
+          vars: [x1, x2, x3]
+          form: '2*x1**2 + 3*x2**2 + 8*x2*x3 - 3*x3**2'
+          answer: [[2, 0, 0], [0, 3, 4], [0, 4, -3]]
+      - math: '\lambda = 2,\ 5,\ -5'
+        why: 'The block has $\lambda^2 - 25 = 0$. For $\lambda = 5$, $(3 - 5)x_2 + 4x_3 = 0$ gives $(x_2, x_3) \propto (2, 1)$; for $-5$, $(-1, 2)$.'
+        check:
+          type: eigen
+          matrix: [[2, 0, 0], [0, 3, 4], [0, 4, -3]]
+          eigenvalues: [2, 5, -5]
+          eigenvectors:
+            - {value: 5, vector: [0, 2, 1]}
+            - {value: -5, vector: [0, -1, 2]}
+            - {value: 2, vector: [1, 0, 0]}
+    answer: 'Maximum $5$ at $\pm\tfrac{1}{\sqrt5}(0, 2, 1)$; minimum $-5$ at $\pm\tfrac{1}{\sqrt5}(0, -1, 2)$.'
+    commonMistakes:
+      - >-
+        Taking the largest diagonal entry, $3$, as the maximum. The cross term pushes the maximum up to $5$.
+      - >-
+        Forgetting the $x_1$ direction entirely; here it gives the middle eigenvalue $2$, which is neither extreme.
+    verify:
+      type: eigen
+      matrix: [[2, 0, 0], [0, 3, 4], [0, 4, -3]]
+      eigenvalues: [2, 5, -5]
+      eigenvectors:
+        - {value: 5, vector: [0, 2, 1]}
+        - {value: -5, vector: [0, -1, 2]}
+
+  - id: linalg.constrained-optimization.p06
+    difficulty: 2
+    statement: 'For $A = \begin{bmatrix} 2 & -1 & 0 \\ -1 & 2 & -1 \\ 0 & -1 & 2 \end{bmatrix}$ the largest eigenvalue is $2 + \sqrt2$, with unit eigenvector $\mathbf u_1 = \tfrac12(1, -\sqrt2, 1)$. Find the maximum of $\mathbf x^{\mathsf T}A\mathbf x$ over unit vectors $\mathbf x$ with $\mathbf x \perp \mathbf u_1$, and a vector where it occurs.'
+    hints:
+      - >-
+        Ruling out $\mathbf u_1$ leaves the next eigenvalue as the maximum.
+      - >-
+        Try $(1, 0, -1)$: it is perpendicular to $\mathbf u_1$.
+    steps:
+      - math: 'A(1, 0, -1) = (2, 0, -2) = 2(1, 0, -1)'
+        why: So $\lambda = 2$ is an eigenvalue. The three eigenvalues are $2 - \sqrt2 < 2 < 2 + \sqrt2$.
+        check:
+          type: matrix
+          op: basis
+          space: eigen
+          A: [[2, -1, 0], [-1, 2, -1], [0, -1, 2]]
+          value: 2
+          answer: [[1, 0, -1]]
+      - math: '\max\lbrace \mathbf x^{\mathsf T}A\mathbf x : \lVert \mathbf x\rVert = 1,\ \mathbf x \perp \mathbf u_1\rbrace = \lambda_2 = 2'
+        why: In principal axes the constraint forces $y_1 = 0$, so $Q \le \lambda_2$, with equality at $\mathbf u_2$.
+    answer: 'The constrained maximum is $2$, at $\mathbf x = \pm\tfrac{1}{\sqrt2}(1, 0, -1)$.'
+    commonMistakes:
+      - >-
+        Answering $2 + \sqrt2$; the constraint excludes that direction.
+      - >-
+        Answering the smallest eigenvalue $2 - \sqrt2$. That is the constrained minimum, not the maximum.
+    verify:
+      type: eigen
+      matrix: [[2, -1, 0], [-1, 2, -1], [0, -1, 2]]
+      eigenvalues: ['2 - sqrt(2)', 2, '2 + sqrt(2)']
+      eigenvectors:
+        - {value: '2 + sqrt(2)', vector: [1, '-sqrt(2)', 1]}
+        - {value: 2, vector: [1, 0, -1]}
+
+  - id: linalg.constrained-optimization.p07
+    difficulty: 2
+    statement: 'Two nodes each have a $2$ S conductance to ground and share a $1$ S coupling conductance, so the dissipated power is $P = \mathbf v^{\mathsf T}G\mathbf v$ with $G = \begin{bmatrix} 3 & -1 \\ -1 & 3 \end{bmatrix}$. Over all node-voltage vectors with $v_1^2 + v_2^2 = 1\ \mathrm V^2$, what are the largest and smallest possible powers, and which voltage patterns give them?'
+    hints:
+      - >-
+        The extremes of $\mathbf v^{\mathsf T}G\mathbf v$ on the unit circle are the eigenvalues of $G$.
+      - >-
+        Try the common mode $(1, 1)$ and the differential mode $(1, -1)$.
+    steps:
+      - math: 'G(1, 1) = 2(1, 1),\qquad G(1, -1) = 4(1, -1)'
+        why: Common mode sees only the ground conductances; differential mode also drives the coupling conductance.
+        check:
+          type: eigen
+          matrix: [[3, -1], [-1, 3]]
+          eigenvalues: [2, 4]
+          eigenvectors:
+            - {value: 2, vector: [1, 1]}
+            - {value: 4, vector: [1, -1]}
+      - math: 'P_{\max} = 4\ \mathrm W,\quad P_{\min} = 2\ \mathrm W'
+        why: The extreme values of the form on the unit circle.
+    answer: 'Maximum $4$ W at the differential pattern $\pm\tfrac{1}{\sqrt2}(1, -1)$ V; minimum $2$ W at the common-mode pattern $\pm\tfrac{1}{\sqrt2}(1, 1)$ V.'
+    commonMistakes:
+      - >-
+        Using unnormalized patterns: $\mathbf v = (1, -1)$ has $v_1^2 + v_2^2 = 2$ and gives $8$ W.
+      - >-
+        Expecting equal voltages to burn the most power. Equal voltages put nothing across the coupling resistor.
+    verify:
+      type: eigen
+      matrix: [[3, -1], [-1, 3]]
+      eigenvalues: [2, 4]
+      eigenvectors:
+        - {value: 2, vector: [1, 1]}
+        - {value: 4, vector: [1, -1]}
+
+  - id: linalg.constrained-optimization.p08
+    difficulty: 3
+    statement: 'A two-channel amplifier maps input $\mathbf x$ to output $A\mathbf x$ with $A = \begin{bmatrix} 3 & 0 \\ 4 & 5 \end{bmatrix}$. Over all unit-norm inputs, find the largest output norm $\lVert A\mathbf x\rVert$ (the worst-case gain) and the input that achieves it.'
+    hints:
+      - >-
+        Maximize $\lVert A\mathbf x\rVert^2 = \mathbf x^{\mathsf T}(A^{\mathsf T}A)\mathbf x$ on the unit circle. $A^{\mathsf T}A$ is symmetric.
+      - >-
+        $A^{\mathsf T}A = \begin{bmatrix} 25 & 20 \\ 20 & 25 \end{bmatrix}$. Its row sums are equal.
+    steps:
+      - math: 'A^{\mathsf T}A = \begin{bmatrix} 25 & 20 \\ 20 & 25 \end{bmatrix}'
+        why: The squared output norm is a quadratic form with this Gram matrix.
+        check:
+          type: matrix
+          op: equal
+          mats: {A: [[3, 0], [4, 5]]}
+          expr: 'A.T*A'
+          answer: [[25, 20], [20, 25]]
+      - math: '\lambda_1 = 45\ \text{along}\ (1, 1),\qquad \lambda_2 = 5\ \text{along}\ (1, -1)'
+        why: Row sums are $45$; the trace $50$ gives the other eigenvalue.
+        check:
+          type: eigen
+          matrix: [[25, 20], [20, 25]]
+          eigenvalues: [45, 5]
+          eigenvectors:
+            - {value: 45, vector: [1, 1]}
+            - {value: 5, vector: [1, -1]}
+      - math: '\max\lVert A\mathbf x\rVert = \sqrt{45} = 3\sqrt5 \approx 6.71'
+        why: Take the square root, since we maximized the squared norm. This number is the largest singular value of $A$.
+        expr: '3*sqrt(5)'
+    answer: 'Worst-case gain $3\sqrt5 \approx 6.71$, at the input $\mathbf x = \pm\tfrac{1}{\sqrt2}(1, 1)$.'
+    commonMistakes:
+      - >-
+        Using the eigenvalues of $A$ itself ($3$ and $5$). $A$ is not symmetric, and its eigenvalues do not give the maximum stretch.
+      - >-
+        Reporting $45$, forgetting that it is the maximum of the squared norm.
+    verify:
+      type: value
+      expr: 'sqrt(((Matrix([[3, 0], [4, 5]])*Matrix([1, 1])/sqrt(2)).T*(Matrix([[3, 0], [4, 5]])*Matrix([1, 1])/sqrt(2)))[0])'
+      value: '3*sqrt(5)'
+
+  - id: linalg.constrained-optimization.p09
+    difficulty: 3
+    statement: 'Two masses on a track are tied to a wall, to each other, and to a second wall by springs, giving $\ddot{\mathbf x} = -K\mathbf x$ with $K = \begin{bmatrix} 3 & -1 \\ -1 & 2 \end{bmatrix}$ (in $\mathrm s^{-2}$). Use the trial shape $\mathbf x = (1, 2)$ in the Rayleigh quotient to estimate the lowest eigenvalue, and compare with the exact value.'
+    hints:
+      - >-
+        $K(1, 2) = (1, 3)$, so $\mathbf x^{\mathsf T}K\mathbf x = 1 + 6$.
+      - >-
+        The exact eigenvalues solve $\lambda^2 - 5\lambda + 5 = 0$.
+    steps:
+      - math: 'R(1, 2) = \frac{(1, 2) \cdot (1, 3)}{1 + 4} = \frac75 = 1.4'
+        why: The Rayleigh quotient of the trial shape.
+        check:
+          type: value
+          expr: '(Matrix([[1, 2]])*Matrix([[3, -1], [-1, 2]])*Matrix([1, 2]))[0]/5'
+          value: '7/5'
+      - math: '\lambda_{\min} = \frac{5 - \sqrt5}{2} \approx 1.382'
+        why: 'Trace $5$, determinant $6 - 1 = 5$. The estimate $1.4$ is above it, as it must be.'
+        check:
+          type: matrix
+          op: characteristic
+          A: [[3, -1], [-1, 2]]
+          var: lam
+          answer: 'lam**2 - 5*lam + 5'
+    answer: '$R(1, 2) = 1.4$, an upper bound on $\lambda_{\min} = \tfrac{5 - \sqrt5}{2} \approx 1.382$ (about $1.3\%$ high). The estimated lowest frequency is $\sqrt{1.4} \approx 1.183$ rad/s versus the exact $1.176$ rad/s.'
+    commonMistakes:
+      - >-
+        Expecting the Rayleigh quotient to undershoot. For the smallest eigenvalue it can only overshoot or hit it exactly.
+      - >-
+        Forgetting to divide by $\mathbf x^{\mathsf T}\mathbf x = 5$.
+    verify:
+      type: value
+      expr: '(Matrix([[1, 2]])*Matrix([[3, -1], [-1, 2]])*Matrix([1, 2]))[0]/5'
+      value: '7/5'
+
+  - id: linalg.constrained-optimization.p10
+    difficulty: 3
+    statement: 'Find the maximum of $Q = 4x_1x_2$ on the ellipse $x_1^2 + 4x_2^2 = 4$, and a point where it occurs. (Hint: substitute $x_1 = 2z_1$, $x_2 = z_2$.)'
+    hints:
+      - >-
+        The substitution turns the constraint into $4z_1^2 + 4z_2^2 = 4$, the unit circle.
+      - >-
+        In the new variables $Q = 8z_1z_2$, with matrix $\begin{bmatrix} 0 & 4 \\ 4 & 0 \end{bmatrix}$.
+    steps:
+      - math: 'z_1^2 + z_2^2 = 1,\qquad Q = 8z_1z_2'
+        why: The scaling makes the ellipse a circle, so the unit-sphere theorem applies.
+      - math: '\begin{bmatrix} 0 & 4 \\ 4 & 0 \end{bmatrix}:\ \lambda = 4\ \text{along}\ (1, 1),\ \lambda = -4\ \text{along}\ (1, -1)'
+        why: The maximum of $Q$ on the unit circle is $4$, at $\mathbf z = \tfrac{1}{\sqrt2}(1, 1)$.
+        check:
+          type: eigen
+          matrix: [[0, 4], [4, 0]]
+          eigenvalues: [4, -4]
+          eigenvectors:
+            - {value: 4, vector: [1, 1]}
+            - {value: -4, vector: [1, -1]}
+      - math: '\mathbf x = \left(\sqrt2,\ \tfrac{1}{\sqrt2}\right):\quad 2 + 4 \cdot \tfrac12 = 4,\quad Q = 4\sqrt2 \cdot \tfrac{1}{\sqrt2} = 4'
+        why: Undo the substitution and check both the constraint and the value.
+        check:
+          type: value
+          expr: '4*sqrt(2)*(1/sqrt(2))'
+          value: '4'
+    answer: 'Maximum $4$, at $(x_1, x_2) = \pm\left(\sqrt2, \tfrac{1}{\sqrt2}\right)$.'
+    commonMistakes:
+      - >-
+        Using the eigenvalues of the matrix of $4x_1x_2$ directly ($\pm 2$). The constraint is an ellipse, not the unit circle, so the variables must be rescaled first.
+      - >-
+        Forgetting to convert back from $\mathbf z$ to $\mathbf x$ when reporting the point.
+    verify:
+      type: multi
+      parts:
+        - type: value
+          expr: '4*sqrt(2)*(1/sqrt(2))'
+          value: '4'
+        - type: value
+          expr: 'sqrt(2)**2 + 4*(1/sqrt(2))**2'
+          value: '4'
+        - type: eigen
+          matrix: [[0, 4], [4, 0]]
+          eigenvalues: [4, -4]

@@ -1,9 +1,136 @@
 ---
 id: linalg.eigenvectors
 title: Eigenvectors and eigenvalues
-status: planned
+status: ready
 prerequisites:
   - linalg.subspaces
   - linalg.invertible-matrix-theorem
 estMinutes: 30
+description: Find the directions a matrix only stretches, test candidate eigenvectors, and compute eigenspaces as null spaces of A minus lambda I.
+summary:
+  - label: Definition
+    tex: 'A\mathbf x = \lambda\mathbf x,\quad \mathbf x \ne \mathbf 0'
+  - label: Eigenspace
+    tex: 'E_\lambda = \operatorname{Nul}(A - \lambda I)'
+  - label: Test for an eigenvalue
+    tex: '\lambda \text{ is an eigenvalue} \iff A - \lambda I \text{ is singular}'
+  - label: Triangular matrices
+    tex: '\text{eigenvalues} = \text{diagonal entries}'
+  - label: Powers
+    tex: 'A\mathbf x = \lambda\mathbf x \Rightarrow A^k\mathbf x = \lambda^k\mathbf x'
 ---
+
+## Directions that do not turn
+
+Most vectors change direction when you multiply them by a matrix. A few special ones do not: $A\mathbf x$ lands on the same line through the origin as $\mathbf x$. Along such a line, the matrix acts like plain multiplication by a number. That number is the stretch factor for that direction.
+
+Turn the unit vector $\mathbf x$ around the circle below and watch $A\mathbf x$. Most of the time the two arrows point in different directions. At a few angles they line up. Those are the eigen-directions.
+
+<EigenExplorer preset="distinct" />
+
+<Definition term="Eigenvector and eigenvalue">
+Let $A$ be an $n \times n$ matrix. A **nonzero** vector $\mathbf x$ is an **eigenvector** of $A$ if $A\mathbf x = \lambda\mathbf x$ for some scalar $\lambda$. The scalar $\lambda$ is the **eigenvalue** that goes with $\mathbf x$. A number $\lambda$ is an eigenvalue of $A$ when $A\mathbf x = \lambda\mathbf x$ has a nontrivial solution.
+</Definition>
+
+The zero vector is excluded on purpose: $A\mathbf 0 = \lambda\mathbf 0$ holds for every $\lambda$, so it would tell you nothing. The eigenvalue itself may be zero, negative, or (in a later lesson) complex. A negative $\lambda$ means $A\mathbf x$ points the opposite way along the same line.
+
+## From a geometric question to a null space
+
+Move everything to one side:
+
+$$
+A\mathbf x = \lambda\mathbf x \iff A\mathbf x - \lambda I\mathbf x = \mathbf 0 \iff (A - \lambda I)\mathbf x = \mathbf 0.
+$$
+
+The identity $I$ is needed because you cannot subtract a number from a matrix. Now the question "is there a nonzero $\mathbf x$?" is a question about a homogeneous system. It has a nontrivial solution exactly when $A - \lambda I$ is not invertible.
+
+<Definition term="Eigenspace">
+For an eigenvalue $\lambda$ of $A$, the **eigenspace** is $E_\lambda = \operatorname{Nul}(A - \lambda I)$: all eigenvectors for $\lambda$, together with $\mathbf 0$. It is a subspace, so you describe it with a basis.
+</Definition>
+
+<KeyIdea>
+Checking a vector is easy: multiply and see if you get a multiple. Checking a number is also easy: row reduce $A - \lambda I$ and see if there is a free variable. Finding the eigenvectors for a known $\lambda$ is just finding $\operatorname{Nul}(A - \lambda I)$, which you already know how to do.
+</KeyIdea>
+
+## Three facts you can use right away
+
+<Theorem name="Eigenvalue facts">
+1. The eigenvalues of a triangular matrix are its diagonal entries.
+2. $0$ is an eigenvalue of $A$ if and only if $A$ is singular.
+3. Eigenvectors $\mathbf v_1, \dots, \mathbf v_r$ that belong to distinct eigenvalues $\lambda_1, \dots, \lambda_r$ are linearly independent.
+</Theorem>
+
+Why (1): if $A$ is triangular, so is $A - \lambda I$, with diagonal entries $a_{ii} - \lambda$. A triangular matrix is singular exactly when a diagonal entry is $0$, that is when $\lambda = a_{ii}$.
+
+Why (2): $\lambda = 0$ turns the eigen-equation into $A\mathbf x = \mathbf 0$, which has a nontrivial solution exactly when $A$ is not invertible. So "$0$ is not an eigenvalue" joins the Invertible Matrix Theorem.
+
+Why (3), for two vectors: suppose $\mathbf v_2 = c\mathbf v_1$ with $c \ne 0$. Apply $A$: $\lambda_2\mathbf v_2 = c\lambda_1\mathbf v_1 = \lambda_1\mathbf v_2$. Then $(\lambda_2 - \lambda_1)\mathbf v_2 = \mathbf 0$, which is impossible when $\lambda_1 \ne \lambda_2$ and $\mathbf v_2 \ne \mathbf 0$. The general case repeats this idea by induction.
+
+One more consequence is the reason eigenvectors matter so much. If $A\mathbf x = \lambda\mathbf x$, then $A^2\mathbf x = A(\lambda\mathbf x) = \lambda^2\mathbf x$, and in general $A^k\mathbf x = \lambda^k\mathbf x$. Repeated multiplication, which is hard in general, is trivial along an eigenvector.
+
+<Callout kind="tip" title="Habits for eigen-problems">
+- To test a vector, compute $A\mathbf x$ and compare with $\mathbf x$ entry by entry. The ratio must be the same in every entry (watch for zero entries).
+- Write $A - \lambda I$ carefully: subtract $\lambda$ from the **diagonal only**.
+- If $A - \lambda I$ row reduces with no free variable, $\lambda$ is not an eigenvalue. Do not report $\mathbf x = \mathbf 0$ as an eigenvector.
+- Any nonzero multiple of an eigenvector is an eigenvector. Scale to clear fractions; your answer may differ from the book by a factor and still be right.
+</Callout>
+
+## Worked examples
+
+<WorkedExample title="Testing candidate eigenvectors">
+Let $A = \begin{bmatrix} 4 & 1 \\ 2 & 3 \end{bmatrix}$. Are $\mathbf u = (1, 1)$ and $\mathbf w = (1, -2)$ eigenvectors? Is $\mathbf z = (1, 0)$?
+
+<Solution>
+Multiply:
+
+$$
+A\mathbf u = \begin{bmatrix} 5 \\ 5 \end{bmatrix} = 5\mathbf u, \qquad A\mathbf w = \begin{bmatrix} 2 \\ -4 \end{bmatrix} = 2\mathbf w, \qquad A\mathbf z = \begin{bmatrix} 4 \\ 2 \end{bmatrix}.
+$$
+
+So $\mathbf u$ is an eigenvector with $\lambda = 5$ and $\mathbf w$ is an eigenvector with $\lambda = 2$. The vector $A\mathbf z = (4, 2)$ is not a multiple of $(1, 0)$, so $\mathbf z$ is not an eigenvector. These are the two lines the widget above finds.
+</Solution>
+</WorkedExample>
+
+<WorkedExample title="A two-dimensional eigenspace">
+Show that $\lambda = 2$ is an eigenvalue of $A = \begin{bmatrix} 4 & -1 & 6 \\ 2 & 1 & 6 \\ 2 & -1 & 8 \end{bmatrix}$ and find a basis for $E_2$.
+
+<Solution>
+Subtract $2$ from the diagonal and row reduce:
+
+$$
+A - 2I = \begin{bmatrix} 2 & -1 & 6 \\ 2 & -1 & 6 \\ 2 & -1 & 6 \end{bmatrix} \sim \begin{bmatrix} 1 & -\frac12 & 3 \\ 0 & 0 & 0 \\ 0 & 0 & 0 \end{bmatrix}.
+$$
+
+There are free variables, so $\lambda = 2$ is an eigenvalue. With $x_2 = s$ and $x_3 = t$ free, $x_1 = \frac12 s - 3t$:
+
+$$
+\mathbf x = s\begin{bmatrix} \frac12 \\ 1 \\ 0 \end{bmatrix} + t\begin{bmatrix} -3 \\ 0 \\ 1 \end{bmatrix}.
+$$
+
+Scaling the first vector by $2$, a basis is $\lbrace (1, 2, 0), (-3, 0, 1) \rbrace$. The eigenspace is a plane: every vector in it is simply doubled by $A$.
+</Solution>
+</WorkedExample>
+
+<WorkedExample title="Balanced three-phase line: symmetrical components">
+A balanced three-phase line has self-impedance $5\ \Omega$ per phase and mutual impedance $1\ \Omega$ between each pair, so phase voltages and currents obey $\mathbf v = Z\mathbf i$ with $Z = \begin{bmatrix} 5 & 1 & 1 \\ 1 & 5 & 1 \\ 1 & 1 & 5 \end{bmatrix}$. Find current patterns that $Z$ only scales.
+
+<Solution>
+Try equal currents in all three phases, $\mathbf i = (1, 1, 1)$: $Z\mathbf i = (7, 7, 7)$, so $\lambda = 7$. Each row sums to $7$, which is why this works.
+
+Now try currents that sum to zero. $Z - 4I$ has every entry equal to $1$, so $(Z - 4I)\mathbf i = \mathbf 0$ exactly when $i_1 + i_2 + i_3 = 0$. That is a plane, $E_4$, with basis $\lbrace (1, -1, 0), (1, 0, -1) \rbrace$.
+
+So the line looks like $7\ \Omega$ to the **zero-sequence** pattern (all phases in step, return current through ground) and like $4\ \Omega$ to any pattern with no net current. Power engineers split faults into these components so that the coupled three-phase problem becomes separate single-phase ones.
+</Solution>
+</WorkedExample>
+
+<Callout kind="ee" title="Where eigenvectors show up in EE and physics">
+- **Normal modes.** In coupled LC tanks or mass-spring chains, the eigenvectors of the stiffness matrix are the mode shapes and the eigenvalues give $\omega^2$ for each mode.
+- **Symmetrical components.** Fault analysis of three-phase systems uses the eigenvectors of symmetric (circulant) impedance matrices, as in the last example.
+- **Principal axes.** Stress tensors, inertia tensors and sensor covariance matrices have perpendicular eigenvectors that give the natural axes of the problem.
+</Callout>
+
+## Further reading
+
+- Margalit and Rabinoff, *Interactive Linear Algebra*, [§5.1 Eigenvalues and eigenvectors](https://textbooks.math.gatech.edu/ila/eigenvectors.html).
+- Gilbert Strang, [MIT OCW 18.06SC Linear Algebra](https://ocw.mit.edu/courses/18-06sc-linear-algebra-fall-2011/): the session on eigenvalues and eigenvectors.
+- Boyd and Vandenberghe, [*VMLS* ch. 9, linear dynamical systems (where eigen-directions decide long-run behavior)](https://web.stanford.edu/~boyd/vmls/).

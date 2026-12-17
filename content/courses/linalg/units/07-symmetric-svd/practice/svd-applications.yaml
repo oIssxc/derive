@@ -1,0 +1,372 @@
+topic: linalg.svd-applications
+problems:
+  - id: linalg.svd-applications.p01
+    difficulty: 1
+    statement: 'A $480 \times 640$ grayscale camera frame is compressed by keeping its rank-40 SVD approximation. How many numbers are stored, and what fraction of the original $480 \cdot 640$ pixel values is that?'
+    hints:
+      - >-
+        Each kept layer $\sigma_i\mathbf u_i\mathbf v_i^{\mathsf T}$ needs one singular value, a vector of length $480$ and a vector of length $640$.
+      - >-
+        Multiply by $k = 40$ and compare with $480 \cdot 640 = 307{,}200$.
+    steps:
+      - math: '40(480 + 640 + 1) = 40 \cdot 1121 = 44{,}840'
+        why: Storage for $k$ layers is $k(m + n + 1)$.
+        check:
+          type: value
+          expr: '40*(480 + 640 + 1)'
+          value: '44840'
+      - math: '\frac{44{,}840}{307{,}200} \approx 0.146'
+        why: Compare with storing every pixel.
+    answer: '$44{,}840$ numbers, about $14.6\%$ of the original $307{,}200$.'
+    commonMistakes:
+      - >-
+        Counting only $k(m + n)$ and forgetting the singular values. The difference is small but real.
+      - >-
+        Counting $k \cdot m \cdot n$, as if each layer were stored as a full matrix.
+    verify:
+      type: value
+      expr: '40*(480 + 640 + 1)'
+      value: '44840'
+
+  - id: linalg.svd-applications.p02
+    difficulty: 1
+    statement: 'A matrix has singular values $10, 4, 1, \tfrac12$. For its best rank-2 approximation $A_2$, find the errors $\lVert A - A_2\rVert_2$ and $\lVert A - A_2\rVert_F$.'
+    hints:
+      - >-
+        The largest-stretch error is the first dropped singular value.
+      - >-
+        The Frobenius error is the square root of the sum of squares of all dropped singular values.
+    steps:
+      - math: '\lVert A - A_2\rVert_2 = \sigma_3 = 1'
+        why: The error matrix has singular values $1$ and $\tfrac12$, and its norm is the largest.
+      - math: '\lVert A - A_2\rVert_F = \sqrt{1^2 + \left(\tfrac12\right)^2} = \sqrt{\tfrac54} = \tfrac{\sqrt5}{2} \approx 1.118'
+        why: Eckart-Young in the Frobenius norm.
+        expr: 'sqrt(5)/2'
+    answer: '$\lVert A - A_2\rVert_2 = 1$ and $\lVert A - A_2\rVert_F = \tfrac{\sqrt5}{2} \approx 1.118$.'
+    commonMistakes:
+      - >-
+        Answering $\sigma_2 = 4$, the last kept value, instead of the first dropped one.
+      - >-
+        Adding the dropped singular values ($1.5$) instead of adding their squares and taking the root.
+    verify:
+      type: value
+      expr: 'sqrt(1**2 + Rational(1, 2)**2)'
+      value: 'sqrt(5)/2'
+
+  - id: linalg.svd-applications.p03
+    difficulty: 1
+    statement: 'A $200 \times 4$ matrix of readings from four sensors has singular values $52.1,\ 8.4,\ 0.004,\ 0.002$. What is its exact rank, and what is a sensible numerical rank? What fraction of $\sum\sigma_i^2$ do the top two layers hold?'
+    hints:
+      - >-
+        All four singular values are nonzero, so the exact rank is $4$.
+      - >-
+        Look for a gap: the last two are thousands of times smaller than the first two.
+    steps:
+      - math: '\text{exact rank} = 4,\qquad \text{numerical rank} = 2'
+        why: The gap from $8.4$ to $0.004$ separates signal from noise. The four sensors effectively measure two independent quantities.
+      - math: '\frac{52.1^2 + 8.4^2}{52.1^2 + 8.4^2 + 0.004^2 + 0.002^2} \approx 0.999999993'
+        why: The top two layers hold essentially all of the squared size.
+        check:
+          type: value
+          expr: '(52.1**2 + 8.4**2)/(52.1**2 + 8.4**2 + 0.004**2 + 0.002**2)'
+          value: '0.999999993'
+          tol: 0.000000001
+    answer: 'Exact rank $4$; numerical rank $2$. The top two layers hold more than $99.9999\%$ of $\sum\sigma_i^2$.'
+    commonMistakes:
+      - >-
+        Calling the rank $4$ and stopping there; with measured data every singular value is nonzero, so the exact rank says little.
+      - >-
+        Choosing rank $1$ because $8.4$ is much smaller than $52.1$. The real gap is between $8.4$ and $0.004$.
+    verify:
+      type: value
+      expr: '(52.1**2 + 8.4**2)/(52.1**2 + 8.4**2 + 0.004**2 + 0.002**2)'
+      value: '0.999999993'
+      tol: 0.000000001
+
+  - id: linalg.svd-applications.p04
+    difficulty: 2
+    statement: '$A = \begin{bmatrix} 4 & 0 \\ 3 & -5 \end{bmatrix}$ has $\sigma_1 = 2\sqrt{10}$, $\mathbf u_1 = \tfrac{1}{\sqrt5}(1, 2)$, $\mathbf v_1 = \tfrac{1}{\sqrt2}(1, -1)$ and $\sigma_2 = \sqrt{10}$. Find the best rank-1 approximation $A_1$ and check that $\lVert A - A_1\rVert_F = \sigma_2$.'
+    hints:
+      - >-
+        $A_1 = \sigma_1\mathbf u_1\mathbf v_1^{\mathsf T}$. The scalar in front is $\tfrac{2\sqrt{10}}{\sqrt5\sqrt2} = 2$.
+      - >-
+        $(1, 2)(1, -1)^{\mathsf T} = \begin{bmatrix} 1 & -1 \\ 2 & -2 \end{bmatrix}$.
+    steps:
+      - math: 'A_1 = 2\begin{bmatrix} 1 & -1 \\ 2 & -2 \end{bmatrix} = \begin{bmatrix} 2 & -2 \\ 4 & -4 \end{bmatrix}'
+        why: Keep only the first layer of the SVD.
+        check:
+          type: matrix
+          op: equal
+          expr: '2*sqrt(10)*Matrix([1, 2])/sqrt(5)*Matrix([[1, -1]])/sqrt(2)'
+          answer: [[2, -2], [4, -4]]
+      - math: 'A - A_1 = \begin{bmatrix} 2 & 2 \\ -1 & -1 \end{bmatrix},\quad \lVert A - A_1\rVert_F = \sqrt{4 + 4 + 1 + 1} = \sqrt{10}'
+        why: This equals $\sigma_2$, as the Eckart-Young theorem says.
+        check:
+          type: value
+          expr: '(Matrix([[4, 0], [3, -5]]) - Matrix([[2, -2], [4, -4]])).norm()'
+          value: 'sqrt(10)'
+    answer: '$A_1 = \begin{bmatrix} 2 & -2 \\ 4 & -4 \end{bmatrix}$, and $\lVert A - A_1\rVert_F = \sqrt{10} = \sigma_2$.'
+    commonMistakes:
+      - >-
+        Forgetting the normalizing factors and using $2\sqrt{10}(1, 2)(1, -1)^{\mathsf T}$, which is $\sqrt{10}$ times too big.
+      - >-
+        Taking the rank-1 approximation from the largest entry or largest column; the best rank-1 matrix comes only from the top singular triple.
+    verify:
+      type: matrix
+      op: equal
+      expr: '2*sqrt(10)*Matrix([1, 2])/sqrt(5)*Matrix([[1, -1]])/sqrt(2)'
+      answer: [[2, -2], [4, -4]]
+
+  - id: linalg.svd-applications.p05
+    difficulty: 2
+    statement: 'Find the pseudoinverse of the rank-1 matrix $A = \begin{bmatrix} 1 & 2 \\ 1 & 2 \\ 1 & 2 \end{bmatrix}$.'
+    hints:
+      - >-
+        $A = (1, 1, 1)(1, 2)^{\mathsf T} = \sigma_1\mathbf u_1\mathbf v_1^{\mathsf T}$ with $\mathbf u_1 = \tfrac{1}{\sqrt3}(1, 1, 1)$, $\mathbf v_1 = \tfrac{1}{\sqrt5}(1, 2)$.
+      - >-
+        $\sigma_1 = \sqrt3 \cdot \sqrt5 = \sqrt{15}$, and $A^{+} = \tfrac{1}{\sigma_1}\mathbf v_1\mathbf u_1^{\mathsf T}$.
+    steps:
+      - math: '\sigma_1 = \sqrt{15},\quad \mathbf u_1 = \tfrac{1}{\sqrt3}(1, 1, 1),\quad \mathbf v_1 = \tfrac{1}{\sqrt5}(1, 2)'
+        why: Normalize the two factors of the outer product.
+        check:
+          type: matrix
+          op: svd
+          A: [[1, 2], [1, 2], [1, 2]]
+          answer: ['sqrt(15)', 0]
+      - math: 'A^{+} = \frac{1}{\sqrt{15}}\cdot\frac{1}{\sqrt{15}}\begin{bmatrix} 1 \\ 2 \end{bmatrix}\begin{bmatrix} 1 & 1 & 1 \end{bmatrix} = \frac{1}{15}\begin{bmatrix} 1 & 1 & 1 \\ 2 & 2 & 2 \end{bmatrix}'
+        why: Swap the roles of $\mathbf u$ and $\mathbf v$ and invert the singular value. Note the shape is $2 \times 3$.
+        check:
+          type: matrix
+          op: equal
+          mats: {A: [[1, 2], [1, 2], [1, 2]]}
+          expr: 'A.pinv()'
+          answer: [['1/15', '1/15', '1/15'], ['2/15', '2/15', '2/15']]
+    answer: '$A^{+} = \frac{1}{15}\begin{bmatrix} 1 & 1 & 1 \\ 2 & 2 & 2 \end{bmatrix}$'
+    commonMistakes:
+      - >-
+        Trying $(A^{\mathsf T}A)^{-1}A^{\mathsf T}$. Here $A^{\mathsf T}A$ is singular because the columns are dependent.
+      - >-
+        Multiplying by $\sigma_1$ instead of dividing, or getting the shape $3 \times 2$ instead of $2 \times 3$.
+    verify:
+      type: matrix
+      op: equal
+      mats: {A: [[1, 2], [1, 2], [1, 2]]}
+      expr: 'A.pinv()'
+      answer: [['1/15', '1/15', '1/15'], ['2/15', '2/15', '2/15']]
+
+  - id: linalg.svd-applications.p06
+    difficulty: 2
+    statement: 'Three identical meters each measure the weighted sum $x_1 + 2x_2$ of two sources, so $A = \begin{bmatrix} 1 & 2 \\ 1 & 2 \\ 1 & 2 \end{bmatrix}$. They read $\mathbf b = (4, 6, 8)$. Using $A^{+}$ from the previous problem, find the minimum-norm least-squares estimate $\mathbf x^{+}$, and interpret it.'
+    hints:
+      - >-
+        $A^{+} = \tfrac{1}{15}\begin{bmatrix} 1 & 1 & 1 \\ 2 & 2 & 2 \end{bmatrix}$, so $A^{+}\mathbf b = \tfrac{1}{15}(18, 36)$.
+      - >-
+        Every $\mathbf x$ with $x_1 + 2x_2 = 6$ fits equally well. $\mathbf x^{+}$ is the shortest one: it points along $(1, 2)$.
+    steps:
+      - math: '\mathbf x^{+} = \frac{1}{15}\begin{bmatrix} 18 \\ 36 \end{bmatrix} = \begin{bmatrix} 6/5 \\ 12/5 \end{bmatrix}'
+        why: '$4 + 6 + 8 = 18$.'
+        check:
+          type: matrix
+          op: least-squares
+          min-norm: true
+          A: [[1, 2], [1, 2], [1, 2]]
+          b: [4, 6, 8]
+          answer: ['6/5', '12/5']
+      - math: 'x_1 + 2x_2 = \tfrac65 + \tfrac{24}{5} = 6'
+        why: The fitted weighted sum is the average reading, the best the data can say. The meters cannot separate $x_1$ from $x_2$, so the pseudoinverse picks the shortest consistent vector.
+    answer: '$\mathbf x^{+} = \left(\tfrac65, \tfrac{12}{5}\right)$. It gives $x_1 + 2x_2 = 6$, the average reading, and is the shortest of all least-squares solutions.'
+    commonMistakes:
+      - >-
+        Claiming the system has a unique best solution. Any vector on the line $x_1 + 2x_2 = 6$ has the same residual.
+      - >-
+        Using only one meter reading and ignoring the others; least squares averages them.
+    verify:
+      type: multi
+      parts:
+        - type: matrix
+          op: least-squares
+          min-norm: true
+          A: [[1, 2], [1, 2], [1, 2]]
+          b: [4, 6, 8]
+          answer: ['6/5', '12/5']
+        - type: matrix
+          op: equal
+          mats: {A: [[1, 2], [1, 2], [1, 2]]}
+          expr: 'A.pinv()*Matrix([4, 6, 8])'
+          answer: ['6/5', '12/5']
+
+  - id: linalg.svd-applications.p07
+    difficulty: 2
+    statement: 'Two accelerometers on a machine give four centered readings (rows): $X = \begin{bmatrix} 3 & 1 \\ -1 & -3 \\ 1 & 3 \\ -3 & -1 \end{bmatrix}$. Find the singular values and principal directions of $X$, the variance along each direction (divide by $N - 1 = 3$), and the fraction of total variance explained by the first component.'
+    hints:
+      - >-
+        $X^{\mathsf T}X = \begin{bmatrix} 20 & 12 \\ 12 & 20 \end{bmatrix}$.
+      - >-
+        Its eigenvectors are $(1, 1)$ and $(1, -1)$.
+    steps:
+      - math: 'X^{\mathsf T}X = \begin{bmatrix} 20 & 12 \\ 12 & 20 \end{bmatrix}:\ \lambda = 32\ \text{along}\ (1, 1),\ \lambda = 8\ \text{along}\ (1, -1)'
+        why: Row sums $32$, trace $40$.
+        check:
+          type: matrix
+          op: equal
+          mats: {X: [[3, 1], [-1, -3], [1, 3], [-3, -1]]}
+          expr: 'X.T*X'
+          answer: [[20, 12], [12, 20]]
+      - math: '\sigma_1 = 4\sqrt2,\ \sigma_2 = 2\sqrt2;\qquad \text{variances } \tfrac{32}{3} \approx 10.7,\ \tfrac83 \approx 2.7'
+        why: The variance along $\mathbf v_i$ is $\sigma_i^2/(N - 1)$.
+        check:
+          type: matrix
+          op: svd
+          A: [[3, 1], [-1, -3], [1, 3], [-3, -1]]
+          answer: ['4*sqrt(2)', '2*sqrt(2)']
+      - math: '\frac{32}{32 + 8} = 0.8'
+        why: Fraction explained is $\sigma_1^2/\sum\sigma_i^2$.
+        expr: '4/5'
+    answer: 'Singular values $4\sqrt2$ and $2\sqrt2$; principal directions $\tfrac{1}{\sqrt2}(1, 1)$ and $\tfrac{1}{\sqrt2}(1, -1)$; variances $\tfrac{32}{3}$ and $\tfrac83$; the first component explains $80\%$.'
+    commonMistakes:
+      - >-
+        Using $\sigma_1/(\sigma_1 + \sigma_2) = \tfrac23$ for the fraction. Variance goes with $\sigma^2$.
+      - >-
+        Taking the principal directions from the columns of $U$; for a data matrix with samples in rows, the directions in sensor space are the $\mathbf v_i$.
+    verify:
+      type: value
+      expr: '32/(32 + 8)'
+      value: '4/5'
+
+  - id: linalg.svd-applications.p08
+    difficulty: 3
+    statement: 'Three sensors measure $x_1$, $x_2$ and $x_1 + x_2$, so $A = \begin{bmatrix} 1 & 0 \\ 0 & 1 \\ 1 & 1 \end{bmatrix}$. They read $\mathbf b = (1, 2, 4)$. Compute $A^{+}$ using $(A^{\mathsf T}A)^{-1}A^{\mathsf T}$ (valid because the columns are independent), and find the least-squares estimate.'
+    hints:
+      - >-
+        $A^{\mathsf T}A = \begin{bmatrix} 2 & 1 \\ 1 & 2 \end{bmatrix}$, whose inverse is $\tfrac13\begin{bmatrix} 2 & -1 \\ -1 & 2 \end{bmatrix}$.
+      - >-
+        Multiply by $A^{\mathsf T} = \begin{bmatrix} 1 & 0 & 1 \\ 0 & 1 & 1 \end{bmatrix}$.
+    steps:
+      - math: '(A^{\mathsf T}A)^{-1} = \frac13\begin{bmatrix} 2 & -1 \\ -1 & 2 \end{bmatrix}'
+        why: $\det = 3$; swap the diagonal and negate the off-diagonal.
+        check:
+          type: matrix
+          op: inverse
+          A: [[2, 1], [1, 2]]
+          answer: [['2/3', '-1/3'], ['-1/3', '2/3']]
+      - math: 'A^{+} = \frac13\begin{bmatrix} 2 & -1 & 1 \\ -1 & 2 & 1 \end{bmatrix}'
+        why: This agrees with $V\Sigma^{-1}U^{\mathsf T}$, since $A$ has full column rank.
+        check:
+          type: matrix
+          op: equal
+          mats: {A: [[1, 0], [0, 1], [1, 1]]}
+          expr: 'A.pinv()'
+          answer: [['2/3', '-1/3', '1/3'], ['-1/3', '2/3', '1/3']]
+      - math: '\hat{\mathbf x} = A^{+}\mathbf b = \frac13\begin{bmatrix} 2 - 2 + 4 \\ -1 + 4 + 4 \end{bmatrix} = \begin{bmatrix} 4/3 \\ 7/3 \end{bmatrix}'
+        why: The third sensor (reading $4$, more than $1 + 2$) pulls both estimates up by $\tfrac13$.
+        check:
+          type: matrix
+          op: least-squares
+          min-norm: true
+          A: [[1, 0], [0, 1], [1, 1]]
+          b: [1, 2, 4]
+          answer: ['4/3', '7/3']
+    answer: '$A^{+} = \frac13\begin{bmatrix} 2 & -1 & 1 \\ -1 & 2 & 1 \end{bmatrix}$ and $\hat{\mathbf x} = \left(\tfrac43, \tfrac73\right)$.'
+    commonMistakes:
+      - >-
+        Writing $A^{+} = A^{\mathsf T}(AA^{\mathsf T})^{-1}$. That formula is for independent rows; here $AA^{\mathsf T}$ is a singular $3 \times 3$ matrix.
+      - >-
+        Ignoring the third reading and answering $(1, 2)$.
+    verify:
+      type: multi
+      parts:
+        - type: matrix
+          op: equal
+          mats: {A: [[1, 0], [0, 1], [1, 1]]}
+          expr: 'A.pinv()'
+          answer: [['2/3', '-1/3', '1/3'], ['-1/3', '2/3', '1/3']]
+        - type: matrix
+          op: least-squares
+          min-norm: true
+          A: [[1, 0], [0, 1], [1, 1]]
+          b: [1, 2, 4]
+          answer: ['4/3', '7/3']
+
+  - id: linalg.svd-applications.p09
+    difficulty: 3
+    statement: 'A tiny $3 \times 3$ image is $A = \begin{bmatrix} 2 & 2 & 0 \\ 2 & 2 & 0 \\ 0 & 0 & 1 \end{bmatrix}$. Find its singular values, its best rank-1 approximation $A_1$, the Frobenius error, and the fraction of $\sum\sigma_i^2$ kept by $A_1$.'
+    hints:
+      - >-
+        $A$ is block diagonal. The block $\begin{bmatrix} 2 & 2 \\ 2 & 2 \end{bmatrix}$ has singular values $4$ and $0$; the $1 \times 1$ block gives $1$.
+      - >-
+        The top singular vectors are $\mathbf u_1 = \mathbf v_1 = \tfrac{1}{\sqrt2}(1, 1, 0)$.
+    steps:
+      - math: '\sigma_1 = 4,\ \sigma_2 = 1,\ \sigma_3 = 0'
+        why: '$A$ is symmetric positive semidefinite, so the singular values are its eigenvalues $4, 1, 0$.'
+        check:
+          type: matrix
+          op: svd
+          A: [[2, 2, 0], [2, 2, 0], [0, 0, 1]]
+          answer: [4, 1, 0]
+      - math: 'A_1 = 4\cdot\tfrac12\begin{bmatrix} 1 \\ 1 \\ 0 \end{bmatrix}\begin{bmatrix} 1 & 1 & 0 \end{bmatrix} = \begin{bmatrix} 2 & 2 & 0 \\ 2 & 2 & 0 \\ 0 & 0 & 0 \end{bmatrix}'
+        why: Keep the top layer. The isolated bright pixel is the dropped layer.
+        check:
+          type: matrix
+          op: equal
+          expr: '4*Matrix([1, 1, 0])*Matrix([[1, 1, 0]])/2'
+          answer: [[2, 2, 0], [2, 2, 0], [0, 0, 0]]
+      - math: '\lVert A - A_1\rVert_F = \sigma_2 = 1,\qquad \frac{16}{16 + 1} = \frac{16}{17} \approx 0.94'
+        why: Eckart-Young, and the energy fraction $\sigma_1^2/\sum\sigma_i^2$.
+        check:
+          type: value
+          expr: 'Rational(16, 17)'
+          value: '16/17'
+    answer: 'Singular values $4, 1, 0$. $A_1 = \begin{bmatrix} 2 & 2 & 0 \\ 2 & 2 & 0 \\ 0 & 0 & 0 \end{bmatrix}$, Frobenius error $1$, keeping $\tfrac{16}{17} \approx 94\%$ of $\sum\sigma_i^2$.'
+    commonMistakes:
+      - >-
+        Taking $\sigma_1 = 2$ from the entries. The $2 \times 2$ block of $2$s is $2(1, 1)(1, 1)^{\mathsf T}$, and normalizing gives $\sigma = 4$.
+      - >-
+        Expecting the rank-1 approximation to keep a bit of every pixel. It keeps the dominant pattern exactly and drops the rest.
+    verify:
+      type: matrix
+      op: svd
+      A: [[2, 2, 0], [2, 2, 0], [0, 0, 1]]
+      answer: [4, 1, 0]
+
+  - id: linalg.svd-applications.p10
+    difficulty: 3
+    statement: 'For the accelerometer data $X = \begin{bmatrix} 3 & 1 \\ -1 & -3 \\ 1 & 3 \\ -3 & -1 \end{bmatrix}$ (first principal direction $\mathbf v_1 = \tfrac{1}{\sqrt2}(1, 1)$), compute the first-component scores $X\mathbf v_1$, the rank-1 reconstruction $X_1 = (X\mathbf v_1)\mathbf v_1^{\mathsf T}$, and the size of the residual $\lVert X - X_1\rVert_F$.'
+    hints:
+      - >-
+        Each score is $(x_1 + x_2)/\sqrt2$ for that row.
+      - >-
+        The residual should equal $\sigma_2 = 2\sqrt2$.
+    steps:
+      - math: 'X\mathbf v_1 = \tfrac{1}{\sqrt2}(4, -4, 4, -4) = 2\sqrt2\,(1, -1, 1, -1)'
+        why: Row sums divided by $\sqrt2$. These are $\sigma_1\mathbf u_1$ with $\sigma_1 = 4\sqrt2$.
+        check:
+          type: matrix
+          op: equal
+          expr: 'Matrix([[3, 1], [-1, -3], [1, 3], [-3, -1]])*Matrix([1, 1])/sqrt(2)'
+          answer: ['2*sqrt(2)', '-2*sqrt(2)', '2*sqrt(2)', '-2*sqrt(2)']
+      - math: 'X_1 = \begin{bmatrix} 2 & 2 \\ -2 & -2 \\ 2 & 2 \\ -2 & -2 \end{bmatrix},\qquad X - X_1 = \begin{bmatrix} 1 & -1 \\ 1 & -1 \\ -1 & 1 \\ -1 & 1 \end{bmatrix}'
+        why: Each row of $X_1$ is the projection of the reading onto the common-mode direction.
+        check:
+          type: matrix
+          op: equal
+          mats: {X: [[3, 1], [-1, -3], [1, 3], [-3, -1]], v: [['1/sqrt(2)'], ['1/sqrt(2)']]}
+          expr: 'X*v*v.T'
+          answer: [[2, 2], [-2, -2], [2, 2], [-2, -2]]
+      - math: '\lVert X - X_1\rVert_F = \sqrt{8} = 2\sqrt2 = \sigma_2'
+        why: Eight entries of size $1$. The residual is exactly the dropped singular value.
+        check:
+          type: value
+          expr: 'Matrix([[1, -1], [1, -1], [-1, 1], [-1, 1]]).norm()'
+          value: '2*sqrt(2)'
+    answer: 'Scores $2\sqrt2(1, -1, 1, -1)$; $X_1 = \begin{bmatrix} 2 & 2 \\ -2 & -2 \\ 2 & 2 \\ -2 & -2 \end{bmatrix}$; residual $\lVert X - X_1\rVert_F = 2\sqrt2 = \sigma_2$.'
+    commonMistakes:
+      - >-
+        Using $\mathbf v_1 = (1, 1)$ without normalizing, which doubles $X_1$.
+      - >-
+        Reconstructing with $\mathbf v_1(X\mathbf v_1)^{\mathsf T}$, which has the wrong shape ($2 \times 4$).
+    verify:
+      type: matrix
+      op: equal
+      mats: {X: [[3, 1], [-1, -3], [1, 3], [-3, -1]], v: [['1/sqrt(2)'], ['1/sqrt(2)']]}
+      expr: 'X*v*v.T'
+      answer: [[2, 2], [-2, -2], [2, 2], [-2, -2]]

@@ -1,8 +1,149 @@
 ---
 id: linalg.least-squares
 title: Least-squares problems
-status: planned
+status: ready
 prerequisites:
   - linalg.orthogonal-projections
 estMinutes: 30
+description: When Ax = b has no solution, find the x that makes Ax as close to b as possible by projecting b onto the column space, which leads to the normal equations.
+summary:
+  - label: Least-squares problem
+    tex: '\hat{\mathbf x} \text{ minimizes } \lVert \mathbf b - A\mathbf x \rVert'
+  - label: Geometry
+    tex: 'A\hat{\mathbf x} = \operatorname{proj}_{\operatorname{Col} A}\mathbf b,\qquad \mathbf b - A\hat{\mathbf x} \perp \operatorname{Col} A'
+  - label: Normal equations
+    tex: 'A^{\mathsf T}A\,\hat{\mathbf x} = A^{\mathsf T}\mathbf b'
+  - label: Unique solution
+    tex: '\text{independent columns} \implies \hat{\mathbf x} = (A^{\mathsf T}A)^{-1}A^{\mathsf T}\mathbf b'
+  - label: With QR
+    tex: 'A = QR \implies R\hat{\mathbf x} = Q^{\mathsf T}\mathbf b'
 ---
+
+## When there is no exact answer
+
+Measure the same thing more times than you have unknowns and the equations will disagree. Three meter readings of two voltages, twenty data points for a two-parameter line, six range measurements for a three-coordinate position: the system $A\mathbf x = \mathbf b$ has more equations than unknowns, the measurements carry noise, and **no** $\mathbf x$ satisfies all of them. Row reduction just reports "inconsistent".
+
+That is not a useful answer. The useful question is: which $\mathbf x$ comes **closest**?
+
+<Definition term="Least-squares solution">
+If $A$ is $m \times n$ and $\mathbf b$ is in $\mathbb R^m$, a **least-squares solution** of $A\mathbf x = \mathbf b$ is an $\hat{\mathbf x}$ in $\mathbb R^n$ with
+
+$$
+\lVert \mathbf b - A\hat{\mathbf x} \rVert \le \lVert \mathbf b - A\mathbf x \rVert \quad \text{for every } \mathbf x \text{ in } \mathbb R^n.
+$$
+
+The vector $\mathbf b - A\hat{\mathbf x}$ is the **residual**, and its length is the **least-squares error**.
+</Definition>
+
+The name comes from the squared length: $\lVert \mathbf b - A\mathbf x \rVert^2$ is the sum of the squares of the individual equation errors, and we make that sum as small as possible.
+
+## The picture: project b onto the column space
+
+As $\mathbf x$ ranges over $\mathbb R^n$, the vector $A\mathbf x$ ranges over exactly $\operatorname{Col} A$. So the question is: which point of the subspace $\operatorname{Col} A$ is closest to $\mathbf b$? Two lessons ago we answered that. It is the orthogonal projection
+
+$$
+\hat{\mathbf b} = \operatorname{proj}_{\operatorname{Col} A}\mathbf b.
+$$
+
+Since $\hat{\mathbf b}$ is in $\operatorname{Col} A$, the equation $A\mathbf x = \hat{\mathbf b}$ is consistent, and its solutions are the least-squares solutions.
+
+## The normal equations
+
+We do not need an orthogonal basis of $\operatorname{Col} A$ to find $\hat{\mathbf b}$. Use the other half of the picture instead: the residual $\mathbf b - A\hat{\mathbf x}$ is perpendicular to $\operatorname{Col} A$, so it is orthogonal to every column of $A$. Each such orthogonality condition is one row of $A^{\mathsf T}$ times the residual:
+
+$$
+A^{\mathsf T}(\mathbf b - A\hat{\mathbf x}) = \mathbf 0.
+$$
+
+<Theorem name="Normal equations">
+The least-squares solutions of $A\mathbf x = \mathbf b$ are exactly the solutions of
+
+$$
+A^{\mathsf T}A\,\mathbf x = A^{\mathsf T}\mathbf b.
+$$
+
+This system is always consistent. If the columns of $A$ are linearly independent, $A^{\mathsf T}A$ is invertible and the least-squares solution is unique: $\hat{\mathbf x} = (A^{\mathsf T}A)^{-1}A^{\mathsf T}\mathbf b$.
+</Theorem>
+
+<KeyIdea>
+Least squares is projection. The best $\hat{\mathbf x}$ is the one whose residual $\mathbf b - A\hat{\mathbf x}$ is orthogonal to every column of $A$. Writing that orthogonality as equations gives $A^{\mathsf T}A\hat{\mathbf x} = A^{\mathsf T}\mathbf b$: an $n \times n$ square system, no matter how many measurements you took.
+</KeyIdea>
+
+If the columns of $A$ are dependent, the closest point $\hat{\mathbf b}$ is still unique, but many $\hat{\mathbf x}$ produce it: the solutions differ by vectors of $\operatorname{Nul} A$. In fitting problems that means the model has redundant parameters.
+
+Two shortcuts are worth knowing. If the columns of $A$ are **orthogonal**, $A^{\mathsf T}A$ is diagonal and each $\hat x_j = \dfrac{\mathbf b \cdot \mathbf a_j}{\mathbf a_j \cdot \mathbf a_j}$. And if $A = QR$, then $A^{\mathsf T}A = R^{\mathsf T}R$ and the normal equations reduce to $R\hat{\mathbf x} = Q^{\mathsf T}\mathbf b$, solved by back-substitution. That is what numerical software does, because forming $A^{\mathsf T}A$ squares the condition number and loses digits.
+
+Try it below. The sliders let you pick your own line; the widget shows that no choice beats the one from the normal equations.
+
+<LeastSquaresFit preset="resistor" />
+
+<Callout kind="tip" title="Habits for least squares">
+- Form $A^{\mathsf T}A$ and $A^{\mathsf T}\mathbf b$ first. Entry $(i, j)$ of $A^{\mathsf T}A$ is $\mathbf a_i \cdot \mathbf a_j$, and entry $i$ of $A^{\mathsf T}\mathbf b$ is $\mathbf a_i \cdot \mathbf b$.
+- $A^{\mathsf T}A$ is always symmetric. If yours is not, there is an arithmetic slip.
+- Check the answer by computing the residual and confirming $A^{\mathsf T}(\mathbf b - A\hat{\mathbf x}) = \mathbf 0$.
+- Do not "cancel" $A^{\mathsf T}$ to get $A\hat{\mathbf x} = \mathbf b$. That system has no solution; that is why you are here.
+</Callout>
+
+## Worked examples
+
+<WorkedExample title="Solving the normal equations">
+Find the least-squares solution of $A\mathbf x = \mathbf b$ with $A = \begin{bmatrix} 1 & 0 \\ 1 & 1 \\ 1 & 2 \end{bmatrix}$ and $\mathbf b = (1, 5, 3)$, and the least-squares error.
+
+<Solution>
+First check that the system is inconsistent: the first two rows force $x_1 = 1$, $x_2 = 4$, and then row 3 gives $9 \ne 3$.
+
+$$
+A^{\mathsf T}A = \begin{bmatrix} 3 & 3 \\ 3 & 5 \end{bmatrix}, \qquad A^{\mathsf T}\mathbf b = \begin{bmatrix} 9 \\ 11 \end{bmatrix}.
+$$
+
+Subtract the first normal equation from the second: $2x_2 = 2$, so $x_2 = 1$ and then $x_1 = 2$. So $\hat{\mathbf x} = (2, 1)$.
+
+$A\hat{\mathbf x} = (2, 3, 4)$, and the residual is $\mathbf b - A\hat{\mathbf x} = (-1, 2, -1)$. Check: it is orthogonal to both columns, $-1 + 2 - 1 = 0$ and $0 + 2 - 2 = 0$. The least-squares error is $\sqrt{1 + 4 + 1} = \sqrt6$.
+</Solution>
+</WorkedExample>
+
+<WorkedExample title="Orthogonal columns make it easy">
+Find the least-squares solution with $A = \begin{bmatrix} 1 & 1 \\ 1 & -1 \\ 1 & 0 \end{bmatrix}$ and $\mathbf b = (5, 1, 0)$.
+
+<Solution>
+The columns $(1, 1, 1)$ and $(1, -1, 0)$ are orthogonal, so $A^{\mathsf T}A = \begin{bmatrix} 3 & 0 \\ 0 & 2 \end{bmatrix}$ is diagonal and each unknown is found on its own:
+
+$$
+\hat x_1 = \frac{5 + 1 + 0}{3} = 2, \qquad \hat x_2 = \frac{5 - 1 + 0}{2} = 2.
+$$
+
+$A\hat{\mathbf x} = (4, 0, 2)$, so the residual is $(1, 1, -2)$, which is orthogonal to both columns.
+</Solution>
+</WorkedExample>
+
+<WorkedExample title="Reconciling three meter readings">
+A technician measures two node voltages directly and also measures the voltage between the nodes. The readings are $e_1 \approx 5.1$ V, $e_2 \approx 2.9$ V and $e_1 - e_2 \approx 2.4$ V. They disagree ($5.1 - 2.9 = 2.2$). Find the least-squares estimates of $e_1$ and $e_2$.
+
+<Solution>
+The model is $A\mathbf e \approx \mathbf b$ with
+
+$$
+A = \begin{bmatrix} 1 & 0 \\ 0 & 1 \\ 1 & -1 \end{bmatrix}, \qquad \mathbf b = \begin{bmatrix} 5.1 \\ 2.9 \\ 2.4 \end{bmatrix}.
+$$
+
+Then $A^{\mathsf T}A = \begin{bmatrix} 2 & -1 \\ -1 & 2 \end{bmatrix}$ and $A^{\mathsf T}\mathbf b = (7.5, 0.5)$. The inverse of $A^{\mathsf T}A$ is $\tfrac13\begin{bmatrix} 2 & 1 \\ 1 & 2 \end{bmatrix}$, so
+
+$$
+\hat{\mathbf e} = \tfrac13(15.5,\ 8.5) \approx (5.167,\ 2.833)\ \text{V}.
+$$
+
+Now $\hat e_1 - \hat e_2 \approx 2.333$ V, between the direct difference $2.2$ V and the measured $2.4$ V. The disagreement of $0.2$ V is shared equally: each of the three readings moves by $\tfrac{0.2}{3} \approx 0.067$ V. With equally trusted meters, that is the fair compromise.
+</Solution>
+</WorkedExample>
+
+<Callout kind="ee" title="Least squares everywhere in EE">
+- **State estimation in power grids.** Grid operators collect far more voltage, flow and injection measurements than there are bus voltages, and solve a large weighted least-squares problem every few seconds to estimate the true state and flag bad meters.
+- **Calibration and fitting.** Sensor gain and offset, a component value from noisy V-I data, the time constant of an RC response: each is a least-squares fit (next lesson).
+- **Navigation.** GPS receivers solve an overdetermined, linearized ranging system by least squares; the residual size is a built-in integrity check.
+</Callout>
+
+## Further reading
+
+- Margalit and Rabinoff, *Interactive Linear Algebra*, [§6.5 The method of least squares](https://textbooks.math.gatech.edu/ila/least-squares.html).
+- Boyd and Vandenberghe, [*VMLS* ch. 12, least squares](https://web.stanford.edu/~boyd/vmls/): the normal equations, solving with QR, and examples.
+- Gilbert Strang, [MIT OCW 18.06SC Linear Algebra](https://ocw.mit.edu/courses/18-06sc-linear-algebra-fall-2011/): the sessions on projection matrices and least-squares approximations.
