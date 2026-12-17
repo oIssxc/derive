@@ -1,0 +1,378 @@
+topic: linalg.graphs-networks
+problems:
+  - id: linalg.graphs-networks.p01
+    difficulty: 1
+    statement: 'A square loop has nodes $1, 2, 3, 4$ and edges $e_1: 1 \to 2$, $e_2: 2 \to 3$, $e_3: 3 \to 4$, $e_4: 4 \to 1$. Write its incidence matrix $A$ ($-1$ at the start node, $+1$ at the end node). Then compute the edge rises $A\mathbf v$ for the node voltages $\mathbf v = (10, 6, 4, 0)$ V and add them up.'
+    hints:
+      - >-
+        Row $k$ has $-1$ in the column of the start node of $e_k$ and $+1$ in the column of its end node.
+      - >-
+        Row $k$ of $A\mathbf v$ is $v_{\text{end}} - v_{\text{start}}$.
+    steps:
+      - math: 'A = \begin{bmatrix} -1 & 1 & 0 & 0 \\ 0 & -1 & 1 & 0 \\ 0 & 0 & -1 & 1 \\ 1 & 0 & 0 & -1 \end{bmatrix}'
+        why: 'Edge $e_4$ starts at node 4 and ends at node 1, so its row is $(1, 0, 0, -1)$.'
+      - math: 'A\mathbf v = (6 - 10,\ 4 - 6,\ 0 - 4,\ 10 - 0) = (-4, -2, -4, 10)'
+        why: End voltage minus start voltage on each edge.
+        check:
+          type: matrix
+          op: equal
+          mats: {A: [[-1, 1, 0, 0], [0, -1, 1, 0], [0, 0, -1, 1], [1, 0, 0, -1]]}
+          expr: 'A*Matrix([10, 6, 4, 0])'
+          answer: [-4, -2, -4, 10]
+      - math: '-4 - 2 - 4 + 10 = 0'
+        why: The edges form one loop traversed forward, so the rises sum to zero. This is KVL.
+    answer: '$A = \begin{bmatrix} -1 & 1 & 0 & 0 \\ 0 & -1 & 1 & 0 \\ 0 & 0 & -1 & 1 \\ 1 & 0 & 0 & -1 \end{bmatrix}$, $A\mathbf v = (-4, -2, -4, 10)$ V, and the rises sum to $0$ (KVL around the loop).'
+    commonMistakes:
+      - >-
+        Writing the last row as $(-1, 0, 0, 1)$ by habit; the $-1$ goes under the start node, which for $e_4$ is node 4.
+      - >-
+        Computing $v_{\text{start}} - v_{\text{end}}$; with this sign convention $A\mathbf v$ gives rises, end minus start.
+    verify:
+      type: matrix
+      op: equal
+      mats: {A: [[-1, 1, 0, 0], [0, -1, 1, 0], [0, 0, -1, 1], [1, 0, 0, -1]]}
+      expr: 'A*Matrix([10, 6, 4, 0])'
+      answer: [-4, -2, -4, 10]
+
+  - id: linalg.graphs-networks.p02
+    difficulty: 1
+    statement: 'A connected network has $5$ nodes and $8$ edges: $1 \to 2$, $2 \to 3$, $3 \to 4$, $4 \to 5$, $5 \to 1$, $1 \to 3$, $1 \to 4$, $2 \to 5$. Without row reducing, find the rank of its $8 \times 5$ incidence matrix $A$, $\dim \operatorname{Nul} A$, and the number of independent loops.'
+    hints:
+      - >-
+        For a connected graph, $\operatorname{Nul} A$ is spanned by $(1, 1, 1, 1, 1)$.
+      - >-
+        Independent loops are a basis of $\operatorname{Nul} A^{\mathsf T}$, of dimension $m - \operatorname{rank} A$.
+    steps:
+      - math: '\dim \operatorname{Nul} A = 1,\qquad \operatorname{rank} A = n - 1 = 4'
+        why: Only constant potentials give zero rise on every edge of a connected graph; then use the rank theorem.
+        check:
+          type: value
+          expr: 'Matrix([[-1, 1, 0, 0, 0], [0, -1, 1, 0, 0], [0, 0, -1, 1, 0], [0, 0, 0, -1, 1], [1, 0, 0, 0, -1], [-1, 0, 1, 0, 0], [-1, 0, 0, 1, 0], [0, -1, 0, 0, 1]]).rank()'
+          value: '4'
+      - math: 'm - \operatorname{rank} A = 8 - 4 = 4'
+        why: This is $\dim \operatorname{Nul} A^{\mathsf T}$, the number of loop currents mesh analysis needs.
+    answer: '$\operatorname{rank} A = 4$, $\dim \operatorname{Nul} A = 1$, and there are $8 - 5 + 1 = 4$ independent loops.'
+    commonMistakes:
+      - >-
+        Saying the rank is $5$ because there are $5$ columns. The columns always add to the zero vector, so they are dependent.
+      - >-
+        Counting loops by eye and getting more than $4$; many visible loops are combinations of others.
+    verify:
+      type: multi
+      parts:
+        - type: value
+          expr: 'Matrix([[-1, 1, 0, 0, 0], [0, -1, 1, 0, 0], [0, 0, -1, 1, 0], [0, 0, 0, -1, 1], [1, 0, 0, 0, -1], [-1, 0, 1, 0, 0], [-1, 0, 0, 1, 0], [0, -1, 0, 0, 1]]).rank()'
+          value: '4'
+        - type: value
+          expr: '8 - Matrix([[-1, 1, 0, 0, 0], [0, -1, 1, 0, 0], [0, 0, -1, 1, 0], [0, 0, 0, -1, 1], [1, 0, 0, 0, -1], [-1, 0, 1, 0, 0], [-1, 0, 0, 1, 0], [0, -1, 0, 0, 1]]).rank()'
+          value: '4'
+
+  - id: linalg.graphs-networks.p03
+    difficulty: 1
+    statement: 'The bowtie graph has nodes $1, \dots, 5$ and edges $e_1: 1 \to 2$, $e_2: 2 \to 3$, $e_3: 3 \to 1$, $e_4: 3 \to 4$, $e_5: 4 \to 5$, $e_6: 5 \to 3$ (two triangles sharing node 3). Write its Laplacian $L = A^{\mathsf T}A$ by inspection.'
+    hints:
+      - >-
+        The diagonal entry is the degree of the node: how many edges touch it.
+      - >-
+        Off the diagonal put $-1$ for each pair of joined nodes and $0$ otherwise. Edge directions do not matter.
+    steps:
+      - math: '\text{degrees: } 2, 2, 4, 2, 2'
+        why: Node 3 is shared by both triangles, so four edges touch it.
+      - math: 'L = \begin{bmatrix} 2 & -1 & -1 & 0 & 0 \\ -1 & 2 & -1 & 0 & 0 \\ -1 & -1 & 4 & -1 & -1 \\ 0 & 0 & -1 & 2 & -1 \\ 0 & 0 & -1 & -1 & 2 \end{bmatrix}'
+        why: 'The joined pairs are $\{1,2\}, \{2,3\}, \{1,3\}, \{3,4\}, \{4,5\}, \{3,5\}$. Each row sums to $0$.'
+        check:
+          type: matrix
+          op: equal
+          mats: {A: [[-1, 1, 0, 0, 0], [0, -1, 1, 0, 0], [1, 0, -1, 0, 0], [0, 0, -1, 1, 0], [0, 0, 0, -1, 1], [0, 0, 1, 0, -1]]}
+          expr: 'A.T*A'
+          answer: [[2, -1, -1, 0, 0], [-1, 2, -1, 0, 0], [-1, -1, 4, -1, -1], [0, 0, -1, 2, -1], [0, 0, -1, -1, 2]]
+    answer: '$L = \begin{bmatrix} 2 & -1 & -1 & 0 & 0 \\ -1 & 2 & -1 & 0 & 0 \\ -1 & -1 & 4 & -1 & -1 \\ 0 & 0 & -1 & 2 & -1 \\ 0 & 0 & -1 & -1 & 2 \end{bmatrix}$'
+    commonMistakes:
+      - >-
+        Putting $+1$ off the diagonal for edges in one direction and $-1$ for the other. In $A^{\mathsf T}A$ the signs of each row of $A$ cancel, so every joined pair gets $-1$.
+      - >-
+        Computing $AA^{\mathsf T}$ ($6 \times 6$, indexed by edges) instead of $A^{\mathsf T}A$ ($5 \times 5$, indexed by nodes).
+    verify:
+      type: matrix
+      op: equal
+      mats: {A: [[-1, 1, 0, 0, 0], [0, -1, 1, 0, 0], [1, 0, -1, 0, 0], [0, 0, -1, 1, 0], [0, 0, 0, -1, 1], [0, 0, 1, 0, -1]]}
+      expr: 'A.T*A'
+      answer: [[2, -1, -1, 0, 0], [-1, 2, -1, 0, 0], [-1, -1, 4, -1, -1], [0, 0, -1, 2, -1], [0, 0, -1, -1, 2]]
+
+  - id: linalg.graphs-networks.p04
+    difficulty: 2
+    statement: 'For the bowtie graph ($e_1: 1 \to 2$, $e_2: 2 \to 3$, $e_3: 3 \to 1$, $e_4: 3 \to 4$, $e_5: 4 \to 5$, $e_6: 5 \to 3$), find the dimension of $\operatorname{Nul} A^{\mathsf T}$ and a basis made of loop currents. Check one basis vector against KCL.'
+    hints:
+      - >-
+        $\dim \operatorname{Nul} A^{\mathsf T} = m - n + 1$ for a connected graph.
+      - >-
+        Each triangle is a loop. Are its edges all pointing the same way around?
+    steps:
+      - math: '\dim \operatorname{Nul} A^{\mathsf T} = 6 - 5 + 1 = 2'
+        why: The graph is connected, so $\operatorname{rank} A = 4$.
+      - math: '\mathbf y_1 = (1, 1, 1, 0, 0, 0),\qquad \mathbf y_2 = (0, 0, 0, 1, 1, 1)'
+        why: 'Both triangles are already oriented head to tail ($1 \to 2 \to 3 \to 1$ and $3 \to 4 \to 5 \to 3$), so a unit loop current is $+1$ on each of their edges.'
+        check:
+          type: matrix
+          op: basis
+          space: 'left-null'
+          A: [[-1, 1, 0, 0, 0], [0, -1, 1, 0, 0], [1, 0, -1, 0, 0], [0, 0, -1, 1, 0], [0, 0, 0, -1, 1], [0, 0, 1, 0, -1]]
+          answer: [[1, 1, 1, 0, 0, 0], [0, 0, 0, 1, 1, 1]]
+      - math: '\text{node 3: } (y_2 + y_6) - (y_3 + y_4) = (1 + 0) - (1 + 0) = 0'
+        why: 'For $\mathbf y_1$ at node 3, $e_2$ brings $1$ in and $e_3$ takes $1$ out; the other triangle carries nothing in $\mathbf y_1$.'
+    answer: '$\dim \operatorname{Nul} A^{\mathsf T} = 2$, with basis $(1, 1, 1, 0, 0, 0)$ and $(0, 0, 0, 1, 1, 1)$: one circulating current in each triangle.'
+    commonMistakes:
+      - >-
+        Including the "figure eight" $(1, 1, 1, 1, 1, 1)$ as a third basis vector; it is the sum of the two triangles.
+      - >-
+        Thinking current can flow from one triangle to the other through node 3 with no source; KCL forces each triangle's loop current to be separate.
+    verify:
+      type: matrix
+      op: basis
+      space: 'left-null'
+      A: [[-1, 1, 0, 0, 0], [0, -1, 1, 0, 0], [1, 0, -1, 0, 0], [0, 0, -1, 1, 0], [0, 0, 0, -1, 1], [0, 0, 1, 0, -1]]
+      answer: [[1, 1, 1, 0, 0, 0], [0, 0, 0, 1, 1, 1]]
+
+  - id: linalg.graphs-networks.p05
+    difficulty: 2
+    statement: 'A current source pushes $3$ A into node 1 of the bowtie network ($e_1: 1 \to 2$, $e_2: 2 \to 3$, $e_3: 3 \to 1$, $e_4: 3 \to 4$, $e_5: 4 \to 5$, $e_6: 5 \to 3$) and draws $3$ A out of node 5. Write KCL as $A^{\mathsf T}\mathbf y = \mathbf f$, where $f_j$ is the current pulled out of node $j$, and find every edge-current vector $\mathbf y$ that satisfies it.'
+    hints:
+      - >-
+        $\mathbf f = (-3, 0, 0, 0, 3)$: pushing current in counts as pulling out a negative amount.
+      - >-
+        Find one particular flow (send $3$ A along the path $1 \to 2 \to 3 \to 4 \to 5$), then add any combination of the two loop currents.
+    steps:
+      - math: '\mathbf y_p = (3, 3, 0, 3, 3, 0)'
+        why: 'Path $e_1, e_2, e_4, e_5$ carries the $3$ A from node 1 to node 5; every middle node has $3$ in and $3$ out.'
+      - math: '\mathbf y = \mathbf y_p + s(1, 1, 1, 0, 0, 0) + t(0, 0, 0, 1, 1, 1)'
+        why: 'The general solution is particular plus $\operatorname{Nul} A^{\mathsf T}$, which has dimension $2$.'
+        check:
+          type: matrix
+          op: solve
+          A: [[-1, 0, 1, 0, 0, 0], [1, -1, 0, 0, 0, 0], [0, 1, -1, -1, 0, 1], [0, 0, 0, 1, -1, 0], [0, 0, 0, 0, 1, -1]]
+          b: [-3, 0, 0, 0, 3]
+          params: [s, t]
+          answer: ['3 + s', '3 + s', 's', '3 + t', '3 + t', 't']
+    answer: '$\mathbf y = (3 + s,\ 3 + s,\ s,\ 3 + t,\ 3 + t,\ t)$ for any $s, t$. KCL alone cannot fix $s$ and $t$; Ohm''s law (the resistor values) does.'
+    commonMistakes:
+      - >-
+        Expecting KCL to give a unique answer. With $m = 6$ unknowns and rank $4$ there are always $2$ free loop currents.
+      - >-
+        Using $\mathbf f = (3, 0, 0, 0, -3)$; with $A^{\mathsf T}\mathbf y = $ (in) $-$ (out) at each node, $f_j$ is the current pulled out, so the source node gets $-3$.
+    verify:
+      type: matrix
+      op: solve
+      A: [[-1, 0, 1, 0, 0, 0], [1, -1, 0, 0, 0, 0], [0, 1, -1, -1, 0, 1], [0, 0, 0, 1, -1, 0], [0, 0, 0, 0, 1, -1]]
+      b: [-3, 0, 0, 0, 3]
+      params: [s, t]
+      answer: ['3 + s', '3 + s', 's', '3 + t', '3 + t', 't']
+
+  - id: linalg.graphs-networks.p06
+    difficulty: 2
+    statement: 'A technician measures the voltage rise across each branch of the bowtie network ($e_1: 1 \to 2$, $e_2: 2 \to 3$, $e_3: 3 \to 1$, $e_4: 3 \to 4$, $e_5: 4 \to 5$, $e_6: 5 \to 3$) and records $\mathbf e = (2, -5, 3, 1, 4, -5)$ V. (a) Check that the readings obey KVL. (b) Find all node voltages $\mathbf v$ with $A\mathbf v = \mathbf e$, and give the one with node 3 grounded. (c) A second set of readings is $(2, -5, 3, 1, 4, -4)$. What does that tell you?'
+    hints:
+      - >-
+        $\mathbf e$ is in $\operatorname{Col} A$ exactly when it is orthogonal to every loop vector in $\operatorname{Nul} A^{\mathsf T}$.
+      - >-
+        Set $v_3 = t$ and walk out along the edges: $v_1 = v_3 + 3$ from $e_3$, and so on.
+    steps:
+      - math: '(1, 1, 1, 0, 0, 0) \cdot \mathbf e = 2 - 5 + 3 = 0,\qquad (0, 0, 0, 1, 1, 1) \cdot \mathbf e = 1 + 4 - 5 = 0'
+        why: The rises around each triangle add to zero, so KVL holds and a solution exists.
+      - math: '\mathbf v = (t + 3,\ t + 5,\ t,\ t + 1,\ t + 5)'
+        why: 'Walk from node 3: $e_3$ gives $v_1 = t + 3$, $e_1$ gives $v_2 = v_1 + 2$, $e_4$ gives $v_4 = t + 1$, $e_5$ gives $v_5 = v_4 + 4$. The free $t$ is $\operatorname{Nul} A$.'
+        check:
+          type: matrix
+          op: solve
+          A: [[-1, 1, 0, 0, 0], [0, -1, 1, 0, 0], [1, 0, -1, 0, 0], [0, 0, -1, 1, 0], [0, 0, 0, -1, 1], [0, 0, 1, 0, -1]]
+          b: [2, -5, 3, 1, 4, -5]
+          params: [t]
+          answer: ['t + 3', 't + 5', 't', 't + 1', 't + 5']
+      - math: '(0, 0, 0, 1, 1, 1) \cdot (2, -5, 3, 1, 4, -4) = 1 \ne 0'
+        why: The second triangle violates KVL by $1$ V, so $A\mathbf v = \mathbf e$ has no solution. One of $e_4, e_5, e_6$ was misread.
+        check:
+          type: matrix
+          op: solve
+          A: [[-1, 1, 0, 0, 0], [0, -1, 1, 0, 0], [1, 0, -1, 0, 0], [0, 0, -1, 1, 0], [0, 0, 0, -1, 1], [0, 0, 1, 0, -1]]
+          b: [2, -5, 3, 1, 4, -4]
+          answer: none
+    answer: '(a) Both loop sums are $0$. (b) $\mathbf v = (t + 3, t + 5, t, t + 1, t + 5)$; with node 3 grounded, $\mathbf v = (3, 5, 0, 1, 5)$ V. (c) The second set breaks KVL in the triangle $3, 4, 5$ (the sum is $1$ V), so no node voltages produce it: one of those three readings is wrong.'
+    commonMistakes:
+      - >-
+        Expecting a unique $\mathbf v$. Voltages are only defined up to a constant until a ground is chosen.
+      - >-
+        Reading $e_3: 3 \to 1$ as $v_3 - v_1 = 3$; the rise is end minus start, $v_1 - v_3 = 3$.
+    verify:
+      type: multi
+      parts:
+        - type: matrix
+          op: solve
+          A: [[-1, 1, 0, 0, 0], [0, -1, 1, 0, 0], [1, 0, -1, 0, 0], [0, 0, -1, 1, 0], [0, 0, 0, -1, 1], [0, 0, 1, 0, -1]]
+          b: [2, -5, 3, 1, 4, -5]
+          params: [t]
+          answer: ['t + 3', 't + 5', 't', 't + 1', 't + 5']
+        - type: matrix
+          op: solve
+          A: [[-1, 1, 0, 0, 0], [0, -1, 1, 0, 0], [1, 0, -1, 0, 0], [0, 0, -1, 1, 0], [0, 0, 0, -1, 1], [0, 0, 1, 0, -1]]
+          b: [2, -5, 3, 1, 4, -4]
+          answer: none
+
+  - id: linalg.graphs-networks.p07
+    difficulty: 2
+    statement: 'A resistor network has two nodes plus ground. A $1$ mS conductance joins node 1 to ground, $2$ mS joins nodes 1 and 2, and $2$ mS joins node 2 to ground. A $10$ mA source feeds node 1 from ground. Build the nodal matrix $G$ by inspection and solve $G\mathbf v = \mathbf i$.'
+    hints:
+      - >-
+        Diagonal: total conductance touching the node. Off diagonal: minus the conductance between the two nodes.
+      - >-
+        With conductance in mS and current in mA, voltages come out in volts.
+    steps:
+      - math: 'G = \begin{bmatrix} 3 & -2 \\ -2 & 4 \end{bmatrix}\ \text{mS},\qquad \mathbf i = \begin{bmatrix} 10 \\ 0 \end{bmatrix}\ \text{mA}'
+        why: 'Node 1 touches $1 + 2 = 3$ mS, node 2 touches $2 + 2 = 4$ mS, and $2$ mS joins them.'
+      - math: '\mathbf v = \frac{1}{8}\begin{bmatrix} 4 & 2 \\ 2 & 3 \end{bmatrix}\begin{bmatrix} 10 \\ 0 \end{bmatrix} = \begin{bmatrix} 5 \\ 2.5 \end{bmatrix}\ \text{V}'
+        why: '$\det G = 12 - 4 = 8$, then the $2 \times 2$ inverse formula.'
+        check:
+          type: matrix
+          op: solve
+          A: [[3, -2], [-2, 4]]
+          b: [10, 0]
+          answer: [5, '5/2']
+    answer: '$G = \begin{bmatrix} 3 & -2 \\ -2 & 4 \end{bmatrix}$ mS and $\mathbf v = (5, 2.5)$ V. Check KCL at node 1: $1(5) + 2(5 - 2.5) = 10$ mA.'
+    commonMistakes:
+      - >-
+        Making the off-diagonal entries positive; a positive $v_2$ draws less current out of node 1, so the coupling enters with a minus sign.
+      - >-
+        Leaving the ground conductances off the diagonal. Only the ground row and column are deleted, not the resistors that touch ground.
+    verify:
+      type: matrix
+      op: solve
+      A: [[3, -2], [-2, 4]]
+      b: [10, 0]
+      answer: [5, '5/2']
+
+  - id: linalg.graphs-networks.p08
+    difficulty: 3
+    statement: 'Every edge of the bowtie network ($e_1: 1 \to 2$, $e_2: 2 \to 3$, $e_3: 3 \to 1$, $e_4: 3 \to 4$, $e_5: 4 \to 5$, $e_6: 5 \to 3$) is a $1\ \Omega$ resistor, so $C = I$ and $G = A^{\mathsf T}A = L$. A source pushes $2$ A into node 1 and draws $2$ A out of node 5. Ground node 3, solve for the other node voltages, and find the equivalent resistance between nodes 1 and 5.'
+    hints:
+      - >-
+        Delete row and column 3 of $L$ from p03 of this set. The reduced system splits into two $2 \times 2$ blocks, because nodes $1, 2$ and nodes $4, 5$ only talk through node 3.
+      - >-
+        The injection vector for nodes $1, 2, 4, 5$ is $(2, 0, 0, -2)$.
+    steps:
+      - math: '\begin{bmatrix} 2 & -1 & 0 & 0 \\ -1 & 2 & 0 & 0 \\ 0 & 0 & 2 & -1 \\ 0 & 0 & -1 & 2 \end{bmatrix}\begin{bmatrix} v_1 \\ v_2 \\ v_4 \\ v_5 \end{bmatrix} = \begin{bmatrix} 2 \\ 0 \\ 0 \\ -2 \end{bmatrix}'
+        why: 'Grounding node 3 removes its row and column from $L$.'
+      - math: '(v_1, v_2, v_4, v_5) = \left(\tfrac43, \tfrac23, -\tfrac23, -\tfrac43\right)\ \text{V}'
+        why: 'First block: $2v_1 - v_2 = 2$, $-v_1 + 2v_2 = 0$ gives $v_2 = v_1/2$, $v_1 = \tfrac43$. The second block is the mirror image.'
+        check:
+          type: matrix
+          op: solve
+          A: [[2, -1, 0, 0], [-1, 2, 0, 0], [0, 0, 2, -1], [0, 0, -1, 2]]
+          b: [2, 0, 0, -2]
+          answer: ['4/3', '2/3', '-2/3', '-4/3']
+      - math: 'R_{\text{eq}} = \frac{v_1 - v_5}{2\ \text{A}} = \frac{8/3}{2} = \frac43\ \Omega'
+        why: 'Check by series-parallel: each triangle is $1\ \Omega$ in parallel with $2\ \Omega$, which is $\tfrac23\ \Omega$, and the two triangles are in series.'
+        check:
+          type: value
+          expr: '(Rational(4, 3) - Rational(-4, 3))/2'
+          value: '4/3'
+    answer: '$(v_1, v_2, v_3, v_4, v_5) = \left(\tfrac43, \tfrac23, 0, -\tfrac23, -\tfrac43\right)$ V and $R_{\text{eq}} = \tfrac43\ \Omega$.'
+    commonMistakes:
+      - >-
+        Trying to solve with the full $5 \times 5$ Laplacian. It is singular (rows sum to zero), so a node must be grounded first.
+      - >-
+        Using $\mathbf i = (2, 0, 0, 2)$; the source draws current out of node 5, so its injection is $-2$.
+    verify:
+      type: multi
+      parts:
+        - type: matrix
+          op: solve
+          A: [[2, -1, 0, 0], [-1, 2, 0, 0], [0, 0, 2, -1], [0, 0, -1, 2]]
+          b: [2, 0, 0, -2]
+          answer: ['4/3', '2/3', '-2/3', '-4/3']
+        - type: value
+          expr: '(Rational(4, 3) - Rational(-4, 3))/2'
+          value: '4/3'
+
+  - id: linalg.graphs-networks.p09
+    difficulty: 3
+    statement: 'A network has six nodes but falls into two separate triangles: $e_1: 1 \to 2$, $e_2: 2 \to 3$, $e_3: 3 \to 1$ and $e_4: 4 \to 5$, $e_5: 5 \to 6$, $e_6: 6 \to 4$. Find $\operatorname{rank} A$ and a basis of $\operatorname{Nul} A$. Explain what this says about grounding and about the Laplacian $L = A^{\mathsf T}A$.'
+    hints:
+      - >-
+        $A\mathbf v = \mathbf 0$ forces equal potentials only along edges. Nothing links node 3 to node 4.
+      - >-
+        $L\mathbf x = \mathbf 0$ exactly when $A\mathbf x = \mathbf 0$, because $\mathbf x^{\mathsf T}L\mathbf x = \lVert A\mathbf x \rVert^2$.
+    steps:
+      - math: '\operatorname{Nul} A = \operatorname{span}\{(1, 1, 1, 0, 0, 0),\ (0, 0, 0, 1, 1, 1)\}'
+        why: Each piece can float to its own constant potential.
+        check:
+          type: matrix
+          op: basis
+          space: 'null'
+          A: [[-1, 1, 0, 0, 0, 0], [0, -1, 1, 0, 0, 0], [1, 0, -1, 0, 0, 0], [0, 0, 0, -1, 1, 0], [0, 0, 0, 0, -1, 1], [0, 0, 0, 1, 0, -1]]
+          answer: [[1, 1, 1, 0, 0, 0], [0, 0, 0, 1, 1, 1]]
+      - math: '\operatorname{rank} A = 6 - 2 = 4'
+        why: 'Rank theorem; in general $\operatorname{rank} A = n - c$ with $c$ connected pieces.'
+        check:
+          type: value
+          expr: 'Matrix([[-1, 1, 0, 0, 0, 0], [0, -1, 1, 0, 0, 0], [1, 0, -1, 0, 0, 0], [0, 0, 0, -1, 1, 0], [0, 0, 0, 0, -1, 1], [0, 0, 0, 1, 0, -1]]).rank()'
+          value: '4'
+      - math: '\dim \operatorname{Nul} L = 2'
+        why: '$L$ has the same null space as $A$, so the multiplicity of eigenvalue $0$ of $L$ counts the connected pieces.'
+    answer: '$\operatorname{rank} A = 4$ and $\operatorname{Nul} A$ has basis $(1, 1, 1, 0, 0, 0)$, $(0, 0, 0, 1, 1, 1)$. One ground is not enough: each separate piece needs its own reference node. $L$ has eigenvalue $0$ twice, one for each piece.'
+    commonMistakes:
+      - >-
+        Quoting $\operatorname{rank} A = n - 1 = 5$; that formula needs a connected graph.
+      - >-
+        Giving $(1, 1, 1, 1, 1, 1)$ as the whole null space. It is in $\operatorname{Nul} A$, but it misses the freedom to shift the two triangles by different amounts.
+    verify:
+      type: multi
+      parts:
+        - type: matrix
+          op: basis
+          space: 'null'
+          A: [[-1, 1, 0, 0, 0, 0], [0, -1, 1, 0, 0, 0], [1, 0, -1, 0, 0, 0], [0, 0, 0, -1, 1, 0], [0, 0, 0, 0, -1, 1], [0, 0, 0, 1, 0, -1]]
+          answer: [[1, 1, 1, 0, 0, 0], [0, 0, 0, 1, 1, 1]]
+        - type: value
+          expr: 'Matrix([[-1, 1, 0, 0, 0, 0], [0, -1, 1, 0, 0, 0], [1, 0, -1, 0, 0, 0], [0, 0, 0, -1, 1, 0], [0, 0, 0, 0, -1, 1], [0, 0, 0, 1, 0, -1]]).rank()'
+          value: '4'
+
+  - id: linalg.graphs-networks.p10
+    difficulty: 3
+    statement: 'A Wheatstone bridge has a top node 1, side nodes 2 and 3, and ground at the bottom. Conductances: $2$ mS from 1 to 2, $1$ mS from 1 to 3, $1$ mS from 2 to ground, $2$ mS from 3 to ground, and a $1$ mS detector between 2 and 3. A $14$ mA source feeds node 1 from ground. Use nodal analysis to find the node voltages and the detector current from node 2 to node 3.'
+    hints:
+      - >-
+        $G_{11} = 2 + 1$, $G_{22} = 2 + 1 + 1$, $G_{33} = 1 + 2 + 1$; off-diagonal entries are minus the conductance between the pair.
+      - >-
+        After solving, the detector current is $1\ \text{mS} \times (v_2 - v_3)$.
+    steps:
+      - math: 'G = \begin{bmatrix} 3 & -2 & -1 \\ -2 & 4 & -1 \\ -1 & -1 & 4 \end{bmatrix},\qquad \mathbf i = \begin{bmatrix} 14 \\ 0 \\ 0 \end{bmatrix}'
+        why: Conductances in mS, currents in mA, ground row and column already removed.
+      - math: '\mathbf v = (10, 6, 4)\ \text{V}'
+        why: Solve the $3 \times 3$ system by elimination.
+        check:
+          type: matrix
+          op: solve
+          A: [[3, -2, -1], [-2, 4, -1], [-1, -1, 4]]
+          b: [14, 0, 0]
+          answer: [10, 6, 4]
+      - math: 'i_{23} = 1 \cdot (6 - 4) = 2\ \text{mA}'
+        why: Current through the detector flows from the higher node 2 to node 3.
+        check:
+          type: value
+          expr: '1*(6 - 4)'
+          value: '2'
+    answer: '$\mathbf v = (10, 6, 4)$ V and the detector carries $2$ mA from node 2 to node 3. The bridge is unbalanced: the left divider has the larger upper conductance, so node 2 sits higher than node 3.'
+    commonMistakes:
+      - >-
+        Forgetting the detector conductance on the diagonals of rows 2 and 3; every conductance touching a node counts.
+      - >-
+        Ignoring the detector. Without it the side nodes would sit at $7$ V and $3.5$ V; the detector current pulls them to $6$ V and $4$ V.
+    verify:
+      type: multi
+      parts:
+        - type: matrix
+          op: solve
+          A: [[3, -2, -1], [-2, 4, -1], [-1, -1, 4]]
+          b: [14, 0, 0]
+          answer: [10, 6, 4]
+        - type: value
+          expr: '1*(6 - 4)'
+          value: '2'

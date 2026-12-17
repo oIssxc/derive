@@ -1,0 +1,474 @@
+unit: linalg.orthogonality
+title: Orthogonality and least squares · mixed exam review
+problems:
+  - id: linalg.orthogonality.review.r01
+    topic: linalg.inner-product-length
+    difficulty: 1
+    statement: 'Find the angle between $\mathbf u = (1, 1, 1, 1)$ and $\mathbf v = (1, 1, 1, -1)$ in $\mathbb R^4$.'
+    hints:
+      - >-
+        $\cos\theta = \dfrac{\mathbf u \cdot \mathbf v}{\lVert \mathbf u \rVert\,\lVert \mathbf v \rVert}$ works in any number of dimensions.
+      - >-
+        Both vectors have length $\sqrt 4 = 2$.
+    steps:
+      - math: '\mathbf u \cdot \mathbf v = 1 + 1 + 1 - 1 = 2,\qquad \lVert \mathbf u \rVert = \lVert \mathbf v \rVert = 2'
+        why: Multiply matching entries and add; each length is the square root of a sum of four ones.
+      - math: '\cos\theta = \frac{2}{2 \cdot 2} = \frac12,\qquad \theta = \frac{\pi}{3}'
+        why: The angle whose cosine is $\tfrac12$ is $60^\circ$.
+        expr: 'pi/3'
+    answer: '$\theta = \dfrac{\pi}{3}$ ($60^\circ$)'
+    commonMistakes:
+      - >-
+        Forgetting the square roots in the lengths: using $\lVert \mathbf u \rVert = 4$ gives $\cos\theta = \tfrac18$.
+      - >-
+        Thinking angles only make sense in $\mathbb R^2$ or $\mathbb R^3$; the dot product defines them in $\mathbb R^n$.
+    verify:
+      type: value
+      expr: 'acos(Matrix([1, 1, 1, 1]).dot(Matrix([1, 1, 1, -1]))/(Matrix([1, 1, 1, 1]).norm()*Matrix([1, 1, 1, -1]).norm()))'
+      value: 'pi/3'
+
+  - id: linalg.orthogonality.review.r02
+    topic: linalg.orthogonal-sets
+    difficulty: 1
+    statement: 'Check that $Q = \dfrac13\begin{bmatrix} 1 & 2 & 2 \\ 2 & 1 & -2 \\ 2 & -2 & 1 \end{bmatrix}$ is an orthogonal matrix, then solve $Q\mathbf x = (0, 3, 3)$ without row reduction.'
+    hints:
+      - >-
+        Check that each column has length $1$ and that different columns have dot product $0$; that is $Q^{\mathsf T}Q = I$.
+      - >-
+        For an orthogonal matrix, $Q^{-1} = Q^{\mathsf T}$, so $\mathbf x = Q^{\mathsf T}\mathbf b$.
+    steps:
+      - math: 'Q^{\mathsf T}Q = \tfrac19\begin{bmatrix} 9 & 0 & 0 \\ 0 & 9 & 0 \\ 0 & 0 & 9 \end{bmatrix} = I'
+        why: 'Each column has squared length $(1 + 4 + 4)/9 = 1$, and for example columns 1 and 2 give $(2 + 2 - 4)/9 = 0$.'
+        check:
+          type: matrix
+          op: equal
+          mats: {Q: [['1/3', '2/3', '2/3'], ['2/3', '1/3', '-2/3'], ['2/3', '-2/3', '1/3']]}
+          expr: 'Q.T*Q'
+          answer: [[1, 0, 0], [0, 1, 0], [0, 0, 1]]
+      - math: '\mathbf x = Q^{\mathsf T}\begin{bmatrix} 0 \\ 3 \\ 3 \end{bmatrix} = \tfrac13\begin{bmatrix} 0 + 6 + 6 \\ 0 + 3 - 6 \\ 0 - 6 + 3 \end{bmatrix} = \begin{bmatrix} 4 \\ -1 \\ -1 \end{bmatrix}'
+        why: 'Each entry of $\mathbf x$ is a column of $Q$ dotted with $\mathbf b$.'
+        check:
+          type: matrix
+          op: solve
+          A: [['1/3', '2/3', '2/3'], ['2/3', '1/3', '-2/3'], ['2/3', '-2/3', '1/3']]
+          b: [0, 3, 3]
+          answer: [4, -1, -1]
+    answer: '$Q^{\mathsf T}Q = I$, so $Q$ is orthogonal, and $\mathbf x = Q^{\mathsf T}\mathbf b = (4, -1, -1)$.'
+    commonMistakes:
+      - >-
+        Checking only that the columns are orthogonal. An orthogonal matrix also needs unit columns; without the $\tfrac13$ this matrix would give $Q^{\mathsf T}Q = 9I$.
+      - >-
+        Multiplying $Q\mathbf b$ instead of $Q^{\mathsf T}\mathbf b$. (Here $Q$ happens to be symmetric, but in general the transpose matters.)
+    verify:
+      type: matrix
+      op: solve
+      A: [['1/3', '2/3', '2/3'], ['2/3', '1/3', '-2/3'], ['2/3', '-2/3', '1/3']]
+      b: [0, 3, 3]
+      answer: [4, -1, -1]
+
+  - id: linalg.orthogonality.review.r03
+    topic: linalg.orthogonal-projections
+    difficulty: 1
+    statement: 'A receiver looks for the pulse shape $\mathbf p = (1, 1, -1, -1)$ in the four samples $\mathbf y = (3, 1, 1, -1)$. Find the projection of $\mathbf y$ onto $\mathbf p$ (the best-matching scaled pulse), the leftover part, and the distance from $\mathbf y$ to the line through $\mathbf p$.'
+    hints:
+      - >-
+        $\operatorname{proj}_{\mathbf p}\mathbf y = \dfrac{\mathbf y \cdot \mathbf p}{\mathbf p \cdot \mathbf p}\,\mathbf p$.
+      - >-
+        The leftover is $\mathbf y$ minus the projection; its length is the distance.
+    steps:
+      - math: '\frac{\mathbf y \cdot \mathbf p}{\mathbf p \cdot \mathbf p} = \frac{3 + 1 - 1 + 1}{4} = 1,\qquad \hat{\mathbf y} = (1, 1, -1, -1)'
+        why: The pulse appears with amplitude $1$.
+        check:
+          type: matrix
+          op: projection
+          vectors: [[1, 1, -1, -1]]
+          target: [3, 1, 1, -1]
+          answer: [1, 1, -1, -1]
+      - math: '\mathbf z = \mathbf y - \hat{\mathbf y} = (2, 0, 2, 0),\qquad \lVert \mathbf z \rVert = \sqrt 8 = 2\sqrt2'
+        why: 'Check: $\mathbf z \cdot \mathbf p = 2 + 0 - 2 + 0 = 0$.'
+        check:
+          type: value
+          expr: 'Matrix([2, 0, 2, 0]).norm()'
+          value: '2*sqrt(2)'
+    answer: '$\hat{\mathbf y} = (1, 1, -1, -1)$ (amplitude $1$), leftover $(2, 0, 2, 0)$, distance $2\sqrt2$.'
+    commonMistakes:
+      - >-
+        Dividing by $\lVert \mathbf p \rVert = 2$ instead of $\mathbf p \cdot \mathbf p = 4$, which doubles the projection.
+      - >-
+        Projecting $\mathbf p$ onto $\mathbf y$ instead; the projection is onto the vector you are matching against.
+    verify:
+      type: multi
+      parts:
+        - type: matrix
+          op: projection
+          vectors: [[1, 1, -1, -1]]
+          target: [3, 1, 1, -1]
+          answer: [1, 1, -1, -1]
+        - type: value
+          expr: '(Matrix([3, 1, 1, -1]) - Matrix([1, 1, -1, -1])).norm()'
+          value: '2*sqrt(2)'
+
+  - id: linalg.orthogonality.review.r04
+    topic: linalg.least-squares
+    difficulty: 1
+    statement: 'Find the least-squares solution of $A\mathbf x = \mathbf b$ for $A = \begin{bmatrix} 1 & 0 \\ 0 & 1 \\ 1 & 1 \end{bmatrix}$ and $\mathbf b = (1, 2, 4)$, and check that the residual is orthogonal to the columns of $A$.'
+    hints:
+      - >-
+        Solve the normal equations $A^{\mathsf T}A\hat{\mathbf x} = A^{\mathsf T}\mathbf b$.
+      - >-
+        $A^{\mathsf T}A = \begin{bmatrix} 2 & 1 \\ 1 & 2 \end{bmatrix}$.
+    steps:
+      - math: 'A^{\mathsf T}A = \begin{bmatrix} 2 & 1 \\ 1 & 2 \end{bmatrix},\qquad A^{\mathsf T}\mathbf b = \begin{bmatrix} 5 \\ 6 \end{bmatrix}'
+        why: Dot each column of $A$ with each column and with $\mathbf b$.
+      - math: '\hat{\mathbf x} = \frac13\begin{bmatrix} 2 & -1 \\ -1 & 2 \end{bmatrix}\begin{bmatrix} 5 \\ 6 \end{bmatrix} = \begin{bmatrix} 4/3 \\ 7/3 \end{bmatrix}'
+        why: The $2 \times 2$ inverse formula with determinant $3$.
+        check:
+          type: matrix
+          op: least-squares
+          A: [[1, 0], [0, 1], [1, 1]]
+          b: [1, 2, 4]
+          answer: ['4/3', '7/3']
+      - math: '\mathbf r = \mathbf b - A\hat{\mathbf x} = \left(-\tfrac13, -\tfrac13, \tfrac13\right)'
+        why: 'Its dot products with $(1, 0, 1)$ and $(0, 1, 1)$ are both $0$, as they must be.'
+    answer: '$\hat{\mathbf x} = \left(\tfrac43, \tfrac73\right)$, with residual $\left(-\tfrac13, -\tfrac13, \tfrac13\right)$ orthogonal to both columns.'
+    commonMistakes:
+      - >-
+        Solving two of the three equations exactly, for example $x_1 = 1$, $x_2 = 2$. That ignores the third equation instead of balancing all three.
+      - >-
+        Forming $AA^{\mathsf T}$ ($3 \times 3$) instead of $A^{\mathsf T}A$ ($2 \times 2$).
+    verify:
+      type: matrix
+      op: least-squares
+      A: [[1, 0], [0, 1], [1, 1]]
+      b: [1, 2, 4]
+      answer: ['4/3', '7/3']
+
+  - id: linalg.orthogonality.review.r05
+    topic: linalg.inner-product-length
+    difficulty: 2
+    statement: 'Let $W = \operatorname{Span}\lbrace (1, 1, 2),\ (1, -1, 0) \rbrace$, a plane through the origin in $\mathbb R^3$. Find a basis for $W^{\perp}$ and a unit normal vector to the plane.'
+    hints:
+      - >-
+        $W^{\perp}$ is the null space of the matrix whose rows are the spanning vectors.
+      - >-
+        Solve $x_1 + x_2 + 2x_3 = 0$ and $x_1 - x_2 = 0$.
+    steps:
+      - math: 'x_1 = x_2,\qquad 2x_2 + 2x_3 = 0 \Rightarrow x_3 = -x_2'
+        why: The second equation gives $x_1 = x_2$; substitute into the first.
+      - math: 'W^{\perp} = \operatorname{Span}\lbrace (-1, -1, 1) \rbrace'
+        why: 'Take $x_2 = -1$. Check: $(-1, -1, 1) \cdot (1, 1, 2) = 0$ and $(-1, -1, 1) \cdot (1, -1, 0) = 0$.'
+        check:
+          type: matrix
+          op: basis
+          space: complement
+          vectors: [[1, 1, 2], [1, -1, 0]]
+          answer: [[-1, -1, 1]]
+      - math: '\mathbf n = \tfrac{1}{\sqrt3}(-1, -1, 1)'
+        why: Divide by the length $\sqrt3$.
+    answer: '$W^{\perp} = \operatorname{Span}\lbrace (-1, -1, 1) \rbrace$, and a unit normal is $\tfrac{1}{\sqrt3}(-1, -1, 1)$ (or its negative).'
+    commonMistakes:
+      - >-
+        Expecting $W^{\perp}$ to be 2-dimensional. In $\mathbb R^3$, $\dim W + \dim W^{\perp} = 3$, so a plane has a line as its complement.
+      - >-
+        Giving a vector orthogonal to only one of the two spanning vectors.
+    verify:
+      type: multi
+      parts:
+        - type: matrix
+          op: basis
+          space: complement
+          vectors: [[1, 1, 2], [1, -1, 0]]
+          answer: [[-1, -1, 1]]
+        - type: value
+          expr: 'Matrix([-1, -1, 1]).norm()'
+          value: 'sqrt(3)'
+
+  - id: linalg.orthogonality.review.r06
+    topic: linalg.gram-schmidt
+    difficulty: 2
+    statement: 'Apply Gram-Schmidt to $\mathbf x_1 = (1, 1, 1)$, $\mathbf x_2 = (1, 2, 3)$, $\mathbf x_3 = (1, 4, 9)$. Scale to clear fractions.'
+    hints:
+      - >-
+        $\mathbf v_2 = \mathbf x_2 - \dfrac{\mathbf x_2 \cdot \mathbf v_1}{\mathbf v_1 \cdot \mathbf v_1}\mathbf v_1$; here the coefficient is $6/3 = 2$.
+      - >-
+        For $\mathbf v_3$ subtract projections onto both $\mathbf v_1$ and $\mathbf v_2$, using the orthogonal $\mathbf v$'s, not the original $\mathbf x$'s.
+    steps:
+      - math: '\mathbf v_1 = (1, 1, 1),\qquad \mathbf v_2 = (1, 2, 3) - 2(1, 1, 1) = (-1, 0, 1)'
+        why: Subtract the mean value $2$ from each entry.
+      - math: '\mathbf x_3 \cdot \mathbf v_1 = 14,\quad \mathbf x_3 \cdot \mathbf v_2 = 8,\quad \mathbf v_3 = (1, 4, 9) - \tfrac{14}{3}(1, 1, 1) - \tfrac82(-1, 0, 1) = \left(\tfrac13, -\tfrac23, \tfrac13\right)'
+        why: '$\mathbf v_2 \cdot \mathbf v_2 = 2$, so the second coefficient is $4$.'
+      - math: '\mathbf v_3 \to (1, -2, 1)'
+        why: Scaling by $3$ keeps it orthogonal to $\mathbf v_1$ and $\mathbf v_2$.
+        check:
+          type: matrix
+          op: orthogonal-basis
+          vectors: [[1, 1, 1], [1, 2, 3], [1, 4, 9]]
+          answer: [[1, 1, 1], [-1, 0, 1], [1, -2, 1]]
+    answer: '$\mathbf v_1 = (1, 1, 1)$, $\mathbf v_2 = (-1, 0, 1)$, $\mathbf v_3 = (1, -2, 1)$.'
+    commonMistakes:
+      - >-
+        Projecting $\mathbf x_3$ onto $\mathbf x_2$ instead of $\mathbf v_2$; $\mathbf x_2$ is not orthogonal to $\mathbf v_1$, so the result is not orthogonal either.
+      - >-
+        Dividing by $\lVert \mathbf v_2 \rVert = \sqrt2$ instead of $\mathbf v_2 \cdot \mathbf v_2 = 2$.
+    verify:
+      type: matrix
+      op: orthogonal-basis
+      vectors: [[1, 1, 1], [1, 2, 3], [1, 4, 9]]
+      answer: [[1, 1, 1], [-1, 0, 1], [1, -2, 1]]
+
+  - id: linalg.orthogonality.review.r07
+    topic: linalg.inner-product-spaces
+    difficulty: 2
+    statement: 'In $C[0, 1]$ with $\langle f, g \rangle = \int_0^1 f(t)g(t)\,dt$: (a) show that $1$ and $t - \tfrac12$ are orthogonal; (b) use them to find the straight line closest to $f(t) = t^2$; (c) find the norm of the error.'
+    hints:
+      - >-
+        With an orthogonal basis, the projection is $\dfrac{\langle f, 1 \rangle}{\langle 1, 1 \rangle}\,1 + \dfrac{\langle f, g \rangle}{\langle g, g \rangle}\,g$ with $g = t - \tfrac12$.
+      - >-
+        $\langle g, g \rangle = \int_0^1 (t - \tfrac12)^2\,dt = \tfrac{1}{12}$ and $\langle t^2, g \rangle = \tfrac14 - \tfrac16 = \tfrac{1}{12}$.
+    steps:
+      - math: '\langle 1, t - \tfrac12 \rangle = \tfrac12 - \tfrac12 = 0'
+        why: The average of $t$ over $[0, 1]$ is $\tfrac12$.
+      - math: '\frac{\langle t^2, 1 \rangle}{\langle 1, 1 \rangle} = \frac13,\qquad \frac{\langle t^2, g \rangle}{\langle g, g \rangle} = \frac{1/12}{1/12} = 1'
+        why: The two Fourier-style coefficients.
+        check:
+          type: value
+          expr: 'Integral(t**2*(t - Rational(1, 2)), (t, 0, 1))/Integral((t - Rational(1, 2))**2, (t, 0, 1))'
+          value: '1'
+      - math: '\hat f = \tfrac13 + \left(t - \tfrac12\right) = t - \tfrac16'
+        why: Add the two projections.
+      - math: '\lVert t^2 - t + \tfrac16 \rVert = \sqrt{\tfrac{1}{180}} = \frac{\sqrt5}{30} \approx 0.0745'
+        why: '$\int_0^1 (t^2 - t + \tfrac16)^2\,dt = \tfrac{1}{180}$.'
+        check:
+          type: value
+          expr: 'sqrt(Integral((t**2 - t + Rational(1, 6))**2, (t, 0, 1)))'
+          value: 'sqrt(5)/30'
+    answer: '(a) $\langle 1, t - \tfrac12 \rangle = 0$. (b) $\hat f(t) = t - \tfrac16$. (c) $\lVert t^2 - \hat f \rVert = \tfrac{\sqrt5}{30} \approx 0.0745$.'
+    commonMistakes:
+      - >-
+        Projecting onto $1$ and $t$ separately and adding. They are not orthogonal on $[0, 1]$ ($\langle 1, t \rangle = \tfrac12$), so that double-counts.
+      - >-
+        Using the tangent line or the line through the endpoints, $y = t$; the mean-square best line is lower by $\tfrac16$.
+    verify:
+      type: multi
+      parts:
+        - type: value
+          expr: 'Integral(t - Rational(1, 2), (t, 0, 1))'
+          value: '0'
+        - type: value
+          expr: 'Integral(t**2, (t, 0, 1))'
+          value: '1/3'
+        - type: value
+          expr: 'Integral(t**2*(t - Rational(1, 2)), (t, 0, 1))/Integral((t - Rational(1, 2))**2, (t, 0, 1))'
+          value: '1'
+        - type: value
+          expr: 'sqrt(Integral((t**2 - t + Rational(1, 6))**2, (t, 0, 1)))'
+          value: 'sqrt(5)/30'
+
+  - id: linalg.orthogonality.review.r08
+    topic: linalg.least-squares-applications
+    difficulty: 2
+    statement: 'A strain-gauge load cell is calibrated with known forces $F = 0, 1, 2, 3$ N and reads $y = 0.1, 1.9, 4.2, 5.8$ mV. Fit $y = \beta_0 + \beta_1F$ by least squares. Then estimate the force when the cell reads $3.0$ mV.'
+    hints:
+      - >-
+        The design matrix has rows $(1, F_i)$. Then $X^{\mathsf T}X = \begin{bmatrix} 4 & 6 \\ 6 & 14 \end{bmatrix}$.
+      - >-
+        $X^{\mathsf T}\mathbf y = (\sum y_i, \sum F_iy_i) = (12.0, 27.7)$.
+    steps:
+      - math: '\begin{bmatrix} 4 & 6 \\ 6 & 14 \end{bmatrix}\begin{bmatrix} \beta_0 \\ \beta_1 \end{bmatrix} = \begin{bmatrix} 12.0 \\ 27.7 \end{bmatrix}'
+        why: 'Normal equations: $\sum F_i = 6$, $\sum F_i^2 = 14$, $\sum F_iy_i = 1.9 + 8.4 + 17.4$.'
+      - math: '\beta_1 = \frac{4(27.7) - 6(12.0)}{4(14) - 36} = \frac{38.8}{20} = 1.94,\qquad \beta_0 = \frac{12.0 - 6(1.94)}{4} = 0.09'
+        why: Cramer's rule on the $2 \times 2$ system.
+        check:
+          type: matrix
+          op: least-squares
+          A: [[1, 0], [1, 1], [1, 2], [1, 3]]
+          b: ['1/10', '19/10', '42/10', '58/10']
+          answer: ['9/100', '97/50']
+      - math: 'F = \frac{3.0 - 0.09}{1.94} = 1.5\ \text{N}'
+        why: Invert the calibration line.
+        check:
+          type: value
+          expr: '(3 - Rational(9, 100))/Rational(97, 50)'
+          value: '3/2'
+    answer: '$y \approx 0.09 + 1.94F$ (offset $0.09$ mV, sensitivity $1.94$ mV/N); a $3.0$ mV reading means $F \approx 1.5$ N.'
+    commonMistakes:
+      - >-
+        Using only the end points: $(5.8 - 0.1)/3 = 1.9$ mV/N ignores the middle readings.
+      - >-
+        Inverting the fit the wrong way, $F = 0.09 + 1.94(3.0)$; the reading is the output, so solve the line for $F$.
+    verify:
+      type: multi
+      parts:
+        - type: matrix
+          op: least-squares
+          A: [[1, 0], [1, 1], [1, 2], [1, 3]]
+          b: ['1/10', '19/10', '42/10', '58/10']
+          answer: ['9/100', '97/50']
+        - type: value
+          expr: '(3 - Rational(9, 100))/Rational(97, 50)'
+          value: '3/2'
+
+  - id: linalg.orthogonality.review.r09
+    topic: linalg.orthogonal-sets
+    difficulty: 2
+    statement: 'In a three-phase system, the phase voltages $\mathbf v = (v_a, v_b, v_c)$ are split along the orthogonal basis $\mathbf u_1 = (1, 1, 1)$ (the zero-sequence or common-mode direction), $\mathbf u_2 = (1, -1, 0)$ and $\mathbf u_3 = (1, 1, -2)$. For the sampled voltages $\mathbf v = (4, 1, 1)$ V, find the weights $c_1, c_2, c_3$ with $\mathbf v = c_1\mathbf u_1 + c_2\mathbf u_2 + c_3\mathbf u_3$.'
+    hints:
+      - >-
+        First check that the three vectors are pairwise orthogonal.
+      - >-
+        For an orthogonal basis, $c_j = \dfrac{\mathbf v \cdot \mathbf u_j}{\mathbf u_j \cdot \mathbf u_j}$; no system to solve.
+    steps:
+      - math: '\mathbf u_1 \cdot \mathbf u_2 = 0,\quad \mathbf u_1 \cdot \mathbf u_3 = 0,\quad \mathbf u_2 \cdot \mathbf u_3 = 0'
+        why: The weights formula only works for an orthogonal set.
+      - math: 'c_1 = \frac{6}{3} = 2,\qquad c_2 = \frac{3}{2},\qquad c_3 = \frac{4 + 1 - 2}{6} = \frac12'
+        why: Dot $\mathbf v$ with each basis vector and divide by that vector's squared length.
+        check:
+          type: matrix
+          op: coords
+          basis: [[1, 1, 1], [1, -1, 0], [1, 1, -2]]
+          vector: [4, 1, 1]
+          answer: [2, '3/2', '1/2']
+    answer: '$c_1 = 2$, $c_2 = \tfrac32$, $c_3 = \tfrac12$. The common-mode part is $2(1, 1, 1)$: each phase carries a $2$ V offset (the average of the three readings).'
+    commonMistakes:
+      - >-
+        Dividing by $\lVert \mathbf u_j \rVert$ instead of $\mathbf u_j \cdot \mathbf u_j$; for $\mathbf u_3$ that gives $3/\sqrt6$ instead of $\tfrac12$.
+      - >-
+        Setting up and row reducing a $3 \times 3$ system; it works, but the orthogonality makes it unnecessary.
+    verify:
+      type: matrix
+      op: coords
+      basis: [[1, 1, 1], [1, -1, 0], [1, 1, -2]]
+      vector: [4, 1, 1]
+      answer: [2, '3/2', '1/2']
+
+  - id: linalg.orthogonality.review.r10
+    topic: linalg.gram-schmidt
+    difficulty: 3
+    statement: 'A sensor is read at times $t = 0, 1, 1, 2$ s (two readings at $t = 1$) and gives $\mathbf b = (1, 2, 2, 5)$. To fit $y = c_0 + c_1t$, find the QR factorization of the design matrix $A = \begin{bmatrix} 1 & 0 \\ 1 & 1 \\ 1 & 1 \\ 1 & 2 \end{bmatrix}$ by Gram-Schmidt, then solve $R\hat{\mathbf c} = Q^{\mathsf T}\mathbf b$.'
+    hints:
+      - >-
+        The first column has length $2$. Subtracting its projection from the second column subtracts the mean time, $1$.
+      - >-
+        $R = Q^{\mathsf T}A$ is upper triangular; back-substitute in $R\hat{\mathbf c} = Q^{\mathsf T}\mathbf b$.
+    steps:
+      - math: '\mathbf q_1 = \tfrac12(1, 1, 1, 1),\qquad \mathbf v_2 = (0, 1, 1, 2) - 1\cdot(1, 1, 1, 1) = (-1, 0, 0, 1),\qquad \mathbf q_2 = \tfrac{1}{\sqrt2}(-1, 0, 0, 1)'
+        why: Gram-Schmidt, then normalize each vector.
+      - math: 'Q = \begin{bmatrix} 1/2 & -1/\sqrt2 \\ 1/2 & 0 \\ 1/2 & 0 \\ 1/2 & 1/\sqrt2 \end{bmatrix},\qquad R = \begin{bmatrix} 2 & 2 \\ 0 & \sqrt2 \end{bmatrix}'
+        why: '$R_{11} = \lVert \mathbf a_1 \rVert$, $R_{12} = \mathbf q_1 \cdot \mathbf a_2 = 2$, $R_{22} = \lVert \mathbf v_2 \rVert$.'
+        check:
+          type: matrix
+          op: qr
+          A: [[1, 0], [1, 1], [1, 1], [1, 2]]
+          Q: [['1/2', '-sqrt(2)/2'], ['1/2', 0], ['1/2', 0], ['1/2', 'sqrt(2)/2']]
+          R: [[2, 2], [0, 'sqrt(2)']]
+      - math: 'Q^{\mathsf T}\mathbf b = \left(5,\ 2\sqrt2\right),\qquad \sqrt2\,c_1 = 2\sqrt2 \Rightarrow c_1 = 2,\qquad 2c_0 + 2(2) = 5 \Rightarrow c_0 = \tfrac12'
+        why: '$\mathbf q_2 \cdot \mathbf b = (-1 + 5)/\sqrt2 = 2\sqrt2$; then back-substitute from the bottom row.'
+        check:
+          type: matrix
+          op: least-squares
+          A: [[1, 0], [1, 1], [1, 1], [1, 2]]
+          b: [1, 2, 2, 5]
+          answer: ['1/2', 2]
+    answer: '$Q = \begin{bmatrix} 1/2 & -1/\sqrt2 \\ 1/2 & 0 \\ 1/2 & 0 \\ 1/2 & 1/\sqrt2 \end{bmatrix}$, $R = \begin{bmatrix} 2 & 2 \\ 0 & \sqrt2 \end{bmatrix}$, and the fit is $y = \tfrac12 + 2t$.'
+    commonMistakes:
+      - >-
+        Putting $\lVert \mathbf a_2 \rVert = \sqrt6$ in $R_{22}$. The diagonal of $R$ holds the lengths of the orthogonalized vectors $\mathbf v_j$, not of the original columns.
+      - >-
+        Solving $R\hat{\mathbf c} = \mathbf b$; the right side must be $Q^{\mathsf T}\mathbf b$, which has only two entries.
+    verify:
+      type: multi
+      parts:
+        - type: matrix
+          op: qr
+          A: [[1, 0], [1, 1], [1, 1], [1, 2]]
+          Q: [['1/2', '-sqrt(2)/2'], ['1/2', 0], ['1/2', 0], ['1/2', 'sqrt(2)/2']]
+          R: [[2, 2], [0, 'sqrt(2)']]
+        - type: matrix
+          op: least-squares
+          A: [[1, 0], [1, 1], [1, 1], [1, 2]]
+          b: [1, 2, 2, 5]
+          answer: ['1/2', 2]
+
+  - id: linalg.orthogonality.review.r11
+    topic: linalg.orthogonal-projections
+    difficulty: 3
+    statement: 'Let $W = \operatorname{Col} A$ for $A = \begin{bmatrix} 1 & 0 \\ 1 & 1 \\ 1 & 2 \end{bmatrix}$, whose columns are not orthogonal. Find the projection matrix $P = A(A^{\mathsf T}A)^{-1}A^{\mathsf T}$ onto $W$, and use it to project $\mathbf b = (1, 0, 2)$. What does $P\mathbf b$ mean for the data points $(0, 1)$, $(1, 0)$, $(2, 2)$?'
+    hints:
+      - >-
+        $A^{\mathsf T}A = \begin{bmatrix} 3 & 3 \\ 3 & 5 \end{bmatrix}$, with inverse $\dfrac16\begin{bmatrix} 5 & -3 \\ -3 & 3 \end{bmatrix}$.
+      - >-
+        Check your $P$: it must be symmetric, satisfy $P^2 = P$, and leave the columns of $A$ unchanged.
+    steps:
+      - math: 'P = \frac16\begin{bmatrix} 5 & 2 & -1 \\ 2 & 2 & 2 \\ -1 & 2 & 5 \end{bmatrix}'
+        why: 'Multiply $A(A^{\mathsf T}A)^{-1}A^{\mathsf T}$. Check: $P(1, 1, 1) = (1, 1, 1)$ and the trace is $2 = \dim W$.'
+        check:
+          type: matrix
+          op: projection-matrix
+          vectors: [[1, 1, 1], [0, 1, 2]]
+          answer: [['5/6', '1/3', '-1/6'], ['1/3', '1/3', '1/3'], ['-1/6', '1/3', '5/6']]
+      - math: 'P\mathbf b = \tfrac16(5 - 2,\ 2 + 4,\ -1 + 10) = \left(\tfrac12, 1, \tfrac32\right),\qquad \mathbf b - P\mathbf b = \left(\tfrac12, -1, \tfrac12\right)'
+        why: 'Multiply row by row. The residual is orthogonal to $(1, 1, 1)$ and to $(0, 1, 2)$, as it must be.'
+        check:
+          type: matrix
+          op: projection
+          vectors: [[1, 1, 1], [0, 1, 2]]
+          target: [1, 0, 2]
+          answer: ['1/2', 1, '3/2']
+    answer: '$P = \tfrac16\begin{bmatrix} 5 & 2 & -1 \\ 2 & 2 & 2 \\ -1 & 2 & 5 \end{bmatrix}$ and $P\mathbf b = \left(\tfrac12, 1, \tfrac32\right)$. These are the heights of the least-squares line $y = \tfrac12 + \tfrac12x$ at $x = 0, 1, 2$.'
+    commonMistakes:
+      - >-
+        Using $P = AA^{\mathsf T}$. That formula needs orthonormal columns; here $AA^{\mathsf T}$ is not even idempotent.
+      - >-
+        Projecting onto each column separately and adding; that only works when the columns are orthogonal.
+    verify:
+      type: multi
+      parts:
+        - type: matrix
+          op: projection-matrix
+          vectors: [[1, 1, 1], [0, 1, 2]]
+          answer: [['5/6', '1/3', '-1/6'], ['1/3', '1/3', '1/3'], ['-1/6', '1/3', '5/6']]
+        - type: matrix
+          op: projection
+          vectors: [[1, 1, 1], [0, 1, 2]]
+          target: [1, 0, 2]
+          answer: ['1/2', 1, '3/2']
+
+  - id: linalg.orthogonality.review.r12
+    topic: linalg.inner-product-spaces
+    difficulty: 3
+    statement: 'A square wave is $f(x) = 1$ for $0 < x < \pi$ and $f(x) = -1$ for $-\pi < x < 0$. Using $\langle f, g \rangle = \int_{-\pi}^{\pi} fg\,dx$, find the coefficient $b_1$ of $\sin x$ in its Fourier series and the fraction of the signal''s power $\lVert f \rVert^2$ carried by that fundamental, $\lVert b_1\sin x \rVert^2 / \lVert f \rVert^2$.'
+    hints:
+      - >-
+        $b_1 = \dfrac{\langle f, \sin x \rangle}{\langle \sin x, \sin x \rangle}$ and $\langle \sin x, \sin x \rangle = \pi$.
+      - >-
+        $\lVert f \rVert^2 = \int_{-\pi}^{\pi} 1\,dx = 2\pi$, since $f^2 = 1$.
+    steps:
+      - math: '\langle f, \sin x \rangle = \int_0^{\pi} \sin x\,dx - \int_{-\pi}^{0} \sin x\,dx = 2 + 2 = 4,\qquad b_1 = \frac{4}{\pi}'
+        why: Projection coefficient onto the orthogonal function $\sin x$.
+        check:
+          type: value
+          expr: '(Integral(sin(x), (x, 0, pi)) - Integral(sin(x), (x, -pi, 0)))/pi'
+          value: '4/pi'
+      - math: '\lVert b_1\sin x \rVert^2 = \frac{16}{\pi^2}\cdot\pi = \frac{16}{\pi}'
+        why: Scale the norm squared of $\sin x$ by $b_1^2$.
+      - math: '\frac{16/\pi}{2\pi} = \frac{8}{\pi^2} \approx 0.811'
+        why: About $81\%$ of the power sits in the fundamental; the odd harmonics carry the rest.
+        check:
+          type: value
+          expr: '((Integral(sin(x), (x, 0, pi)) - Integral(sin(x), (x, -pi, 0)))/pi)**2*pi/Integral(1, (x, -pi, pi))'
+          value: '8/pi**2'
+    answer: '$b_1 = \dfrac4\pi \approx 1.273$, and the fundamental carries $\dfrac{8}{\pi^2} \approx 81.1\%$ of the power.'
+    commonMistakes:
+      - >-
+        Integrating only over $[0, \pi]$ and getting $b_1 = 2/\pi$; the negative half of the wave times the negative half of $\sin x$ adds an equal amount.
+      - >-
+        Using $\lVert b_1\sin x \rVert^2 = b_1^2$; the norm squared of $\sin x$ on $[-\pi, \pi]$ is $\pi$, not $1$.
+    verify:
+      type: multi
+      parts:
+        - type: value
+          expr: '(Integral(sin(x), (x, 0, pi)) - Integral(sin(x), (x, -pi, 0)))/pi'
+          value: '4/pi'
+        - type: value
+          expr: '((Integral(sin(x), (x, 0, pi)) - Integral(sin(x), (x, -pi, 0)))/pi)**2*pi/Integral(1, (x, -pi, pi))'
+          value: '8/pi**2'

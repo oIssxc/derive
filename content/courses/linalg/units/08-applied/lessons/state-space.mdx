@@ -1,9 +1,226 @@
 ---
 id: linalg.state-space
 title: State-space models
-status: planned
+status: ready
 prerequisites:
   - linalg.differential-systems
   - linalg.discrete-dynamical-systems
 estMinutes: 30
+description: A state-space model packs a circuit, motor or controller into four matrices A, B, C, D, and the eigenvalues of A, the rank of the controllability matrix and the transfer function C(sI - A)^{-1}B + D answer the basic engineering questions about it.
+summary:
+  - label: State equations
+    tex: '\mathbf x^{\prime} = A\mathbf x + B\mathbf u,\qquad \mathbf y = C\mathbf x + D\mathbf u'
+  - label: Discrete time
+    tex: '\mathbf x_{k+1} = A\mathbf x_k + B\mathbf u_k,\qquad \text{Euler: } A_d = I + hA'
+  - label: Stability
+    tex: '\text{continuous: } \operatorname{Re}\lambda_i(A) < 0;\qquad \text{discrete: } \lvert\lambda_i(A)\rvert < 1'
+  - label: Controllability
+    tex: '\operatorname{rank}\begin{bmatrix} B & AB & \cdots & A^{n-1}B \end{bmatrix} = n'
+  - label: Transfer function
+    tex: 'G(s) = C(sI - A)^{-1}B + D,\quad \text{poles} = \text{roots of } \det(sI - A)'
 ---
+
+## What is the state of a system?
+
+A circuit with a capacitor and an inductor has memory. If you know the capacitor voltage and the inductor current right now, and you know the source voltage from now on, you can predict everything that happens next. You do not need the history. Those few numbers are the **state**.
+
+The state variables are the quantities that store energy: capacitor voltages, inductor currents, positions and velocities of masses, angular speeds of shafts. A system with $n$ energy stores has an $n$-dimensional state vector $\mathbf x(t)$. Its motion is a curve in $\mathbb R^n$, and the input $\mathbf u(t)$ pushes that curve around.
+
+Every linear time-invariant system, however it was drawn, can be written in one standard shape.
+
+<Definition term="State-space model">
+A **state-space model** with state $\mathbf x \in \mathbb R^n$, input $\mathbf u \in \mathbb R^m$ and output $\mathbf y \in \mathbb R^p$ is
+
+$$
+\mathbf x^{\prime} = A\mathbf x + B\mathbf u,\qquad \mathbf y = C\mathbf x + D\mathbf u.
+$$
+
+$A$ is $n \times n$ (how the state drives itself), $B$ is $n \times m$ (how the inputs enter), $C$ is $p \times n$ (what the sensors read) and $D$ is $p \times m$ (direct feed-through from input to output, often zero).
+</Definition>
+
+With $\mathbf u = \mathbf 0$ this is the system $\mathbf x^{\prime} = A\mathbf x$ from the eigenvalue unit. The new parts are the input matrix $B$ and the output matrices $C$ and $D$. The beauty of the form is that one piece of software (MATLAB, Python control, a microcontroller loop) handles every model the same way.
+
+## Building A, B, C, D from physics
+
+The recipe is always the same. Pick the energy-storing variables as states. Write one first-order equation for each, solve it for the derivative, and read the coefficients into the rows of $A$ and $B$.
+
+**Series RLC circuit.** A source $v_s$ drives a resistor $R$, inductor $L$ and capacitor $C$ in series. Take $x_1 = v_C$ and $x_2 = i_L$. The capacitor law gives $C v_C^{\prime} = i_L$. KVL around the loop gives $L i_L^{\prime} = v_s - R i_L - v_C$. Dividing through:
+
+$$
+\begin{bmatrix} v_C \\ i_L \end{bmatrix}^{\prime} = \begin{bmatrix} 0 & \tfrac1C \\ -\tfrac1L & -\tfrac RL \end{bmatrix}\begin{bmatrix} v_C \\ i_L \end{bmatrix} + \begin{bmatrix} 0 \\ \tfrac1L \end{bmatrix} v_s,\qquad y = \begin{bmatrix} 1 & 0 \end{bmatrix}\begin{bmatrix} v_C \\ i_L \end{bmatrix}.
+$$
+
+If the sensor measures the capacitor voltage, $C = \begin{bmatrix} 1 & 0 \end{bmatrix}$ and $D = 0$. (The circuit's capacitance and the output matrix share the letter $C$; context tells them apart.)
+
+**DC motor.** The armature circuit has resistance $R$ and inductance $L$. The spinning rotor makes a back-emf $K\omega$, and the current makes a torque $Ki$. The rotor has inertia $J$ and viscous friction $b$. With states $i$ and $\omega$:
+
+$$
+L i^{\prime} = v - Ri - K\omega,\qquad J\omega^{\prime} = Ki - b\omega
+\quad\Longrightarrow\quad
+A = \begin{bmatrix} -\tfrac RL & -\tfrac KL \\ \tfrac KJ & -\tfrac bJ \end{bmatrix},\quad B = \begin{bmatrix} \tfrac1L \\ 0 \end{bmatrix}.
+$$
+
+The off-diagonal entries are the electromechanical coupling: current speeds up the shaft, speed pushes back on the current. Add the shaft angle $\theta$ with $\theta^{\prime} = \omega$ and you get a 3-state position servo.
+
+## Solutions, stability and poles
+
+The solution has two parts: the free response from the initial state and the forced response from the input,
+
+$$
+\mathbf x(t) = e^{At}\mathbf x(0) + \int_0^t e^{A(t - \tau)}B\mathbf u(\tau)\,d\tau.
+$$
+
+Both parts are built from $e^{At}$, whose entries are combinations of $e^{\lambda_i t}$ for the eigenvalues of $A$. So the eigenvalues of $A$ decide everything about the natural behaviour. Control engineers call them the **poles** of the system.
+
+<Theorem name="Stability of a state-space model">
+The free response of $\mathbf x^{\prime} = A\mathbf x + B\mathbf u$ decays to $\mathbf 0$ from every initial state exactly when every eigenvalue of $A$ has $\operatorname{Re}\lambda < 0$. For the discrete-time model $\mathbf x_{k+1} = A\mathbf x_k + B\mathbf u_k$ the condition is $\lvert\lambda\rvert < 1$ for every eigenvalue.
+</Theorem>
+
+<LinearPhasePortrait preset="spiral" />
+
+## Discrete time: what the computer runs
+
+A digital controller samples every $h$ seconds and updates the state with a matrix-vector product:
+
+$$
+\mathbf x_{k+1} = A_d\mathbf x_k + B_d\mathbf u_k,\qquad \mathbf y_k = C\mathbf x_k + D\mathbf u_k.
+$$
+
+The exact sampled model has $A_d = e^{Ah}$, which maps each continuous pole $\lambda$ to $e^{\lambda h}$. The left half-plane $\operatorname{Re}\lambda < 0$ lands inside the unit circle, so a stable circuit gives a stable sampled model. The quick forward-Euler version, $\mathbf x_{k+1} = \mathbf x_k + h(A\mathbf x_k + B\mathbf u_k)$, has
+
+$$
+A_d = I + hA,\qquad B_d = hB,
+$$
+
+with eigenvalues $1 + h\lambda$. These sit inside the unit circle only if $h$ is small enough. A step that is too large makes a perfectly stable circuit blow up in simulation.
+
+## Controllability: can the input steer every state?
+
+An input enters through $B$, then spreads through the state by repeated multiplication by $A$. After one step the input has reached the directions in $B$; after two steps also $AB$; and so on. By Cayley-Hamilton, nothing new appears after $A^{n-1}B$.
+
+<Definition term="Controllability matrix">
+For an $n$-state model, the controllability matrix is
+
+$$
+\mathcal C = \begin{bmatrix} B & AB & A^2B & \cdots & A^{n-1}B \end{bmatrix}.
+$$
+
+The pair $(A, B)$ is **controllable** when $\operatorname{rank}\mathcal C = n$: some input moves the state from any start to any target in finite time.
+</Definition>
+
+If the rank is less than $n$, $\operatorname{Col}\mathcal C$ is a proper subspace and some state combinations cannot be influenced at all. No feedback design can move the poles of those hidden modes.
+
+## The transfer function
+
+Take Laplace transforms with zero initial state: $s\mathbf X = A\mathbf X + B\mathbf U$, so $(sI - A)\mathbf X = B\mathbf U$ and
+
+$$
+\mathbf Y(s) = \big(C(sI - A)^{-1}B + D\big)\mathbf U(s) = G(s)\mathbf U(s).
+$$
+
+By the adjugate formula, $(sI - A)^{-1} = \operatorname{adj}(sI - A)/\det(sI - A)$. Every entry of $G(s)$ therefore has denominator $\det(sI - A)$, the characteristic polynomial of $A$. The poles of the transfer function are eigenvalues of $A$, and $G(0) = D - CA^{-1}B$ is the DC gain.
+
+<KeyIdea>
+Four matrices describe the whole linear system. The eigenvalues of $A$ are its poles and decide stability; the rank of $\begin{bmatrix} B & AB & \cdots \end{bmatrix}$ says whether the input can steer it; and $C(sI - A)^{-1}B + D$ turns it into the transfer function you know from circuits.
+</KeyIdea>
+
+<Callout kind="tip" title="Habits for state-space work">
+- Choose energy-storage variables (capacitor voltages, inductor currents, positions, velocities) as states; the number of independent stores is $n$.
+- Write each equation as "derivative = ...", then copy coefficients row by row. Check the shapes: $A$ is $n \times n$, $B$ is $n \times m$, $C$ is $p \times n$.
+- Stability is $\operatorname{Re}\lambda < 0$ in continuous time but $\lvert\lambda\rvert < 1$ in discrete time. Do not mix them up.
+- In the transfer function, multiply in the order $C\,(sI - A)^{-1}\,B$; the shapes only fit one way.
+</Callout>
+
+## Worked examples
+
+<WorkedExample title="Series RLC: model, poles and transfer function">
+A series RLC circuit has $R = 3\ \Omega$, $L = 1$ H and $C = 0.5$ F. The input is the source voltage $v_s$ and the output is $v_C$. Find $A, B, C, D$, the poles, and the transfer function.
+
+<Solution>
+With $x_1 = v_C$, $x_2 = i_L$: $1/C = 2$, $1/L = 1$, $R/L = 3$, so
+
+$$
+A = \begin{bmatrix} 0 & 2 \\ -1 & -3 \end{bmatrix},\quad B = \begin{bmatrix} 0 \\ 1 \end{bmatrix},\quad C = \begin{bmatrix} 1 & 0 \end{bmatrix},\quad D = 0.
+$$
+
+$\det(sI - A) = s(s + 3) + 2 = s^2 + 3s + 2 = (s + 1)(s + 2)$, so the poles are $-1$ and $-2$. Both are negative: the circuit is stable and overdamped (no oscillation).
+
+The inverse is
+
+$$
+(sI - A)^{-1} = \frac{1}{s^2 + 3s + 2}\begin{bmatrix} s + 3 & 2 \\ -1 & s \end{bmatrix}.
+$$
+
+Multiplying by $B$ picks the second column $(2, s)$, and $C$ picks its first entry:
+
+$$
+G(s) = \frac{2}{s^2 + 3s + 2}.
+$$
+
+This matches the classic formula $1/(LCs^2 + RCs + 1) = 1/(0.5s^2 + 1.5s + 1)$. The DC gain is $G(0) = 1$: at steady state the capacitor charges to the full source voltage.
+</Solution>
+</WorkedExample>
+
+<WorkedExample title="A DC motor speed model">
+A small motor has $R = 2\ \Omega$, $L = 0.5$ H, $K = 0.5$ V·s/rad, $J = 0.25$ kg·m² and $b = 0.25$ N·m·s. The input is the armature voltage $v$ and the output is the speed $\omega$. Find the model, its poles, and the steady speed for $v = 12$ V.
+
+<Solution>
+$R/L = 4$, $K/L = 1$, $K/J = 2$, $b/J = 1$, $1/L = 2$:
+
+$$
+A = \begin{bmatrix} -4 & -1 \\ 2 & -1 \end{bmatrix},\quad B = \begin{bmatrix} 2 \\ 0 \end{bmatrix},\quad C = \begin{bmatrix} 0 & 1 \end{bmatrix},\quad D = 0.
+$$
+
+$\det(sI - A) = (s + 4)(s + 1) + 2 = s^2 + 5s + 6$, with poles $-2$ and $-3$. Stable, and settled after a couple of seconds.
+
+The DC gain is $G(0) = -CA^{-1}B$. With $A^{-1} = \tfrac16\begin{bmatrix} -1 & 1 \\ -2 & -4 \end{bmatrix}$, $A^{-1}B = \tfrac16(-2, -4)$, so $G(0) = \tfrac46 = \tfrac23$ rad/s per volt. The full transfer function is $G(s) = 4/(s^2 + 5s + 6)$, which also gives $G(0) = \tfrac23$.
+
+At $v = 12$ V the shaft settles at $\omega = 8$ rad/s. Check with physics: at steady state $Ki = b\omega$ gives $i = 4$ A, and $v = Ri + K\omega = 8 + 4 = 12$ V.
+</Solution>
+</WorkedExample>
+
+<WorkedExample title="Simulating the RLC circuit in discrete time">
+Discretize the RLC model of the first example with forward Euler. Is the simulation stable for $h = 0.1$ s? For $h = 1.5$ s?
+
+<Solution>
+$A_d = I + hA$ has eigenvalues $1 + h\lambda$ with $\lambda = -1, -2$.
+
+For $h = 0.1$:
+
+$$
+A_d = \begin{bmatrix} 1 & 0.2 \\ -0.1 & 0.7 \end{bmatrix},\qquad \lambda(A_d) = 0.9,\ 0.8.
+$$
+
+Both are inside the unit circle, so the simulation decays like the real circuit. (The exact sampled poles are $e^{-0.1} \approx 0.905$ and $e^{-0.2} \approx 0.819$, close.)
+
+For $h = 1.5$: $\lambda(A_d) = 1 - 1.5 = -0.5$ and $1 - 3 = -2$. Since $\lvert -2\rvert > 1$, the simulated voltages flip sign and double every step, though the real circuit is stable. The fast pole $-2$ needs $\lvert 1 - 2h\rvert < 1$, that is $h < 1$ s.
+</Solution>
+</WorkedExample>
+
+<WorkedExample title="Controllable or not?">
+(a) Is the RLC model above controllable from $v_s$? (b) Two identical RC branches ($RC = 1$ s) hang in parallel across the same source, giving $v_1^{\prime} = -v_1 + v_s$ and $v_2^{\prime} = -v_2 + v_s$. Is it controllable?
+
+<Solution>
+(a) $AB = (2, -3)$, so
+
+$$
+\mathcal C = \begin{bmatrix} 0 & 2 \\ 1 & -3 \end{bmatrix},\qquad \det\mathcal C = -2 \ne 0.
+$$
+
+Rank 2: the source voltage can steer $(v_C, i_L)$ anywhere.
+
+(b) $A = -I$, $B = (1, 1)$, so $AB = (-1, -1)$ and $\mathcal C = \begin{bmatrix} 1 & -1 \\ 1 & -1 \end{bmatrix}$ has rank 1. Not controllable. Physically, $v_1 - v_2$ obeys $(v_1 - v_2)^{\prime} = -(v_1 - v_2)$ whatever the source does. You can never make the two capacitors differ; $\operatorname{Col}\mathcal C$ is the line $v_1 = v_2$.
+</Solution>
+</WorkedExample>
+
+<Callout kind="ee" title="Where state-space models run">
+- **Control design.** Pole placement, LQR and Kalman filters are all computed from $A, B, C, D$. Motor drives, drones, inverters and disk-drive heads run these designs on microcontrollers as $\mathbf x_{k+1} = A_d\mathbf x_k + B_d\mathbf u_k$.
+- **Circuit simulation.** SPICE-like solvers turn a netlist into $\mathbf x^{\prime} = A\mathbf x + B\mathbf u$ and step it in time; the step-size limit you saw is why stiff circuits need implicit methods.
+- **Multi-input, multi-output systems.** Power grids, aircraft and chemical plants have many inputs and sensors. Transfer functions become matrices $G(s)$, but the state-space form stays exactly the same.
+</Callout>
+
+## Further reading
+
+- [VMLS ch. 9, linear dynamical systems](https://web.stanford.edu/~boyd/vmls/): state-space models with inputs, and simulation by matrix-vector products.
+- [Interactive Linear Algebra, Complex eigenvalues](https://textbooks.math.gatech.edu/ila/complex-eigenvalues.html): the rotation-scaling picture behind oscillating poles.
+- [MIT OCW 18.06SC, Strang](https://ocw.mit.edu/courses/18-06sc-linear-algebra-fall-2011/): differential equations $du/dt = Au$ and the matrix exponential $e^{At}$.

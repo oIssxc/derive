@@ -15,6 +15,7 @@ const PRESETS: Record<string, { label: string; M: Mat2; note: string }> = {
   rotation: { label: "Rotation", M: [0, -1, 1, 0], note: "A 90° rotation: Ax is always perpendicular to x. The eigenvalues are ±i, so there is no real eigenvector." },
 };
 
+const evenLabel = (v: number) => (v % 2 === 0 ? `${v}` : "");
 const f2 = (v: number) => (Math.abs(v) < 5e-3 ? "0" : v.toFixed(2).replace(/\.?0+$/, ""));
 
 /** Turn a unit vector x around the circle and watch Ax: where they line up, x is an eigenvector and |Ax| / |x| is the eigenvalue. */
@@ -60,7 +61,7 @@ export default function EigenExplorer({ preset = "distinct" }: { preset?: string
       }
     >
       <Mafs height={340} viewBox={{ x: [-5.5, 5.5], y: [-5.5, 5.5] }} preserveAspectRatio="contain" pan={false}>
-        <Coordinates.Cartesian subdivisions={false} />
+        <Coordinates.Cartesian subdivisions={false} xAxis={{ labels: evenLabel }} yAxis={{ labels: evenLabel }} />
         <Plot.Parametric xy={(t) => [Math.cos(t), Math.sin(t)]} domain={[0, 2 * Math.PI]} color={CX} weight={1} opacity={0.4} />
         <Plot.Parametric xy={(t) => apply2(M, [Math.cos(t), Math.sin(t)])} domain={[0, 2 * Math.PI]} color={CA} weight={1} opacity={0.4} />
         {reveal === "show" &&

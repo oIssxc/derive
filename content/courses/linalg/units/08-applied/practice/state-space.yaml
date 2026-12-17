@@ -1,0 +1,429 @@
+topic: linalg.state-space
+problems:
+  - id: linalg.state-space.p01
+    difficulty: 1
+    statement: 'Write the system $x_1^{\prime} = x_2$, $x_2^{\prime} = -6x_1 - 5x_2 + 2u$, $y = 3x_1 + u$ in the form $\mathbf x^{\prime} = A\mathbf x + Bu$, $y = C\mathbf x + Du$.'
+    hints:
+      - >-
+        Row $i$ of $A$ holds the coefficients of $x_1, x_2$ in the equation for $x_i^{\prime}$; the coefficient of $u$ goes in row $i$ of $B$.
+      - >-
+        The output equation gives $C$ (coefficients of the states) and $D$ (coefficient of $u$).
+    steps:
+      - math: 'A = \begin{bmatrix} 0 & 1 \\ -6 & -5 \end{bmatrix},\quad B = \begin{bmatrix} 0 \\ 2 \end{bmatrix}'
+        why: Copy the state equations row by row.
+        check:
+          type: matrix
+          op: map-matrix
+          vars: [x1, x2, u]
+          map: ['x2', '-6*x1 - 5*x2 + 2*u']
+          answer: [[0, 1, 0], [-6, -5, 2]]
+      - math: 'C = \begin{bmatrix} 3 & 0 \end{bmatrix},\quad D = 1'
+        why: The output reads $3x_1$ plus the input directly.
+        check:
+          type: matrix
+          op: map-matrix
+          vars: [x1, x2, u]
+          map: ['3*x1 + u']
+          answer: [[3, 0, 1]]
+    answer: '$A = \begin{bmatrix} 0 & 1 \\ -6 & -5 \end{bmatrix}$, $B = \begin{bmatrix} 0 \\ 2 \end{bmatrix}$, $C = \begin{bmatrix} 3 & 0 \end{bmatrix}$, $D = 1$.'
+    commonMistakes:
+      - >-
+        Putting the input coefficient $2$ inside $A$; $A$ only multiplies the states.
+      - >-
+        Setting $D = 0$ out of habit. Here the output contains $u$ directly, so $D = 1$.
+    verify:
+      type: multi
+      parts:
+        - type: matrix
+          op: map-matrix
+          vars: [x1, x2, u]
+          map: ['x2', '-6*x1 - 5*x2 + 2*u']
+          answer: [[0, 1, 0], [-6, -5, 2]]
+        - type: matrix
+          op: map-matrix
+          vars: [x1, x2, u]
+          map: ['3*x1 + u']
+          answer: [[3, 0, 1]]
+
+  - id: linalg.state-space.p02
+    difficulty: 1
+    statement: 'Is the continuous-time system $\mathbf x^{\prime} = A\mathbf x + Bu$ with $A = \begin{bmatrix} -2 & 3 \\ -3 & -2 \end{bmatrix}$ stable? Describe its free response.'
+    hints:
+      - >-
+        Stability depends only on the eigenvalues of $A$, not on $B$.
+      - >-
+        $\det(\lambda I - A) = (\lambda + 2)^2 + 9$.
+    steps:
+      - math: '(\lambda + 2)^2 + 9 = 0 \ \Rightarrow\ \lambda = -2 \pm 3i'
+        why: Characteristic equation of $A$.
+        check:
+          type: eigen
+          matrix: [[-2, 3], [-3, -2]]
+          eigenvalues: ['-2 + 3*I', '-2 - 3*I']
+      - math: '\operatorname{Re}\lambda = -2 < 0'
+        why: Both poles are in the left half-plane, so the system is stable.
+    answer: 'Stable: the poles are $-2 \pm 3i$. The free response is a decaying oscillation, like $e^{-2t}$ times sines and cosines of $3t$.'
+    commonMistakes:
+      - >-
+        Testing $\lvert\lambda\rvert < 1$. Here $\lvert\lambda\rvert = \sqrt{13} > 1$, but that is the discrete-time test; continuous time needs $\operatorname{Re}\lambda < 0$.
+      - >-
+        Thinking complex eigenvalues mean instability. They mean oscillation; the real part decides growth or decay.
+    verify:
+      type: eigen
+      matrix: [[-2, 3], [-3, -2]]
+      eigenvalues: ['-2 + 3*I', '-2 - 3*I']
+
+  - id: linalg.state-space.p03
+    difficulty: 1
+    statement: 'A digital filter updates its state by $\mathbf x_{k+1} = A\mathbf x_k + Bu_k$ with $A = \begin{bmatrix} 0.6 & 0.2 \\ 0.2 & 0.6 \end{bmatrix}$. Is it stable? Would the continuous-time system $\mathbf x^{\prime} = A\mathbf x$ with the same matrix be stable?'
+    hints:
+      - >-
+        Try the eigenvectors $(1, 1)$ and $(1, -1)$.
+      - >-
+        Discrete time needs $\lvert\lambda\rvert < 1$; continuous time needs $\operatorname{Re}\lambda < 0$.
+    steps:
+      - math: 'A(1, 1) = 0.8\,(1, 1),\qquad A(1, -1) = 0.4\,(1, -1)'
+        why: The eigenvalues are $0.8$ and $0.4$.
+        check:
+          type: eigen
+          matrix: [['3/5', '1/5'], ['1/5', '3/5']]
+          eigenvalues: ['4/5', '2/5']
+          eigenvectors: [{value: '4/5', vector: [1, 1]}, {value: '2/5', vector: [1, -1]}]
+      - math: '\lvert 0.8\rvert, \lvert 0.4\rvert < 1 \quad\text{but}\quad 0.8, 0.4 > 0'
+        why: Inside the unit circle, so the filter is stable. As a continuous system both eigenvalues are positive, so it would grow.
+    answer: 'The filter is stable (eigenvalues $0.8$ and $0.4$, both inside the unit circle). The continuous system $\mathbf x^{\prime} = A\mathbf x$ would be unstable, since both eigenvalues are positive.'
+    commonMistakes:
+      - >-
+        Using the same stability test for both kinds of system. The same matrix can be stable as a step map and unstable as a rate.
+    verify:
+      type: eigen
+      matrix: [['3/5', '1/5'], ['1/5', '3/5']]
+      eigenvalues: ['4/5', '2/5']
+      eigenvectors: [{value: '4/5', vector: [1, 1]}, {value: '2/5', vector: [1, -1]}]
+
+  - id: linalg.state-space.p04
+    difficulty: 2
+    statement: 'A current source $i_s$ drives a resistor $R = 0.5\ \Omega$, a capacitor $C = 1$ F and an inductor $L = 0.5$ H, all in parallel. With states $x_1 = v$ (the common voltage) and $x_2 = i_L$, KCL gives $Cv^{\prime} = i_s - v/R - i_L$ and the inductor gives $Li_L^{\prime} = v$. Find $A$, $B$, $C$, $D$ for output $y = i_L$, and the poles.'
+    hints:
+      - >-
+        Divide each equation by $C$ or $L$ so that the derivative stands alone.
+      - >-
+        $v/R = 2v$ and $1/L = 2$.
+    steps:
+      - math: 'v^{\prime} = -2v - i_L + i_s,\qquad i_L^{\prime} = 2v'
+        why: Substitute the component values.
+        check:
+          type: matrix
+          op: map-matrix
+          vars: [x1, x2, u]
+          map: ['-2*x1 - x2 + u', '2*x1']
+          answer: [[-2, -1, 1], [2, 0, 0]]
+      - math: 'A = \begin{bmatrix} -2 & -1 \\ 2 & 0 \end{bmatrix},\ B = \begin{bmatrix} 1 \\ 0 \end{bmatrix},\ C = \begin{bmatrix} 0 & 1 \end{bmatrix},\ D = 0'
+        why: Read the coefficients; the output is the second state.
+      - math: '\lambda^2 + 2\lambda + 2 = 0 \ \Rightarrow\ \lambda = -1 \pm i'
+        why: Trace $-2$, determinant $2$. Complex poles with negative real part give a damped ringing.
+        check:
+          type: eigen
+          matrix: [[-2, -1], [2, 0]]
+          eigenvalues: ['-1 + I', '-1 - I']
+    answer: '$A = \begin{bmatrix} -2 & -1 \\ 2 & 0 \end{bmatrix}$, $B = \begin{bmatrix} 1 \\ 0 \end{bmatrix}$, $C = \begin{bmatrix} 0 & 1 \end{bmatrix}$, $D = 0$; poles $-1 \pm i$ (stable, underdamped).'
+    commonMistakes:
+      - >-
+        Writing $v/R = 0.5v$; dividing by $R = 0.5$ doubles $v$.
+      - >-
+        Forgetting the minus sign on $i_L$ in KCL: the inductor current leaves the top node.
+    verify:
+      type: multi
+      parts:
+        - type: matrix
+          op: map-matrix
+          vars: [x1, x2, u]
+          map: ['-2*x1 - x2 + u', '2*x1']
+          answer: [[-2, -1, 1], [2, 0, 0]]
+        - type: eigen
+          matrix: [[-2, -1], [2, 0]]
+          eigenvalues: ['-1 + I', '-1 - I']
+
+  - id: linalg.state-space.p05
+    difficulty: 2
+    statement: 'Two tanks in cascade: tank 1 drains into tank 2, and tank 2 drains out. The levels obey $\mathbf x^{\prime} = A\mathbf x + Bu$ with $A = \begin{bmatrix} -1 & 0 \\ 1 & -2 \end{bmatrix}$. Is the system controllable if the pump $u$ feeds tank 1, so $B = (1, 0)$? If it feeds tank 2, so $B = (0, 1)$?'
+    hints:
+      - >-
+        Build $\mathcal C = \begin{bmatrix} B & AB \end{bmatrix}$ and find its rank.
+      - >-
+        Think about the plumbing: can water put into tank 2 ever reach tank 1?
+    steps:
+      - math: 'B = (1, 0):\ AB = (-1, 1),\quad \mathcal C = \begin{bmatrix} 1 & -1 \\ 0 & 1 \end{bmatrix},\ \operatorname{rank} 2'
+        why: The determinant is $1 \ne 0$, so this pair is controllable.
+        check:
+          type: matrix
+          op: equal
+          mats: {A: [[-1, 0], [1, -2]], B: [1, 0]}
+          expr: 'B.row_join(A*B).rank()'
+          answer: 2
+      - math: 'B = (0, 1):\ AB = (0, -2),\quad \mathcal C = \begin{bmatrix} 0 & 0 \\ 1 & -2 \end{bmatrix},\ \operatorname{rank} 1'
+        why: The first row is zero. The input never reaches $x_1$.
+        check:
+          type: matrix
+          op: equal
+          mats: {A: [[-1, 0], [1, -2]], B: [0, 1]}
+          expr: 'B.row_join(A*B).rank()'
+          answer: 1
+    answer: 'Feeding tank 1: $\operatorname{rank}\mathcal C = 2$, controllable. Feeding tank 2: $\operatorname{rank}\mathcal C = 1$, not controllable; the level of tank 1 just drains on its own.'
+    commonMistakes:
+      - >-
+        Writing $BA$ instead of $AB$; $B$ is a column, so $BA$ does not even have the right shape.
+      - >-
+        Concluding controllability from $B \ne \mathbf 0$; you need $n$ independent columns in $\mathcal C$.
+    verify:
+      type: multi
+      parts:
+        - type: matrix
+          op: equal
+          mats: {A: [[-1, 0], [1, -2]], B: [1, 0]}
+          expr: 'B.row_join(A*B).rank()'
+          answer: 2
+        - type: matrix
+          op: equal
+          mats: {A: [[-1, 0], [1, -2]], B: [0, 1]}
+          expr: 'B.row_join(A*B).rank()'
+          answer: 1
+
+  - id: linalg.state-space.p06
+    difficulty: 2
+    statement: 'Find the transfer function $G(s) = C(sI - A)^{-1}B + D$ for $A = \begin{bmatrix} 0 & 1 \\ -8 & -6 \end{bmatrix}$, $B = \begin{bmatrix} 0 \\ 1 \end{bmatrix}$, $C = \begin{bmatrix} 5 & 1 \end{bmatrix}$, $D = 0$. What are its poles?'
+    hints:
+      - >-
+        $sI - A = \begin{bmatrix} s & -1 \\ 8 & s + 6 \end{bmatrix}$; swap the diagonal, negate the off-diagonal, divide by the determinant.
+      - >-
+        $(sI - A)^{-1}B$ is the second column of the inverse.
+    steps:
+      - math: '\det(sI - A) = s(s + 6) + 8 = s^2 + 6s + 8 = (s + 2)(s + 4)'
+        why: This is the characteristic polynomial and the denominator of $G$.
+      - math: '(sI - A)^{-1}B = \frac{1}{s^2 + 6s + 8}\begin{bmatrix} 1 \\ s \end{bmatrix}'
+        why: Second column of $\dfrac{1}{\det}\begin{bmatrix} s + 6 & 1 \\ -8 & s \end{bmatrix}$.
+      - math: 'G(s) = \frac{5 + s}{s^2 + 6s + 8}'
+        why: Dot with $C = \begin{bmatrix} 5 & 1 \end{bmatrix}$.
+        check:
+          type: matrix
+          op: equal
+          mats: {A: [[0, 1], [-8, -6]], B: [0, 1], C: [[5, 1]]}
+          expr: 'C*(s*eye(2) - A).inv()*B'
+          answer: '(s + 5)/(s**2 + 6*s + 8)'
+    answer: '$G(s) = \dfrac{s + 5}{s^2 + 6s + 8}$, with poles $-2$ and $-4$ (the eigenvalues of $A$) and a zero at $-5$.'
+    commonMistakes:
+      - >-
+        Multiplying in the order $B(sI - A)^{-1}C$; only $C(sI - A)^{-1}B$ has compatible shapes and gives a $1 \times 1$ result.
+      - >-
+        Using $\det(A - sI)$ with the inverse of $sI - A$, which flips the sign of the off-diagonal entries.
+    verify:
+      type: multi
+      parts:
+        - type: matrix
+          op: equal
+          mats: {A: [[0, 1], [-8, -6]], B: [0, 1], C: [[5, 1]]}
+          expr: 'C*(s*eye(2) - A).inv()*B'
+          answer: '(s + 5)/(s**2 + 6*s + 8)'
+        - type: eigen
+          matrix: [[0, 1], [-8, -6]]
+          eigenvalues: [-2, -4]
+
+  - id: linalg.state-space.p07
+    difficulty: 2
+    statement: 'A circuit model $\mathbf x^{\prime} = A\mathbf x$ with $A = \begin{bmatrix} 0 & 1 \\ -10 & -11 \end{bmatrix}$ (time in ms) is simulated with forward Euler, $\mathbf x_{k+1} = (I + hA)\mathbf x_k$. Find the poles of $A$, the largest step $h$ for which the simulation is stable, and $A_d = I + hA$ with its eigenvalues for $h = 0.1$ ms.'
+    hints:
+      - >-
+        If $A\mathbf v = \lambda\mathbf v$ then $(I + hA)\mathbf v = (1 + h\lambda)\mathbf v$.
+      - >-
+        Each $1 + h\lambda$ must satisfy $\lvert 1 + h\lambda\rvert < 1$; the fast pole is the binding one.
+    steps:
+      - math: '\lambda^2 + 11\lambda + 10 = 0 \ \Rightarrow\ \lambda = -1,\ -10'
+        why: Trace $-11$, determinant $10$.
+        check:
+          type: eigen
+          matrix: [[0, 1], [-10, -11]]
+          eigenvalues: [-1, -10]
+      - math: '\lvert 1 - 10h\rvert < 1 \iff 0 < h < 0.2'
+        why: The pole $-1$ only needs $h < 2$; the pole $-10$ needs $h < 0.2$ ms.
+        check:
+          type: solve
+          var: h
+          equation: '1 - 10*h = -1'
+          solutions: ['1/5']
+      - math: 'A_d = \begin{bmatrix} 1 & 0.1 \\ -1 & -0.1 \end{bmatrix},\quad \lambda(A_d) = 0.9,\ 0'
+        why: $1 + 0.1(-1) = 0.9$ and $1 + 0.1(-10) = 0$, both inside the unit circle.
+        check:
+          type: eigen
+          matrix: [[1, '1/10'], [-1, '-1/10']]
+          eigenvalues: ['9/10', 0]
+    answer: 'Poles $-1$ and $-10$. The simulation is stable for $h < 0.2$ ms. At $h = 0.1$: $A_d = \begin{bmatrix} 1 & 0.1 \\ -1 & -0.1 \end{bmatrix}$ with eigenvalues $0.9$ and $0$.'
+    commonMistakes:
+      - >-
+        Basing the step on the slow pole $-1$ (giving $h < 2$); the fastest pole sets the limit.
+      - >-
+        Forgetting the identity and using $hA$ alone as the step matrix.
+    verify:
+      type: multi
+      parts:
+        - type: eigen
+          matrix: [[0, 1], [-10, -11]]
+          eigenvalues: [-1, -10]
+        - type: matrix
+          op: equal
+          mats: {A: [[0, 1], [-10, -11]]}
+          expr: 'eye(2) + A/10'
+          answer: [[1, '1/10'], [-1, '-1/10']]
+        - type: eigen
+          matrix: [[1, '1/10'], [-1, '-1/10']]
+          eigenvalues: ['9/10', 0]
+        - type: solve
+          var: h
+          equation: '1 - 10*h = -1'
+          solutions: ['1/5']
+
+  - id: linalg.state-space.p08
+    difficulty: 3
+    statement: 'A DC motor has $R = 3\ \Omega$, $L = 0.5$ H, $K = 0.5$ V·s/rad, $J = 0.125$ kg·m² and $b = 0.125$ N·m·s. With states $(i, \omega)$, $Li^{\prime} = v - Ri - K\omega$ and $J\omega^{\prime} = Ki - b\omega$. Find $A$ and $B$, the poles, the transfer function from $v$ to $\omega$, and the steady speed for $v = 6$ V.'
+    hints:
+      - >-
+        $R/L = 6$, $K/L = 1$, $K/J = 4$, $b/J = 1$, $1/L = 2$.
+      - >-
+        The DC gain is $G(0) = -CA^{-1}B$, or set $s = 0$ in $G(s)$.
+    steps:
+      - math: 'A = \begin{bmatrix} -6 & -1 \\ 4 & -1 \end{bmatrix},\quad B = \begin{bmatrix} 2 \\ 0 \end{bmatrix},\quad C = \begin{bmatrix} 0 & 1 \end{bmatrix}'
+        why: Divide the electrical equation by $L$ and the mechanical one by $J$.
+        check:
+          type: matrix
+          op: map-matrix
+          vars: [i, w, v]
+          map: ['(v - 3*i - w/2)*2', '(i/2 - w/8)*8']
+          answer: [[-6, -1, 2], [4, -1, 0]]
+      - math: '\det(sI - A) = (s + 6)(s + 1) + 4 = s^2 + 7s + 10,\quad \text{poles } -2,\ -5'
+        why: Stable and non-oscillating.
+        check:
+          type: eigen
+          matrix: [[-6, -1], [4, -1]]
+          eigenvalues: [-2, -5]
+      - math: 'G(s) = \frac{8}{s^2 + 7s + 10},\qquad G(0) = 0.8'
+        why: $(sI - A)^{-1}B$ has second entry $2 \cdot 4/\det$.
+        check:
+          type: matrix
+          op: equal
+          mats: {A: [[-6, -1], [4, -1]], B: [2, 0], C: [[0, 1]]}
+          expr: 'C*(s*eye(2) - A).inv()*B'
+          answer: '8/(s**2 + 7*s + 10)'
+      - math: '\omega_{ss} = 0.8 \times 6 = 4.8\ \text{rad/s}'
+        why: Check by physics. $Ki = b\omega$ gives $i = 1.2$ A, and $Ri + K\omega = 3.6 + 2.4 = 6$ V.
+        check:
+          type: value
+          expr: '-(Matrix([[0, 1]])*Matrix([[-6, -1], [4, -1]]).inv()*Matrix([2, 0]))[0]*6'
+          value: '24/5'
+    answer: '$A = \begin{bmatrix} -6 & -1 \\ 4 & -1 \end{bmatrix}$, $B = (2, 0)$; poles $-2$, $-5$; $G(s) = \dfrac{8}{s^2 + 7s + 10}$; steady speed $4.8$ rad/s.'
+    commonMistakes:
+      - >-
+        Giving back-emf the wrong sign; it opposes the applied voltage, so $-K/L$ appears in row 1.
+      - >-
+        Taking the DC gain as $CA^{-1}B$ without the minus sign, which gives a negative speed.
+    verify:
+      type: multi
+      parts:
+        - type: matrix
+          op: equal
+          mats: {A: [[-6, -1], [4, -1]], B: [2, 0], C: [[0, 1]]}
+          expr: 'C*(s*eye(2) - A).inv()*B'
+          answer: '8/(s**2 + 7*s + 10)'
+        - type: value
+          expr: '-(Matrix([[0, 1]])*Matrix([[-6, -1], [4, -1]]).inv()*Matrix([2, 0]))[0]*6'
+          value: '24/5'
+
+  - id: linalg.state-space.p09
+    difficulty: 3
+    statement: 'For $A = \begin{bmatrix} 0 & 1 \\ -2 & -3 \end{bmatrix}$ and $B = \begin{bmatrix} 1 \\ b \end{bmatrix}$, find every value of $b$ for which $(A, B)$ is not controllable, and explain what goes wrong using the eigenvectors of $A$.'
+    hints:
+      - >-
+        $AB = (b,\ -2 - 3b)$. Set $\det\begin{bmatrix} B & AB \end{bmatrix} = 0$.
+      - >-
+        The eigenvalues of $A$ are $-1$ and $-2$; find their eigenvectors and compare with $B$.
+    steps:
+      - math: '\det\begin{bmatrix} 1 & b \\ b & -2 - 3b \end{bmatrix} = -(b^2 + 3b + 2) = -(b + 1)(b + 2)'
+        why: The controllability matrix is singular exactly at its roots.
+        check:
+          type: solve
+          var: b
+          equation: 'Matrix([[1, b], [b, -2 - 3*b]]).det() = 0'
+          solutions: ['-1', '-2']
+      - math: 'b = -1:\ B = (1, -1) = \mathbf v_{-1};\qquad b = -2:\ B = (1, -2) = \mathbf v_{-2}'
+        why: When $B$ is an eigenvector, $AB = \lambda B$ stays on the same line, so $\mathcal C$ has rank 1 and the other mode is never excited.
+        check:
+          type: eigen
+          matrix: [[0, 1], [-2, -3]]
+          eigenvalues: [-1, -2]
+          eigenvectors: [{value: -1, vector: [1, -1]}, {value: -2, vector: [1, -2]}]
+    answer: '$b = -1$ or $b = -2$. Then $B$ is an eigenvector of $A$ (for $\lambda = -1$ or $-2$), so every $A^kB$ lies on that line and the input cannot move the state along the other eigenvector.'
+    commonMistakes:
+      - >-
+        Solving $b^2 + 3b + 2 = 0$ with a sign slip and reporting $b = 1, 2$.
+      - >-
+        Thinking that $B \ne \mathbf 0$ is enough; the direction of $B$ matters.
+    verify:
+      type: multi
+      parts:
+        - type: solve
+          var: b
+          equation: 'Matrix([[1, b], [b, -2 - 3*b]]).det() = 0'
+          solutions: ['-1', '-2']
+        - type: eigen
+          matrix: [[0, 1], [-2, -3]]
+          eigenvalues: [-1, -2]
+          eigenvectors: [{value: -1, vector: [1, -1]}, {value: -2, vector: [1, -2]}]
+
+  - id: linalg.state-space.p10
+    difficulty: 3
+    statement: 'A series RLC circuit has $R = 2\ \Omega$, $L = 1$ H, $C = 0.2$ F, states $(v_C, i_L)$ and input $v_s$. The output is the inductor voltage $v_L = v_s - Ri_L - v_C$. Find $A$, $B$, $C$, $D$, the transfer function $G(s) = C(sI - A)^{-1}B + D$, and its DC gain. Why does the DC gain make sense?'
+    hints:
+      - >-
+        $v_C^{\prime} = i_L/C = 5i_L$ and $i_L^{\prime} = (v_s - 2i_L - v_C)/L$.
+      - >-
+        The output involves $v_s$ directly, so $D \ne 0$.
+    steps:
+      - math: 'A = \begin{bmatrix} 0 & 5 \\ -1 & -2 \end{bmatrix},\ B = \begin{bmatrix} 0 \\ 1 \end{bmatrix},\ C = \begin{bmatrix} -1 & -2 \end{bmatrix},\ D = 1'
+        why: Read the state equations and the output equation.
+        check:
+          type: matrix
+          op: map-matrix
+          vars: [x1, x2, u]
+          map: ['5*x2', '-x1 - 2*x2 + u', '-x1 - 2*x2 + u']
+          answer: [[0, 5, 0], [-1, -2, 1], [-1, -2, 1]]
+      - math: '(sI - A)^{-1}B = \frac{1}{s^2 + 2s + 5}\begin{bmatrix} 5 \\ s \end{bmatrix}'
+        why: $\det(sI - A) = s(s + 2) + 5$; take the second column of the adjugate.
+      - math: 'G(s) = 1 - \frac{5 + 2s}{s^2 + 2s + 5} = \frac{s^2}{s^2 + 2s + 5}'
+        why: Apply $C$, then add $D = 1$.
+        check:
+          type: matrix
+          op: equal
+          mats: {A: [[0, 5], [-1, -2]], B: [0, 1], C: [[-1, -2]], D: [[1]]}
+          expr: 'C*(s*eye(2) - A).inv()*B + D'
+          answer: 's**2/(s**2 + 2*s + 5)'
+      - math: 'G(0) = 0'
+        why: At DC the inductor is a short circuit, so its voltage is $0$.
+        check:
+          type: value
+          expr: '1 - (Matrix([[-1, -2]])*Matrix([[0, 5], [-1, -2]]).inv()*Matrix([0, 1]))[0]'
+          value: '0'
+    answer: '$A = \begin{bmatrix} 0 & 5 \\ -1 & -2 \end{bmatrix}$, $B = (0, 1)$, $C = \begin{bmatrix} -1 & -2 \end{bmatrix}$, $D = 1$; $G(s) = \dfrac{s^2}{s^2 + 2s + 5}$ with poles $-1 \pm 2i$; DC gain $0$, because an inductor carries no voltage at steady DC.'
+    commonMistakes:
+      - >-
+        Dropping $D$ and reporting $G(s) = -(2s + 5)/(s^2 + 2s + 5)$, which has DC gain $-1$.
+      - >-
+        Writing $v_C^{\prime} = 0.2\,i_L$; the capacitor law is $Cv_C^{\prime} = i_L$, so the factor is $1/C = 5$.
+    verify:
+      type: multi
+      parts:
+        - type: matrix
+          op: equal
+          mats: {A: [[0, 5], [-1, -2]], B: [0, 1], C: [[-1, -2]], D: [[1]]}
+          expr: 'C*(s*eye(2) - A).inv()*B + D'
+          answer: 's**2/(s**2 + 2*s + 5)'
+        - type: value
+          expr: '1 - (Matrix([[-1, -2]])*Matrix([[0, 5], [-1, -2]]).inv()*Matrix([0, 1]))[0]'
+          value: '0'

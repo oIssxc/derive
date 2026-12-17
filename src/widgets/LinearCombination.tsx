@@ -14,6 +14,7 @@ const PRESETS: Record<string, { label: string; v1: Vec2; v2: Vec2; b: Vec2; note
   mixing: { label: "Color mixing", v1: [3, 1], v2: [1, 2], b: [5, 5], note: "Think of v₁ and v₂ as two recipes (amounts of two ingredients per batch). Which numbers of batches give the target amounts?" },
 };
 
+const evenLabel = (v: number) => (v % 2 === 0 ? `${v}` : "");
 const f2 = (v: number) => (Math.abs(v) < 5e-3 ? "0" : v.toFixed(2).replace(/\.?0+$/, ""));
 
 /** Linear combinations c1 v1 + c2 v2 drawn tip to tail: reach a target, and see why dependent vectors only span a line. */
@@ -72,7 +73,7 @@ export default function LinearCombination({ preset = "independent" }: { preset?:
       }
     >
       <Mafs height={340} viewBox={{ x: [-5, 6], y: [-4, 6] }} preserveAspectRatio="contain" pan={false}>
-        <Coordinates.Cartesian subdivisions={false} />
+        <Coordinates.Cartesian subdivisions={false} xAxis={{ labels: evenLabel }} yAxis={{ labels: evenLabel }} />
         {!exact && Math.hypot(...v1) > 1e-9 && <Line.ThroughPoints point1={[0, 0]} point2={v1} color="#9ca3af" style="dashed" />}
         <Vector tip={p1} color={C1} weight={3} opacity={0.85} />
         <Vector tail={p1} tip={sum} color={C2} weight={3} opacity={0.85} />

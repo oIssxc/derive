@@ -21,6 +21,7 @@ const STAGES = [
   { value: "3", label: "UΣVᵀx = Ax" },
 ] as const;
 
+const evenLabel = (v: number) => (v % 2 === 0 ? `${v}` : "");
 const f2 = (v: number) => (Math.abs(v) < 5e-3 ? "0" : v.toFixed(2));
 const mt = ([a, b, c, d]: Mat2) => `\\begin{bmatrix} ${f2(a)} & ${f2(b)} \\\\ ${f2(c)} & ${f2(d)} \\end{bmatrix}`;
 
@@ -67,7 +68,7 @@ export default function SvdExplorer({ preset = "general" }: { preset?: string })
       }
     >
       <Mafs height={340} viewBox={{ x: [-lim, lim], y: [-lim, lim] }} preserveAspectRatio="contain" pan={false}>
-        <Coordinates.Cartesian subdivisions={false} />
+        <Coordinates.Cartesian subdivisions={false} xAxis={{ labels: evenLabel }} yAxis={{ labels: evenLabel }} />
         <Polyline points={unitCircle()} color="#6b7280" weight={1} />
         <Polyline points={circ} color="var(--accent)" weight={2.5} />
         <Vector tip={map(v1)} color={C1} weight={3} />

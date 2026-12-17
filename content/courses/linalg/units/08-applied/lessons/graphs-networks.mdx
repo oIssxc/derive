@@ -1,8 +1,166 @@
 ---
 id: linalg.graphs-networks
 title: Graphs, incidence matrices and circuit analysis
-status: planned
+status: ready
 prerequisites:
   - linalg.dimension-rank
 estMinutes: 30
+description: Encode a network as an incidence matrix, read Kirchhoff's laws and loop currents off its four subspaces, and assemble the nodal equations G v = i that circuit simulators solve.
+summary:
+  - label: Incidence matrix (edge k from a to b)
+    tex: 'A_{ka} = -1,\quad A_{kb} = +1,\quad A\mathbf v = \text{potential rises along edges}'
+  - label: Rank of a connected graph
+    tex: '\operatorname{Nul} A = \operatorname{span}\{(1, \dots, 1)\},\qquad \operatorname{rank} A = n - 1'
+  - label: KCL and independent loops
+    tex: 'A^{\mathsf T}\mathbf y = \mathbf f,\qquad \dim \operatorname{Nul} A^{\mathsf T} = m - n + 1'
+  - label: Graph Laplacian
+    tex: 'L = A^{\mathsf T}A = D - W'
+  - label: Nodal analysis
+    tex: 'G = A^{\mathsf T}CA,\qquad G\mathbf v = \mathbf i\ \text{(ground one node)}'
 ---
+
+## A network is a matrix
+
+A circuit, a power grid, a pipe network and a road map all have the same skeleton: **nodes** joined by **edges**. Each edge gets a direction, chosen once, like the reference arrow you draw on a resistor before you know which way the current really goes. A negative current just means the flow runs against the arrow.
+
+Linear algebra turns this picture into one matrix. Say the graph has $n$ nodes and $m$ edges.
+
+<Definition term="Incidence matrix">
+The **incidence matrix** $A$ of a directed graph is the $m \times n$ matrix with one row per edge and one column per node. If edge $k$ runs from node $a$ to node $b$, row $k$ has $-1$ in column $a$, $+1$ in column $b$, and zeros elsewhere.
+</Definition>
+
+Take $n = 4$ nodes and $m = 5$ edges: $e_1: 1 \to 2$, $e_2: 1 \to 3$, $e_3: 2 \to 3$, $e_4: 2 \to 4$, $e_5: 3 \to 4$. Then
+
+$$
+A = \begin{bmatrix} -1 & 1 & 0 & 0 \\ -1 & 0 & 1 & 0 \\ 0 & -1 & 1 & 0 \\ 0 & -1 & 0 & 1 \\ 0 & 0 & -1 & 1 \end{bmatrix}.
+$$
+
+Every row has exactly one $-1$ and one $+1$. That simple pattern is what makes the four subspaces of $A$ so easy to read.
+
+## Potentials: the null space and the rank
+
+Let $\mathbf v = (v_1, \dots, v_n)$ list node potentials (voltages). Row $k$ of $A\mathbf v$ is $v_b - v_a$: the rise in potential along edge $k$. So $A$ turns node voltages into edge voltages.
+
+When is $A\mathbf v = \mathbf 0$? Every edge must join two nodes at equal potential. Walk along edges and the potential never changes, so in a **connected** graph every node has the same potential. The null space is the line of constant vectors:
+
+$$
+\operatorname{Nul} A = \operatorname{span}\{(1, 1, \dots, 1)\}.
+$$
+
+Physically: adding the same constant to every node voltage changes no voltage difference, so no current changes. That is why you are free to pick a **ground** node and call its voltage $0$. The rank theorem now gives the rank for free.
+
+<Theorem name="Rank of an incidence matrix">
+If the graph is connected, $\operatorname{rank} A = n - 1$. If it has $c$ separate connected pieces, $\operatorname{Nul} A$ has one constant vector per piece and $\operatorname{rank} A = n - c$.
+</Theorem>
+
+The column space $\operatorname{Col} A$ holds the edge-voltage vectors that come from some set of node potentials. Those are exactly the edge voltages that satisfy **KVL**: going around any closed loop, the rises add to zero.
+
+## Currents: KCL and the left null space
+
+Now let $\mathbf y = (y_1, \dots, y_m)$ list edge currents, positive in the arrow direction. Look at column $j$ of $A$: it has $+1$ for edges ending at node $j$ and $-1$ for edges starting there. So
+
+$$
+(A^{\mathsf T}\mathbf y)_j = (\text{current in at node } j) - (\text{current out at node } j).
+$$
+
+Kirchhoff's current law says the edges must deliver whatever an outside source draws from each node. Write $f_j$ for the current pulled out of node $j$ by external sources (negative if a source pushes current in). Then
+
+$$
+A^{\mathsf T}\mathbf y = \mathbf f.
+$$
+
+With no outside sources, $A^{\mathsf T}\mathbf y = \mathbf 0$: the allowed current patterns are the **left null space** $\operatorname{Nul} A^{\mathsf T}$. Its dimension is $m - \operatorname{rank} A = m - n + 1$.
+
+What do these vectors look like? Send one unit of current around a closed loop. At every node on the loop one unit comes in and one goes out, so KCL holds. In our example the loop $1 \to 2 \to 3 \to 1$ uses $e_1$ and $e_3$ forward and $e_2$ backward, giving $(1, -1, 1, 0, 0)$. The loop $2 \to 3 \to 4 \to 2$ gives $(0, 0, 1, -1, 1)$. There are $5 - 4 + 1 = 2$ independent loops, and these two form a basis: every current pattern obeying KCL is a combination of loop currents. That is the whole reason **mesh analysis** works and why it needs exactly $m - n + 1$ unknowns.
+
+Finally, $\operatorname{Row} A = \operatorname{Col} A^{\mathsf T}$ is the set of source vectors $\mathbf f$ that KCL can balance. It is orthogonal to $(1, \dots, 1)$, so its entries sum to zero: whatever current is drawn out somewhere must be pushed in somewhere else.
+
+<KeyIdea>For a connected graph with $n$ nodes and $m$ edges, the incidence matrix has rank $n - 1$. Its null space is the constant potentials (the freedom to choose ground), and its left null space is the loop currents, with dimension $m - n + 1$. Kirchhoff's two laws are statements about $\operatorname{Col} A$ and $\operatorname{Nul} A^{\mathsf T}$.</KeyIdea>
+
+## The graph Laplacian and nodal analysis
+
+Put the pieces in a row. Node voltages give edge voltages, Ohm's law gives edge currents, KCL balances them against sources:
+
+$$
+\mathbf v \xrightarrow{\ A\ } A\mathbf v \xrightarrow{\ -C\ } \mathbf y = -CA\mathbf v \xrightarrow{\ A^{\mathsf T}\ } A^{\mathsf T}\mathbf y = \mathbf f.
+$$
+
+Here $C$ is the diagonal matrix of edge conductances (in siemens). The minus sign says current flows downhill: from high potential to low, against the rise $A\mathbf v$. Write $\mathbf i = -\mathbf f$ for the currents **injected** into the nodes. Then
+
+$$
+A^{\mathsf T}CA\,\mathbf v = \mathbf i.
+$$
+
+<Definition term="Graph Laplacian and conductance matrix">
+The **Laplacian** of a graph is $L = A^{\mathsf T}A$. Its diagonal entry $L_{jj}$ is the degree of node $j$ (the number of edges touching it), and $L_{jk} = -1$ when nodes $j$ and $k$ are joined, $0$ otherwise: $L = D - W$. With conductances, $G = A^{\mathsf T}CA$ is the **nodal conductance matrix**: $G_{jj}$ is the total conductance touching node $j$ and $G_{jk}$ is minus the conductance between $j$ and $k$.
+</Definition>
+
+Notice that the signs in $A$ drop out of $L$ and $G$: reversing an edge flips a whole row of $A$, and $A^{\mathsf T}A$ does not see it. $L$ and $G$ are symmetric, each row sums to zero, and $\mathbf x^{\mathsf T}G\mathbf x = (A\mathbf x)^{\mathsf T}C(A\mathbf x) \ge 0$, so they are positive semidefinite.
+
+Because each row sums to zero, $G$ is singular: $G(1, \dots, 1) = \mathbf 0$, the same constant shift as before. Grounding a node fixes it. Set that node's voltage to $0$ and delete its row and column. For a connected graph the reduced matrix is symmetric positive definite, hence invertible, and $G\mathbf v = \mathbf i$ has exactly one solution. This is the system SPICE builds and solves.
+
+<Callout kind="tip" title="Habits for network matrices">
+- Check each row of $A$: exactly one $-1$ (start) and one $+1$ (end). Each row of $L$ or $G$ must sum to $0$.
+- Build $G$ by inspection: total conductance at a node on the diagonal, minus the conductance between two nodes off the diagonal. Then confirm against $A^{\mathsf T}CA$ on small cases.
+- Do not try to solve with the full $G$: it is singular. Ground one node first, then solve the $(n - 1) \times (n - 1)$ system.
+- Count before you compute: $n - 1$ node voltages for nodal analysis, $m - n + 1$ loop currents for mesh analysis. Some books flip the signs in $A$; the counts and subspaces do not change.
+</Callout>
+
+## Worked examples
+
+<WorkedExample title="Rank and loops of the example graph">
+For the 4-node, 5-edge graph above, find $\operatorname{rank} A$, a basis of $\operatorname{Nul} A$ and a basis of $\operatorname{Nul} A^{\mathsf T}$.
+
+<Solution>
+The graph is connected, so $\operatorname{Nul} A$ is spanned by $(1, 1, 1, 1)$ and $\operatorname{rank} A = 4 - 1 = 3$. Check one row: row 3 times $(1, 1, 1, 1)$ is $0 - 1 + 1 + 0 = 0$.
+
+$\operatorname{Nul} A^{\mathsf T}$ has dimension $5 - 3 = 2$. Use the loops $\mathbf y_1 = (1, -1, 1, 0, 0)$ and $\mathbf y_2 = (0, 0, 1, -1, 1)$. Check $A^{\mathsf T}\mathbf y_2$ node by node: at node 2, $e_3$ carries $1$ out and $e_4$ carries $-1$ out, a net of $0$; at node 3, $e_3$ brings $1$ in and $e_5$ takes $1$ out; at node 4, $e_4$ and $e_5$ bring in $-1 + 1 = 0$; node 1 is not touched. The two loops are independent because only $\mathbf y_2$ uses $e_5$.
+</Solution>
+</WorkedExample>
+
+<WorkedExample title="The Laplacian by inspection">
+Find $L = A^{\mathsf T}A$ for the same graph without multiplying matrices, and check one entry by multiplication.
+
+<Solution>
+The degrees are $2, 3, 3, 2$ (node 2 touches $e_1, e_3, e_4$). The joined pairs are $\{1,2\}, \{1,3\}, \{2,3\}, \{2,4\}, \{3,4\}$; nodes $1$ and $4$ are not joined. So
+
+$$
+L = \begin{bmatrix} 2 & -1 & -1 & 0 \\ -1 & 3 & -1 & -1 \\ -1 & -1 & 3 & -1 \\ 0 & -1 & -1 & 2 \end{bmatrix}.
+$$
+
+Check $L_{12}$: it is column 1 of $A$ dotted with column 2, which is $(-1, -1, 0, 0, 0) \cdot (1, 0, -1, -1, 0) = -1$. Every row sums to $0$, and $L$ has rank $3$, like $A$.
+</Solution>
+</WorkedExample>
+
+<WorkedExample title="Nodal analysis of a resistor network">
+Put conductances $2, 1, 1, 1, 2$ mS on edges $e_1, \dots, e_5$ of the same graph. A current source pushes $7$ mA into node 1 and takes it back out of node 4, which is grounded. Find the node voltages and the edge currents.
+
+<Solution>
+By inspection (or from $A^{\mathsf T}CA$), with conductances in mS,
+
+$$
+G = \begin{bmatrix} 3 & -2 & -1 & 0 \\ -2 & 4 & -1 & -1 \\ -1 & -1 & 4 & -2 \\ 0 & -1 & -2 & 3 \end{bmatrix}.
+$$
+
+Ground node 4: delete its row and column and set $\mathbf i = (7, 0, 0)$ mA.
+
+$$
+\begin{bmatrix} 3 & -2 & -1 \\ -2 & 4 & -1 \\ -1 & -1 & 4 \end{bmatrix}\begin{bmatrix} v_1 \\ v_2 \\ v_3 \end{bmatrix} = \begin{bmatrix} 7 \\ 0 \\ 0 \end{bmatrix}
+\quad\Longrightarrow\quad (v_1, v_2, v_3) = (5, 3, 2)\ \text{V}.
+$$
+
+Edge currents are conductance times the drop from start to end: $y_1 = 2(5 - 3) = 4$, $y_2 = 1(5 - 2) = 3$, $y_3 = 1(3 - 2) = 1$, $y_4 = 1(3 - 0) = 3$, $y_5 = 2(2 - 0) = 4$, all in mA. KCL check at node 2: $4$ in, $1 + 3$ out. At node 4: $3 + 4 = 7$ mA in, which leaves through the source. The input resistance seen by the source is $5\ \text{V}/7\ \text{mA} \approx 714\ \Omega$.
+</Solution>
+</WorkedExample>
+
+<Callout kind="ee" title="Where incidence matrices show up">
+- **Circuit simulators.** SPICE reads a netlist, which is an incidence matrix written as a list, and stamps each resistor into $G = A^{\mathsf T}CA$. Modified nodal analysis adds rows for voltage sources, but the core is the same symmetric system.
+- **Power grids.** The bus admittance matrix $Y_{\text{bus}}$ of a power system is $A^{\mathsf T}YA$ with complex line admittances. DC power flow solves a Laplacian system to estimate line flows from injections.
+- **Consensus and sensor networks.** The second-smallest eigenvalue of the Laplacian measures how well connected a network is. It sets how fast averaging (consensus) algorithms and diffusion converge, and it is zero exactly when the graph falls apart into pieces.
+</Callout>
+
+## Further reading
+
+- Gilbert Strang, [MIT OCW 18.06SC Linear Algebra](https://ocw.mit.edu/courses/18-06sc-linear-algebra-fall-2011/): the session on graphs, networks and incidence matrices, where $A^{\mathsf T}CA$ appears.
+- Boyd and Vandenberghe, [*VMLS* ch. 7, matrix examples (incidence matrix and networks)](https://web.stanford.edu/~boyd/vmls/): flow conservation, potentials and the Dirichlet energy.
+- Margalit and Rabinoff, *Interactive Linear Algebra*, [§2.9 The rank theorem](https://textbooks.math.gatech.edu/ila/rank-thm.html): the dimension count behind $n - 1$ and $m - n + 1$.

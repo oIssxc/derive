@@ -18,6 +18,7 @@ const PRESETS: Record<string, { label: string; M: Mat2; note: string }> = {
   general: { label: "General", M: [2, 1, 1, 2], note: "A symmetric matrix: it stretches along two perpendicular eigen-directions, here by 3 and by 1." },
 };
 
+const evenLabel = (v: number) => (v % 2 === 0 ? `${v}` : "");
 const f2 = (v: number) => (Math.abs(v) < 5e-3 ? "0" : v.toFixed(2).replace(/\.?0+$/, ""));
 
 /** A 2x2 matrix as a map of the plane: the grid, the unit square, the images of e1, e2, the determinant as signed area and the real eigen-directions. */
@@ -76,7 +77,7 @@ export default function MatrixTransform({ preset = "shear" }: { preset?: string 
       }
     >
       <Mafs height={340} viewBox={{ x: [-4, 4], y: [-4, 4] }} preserveAspectRatio="contain" pan={false}>
-        <Coordinates.Cartesian subdivisions={false} />
+        <Coordinates.Cartesian subdivisions={false} xAxis={{ labels: evenLabel }} yAxis={{ labels: evenLabel }} />
         {gridLines.map((k) => (
           <Plot.Parametric key={`v${k}`} xy={(t) => apply2(M, [k, t])} domain={[-6, 6]} color="#6b7280" weight={1} opacity={0.5} />
         ))}

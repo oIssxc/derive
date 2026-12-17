@@ -17,6 +17,7 @@ const PRESETS: Record<string, { label: string; M: Mat2; start: Vec2; note: strin
   spiralOut: { label: "Spiral out", M: rot(1.04, 20), start: [0.6, 0], note: "Complex eigenvalues with |λ| = 1.04 > 1: the orbit turns 20° per step and slowly grows." },
 };
 
+const evenLabel = (v: number) => (v % 2 === 0 ? `${v}` : "");
 const f2 = (v: number) => (Math.abs(v) < 5e-3 ? "0" : v.toFixed(2));
 
 /** Iterate x_{k+1} = A x_k from a draggable start. Eigenvalues predict the long-run behavior; eigen-lines show where orbits line up. */
@@ -61,7 +62,7 @@ export default function DynamicalSystem({ preset = "saddle" }: { preset?: string
       }
     >
       <Mafs height={340} viewBox={{ x: [-6, 6], y: [-6, 6] }} preserveAspectRatio="contain" pan={false}>
-        <Coordinates.Cartesian subdivisions={false} />
+        <Coordinates.Cartesian subdivisions={false} xAxis={{ labels: evenLabel }} yAxis={{ labels: evenLabel }} />
         {!e.complex && e.vectors.map(({ v }, k) => <Line.ThroughPoints key={k} point1={[0, 0]} point2={v} color="#C9A7FF" style="dashed" />)}
         <Polyline points={pts} color="var(--accent)" weight={1.5} />
         {pts.slice(1).map(([x, y], k) => (

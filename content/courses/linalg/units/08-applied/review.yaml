@@ -1,0 +1,504 @@
+unit: linalg.applied
+title: Applied and numerical linear algebra · mixed exam review
+problems:
+  - id: linalg.applied.review.r01
+    topic: linalg.matrix-norms-conditioning
+    difficulty: 1
+    statement: 'A curve fit leaves the residual vector $\mathbf r = (3, -4, 12)$ mV. Find $\lVert\mathbf r\rVert_1$, $\lVert\mathbf r\rVert_2$ and $\lVert\mathbf r\rVert_\infty$.'
+    hints:
+      - >-
+        The 1-norm adds absolute values; the infinity-norm takes the largest one.
+      - >-
+        $\lVert\mathbf r\rVert_2 = \sqrt{9 + 16 + 144}$.
+    steps:
+      - math: '\lVert\mathbf r\rVert_1 = 3 + 4 + 12 = 19,\qquad \lVert\mathbf r\rVert_\infty = 12'
+        why: Absolute values, then sum or maximum.
+        check:
+          type: value
+          expr: 'Abs(3) + Abs(-4) + Abs(12)'
+          value: '19'
+      - math: '\lVert\mathbf r\rVert_2 = \sqrt{169} = 13'
+        why: Square, add, take the root.
+        check:
+          type: value
+          expr: 'Matrix([3, -4, 12]).norm()'
+          value: '13'
+    answer: '$\lVert\mathbf r\rVert_1 = 19$ mV, $\lVert\mathbf r\rVert_2 = 13$ mV, $\lVert\mathbf r\rVert_\infty = 12$ mV.'
+    commonMistakes:
+      - >-
+        Adding signed entries for the 1-norm and getting $11$.
+      - >-
+        Forgetting the square root in the 2-norm and reporting $169$.
+    verify:
+      type: multi
+      parts:
+        - type: value
+          expr: 'Abs(3) + Abs(-4) + Abs(12)'
+          value: '19'
+        - type: value
+          expr: 'Matrix([3, -4, 12]).norm()'
+          value: '13'
+        - type: value
+          expr: 'Max(Abs(3), Abs(-4), Abs(12))'
+          value: '12'
+
+  - id: linalg.applied.review.r02
+    topic: linalg.graphs-networks
+    difficulty: 1
+    statement: 'A triangle network has edges $e_1: 1 \to 2$, $e_2: 2 \to 3$, $e_3: 1 \to 3$. Write the incidence matrix $A$ ($-1$ at the start node, $+1$ at the end), give $\operatorname{rank} A$ and a basis of $\operatorname{Nul} A$, and count the independent loops.'
+    hints:
+      - >-
+        One row per edge, one column per node.
+      - >-
+        For a connected graph, $\operatorname{rank} A = n - 1$ and the number of loops is $m - n + 1$.
+    steps:
+      - math: 'A = \begin{bmatrix} -1 & 1 & 0 \\ 0 & -1 & 1 \\ -1 & 0 & 1 \end{bmatrix}'
+        why: Row $k$ has $-1$ at the tail and $+1$ at the head of edge $k$.
+      - math: '\operatorname{Nul} A = \operatorname{span}\{(1, 1, 1)\},\quad \operatorname{rank} A = 2'
+        why: Equal node voltages give zero rise on every edge; the graph is connected, so that is the whole null space.
+        check:
+          type: matrix
+          op: basis
+          space: 'null'
+          A: [[-1, 1, 0], [0, -1, 1], [-1, 0, 1]]
+          answer: [[1, 1, 1]]
+      - math: 'm - n + 1 = 3 - 3 + 1 = 1'
+        why: >-
+          One independent loop, $(1, 1, -1)$: around by $e_1, e_2$ and back against $e_3$.
+        check:
+          type: matrix
+          op: basis
+          space: left-null
+          A: [[-1, 1, 0], [0, -1, 1], [-1, 0, 1]]
+          answer: [[1, 1, -1]]
+    answer: '$A = \begin{bmatrix} -1 & 1 & 0 \\ 0 & -1 & 1 \\ -1 & 0 & 1 \end{bmatrix}$, $\operatorname{rank} A = 2$, $\operatorname{Nul} A = \operatorname{span}\{(1, 1, 1)\}$, one independent loop.'
+    commonMistakes:
+      - >-
+        Expecting full rank $3$. The columns always add to zero, so a connected graph loses exactly one rank.
+      - >-
+        Putting the signs backwards in one row only; choose a convention and use it for every edge.
+    verify:
+      type: multi
+      parts:
+        - type: matrix
+          op: basis
+          space: 'null'
+          A: [[-1, 1, 0], [0, -1, 1], [-1, 0, 1]]
+          answer: [[1, 1, 1]]
+        - type: matrix
+          op: basis
+          space: left-null
+          A: [[-1, 1, 0], [0, -1, 1], [-1, 0, 1]]
+          answer: [[1, 1, -1]]
+
+  - id: linalg.applied.review.r03
+    topic: linalg.power-method
+    difficulty: 1
+    statement: 'A matrix has eigenvalues $6$, $-2$ and $1$. Which eigenvalue does the power method find, what is the convergence ratio, and how many steps are needed to shrink the eigenvector error by a factor of $10^{6}$?'
+    hints:
+      - >-
+        The ratio is $\lvert\lambda_2\rvert/\lvert\lambda_1\rvert$ with the two largest sizes.
+      - >-
+        Solve $(1/3)^k \le 10^{-6}$ with logarithms.
+    steps:
+      - math: '\lambda_1 = 6,\qquad \frac{\lvert -2\rvert}{6} = \frac13'
+        why: Sizes $6 > 2 > 1$.
+      - math: 'k \ge \frac{6}{\log_{10} 3} \approx 12.6 \ \Rightarrow\ k = 13'
+        why: Round up to a whole number of steps.
+        check:
+          type: value
+          expr: 'ceiling(6*log(10)/log(3))'
+          value: '13'
+    answer: 'It finds $\lambda_1 = 6$; the ratio is $\tfrac13$; about $13$ steps.'
+    commonMistakes:
+      - >-
+        Using $1/6$ as the ratio by picking the smallest eigenvalue instead of the second largest in size.
+      - >-
+        Rounding $12.6$ down to $12$; twelve steps are not quite enough.
+    verify:
+      type: value
+      expr: 'ceiling(6*log(10)/log(3))'
+      value: '13'
+
+  - id: linalg.applied.review.r04
+    topic: linalg.state-space
+    difficulty: 1
+    statement: 'A discrete-time controller has state update $\mathbf x_{k+1} = A\mathbf x_k + B u_k$ with $A = \begin{bmatrix} 0.5 & 1 \\ 0 & 1.2 \end{bmatrix}$. Is it stable?'
+    hints:
+      - >-
+        $A$ is triangular, so its eigenvalues are on the diagonal.
+      - >-
+        Discrete time needs $\lvert\lambda\rvert < 1$ for every eigenvalue.
+    steps:
+      - math: '\lambda = 0.5,\ 1.2'
+        why: Diagonal entries of a triangular matrix.
+        check:
+          type: eigen
+          matrix: [['1/2', 1], [0, '6/5']]
+          eigenvalues: ['1/2', '6/5']
+      - math: '\lvert 1.2\rvert > 1'
+        why: One mode grows by $20\%$ per step.
+    answer: 'Not stable: the eigenvalue $1.2$ lies outside the unit circle, so one mode grows like $1.2^k$.'
+    commonMistakes:
+      - >-
+        Using the continuous-time test: both eigenvalues are positive, but what matters here is $\lvert\lambda\rvert < 1$.
+      - >-
+        Being misled by the off-diagonal $1$; for a triangular matrix it does not change the eigenvalues.
+    verify:
+      type: eigen
+      matrix: [['1/2', 1], [0, '6/5']]
+      eigenvalues: ['1/2', '6/5']
+
+  - id: linalg.applied.review.r05
+    topic: linalg.iterative-methods
+    difficulty: 2
+    statement: 'Do two Jacobi sweeps for $5x + y = 7$, $x + 4y = 9$ starting from $(0, 0)$. The exact solution is $(1, 2)$.'
+    hints:
+      - >-
+        Jacobi: $x \leftarrow (7 - y)/5$ and $y \leftarrow (9 - x)/4$, both using the old values.
+      - >-
+        The first sweep gives $(1.4,\ 2.25)$.
+    steps:
+      - math: '\mathbf x^{(1)} = \left(\tfrac75,\ \tfrac94\right) = (1.4,\ 2.25)'
+        why: Old values are both $0$.
+        check:
+          type: matrix
+          op: equal
+          expr: 'Matrix([7/5, 9/4])'
+          answer: ['7/5', '9/4']
+      - math: '\mathbf x^{(2)} = \left(\tfrac{7 - 2.25}{5},\ \tfrac{9 - 1.4}{4}\right) = (0.95,\ 1.9)'
+        why: Each update uses only the previous sweep.
+        check:
+          type: matrix
+          op: equal
+          expr: 'Matrix([(7 - Rational(9, 4))/5, (9 - Rational(7, 5))/4])'
+          answer: ['19/20', '19/10']
+    answer: '$\mathbf x^{(1)} = (1.4, 2.25)$, $\mathbf x^{(2)} = (0.95, 1.9)$, closing in on $(1, 2)$.'
+    commonMistakes:
+      - >-
+        Using the new $x = 1.4$ in the same sweep's $y$ update; that is Gauss-Seidel, not Jacobi.
+      - >-
+        Dividing by the off-diagonal coefficient instead of the diagonal one.
+    verify:
+      type: matrix
+      op: equal
+      expr: 'Matrix([(7 - Rational(9, 4))/5, (9 - Rational(7, 5))/4])'
+      answer: ['19/20', '19/10']
+
+  - id: linalg.applied.review.r06
+    topic: linalg.matrix-norms-conditioning
+    difficulty: 2
+    statement: 'Two sensors are calibrated by solving $A\mathbf x = \mathbf b$ with $A = \begin{bmatrix} 2 & 1 \\ 1 & 1 \end{bmatrix}$. Find $\kappa_\infty(A)$. If the readings $\mathbf b$ have relative error up to $0.1\%$ in the $\infty$-norm, how large can the relative error in $\mathbf x$ be?'
+    hints:
+      - >-
+        $A^{-1} = \begin{bmatrix} 1 & -1 \\ -1 & 2 \end{bmatrix}$ since $\det A = 1$.
+      - >-
+        $\lVert A\rVert_\infty$ is the largest absolute row sum.
+    steps:
+      - math: '\lVert A\rVert_\infty = 3,\qquad \lVert A^{-1}\rVert_\infty = 3'
+        why: Row sums $3, 2$ and $2, 3$.
+        check:
+          type: matrix
+          op: inverse
+          A: [[2, 1], [1, 1]]
+          answer: [[1, -1], [-1, 2]]
+      - math: '\kappa_\infty(A) = 9,\qquad 9 \times 0.1\% = 0.9\%'
+        why: The relative error in $\mathbf x$ is at most $\kappa$ times the relative error in $\mathbf b$.
+        check:
+          type: value
+          expr: '3*3*Rational(1, 1000)'
+          value: '9/1000'
+    answer: '$\kappa_\infty(A) = 9$; the relative error in $\mathbf x$ can be up to $0.9\%$.'
+    commonMistakes:
+      - >-
+        Taking $\kappa = \lvert\det A\rvert = 1$; the determinant does not measure conditioning.
+      - >-
+        Using column sums for one factor and row sums for the other; use the same norm for $A$ and $A^{-1}$.
+    verify:
+      type: value
+      expr: 'Matrix([[2, 1], [1, 1]]).norm(oo)*Matrix([[2, 1], [1, 1]]).inv().norm(oo)'
+      value: '9'
+
+  - id: linalg.applied.review.r07
+    topic: linalg.graphs-networks
+    difficulty: 2
+    statement: 'A resistor network has nodes 1 and 2 plus ground. A $1$ S conductance joins node 1 to ground, $1$ S joins nodes 1 and 2, and $2$ S joins node 2 to ground. A $5$ A source feeds node 1. Build the nodal matrix $G$ by inspection and solve $G\mathbf v = \mathbf i$.'
+    hints:
+      - >-
+        Diagonal entry: total conductance touching the node. Off-diagonal: minus the conductance between the two nodes.
+      - >-
+        $\mathbf i = (5, 0)$.
+    steps:
+      - math: 'G = \begin{bmatrix} 2 & -1 \\ -1 & 3 \end{bmatrix}'
+        why: Node 1 touches $1 + 1$ S, node 2 touches $1 + 2$ S, and they share $1$ S.
+      - math: '\mathbf v = G^{-1}\mathbf i = \tfrac15\begin{bmatrix} 3 & 1 \\ 1 & 2 \end{bmatrix}\begin{bmatrix} 5 \\ 0 \end{bmatrix} = (3,\ 1)\ \text{V}'
+        why: $\det G = 5$.
+        check:
+          type: matrix
+          op: solve
+          A: [[2, -1], [-1, 3]]
+          b: [5, 0]
+          answer: [3, 1]
+    answer: '$G = \begin{bmatrix} 2 & -1 \\ -1 & 3 \end{bmatrix}$, $v_1 = 3$ V, $v_2 = 1$ V.'
+    commonMistakes:
+      - >-
+        Writing $+1$ off the diagonal; the coupling terms of a nodal matrix are negative.
+      - >-
+        Leaving the grounded conductance out of the diagonal entry.
+    verify:
+      type: matrix
+      op: solve
+      A: [[2, -1], [-1, 3]]
+      b: [5, 0]
+      answer: [3, 1]
+
+  - id: linalg.applied.review.r08
+    topic: linalg.state-space
+    difficulty: 2
+    statement: 'A lossless LC tank with $L = 1$ H and $C = 0.25$ F is driven by $v_s$. With states $(v_C, i_L)$, $v_C^{\prime} = i_L/C$ and $i_L^{\prime} = (v_s - v_C)/L$. Find $A$ and $B$, decide whether the free response decays, and check controllability.'
+    hints:
+      - >-
+        $1/C = 4$ and $1/L = 1$.
+      - >-
+        $\mathcal C = \begin{bmatrix} B & AB \end{bmatrix}$.
+    steps:
+      - math: 'A = \begin{bmatrix} 0 & 4 \\ -1 & 0 \end{bmatrix},\quad B = \begin{bmatrix} 0 \\ 1 \end{bmatrix}'
+        why: Read the coefficients of the state equations.
+        check:
+          type: matrix
+          op: map-matrix
+          vars: [x1, x2, u]
+          map: ['4*x2', '-x1 + u']
+          answer: [[0, 4, 0], [-1, 0, 1]]
+      - math: '\lambda^2 + 4 = 0 \ \Rightarrow\ \lambda = \pm 2i'
+        why: >-
+          Real part $0$: the tank rings forever at $2$ rad/s, so the free response does not decay.
+        check:
+          type: eigen
+          matrix: [[0, 4], [-1, 0]]
+          eigenvalues: ['2*I', '-2*I']
+      - math: '\mathcal C = \begin{bmatrix} 0 & 4 \\ 1 & 0 \end{bmatrix},\quad \det\mathcal C = -4 \ne 0'
+        why: Rank $2$, so the source can steer the tank to any state, for example to stop the ringing.
+        check:
+          type: matrix
+          op: equal
+          mats: {A: [[0, 4], [-1, 0]], B: [0, 1]}
+          expr: 'B.row_join(A*B).det()'
+          answer: -4
+    answer: '$A = \begin{bmatrix} 0 & 4 \\ -1 & 0 \end{bmatrix}$, $B = (0, 1)$; poles $\pm 2i$, so it oscillates without decaying (not asymptotically stable); controllable, since $\operatorname{rank}\begin{bmatrix} B & AB \end{bmatrix} = 2$.'
+    commonMistakes:
+      - >-
+        Calling it stable because nothing blows up. With $\operatorname{Re}\lambda = 0$ the state never returns to $\mathbf 0$.
+      - >-
+        Writing $v_C^{\prime} = C\,i_L$ instead of $i_L/C$.
+    verify:
+      type: multi
+      parts:
+        - type: eigen
+          matrix: [[0, 4], [-1, 0]]
+          eigenvalues: ['2*I', '-2*I']
+        - type: matrix
+          op: equal
+          mats: {A: [[0, 4], [-1, 0]], B: [0, 1]}
+          expr: 'B.row_join(A*B).rank()'
+          answer: 2
+
+  - id: linalg.applied.review.r09
+    topic: linalg.power-method
+    difficulty: 3
+    statement: 'For $A = \begin{bmatrix} 3 & 1 \\ 1 & 3 \end{bmatrix}$, compute $A\mathbf x_0$ and $A^2\mathbf x_0$ from $\mathbf x_0 = (1, 0)$, then the Rayleigh quotient of $A^2\mathbf x_0$. Compare it with the true dominant eigenvalue and explain the size of the error.'
+    hints:
+      - >-
+        The eigenvalues are $4$ and $2$, with eigenvectors $(1, 1)$ and $(1, -1)$.
+      - >-
+        $r(\mathbf x) = \mathbf x^{\mathsf T}A\mathbf x / \mathbf x^{\mathsf T}\mathbf x$.
+    steps:
+      - math: 'A\mathbf x_0 = (3, 1),\qquad A^2\mathbf x_0 = (10, 6)'
+        why: Two multiplications.
+        check:
+          type: matrix
+          op: equal
+          expr: 'Matrix([[3, 1], [1, 3]])**2*Matrix([1, 0])'
+          answer: [10, 6]
+      - math: 'r = \frac{(10, 6)\cdot(36, 28)}{100 + 36} = \frac{528}{136} = \frac{66}{17} \approx 3.882'
+        why: $A(10, 6) = (36, 28)$.
+        check:
+          type: value
+          expr: '(Matrix([[10, 6]])*Matrix([[3, 1], [1, 3]])*Matrix([10, 6]))[0]/136'
+          value: '66/17'
+      - math: '4 - \tfrac{66}{17} = \tfrac{2}{17} \approx 0.118'
+        why: For a symmetric matrix the Rayleigh error shrinks like $(\lambda_2/\lambda_1)^{2k} = (1/2)^{2k}$, much faster than the vector error.
+        check:
+          type: eigen
+          matrix: [[3, 1], [1, 3]]
+          eigenvalues: [4, 2]
+          eigenvectors: [{value: 4, vector: [1, 1]}]
+    answer: '$A\mathbf x_0 = (3, 1)$, $A^2\mathbf x_0 = (10, 6)$, $r = \tfrac{66}{17} \approx 3.882$, within $\tfrac{2}{17} \approx 0.118$ of $\lambda_1 = 4$. For a symmetric matrix the Rayleigh error falls like the square of the eigenvector error.'
+    commonMistakes:
+      - >-
+        Using a component ratio such as $36/10 = 3.6$ as the estimate; the Rayleigh quotient is more accurate.
+      - >-
+        Dividing by $\lVert\mathbf x\rVert$ instead of $\mathbf x^{\mathsf T}\mathbf x$.
+    verify:
+      type: value
+      expr: '(Matrix([[10, 6]])*Matrix([[3, 1], [1, 3]])*Matrix([10, 6]))[0]/136'
+      value: '66/17'
+
+  - id: linalg.applied.review.r10
+    topic: linalg.iterative-methods
+    difficulty: 3
+    statement: 'Two nodes of a resistor grid give $A = \begin{bmatrix} 4 & -1 \\ -1 & 4 \end{bmatrix}$. Find the Jacobi matrix $T_J = -D^{-1}(L + U)$ and the Gauss-Seidel matrix $T_{GS} = -(D + L)^{-1}U$ with their spectral radii, and estimate how many sweeps each needs to cut the error by $10^{6}$.'
+    hints:
+      - >-
+        $D = 4I$, $L$ holds the $-1$ below the diagonal and $U$ the $-1$ above.
+      - >-
+        Sweeps needed: $k \ge 6/\log_{10}(1/\rho)$.
+    steps:
+      - math: 'T_J = \begin{bmatrix} 0 & \tfrac14 \\ \tfrac14 & 0 \end{bmatrix},\quad \rho(T_J) = \tfrac14'
+        why: Eigenvalues $\pm\tfrac14$.
+        check:
+          type: eigen
+          matrix: [[0, '1/4'], ['1/4', 0]]
+          eigenvalues: ['1/4', '-1/4']
+      - math: 'T_{GS} = \begin{bmatrix} 0 & \tfrac14 \\ 0 & \tfrac1{16} \end{bmatrix},\quad \rho(T_{GS}) = \tfrac1{16}'
+        why: Triangular, so the eigenvalues are $0$ and $\tfrac1{16} = \rho(T_J)^2$.
+        check:
+          type: matrix
+          op: equal
+          mats: {Dg: [[4, 0], [0, 4]], Lw: [[0, 0], [-1, 0]], Up: [[0, -1], [0, 0]]}
+          expr: '-(Dg + Lw).inv()*Up'
+          answer: [[0, '1/4'], [0, '1/16']]
+      - math: 'k_J \ge \frac{6}{\log_{10}4} \approx 9.97 \Rightarrow 10,\qquad k_{GS} \ge \frac{6}{\log_{10}16} \approx 4.98 \Rightarrow 5'
+        why: Gauss-Seidel needs half as many sweeps here.
+        check:
+          type: value
+          expr: 'ceiling(6*log(10)/log(4))'
+          value: '10'
+    answer: '$T_J = \begin{bmatrix} 0 & \tfrac14 \\ \tfrac14 & 0 \end{bmatrix}$ with $\rho = \tfrac14$; $T_{GS} = \begin{bmatrix} 0 & \tfrac14 \\ 0 & \tfrac1{16} \end{bmatrix}$ with $\rho = \tfrac1{16}$; about $10$ Jacobi sweeps versus $5$ Gauss-Seidel sweeps.'
+    commonMistakes:
+      - >-
+        Dropping the minus sign in $T_J = -D^{-1}(L + U)$, which flips the signs of the entries (the spectral radius happens to survive, but the iteration does not).
+      - >-
+        Reading $\rho(T_{GS})$ off the off-diagonal entry $\tfrac14$; the eigenvalues of a triangular matrix are its diagonal entries.
+    verify:
+      type: multi
+      parts:
+        - type: matrix
+          op: equal
+          mats: {Dg: [[4, 0], [0, 4]], Lw: [[0, 0], [-1, 0]], Up: [[0, -1], [0, 0]]}
+          expr: '-(Dg + Lw).inv()*Up'
+          answer: [[0, '1/4'], [0, '1/16']]
+        - type: eigen
+          matrix: [[0, '1/4'], ['1/4', 0]]
+          eigenvalues: ['1/4', '-1/4']
+        - type: value
+          expr: 'ceiling(6*log(10)/log(16))'
+          value: '5'
+
+  - id: linalg.applied.review.r11
+    topic: linalg.state-space
+    difficulty: 3
+    statement: 'A two-stage RC ladder has $RC = 1$ s in each stage. With capacitor voltages $v_1, v_2$ as states, input $u$ and output $y = v_2$, the equations are $v_1^{\prime} = (u - v_1) - (v_1 - v_2)$ and $v_2^{\prime} = v_1 - v_2$. Find $A, B, C, D$, the transfer function, the poles and the DC gain.'
+    hints:
+      - >-
+        Expand: $v_1^{\prime} = -2v_1 + v_2 + u$.
+      - >-
+        $\det(sI - A) = (s + 2)(s + 1) - 1$.
+    steps:
+      - math: 'A = \begin{bmatrix} -2 & 1 \\ 1 & -1 \end{bmatrix},\ B = \begin{bmatrix} 1 \\ 0 \end{bmatrix},\ C = \begin{bmatrix} 0 & 1 \end{bmatrix},\ D = 0'
+        why: Copy the coefficients.
+        check:
+          type: matrix
+          op: map-matrix
+          vars: [x1, x2, u]
+          map: ['(u - x1) - (x1 - x2)', 'x1 - x2']
+          answer: [[-2, 1, 1], [1, -1, 0]]
+      - math: 'G(s) = C(sI - A)^{-1}B = \frac{1}{s^2 + 3s + 1}'
+        why: $(sI - A)^{-1}B$ is the first column of $\tfrac{1}{\det}\begin{bmatrix} s + 1 & 1 \\ 1 & s + 2 \end{bmatrix}$; $C$ picks its second entry, $1$.
+        check:
+          type: matrix
+          op: equal
+          mats: {A: [[-2, 1], [1, -1]], B: [1, 0], C: [[0, 1]]}
+          expr: 'C*(s*eye(2) - A).inv()*B'
+          answer: '1/(s**2 + 3*s + 1)'
+      - math: 's = \frac{-3 \pm \sqrt5}{2} \approx -0.382,\ -2.618,\qquad G(0) = 1'
+        why: Two real negative poles (stable, no ringing). At DC no current flows, so $v_2 = u$.
+        check:
+          type: eigen
+          matrix: [[-2, 1], [1, -1]]
+          eigenvalues: ['(-3 + sqrt(5))/2', '(-3 - sqrt(5))/2']
+    answer: '$A = \begin{bmatrix} -2 & 1 \\ 1 & -1 \end{bmatrix}$, $B = (1, 0)$, $C = \begin{bmatrix} 0 & 1 \end{bmatrix}$, $D = 0$; $G(s) = \dfrac{1}{s^2 + 3s + 1}$; poles $\tfrac{-3 \pm \sqrt5}{2}$; DC gain $1$.'
+    commonMistakes:
+      - >-
+        Treating the stages as independent and writing $A = -I$; the middle resistor couples them.
+      - >-
+        Concluding the poles are $-1$ and $-2$ from the diagonal of $A$; $A$ is not triangular.
+    verify:
+      type: multi
+      parts:
+        - type: matrix
+          op: equal
+          mats: {A: [[-2, 1], [1, -1]], B: [1, 0], C: [[0, 1]]}
+          expr: 'C*(s*eye(2) - A).inv()*B'
+          answer: '1/(s**2 + 3*s + 1)'
+        - type: eigen
+          matrix: [[-2, 1], [1, -1]]
+          eigenvalues: ['(-3 + sqrt(5))/2', '(-3 - sqrt(5))/2']
+        - type: value
+          expr: '-(Matrix([[0, 1]])*Matrix([[-2, 1], [1, -1]]).inv()*Matrix([1, 0]))[0]'
+          value: '1'
+
+  - id: linalg.applied.review.r12
+    topic: linalg.graphs-networks
+    difficulty: 3
+    statement: 'A square of $1\ \Omega$ resistors with one diagonal has edges $e_1: 1 \to 2$, $e_2: 2 \to 3$, $e_3: 3 \to 4$, $e_4: 4 \to 1$, $e_5: 1 \to 3$. Find the Laplacian $L = A^{\mathsf T}A$ and the number of independent loops. Then ground node 4, inject $1$ A at node 1, solve for $v_1, v_2, v_3$, and give the equivalent resistance between nodes 1 and 4.'
+    hints:
+      - >-
+        Diagonal of $L$: the degree of each node. Off-diagonal: $-1$ for each edge between two nodes.
+      - >-
+        Grounding node 4 deletes its row and column; solve the remaining $3 \times 3$ system with $\mathbf i = (1, 0, 0)$.
+    steps:
+      - math: 'L = \begin{bmatrix} 3 & -1 & -1 & -1 \\ -1 & 2 & -1 & 0 \\ -1 & -1 & 3 & -1 \\ -1 & 0 & -1 & 2 \end{bmatrix},\qquad m - n + 1 = 5 - 4 + 1 = 2'
+        why: Nodes 1 and 3 have degree 3, nodes 2 and 4 degree 2. Two independent loops (the two triangles).
+        check:
+          type: matrix
+          op: equal
+          mats: {A: [[-1, 1, 0, 0], [0, -1, 1, 0], [0, 0, -1, 1], [1, 0, 0, -1], [-1, 0, 1, 0]]}
+          expr: 'A.T*A'
+          answer: [[3, -1, -1, -1], [-1, 2, -1, 0], [-1, -1, 3, -1], [-1, 0, -1, 2]]
+      - math: '\begin{bmatrix} 3 & -1 & -1 \\ -1 & 2 & -1 \\ -1 & -1 & 3 \end{bmatrix}\mathbf v = \begin{bmatrix} 1 \\ 0 \\ 0 \end{bmatrix} \ \Rightarrow\ \mathbf v = \left(\tfrac58,\ \tfrac12,\ \tfrac38\right)\ \text{V}'
+        why: The grounded Laplacian is invertible.
+        check:
+          type: matrix
+          op: solve
+          A: [[3, -1, -1], [-1, 2, -1], [-1, -1, 3]]
+          b: [1, 0, 0]
+          answer: ['5/8', '1/2', '3/8']
+      - math: 'R_{14} = \frac{v_1 - v_4}{1\ \text{A}} = \tfrac58\ \Omega'
+        why: One ampere in, $\tfrac58$ V across.
+        check:
+          type: value
+          expr: 'Matrix([[3, -1, -1], [-1, 2, -1], [-1, -1, 3]]).inv()[0, 0]'
+          value: '5/8'
+    answer: '$L = \begin{bmatrix} 3 & -1 & -1 & -1 \\ -1 & 2 & -1 & 0 \\ -1 & -1 & 3 & -1 \\ -1 & 0 & -1 & 2 \end{bmatrix}$, $2$ independent loops; $\mathbf v = (\tfrac58, \tfrac12, \tfrac38)$ V; $R_{14} = \tfrac58\ \Omega$.'
+    commonMistakes:
+      - >-
+        Trying to solve with the full $4 \times 4$ Laplacian, which is singular because $(1, 1, 1, 1)$ is in its null space.
+      - >-
+        Forgetting the diagonal edge $e_5$ when counting degrees.
+    verify:
+      type: multi
+      parts:
+        - type: matrix
+          op: equal
+          mats: {A: [[-1, 1, 0, 0], [0, -1, 1, 0], [0, 0, -1, 1], [1, 0, 0, -1], [-1, 0, 1, 0]]}
+          expr: 'A.T*A'
+          answer: [[3, -1, -1, -1], [-1, 2, -1, 0], [-1, -1, 3, -1], [-1, 0, -1, 2]]
+        - type: matrix
+          op: solve
+          A: [[3, -1, -1], [-1, 2, -1], [-1, -1, 3]]
+          b: [1, 0, 0]
+          answer: ['5/8', '1/2', '3/8']
+        - type: value
+          expr: 'Matrix([[3, -1, -1], [-1, 2, -1], [-1, -1, 3]]).inv()[0, 0]'
+          value: '5/8'
