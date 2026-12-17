@@ -1,8 +1,183 @@
 ---
 id: linalg.least-squares-applications
 title: "Least-squares applications: fitting and calibration"
-status: planned
+status: ready
 prerequisites:
   - linalg.least-squares
 estMinutes: 30
+description: Turn calibration, curve fitting, position finding and model identification into one recipe, a design matrix plus the normal equations, as long as the model is linear in its unknown parameters.
+summary:
+  - label: Linear model
+    tex: 'y \approx \beta_0 f_0(x) + \beta_1 f_1(x) + \cdots + \beta_p f_p(x)'
+  - label: Design matrix
+    tex: 'X_{kj} = f_j(x_k),\qquad X\boldsymbol\beta \approx \mathbf y'
+  - label: Best parameters
+    tex: 'X^{\mathsf T}X\,\hat{\boldsymbol\beta} = X^{\mathsf T}\mathbf y'
+  - label: Straight line
+    tex: 'X = \begin{bmatrix} 1 & x_1 \\ \vdots & \vdots \\ 1 & x_m \end{bmatrix},\qquad \hat y = \hat\beta_0 + \hat\beta_1 x'
+  - label: Linearize first
+    tex: 'v = V_0e^{-t/\tau} \;\Rightarrow\; \ln v = \ln V_0 - \tfrac1\tau\, t'
 ---
+
+## One recipe for many problems
+
+The last lesson solved $A\mathbf x \approx \mathbf b$ in the abstract. In the lab the problem never arrives in that form. It arrives as a table of readings and a model with a few unknown constants: a sensor's gain and offset, the coefficients of a curve, the coordinates of a receiver, the pole of a system. This lesson is about the translation step: how to turn each of those into $X\boldsymbol\beta \approx \mathbf y$ so the normal equations can do the rest.
+
+The key requirement is that the model be **linear in the parameters**. The model may be curved in $x$; that does not matter.
+
+<Definition term="Linear least-squares model">
+A model $y = \beta_0 f_0(x) + \beta_1 f_1(x) + \cdots + \beta_p f_p(x)$, where the $f_j$ are known functions and the $\beta_j$ are unknown numbers. Given data $(x_1, y_1), \dots, (x_m, y_m)$, the **design matrix** $X$ has entry $X_{kj} = f_j(x_k)$: one row per measurement, one column per parameter. The **observation vector** is $\mathbf y = (y_1, \dots, y_m)$.
+</Definition>
+
+Row $k$ of $X\boldsymbol\beta \approx \mathbf y$ says "the model at $x_k$ should match reading $y_k$". With more readings than parameters, that system is inconsistent, and the least-squares parameters solve
+
+$$
+X^{\mathsf T}X\,\hat{\boldsymbol\beta} = X^{\mathsf T}\mathbf y.
+$$
+
+So $y = \beta_0 + \beta_1x + \beta_2x^2$ is a linear model (columns $1$, $x$, $x^2$), and so is $y = \beta_0 + \beta_1\cos\omega t + \beta_2\sin\omega t$ with $\omega$ known. But $y = \beta_0 e^{-\beta_1 t}$ is not: $\beta_1$ sits inside the exponential.
+
+<KeyIdea>
+Least-squares fitting is always the same three moves. Write the model as a combination of known functions with unknown weights. Evaluate each function at each data point to build the columns of $X$. Solve $X^{\mathsf T}X\hat{\boldsymbol\beta} = X^{\mathsf T}\mathbf y$. All the engineering is in the first move.
+</KeyIdea>
+
+## Sensor calibration and curve fitting
+
+A sensor that is linear over its range obeys $V = \beta_0 + \beta_1 T$: $\beta_1$ is the **gain** (sensitivity) and $\beta_0$ the **offset**. Read the output at several known reference inputs, fit the line, and then invert it in the field: $T = (V - \hat\beta_0)/\hat\beta_1$.
+
+For a line, $X^{\mathsf T}X = \begin{bmatrix} m & \sum x_k \\ \sum x_k & \sum x_k^2 \end{bmatrix}$. If the $x_k$ are **centered** (they add to zero), the off-diagonal entries vanish, the two columns of $X$ are orthogonal, and each parameter is a one-line division. Shifting and rescaling $x$ before fitting is a cheap trick worth using whenever the readings are evenly spaced.
+
+Drag the points below, or switch presets. The intercept and slope of the best line come straight from the normal equations, and no hand-placed line gets a smaller sum of squared residuals.
+
+<LeastSquaresFit preset="sensor" />
+
+For curved data, add columns. A parabola needs columns $1$, $x$, $x^2$; a cubic adds $x^3$. Each new column can only lower the residual, so a model with as many parameters as points fits perfectly and usually means nothing. Prefer the simplest model the physics supports.
+
+Some nonlinear models become linear after a change of variable. An RC discharge $v = V_0e^{-t/\tau}$ is not linear in $\tau$, but $\ln v = \ln V_0 - t/\tau$ is a straight line in $t$ with intercept $\ln V_0$ and slope $-1/\tau$. Fit the line to $(t_k, \ln v_k)$. The answer minimizes the error in $\ln v$, not in $v$, which weights the small late readings more, but it is usually close and needs no iteration.
+
+## Position finding: linearize, then fit
+
+A receiver at unknown $(x, y)$ measures its distance $r_i$ to anchors at known points $(a_i, b_i)$: radio beacons, ultrasonic transmitters, or (in 3D, with a clock term) GPS satellites. Each range gives a circle,
+
+$$
+(x - a_i)^2 + (y - b_i)^2 = r_i^2,
+$$
+
+which is quadratic in the unknowns. But every circle has the same $x^2 + y^2$. Subtract the first equation from each of the others and those terms cancel:
+
+$$
+2(a_i - a_1)\,x + 2(b_i - b_1)\,y = r_1^2 - r_i^2 + (a_i^2 + b_i^2) - (a_1^2 + b_1^2).
+$$
+
+Those are linear equations. With $n$ anchors you get $n - 1$ of them for two unknowns, so four or more anchors give an overdetermined system, and noisy ranges make it inconsistent. Least squares picks the compromise position.
+
+## System identification
+
+Control design starts with a model of the plant. A first-order discrete-time model says the next output depends on the current output and input:
+
+$$
+y_{k+1} = a\,y_k + b\,u_k.
+$$
+
+The unknowns are $a$ and $b$, and the model is linear in them. Each logged step $k$ gives one row $[\,y_k \ \ u_k\,]$ of $X$ and one entry $y_{k+1}$ of the observation vector. Fit, and read off the pole $a$ (how fast the plant settles) and the DC gain $b/(1-a)$ (the steady output per unit input). Longer models, with $y_{k-1}$ and $u_{k-1}$ terms, just add columns.
+
+<Callout kind="tip" title="Habits for fitting problems">
+- Write the model with the parameters showing before you touch the data. Each parameter becomes a column of $X$; each reading becomes a row.
+- Do not forget the column of ones when the model has an offset. Leave it out only when the physics forces the curve through the origin.
+- Center and scale $x$ when you can: orthogonal columns make the normal equations diagonal and keep numbers small.
+- After fitting, look at the residuals. Random signs mean the model is fine; a smooth pattern (all positive in the middle, negative at the ends) means a term is missing.
+</Callout>
+
+## Worked examples
+
+<WorkedExample title="Calibrating a temperature sensor">
+A temperature sensor is read at five reference temperatures:
+
+| $T$ (°C) | 0 | 20 | 40 | 60 | 80 |
+| --- | --- | --- | --- | --- | --- |
+| $V$ (V) | 0.52 | 0.88 | 1.31 | 1.69 | 2.10 |
+
+Fit $V = \beta_0 + \beta_1T$. Then the sensor reads $1.50$ V in the field; what is the temperature?
+
+<Solution>
+Center and scale first: $s = (T - 40)/20$ takes the values $-2, -1, 0, 1, 2$. Fit $V = c_0 + c_1s$. The columns $(1, 1, 1, 1, 1)$ and $(-2, -1, 0, 1, 2)$ are orthogonal, so
+
+$$
+X^{\mathsf T}X = \begin{bmatrix} 5 & 0 \\ 0 & 10 \end{bmatrix}, \qquad X^{\mathsf T}\mathbf V = \begin{bmatrix} 6.50 \\ 3.97 \end{bmatrix},
+$$
+
+giving $\hat c_0 = 1.30$ and $\hat c_1 = 0.397$. Substitute $s = (T - 40)/20$ back:
+
+$$
+\hat V = 1.30 + 0.397\cdot\frac{T - 40}{20} = 0.506 + 0.01985\,T.
+$$
+
+The gain is $19.85$ mV/°C and the offset is $0.506$ V. The residuals are $(0.014, -0.023, 0.010, -0.007, 0.006)$ V, small with mixed signs, so the straight-line model is fine. In the field, $T = (1.50 - 0.506)/0.01985 \approx 50.1$ °C.
+</Solution>
+</WorkedExample>
+
+<WorkedExample title="Fitting a parabola">
+Fit $y = \beta_0 + \beta_1t + \beta_2t^2$ to the points $(-1, 5)$, $(0, 2)$, $(1, 1)$, $(2, 4)$.
+
+<Solution>
+The design matrix has columns $1$, $t$, $t^2$:
+
+$$
+X = \begin{bmatrix} 1 & -1 & 1 \\ 1 & 0 & 0 \\ 1 & 1 & 1 \\ 1 & 2 & 4 \end{bmatrix}, \qquad X^{\mathsf T}X = \begin{bmatrix} 4 & 2 & 6 \\ 2 & 6 & 8 \\ 6 & 8 & 18 \end{bmatrix}, \qquad X^{\mathsf T}\mathbf y = \begin{bmatrix} 12 \\ 4 \\ 22 \end{bmatrix}.
+$$
+
+Solving the $3 \times 3$ system gives $\hat{\boldsymbol\beta} = (1.7, -1.9, 1.5)$, so $\hat y = 1.7 - 1.9t + 1.5t^2$. The fitted values are $(5.1, 1.7, 1.3, 3.9)$ and the residuals $(-0.1, 0.3, -0.3, 0.1)$. Check: the residuals add to $0$ (orthogonal to the ones column) and $0.1 + 0 - 0.3 + 0.2 = 0$ (orthogonal to the $t$ column).
+</Solution>
+</WorkedExample>
+
+<WorkedExample title="Locating a tag from four range readings">
+Four beacons sit at the corners of a $10$ m square: $(0, 0)$, $(10, 0)$, $(0, 10)$, $(10, 10)$. A tag measures ranges whose squares are $r_1^2 = 26$, $r_2^2 = 64$, $r_3^2 = 44$, $r_4^2 = 86$ (m²), that is $r \approx 5.10, 8.00, 6.63, 9.27$ m. Estimate its position.
+
+<Solution>
+Subtract the first circle equation from the others, using $a_1 = b_1 = 0$:
+
+$$
+20x = 26 - 64 + 100 = 62, \qquad 20y = 26 - 44 + 100 = 82, \qquad 20x + 20y = 26 - 86 + 200 = 140.
+$$
+
+Divide by $20$: $x = 3.1$, $y = 4.1$, $x + y = 7$. These disagree ($3.1 + 4.1 = 7.2$). With $X = \begin{bmatrix} 1 & 0 \\ 0 & 1 \\ 1 & 1 \end{bmatrix}$ and $\mathbf d = (3.1, 4.1, 7)$:
+
+$$
+X^{\mathsf T}X = \begin{bmatrix} 2 & 1 \\ 1 & 2 \end{bmatrix}, \qquad X^{\mathsf T}\mathbf d = \begin{bmatrix} 10.1 \\ 11.1 \end{bmatrix}, \qquad \begin{bmatrix} \hat x \\ \hat y \end{bmatrix} = \frac13\begin{bmatrix} 2 & -1 \\ -1 & 2 \end{bmatrix}\begin{bmatrix} 10.1 \\ 11.1 \end{bmatrix} = \begin{bmatrix} 91/30 \\ 121/30 \end{bmatrix} \approx \begin{bmatrix} 3.03 \\ 4.03 \end{bmatrix}.
+$$
+
+The tag is at about $(3.03, 4.03)$ m. The disagreement of $0.2$ is split three ways, as in the meter example of the last lesson.
+</Solution>
+</WorkedExample>
+
+<WorkedExample title="Identifying a first-order plant">
+A heater is driven with a unit step, $u_k = 1$, and the temperature rise is logged as $y_0, \dots, y_4 = 0, 2, 3, 3.5, 3.8$. Fit $y_{k+1} = a\,y_k + b\,u_k$ and find the DC gain.
+
+<Solution>
+Each step $k = 0, 1, 2, 3$ gives a row $[\,y_k \ \ 1\,]$ and a target $y_{k+1}$:
+
+$$
+X = \begin{bmatrix} 0 & 1 \\ 2 & 1 \\ 3 & 1 \\ 3.5 & 1 \end{bmatrix}, \qquad \mathbf y = \begin{bmatrix} 2 \\ 3 \\ 3.5 \\ 3.8 \end{bmatrix}, \qquad X^{\mathsf T}X = \begin{bmatrix} 25.25 & 8.5 \\ 8.5 & 4 \end{bmatrix}, \qquad X^{\mathsf T}\mathbf y = \begin{bmatrix} 29.8 \\ 12.3 \end{bmatrix}.
+$$
+
+The determinant is $101 - 72.25 = 28.75$, so
+
+$$
+\hat a = \frac{4(29.8) - 8.5(12.3)}{28.75} = \frac{14.65}{28.75} \approx 0.510, \qquad \hat b = \frac{25.25(12.3) - 8.5(29.8)}{28.75} = \frac{57.275}{28.75} \approx 1.992.
+$$
+
+The pole is $\hat a \approx 0.51$: each step closes about half of the remaining gap. The DC gain is $\hat b/(1 - \hat a) \approx 1.9922/0.4904 \approx 4.06$, so the temperature should settle about $4.06$ above where it started.
+</Solution>
+</WorkedExample>
+
+<Callout kind="ee" title="Where fitting shows up in EE practice">
+- **Production calibration.** Every ADC, current-sense amplifier and pressure sensor on a line is measured at a few known inputs; the fitted gain and offset are burned into memory and applied to every later reading.
+- **GPS and indoor positioning.** Receivers linearize the range equations around a current guess and solve a least-squares problem each update, with an extra unknown for the receiver clock error.
+- **Plant models for control.** Fitting $y_{k+1} = ay_k + bu_k$ (or a longer ARX model) to logged step data is the standard first step before tuning a PID loop or designing a digital controller.
+</Callout>
+
+## Further reading
+
+- Margalit and Rabinoff, *Interactive Linear Algebra*, [§6.5 The method of least squares](https://textbooks.math.gatech.edu/ila/least-squares.html): best-fit lines, parabolas and other curves.
+- Boyd and Vandenberghe, [*VMLS* ch. 13, least-squares data fitting](https://web.stanford.edu/~boyd/vmls/): fitting with basis functions, validation, and time-series (auto-regressive) models.
+- Gilbert Strang, [MIT OCW 18.06SC Linear Algebra](https://ocw.mit.edu/courses/18-06sc-linear-algebra-fall-2011/): the session on least-squares approximations and fitting a line to data.

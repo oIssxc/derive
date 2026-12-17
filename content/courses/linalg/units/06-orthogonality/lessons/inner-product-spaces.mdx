@@ -1,8 +1,203 @@
 ---
 id: linalg.inner-product-spaces
 title: Inner product spaces and Fourier approximation
-status: planned
+status: ready
 prerequisites:
   - linalg.orthogonal-projections
 estMinutes: 30
+description: Give functions and signals an inner product, so that length, angle, orthogonal sinusoids and best approximation carry over from R^n, and see Fourier series as an orthogonal projection.
+summary:
+  - label: Function inner product
+    tex: '\langle f, g \rangle = \int_a^b f(t)\,g(t)\,dt,\qquad \lVert f \rVert = \sqrt{\langle f, f \rangle}'
+  - label: Orthogonal sinusoids
+    tex: '\int_{-\pi}^{\pi} \sin mx \sin nx\,dx = \int_{-\pi}^{\pi} \cos mx \cos nx\,dx = 0 \ (m \ne n),\quad \int_{-\pi}^{\pi} \sin mx\cos nx\,dx = 0'
+  - label: Best approximation
+    tex: '\hat f = \sum_j \frac{\langle f, g_j \rangle}{\langle g_j, g_j \rangle}\, g_j \quad (g_j \text{ orthogonal})'
+  - label: Fourier coefficients
+    tex: 'a_0 = \frac{1}{2\pi}\int_{-\pi}^{\pi} f,\quad a_n = \frac1\pi\int_{-\pi}^{\pi} f\cos nx,\quad b_n = \frac1\pi\int_{-\pi}^{\pi} f\sin nx'
+  - label: Correlation
+    tex: '\rho = \cos\theta = \frac{\langle f, g \rangle}{\lVert f \rVert\,\lVert g \rVert}'
 ---
+
+## From sample vectors to functions
+
+Everything in this unit so far was built from one operation, the dot product. Length, angle, orthogonal bases, projection and least squares all came from it. So any other space that has a product with the same rules gets all of that geometry for free.
+
+The space EE students care about most is the space of signals. Sample a signal $f(t)$ at $N$ points spaced $\Delta t$ apart and you get a vector in $\mathbb R^N$. The dot product of two such sample vectors, times $\Delta t$, is
+
+$$
+\sum_{k} f(t_k)\,g(t_k)\,\Delta t \;\longrightarrow\; \int_a^b f(t)\,g(t)\,dt
+$$
+
+as the samples get denser. That integral is the dot product of two functions.
+
+<Definition term="Inner product space">
+An **inner product** on a vector space $V$ assigns a real number $\langle \mathbf u, \mathbf v \rangle$ to each pair of vectors, so that for all $\mathbf u, \mathbf v, \mathbf w$ in $V$ and scalars $c$:
+
+1. $\langle \mathbf u, \mathbf v \rangle = \langle \mathbf v, \mathbf u \rangle$;
+2. $\langle \mathbf u + \mathbf v, \mathbf w \rangle = \langle \mathbf u, \mathbf w \rangle + \langle \mathbf v, \mathbf w \rangle$;
+3. $\langle c\mathbf u, \mathbf v \rangle = c\langle \mathbf u, \mathbf v \rangle$;
+4. $\langle \mathbf u, \mathbf u \rangle \ge 0$, with equality only for $\mathbf u = \mathbf 0$.
+
+A vector space with an inner product is an **inner product space**. Length is $\lVert \mathbf u \rVert = \sqrt{\langle \mathbf u, \mathbf u \rangle}$, and $\mathbf u$, $\mathbf v$ are **orthogonal** when $\langle \mathbf u, \mathbf v \rangle = 0$.
+</Definition>
+
+Two examples matter most here.
+
+- **Weighted inner product on $\mathbb R^n$:** $\langle \mathbf u, \mathbf v \rangle = w_1u_1v_1 + \cdots + w_nu_nv_n$ with all $w_i > 0$. Weighted least squares uses it to trust precise meters more than noisy ones.
+- **Function inner product on $C[a, b]$**, the continuous functions on $[a, b]$: $\langle f, g \rangle = \displaystyle\int_a^b f(t)g(t)\,dt$. Rule 4 holds because $\int f^2 > 0$ unless $f$ is the zero function.
+
+For a signal, $\lVert f \rVert^2 = \int f^2\,dt$ is its **energy** (into a $1\ \Omega$ load), and $\lVert f \rVert / \sqrt{b - a}$ is its **RMS value**. The proofs of Cauchy-Schwarz, the triangle inequality and the Pythagorean theorem used only rules 1 to 4, so they hold here too. In particular $\lvert \langle f, g \rangle \rvert \le \lVert f \rVert\,\lVert g \rVert$, which makes the angle between two signals meaningful.
+
+## Orthogonal sinusoids
+
+On $[-\pi, \pi]$, the functions
+
+$$
+1,\ \cos x,\ \sin x,\ \cos 2x,\ \sin 2x,\ \dots,\ \cos Nx,\ \sin Nx
+$$
+
+are mutually orthogonal. For example, $\sin mx \sin nx = \tfrac12[\cos(m - n)x - \cos(m + n)x]$, and each cosine of a nonzero whole multiple of $x$ integrates to zero over a full period. So $\int_{-\pi}^{\pi}\sin mx\sin nx\,dx = 0$ for $m \ne n$. The same trick handles the other pairs. The squared lengths are $\lVert 1 \rVert^2 = 2\pi$ and $\lVert \cos nx \rVert^2 = \lVert \sin nx \rVert^2 = \pi$.
+
+These are the continuous version of the orthogonal sampled sinusoids from earlier lessons: harmonics of one fundamental do not "see" each other when you average over a period.
+
+## Approximation is projection
+
+The orthogonal projection theorem never used coordinates. It works in any inner product space: if $W$ is a finite-dimensional subspace with an orthogonal basis $g_1, \dots, g_n$, the closest element of $W$ to $f$ is
+
+$$
+\hat f = \frac{\langle f, g_1 \rangle}{\langle g_1, g_1 \rangle}\,g_1 + \cdots + \frac{\langle f, g_n \rangle}{\langle g_n, g_n \rangle}\,g_n,
+$$
+
+and $f - \hat f$ is orthogonal to all of $W$. "Closest" now means the smallest $\int (f - \hat f)^2\,dt$: the best **mean-square** fit.
+
+<Theorem name="Fourier approximation">
+Among all trigonometric polynomials $a_0 + \sum_{n=1}^{N}(a_n\cos nx + b_n\sin nx)$, the one closest to $f$ in the norm of $C[-\pi, \pi]$ is the projection of $f$ onto that subspace. Its coefficients are
+
+$$
+a_0 = \frac{1}{2\pi}\int_{-\pi}^{\pi} f(x)\,dx, \qquad a_n = \frac1\pi\int_{-\pi}^{\pi} f(x)\cos nx\,dx, \qquad b_n = \frac1\pi\int_{-\pi}^{\pi} f(x)\sin nx\,dx.
+$$
+
+</Theorem>
+
+The formulas are nothing but $\langle f, g \rangle / \langle g, g \rangle$ with $\langle 1, 1 \rangle = 2\pi$ and $\langle \cos nx, \cos nx \rangle = \pi$. Two consequences follow straight from orthogonality. Adding a harmonic never changes the coefficients already found, unlike a general least-squares fit. And by Pythagoras, the energy splits harmonic by harmonic: $\lVert \hat f \rVert^2 = 2\pi a_0^2 + \pi\sum (a_n^2 + b_n^2) \le \lVert f \rVert^2$.
+
+<KeyIdea>
+A Fourier series is an orthogonal projection. Each coefficient is "inner product with the basis function, divided by its squared length", exactly as in $\mathbb R^n$. The partial sum is the best mean-square approximation with that many harmonics, and the error is orthogonal to every harmonic used.
+</KeyIdea>
+
+Add harmonics below and watch the mean-square error fall. The overshoot near the jumps (Gibbs) never goes away, but its energy does.
+
+<FourierSeriesBuilder wave="square" n={3} />
+
+Other orthogonal bases come from Gram-Schmidt. Applied to $1, t, t^2$ in $C[-1, 1]$, it gives $1$, $t$ and $t^2 - \tfrac13$, the first **Legendre polynomials**, an orthogonal basis for best polynomial approximation on an interval.
+
+## Correlation: the angle between two signals
+
+The cosine of the angle between two signals,
+
+$$
+\rho = \frac{\langle f, g \rangle}{\lVert f \rVert\,\lVert g \rVert},
+$$
+
+is their (zero-lag) **correlation coefficient**. It lies in $[-1, 1]$ by Cauchy-Schwarz. $\rho = 1$ means one signal is a positive multiple of the other, and $\rho = 0$ means they are orthogonal: in a radio receiver, an orthogonal interferer contributes nothing to the correlator output. A **matched filter** does exactly this: it computes $\langle \text{received}, \text{template} \rangle$ and declares a detection when the result is large.
+
+<Callout kind="tip" title="Habits for function inner products">
+- Write down the interval before you integrate. Orthogonality depends on it: $\sin x$ and $\cos x$ are orthogonal on $[0, 2\pi]$ but not on $[0, \pi/2]$.
+- Use symmetry. On a symmetric interval, the integral of an odd function is $0$, so an even and an odd function are always orthogonal.
+- Divide by $\langle g, g \rangle$, not by the interval length: $\lVert \cos nx \rVert^2 = \pi$ on $[-\pi, \pi]$ while $\lVert 1 \rVert^2 = 2\pi$.
+- Only an orthogonal basis gives coefficients one at a time. For a non-orthogonal basis such as $1, t, t^2$, solve the normal equations or apply Gram-Schmidt first.
+</Callout>
+
+## Worked examples
+
+<WorkedExample title="Length and angle in C[0, 1]">
+With $\langle f, g \rangle = \int_0^1 f(t)g(t)\,dt$, find $\lVert 1 \rVert$, $\lVert t \rVert$ and the angle between the functions $1$ and $t$.
+
+<Solution>
+
+$$
+\langle 1, t \rangle = \int_0^1 t\,dt = \tfrac12, \qquad \lVert 1 \rVert^2 = \int_0^1 1\,dt = 1, \qquad \lVert t \rVert^2 = \int_0^1 t^2\,dt = \tfrac13.
+$$
+
+So $\lVert 1 \rVert = 1$, $\lVert t \rVert = 1/\sqrt3$, and
+
+$$
+\cos\theta = \frac{1/2}{1 \cdot (1/\sqrt3)} = \frac{\sqrt3}{2}, \qquad \theta = \frac\pi6 = 30^\circ.
+$$
+
+A constant and a ramp on $[0, 1]$ are far from orthogonal. That is why fitting $c_0 + c_1t$ on $[0, 1]$ couples the two coefficients.
+</Solution>
+</WorkedExample>
+
+<WorkedExample title="Best straight-line approximation of t squared">
+In $C[-1, 1]$, find the function $c_0 + c_1t$ closest to $f(t) = t^2$, and the size of the error.
+
+<Solution>
+On $[-1, 1]$ the functions $1$ and $t$ are orthogonal ($t$ is odd), so project one at a time:
+
+$$
+c_0 = \frac{\langle t^2, 1 \rangle}{\langle 1, 1 \rangle} = \frac{2/3}{2} = \frac13, \qquad c_1 = \frac{\langle t^2, t \rangle}{\langle t, t \rangle} = \frac{0}{2/3} = 0.
+$$
+
+The best line is the constant $\hat f = \tfrac13$, the average of $t^2$. The error is
+
+$$
+\lVert t^2 - \tfrac13 \rVert^2 = \int_{-1}^{1}\left(t^4 - \tfrac23t^2 + \tfrac19\right)dt = \tfrac25 - \tfrac49 + \tfrac29 = \tfrac{8}{45},
+$$
+
+so $\lVert t^2 - \hat f \rVert = \sqrt{8/45} \approx 0.422$. The error $t^2 - \tfrac13$ is orthogonal to both $1$ and $t$; it is the third Legendre polynomial.
+</Solution>
+</WorkedExample>
+
+<WorkedExample title="How much of a square wave is in the fundamental">
+A square wave is $f(x) = 1$ on $(0, \pi)$ and $-1$ on $(-\pi, 0)$. Find its Fourier coefficients and the fraction of its energy captured by the first one, two and three nonzero harmonics.
+
+<Solution>
+$f$ is odd, so it is orthogonal to $1$ and to every $\cos nx$: $a_0 = a_n = 0$. For the sines,
+
+$$
+b_n = \frac1\pi\int_{-\pi}^{\pi} f(x)\sin nx\,dx = \frac2\pi\int_0^{\pi}\sin nx\,dx = \frac{2}{n\pi}\bigl(1 - \cos n\pi\bigr),
+$$
+
+which is $\dfrac{4}{n\pi}$ for odd $n$ and $0$ for even $n$. The total energy is $\lVert f \rVert^2 = 2\pi$. The term $b_n\sin nx$ carries energy $\pi b_n^2 = \dfrac{16}{n^2\pi}$, so its share is $\dfrac{8}{n^2\pi^2}$:
+
+$$
+n = 1:\ \frac{8}{\pi^2} \approx 81.1\%, \qquad n = 1, 3:\ \approx 90.1\%, \qquad n = 1, 3, 5:\ \approx 93.3\%.
+$$
+
+The fundamental alone carries over $80\%$ of the power. That is why a square-wave inverter driving a motor behaves roughly like a sine source, and why the rest shows up as harmonic heating.
+</Solution>
+</WorkedExample>
+
+<WorkedExample title="Average power as an inner product">
+A load has voltage $v(t) = V_m\cos\omega t$ and current $i(t) = I_m\cos(\omega t - \varphi)$. Show that the average power over a period $T$ is $\tfrac12V_mI_m\cos\varphi$ and that the correlation coefficient of $v$ and $i$ is $\cos\varphi$.
+
+<Solution>
+Average power is $\dfrac1T\displaystyle\int_0^T v\,i\,dt = \dfrac1T\langle v, i \rangle$. Expand $\cos(\omega t - \varphi) = \cos\varphi\cos\omega t + \sin\varphi\sin\omega t$. Over a period, $\cos\omega t$ and $\sin\omega t$ are orthogonal and $\lVert \cos\omega t \rVert^2 = T/2$, so
+
+$$
+\langle v, i \rangle = V_mI_m\cos\varphi\cdot\frac T2 + V_mI_m\sin\varphi\cdot 0 = \frac{T}{2}V_mI_m\cos\varphi.
+$$
+
+Divide by $T$: $P = \tfrac12V_mI_m\cos\varphi$. The norms are $\lVert v \rVert = V_m\sqrt{T/2}$ and $\lVert i \rVert = I_m\sqrt{T/2}$, so
+
+$$
+\rho = \frac{\langle v, i \rangle}{\lVert v \rVert\,\lVert i \rVert} = \frac{(T/2)V_mI_m\cos\varphi}{(T/2)V_mI_m} = \cos\varphi.
+$$
+
+The power factor is literally the cosine of the angle between the voltage and current signals. The quadrature part of the current, $\sin\varphi\sin\omega t$, is orthogonal to $v$ and carries no average power.
+</Solution>
+</WorkedExample>
+
+<Callout kind="ee" title="Inner products of signals in EE">
+- **Spectrum analysis.** Each Fourier coefficient is a correlation with one harmonic. Harmonic-distortion meters and the FFT compute exactly these inner products, sampled.
+- **Communications.** OFDM (Wi-Fi, LTE, 5G) packs many subcarriers that are orthogonal over a symbol period, and the receiver separates them with inner products. Matched-filter and correlation receivers pick a known pulse out of noise the same way.
+- **Power quality.** Real power is $\tfrac1T\langle v, i \rangle$; harmonic currents that are orthogonal to the supply voltage add RMS current, and losses, without delivering any average power.
+</Callout>
+
+## Further reading
+
+- Margalit and Rabinoff, *Interactive Linear Algebra*, [§6.3 Orthogonal projection](https://textbooks.math.gatech.edu/ila/projections.html): the projection formula that this lesson carries over to functions.
+- Boyd and Vandenberghe, [*VMLS* ch. 5, linear independence (orthonormal vectors and Gram-Schmidt)](https://web.stanford.edu/~boyd/vmls/): orthonormal expansions, the finite-dimensional picture behind Fourier series.
+- Gilbert Strang, [MIT OCW 18.06SC Linear Algebra](https://ocw.mit.edu/courses/18-06sc-linear-algebra-fall-2011/): the session on orthogonal matrices and Gram-Schmidt, and the lecture extending orthogonality to Fourier series.

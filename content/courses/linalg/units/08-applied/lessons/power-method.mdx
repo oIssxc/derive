@@ -1,8 +1,153 @@
 ---
 id: linalg.power-method
 title: "Computing eigenvalues: the power method"
-status: planned
+status: ready
 prerequisites:
   - linalg.discrete-dynamical-systems
 estMinutes: 30
+description: Multiplying a vector by A over and over lines it up with the dominant eigenvector, the Rayleigh quotient reads off the eigenvalue, and the same iteration ranks web pages in PageRank.
+summary:
+  - label: Power iteration
+    tex: '\mathbf x_{k+1} = \frac{A\mathbf x_k}{\lVert A\mathbf x_k\rVert}'
+  - label: Why it works
+    tex: 'A^k\mathbf x_0 = c_1\lambda_1^k\Big(\mathbf v_1 + \sum_{i \ge 2}\tfrac{c_i}{c_1}\big(\tfrac{\lambda_i}{\lambda_1}\big)^k\mathbf v_i\Big)'
+  - label: Convergence rate
+    tex: '\text{error} \sim \left\lvert\frac{\lambda_2}{\lambda_1}\right\rvert^k'
+  - label: Rayleigh quotient
+    tex: 'r(\mathbf x) = \frac{\mathbf x^{\mathsf T}A\mathbf x}{\mathbf x^{\mathsf T}\mathbf x}'
+  - label: PageRank (Google matrix)
+    tex: 'G = \alpha P + \frac{1 - \alpha}{n}\mathbf 1\mathbf 1^{\mathsf T},\quad G\mathbf x = \mathbf x'
 ---
+
+## Eigenvalues without the characteristic polynomial
+
+For a $2 \times 2$ matrix you find eigenvalues by solving $\det(A - \lambda I) = 0$. For a $1000 \times 1000$ matrix that is hopeless: the polynomial has degree 1000, its coefficients are wildly sensitive to rounding, and there is no formula for its roots past degree 4. Real software computes eigenvalues by **iteration**, and the simplest iteration is also the oldest.
+
+Often you only need one eigenvalue anyway: the **dominant** one, largest in absolute value. It sets the growth rate of a population model, the slowest-decaying mode of an iterative solver, the largest singular value (and hence the 2-norm) of a matrix, and the ranking vector of a web graph.
+
+## The idea: repeated multiplication favours the biggest eigenvalue
+
+Suppose $A$ has eigenvalues with $\lvert\lambda_1\rvert > \lvert\lambda_2\rvert \ge \cdots \ge \lvert\lambda_n\rvert$ and eigenvectors $\mathbf v_1, \dots, \mathbf v_n$ forming a basis. Write the starting vector as $\mathbf x_0 = c_1\mathbf v_1 + \cdots + c_n\mathbf v_n$. Each multiplication by $A$ multiplies each component by its eigenvalue:
+
+$$
+A^k\mathbf x_0 = c_1\lambda_1^k\mathbf v_1 + c_2\lambda_2^k\mathbf v_2 + \cdots + c_n\lambda_n^k\mathbf v_n = c_1\lambda_1^k\left(\mathbf v_1 + \sum_{i \ge 2}\frac{c_i}{c_1}\left(\frac{\lambda_i}{\lambda_1}\right)^k\mathbf v_i\right).
+$$
+
+Every ratio $\lvert\lambda_i/\lambda_1\rvert$ is less than 1, so those terms die out. The direction of $A^k\mathbf x_0$ swings round to the direction of $\mathbf v_1$. You have already seen this: in a discrete dynamical system $\mathbf x_{k+1} = A\mathbf x_k$, every orbit lines up with the dominant eigen-direction. The power method is that simulation, used on purpose.
+
+<DynamicalSystem preset="saddle" />
+
+The vector $\lambda_1^k\mathbf v_1$ grows or shrinks geometrically, which would overflow or underflow, so we rescale each step. Only its direction matters.
+
+<Definition term="Power method">
+Start with a nonzero $\mathbf x_0$. Repeat:
+
+$$
+\mathbf y = A\mathbf x_k,\qquad \mathbf x_{k+1} = \frac{\mathbf y}{\lVert\mathbf y\rVert}.
+$$
+
+The vectors $\mathbf x_k$ approach $\pm$ a unit dominant eigenvector, and the eigenvalue estimate (below) approaches $\lambda_1$.
+</Definition>
+
+<Theorem name="Convergence of the power method">
+If $\lvert\lambda_1\rvert > \lvert\lambda_2\rvert$ and $\mathbf x_0$ has a nonzero component $c_1$ along $\mathbf v_1$, the direction of $\mathbf x_k$ converges to that of $\mathbf v_1$, with error shrinking like $\lvert\lambda_2/\lambda_1\rvert^k$.
+</Theorem>
+
+The ratio $\lvert\lambda_2/\lambda_1\rvert$ is everything. A ratio of $0.1$ gives a digit per step; a ratio of $0.99$ needs hundreds of steps per digit. If $\lvert\lambda_1\rvert = \lvert\lambda_2\rvert$ (for example $\lambda = \pm 2$, or a complex pair), the method does not settle.
+
+## Reading off the eigenvalue: the Rayleigh quotient
+
+Once $\mathbf x$ is close to an eigenvector, $A\mathbf x \approx \lambda\mathbf x$. The best single number $\lambda$ in the least-squares sense is
+
+$$
+r(\mathbf x) = \frac{\mathbf x^{\mathsf T}A\mathbf x}{\mathbf x^{\mathsf T}\mathbf x}.
+$$
+
+This is the **Rayleigh quotient**. If $\mathbf x$ is exactly an eigenvector, $r(\mathbf x) = \lambda$. For a **symmetric** $A$ it is unusually accurate: an eigenvector error of size $\varepsilon$ gives an eigenvalue error of size only $\varepsilon^2$, so the Rayleigh estimate converges like $\lvert\lambda_2/\lambda_1\rvert^{2k}$, twice as many digits as the vector.
+
+<KeyIdea>
+Repeated multiplication by $A$ amplifies the dominant eigen-component fastest, so any starting vector is pulled toward $\mathbf v_1$ at rate $\lvert\lambda_2/\lambda_1\rvert$. Normalize to keep the numbers finite, and use the Rayleigh quotient to read off $\lambda_1$.
+</KeyIdea>
+
+## Variations
+
+- **Inverse power method.** The eigenvalues of $A^{-1}$ are $1/\lambda_i$, so the power method on $A^{-1}$ (in practice: solve $A\mathbf y = \mathbf x_k$ each step using one LU factorization) finds the **smallest** eigenvalue of $A$. This is the lowest vibration mode, or the slowest decaying mode of a circuit.
+- **Shifts.** The power method on $(A - sI)^{-1}$ finds the eigenvalue closest to $s$. Good shifts make convergence extremely fast.
+- **Singular values.** The power method on $A^{\mathsf T}A$ finds $\sigma_1^2$, so it computes $\lVert A\rVert_2$ without a full SVD.
+
+## PageRank: ranking by the dominant eigenvector
+
+Model a web surfer who, on each page, clicks one of its out-links at random. Let $P$ be the column-stochastic link matrix: $P_{ij} = 1/(\text{number of out-links of } j)$ if page $j$ links to page $i$. The long-run fraction of time the surfer spends on each page is a steady state, $P\mathbf x = \mathbf x$: an eigenvector for $\lambda = 1$, which is the dominant eigenvalue of a stochastic matrix.
+
+To guarantee a unique answer and fast convergence, the surfer also "teleports" to a random page with probability $1 - \alpha$ (classically $\alpha = 0.85$). The **Google matrix** is
+
+$$
+G = \alpha P + \frac{1 - \alpha}{n}\mathbf 1\mathbf 1^{\mathsf T}.
+$$
+
+All its entries are positive, so $\lambda_1 = 1$ is strictly dominant and every other eigenvalue has $\lvert\lambda\rvert \le \alpha$. The power method converges at least like $0.85^k$, no matter how large the web is, and each step is just a sparse matrix-vector product.
+
+<Callout kind="tip" title="Using the power method well">
+- Start from a vector with no special structure (all ones, or random) so that $c_1 \ne 0$.
+- Normalize every step; any norm works, but stick to one.
+- Use the Rayleigh quotient, not the ratio of single components, as the eigenvalue estimate.
+- If the iterates flip sign each step, $\lambda_1$ is negative; if they never settle, check for two eigenvalues of equal size.
+</Callout>
+
+## Worked examples
+
+<WorkedExample title="Watching the iteration converge">
+Apply the power method to $A = \begin{bmatrix} 2 & 1 \\ 1 & 2 \end{bmatrix}$ from $\mathbf x_0 = (1, 0)$. Compare the Rayleigh quotient with the true eigenvalues $3$ and $1$.
+
+<Solution>
+Skip normalizing for a few steps (the numbers stay small): $A\mathbf x_0 = (2, 1)$, $A^2\mathbf x_0 = (5, 4)$, $A^3\mathbf x_0 = (14, 13)$, $A^4\mathbf x_0 = (41, 40)$. The direction approaches $(1, 1)$, the eigenvector for $\lambda = 3$.
+
+Rayleigh quotients: for $(2, 1)$, $\mathbf x^{\mathsf T}A\mathbf x = 2\cdot 4 + 2\cdot 2\cdot 1 + 2 \cdot 1 = 14$ and $\mathbf x^{\mathsf T}\mathbf x = 5$, so $r = 2.8$. For $(5, 4)$: $r = 122/41 \approx 2.976$. For $(14, 13)$: $r = 1094/365 \approx 2.9973$.
+
+The errors $0.2,\ 0.024,\ 0.0027$ shrink by about $9 = (3/1)^2$ each step: the squared ratio, as promised for a symmetric matrix. The component ratio $x_1/x_2$ only approaches 1 at the slower rate $1/3$ per step ($2,\ 1.25,\ 1.077,\ 1.025$).
+</Solution>
+</WorkedExample>
+
+<WorkedExample title="A three-page PageRank">
+Page 1 links to pages 2 and 3, page 2 links to page 3, page 3 links to page 1. Find the ranking without teleporting, then with $\alpha = 0.85$.
+
+<Solution>
+Column $j$ lists where page $j$ sends the surfer:
+
+$$
+P = \begin{bmatrix} 0 & 0 & 1 \\ \tfrac12 & 0 & 0 \\ \tfrac12 & 1 & 0 \end{bmatrix}.
+$$
+
+Solve $P\mathbf x = \mathbf x$: $x_1 = x_3$, $x_2 = \tfrac12 x_1$, and the third row then holds automatically. Normalizing $(1, \tfrac12, 1)$ to sum 1 gives $(0.4,\ 0.2,\ 0.4)$. Pages 1 and 3 tie.
+
+With teleporting, $G = 0.85P + 0.05\,\mathbf 1\mathbf 1^{\mathsf T}$. Starting the power method from $(\tfrac13, \tfrac13, \tfrac13)$:
+
+$$
+(0.333,\ 0.192,\ 0.475) \to (0.454,\ 0.192,\ 0.355) \to (0.351,\ 0.243,\ 0.406) \to \cdots \to (0.388,\ 0.215,\ 0.397).
+$$
+
+The exact limit is $(686,\ 380,\ 703)/1769$. Page 3 now ranks first: it receives a full vote from page 2. The other eigenvalues of $G$ are $-0.425 \pm 0.425i$, of size $0.85 \cdot \tfrac{1}{\sqrt2} \approx 0.60$, which sets the convergence rate.
+</Solution>
+</WorkedExample>
+
+<WorkedExample title="The 2-norm of a matrix by power iteration">
+Use the power method on $A^{\mathsf T}A$ to find $\lVert A\rVert_2$ for $A = \begin{bmatrix} 3 & 0 \\ 4 & 5 \end{bmatrix}$.
+
+<Solution>
+$A^{\mathsf T}A = \begin{bmatrix} 25 & 20 \\ 20 & 25 \end{bmatrix}$. From $(1, 0)$: $(25, 20)$, then $(1025, 1000)$, heading for $(1, 1)$. The Rayleigh quotient of $(1, 1)$ is $(25 + 20 + 20 + 25)/2 = 45$. The eigenvalues are $45$ and $5$, ratio $1/9$, so a few steps suffice.
+
+So $\sigma_1^2 = 45$ and $\lVert A\rVert_2 = \sqrt{45} = 3\sqrt5 \approx 6.71$. This is how large-scale codes estimate matrix norms and condition numbers without computing a full SVD.
+</Solution>
+</WorkedExample>
+
+<Callout kind="ee" title="Where the power method runs">
+- **Ranking and centrality.** PageRank and its relatives rank web pages, scientific papers, and the most critical nodes of a power grid or communication network.
+- **Dominant modes.** In a discrete-time system $\mathbf x_{k+1} = A\mathbf x_k$, simply simulating it is the power method; the long-run behaviour (growth, decay, oscillation) is the dominant eigenvalue. The inverse power method finds the lowest resonant mode of a structure or the slowest pole of a large circuit model.
+- **Signal processing.** Adaptive beamformers and principal-component trackers use a power-iteration step per sample to follow the dominant eigenvector of a slowly changing covariance matrix.
+</Callout>
+
+## Further reading
+
+- [Interactive Linear Algebra, Stochastic matrices](https://textbooks.math.gatech.edu/ila/stochastic-matrices.html): steady states and the Google PageRank example.
+- [Interactive Linear Algebra, Eigenvalues and eigenvectors](https://textbooks.math.gatech.edu/ila/eigenvectors.html): the eigenvector picture behind repeated multiplication.
+- [MIT OCW 18.06SC, Strang](https://ocw.mit.edu/courses/18-06sc-linear-algebra-fall-2011/): the unit on Markov matrices and difference equations $u_{k+1} = Au_k$.

@@ -1,8 +1,147 @@
 ---
 id: linalg.iterative-methods
 title: "Iterative solvers: Jacobi and Gauss-Seidel"
-status: planned
+status: ready
 prerequisites:
   - linalg.lu-factorization
 estMinutes: 30
+description: Jacobi and Gauss-Seidel solve large sparse systems by repeatedly updating a guess, and they converge exactly when the spectral radius of their iteration matrix is below 1, which diagonal dominance guarantees.
+summary:
+  - label: Splitting
+    tex: 'A = D + L + U\ (\text{diagonal, strictly lower, strictly upper})'
+  - label: Jacobi
+    tex: 'x_i^{(k+1)} = \frac{1}{a_{ii}}\Big(b_i - \sum_{j \ne i} a_{ij}x_j^{(k)}\Big),\quad T_J = -D^{-1}(L + U)'
+  - label: Gauss-Seidel
+    tex: '(D + L)\mathbf x^{(k+1)} = \mathbf b - U\mathbf x^{(k)},\quad T_{GS} = -(D + L)^{-1}U'
+  - label: Convergence test
+    tex: '\mathbf e^{(k)} = T^k\mathbf e^{(0)} \to \mathbf 0 \iff \rho(T) = \max\lvert\lambda_i(T)\rvert < 1'
+  - label: Sufficient condition
+    tex: '\lvert a_{ii}\rvert > \sum_{j \ne i}\lvert a_{ij}\rvert\ \text{for every } i \Rightarrow \text{both methods converge}'
 ---
+
+## Why not just row reduce?
+
+Gaussian elimination on an $n \times n$ system costs about $\tfrac23 n^3$ operations. For a circuit with 50 nodes that is nothing. But a thermal model of a circuit board, a power grid with $10^5$ buses, or a resistor mesh standing in for Laplace's equation on a $1000 \times 1000$ grid gives $n = 10^6$ unknowns, and $n^3 = 10^{18}$ is out of reach.
+
+These big matrices are **sparse**: each node only talks to its few neighbours, so each row has maybe five nonzero entries. Elimination fills in the zeros and destroys that sparsity. An **iterative method** never changes $A$. It starts with a guess and improves it, and each sweep costs only about as many operations as there are nonzero entries.
+
+## Jacobi: solve each equation for its own unknown
+
+Equation $i$ of $A\mathbf x = \mathbf b$ is $a_{ii}x_i + \sum_{j \ne i}a_{ij}x_j = b_i$. Solve it for $x_i$, pretending the other unknowns are known from the last guess:
+
+$$
+x_i^{(k+1)} = \frac{1}{a_{ii}}\Big(b_i - \sum_{j \ne i} a_{ij}x_j^{(k)}\Big).
+$$
+
+For a resistor network this is physical: a node voltage is the conductance-weighted average of its neighbours' voltages plus its injected current. Jacobi lets every node re-average at once using the old values.
+
+In matrix form, split $A = D + L + U$ into its diagonal, strictly lower and strictly upper parts. Then Jacobi is $D\mathbf x^{(k+1)} = \mathbf b - (L + U)\mathbf x^{(k)}$, or
+
+$$
+\mathbf x^{(k+1)} = T_J\mathbf x^{(k)} + D^{-1}\mathbf b,\qquad T_J = -D^{-1}(L + U).
+$$
+
+## Gauss-Seidel: use new values as soon as you have them
+
+When computing $x_2^{(k+1)}$, Jacobi still uses the old $x_1^{(k)}$, even though the fresh $x_1^{(k+1)}$ is already available. Gauss-Seidel uses it:
+
+$$
+x_i^{(k+1)} = \frac{1}{a_{ii}}\Big(b_i - \sum_{j < i} a_{ij}x_j^{(k+1)} - \sum_{j > i} a_{ij}x_j^{(k)}\Big).
+$$
+
+In matrix form $(D + L)\mathbf x^{(k+1)} = \mathbf b - U\mathbf x^{(k)}$, with iteration matrix $T_{GS} = -(D + L)^{-1}U$. It also needs only one stored copy of $\mathbf x$, since each new value overwrites the old one.
+
+## When does it converge?
+
+Let $\mathbf x$ be the true solution. It is a fixed point of the iteration: $\mathbf x = T\mathbf x + \mathbf c$. Subtract this from $\mathbf x^{(k+1)} = T\mathbf x^{(k)} + \mathbf c$ and the constant cancels. The error $\mathbf e^{(k)} = \mathbf x^{(k)} - \mathbf x$ obeys
+
+$$
+\mathbf e^{(k+1)} = T\mathbf e^{(k)},\qquad \mathbf e^{(k)} = T^k\mathbf e^{(0)}.
+$$
+
+That is a discrete dynamical system. If $T$ has eigenvalues $\lambda_i$, each eigen-component of the error is multiplied by $\lambda_i$ every sweep. All of them die out exactly when every $\lvert\lambda_i\rvert < 1$.
+
+<Definition term="Spectral radius">
+$\rho(T) = \max_i \lvert\lambda_i\rvert$, the largest absolute value of an eigenvalue of $T$ (complex eigenvalues included).
+</Definition>
+
+<Theorem name="Convergence of stationary iterations">
+The iteration $\mathbf x^{(k+1)} = T\mathbf x^{(k)} + \mathbf c$ converges to the solution from every starting guess if and only if $\rho(T) < 1$. Each sweep shrinks the error by roughly the factor $\rho(T)$.
+
+If $A$ is **strictly diagonally dominant**, meaning $\lvert a_{ii}\rvert > \sum_{j \ne i}\lvert a_{ij}\rvert$ in every row, then both Jacobi and Gauss-Seidel converge.
+</Theorem>
+
+Why dominance is enough for Jacobi: row $i$ of $T_J$ has entries $-a_{ij}/a_{ii}$, so its absolute row sum is $\sum_{j \ne i}\lvert a_{ij}\rvert / \lvert a_{ii}\rvert < 1$. Then $\lVert T_J\rVert_\infty < 1$, and every eigenvalue satisfies $\lvert\lambda\rvert \le \lVert T_J\rVert_\infty < 1$.
+
+<KeyIdea>
+An iterative solver turns $A\mathbf x = \mathbf b$ into a dynamical system for the error, $\mathbf e^{(k+1)} = T\mathbf e^{(k)}$. Convergence is a stability question: the spectral radius of $T$ must be below 1, and the smaller it is, the faster the solver.
+</KeyIdea>
+
+To cut the error by a factor $10^{-6}$ you need about $k \approx \ln(10^{-6})/\ln\rho$ sweeps: 6 sweeps for $\rho = 0.1$, about 20 for $\rho = 0.5$, but about 132 for $\rho = 0.9$ and about 1375 for $\rho = 0.99$. Fine grids push $\rho$ toward 1, which is why practical codes add acceleration (over-relaxation, multigrid, conjugate gradients) on top of these ideas.
+
+<Callout kind="tip" title="Habits for iterative solvers">
+- Check diagonal dominance first. If it fails, try reordering the equations so the largest entry of each row lands on the diagonal.
+- In Gauss-Seidel, update in order and use each new value immediately; mixing old and new values by accident gives neither method.
+- Stop when the change between sweeps, or the residual $\lVert\mathbf b - A\mathbf x^{(k)}\rVert$, is below a tolerance, not after a fixed number of sweeps.
+- Dominance is sufficient, not necessary. A matrix that fails the test may still converge; compute $\rho(T)$ to know for sure.
+</Callout>
+
+## Worked examples
+
+<WorkedExample title="Jacobi and Gauss-Seidel side by side">
+Solve $4x - y = 3$, $-2x + 5y = 3$ (exact solution $(1, 1)$) starting from $(0, 0)$. Compare the two methods and their spectral radii.
+
+<Solution>
+The update formulas are $x = (3 + y)/4$ and $y = (3 + 2x)/5$.
+
+**Jacobi** (both from the old values):
+
+$$
+(0, 0) \to (0.75,\ 0.6) \to (0.9,\ 0.9) \to (0.975,\ 0.96).
+$$
+
+**Gauss-Seidel** (new $x$ used at once in the $y$ formula): $x = 0.75$, then $y = (3 + 1.5)/5 = 0.9$; next $x = 3.9/4 = 0.975$, $y = (3 + 1.95)/5 = 0.99$; next $(0.9975,\ 0.999)$.
+
+Iteration matrices: $T_J = \begin{bmatrix} 0 & \tfrac14 \\ \tfrac25 & 0 \end{bmatrix}$ has $\lambda^2 = \tfrac1{10}$, so $\rho(T_J) = 1/\sqrt{10} \approx 0.316$. And $T_{GS} = \begin{bmatrix} 0 & \tfrac14 \\ 0 & \tfrac1{10} \end{bmatrix}$ has $\rho(T_{GS}) = 0.1 = \rho(T_J)^2$. Gauss-Seidel gains a full digit per sweep here, twice as fast as Jacobi. (For many matrices from circuits and grids, $\rho_{GS} = \rho_J^2$ exactly.)
+</Solution>
+</WorkedExample>
+
+<WorkedExample title="A resistor ladder">
+Three nodes in a chain are joined by $1$ S links. The end nodes each have $2$ S to ground, the middle node $1$ S, and sources inject $2$, $1$, $2$ A. The diagonal entry of each KCL row is the node's total conductance, so nodal analysis gives
+
+$$
+\begin{bmatrix} 3 & -1 & 0 \\ -1 & 3 & -1 \\ 0 & -1 & 3 \end{bmatrix}\mathbf v = \begin{bmatrix} 2 \\ 1 \\ 2 \end{bmatrix}.
+$$
+
+Do one Gauss-Seidel sweep from $\mathbf v = \mathbf 0$ and find both spectral radii.
+
+<Solution>
+Every row is strictly dominant ($3 > 1$, $3 > 2$, $3 > 1$), so both methods converge. The exact answer is $\mathbf v = (1, 1, 1)$.
+
+One Gauss-Seidel sweep: $v_1 = 2/3$, then $v_2 = (1 + 2/3)/3 = 5/9$, then $v_3 = (2 + 5/9)/3 = 23/27 \approx 0.852$.
+
+$T_J = \tfrac13\begin{bmatrix} 0 & 1 & 0 \\ 1 & 0 & 1 \\ 0 & 1 & 0 \end{bmatrix}$ has eigenvalues $0, \pm\sqrt2/3$, so $\rho_J \approx 0.471$, and $\rho_{GS} = 2/9 \approx 0.222$. Each Gauss-Seidel sweep shrinks the error by about a factor of 4.5.
+</Solution>
+</WorkedExample>
+
+<WorkedExample title="Same equations, wrong order">
+Jacobi applied to $x + 2y = 4$, $3x + y = 5$ blows up. Explain, and fix it.
+
+<Solution>
+$T_J = -\begin{bmatrix} 0 & 2 \\ 3 & 0 \end{bmatrix}$ has $\lambda^2 = 6$, so $\rho = \sqrt6 \approx 2.45$. Each sweep multiplies the error by about $2.45$: divergence.
+
+Swap the two equations: $3x + y = 5$, $x + 2y = 4$. Now each diagonal entry dominates its row ($3 > 1$, $2 > 1$), and $T_J = -\begin{bmatrix} 0 & \tfrac13 \\ \tfrac12 & 0 \end{bmatrix}$ has $\rho = 1/\sqrt6 \approx 0.41$. The system and its solution $(x, y) = (1.2, 1.4)$ are the same; only the order of the equations changed. In circuit work this happens naturally: write node $i$'s KCL equation in row $i$, and the node's own total conductance lands on the diagonal.
+</Solution>
+</WorkedExample>
+
+<Callout kind="ee" title="Iterative solvers in practice">
+- **Large circuit and power-flow simulation.** Power-grid and on-chip power-delivery networks have millions of nodes; their nodal matrices are sparse and diagonally dominant, a natural fit for iterative methods.
+- **Field solvers.** Discretizing Laplace's equation for electrostatic potential or steady heat flow gives exactly the "each node is the average of its neighbours" equations, the resistor-mesh picture of Jacobi.
+- **Parallel hardware.** Jacobi updates every unknown independently, so it maps directly onto GPUs and FPGAs; Gauss-Seidel converges faster but is harder to parallelize.
+</Callout>
+
+## Further reading
+
+- [MIT OCW 18.06SC, Strang](https://ocw.mit.edu/courses/18-06sc-linear-algebra-fall-2011/): elimination and its cost, the starting point for why iteration is needed.
+- [VMLS ch. 11, matrix inverses](https://web.stanford.edu/~boyd/vmls/), Boyd and Vandenberghe: solving linear equations and the cost of direct methods.
+- [Interactive Linear Algebra, Eigenvalues and eigenvectors](https://textbooks.math.gatech.edu/ila/eigenvectors.html): the eigenvalue ideas behind $\rho(T) < 1$.

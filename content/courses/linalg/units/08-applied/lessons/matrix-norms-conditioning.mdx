@@ -1,8 +1,156 @@
 ---
 id: linalg.matrix-norms-conditioning
 title: Norms and condition numbers
-status: planned
+status: ready
 prerequisites:
   - linalg.svd
 estMinutes: 30
+description: Norms measure the size of vectors and matrices, and the condition number of a matrix says how much a small error in the data of Ax = b can be magnified in the solution.
+summary:
+  - label: Vector norms
+    tex: '\lVert\mathbf x\rVert_1 = \sum\lvert x_i\rvert,\quad \lVert\mathbf x\rVert_2 = \sqrt{\textstyle\sum x_i^2},\quad \lVert\mathbf x\rVert_\infty = \max\lvert x_i\rvert'
+  - label: Induced matrix norms
+    tex: '\lVert A\rVert_1 = \max_j \sum_i \lvert a_{ij}\rvert,\quad \lVert A\rVert_\infty = \max_i \sum_j \lvert a_{ij}\rvert,\quad \lVert A\rVert_2 = \sigma_1'
+  - label: Condition number
+    tex: '\kappa(A) = \lVert A\rVert\,\lVert A^{-1}\rVert,\qquad \kappa_2(A) = \frac{\sigma_{\max}}{\sigma_{\min}}'
+  - label: Sensitivity of Ax = b
+    tex: '\frac{\lVert\delta\mathbf x\rVert}{\lVert\mathbf x\rVert} \le \kappa(A)\,\frac{\lVert\delta\mathbf b\rVert}{\lVert\mathbf b\rVert}'
+  - label: Digits lost
+    tex: '\text{digits lost} \approx \log_{10}\kappa(A)'
 ---
+
+## Measuring size
+
+Every measurement has error. A voltmeter is good to $0.1\%$, a strain gauge drifts, a floating-point number carries about 16 significant digits. When we solve $A\mathbf x = \mathbf b$ from such data, the honest question is: **how wrong can the answer be?** To answer it we need a way to measure the size of an error vector, and a way to measure how much a matrix can stretch one.
+
+A **norm** is a length. The usual length $\lVert\mathbf x\rVert_2 = \sqrt{x_1^2 + \cdots + x_n^2}$ is one choice, but two others are just as useful and easier to compute.
+
+<Definition term="Vector norms">
+For $\mathbf x \in \mathbb R^n$:
+
+$$
+\lVert\mathbf x\rVert_1 = \lvert x_1\rvert + \cdots + \lvert x_n\rvert,\qquad \lVert\mathbf x\rVert_2 = \sqrt{x_1^2 + \cdots + x_n^2},\qquad \lVert\mathbf x\rVert_\infty = \max_i \lvert x_i\rvert.
+$$
+
+Each one is zero only for $\mathbf x = \mathbf 0$, scales as $\lVert c\mathbf x\rVert = \lvert c\rvert\,\lVert\mathbf x\rVert$, and obeys the triangle inequality $\lVert\mathbf x + \mathbf y\rVert \le \lVert\mathbf x\rVert + \lVert\mathbf y\rVert$.
+</Definition>
+
+Picture the "unit circle" $\lVert\mathbf x\rVert = 1$ in the plane. For the 2-norm it is the round circle. For the $\infty$-norm it is a square with corners $(\pm1, \pm1)$. For the 1-norm it is a diamond with corners on the axes. The $\infty$-norm is the engineer's "worst single error": if every sensor reading is within $\pm 0.02$, then $\lVert\delta\mathbf b\rVert_\infty \le 0.02$.
+
+## How much can a matrix stretch?
+
+A matrix sends vectors to vectors, and some get longer than others. The **induced norm** of $A$ is its largest stretch factor:
+
+$$
+\lVert A\rVert = \max_{\mathbf x \ne \mathbf 0} \frac{\lVert A\mathbf x\rVert}{\lVert\mathbf x\rVert}.
+$$
+
+So $\lVert A\mathbf x\rVert \le \lVert A\rVert\,\lVert\mathbf x\rVert$ for every $\mathbf x$, and some $\mathbf x$ makes it an equality. For the three vector norms this maximum has a closed form.
+
+<Theorem name="Formulas for the induced norms">
+
+$$
+\lVert A\rVert_1 = \text{largest absolute column sum},\qquad \lVert A\rVert_\infty = \text{largest absolute row sum},\qquad \lVert A\rVert_2 = \sigma_1,
+$$
+
+the largest singular value. If $A$ is symmetric, $\lVert A\rVert_2 = \max\lvert\lambda_i\rvert$.
+</Theorem>
+
+Why the row sum? Each entry of $A\mathbf x$ is $\sum_j a_{ij}x_j$, and if every $\lvert x_j\rvert \le 1$ this is at most $\sum_j\lvert a_{ij}\rvert$. Choosing $x_j = \pm1$ to match the signs of the worst row reaches that bound. The 2-norm comes from the SVD: $A$ maps the unit circle to an ellipse whose longest semi-axis is $\sigma_1$.
+
+A fourth matrix norm, the **Frobenius norm** $\lVert A\rVert_F = \sqrt{\sum_{i,j} a_{ij}^2}$, treats the matrix as one long vector. It is not an induced norm, but it is easy to compute and satisfies $\lVert A\rVert_2 \le \lVert A\rVert_F$.
+
+## The condition number
+
+Suppose $A\mathbf x = \mathbf b$ and the data is off by $\delta\mathbf b$. The solution moves by $\delta\mathbf x = A^{-1}\delta\mathbf b$, so $\lVert\delta\mathbf x\rVert \le \lVert A^{-1}\rVert\,\lVert\delta\mathbf b\rVert$. Also $\lVert\mathbf b\rVert = \lVert A\mathbf x\rVert \le \lVert A\rVert\,\lVert\mathbf x\rVert$. Divide the first inequality by $\lVert\mathbf x\rVert \ge \lVert\mathbf b\rVert / \lVert A\rVert$:
+
+$$
+\frac{\lVert\delta\mathbf x\rVert}{\lVert\mathbf x\rVert} \le \lVert A\rVert\,\lVert A^{-1}\rVert\,\frac{\lVert\delta\mathbf b\rVert}{\lVert\mathbf b\rVert}.
+$$
+
+<Definition term="Condition number">
+For an invertible matrix $A$, $\kappa(A) = \lVert A\rVert\,\lVert A^{-1}\rVert$. In the 2-norm, $\kappa_2(A) = \sigma_{\max}/\sigma_{\min}$, the ratio of the longest to the shortest axis of the image ellipse. Always $\kappa(A) \ge 1$, and $\kappa(I) = 1$.
+</Definition>
+
+<KeyIdea>
+The condition number is an error amplifier. A relative error of $\varepsilon$ in $\mathbf b$ can become a relative error of up to $\kappa(A)\,\varepsilon$ in $\mathbf x$. If $\kappa(A) \approx 10^k$, expect to lose about $k$ significant digits, no matter how carefully you solve.
+</KeyIdea>
+
+Geometrically, a large $\kappa$ means $A$ squashes some direction almost flat. Then $A^{-1}$ must blow that direction back up, and any noise lying in it gets blown up too. In the explorer below, the ratio of the ellipse's long axis to its short axis is exactly $\kappa_2$: for the general preset, $\sigma_1/\sigma_2 = 3\sqrt5/\sqrt5 = 3$. The rank-1 preset is the extreme case: the ellipse collapses to a segment, $\sigma_2 = 0$, and $\kappa$ is infinite.
+
+<SvdExplorer preset="general" />
+
+The determinant is **not** a good test. $0.001\,I$ has a tiny determinant but $\kappa = 1$: it scales every direction equally and loses no information. What matters is the **ratio** of largest to smallest stretch.
+
+<Callout kind="tip" title="Working with norms and conditioning">
+- For $\lVert A\rVert_\infty$ add absolute values across each row; for $\lVert A\rVert_1$ add down each column. Forgetting the absolute values is the most common slip.
+- For a $2 \times 2$ matrix, $A^{-1} = \frac{1}{ad - bc}\begin{bmatrix} d & -b \\ -c & a \end{bmatrix}$ makes $\kappa_1$ and $\kappa_\infty$ quick hand computations.
+- Use the same norm for $A$, $A^{-1}$ and the vectors in the error bound.
+- The bound is a worst case. A particular error may be magnified less, but some error of that size is magnified by the full $\kappa$.
+</Callout>
+
+## Worked examples
+
+<WorkedExample title="Computing norms">
+Find the three norms of $\mathbf x = (3, -4, 12)$, and $\lVert A\rVert_1$, $\lVert A\rVert_\infty$, $\lVert A\rVert_F$ for $A = \begin{bmatrix} 1 & -2 \\ 3 & 4 \end{bmatrix}$.
+
+<Solution>
+$\lVert\mathbf x\rVert_1 = 3 + 4 + 12 = 19$, $\lVert\mathbf x\rVert_2 = \sqrt{9 + 16 + 144} = \sqrt{169} = 13$, $\lVert\mathbf x\rVert_\infty = 12$. Notice $\lVert\mathbf x\rVert_\infty \le \lVert\mathbf x\rVert_2 \le \lVert\mathbf x\rVert_1$; that ordering always holds.
+
+For $A$: the absolute column sums are $1 + 3 = 4$ and $2 + 4 = 6$, so $\lVert A\rVert_1 = 6$. The absolute row sums are $1 + 2 = 3$ and $3 + 4 = 7$, so $\lVert A\rVert_\infty = 7$. And $\lVert A\rVert_F = \sqrt{1 + 4 + 9 + 16} = \sqrt{30} \approx 5.48$.
+</Solution>
+</WorkedExample>
+
+<WorkedExample title="Two sensors that see almost the same thing">
+Two sources with strengths $s_1, s_2$ are picked up by two sensors. Sensor 1 reads $s_1 + s_2$, sensor 2 reads $s_1 + 1.01\,s_2$. The true strengths are $(1, 1)$, so the readings are $(2, 2.01)$. Sensor 2 is off by $+0.01$. What do we compute, and how does it compare with the bound?
+
+<Solution>
+The matrix and its inverse are
+
+$$
+A = \begin{bmatrix} 1 & 1 \\ 1 & 1.01 \end{bmatrix},\qquad A^{-1} = \frac{1}{0.01}\begin{bmatrix} 1.01 & -1 \\ -1 & 1 \end{bmatrix} = \begin{bmatrix} 101 & -100 \\ -100 & 100 \end{bmatrix}.
+$$
+
+With the bad reading $\mathbf b = (2, 2.02)$ we get $\mathbf x = A^{-1}\mathbf b = (202 - 202,\ -200 + 202) = (0, 2)$. A $0.5\%$ error in one reading turned $(1, 1)$ into $(0, 2)$: a $100\%$ error.
+
+The bound in the $\infty$-norm: $\lVert A\rVert_\infty = 2.01$, $\lVert A^{-1}\rVert_\infty = 201$, so $\kappa_\infty = 404.01$. The relative data error is $\lVert\delta\mathbf b\rVert_\infty/\lVert\mathbf b\rVert_\infty = 0.01/2.01$, and $404.01 \times 0.01/2.01 = 2.01$, so the bound allows up to a $201\%$ error in $\mathbf x$. The actual $100\%$ is within the bound.
+
+The cause is geometric: the two sensors' rows $(1, 1)$ and $(1, 1.01)$ are nearly parallel, so they barely tell $s_1$ and $s_2$ apart. The fix is better sensor placement, not a better solver.
+</Solution>
+</WorkedExample>
+
+<WorkedExample title="A nearly floating circuit">
+Two nodes are joined by a $1\ \Omega$ resistor (conductance $1$ S), and each is tied to ground through $100\ \Omega$ ($0.01$ S). Nodal analysis gives $G\mathbf v = \mathbf i$ with $G = \begin{bmatrix} 1.01 & -1 \\ -1 & 1.01 \end{bmatrix}$. Find $\kappa_2(G)$ and explain it.
+
+<Solution>
+$G$ is symmetric, so its singular values are the absolute values of its eigenvalues. Eigenvector $(1, -1)$ gives $\lambda = 1.01 + 1 = 2.01$; eigenvector $(1, 1)$ gives $\lambda = 1.01 - 1 = 0.01$. So
+
+$$
+\kappa_2(G) = \frac{2.01}{0.01} = 201.
+$$
+
+The vector $(1, 1)$ is the **common-mode** voltage: both nodes rising together. Only the two weak ground resistors resist that, so a tiny injected current produces a large common-mode voltage, and the computed common-mode voltage is very sensitive to errors in the source currents. The differential mode $(1, -1)$ is held firmly by the $1\ \Omega$ link. Ill conditioning here is the circuit telling you it is almost floating.
+</Solution>
+</WorkedExample>
+
+<WorkedExample title="How many digits can you trust?">
+A finite-element model of a heat sink gives a matrix with $\kappa \approx 3 \times 10^{9}$. It is solved in double precision, about 16 significant digits. How many digits of the answer are reliable? What if the input data are only known to 4 digits?
+
+<Solution>
+$\log_{10}(3 \times 10^9) \approx 9.5$, so roughly $16 - 9.5 \approx 6$ digits survive the rounding error of the solve. That is fine for engineering.
+
+With data good to 4 digits (relative error about $10^{-4}$), the bound allows a relative error of $3 \times 10^{9} \times 10^{-4} = 3 \times 10^{5}$ in the answer, which means no reliable digits at all. The limit is the data, not the computer. You would need to reformulate the model (rescale variables, change the mesh) to reduce $\kappa$.
+</Solution>
+</WorkedExample>
+
+<Callout kind="ee" title="Where conditioning shows up in EE">
+- **Sensor arrays and calibration.** Unmixing sources from sensors with nearly parallel response rows (closely spaced microphones, overlapping spectral bands) is ill conditioned; designers place sensors to keep $\kappa$ small.
+- **Circuit simulation.** SPICE nodal matrices with resistors spanning many decades ($1\ \text{m}\Omega$ next to $1\ \text{G}\Omega$) are badly conditioned, which is one source of convergence warnings. A tiny conductance to ground (GMIN) is added partly to keep $G$ from being singular.
+- **Control and estimation.** Least-squares fits and Kalman filters monitor $\kappa$ of the normal equations; $\kappa(A^{\mathsf T}A) = \kappa(A)^2$, which is why QR and SVD solvers are preferred.
+</Callout>
+
+## Further reading
+
+- [VMLS ch. 3, norm and distance](https://web.stanford.edu/~boyd/vmls/), Boyd and Vandenberghe: vector norms with engineering examples.
+- [VMLS ch. 11, matrix inverses](https://web.stanford.edu/~boyd/vmls/): sensitivity of linear equations and near-singular matrices.
+- [MIT OCW 18.06SC, Strang](https://ocw.mit.edu/courses/18-06sc-linear-algebra-fall-2011/): the singular value decomposition unit, where $\sigma_{\max}/\sigma_{\min}$ appears.

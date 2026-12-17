@@ -1,0 +1,458 @@
+unit: linalg.eigenvalues
+title: Eigenvalues and eigenvectors · mixed exam review
+problems:
+  - id: linalg.eigenvalues.review.r01
+    topic: linalg.eigenvectors
+    difficulty: 1
+    statement: 'Let $A = \begin{bmatrix} 4 & -2 \\ 1 & 1 \end{bmatrix}$. Is $\mathbf u = (2, 1)$ an eigenvector of $A$? Is $\mathbf w = (1, 2)$? Give the eigenvalue where there is one.'
+    hints:
+      - >-
+        Multiply each vector by $A$.
+      - >-
+        It is an eigenvector only if the product is a scalar multiple of the vector.
+    steps:
+      - math: 'A\mathbf u = \begin{bmatrix} 8 - 2 \\ 2 + 1 \end{bmatrix} = \begin{bmatrix} 6 \\ 3 \end{bmatrix} = 3\mathbf u'
+        why: The product points along $\mathbf u$, scaled by $3$.
+      - math: 'A\mathbf w = \begin{bmatrix} 4 - 4 \\ 1 + 2 \end{bmatrix} = \begin{bmatrix} 0 \\ 3 \end{bmatrix}'
+        why: '$(0, 3)$ is not a multiple of $(1, 2)$: a multiple with first entry $0$ would be $\mathbf 0$.'
+    answer: '$\mathbf u$ is an eigenvector with $\lambda = 3$; $\mathbf w$ is not an eigenvector.'
+    commonMistakes:
+      - >-
+        Comparing only the second entries: $3$ versus $2$ suggests a factor $\tfrac32$, but then the first entry would be $\tfrac32$, not $0$.
+      - >-
+        Thinking an eigenvector must have eigenvalue $1$; it only has to keep its direction.
+    verify:
+      type: eigen
+      matrix: [[4, -2], [1, 1]]
+      eigenvalues: [2, 3]
+      eigenvectors: [{value: 3, vector: [2, 1]}]
+
+  - id: linalg.eigenvalues.review.r02
+    topic: linalg.characteristic-equation
+    difficulty: 1
+    statement: 'Find the characteristic polynomial and the eigenvalues of $A = \begin{bmatrix} 6 & -2 \\ 2 & 1 \end{bmatrix}$.'
+    hints:
+      - >-
+        For a $2 \times 2$ matrix, $\det(A - \lambda I) = \lambda^2 - (\operatorname{tr}A)\lambda + \det A$.
+      - >-
+        $\det A = 6 + 4$.
+    steps:
+      - math: '\operatorname{tr}A = 7,\quad \det A = 6 \cdot 1 - (-2)(2) = 10'
+        why: Trace and determinant fix the quadratic.
+      - math: '\lambda^2 - 7\lambda + 10 = (\lambda - 2)(\lambda - 5)'
+        why: Two numbers with sum $7$ and product $10$.
+        check:
+          type: matrix
+          op: characteristic
+          A: [[6, -2], [2, 1]]
+          var: lam
+          answer: 'lam**2 - 7*lam + 10'
+    answer: '$\lambda^2 - 7\lambda + 10$; eigenvalues $2$ and $5$.'
+    commonMistakes:
+      - >-
+        Computing $\det A$ as $6 - 4 = 2$: the product of the off-diagonal entries is $-4$, and it is subtracted.
+      - >-
+        Getting the sign of the middle term wrong: it is $-(\operatorname{tr}A)\lambda$.
+    verify:
+      type: matrix
+      op: characteristic
+      A: [[6, -2], [2, 1]]
+      var: lam
+      answer: 'lam**2 - 7*lam + 10'
+
+  - id: linalg.eigenvalues.review.r03
+    topic: linalg.diagonalization
+    difficulty: 1
+    statement: 'Is $A = \begin{bmatrix} 3 & 1 \\ 0 & 3 \end{bmatrix}$ diagonalizable? Explain using the eigenspace.'
+    hints:
+      - >-
+        The only eigenvalue is $3$, with algebraic multiplicity $2$.
+      - >-
+        Find the dimension of $\operatorname{Nul}(A - 3I)$.
+    steps:
+      - math: 'A - 3I = \begin{bmatrix} 0 & 1 \\ 0 & 0 \end{bmatrix}'
+        why: 'Its null space is spanned by $(1, 0)$ alone, so $\dim E_3 = 1$.'
+        check:
+          type: matrix
+          op: basis
+          space: 'null'
+          A: [[0, 1], [0, 0]]
+          answer: [[1, 0]]
+      - math: '\dim E_3 = 1 < 2'
+        why: A diagonalizing $P$ needs two independent eigenvectors, and there is only one direction.
+    answer: 'No. The only eigenvalue is $3$, and its eigenspace is the line spanned by $(1, 0)$, so there are not two independent eigenvectors.'
+    commonMistakes:
+      - >-
+        Saying it is diagonalizable because it is triangular: triangular gives the eigenvalues, not enough eigenvectors.
+      - >-
+        Confusing invertible with diagonalizable; $A$ is invertible ($\det A = 9$) but not diagonalizable.
+    verify:
+      type: matrix
+      op: diagonalize
+      A: [[3, 1], [0, 3]]
+      answer: none
+
+  - id: linalg.eigenvalues.review.r04
+    topic: linalg.discrete-dynamical-systems
+    difficulty: 1
+    statement: 'Each month, 90% of an internet provider''s customers stay and 10% switch to a rival, while 20% of the rival''s customers switch over and 80% stay. With state (provider share, rival share), find the long-run market shares.'
+    hints:
+      - >-
+        The column-stochastic matrix is $P = \begin{bmatrix} 0.9 & 0.2 \\ 0.1 & 0.8 \end{bmatrix}$.
+      - >-
+        Solve $(P - I)\mathbf q = \mathbf 0$ and scale so the entries add to $1$.
+    steps:
+      - math: 'P - I = \begin{bmatrix} -0.1 & 0.2 \\ 0.1 & -0.2 \end{bmatrix} \Rightarrow q_1 = 2q_2'
+        why: Both rows say $0.1q_1 = 0.2q_2$.
+      - math: '\mathbf q = \left(\tfrac23, \tfrac13\right)'
+        why: Scale $(2, 1)$ by $\tfrac13$.
+        check:
+          type: matrix
+          op: steady-state
+          A: [['9/10', '2/10'], ['1/10', '8/10']]
+          answer: ['2/3', '1/3']
+    answer: 'The provider ends up with $\tfrac23 \approx 66.7\%$ of the market and the rival with $\tfrac13 \approx 33.3\%$, whatever the starting shares.'
+    commonMistakes:
+      - >-
+        Putting the transition probabilities in rows instead of columns; then $P\mathbf q = \mathbf q$ solves the wrong problem.
+      - >-
+        Normalizing to unit length instead of making the entries sum to $1$.
+    verify:
+      type: matrix
+      op: steady-state
+      A: [['9/10', '2/10'], ['1/10', '8/10']]
+      answer: ['2/3', '1/3']
+
+  - id: linalg.eigenvalues.review.r05
+    topic: linalg.complex-eigenvalues
+    difficulty: 2
+    statement: 'Find the eigenvalues of $A = \begin{bmatrix} 4 & -5 \\ 2 & -2 \end{bmatrix}$, their modulus and argument, and use them to find $A^8$.'
+    hints:
+      - >-
+        $\operatorname{tr}A = 2$ and $\det A = 2$.
+      - >-
+        $A = PCP^{-1}$ with $C$ a rotation by $\tfrac{\pi}{4}$ scaled by $\sqrt2$, so $A^8 = PC^8P^{-1}$.
+    steps:
+      - math: '\lambda^2 - 2\lambda + 2 = 0 \Rightarrow \lambda = 1 \pm i'
+        why: The discriminant is $4 - 8 = -4$.
+        check:
+          type: eigen
+          matrix: [[4, -5], [2, -2]]
+          eigenvalues: ['1 - I', '1 + I']
+      - math: 'r = \lvert 1 \pm i \rvert = \sqrt2,\quad \theta = \tfrac{\pi}{4}'
+        why: The point $(1, 1)$ has length $\sqrt2$ and angle $45^\circ$.
+      - math: 'C^8 = (\sqrt2)^8\begin{bmatrix} \cos 2\pi & -\sin 2\pi \\ \sin 2\pi & \cos 2\pi \end{bmatrix} = 16I'
+        why: Eight turns of $45^\circ$ make a full circle, and the scale multiplies to $2^4$.
+      - math: 'A^8 = P(16I)P^{-1} = 16I'
+        why: A multiple of $I$ is unchanged by the change of basis.
+        check:
+          type: matrix
+          op: equal
+          mats: {A: [[4, -5], [2, -2]]}
+          expr: 'A**8'
+          answer: [[16, 0], [0, 16]]
+    answer: '$\lambda = 1 \pm i$, $r = \sqrt2$, $\theta = \tfrac{\pi}{4}$; $A^8 = 16I = \begin{bmatrix} 16 & 0 \\ 0 & 16 \end{bmatrix}$.'
+    commonMistakes:
+      - >-
+        Using $r = 2$ (forgetting the square root in $\sqrt{a^2 + b^2}$), which gives $256I$.
+      - >-
+        Computing $\begin{bmatrix} 4^8 & (-5)^8 \\ 2^8 & (-2)^8 \end{bmatrix}$: powers of a matrix are not entrywise powers.
+    verify:
+      type: matrix
+      op: equal
+      mats: {A: [[4, -5], [2, -2]]}
+      expr: 'A**8'
+      answer: [[16, 0], [0, 16]]
+
+  - id: linalg.eigenvalues.review.r06
+    topic: linalg.differential-systems
+    difficulty: 2
+    statement: 'Solve $\mathbf x^{\prime} = \begin{bmatrix} -4 & 1 \\ 2 & -3 \end{bmatrix}\mathbf x$ with $\mathbf x(0) = (0, 3)$. Which mode dominates for large $t$?'
+    hints:
+      - >-
+        $\operatorname{tr}A = -7$ and $\det A = 10$.
+      - >-
+        Write $\mathbf x(0)$ in eigenvector coordinates.
+    steps:
+      - math: '\lambda_1 = -2,\ \mathbf v_1 = (1, 2), \qquad \lambda_2 = -5,\ \mathbf v_2 = (1, -1)'
+        why: '$\lambda^2 + 7\lambda + 10 = (\lambda + 2)(\lambda + 5)$. Rows of $A + 2I$ are multiples of $(-2, 1)$; rows of $A + 5I$ are multiples of $(1, 1)$.'
+        check:
+          type: eigen
+          matrix: [[-4, 1], [2, -3]]
+          eigenvalues: [-5, -2]
+          eigenvectors: [{value: -2, vector: [1, 2]}, {value: -5, vector: [1, -1]}]
+      - math: 'c_1(1, 2) + c_2(1, -1) = (0, 3) \Rightarrow c_1 = 1,\ c_2 = -1'
+        why: '$c_1 + c_2 = 0$ and $2c_1 - c_2 = 3$.'
+        check:
+          type: matrix
+          op: coords
+          basis: [[1, 2], [1, -1]]
+          vector: [0, 3]
+          answer: [1, -1]
+      - math: '\mathbf x(t) = e^{-2t}\begin{bmatrix} 1 \\ 2 \end{bmatrix} - e^{-5t}\begin{bmatrix} 1 \\ -1 \end{bmatrix}'
+        why: Each eigenvector term carries its own exponential.
+    answer: '$x_1 = e^{-2t} - e^{-5t}$, $x_2 = 2e^{-2t} + e^{-5t}$. Both modes decay; the slower $e^{-2t}$ mode along $(1, 2)$ dominates for large $t$.'
+    commonMistakes:
+      - >-
+        Thinking the $-5$ mode dominates because $5 > 2$; it dies out faster.
+      - >-
+        Applying $\mathbf x(0)$ before adding the modes, e.g. setting $c_1 = 0$ and $c_2 = 3$ from the entries of $\mathbf x(0)$.
+    verify:
+      type: ode-system
+      var: t
+      funcs: [x1, x2]
+      odes: ["x1' = -4*x1 + x2", "x2' = 2*x1 - 3*x2"]
+      solution:
+        x1: 'exp(-2*t) - exp(-5*t)'
+        x2: '2*exp(-2*t) + exp(-5*t)'
+      ics: {"x1(0)": 0, "x2(0)": 3}
+
+  - id: linalg.eigenvalues.review.r07
+    topic: linalg.eigenvectors
+    difficulty: 2
+    statement: 'Find a basis for the eigenspace of $A = \begin{bmatrix} 2 & 0 & 0 \\ 0 & 2 & 0 \\ 1 & -1 & 3 \end{bmatrix}$ for $\lambda = 2$, and state its dimension.'
+    hints:
+      - >-
+        Row reduce $A - 2I$.
+      - >-
+        Only one equation survives, so there are two free variables.
+    steps:
+      - math: 'A - 2I = \begin{bmatrix} 0 & 0 & 0 \\ 0 & 0 & 0 \\ 1 & -1 & 1 \end{bmatrix}'
+        why: The only condition is $x_1 - x_2 + x_3 = 0$.
+      - math: 'x_1 = x_2 - x_3 \Rightarrow \mathbf x = x_2\begin{bmatrix} 1 \\ 1 \\ 0 \end{bmatrix} + x_3\begin{bmatrix} -1 \\ 0 \\ 1 \end{bmatrix}'
+        why: Write the solution in parametric vector form with $x_2, x_3$ free.
+        check:
+          type: matrix
+          op: basis
+          space: eigen
+          A: [[2, 0, 0], [0, 2, 0], [1, -1, 3]]
+          value: 2
+          answer: [[1, 1, 0], [-1, 0, 1]]
+    answer: '$E_2 = \operatorname{Span}\{(1, 1, 0), (-1, 0, 1)\}$, dimension $2$.'
+    commonMistakes:
+      - >-
+        Reading the eigenvector off the diagonal as $(1, 0, 0)$; check: $A(1, 0, 0) = (2, 0, 1)$, which is not $2(1, 0, 0)$.
+      - >-
+        Giving only one vector: two free variables mean a two-dimensional eigenspace.
+    verify:
+      type: matrix
+      op: basis
+      space: eigen
+      A: [[2, 0, 0], [0, 2, 0], [1, -1, 3]]
+      value: 2
+      answer: [[1, 1, 0], [-1, 0, 1]]
+
+  - id: linalg.eigenvalues.review.r08
+    topic: linalg.characteristic-equation
+    difficulty: 2
+    statement: 'Three temperature sensors sit in a row. A smoothing filter replaces each end reading by the average of itself and its neighbor, and the middle reading by the average of its two neighbors: $\mathbf x_{k+1} = A\mathbf x_k$ with $A = \frac12\begin{bmatrix} 1 & 1 & 0 \\ 1 & 0 & 1 \\ 0 & 1 & 1 \end{bmatrix}$. Find the characteristic polynomial and the eigenvalues.'
+    hints:
+      - >-
+        Expand $\det(A - \lambda I)$ along the first row, or note that $(1, 1, 1)$ is an eigenvector.
+      - >-
+        Each row of $A$ sums to $1$.
+    steps:
+      - math: '\det(A - \lambda I) = \left(\tfrac12 - \lambda\right)\left[-\lambda\left(\tfrac12 - \lambda\right) - \tfrac14\right] - \tfrac12\cdot\tfrac12\left(\tfrac12 - \lambda\right)'
+        why: 'Cofactor expansion along the first row; the $(1, 3)$ entry is $0$.'
+      - math: '= \left(\tfrac12 - \lambda\right)\left(\lambda^2 - \tfrac12\lambda - \tfrac12\right) = -(\lambda - 1)\left(\lambda - \tfrac12\right)\left(\lambda + \tfrac12\right)'
+        why: '$\lambda^2 - \tfrac12\lambda - \tfrac12 = (\lambda - 1)(\lambda + \tfrac12)$.'
+        check:
+          type: matrix
+          op: characteristic
+          A: [['1/2', '1/2', 0], ['1/2', 0, '1/2'], [0, '1/2', '1/2']]
+          var: lam
+          answer: '-(lam - 1)*(lam - 1/2)*(lam + 1/2)'
+    answer: '$-(\lambda - 1)(\lambda - \tfrac12)(\lambda + \tfrac12)$, i.e. $-\lambda^3 + \lambda^2 + \tfrac14\lambda - \tfrac14$; eigenvalues $1$, $\tfrac12$, $-\tfrac12$. The $\lambda = 1$ mode $(1, 1, 1)$ (all sensors equal) passes through unchanged, and the others shrink.'
+    commonMistakes:
+      - >-
+        Forgetting the factor $\tfrac12$ in front of the matrix, which doubles every eigenvalue.
+      - >-
+        Dropping the second cofactor term: the $(1, 2)$ entry $\tfrac12$ contributes too.
+    verify:
+      type: matrix
+      op: characteristic
+      A: [['1/2', '1/2', 0], ['1/2', 0, '1/2'], [0, '1/2', '1/2']]
+      var: lam
+      answer: '-(lam - 1)*(lam - 1/2)*(lam + 1/2)'
+
+  - id: linalg.eigenvalues.review.r09
+    topic: linalg.diagonalization
+    difficulty: 2
+    statement: 'Diagonalize $A = \begin{bmatrix} 1 & 3 & 3 \\ -3 & -5 & -3 \\ 3 & 3 & 1 \end{bmatrix}$, given that its eigenvalues are $1$ and $-2$ (with $-2$ repeated).'
+    hints:
+      - >-
+        $A + 2I$ has every row a multiple of $(1, 1, 1)$, so $E_{-2}$ is two-dimensional.
+      - >-
+        For $\lambda = 1$, row reduce $A - I$.
+    steps:
+      - math: 'A + 2I = \begin{bmatrix} 3 & 3 & 3 \\ -3 & -3 & -3 \\ 3 & 3 & 3 \end{bmatrix} \Rightarrow E_{-2} = \operatorname{Span}\{(-1, 1, 0), (-1, 0, 1)\}'
+        why: One equation $x_1 + x_2 + x_3 = 0$ with two free variables.
+        check:
+          type: matrix
+          op: basis
+          space: eigen
+          A: [[1, 3, 3], [-3, -5, -3], [3, 3, 1]]
+          value: -2
+          answer: [[-1, 1, 0], [-1, 0, 1]]
+      - math: 'A - I = \begin{bmatrix} 0 & 3 & 3 \\ -3 & -6 & -3 \\ 3 & 3 & 0 \end{bmatrix} \Rightarrow E_1 = \operatorname{Span}\{(1, -1, 1)\}'
+        why: 'Row 1 gives $x_2 = -x_3$, row 3 gives $x_1 = -x_2$.'
+        check:
+          type: matrix
+          op: basis
+          space: eigen
+          A: [[1, 3, 3], [-3, -5, -3], [3, 3, 1]]
+          value: 1
+          answer: [[1, -1, 1]]
+      - math: 'P = \begin{bmatrix} 1 & -1 & -1 \\ -1 & 1 & 0 \\ 1 & 0 & 1 \end{bmatrix},\quad D = \begin{bmatrix} 1 & 0 & 0 \\ 0 & -2 & 0 \\ 0 & 0 & -2 \end{bmatrix}'
+        why: Three independent eigenvectors, in the same order as the eigenvalues in $D$.
+    answer: '$A = PDP^{-1}$ with $P = \begin{bmatrix} 1 & -1 & -1 \\ -1 & 1 & 0 \\ 1 & 0 & 1 \end{bmatrix}$ and $D = \operatorname{diag}(1, -2, -2)$.'
+    commonMistakes:
+      - >-
+        Concluding that a repeated eigenvalue means "not diagonalizable" without checking: here $\dim E_{-2} = 2$, enough.
+      - >-
+        Ordering the columns of $P$ differently from the diagonal of $D$.
+    verify:
+      type: matrix
+      op: diagonalize
+      A: [[1, 3, 3], [-3, -5, -3], [3, 3, 1]]
+      P: [[1, -1, -1], [-1, 1, 0], [1, 0, 1]]
+      D: [[1, 0, 0], [0, -2, 0], [0, 0, -2]]
+
+  - id: linalg.eigenvalues.review.r10
+    topic: linalg.discrete-dynamical-systems
+    difficulty: 3
+    statement: 'A smoothing filter outputs the average of its last two outputs: $y_{k+1} = \tfrac12 y_k + \tfrac12 y_{k-1}$, started with $y_0 = 0$, $y_1 = 1$. With state $\mathbf x_k = (y_k, y_{k-1})$ and $A = \begin{bmatrix} \tfrac12 & \tfrac12 \\ 1 & 0 \end{bmatrix}$, find a formula for $y_k$, the limit of $y_k$, and $y_{10}$.'
+    hints:
+      - >-
+        $\operatorname{tr}A = \tfrac12$ and $\det A = -\tfrac12$, so the eigenvalues are $1$ and $-\tfrac12$.
+      - >-
+        Write $\mathbf x_1 = (1, 0)$ in eigenvector coordinates; then $\mathbf x_k = A^{k-1}\mathbf x_1$.
+    steps:
+      - math: '\lambda_1 = 1,\ \mathbf v_1 = (1, 1), \qquad \lambda_2 = -\tfrac12,\ \mathbf v_2 = (1, -2)'
+        why: 'Rows of $A + \tfrac12 I$ are multiples of $(1, \tfrac12)$.'
+        check:
+          type: eigen
+          matrix: [['1/2', '1/2'], [1, 0]]
+          eigenvalues: ['-1/2', 1]
+          eigenvectors: [{value: 1, vector: [1, 1]}, {value: '-1/2', vector: [1, -2]}]
+      - math: '(1, 0) = \tfrac23(1, 1) + \tfrac13(1, -2)'
+        why: '$c_1 + c_2 = 1$ and $c_1 - 2c_2 = 0$.'
+        check:
+          type: matrix
+          op: coords
+          basis: [[1, 1], [1, -2]]
+          vector: [1, 0]
+          answer: ['2/3', '1/3']
+      - math: 'y_k = \tfrac23 + \tfrac13\left(-\tfrac12\right)^{k - 1} \to \tfrac23'
+        why: The first entry of $\mathbf x_k = \tfrac23\mathbf v_1 + \tfrac13\left(-\tfrac12\right)^{k-1}\mathbf v_2$. The second mode decays with alternating sign.
+      - math: 'y_{10} = \tfrac23 - \tfrac13\cdot\tfrac1{512} = \tfrac{341}{512} \approx 0.666'
+        why: '$\left(-\tfrac12\right)^9 = -\tfrac1{512}$.'
+        check:
+          type: matrix
+          op: equal
+          mats: {A: [['1/2', '1/2'], [1, 0]]}
+          expr: 'A**9*Matrix([1, 0])'
+          answer: ['341/512', '171/256']
+    answer: '$y_k = \tfrac23 + \tfrac13\left(-\tfrac12\right)^{k-1}$ for $k \ge 1$; $y_k \to \tfrac23$; $y_{10} = \tfrac{341}{512} \approx 0.666$. The output settles with a decaying overshoot that alternates in sign.'
+    commonMistakes:
+      - >-
+        Using $A^k$ instead of $A^{k-1}$ on $\mathbf x_1$, which shifts the index by one.
+      - >-
+        Expecting the limit $\tfrac12$, the plain average of the start values; the weights $\tfrac23$, $\tfrac13$ come from the eigenvector coordinates.
+    verify:
+      type: matrix
+      op: equal
+      mats: {A: [['1/2', '1/2'], [1, 0]]}
+      expr: 'A**9*Matrix([1, 0])'
+      answer: ['341/512', '171/256']
+
+  - id: linalg.eigenvalues.review.r11
+    topic: linalg.complex-eigenvalues
+    difficulty: 3
+    statement: 'A digital oscillator updates its state by $\mathbf x_{k+1} = A\mathbf x_k$ with $A = \begin{bmatrix} 1 & -2 \\ 1 & -1 \end{bmatrix}$. Find a real $P$ and a rotation-scaling $C$ with $A = PCP^{-1}$, and show that every state repeats every 4 steps. What shape do the orbits trace?'
+    hints:
+      - >-
+        $\operatorname{tr}A = 0$ and $\det A = 1$, so $\lambda = \pm i$.
+      - >-
+        Use $\lambda = -i$ (so $a = 0$, $b = 1$) and an eigenvector $\mathbf v$; then $P = [\operatorname{Re}\mathbf v\ \operatorname{Im}\mathbf v]$.
+    steps:
+      - math: '\lambda = -i:\ A + iI = \begin{bmatrix} 1 + i & -2 \\ 1 & -1 + i \end{bmatrix},\ \mathbf v = (2, 1 + i)'
+        why: 'First row: $(1 + i)\cdot 2 - 2(1 + i) = 0$.'
+        check:
+          type: eigen
+          matrix: [[1, -2], [1, -1]]
+          eigenvalues: ['-I', 'I']
+          eigenvectors: [{value: '-I', vector: [2, '1 + I']}]
+      - math: 'P = \begin{bmatrix} 2 & 0 \\ 1 & 1 \end{bmatrix},\quad C = \begin{bmatrix} 0 & -1 \\ 1 & 0 \end{bmatrix}'
+        why: '$\operatorname{Re}\mathbf v = (2, 1)$, $\operatorname{Im}\mathbf v = (0, 1)$; $C$ is a $90^\circ$ rotation with $r = 1$. Check: $AP = PC = \begin{bmatrix} 0 & -2 \\ 1 & -1 \end{bmatrix}$.'
+        check:
+          type: matrix
+          op: equal
+          mats: {A: [[1, -2], [1, -1]], P: [[2, 0], [1, 1]], C: [[0, -1], [1, 0]]}
+          expr: 'A*P - P*C'
+          answer: [[0, 0], [0, 0]]
+      - math: 'A^4 = PC^4P^{-1} = PIP^{-1} = I'
+        why: Four quarter turns make a full turn.
+        check:
+          type: matrix
+          op: equal
+          mats: {A: [[1, -2], [1, -1]]}
+          expr: 'A**4'
+          answer: [[1, 0], [0, 1]]
+    answer: '$P = \begin{bmatrix} 2 & 0 \\ 1 & 1 \end{bmatrix}$, $C = \begin{bmatrix} 0 & -1 \\ 1 & 0 \end{bmatrix}$; $A^4 = I$, so $\mathbf x_{k+4} = \mathbf x_k$. Since $r = 1$, each orbit is 4 points on an ellipse (a circle in the coordinates given by the columns of $P$).'
+    commonMistakes:
+      - >-
+        Pairing $\lambda = +i$ with $C = \begin{bmatrix} 0 & -1 \\ 1 & 0 \end{bmatrix}$; with $\lambda = a + bi$ the rotation direction flips and $AP \ne PC$.
+      - >-
+        Expecting circles in the original coordinates: $A$ is not orthogonal, so the orbits are ellipses.
+    verify:
+      type: matrix
+      op: equal
+      mats: {A: [[1, -2], [1, -1]]}
+      expr: 'A**4'
+      answer: [[1, 0], [0, 1]]
+
+  - id: linalg.eigenvalues.review.r12
+    topic: linalg.differential-systems
+    difficulty: 3
+    statement: 'A series RLC circuit has $R = 4\ \Omega$, $L = 1$ H and $C = 0.05$ F. With state $\mathbf x = (v_C, i)$, $\mathbf x^{\prime} = A\mathbf x$ for $A = \begin{bmatrix} 0 & 20 \\ -1 & -4 \end{bmatrix}$. Find $e^{At}$ and the response for $v_C(0) = 10$ V, $i(0) = 0$.'
+    hints:
+      - >-
+        $\lambda^2 + 4\lambda + 20 = 0$ gives $\lambda = -2 \pm 4i$.
+      - >-
+        Write $A = -2I + M$ with $M = \begin{bmatrix} 2 & 20 \\ -1 & -2 \end{bmatrix}$. Then $M^2 = -16I$, so $e^{Mt} = \cos(4t)I + \frac{\sin 4t}{4}M$, and $e^{At} = e^{-2t}e^{Mt}$ because $-2I$ commutes with $M$.
+    steps:
+      - math: '\lambda = -2 \pm 4i'
+        why: 'Underdamped: envelope $e^{-2t}$, ringing at $4$ rad/s.'
+        check:
+          type: eigen
+          matrix: [[0, 20], [-1, -4]]
+          eigenvalues: ['-2 - 4*I', '-2 + 4*I']
+      - math: 'M^2 = \begin{bmatrix} 4 - 20 & 40 - 40 \\ -2 + 2 & -20 + 4 \end{bmatrix} = -16I'
+        why: So the even powers of $Mt$ give the cosine series and the odd powers the sine series.
+        check:
+          type: matrix
+          op: equal
+          mats: {M: [[2, 20], [-1, -2]]}
+          expr: 'M**2'
+          answer: [[-16, 0], [0, -16]]
+      - math: 'e^{At} = e^{-2t}\begin{bmatrix} \cos 4t + \tfrac12\sin 4t & 5\sin 4t \\ -\tfrac14\sin 4t & \cos 4t - \tfrac12\sin 4t \end{bmatrix}'
+        why: '$\cos(4t)I + \tfrac{\sin 4t}{4}M$, times $e^{-2t}$. At $t = 0$ it is $I$.'
+        check:
+          type: matrix-exp
+          var: t
+          matrix: [[0, 20], [-1, -4]]
+          answer: [['exp(-2*t)*(cos(4*t) + sin(4*t)/2)', '5*exp(-2*t)*sin(4*t)'], ['-exp(-2*t)*sin(4*t)/4', 'exp(-2*t)*(cos(4*t) - sin(4*t)/2)']]
+      - math: 'v_C = e^{-2t}(10\cos 4t + 5\sin 4t),\qquad i = -\tfrac52 e^{-2t}\sin 4t'
+        why: $10$ times the first column of $e^{At}$.
+    answer: '$e^{At} = e^{-2t}\begin{bmatrix} \cos 4t + \tfrac12\sin 4t & 5\sin 4t \\ -\tfrac14\sin 4t & \cos 4t - \tfrac12\sin 4t \end{bmatrix}$; $v_C = e^{-2t}(10\cos 4t + 5\sin 4t)$ V and $i = -2.5e^{-2t}\sin 4t$ A.'
+    commonMistakes:
+      - >-
+        Writing $e^{At}$ as $e^{-2t}$ times a pure rotation matrix: $A$ is not a rotation-scaling matrix, so the entries mix $\cos$ and $\sin$.
+      - >-
+        Using $v_C^{\prime} = Ci$ instead of $i/C$, which changes $20$ to $0.05$.
+    verify:
+      type: matrix-exp
+      var: t
+      matrix: [[0, 20], [-1, -4]]
+      answer: [['exp(-2*t)*(cos(4*t) + sin(4*t)/2)', '5*exp(-2*t)*sin(4*t)'], ['-exp(-2*t)*sin(4*t)/4', 'exp(-2*t)*(cos(4*t) - sin(4*t)/2)']]

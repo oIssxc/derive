@@ -1,9 +1,172 @@
 ---
 id: linalg.differential-systems
 title: Eigenvectors and differential equations
-status: planned
+status: ready
 prerequisites:
   - linalg.diagonalization
   - linalg.complex-eigenvalues
 estMinutes: 30
+description: Solve x' = Ax by decoupling it in an eigenvector basis, build the matrix exponential from a diagonalization, and read stability from the eigenvalues.
+summary:
+  - label: Mode solutions
+    tex: '\mathbf x(t) = c_1 e^{\lambda_1 t}\mathbf v_1 + \dots + c_n e^{\lambda_n t}\mathbf v_n'
+  - label: Initial condition
+    tex: 'P\mathbf c = \mathbf x(0),\quad P = [\mathbf v_1\ \cdots\ \mathbf v_n]'
+  - label: Matrix exponential
+    tex: 'A = PDP^{-1} \Rightarrow e^{At} = Pe^{Dt}P^{-1},\quad \mathbf x(t) = e^{At}\mathbf x(0)'
+  - label: Complex pair
+    tex: '\lambda = \alpha + i\omega:\ \operatorname{Re}\big(e^{\lambda t}\mathbf v\big),\ \operatorname{Im}\big(e^{\lambda t}\mathbf v\big) \text{ are real solutions}'
+  - label: Stability
+    tex: '\operatorname{Re}\lambda_i < 0 \text{ for all } i \iff \mathbf x(t) \to \mathbf 0 \text{ for every start}'
 ---
+
+## From steps to continuous time
+
+The last lesson stepped a state forward with $\mathbf x_{k+1} = A\mathbf x_k$. Circuits, tanks and mechanical systems change continuously instead:
+
+$$
+\mathbf x^{\prime}(t) = A\mathbf x(t).
+$$
+
+Each component's rate of change is a linear combination of all the components, so the equations are **coupled**. You solved such systems in the [Diff Eq course](/topic/diffeq.real-eigenvalues). This lesson looks at the same method through linear algebra: the eigenvectors give a coordinate system in which the coupling disappears.
+
+Drag the starting point in the phase portrait. Most trajectories curve, but those that start on an eigenvector line stay on it.
+
+<LinearPhasePortrait preset="node" />
+
+## Decoupling with eigenvectors
+
+Suppose $A = PDP^{-1}$ with eigenvectors $\mathbf v_i$ in $P$ and eigenvalues $\lambda_i$ in $D$. Change variables to eigenvector coordinates, $\mathbf x = P\mathbf y$. Then $P\mathbf y^{\prime} = AP\mathbf y = PD\mathbf y$, and multiplying by $P^{-1}$:
+
+$$
+\mathbf y^{\prime} = D\mathbf y \quad\Longleftrightarrow\quad y_1^{\prime} = \lambda_1 y_1,\ \dots,\ y_n^{\prime} = \lambda_n y_n.
+$$
+
+These are $n$ separate first-order equations with solutions $y_i = c_ie^{\lambda_i t}$. Going back with $\mathbf x = P\mathbf y$:
+
+<Theorem name="Eigenvector solution of x' = Ax">
+If $A$ has $n$ independent eigenvectors $\mathbf v_1, \dots, \mathbf v_n$ with eigenvalues $\lambda_1, \dots, \lambda_n$, every solution of $\mathbf x^{\prime} = A\mathbf x$ is
+$$
+\mathbf x(t) = c_1e^{\lambda_1 t}\mathbf v_1 + c_2e^{\lambda_2 t}\mathbf v_2 + \dots + c_ne^{\lambda_n t}\mathbf v_n,
+$$
+and the weights are the eigenvector coordinates of the start: $P\mathbf c = \mathbf x(0)$.
+</Theorem>
+
+Compare with the discrete case: $\lambda^k$ becomes $e^{\lambda t}$. So the dividing line moves. A mode decays when $\lvert \lambda \rvert < 1$ for steps, but when $\lambda < 0$ (or $\operatorname{Re}\lambda < 0$) for continuous time.
+
+<KeyIdea>
+Each eigenvector is a **mode**: a pattern that keeps its shape while its size changes like $e^{\lambda t}$. Write the initial state as a sum of modes and let each one evolve on its own.
+</KeyIdea>
+
+## The matrix exponential
+
+For one equation, $x^{\prime} = ax$ has solution $x = e^{at}x(0)$. The matrix version copies the power series of $e^{at}$.
+
+<Definition term="Matrix exponential">
+For a square matrix $A$, $e^{At} = I + At + \frac{(At)^2}{2!} + \frac{(At)^3}{3!} + \cdots$. The series always converges, and $\mathbf x(t) = e^{At}\mathbf x(0)$ is the solution of $\mathbf x^{\prime} = A\mathbf x$ that starts at $\mathbf x(0)$.
+</Definition>
+
+The series is hard to sum directly, but diagonalization does it at once: every power is $A^k = PD^kP^{-1}$, so
+
+$$
+e^{At} = Pe^{Dt}P^{-1}, \qquad e^{Dt} = \begin{bmatrix} e^{\lambda_1 t} & & \\ & \ddots & \\ & & e^{\lambda_n t} \end{bmatrix}.
+$$
+
+Two checks always apply: $e^{A\cdot 0} = I$, and $\frac{d}{dt}e^{At} = Ae^{At}$. The [Diff Eq lesson on the matrix exponential](/topic/diffeq.matrix-exponential) covers the cases where $A$ is not diagonalizable.
+
+## Complex eigenvalues: spirals
+
+If $\lambda = \alpha + i\omega$ has eigenvector $\mathbf v$, then $e^{\lambda t}\mathbf v$ is a complex solution. Because $A$ is real, its real and imaginary parts are each real solutions, and together with the conjugate pair they give the general solution:
+
+$$
+\mathbf x(t) = c_1\operatorname{Re}\big(e^{\lambda t}\mathbf v\big) + c_2\operatorname{Im}\big(e^{\lambda t}\mathbf v\big).
+$$
+
+With $e^{\lambda t} = e^{\alpha t}(\cos\omega t + i\sin\omega t)$, the factor $e^{\alpha t}$ is the envelope and $\omega$ the angular frequency: trajectories spiral in if $\alpha < 0$, out if $\alpha > 0$, and close into ellipses if $\alpha = 0$. This matches the rotation-scaling picture of the last lesson, now in continuous time.
+
+<LinearPhasePortrait preset="spiral" />
+
+## Stability from the eigenvalues
+
+Every solution is a sum of terms $e^{\lambda_i t}$ (times vectors, sines and cosines). The size of $e^{\lambda t}$ is $e^{(\operatorname{Re}\lambda)t}$. So every solution decays to $\mathbf 0$ exactly when every eigenvalue has $\operatorname{Re}\lambda < 0$. One eigenvalue with $\operatorname{Re}\lambda > 0$ is enough for some starts to blow up. The slowest mode, the one with $\operatorname{Re}\lambda$ closest to $0$, sets how long the system takes to settle.
+
+<Callout kind="tip" title="Habits for x' = Ax">
+- Pair each eigenvalue with its own eigenvector before writing the solution, and keep them in the same order in $P$ and $D$.
+- Find the weights from $P\mathbf c = \mathbf x(0)$; the eigenvectors are the **columns**.
+- Check $e^{At}$ at $t = 0$: it must be the identity.
+- Stability depends on the real parts: $\operatorname{Re}\lambda < 0$ for continuous time, not $\lvert \lambda \rvert < 1$.
+</Callout>
+
+## Worked examples
+
+<WorkedExample title="Two tanks with backflow">
+Two 100 L tanks are connected. Fresh water enters tank 1 at 30 L/min; 40 L/min is pumped from tank 1 to tank 2 and 10 L/min back from tank 2 to tank 1; 30 L/min leaves from tank 2. Initially tank 1 holds 20 kg of salt and tank 2 none. Find the salt amounts $x_1(t)$, $x_2(t)$.
+
+<Solution>
+Rate in minus rate out, with concentration $x_i/100$:
+
+$$
+x_1^{\prime} = -0.4x_1 + 0.1x_2, \qquad x_2^{\prime} = 0.4x_1 - 0.4x_2, \qquad A = \begin{bmatrix} -0.4 & 0.1 \\ 0.4 & -0.4 \end{bmatrix}.
+$$
+
+$T = -0.8$ and $D = 0.16 - 0.04 = 0.12$, so $\lambda^2 + 0.8\lambda + 0.12 = (\lambda + 0.2)(\lambda + 0.6) = 0$. For $\lambda = -0.2$, the first row of $A + 0.2I$ is $(-0.2,\ 0.1)$, so $\mathbf v_1 = (1, 2)$. For $\lambda = -0.6$, the first row is $(0.2,\ 0.1)$, so $\mathbf v_2 = (1, -2)$. Solve $c_1(1, 2) + c_2(1, -2) = (20, 0)$: $c_1 = c_2 = 10$. So
+
+$$
+x_1 = 10e^{-0.2t} + 10e^{-0.6t}, \qquad x_2 = 20e^{-0.2t} - 20e^{-0.6t}.
+$$
+
+After the fast mode dies (time constant about $1.7$ min), the salt washes out along $\mathbf v_1$, with tank 2 holding twice as much as tank 1, on a $5$ min time constant.
+</Solution>
+</WorkedExample>
+
+<WorkedExample title="An RLC circuit through e^(At)">
+The series RLC circuit from the characteristic-equation lesson ($R = 5\ \Omega$, $L = 1$ H, $C = 0.25$ F) has state $(v_C, i)$ and $A = \begin{bmatrix} 0 & 4 \\ -1 & -5 \end{bmatrix}$. Find $e^{At}$, then the response when the capacitor starts at $6$ V with no current.
+
+<Solution>
+The eigenvalues are $-1$ and $-4$. $A + I = \begin{bmatrix} 1 & 4 \\ -1 & -4 \end{bmatrix}$ gives $\mathbf v_1 = (4, -1)$, and $A + 4I = \begin{bmatrix} 4 & 4 \\ -1 & -1 \end{bmatrix}$ gives $\mathbf v_2 = (1, -1)$. With $P = \begin{bmatrix} 4 & 1 \\ -1 & -1 \end{bmatrix}$, $\det P = -3$ and $P^{-1} = \frac13\begin{bmatrix} 1 & 1 \\ -1 & -4 \end{bmatrix}$:
+
+$$
+e^{At} = P\begin{bmatrix} e^{-t} & 0 \\ 0 & e^{-4t} \end{bmatrix}P^{-1} = \frac13\begin{bmatrix} 4e^{-t} - e^{-4t} & 4e^{-t} - 4e^{-4t} \\ -e^{-t} + e^{-4t} & -e^{-t} + 4e^{-4t} \end{bmatrix}.
+$$
+
+At $t = 0$ this is $\frac13\begin{bmatrix} 3 & 0 \\ 0 & 3 \end{bmatrix} = I$. For $\mathbf x(0) = (6, 0)$, take $6$ times the first column:
+
+$$
+v_C(t) = 8e^{-t} - 2e^{-4t}, \qquad i(t) = -2e^{-t} + 2e^{-4t}.
+$$
+
+The current is negative (the capacitor discharges), starts at $0$ and peaks in size when $e^{3t} = 4$, at $t = \frac{\ln 4}{3} \approx 0.46$ s.
+</Solution>
+</WorkedExample>
+
+<WorkedExample title="An underdamped circuit: real solutions from a complex mode">
+Find the real general solution of $\mathbf x^{\prime} = A\mathbf x$ for $A = \begin{bmatrix} 0 & 1 \\ -5 & -2 \end{bmatrix}$, the RLC state matrix from the complex-eigenvalue lesson.
+
+<Solution>
+$\lambda = -1 \pm 2i$. For $\lambda = -1 + 2i$, the first row of $A - \lambda I$ is $(1 - 2i,\ 1)$, so $\mathbf v = (1,\ -1 + 2i)$. Multiply out:
+
+$$
+e^{(-1 + 2i)t}\begin{bmatrix} 1 \\ -1 + 2i \end{bmatrix} = e^{-t}\begin{bmatrix} \cos 2t \\ -\cos 2t - 2\sin 2t \end{bmatrix} + ie^{-t}\begin{bmatrix} \sin 2t \\ 2\cos 2t - \sin 2t \end{bmatrix}.
+$$
+
+So the real general solution is
+
+$$
+\mathbf x(t) = c_1e^{-t}\begin{bmatrix} \cos 2t \\ -\cos 2t - 2\sin 2t \end{bmatrix} + c_2e^{-t}\begin{bmatrix} \sin 2t \\ 2\cos 2t - \sin 2t \end{bmatrix}.
+$$
+
+The first component is the charge $e^{-t}(c_1\cos 2t + c_2\sin 2t)$, the familiar underdamped response, and the second is its derivative, the current. The trajectories spiral into the origin.
+</Solution>
+</WorkedExample>
+
+<Callout kind="ee" title="Where x' = Ax runs the show">
+- **State-space models.** Every linear circuit, motor or sensor front end can be written as $\mathbf x^{\prime} = A\mathbf x + B\mathbf u$. The eigenvalues of $A$ are its poles, and their real parts set the settling times $\tau = -1/\operatorname{Re}\lambda$.
+- **Modal analysis.** Coupled oscillators (multi-section LC filters, mechanical structures, power-system rotor swings) are understood one eigenvector mode at a time, each with its own frequency and damping.
+- **Simulation.** Digital simulators and discrete controllers step a continuous system with $\mathbf x_{k+1} = e^{Ah}\mathbf x_k$. The eigenvalues $e^{\lambda h}$ of that step matrix lie inside the unit circle exactly when $\operatorname{Re}\lambda < 0$, which links this lesson to the last one.
+</Callout>
+
+## Further reading
+
+- Boyd and Vandenberghe, [*VMLS* ch. 9, linear dynamical systems (continuous-time models and their discretization)](https://web.stanford.edu/~boyd/vmls/).
+- Gilbert Strang, [MIT OCW 18.06SC Linear Algebra](https://ocw.mit.edu/courses/18-06sc-linear-algebra-fall-2011/): the sessions on differential equations and exp(At).
+- Margalit and Rabinoff, *Interactive Linear Algebra*, [§5.4 Diagonalization](https://textbooks.math.gatech.edu/ila/diagonalization.html) and [§5.5 Complex eigenvalues](https://textbooks.math.gatech.edu/ila/complex-eigenvalues.html).

@@ -1,0 +1,334 @@
+topic: linalg.least-squares-applications
+problems:
+  - id: linalg.least-squares-applications.p01
+    difficulty: 1
+    statement: 'Fit the line $y = \beta_0 + \beta_1 x$ to the points $(-3, 1)$, $(-1, 2)$, $(1, 4)$, $(3, 5)$ by least squares.'
+    hints:
+      - >-
+        The design matrix has a column of ones and a column of $x$ values. The $x$ values add to $0$, so the two columns are orthogonal.
+      - >-
+        With orthogonal columns, $\hat\beta_j = (\text{column}_j \cdot \mathbf y)/(\text{column}_j \cdot \text{column}_j)$.
+    steps:
+      - math: 'X^{\mathsf T}X = \begin{bmatrix} 4 & 0 \\ 0 & 20 \end{bmatrix},\quad X^{\mathsf T}\mathbf y = \begin{bmatrix} 12 \\ 14 \end{bmatrix}'
+        why: $\sum 1 = 4$, $\sum x_k = 0$, $\sum x_k^2 = 9 + 1 + 1 + 9 = 20$; $\sum y_k = 12$ and $\sum x_ky_k = -3 - 2 + 4 + 15 = 14$.
+        check:
+          type: matrix
+          op: equal
+          mats: {X: [[1, -3], [1, -1], [1, 1], [1, 3]]}
+          expr: 'X.T*Matrix([1, 2, 4, 5])'
+          answer: [12, 14]
+      - math: '\hat\beta_0 = \tfrac{12}{4} = 3,\quad \hat\beta_1 = \tfrac{14}{20} = 0.7'
+        why: The normal equations are diagonal, so each parameter is one division.
+        check:
+          type: matrix
+          op: least-squares
+          A: [[1, -3], [1, -1], [1, 1], [1, 3]]
+          b: [1, 2, 4, 5]
+          answer: [3, '7/10']
+    answer: '$\hat y = 3 + 0.7x$'
+    commonMistakes:
+      - >-
+        Forgetting the column of ones and fitting a line through the origin.
+      - >-
+        Dividing $\sum x_ky_k$ by the number of points instead of by $\sum x_k^2$.
+    verify:
+      type: matrix
+      op: least-squares
+      A: [[1, -3], [1, -1], [1, 1], [1, 3]]
+      b: [1, 2, 4, 5]
+      answer: [3, '7/10']
+
+  - id: linalg.least-squares-applications.p02
+    difficulty: 1
+    statement: 'A resistor is driven at currents $i = 1, 2, 3$ A and the measured power is $P = 2.1$, $7.9$, $18.0$ W. Fit the model $P = Ri^2$ (one parameter, no offset) by least squares and estimate $R$.'
+    hints:
+      - >-
+        The model is linear in $R$. Its single column holds $i^2$: $\mathbf a = (1, 4, 9)$.
+      - >-
+        With one column the normal equation is $(\mathbf a \cdot \mathbf a)R = \mathbf a \cdot \mathbf P$.
+    steps:
+      - math: '\mathbf a \cdot \mathbf a = 1 + 16 + 81 = 98,\quad \mathbf a \cdot \mathbf P = 2.1 + 31.6 + 162 = 195.7'
+        why: The two dot products of the one-column normal equation.
+      - math: '\hat R = \frac{195.7}{98} \approx 1.997\ \Omega'
+        why: Divide.
+        expr: '195.7/98'
+    answer: '$\hat R = 195.7/98 \approx 2.00$ Ω'
+    commonMistakes:
+      - >-
+        Using $i$ instead of $i^2$ as the column; the model is linear in $R$, not in $i$.
+      - >-
+        Averaging $P_k/i_k^2$, which gives $2.0$, $1.975$, $2.0$ and weights the readings differently.
+    verify:
+      type: value
+      expr: 'Matrix([1, 4, 9]).dot(Matrix([Rational(21, 10), Rational(79, 10), 18]))/98'
+      value: '195.7/98'
+      tol: 1e-9
+
+  - id: linalg.least-squares-applications.p03
+    difficulty: 1
+    statement: 'A pressure sensor is read at three reference pressures: $V = 0.48$ V at $0$ kPa, $1.52$ V at $50$ kPa and $2.47$ V at $100$ kPa. Fit $V = \beta_0 + \beta_1P$ and give the offset and the sensitivity.'
+    hints:
+      - >-
+        Centre the input: $s = (P - 50)/50$ takes the values $-1, 0, 1$, and fit $V = c_0 + c_1s$ first.
+      - >-
+        Then substitute $s = (P - 50)/50$ back to get $\beta_0$ and $\beta_1$.
+    steps:
+      - math: 'c_0 = \frac{0.48 + 1.52 + 2.47}{3} = 1.49,\quad c_1 = \frac{-0.48 + 2.47}{2} = 0.995'
+        why: The columns $(1, 1, 1)$ and $(-1, 0, 1)$ are orthogonal, so each coefficient is a single ratio.
+      - math: '\hat V = 1.49 + 0.995\cdot\frac{P - 50}{50} = 0.495 + 0.0199\,P'
+        why: Expand. The offset is $0.495$ V and the sensitivity $0.0199$ V/kPa $= 19.9$ mV/kPa.
+        check:
+          type: matrix
+          op: least-squares
+          A: [[1, 0], [1, 50], [1, 100]]
+          b: ['12/25', '38/25', '247/100']
+          answer: ['99/200', '199/10000']
+    answer: 'Offset $\hat\beta_0 = 0.495$ V, sensitivity $\hat\beta_1 = 0.0199$ V/kPa ($19.9$ mV/kPa).'
+    commonMistakes:
+      - >-
+        Reporting $c_0 = 1.49$ V as the offset; that is the output at $50$ kPa, not at $0$ kPa.
+      - >-
+        Forgetting to divide $c_1$ by $50$ when converting back to kPa.
+    verify:
+      type: matrix
+      op: least-squares
+      A: [[1, 0], [1, 50], [1, 100]]
+      b: ['12/25', '38/25', '247/100']
+      answer: ['99/200', '199/10000']
+
+  - id: linalg.least-squares-applications.p04
+    difficulty: 2
+    statement: 'Fit the parabola $y = \beta_0 + \beta_1t + \beta_2t^2$ to the data $t = -2, -1, 0, 1, 2$, $y = 5, 0, 1, 1, 7$.'
+    hints:
+      - >-
+        The columns are $\mathbf 1$, $\mathbf t = (-2, -1, 0, 1, 2)$ and $\mathbf t^2 = (4, 1, 0, 1, 4)$. The $\mathbf t$ column is orthogonal to the other two.
+      - >-
+        So $\beta_1$ decouples, and $\beta_0$, $\beta_2$ solve a $2 \times 2$ system with matrix $\begin{bmatrix} 5 & 10 \\ 10 & 34 \end{bmatrix}$.
+    steps:
+      - math: 'X^{\mathsf T}X = \begin{bmatrix} 5 & 0 & 10 \\ 0 & 10 & 0 \\ 10 & 0 & 34 \end{bmatrix},\quad X^{\mathsf T}\mathbf y = \begin{bmatrix} 14 \\ 5 \\ 49 \end{bmatrix}'
+        why: Dot products of the columns with each other and with $\mathbf y$.
+        check:
+          type: matrix
+          op: equal
+          mats: {X: [[1, -2, 4], [1, -1, 1], [1, 0, 0], [1, 1, 1], [1, 2, 4]]}
+          expr: 'X.T*X'
+          answer: [[5, 0, 10], [0, 10, 0], [10, 0, 34]]
+      - math: '\hat\beta_1 = \tfrac{5}{10} = 0.5;\quad 5\beta_0 + 10\beta_2 = 14,\ 10\beta_0 + 34\beta_2 = 49 \implies \hat\beta_2 = 1.5,\ \hat\beta_0 = -0.2'
+        why: Double the first equation and subtract to get $14\beta_2 = 21$.
+        check:
+          type: matrix
+          op: least-squares
+          A: [[1, -2, 4], [1, -1, 1], [1, 0, 0], [1, 1, 1], [1, 2, 4]]
+          b: [5, 0, 1, 1, 7]
+          answer: ['-1/5', '1/2', '3/2']
+    answer: '$\hat y = -0.2 + 0.5t + 1.5t^2$'
+    commonMistakes:
+      - >-
+        Treating the $\mathbf 1$ and $\mathbf t^2$ columns as orthogonal; their dot product is $10$, not $0$.
+      - >-
+        Squaring the $y$ values when forming $\mathbf t^2 \cdot \mathbf y$. The squares belong to $t$: $4(5) + 1(0) + 0(1) + 1(1) + 4(7) = 49$.
+    verify:
+      type: matrix
+      op: least-squares
+      A: [[1, -2, 4], [1, -1, 1], [1, 0, 0], [1, 1, 1], [1, 2, 4]]
+      b: [5, 0, 1, 1, 7]
+      answer: ['-1/5', '1/2', '3/2']
+
+  - id: linalg.least-squares-applications.p05
+    difficulty: 2
+    statement: 'A capacitor discharges through a resistor. The voltage is $v = 10.0$, $6.0$, $3.7$, $2.2$ V at $t = 0, 1, 2, 3$ ms. Fit $v = V_0e^{-t/\tau}$ by fitting a straight line to $\ln v$, and estimate the time constant $\tau$.'
+    hints:
+      - >-
+        $\ln v = \ln V_0 - t/\tau$ is a line in $t$ with slope $m = -1/\tau$. The data become $\ln v \approx 2.303, 1.792, 1.308, 0.788$.
+      - >-
+        The times $0, 1, 2, 3$ have mean $1.5$. With centered times $-1.5, -0.5, 0.5, 1.5$, the slope is $\sum (t_k - 1.5)\ln v_k / \sum (t_k - 1.5)^2$, and the denominator is $5$.
+    steps:
+      - math: 'm = \frac{-1.5(2.303) - 0.5(1.792) + 0.5(1.308) + 1.5(0.788)}{5} \approx \frac{-2.513}{5} \approx -0.503\ \text{ms}^{-1}'
+        why: Least-squares slope of the line through $(t_k, \ln v_k)$.
+      - math: '\hat\tau = -\frac1m \approx 1.99\ \text{ms}'
+        why: The slope is $-1/\tau$.
+        expr: '1.99'
+    answer: '$\hat\tau \approx 1.99$ ms (and $\hat V_0 \approx 9.99$ V)'
+    commonMistakes:
+      - >-
+        Fitting a straight line to $v$ itself; the decay is not linear in $t$.
+      - >-
+        Reading $\tau$ as the slope rather than as $-1/\text{slope}$.
+    verify:
+      type: value
+      expr: '-5/(Rational(-3, 2)*log(10) - Rational(1, 2)*log(6) + Rational(1, 2)*log(Rational(37, 10)) + Rational(3, 2)*log(Rational(22, 10)))'
+      value: '1.99'
+      tol: 0.005
+
+  - id: linalg.least-squares-applications.p06
+    difficulty: 2
+    statement: 'Three ultrasonic beacons sit at $(0, 0)$, $(8, 0)$ and $(0, 6)$ m. A robot measures ranges $r_1 = 5$ m, $r_2 = \sqrt{41}$ m and $r_3 = \sqrt{13}$ m. Linearize the range equations by subtracting the first from the others, and find the robot''s position.'
+    hints:
+      - >-
+        Each range gives $(x - a_i)^2 + (y - b_i)^2 = r_i^2$. Subtracting the first cancels $x^2 + y^2$.
+      - >-
+        Beacon 2 gives $16x = r_1^2 - r_2^2 + 64$; beacon 3 gives $12y = r_1^2 - r_3^2 + 36$.
+    steps:
+      - math: '16x = 25 - 41 + 64 = 48,\quad 12y = 25 - 13 + 36 = 48'
+        why: The linear equations after subtracting the first circle.
+      - math: '(x, y) = (3, 4)'
+        why: >-
+          Two equations, two unknowns, no least squares needed yet. Check: $3^2 + 4^2 = 25$.
+        check:
+          type: matrix
+          op: solve
+          A: [[16, 0], [0, 12]]
+          b: [48, 48]
+          answer: [3, 4]
+    answer: 'The robot is at $(3, 4)$ m.'
+    commonMistakes:
+      - >-
+        Subtracting in the wrong order and getting $-16x = -48$ with the constant on the wrong side; keep the anchor term $a_i^2 + b_i^2$ with the ranges.
+      - >-
+        Trying to solve the three quadratic circle equations directly instead of differencing them.
+    verify:
+      type: matrix
+      op: solve
+      A: [[16, 0], [0, 12]]
+      b: [48, 48]
+      answer: [3, 4]
+
+  - id: linalg.least-squares-applications.p07
+    difficulty: 2
+    statement: 'A sampled RC circuit decays freely with samples $y_0, \dots, y_3 = 8, 4.1, 2, 1.1$ V taken every $1$ ms. Fit the model $y_{k+1} = a\,y_k$ by least squares. Then use $a = e^{-T/\tau}$ with $T = 1$ ms to estimate the time constant.'
+    hints:
+      - >-
+        Each step gives one row: $y_k$ in the single column of $X$, $y_{k+1}$ in the observation vector. Here $X = (8, 4.1, 2)$ and $\mathbf y = (4.1, 2, 1.1)$.
+      - >-
+        One column, so $\hat a = \sum y_ky_{k+1} / \sum y_k^2$.
+    steps:
+      - math: '\sum y_ky_{k+1} = 32.8 + 8.2 + 2.2 = 43.2,\quad \sum y_k^2 = 64 + 16.81 + 4 = 84.81'
+        why: The two dot products.
+      - math: '\hat a = \frac{43.2}{84.81} \approx 0.509'
+        why: The one-parameter normal equation.
+        expr: '43.2/84.81'
+      - math: '\hat\tau = -\frac{T}{\ln \hat a} \approx \frac{1}{0.675} \approx 1.48\ \text{ms}'
+        why: Invert $a = e^{-T/\tau}$.
+    answer: '$\hat a = 43.2/84.81 \approx 0.509$, so $\tau \approx 1.48$ ms.'
+    commonMistakes:
+      - >-
+        Including $y_3$ as a regressor; it has no next sample to predict.
+      - >-
+        Averaging the ratios $y_{k+1}/y_k$ ($0.513$, $0.488$, $0.55$), which is a different estimate.
+    verify:
+      type: value
+      expr: '(8*Rational(41, 10) + Rational(41, 10)*2 + 2*Rational(11, 10))/(64 + Rational(41, 10)**2 + 4)'
+      value: '43.2/84.81'
+      tol: 1e-9
+
+  - id: linalg.least-squares-applications.p08
+    difficulty: 3
+    statement: 'Four beacons sit at the corners of a $6$ m square, $(0, 0)$, $(6, 0)$, $(0, 6)$ and $(6, 6)$. A tag measures squared ranges $r_1^2 = 13$, $r_2^2 = 26$, $r_3^2 = 12$, $r_4^2 = 24$ m². Linearize and find the least-squares position.'
+    hints:
+      - >-
+        Subtract the first circle equation from each of the other three. You get $12x = r_1^2 - r_2^2 + 36$, $12y = r_1^2 - r_3^2 + 36$ and $12x + 12y = r_1^2 - r_4^2 + 72$.
+      - >-
+        Three linear equations, two unknowns. Write them as $X\mathbf p \approx \mathbf d$ and use the normal equations.
+    steps:
+      - math: '12x = 23,\quad 12y = 37,\quad 12x + 12y = 61'
+        why: The differenced equations. They are inconsistent, since $23 + 37 = 60 \ne 61$.
+      - math: 'X = \begin{bmatrix} 12 & 0 \\ 0 & 12 \\ 12 & 12 \end{bmatrix},\quad X^{\mathsf T}X = \begin{bmatrix} 288 & 144 \\ 144 & 288 \end{bmatrix},\quad X^{\mathsf T}\mathbf d = \begin{bmatrix} 1008 \\ 1176 \end{bmatrix}'
+        why: The normal equations.
+        check:
+          type: matrix
+          op: equal
+          mats: {X: [[12, 0], [0, 12], [12, 12]]}
+          expr: 'X.T*Matrix([23, 37, 61])'
+          answer: [1008, 1176]
+      - math: '(\hat x, \hat y) = \left(\tfrac{35}{18}, \tfrac{28}{9}\right) \approx (1.94, 3.11)'
+        why: Divide by $144$ to get $2x + y = 7$, $x + 2y = 49/6$, then eliminate.
+        check:
+          type: matrix
+          op: least-squares
+          A: [[12, 0], [0, 12], [12, 12]]
+          b: [23, 37, 61]
+          answer: ['35/18', '28/9']
+    answer: '$(\hat x, \hat y) = \left(\tfrac{35}{18}, \tfrac{28}{9}\right) \approx (1.94, 3.11)$ m'
+    commonMistakes:
+      - >-
+        Using only two of the three differenced equations; that throws away a measurement and gives $(23/12, 37/12)$.
+      - >-
+        Dropping the $a_i^2 + b_i^2$ term: beacon 4 contributes $36 + 36 = 72$, not $36$.
+    verify:
+      type: matrix
+      op: least-squares
+      A: [[12, 0], [0, 12], [12, 12]]
+      b: [23, 37, 61]
+      answer: ['35/18', '28/9']
+
+  - id: linalg.least-squares-applications.p09
+    difficulty: 3
+    statement: 'An AC voltage is sampled four times per period, at phase angles $0$, $\pi/2$, $\pi$, $3\pi/2$, giving $\mathbf y = (5.5, 3.5, 1.5, 1.5)$ V. Fit the model $y = c + a\cos\theta + b\sin\theta$ and find the DC level, the amplitude of the sinusoid and the residual.'
+    hints:
+      - >-
+        The columns are $\mathbf 1 = (1, 1, 1, 1)$, $\cos\theta = (1, 0, -1, 0)$ and $\sin\theta = (0, 1, 0, -1)$. They are mutually orthogonal.
+      - >-
+        So each coefficient is (column $\cdot\ \mathbf y$)/(column $\cdot$ column). The amplitude of $a\cos\theta + b\sin\theta$ is $\sqrt{a^2 + b^2}$.
+    steps:
+      - math: '\hat c = \frac{12}{4} = 3,\quad \hat a = \frac{5.5 - 1.5}{2} = 2,\quad \hat b = \frac{3.5 - 1.5}{2} = 1'
+        why: Orthogonal columns make the normal equations diagonal.
+        check:
+          type: matrix
+          op: least-squares
+          A: [[1, 1, 0], [1, 0, 1], [1, -1, 0], [1, 0, -1]]
+          b: ['11/2', '7/2', '3/2', '3/2']
+          answer: [3, 2, 1]
+      - math: '\text{amplitude} = \sqrt{2^2 + 1^2} = \sqrt5 \approx 2.24\ \text{V}'
+        why: Combine the cosine and sine parts into one sinusoid.
+      - math: '\mathbf y - X\hat{\boldsymbol\beta} = (5.5, 3.5, 1.5, 1.5) - (5, 4, 1, 2) = (0.5, -0.5, 0.5, -0.5)'
+        why: The residual alternates sign every sample. It is the one pattern at these four samples that the model cannot represent.
+    answer: 'DC level $3$ V, $a = 2$, $b = 1$, amplitude $\sqrt5 \approx 2.24$ V; residual $(0.5, -0.5, 0.5, -0.5)$.'
+    commonMistakes:
+      - >-
+        Dividing the cosine and sine coefficients by $4$ instead of by $\lVert \cos\theta \rVert^2 = 2$.
+      - >-
+        Adding $a + b = 3$ for the amplitude instead of $\sqrt{a^2 + b^2}$.
+    verify:
+      type: matrix
+      op: least-squares
+      A: [[1, 1, 0], [1, 0, 1], [1, -1, 0], [1, 0, -1]]
+      b: ['11/2', '7/2', '3/2', '3/2']
+      answer: [3, 2, 1]
+
+  - id: linalg.least-squares-applications.p10
+    difficulty: 3
+    statement: 'Thermal sensors on a circuit board at positions $(x, y) = (-1, -1)$, $(1, -1)$, $(-1, 1)$, $(1, 1)$ and $(0, 0)$ (in cm from the board centre) read $20$, $24$, $22$, $27$ and $23$ °C. Fit the plane $T = c_0 + c_1x + c_2y$ and say which way heat is coming from.'
+    hints:
+      - >-
+        The design matrix has columns $\mathbf 1$, $\mathbf x = (-1, 1, -1, 1, 0)$ and $\mathbf y = (-1, -1, 1, 1, 0)$. Check that they are mutually orthogonal.
+      - >-
+        So $\hat c_0 = \sum T/5$, $\hat c_1 = \mathbf x \cdot \mathbf T/4$, $\hat c_2 = \mathbf y \cdot \mathbf T/4$.
+    steps:
+      - math: 'X^{\mathsf T}X = \begin{bmatrix} 5 & 0 & 0 \\ 0 & 4 & 0 \\ 0 & 0 & 4 \end{bmatrix},\quad X^{\mathsf T}\mathbf T = \begin{bmatrix} 116 \\ 9 \\ 5 \end{bmatrix}'
+        why: The columns are orthogonal, so $X^{\mathsf T}X$ is diagonal.
+        check:
+          type: matrix
+          op: equal
+          mats: {X: [[1, -1, -1], [1, 1, -1], [1, -1, 1], [1, 1, 1], [1, 0, 0]]}
+          expr: 'X.T*Matrix([20, 24, 22, 27, 23])'
+          answer: [116, 9, 5]
+      - math: '\hat c_0 = 23.2,\quad \hat c_1 = 2.25,\quad \hat c_2 = 1.25'
+        why: Divide each entry by the matching diagonal entry.
+        check:
+          type: matrix
+          op: least-squares
+          A: [[1, -1, -1], [1, 1, -1], [1, -1, 1], [1, 1, 1], [1, 0, 0]]
+          b: [20, 24, 22, 27, 23]
+          answer: ['116/5', '9/4', '5/4']
+    answer: '$\hat T = 23.2 + 2.25x + 1.25y$. The board is hottest toward $+x$ and $+y$ (gradient $(2.25, 1.25)$ °C/cm), so the heat source lies in that direction.'
+    commonMistakes:
+      - >-
+        Dividing every coefficient by $5$; the centre sensor has $x = y = 0$, so the $x$ and $y$ columns have squared length $4$.
+      - >-
+        Leaving out the centre reading; it still pulls the offset $c_0$.
+    verify:
+      type: matrix
+      op: least-squares
+      A: [[1, -1, -1], [1, 1, -1], [1, -1, 1], [1, 1, 1], [1, 0, 0]]
+      b: [20, 24, 22, 27, 23]
+      answer: ['116/5', '9/4', '5/4']

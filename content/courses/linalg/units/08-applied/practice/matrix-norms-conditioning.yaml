@@ -1,0 +1,388 @@
+topic: linalg.matrix-norms-conditioning
+problems:
+  - id: linalg.matrix-norms-conditioning.p01
+    difficulty: 1
+    statement: 'Find $\lVert\mathbf x\rVert_1$, $\lVert\mathbf x\rVert_2$ and $\lVert\mathbf x\rVert_\infty$ for $\mathbf x = (2, -6, 3)$.'
+    hints:
+      - >-
+        The 1-norm adds absolute values, the 2-norm is the usual length, the $\infty$-norm is the largest absolute entry.
+      - >-
+        $4 + 36 + 9 = 49$ is a perfect square.
+    steps:
+      - math: '\lVert\mathbf x\rVert_1 = 2 + 6 + 3 = 11'
+        why: Add the absolute values of the entries.
+        check:
+          type: value
+          expr: '2 + 6 + 3'
+          value: '11'
+      - math: '\lVert\mathbf x\rVert_2 = \sqrt{4 + 36 + 9} = 7'
+        why: Square root of the sum of squares.
+        check:
+          type: value
+          expr: 'sqrt(2**2 + 6**2 + 3**2)'
+          value: '7'
+      - math: '\lVert\mathbf x\rVert_\infty = \max(2, 6, 3) = 6'
+        why: The largest absolute entry.
+    answer: '$\lVert\mathbf x\rVert_1 = 11$, $\lVert\mathbf x\rVert_2 = 7$, $\lVert\mathbf x\rVert_\infty = 6$.'
+    commonMistakes:
+      - >-
+        Adding $2 - 6 + 3 = -1$ for the 1-norm. A norm uses absolute values and is never negative.
+      - >-
+        Answering $3$ for the $\infty$-norm because $3$ is the largest signed entry; it is the largest absolute value, $6$.
+    verify:
+      type: multi
+      parts:
+        - type: value
+          expr: 'Matrix([2, -6, 3]).norm(1)'
+          value: '11'
+        - type: value
+          expr: 'Matrix([2, -6, 3]).norm()'
+          value: '7'
+        - type: value
+          expr: 'Matrix([2, -6, 3]).norm(oo)'
+          value: '6'
+
+  - id: linalg.matrix-norms-conditioning.p02
+    difficulty: 1
+    statement: 'For $A = \begin{bmatrix} 2 & -1 & 0 \\ -3 & 4 & 1 \\ 1 & 0 & -5 \end{bmatrix}$, find $\lVert A\rVert_1$ and $\lVert A\rVert_\infty$.'
+    hints:
+      - >-
+        $\lVert A\rVert_1$ is the largest absolute column sum.
+      - >-
+        $\lVert A\rVert_\infty$ is the largest absolute row sum.
+    steps:
+      - math: '\text{column sums: } 2 + 3 + 1 = 6,\quad 1 + 4 + 0 = 5,\quad 0 + 1 + 5 = 6 \ \Rightarrow\ \lVert A\rVert_1 = 6'
+        why: Add absolute values down each column and take the largest.
+        check:
+          type: value
+          expr: 'Matrix([[2, -1, 0], [-3, 4, 1], [1, 0, -5]]).norm(1)'
+          value: '6'
+      - math: '\text{row sums: } 3,\quad 8,\quad 6 \ \Rightarrow\ \lVert A\rVert_\infty = 8'
+        why: Add absolute values across each row and take the largest.
+        check:
+          type: value
+          expr: 'Matrix([[2, -1, 0], [-3, 4, 1], [1, 0, -5]]).norm(oo)'
+          value: '8'
+    answer: '$\lVert A\rVert_1 = 6$ and $\lVert A\rVert_\infty = 8$.'
+    commonMistakes:
+      - >-
+        Dropping the absolute values: the signed second row sum is $-3 + 4 + 1 = 2$, not $8$.
+      - >-
+        Swapping the two rules. Remember: $\infty$ lies flat like a row.
+    verify:
+      type: multi
+      parts:
+        - type: value
+          expr: 'Matrix([[2, -1, 0], [-3, 4, 1], [1, 0, -5]]).norm(1)'
+          value: '6'
+        - type: value
+          expr: 'Matrix([[2, -1, 0], [-3, 4, 1], [1, 0, -5]]).norm(oo)'
+          value: '8'
+
+  - id: linalg.matrix-norms-conditioning.p03
+    difficulty: 1
+    statement: 'Four voltage sensors have reading errors $\delta\mathbf b = (0.03, -0.04, 0, 0.12)$ V. Find the worst single error $\lVert\delta\mathbf b\rVert_\infty$, the total absolute error $\lVert\delta\mathbf b\rVert_1$, and the RMS-style size $\lVert\delta\mathbf b\rVert_2$.'
+    hints:
+      - >-
+        The worst single error is the largest absolute entry.
+      - >-
+        $0.0009 + 0.0016 + 0 + 0.0144 = 0.0169 = 0.13^2$.
+    steps:
+      - math: '\lVert\delta\mathbf b\rVert_\infty = 0.12,\qquad \lVert\delta\mathbf b\rVert_1 = 0.03 + 0.04 + 0 + 0.12 = 0.19'
+        why: Largest absolute entry, then the sum of absolute values.
+      - math: '\lVert\delta\mathbf b\rVert_2 = \sqrt{0.0009 + 0.0016 + 0.0144} = \sqrt{0.0169} = 0.13'
+        why: Square root of the sum of squares.
+        check:
+          type: value
+          expr: 'sqrt(Rational(3, 100)**2 + Rational(4, 100)**2 + Rational(12, 100)**2)'
+          value: '13/100'
+    answer: '$\lVert\delta\mathbf b\rVert_\infty = 0.12$ V, $\lVert\delta\mathbf b\rVert_1 = 0.19$ V, $\lVert\delta\mathbf b\rVert_2 = 0.13$ V.'
+    commonMistakes:
+      - >-
+        Including the sign of $-0.04$ in the 1-norm, giving $0.11$.
+      - >-
+        Forgetting the square root in the 2-norm and reporting $0.0169$.
+    verify:
+      type: multi
+      parts:
+        - type: value
+          expr: 'Matrix([Rational(3, 100), -Rational(4, 100), 0, Rational(12, 100)]).norm(oo)'
+          value: '12/100'
+        - type: value
+          expr: 'Matrix([Rational(3, 100), -Rational(4, 100), 0, Rational(12, 100)]).norm(1)'
+          value: '19/100'
+        - type: value
+          expr: 'Matrix([Rational(3, 100), -Rational(4, 100), 0, Rational(12, 100)]).norm()'
+          value: '13/100'
+
+  - id: linalg.matrix-norms-conditioning.p04
+    difficulty: 2
+    statement: 'Find the condition number $\kappa_\infty(A) = \lVert A\rVert_\infty\lVert A^{-1}\rVert_\infty$ for $A = \begin{bmatrix} 4 & 2 \\ 3 & 2 \end{bmatrix}$.'
+    hints:
+      - >-
+        $\det A = 8 - 6 = 2$, so $A^{-1} = \tfrac12\begin{bmatrix} 2 & -2 \\ -3 & 4 \end{bmatrix}$.
+      - >-
+        Take the largest absolute row sum of $A$ and of $A^{-1}$ separately, then multiply.
+    steps:
+      - math: 'A^{-1} = \begin{bmatrix} 1 & -1 \\ -\tfrac32 & 2 \end{bmatrix}'
+        why: Swap the diagonal, negate the off-diagonal, divide by the determinant $2$.
+        check:
+          type: matrix
+          op: inverse
+          A: [[4, 2], [3, 2]]
+          answer: [[1, -1], ['-3/2', 2]]
+      - math: '\lVert A\rVert_\infty = \max(6, 5) = 6,\qquad \lVert A^{-1}\rVert_\infty = \max(2, \tfrac72) = \tfrac72'
+        why: Largest absolute row sums.
+      - math: '\kappa_\infty(A) = 6 \cdot \tfrac72 = 21'
+        why: Multiply the two norms.
+        check:
+          type: value
+          expr: '6*Rational(7, 2)'
+          value: '21'
+    answer: '$\kappa_\infty(A) = 21$'
+    commonMistakes:
+      - >-
+        Using $\lVert A\rVert_\infty / \lVert A^{-1}\rVert_\infty$ or $\lVert A\rVert_\infty / \lvert\det A\rvert$. The condition number is the product of the norms of $A$ and $A^{-1}$.
+      - >-
+        Forgetting to divide by $\det A$ when forming $A^{-1}$, which doubles the answer to $42$.
+    verify:
+      type: value
+      expr: 'Matrix([[4, 2], [3, 2]]).norm(oo)*Matrix([[4, 2], [3, 2]]).inv().norm(oo)'
+      value: '21'
+
+  - id: linalg.matrix-norms-conditioning.p05
+    difficulty: 2
+    statement: 'Find $\lVert A\rVert_2$ and $\kappa_2(A)$ for the symmetric matrix $A = \begin{bmatrix} 5 & 4 \\ 4 & 5 \end{bmatrix}$.'
+    hints:
+      - >-
+        For a symmetric matrix the singular values are the absolute values of the eigenvalues.
+      - >-
+        Try the eigenvectors $(1, 1)$ and $(1, -1)$.
+    steps:
+      - math: 'A\begin{bmatrix} 1 \\ 1 \end{bmatrix} = 9\begin{bmatrix} 1 \\ 1 \end{bmatrix},\qquad A\begin{bmatrix} 1 \\ -1 \end{bmatrix} = 1\begin{bmatrix} 1 \\ -1 \end{bmatrix}'
+        why: The eigenvalues are $9$ and $1$.
+        check:
+          type: eigen
+          matrix: [[5, 4], [4, 5]]
+          eigenvalues: [9, 1]
+      - math: '\lVert A\rVert_2 = 9,\qquad \kappa_2(A) = \frac{9}{1} = 9'
+        why: Largest singular value over smallest.
+    answer: '$\lVert A\rVert_2 = 9$ and $\kappa_2(A) = 9$.'
+    commonMistakes:
+      - >-
+        Using $\det A = 9$ as the condition number. Here the numbers coincide by accident; in general the determinant says nothing about conditioning.
+      - >-
+        Taking $\lVert A\rVert_2$ to be the largest entry $5$ or the Frobenius norm $\sqrt{82}$.
+    verify:
+      type: multi
+      parts:
+        - type: matrix
+          op: svd
+          A: [[5, 4], [4, 5]]
+          answer: [9, 1]
+        - type: value
+          expr: 'Rational(9, 1)'
+          value: '9'
+
+  - id: linalg.matrix-norms-conditioning.p06
+    difficulty: 2
+    statement: 'A strain-gauge calibration solves $A\mathbf x = \mathbf b$ with $\kappa(A) = 250$. The readings in $\mathbf b$ have relative error at most $0.2\%$. What is the worst-case relative error in $\mathbf x$? What would it be if the gauges were rearranged so that $\kappa = 5$?'
+    hints:
+      - >-
+        Use $\dfrac{\lVert\delta\mathbf x\rVert}{\lVert\mathbf x\rVert} \le \kappa(A)\dfrac{\lVert\delta\mathbf b\rVert}{\lVert\mathbf b\rVert}$.
+      - >-
+        $0.2\% = 0.002$.
+    steps:
+      - math: '250 \times 0.002 = 0.5'
+        why: The condition number multiplies the relative data error.
+        check:
+          type: value
+          expr: '250*Rational(2, 1000)'
+          value: '1/2'
+      - math: '5 \times 0.002 = 0.01'
+        why: With better geometry the amplification is fifty times smaller.
+    answer: 'Up to $50\%$ relative error in $\mathbf x$; with $\kappa = 5$ it drops to $1\%$.'
+    commonMistakes:
+      - >-
+        Dividing by $\kappa$ instead of multiplying; conditioning amplifies error.
+      - >-
+        Treating the bound as the typical error. It is a worst case, but some error of size $0.2\%$ really is amplified that much.
+    verify:
+      type: value
+      expr: '250*Rational(2, 1000)'
+      value: '1/2'
+
+  - id: linalg.matrix-norms-conditioning.p07
+    difficulty: 2
+    statement: 'The matrix $A = \begin{bmatrix} 3 & 0 \\ 4 & 5 \end{bmatrix}$ has singular values $3\sqrt5$ and $\sqrt5$. Find $\lVert A\rVert_2$, $\lVert A\rVert_F$ and $\kappa_2(A)$, and check that $\lVert A\rVert_2 \le \lVert A\rVert_F$.'
+    hints:
+      - >-
+        $\lVert A\rVert_2 = \sigma_1$ and $\kappa_2 = \sigma_1/\sigma_2$.
+      - >-
+        $\lVert A\rVert_F^2$ is the sum of the squares of the entries, which also equals $\sigma_1^2 + \sigma_2^2$.
+    steps:
+      - math: '\lVert A\rVert_2 = 3\sqrt5 \approx 6.71,\qquad \kappa_2(A) = \frac{3\sqrt5}{\sqrt5} = 3'
+        why: Largest singular value, and the ratio of largest to smallest.
+        check:
+          type: matrix
+          op: svd
+          A: [[3, 0], [4, 5]]
+          answer: ['3*sqrt(5)', 'sqrt(5)']
+      - math: '\lVert A\rVert_F = \sqrt{9 + 0 + 16 + 25} = \sqrt{50} = 5\sqrt2 \approx 7.07'
+        why: Sum of squares of the entries; also $45 + 5 = 50$ from the singular values.
+        check:
+          type: value
+          expr: 'Matrix([[3, 0], [4, 5]]).norm()'
+          value: '5*sqrt(2)'
+    answer: '$\lVert A\rVert_2 = 3\sqrt5 \approx 6.71$, $\lVert A\rVert_F = 5\sqrt2 \approx 7.07$, $\kappa_2(A) = 3$; indeed $6.71 \le 7.07$.'
+    commonMistakes:
+      - >-
+        Computing $\lVert A\rVert_2$ from the eigenvalues $3$ and $5$ of this triangular matrix. $A$ is not symmetric, so its 2-norm is the top singular value, not the top eigenvalue.
+      - >-
+        Thinking the Frobenius norm is induced. It is only an upper bound for $\lVert A\rVert_2$.
+    verify:
+      type: multi
+      parts:
+        - type: matrix
+          op: svd
+          A: [[3, 0], [4, 5]]
+          answer: ['3*sqrt(5)', 'sqrt(5)']
+        - type: value
+          expr: 'Matrix([[3, 0], [4, 5]]).norm()'
+          value: '5*sqrt(2)'
+
+  - id: linalg.matrix-norms-conditioning.p08
+    difficulty: 3
+    statement: 'Two sensors read $s_1 + s_2$ and $s_1 + 1.02\,s_2$. The true sources are $(s_1, s_2) = (1, 1)$, giving readings $(2, 2.02)$. Sensor 1 is off by $+0.01$, so the data used is $(2.01, 2.02)$. Find the computed $(s_1, s_2)$ and $\kappa_\infty$ of the sensor matrix.'
+    hints:
+      - >-
+        $\det A = 0.02$, so $A^{-1} = \tfrac{1}{0.02}\begin{bmatrix} 1.02 & -1 \\ -1 & 1 \end{bmatrix} = \begin{bmatrix} 51 & -50 \\ -50 & 50 \end{bmatrix}$.
+      - >-
+        $\lVert A\rVert_\infty = 2.02$ and $\lVert A^{-1}\rVert_\infty = 101$.
+    steps:
+      - math: 'A^{-1} = \begin{bmatrix} 51 & -50 \\ -50 & 50 \end{bmatrix}'
+        why: The $2 \times 2$ inverse formula with $\det A = 0.02$.
+        check:
+          type: matrix
+          op: inverse
+          A: [[1, 1], [1, '102/100']]
+          answer: [[51, -50], [-50, 50]]
+      - math: '\mathbf s = A^{-1}\begin{bmatrix} 2.01 \\ 2.02 \end{bmatrix} = \begin{bmatrix} 102.51 - 101 \\ -100.5 + 101 \end{bmatrix} = \begin{bmatrix} 1.51 \\ 0.5 \end{bmatrix}'
+        why: A $0.5\%$ error in one reading moves the answer by about $50\%$.
+        check:
+          type: matrix
+          op: solve
+          A: [[1, 1], [1, '102/100']]
+          b: ['201/100', '202/100']
+          answer: ['151/100', '1/2']
+      - math: '\kappa_\infty(A) = 2.02 \times 101 = 204.02'
+        why: Product of the two largest absolute row sums.
+        check:
+          type: value
+          expr: 'Rational(202, 100)*101'
+          value: '204.02'
+    answer: 'The computed sources are $(1.51,\ 0.5)$ instead of $(1, 1)$, and $\kappa_\infty(A) = 204.02$.'
+    commonMistakes:
+      - >-
+        Expecting a $0.01$ data error to give about a $0.01$ error in $\mathbf s$; the nearly parallel sensor rows amplify it by about $100$ here.
+      - >-
+        Rounding $1.02$ to $1$ early, which makes $A$ singular.
+    verify:
+      type: multi
+      parts:
+        - type: matrix
+          op: solve
+          A: [[1, 1], [1, '102/100']]
+          b: ['201/100', '202/100']
+          answer: ['151/100', '1/2']
+        - type: value
+          expr: 'Matrix([[1, 1], [1, Rational(102, 100)]]).norm(oo)*Matrix([[1, 1], [1, Rational(102, 100)]]).inv().norm(oo)'
+          value: '204.02'
+
+  - id: linalg.matrix-norms-conditioning.p09
+    difficulty: 3
+    statement: 'Two circuit nodes are joined by $1$ S and each is tied to ground by $0.1$ S, so $G = \begin{bmatrix} 1.1 & -1 \\ -1 & 1.1 \end{bmatrix}$ in $G\mathbf v = \mathbf i$. Find $\kappa_2(G)$, then solve for $\mathbf v$ with $\mathbf i = (0.1, 0.1)$ A and with $\mathbf i = (0.1, -0.1)$ A. Explain the difference.'
+    hints:
+      - >-
+        $G$ is symmetric with eigenvectors $(1, 1)$ and $(1, -1)$.
+      - >-
+        A current vector along an eigenvector produces a voltage vector along the same eigenvector, divided by the eigenvalue.
+    steps:
+      - math: 'G\begin{bmatrix} 1 \\ 1 \end{bmatrix} = 0.1\begin{bmatrix} 1 \\ 1 \end{bmatrix},\quad G\begin{bmatrix} 1 \\ -1 \end{bmatrix} = 2.1\begin{bmatrix} 1 \\ -1 \end{bmatrix},\quad \kappa_2 = \frac{2.1}{0.1} = 21'
+        why: For a symmetric matrix, $\kappa_2$ is the ratio of largest to smallest absolute eigenvalue.
+        check:
+          type: eigen
+          matrix: [['11/10', -1], [-1, '11/10']]
+          eigenvalues: ['21/10', '1/10']
+      - math: '\mathbf i = (0.1, 0.1):\ \mathbf v = \frac{1}{0.1}(0.1, 0.1) = (1, 1)\ \text{V}'
+        why: Common-mode current is divided by the small eigenvalue $0.1$.
+        check:
+          type: matrix
+          op: solve
+          A: [['11/10', -1], [-1, '11/10']]
+          b: ['1/10', '1/10']
+          answer: [1, 1]
+      - math: '\mathbf i = (0.1, -0.1):\ \mathbf v = \frac{1}{2.1}(0.1, -0.1) = \left(\tfrac{1}{21}, -\tfrac{1}{21}\right) \approx (0.048, -0.048)\ \text{V}'
+        why: Differential current is divided by the large eigenvalue $2.1$.
+        check:
+          type: matrix
+          op: solve
+          A: [['11/10', -1], [-1, '11/10']]
+          b: ['1/10', '-1/10']
+          answer: ['1/21', '-1/21']
+    answer: '$\kappa_2(G) = 21$. Common-mode current $(0.1, 0.1)$ gives $\mathbf v = (1, 1)$ V; differential current $(0.1, -0.1)$ gives $\mathbf v = (\tfrac1{21}, -\tfrac1{21}) \approx (0.048, -0.048)$ V. Same size input, 21 times larger response: the common mode is held only by the weak ground resistors.'
+    commonMistakes:
+      - >-
+        Computing $\kappa_2$ from the diagonal entries, $1.1/1.1 = 1$. Conditioning depends on the eigenvalues, not the diagonal.
+      - >-
+        Solving only one case and missing that the size of the response depends on the direction of the input.
+    verify:
+      type: multi
+      parts:
+        - type: matrix
+          op: svd
+          A: [['11/10', -1], [-1, '11/10']]
+          answer: ['21/10', '1/10']
+        - type: matrix
+          op: solve
+          A: [['11/10', -1], [-1, '11/10']]
+          b: ['1/10', '1/10']
+          answer: [1, 1]
+        - type: matrix
+          op: solve
+          A: [['11/10', -1], [-1, '11/10']]
+          b: ['1/10', '-1/10']
+          answer: ['1/21', '-1/21']
+
+  - id: linalg.matrix-norms-conditioning.p10
+    difficulty: 3
+    statement: 'Show that the shear $S = \begin{bmatrix} 1 & t \\ 0 & 1 \end{bmatrix}$ has $\det S = 1$ for every $t$ but $\kappa_\infty(S) = (1 + \lvert t\rvert)^2$. Evaluate it for $t = 100$.'
+    hints:
+      - >-
+        $S^{-1} = \begin{bmatrix} 1 & -t \\ 0 & 1 \end{bmatrix}$: undo the shear by shearing back.
+      - >-
+        The first row of each matrix has the larger absolute row sum.
+    steps:
+      - math: 'S^{-1} = \begin{bmatrix} 1 & -t \\ 0 & 1 \end{bmatrix},\qquad \lVert S\rVert_\infty = \lVert S^{-1}\rVert_\infty = 1 + \lvert t\rvert'
+        why: The second rows have sum $1$, the first rows $1 + \lvert t\rvert$.
+        check:
+          type: matrix
+          op: inverse
+          A: [[1, 100], [0, 1]]
+          answer: [[1, -100], [0, 1]]
+      - math: '\kappa_\infty(S) = (1 + \lvert t\rvert)^2 = 101^2 = 10201\ \text{for } t = 100'
+        why: Multiply the two norms.
+        check:
+          type: value
+          expr: '(1 + 100)**2'
+          value: '10201'
+    answer: '$\kappa_\infty(S) = (1 + \lvert t\rvert)^2$, which is $10201$ at $t = 100$, even though $\det S = 1$.'
+    commonMistakes:
+      - >-
+        Concluding that $\det S = 1$ means $S$ is perfectly conditioned. The determinant measures area change, not how unevenly directions are stretched.
+      - >-
+        Writing $S^{-1}$ with $+t$; that doubles the shear instead of undoing it.
+    verify:
+      type: value
+      expr: 'Matrix([[1, 100], [0, 1]]).norm(oo)*Matrix([[1, 100], [0, 1]]).inv().norm(oo)'
+      value: '10201'

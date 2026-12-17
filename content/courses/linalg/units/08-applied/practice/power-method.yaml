@@ -1,0 +1,341 @@
+topic: linalg.power-method
+problems:
+  - id: linalg.power-method.p01
+    difficulty: 1
+    statement: 'Do two steps of the power method on $A = \begin{bmatrix} 4 & 1 \\ 2 & 3 \end{bmatrix}$ from $\mathbf x_0 = (1, 0)$, scaling each new vector so that its largest entry is $1$. Which eigenvector is it heading for?'
+    hints:
+      - >-
+        $A\mathbf x_0 = (4, 2)$; divide by $4$.
+      - >-
+        The eigenvalues are $5$ and $2$, with eigenvectors $(1, 1)$ and $(1, -2)$.
+    steps:
+      - math: 'A\mathbf x_0 = (4, 2) \ \to\ \mathbf x_1 = (1,\ 0.5)'
+        why: Multiply, then divide by the largest entry.
+        check:
+          type: matrix
+          op: equal
+          expr: 'Matrix([[4, 1], [2, 3]])*Matrix([1, 0])/4'
+          answer: [1, '1/2']
+      - math: 'A\mathbf x_1 = (4.5,\ 3.5) \ \to\ \mathbf x_2 = \left(1,\ \tfrac79\right) \approx (1,\ 0.778)'
+        why: Same again. The second entry is climbing toward $1$.
+        check:
+          type: matrix
+          op: equal
+          expr: 'Matrix([[4, 1], [2, 3]])*Matrix([1, Rational(1, 2)])*Rational(2, 9)'
+          answer: [1, '7/9']
+    answer: '$\mathbf x_1 = (1, 0.5)$, $\mathbf x_2 = (1, \tfrac79) \approx (1, 0.778)$, heading for the dominant eigenvector $(1, 1)$ with $\lambda = 5$.'
+    commonMistakes:
+      - >-
+        Forgetting to rescale; the vectors still point the right way, but the entries grow like $5^k$.
+      - >-
+        Expecting convergence to the eigenvector of the smaller eigenvalue $2$. Repeated multiplication favours the largest one.
+    verify:
+      type: multi
+      parts:
+        - type: matrix
+          op: equal
+          expr: 'Matrix([[4, 1], [2, 3]])*Matrix([1, Rational(1, 2)])*Rational(2, 9)'
+          answer: [1, '7/9']
+        - type: eigen
+          matrix: [[4, 1], [2, 3]]
+          eigenvalues: [5, 2]
+          eigenvectors: [{value: 5, vector: [1, 1]}]
+
+  - id: linalg.power-method.p02
+    difficulty: 1
+    statement: 'Compute the Rayleigh quotient $r(\mathbf x) = \dfrac{\mathbf x^{\mathsf T}A\mathbf x}{\mathbf x^{\mathsf T}\mathbf x}$ for $A = \begin{bmatrix} 2 & 1 \\ 1 & 3 \end{bmatrix}$ and $\mathbf x = (1, 1)$. Compare it with the largest eigenvalue $\tfrac{5 + \sqrt5}{2} \approx 3.618$.'
+    hints:
+      - >-
+        $A\mathbf x = (3, 4)$.
+      - >-
+        $\mathbf x^{\mathsf T}A\mathbf x = 3 + 4$ and $\mathbf x^{\mathsf T}\mathbf x = 2$.
+    steps:
+      - math: 'A\mathbf x = (3, 4),\quad \mathbf x^{\mathsf T}A\mathbf x = 7,\quad \mathbf x^{\mathsf T}\mathbf x = 2'
+        why: Multiply first, then dot with $\mathbf x$.
+      - math: 'r(\mathbf x) = \tfrac72 = 3.5'
+        why: A rough guess for the eigenvector already gives the eigenvalue within about $0.12$.
+        expr: 'Rational(7, 2)'
+    answer: '$r(\mathbf x) = 3.5$, about $0.12$ below $\lambda_1 \approx 3.618$.'
+    commonMistakes:
+      - >-
+        Dividing by $\lVert\mathbf x\rVert = \sqrt2$ instead of $\mathbf x^{\mathsf T}\mathbf x = 2$.
+      - >-
+        Using the ratio of single entries, $4/1 = 4$ or $3/1 = 3$; the Rayleigh quotient is a much better estimate.
+    verify:
+      type: value
+      expr: '(Matrix([[1, 1]])*Matrix([[2, 1], [1, 3]])*Matrix([1, 1]))[0]/2'
+      value: '7/2'
+
+  - id: linalg.power-method.p03
+    difficulty: 1
+    statement: 'A matrix has eigenvalues $10$, $-8$ and $3$. Which eigenvalue does the power method find, what is its convergence ratio, and roughly what factor is the eigenvector error reduced by after $10$ steps?'
+    hints:
+      - >-
+        Dominant means largest in absolute value.
+      - >-
+        The ratio is $\lvert\lambda_2/\lambda_1\rvert$, using the second-largest absolute value.
+    steps:
+      - math: '\lambda_1 = 10,\qquad \left\lvert\frac{\lambda_2}{\lambda_1}\right\rvert = \frac{8}{10} = 0.8'
+        why: $\lvert -8\rvert = 8$ is the second-largest size.
+      - math: '0.8^{10} \approx 0.107'
+        why: The error shrinks by the ratio each step.
+        check:
+          type: value
+          expr: 'Rational(8, 10)**10'
+          value: '0.1073741824'
+    answer: 'It finds $\lambda_1 = 10$ with ratio $0.8$; after $10$ steps the error is about $0.107$ of its starting size.'
+    commonMistakes:
+      - >-
+        Using $3/10$ because $3$ is the second-largest signed value; the ratio uses $\lvert -8\rvert$.
+      - >-
+        Expecting a negative eigenvalue never to be found. A dominant negative eigenvalue is found too; the iterates just flip sign each step.
+    verify:
+      type: value
+      expr: 'Rational(8, 10)**10'
+      value: '0.1073741824'
+
+  - id: linalg.power-method.p04
+    difficulty: 2
+    statement: 'Run the power method on $A = \begin{bmatrix} 0 & 5 \\ 5 & 0 \end{bmatrix}$ from $\mathbf x_0 = (1, 0)$ for three steps. Explain why it does not converge.'
+    hints:
+      - >-
+        $A$ swaps the entries and multiplies by $5$.
+      - >-
+        Find both eigenvalues and compare their sizes.
+    steps:
+      - math: '(1, 0) \to (0, 5) \to (25, 0) \to (0, 125)'
+        why: The direction alternates between the two axes forever.
+        check:
+          type: matrix
+          op: equal
+          expr: 'Matrix([[0, 5], [5, 0]])**3*Matrix([1, 0])'
+          answer: [0, 125]
+      - math: '\lambda = 5,\ -5,\qquad \left\lvert\frac{\lambda_2}{\lambda_1}\right\rvert = 1'
+        why: The two components never separate, so no direction wins.
+        check:
+          type: eigen
+          matrix: [[0, 5], [5, 0]]
+          eigenvalues: [5, -5]
+    answer: 'The iterates alternate $(1,0), (0,5), (25,0), (0,125)$. The eigenvalues $5$ and $-5$ have equal size, so the ratio is $1$ and the method cannot single out one eigenvector.'
+    commonMistakes:
+      - >-
+        Blaming the starting vector. Any start with both eigen-components behaves the same way.
+      - >-
+        Concluding that $A$ has no eigenvectors; it has $(1, 1)$ and $(1, -1)$, the power method just cannot separate them.
+    verify:
+      type: eigen
+      matrix: [[0, 5], [5, 0]]
+      eigenvalues: [5, -5]
+
+  - id: linalg.power-method.p05
+    difficulty: 2
+    statement: 'The inverse power method applies the power method to $A^{-1}$. For $A = \begin{bmatrix} 4 & 1 \\ 2 & 3 \end{bmatrix}$, which eigenvalue of $A$ does it find, with which eigenvector, and what is its convergence ratio? Compute $A^{-1}\mathbf x_0$ for $\mathbf x_0 = (1, 0)$.'
+    hints:
+      - >-
+        The eigenvalues of $A^{-1}$ are $\tfrac15$ and $\tfrac12$.
+      - >-
+        $A^{-1} = \tfrac{1}{10}\begin{bmatrix} 3 & -1 \\ -2 & 4 \end{bmatrix}$.
+    steps:
+      - math: '\text{eigenvalues of } A^{-1}:\ \tfrac12\ (\text{dominant}),\ \tfrac15;\qquad \text{ratio } \frac{1/5}{1/2} = 0.4'
+        why: The smallest eigenvalue $2$ of $A$ becomes the largest, $\tfrac12$, of $A^{-1}$.
+        check:
+          type: eigen
+          matrix: [[4, 1], [2, 3]]
+          eigenvalues: [5, 2]
+          eigenvectors: [{value: 2, vector: [1, -2]}]
+      - math: 'A^{-1}\mathbf x_0 = (0.3,\ -0.2)'
+        why: The first column of $A^{-1}$. Repeating gives $(0.11, -0.14)$, turning toward $(1, -2)$.
+        check:
+          type: matrix
+          op: equal
+          expr: 'Matrix([[4, 1], [2, 3]]).inv()*Matrix([1, 0])'
+          answer: ['3/10', '-1/5']
+    answer: 'It finds the smallest eigenvalue $\lambda = 2$ of $A$, eigenvector $(1, -2)$, with ratio $0.4$. $A^{-1}\mathbf x_0 = (0.3, -0.2)$.'
+    commonMistakes:
+      - >-
+        Reporting $\tfrac12$ as the eigenvalue of $A$. The inverse method finds $1/\lambda$; invert back to get $\lambda = 2$.
+      - >-
+        Computing $A^{-1}$ explicitly in a large problem; in practice you solve $A\mathbf y = \mathbf x_k$ using one LU factorization.
+    verify:
+      type: matrix
+      op: equal
+      expr: 'Matrix([[4, 1], [2, 3]]).inv()*Matrix([1, 0])'
+      answer: ['3/10', '-1/5']
+
+  - id: linalg.power-method.p06
+    difficulty: 2
+    statement: 'Three web pages: page 1 links only to page 2; page 2 links to pages 1 and 3; page 3 links only to page 1. Build the column-stochastic link matrix $P$ and find the PageRank vector (no teleporting) as a probability vector.'
+    hints:
+      - >-
+        Column $j$ spreads page $j$'s vote equally over its out-links.
+      - >-
+        From $P\mathbf x = \mathbf x$: $x_2 = x_1$ and $x_3 = \tfrac12 x_2$.
+    steps:
+      - math: 'P = \begin{bmatrix} 0 & \tfrac12 & 1 \\ 1 & 0 & 0 \\ 0 & \tfrac12 & 0 \end{bmatrix}'
+        why: Page 2 splits its vote between pages 1 and 3.
+      - math: '\mathbf x \propto (2, 2, 1) \ \Rightarrow\ \mathbf x = (0.4,\ 0.4,\ 0.2)'
+        why: Solve $P\mathbf x = \mathbf x$ and divide by the sum $5$.
+        check:
+          type: matrix
+          op: steady-state
+          A: [[0, '1/2', 1], [1, 0, 0], [0, '1/2', 0]]
+          answer: ['2/5', '2/5', '1/5']
+    answer: '$P = \begin{bmatrix} 0 & \tfrac12 & 1 \\ 1 & 0 & 0 \\ 0 & \tfrac12 & 0 \end{bmatrix}$, PageRank $\mathbf x = (0.4,\ 0.4,\ 0.2)$.'
+    commonMistakes:
+      - >-
+        Putting the out-links in rows instead of columns; then $P$ is row-stochastic and $P\mathbf x = \mathbf x$ has the wrong meaning.
+      - >-
+        Leaving the answer as $(2, 2, 1)$; a ranking vector of probabilities must sum to $1$.
+    verify:
+      type: matrix
+      op: steady-state
+      A: [[0, '1/2', 1], [1, 0, 0], [0, '1/2', 0]]
+      answer: ['2/5', '2/5', '1/5']
+
+  - id: linalg.power-method.p07
+    difficulty: 2
+    statement: 'A two-stage discrete-time filter has state update $\mathbf x_{k+1} = A\mathbf x_k$ with $A = \begin{bmatrix} 0.5 & 0.4 \\ 0.1 & 0.8 \end{bmatrix}$. After many steps, by what factor does the state shrink each step, and what shape does it take?'
+    hints:
+      - >-
+        Simulating the system is the power method; the answer is the dominant eigenpair.
+      - >-
+        Trace $1.3$, determinant $0.36$.
+    steps:
+      - math: '\lambda^2 - 1.3\lambda + 0.36 = 0 \ \Rightarrow\ \lambda = 0.9,\ 0.4'
+        why: Characteristic equation from trace and determinant.
+        check:
+          type: eigen
+          matrix: [['1/2', '2/5'], ['1/10', '4/5']]
+          eigenvalues: ['9/10', '2/5']
+          eigenvectors: [{value: '9/10', vector: [1, 1]}]
+      - math: '(A - 0.9I)\mathbf v = \mathbf 0:\ \begin{bmatrix} -0.4 & 0.4 \\ 0.1 & -0.1 \end{bmatrix}\mathbf v = \mathbf 0 \Rightarrow \mathbf v = (1, 1)'
+        why: The dominant eigenvector is the long-run shape.
+    answer: 'Eventually $\mathbf x_{k+1} \approx 0.9\,\mathbf x_k$: the state shrinks by about $10\%$ per step, with both stages equal (direction $(1, 1)$). The $0.4$ mode dies out much faster.'
+    commonMistakes:
+      - >-
+        Picking the larger diagonal entry $0.8$ as the decay factor; the coupling changes the eigenvalues.
+      - >-
+        Thinking the slower mode is $0.4$. The mode closer to $1$ in size decays slowest and dominates.
+    verify:
+      type: eigen
+      matrix: [['1/2', '2/5'], ['1/10', '4/5']]
+      eigenvalues: ['9/10', '2/5']
+      eigenvectors: [{value: '9/10', vector: [1, 1]}]
+
+  - id: linalg.power-method.p08
+    difficulty: 3
+    statement: 'For $A = \begin{bmatrix} 5 & 2 \\ 2 & 2 \end{bmatrix}$ (eigenvalues $6$ and $1$), compute $A\mathbf x_0$ and $A^2\mathbf x_0$ from $\mathbf x_0 = (1, 0)$, then the Rayleigh quotient of $A^2\mathbf x_0$. How far is it from $6$, and why so close?'
+    hints:
+      - >-
+        $A\mathbf x_0 = (5, 2)$, $A^2\mathbf x_0 = (29, 14)$.
+      - >-
+        For $\mathbf x = (29, 14)$, $A\mathbf x = (173, 86)$.
+    steps:
+      - math: 'A\mathbf x_0 = (5, 2),\qquad A^2\mathbf x_0 = (29, 14)'
+        why: Two multiplications; the direction is approaching $(2, 1)$.
+        check:
+          type: matrix
+          op: equal
+          expr: 'Matrix([[5, 2], [2, 2]])**2*Matrix([1, 0])'
+          answer: [29, 14]
+      - math: 'r = \frac{29 \cdot 173 + 14 \cdot 86}{29^2 + 14^2} = \frac{6221}{1037} \approx 5.99904'
+        why: The error is about $0.001$.
+        check:
+          type: value
+          expr: '(29*173 + 14*86)/Rational(29**2 + 14**2)'
+          value: '6221/1037'
+      - math: '\text{error} \sim \left(\tfrac16\right)^{2k} = \left(\tfrac16\right)^4 \approx 0.0008'
+        why: $A$ is symmetric, so the Rayleigh quotient doubles the rate of the vector, $\lvert\lambda_2/\lambda_1\rvert = \tfrac16$.
+    answer: '$A\mathbf x_0 = (5, 2)$, $A^2\mathbf x_0 = (29, 14)$, and $r = \tfrac{6221}{1037} \approx 5.99904$, within $0.001$ of $6$. For symmetric $A$ the Rayleigh quotient error goes like $(1/6)^{2k}$.'
+    commonMistakes:
+      - >-
+        Estimating $\lambda$ by the entry ratio $29/5 = 5.8$; that converges only at rate $\tfrac16$ per step.
+      - >-
+        Forgetting to divide by $\mathbf x^{\mathsf T}\mathbf x = 1037$.
+    verify:
+      type: value
+      expr: '(Matrix([[29, 14]])*Matrix([[5, 2], [2, 2]])*Matrix([29, 14]))[0]/(29**2 + 14**2)'
+      value: '6221/1037'
+
+  - id: linalg.power-method.p09
+    difficulty: 3
+    statement: 'Add teleporting to the three-page web of problem 6: $G = 0.8P + \tfrac{0.2}{3}\mathbf 1\mathbf 1^{\mathsf T}$ with $P = \begin{bmatrix} 0 & \tfrac12 & 1 \\ 1 & 0 & 0 \\ 0 & \tfrac12 & 0 \end{bmatrix}$. Find the exact PageRank vector and the size of the other eigenvalues of $G$.'
+    hints:
+      - >-
+        Every entry of $G$ is $0.8P_{ij} + \tfrac{1}{15}$. Because $\mathbf x$ sums to $1$, $G\mathbf x = 0.8P\mathbf x + \tfrac{1}{15}\mathbf 1$.
+      - >-
+        Solve $\mathbf x = 0.8P\mathbf x + \tfrac1{15}\mathbf 1$: $x_2 = 0.8x_1 + \tfrac1{15}$, $x_3 = 0.4x_2 + \tfrac1{15}$, and $x_1 + x_2 + x_3 = 1$.
+    steps:
+      - math: 'G = \begin{bmatrix} \tfrac1{15} & \tfrac7{15} & \tfrac{13}{15} \\ \tfrac{13}{15} & \tfrac1{15} & \tfrac1{15} \\ \tfrac1{15} & \tfrac7{15} & \tfrac1{15} \end{bmatrix}'
+        why: Add $\tfrac1{15}$ to $0.8$ times each entry of $P$; every column still sums to $1$.
+        check:
+          type: matrix
+          op: equal
+          expr: 'Rational(4, 5)*Matrix([[0, Rational(1, 2), 1], [1, 0, 0], [0, Rational(1, 2), 0]]) + ones(3, 3)/15'
+          answer: [['1/15', '7/15', '13/15'], ['13/15', '1/15', '1/15'], ['1/15', '7/15', '1/15']]
+      - math: '\mathbf x = \tfrac{1}{159}(63,\ 61,\ 35) \approx (0.396,\ 0.384,\ 0.220)'
+        why: Solve the linear equations and normalize. Teleporting pulls the scores toward uniform and breaks the tie between pages 1 and 2.
+        check:
+          type: matrix
+          op: steady-state
+          A: [['1/15', '7/15', '13/15'], ['13/15', '1/15', '1/15'], ['1/15', '7/15', '1/15']]
+          answer: ['63/159', '61/159', '35/159']
+      - math: '\lambda_{2,3} = -0.4 \pm 0.4i,\qquad \lvert\lambda_{2,3}\rvert = 0.4\sqrt2 \approx 0.566 \le 0.8'
+        why: These are $0.8$ times the eigenvalues $-\tfrac12 \pm \tfrac12 i$ of $P$; they set the convergence rate.
+        check:
+          type: eigen
+          matrix: [['1/15', '7/15', '13/15'], ['13/15', '1/15', '1/15'], ['1/15', '7/15', '1/15']]
+          eigenvalues: [1, '-2/5 + 2*I/5', '-2/5 - 2*I/5']
+    answer: 'PageRank $\mathbf x = \tfrac{1}{159}(63, 61, 35) \approx (0.396, 0.384, 0.220)$. The other eigenvalues are $-0.4 \pm 0.4i$, of size $0.4\sqrt2 \approx 0.566$, so the power method gains about a quarter of a digit per step.'
+    commonMistakes:
+      - >-
+        Adding $\tfrac{0.2}{3}$ to $P$ without scaling $P$ by $0.8$; the columns would then sum to more than $1$.
+      - >-
+        Expecting teleporting to keep pages 1 and 2 tied. Teleporting spreads $20\%$ of every page's weight evenly over all pages, which shifts the balance.
+    verify:
+      type: matrix
+      op: steady-state
+      A: [['1/15', '7/15', '13/15'], ['13/15', '1/15', '1/15'], ['1/15', '7/15', '1/15']]
+      answer: ['63/159', '61/159', '35/159']
+
+  - id: linalg.power-method.p10
+    difficulty: 3
+    statement: 'A sensor-fusion matrix is $A = \begin{bmatrix} 1 & 1 \\ 1 & 1 \\ 1 & -1 \end{bmatrix}$. Estimate $\lVert A\rVert_2$ by the power method on $M = A^{\mathsf T}A$: compute $M$, two iterates from $(1, 0)$, the Rayleigh quotient of the second iterate, and the exact $\lVert A\rVert_2$.'
+    hints:
+      - >-
+        $M = A^{\mathsf T}A = \begin{bmatrix} 3 & 1 \\ 1 & 3 \end{bmatrix}$, with eigenvalues $4$ and $2$.
+      - >-
+        $\lVert A\rVert_2 = \sigma_1 = \sqrt{\lambda_{\max}(A^{\mathsf T}A)}$.
+    steps:
+      - math: 'M = \begin{bmatrix} 3 & 1 \\ 1 & 3 \end{bmatrix},\quad M(1, 0) = (3, 1),\quad M(3, 1) = (10, 6)'
+        why: Two power steps; the direction approaches $(1, 1)$.
+        check:
+          type: matrix
+          op: equal
+          mats: {A: [[1, 1], [1, 1], [1, -1]]}
+          expr: '(A.T*A)**2*Matrix([1, 0])'
+          answer: [10, 6]
+      - math: 'r = \frac{(10, 6)\cdot(36, 28)}{136} = \frac{528}{136} = \frac{66}{17} \approx 3.882'
+        why: $M(10, 6) = (36, 28)$. The estimate approaches $\lambda_{\max} = 4$ at rate $(2/4)^2$ per step.
+        check:
+          type: value
+          expr: '(Matrix([[10, 6]])*Matrix([[3, 1], [1, 3]])*Matrix([10, 6]))[0]/136'
+          value: '66/17'
+      - math: '\lVert A\rVert_2 = \sqrt{4} = 2'
+        why: The largest singular value is the square root of the top eigenvalue of $A^{\mathsf T}A$.
+        check:
+          type: matrix
+          op: svd
+          A: [[1, 1], [1, 1], [1, -1]]
+          answer: [2, 'sqrt(2)']
+    answer: '$M = \begin{bmatrix} 3 & 1 \\ 1 & 3 \end{bmatrix}$; iterates $(3, 1)$, $(10, 6)$; Rayleigh quotient $\tfrac{66}{17} \approx 3.88$, approaching $4$; so $\lVert A\rVert_2 = 2$.'
+    commonMistakes:
+      - >-
+        Reporting $\lambda_{\max}(A^{\mathsf T}A) = 4$ as the norm; you must take the square root.
+      - >-
+        Trying to run the power method on the non-square $A$ itself; $A\mathbf x$ is in $\mathbb R^3$ and cannot be fed back in.
+    verify:
+      type: matrix
+      op: svd
+      A: [[1, 1], [1, 1], [1, -1]]
+      answer: [2, 'sqrt(2)']

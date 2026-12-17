@@ -1,0 +1,463 @@
+unit: linalg.symmetric-svd
+title: Symmetric matrices and the SVD · mixed exam review
+problems:
+  - id: linalg.symmetric-svd.review.r01
+    topic: linalg.symmetric-matrices
+    difficulty: 1
+    statement: 'Orthogonally diagonalize $A = \begin{bmatrix} 1 & 2 \\ 2 & -2 \end{bmatrix}$.'
+    hints:
+      - >-
+        $\operatorname{tr}A = -1$ and $\det A = -6$.
+      - >-
+        Normalize the eigenvectors so that $P$ is orthogonal.
+    steps:
+      - math: '\lambda^2 + \lambda - 6 = (\lambda - 2)(\lambda + 3) \Rightarrow \lambda_1 = 2,\ \lambda_2 = -3'
+        why: Characteristic polynomial from the trace and determinant.
+        check:
+          type: matrix
+          op: characteristic
+          A: [[1, 2], [2, -2]]
+          var: lam
+          answer: 'lam**2 + lam - 6'
+      - math: '\lambda = 2:\ (2, 1), \qquad \lambda = -3:\ (1, -2)'
+        why: 'Rows of $A - 2I$ are multiples of $(-1, 2)$; rows of $A + 3I$ are multiples of $(2, 1)$. The two vectors are perpendicular, as the spectral theorem promises.'
+        check:
+          type: eigen
+          matrix: [[1, 2], [2, -2]]
+          eigenvalues: [-3, 2]
+          eigenvectors: [{value: 2, vector: [2, 1]}, {value: -3, vector: [1, -2]}]
+      - math: 'P = \frac{1}{\sqrt5}\begin{bmatrix} 2 & 1 \\ 1 & -2 \end{bmatrix},\quad D = \begin{bmatrix} 2 & 0 \\ 0 & -3 \end{bmatrix}'
+        why: Both eigenvectors have length $\sqrt5$.
+    answer: '$A = PDP^{\mathsf T}$ with $P = \tfrac{1}{\sqrt5}\begin{bmatrix} 2 & 1 \\ 1 & -2 \end{bmatrix}$ and $D = \begin{bmatrix} 2 & 0 \\ 0 & -3 \end{bmatrix}$.'
+    commonMistakes:
+      - >-
+        Forgetting to normalize the columns; then $P^{\mathsf T} \ne P^{-1}$.
+      - >-
+        Listing the eigenvalues in $D$ in a different order from the columns of $P$.
+    verify:
+      type: matrix
+      op: diagonalize
+      A: [[1, 2], [2, -2]]
+      P: [['2/sqrt(5)', '1/sqrt(5)'], ['1/sqrt(5)', '-2/sqrt(5)']]
+      D: [[2, 0], [0, -3]]
+      orthogonal: true
+
+  - id: linalg.symmetric-svd.review.r02
+    topic: linalg.quadratic-forms
+    difficulty: 1
+    statement: 'Write $Q = 2x_1^2 + 6x_1x_2 + x_2^2$ as $\mathbf x^{\mathsf T}A\mathbf x$ with $A$ symmetric, and classify $Q$.'
+    hints:
+      - >-
+        Split the cross-term coefficient $6$ equally between the two off-diagonal entries.
+      - >-
+        For $\begin{bmatrix} a & b \\ b & c \end{bmatrix}$, a negative determinant means eigenvalues of opposite sign.
+    steps:
+      - math: 'A = \begin{bmatrix} 2 & 3 \\ 3 & 1 \end{bmatrix}'
+        why: '$x_1x_2$ appears twice in $\mathbf x^{\mathsf T}A\mathbf x$, so each off-diagonal entry is $\tfrac62 = 3$.'
+        check:
+          type: matrix
+          op: quadratic-form
+          vars: [x1, x2]
+          form: '2*x1**2 + 6*x1*x2 + x2**2'
+          answer: [[2, 3], [3, 1]]
+      - math: '\det A = 2 - 9 = -7 < 0'
+        why: 'The eigenvalues multiply to $-7$, so one is positive and one is negative. For example $Q(1, 0) = 2 > 0$ and $Q(1, -1) = -3 < 0$.'
+    answer: '$A = \begin{bmatrix} 2 & 3 \\ 3 & 1 \end{bmatrix}$; $Q$ is indefinite.'
+    commonMistakes:
+      - >-
+        Putting the whole $6$ in each off-diagonal slot, which gives the form $2x_1^2 + 12x_1x_2 + x_2^2$.
+      - >-
+        Calling $Q$ positive definite because all its coefficients are positive.
+    verify:
+      type: multi
+      parts:
+        - type: matrix
+          op: quadratic-form
+          vars: [x1, x2]
+          form: '2*x1**2 + 6*x1*x2 + x2**2'
+          answer: [[2, 3], [3, 1]]
+        - type: matrix
+          op: definiteness
+          A: [[2, 3], [3, 1]]
+          answer: indefinite
+
+  - id: linalg.symmetric-svd.review.r03
+    topic: linalg.svd
+    difficulty: 1
+    statement: 'Find the singular values and the rank of $A = \begin{bmatrix} 1 & 1 \\ 1 & 1 \\ 1 & -1 \end{bmatrix}$.'
+    hints:
+      - >-
+        Work with the small matrix $A^{\mathsf T}A$.
+      - >-
+        The singular values are the square roots of its eigenvalues.
+    steps:
+      - math: 'A^{\mathsf T}A = \begin{bmatrix} 3 & 1 \\ 1 & 3 \end{bmatrix}'
+        why: Dot products of the columns of $A$.
+        check:
+          type: matrix
+          op: equal
+          mats: {A: [[1, 1], [1, 1], [1, -1]]}
+          expr: 'A.T*A'
+          answer: [[3, 1], [1, 3]]
+      - math: '\lambda = 4,\ 2 \Rightarrow \sigma_1 = 2,\ \sigma_2 = \sqrt2'
+        why: 'Eigenvectors $(1, 1)$ and $(1, -1)$ give $3 \pm 1$.'
+    answer: '$\sigma_1 = 2$, $\sigma_2 = \sqrt2$; both are nonzero, so $\operatorname{rank} A = 2$.'
+    commonMistakes:
+      - >-
+        Reporting the eigenvalues $4$ and $2$ of $A^{\mathsf T}A$ as the singular values, without the square root.
+      - >-
+        Using $AA^{\mathsf T}$ and then listing its extra zero eigenvalue as a third singular value; a $3 \times 2$ matrix has two.
+    verify:
+      type: matrix
+      op: svd
+      A: [[1, 1], [1, 1], [1, -1]]
+      answer: [2, 'sqrt(2)']
+
+  - id: linalg.symmetric-svd.review.r04
+    topic: linalg.svd-applications
+    difficulty: 1
+    statement: 'A vibration test logs 101 samples from three accelerometers. After centering, the $101 \times 3$ data matrix has singular values $20$, $8$ and $4$. Find the variance along the first principal direction and the fraction of the total variance it explains.'
+    hints:
+      - >-
+        The variance along $\mathbf v_i$ is $\sigma_i^2/(N - 1)$.
+      - >-
+        The fraction explained is $\sigma_1^2/(\sigma_1^2 + \sigma_2^2 + \sigma_3^2)$.
+    steps:
+      - math: '\frac{\sigma_1^2}{N - 1} = \frac{400}{100} = 4'
+        why: Variance along the first principal direction.
+      - math: '\frac{400}{400 + 64 + 16} = \frac{400}{480} = \frac56 \approx 0.833'
+        why: Each $\sigma_i^2$ is the share of the total sum of squares along $\mathbf v_i$.
+        expr: '5/6'
+    answer: 'Variance $4$ (in squared units of the readings) along $\mathbf v_1$, which explains $\tfrac56 \approx 83.3\%$ of the total variance.'
+    commonMistakes:
+      - >-
+        Using $\sigma_i$ instead of $\sigma_i^2$: $\tfrac{20}{32} = 62.5\%$ is wrong.
+      - >-
+        Dividing by $N = 101$ instead of $N - 1 = 100$ for the sample variance.
+    verify:
+      type: value
+      expr: '20**2/(20**2 + 8**2 + 4**2)'
+      value: '5/6'
+
+  - id: linalg.symmetric-svd.review.r05
+    topic: linalg.symmetric-matrices
+    difficulty: 2
+    statement: 'Write the spectral decomposition of $A = \begin{bmatrix} 5 & -1 \\ -1 & 5 \end{bmatrix}$, and use it to find $A^{-1}$.'
+    hints:
+      - >-
+        The eigenvectors are $(1, -1)$ and $(1, 1)$.
+      - >-
+        $A^{-1}$ has the same eigenvectors with eigenvalues $1/\lambda_i$.
+    steps:
+      - math: '\lambda_1 = 6,\ \mathbf u_1 = \tfrac{1}{\sqrt2}(1, -1), \qquad \lambda_2 = 4,\ \mathbf u_2 = \tfrac{1}{\sqrt2}(1, 1)'
+        why: '$A(1, -1) = (6, -6)$ and $A(1, 1) = (4, 4)$.'
+        check:
+          type: eigen
+          matrix: [[5, -1], [-1, 5]]
+          eigenvalues: [4, 6]
+          eigenvectors: [{value: 6, vector: [1, -1]}, {value: 4, vector: [1, 1]}]
+      - math: 'A = 6\cdot\frac12\begin{bmatrix} 1 & -1 \\ -1 & 1 \end{bmatrix} + 4\cdot\frac12\begin{bmatrix} 1 & 1 \\ 1 & 1 \end{bmatrix}'
+        why: '$\mathbf u\mathbf u^{\mathsf T}$ is the projection onto the line of $\mathbf u$.'
+        check:
+          type: matrix
+          op: equal
+          expr: '3*Matrix([[1, -1], [-1, 1]]) + 2*Matrix([[1, 1], [1, 1]])'
+          answer: [[5, -1], [-1, 5]]
+      - math: 'A^{-1} = \frac16\cdot\frac12\begin{bmatrix} 1 & -1 \\ -1 & 1 \end{bmatrix} + \frac14\cdot\frac12\begin{bmatrix} 1 & 1 \\ 1 & 1 \end{bmatrix} = \frac1{24}\begin{bmatrix} 5 & 1 \\ 1 & 5 \end{bmatrix}'
+        why: '$\tfrac1{12} + \tfrac18 = \tfrac5{24}$ and $-\tfrac1{12} + \tfrac18 = \tfrac1{24}$.'
+        check:
+          type: matrix
+          op: inverse
+          A: [[5, -1], [-1, 5]]
+          answer: [['5/24', '1/24'], ['1/24', '5/24']]
+    answer: '$A = 6\,\mathbf u_1\mathbf u_1^{\mathsf T} + 4\,\mathbf u_2\mathbf u_2^{\mathsf T}$ with $\mathbf u_1 = \tfrac{1}{\sqrt2}(1, -1)$, $\mathbf u_2 = \tfrac{1}{\sqrt2}(1, 1)$; $A^{-1} = \tfrac16\mathbf u_1\mathbf u_1^{\mathsf T} + \tfrac14\mathbf u_2\mathbf u_2^{\mathsf T} = \tfrac1{24}\begin{bmatrix} 5 & 1 \\ 1 & 5 \end{bmatrix}$.'
+    commonMistakes:
+      - >-
+        Using unnormalized eigenvectors in $\mathbf u\mathbf u^{\mathsf T}$, which doubles every term here.
+      - >-
+        Inverting the projection matrices instead of the eigenvalues; projections are not invertible.
+    verify:
+      type: matrix
+      op: inverse
+      A: [[5, -1], [-1, 5]]
+      answer: [['5/24', '1/24'], ['1/24', '5/24']]
+
+  - id: linalg.symmetric-svd.review.r06
+    topic: linalg.quadratic-forms
+    difficulty: 2
+    statement: 'Find the principal axes of $Q = 3x_1^2 + 4x_1x_2 + 6x_2^2$, write $Q$ without a cross term, and describe the curve $Q = 14$.'
+    hints:
+      - >-
+        $A = \begin{bmatrix} 3 & 2 \\ 2 & 6 \end{bmatrix}$ has trace $9$ and determinant $14$.
+      - >-
+        In the new variables $Q = \lambda_1y_1^2 + \lambda_2y_2^2$; the semi-axis along $\mathbf u_i$ is $\sqrt{14/\lambda_i}$.
+    steps:
+      - math: '\lambda_1 = 7,\ \mathbf u_1 = \tfrac{1}{\sqrt5}(1, 2), \qquad \lambda_2 = 2,\ \mathbf u_2 = \tfrac{1}{\sqrt5}(2, -1)'
+        why: '$\lambda^2 - 9\lambda + 14 = (\lambda - 7)(\lambda - 2)$. Rows of $A - 7I$ are multiples of $(-2, 1)$.'
+        check:
+          type: matrix
+          op: diagonalize
+          A: [[3, 2], [2, 6]]
+          P: [['1/sqrt(5)', '2/sqrt(5)'], ['2/sqrt(5)', '-1/sqrt(5)']]
+          D: [[7, 0], [0, 2]]
+          orthogonal: true
+      - math: 'Q = 7y_1^2 + 2y_2^2'
+        why: 'With $\mathbf x = P\mathbf y$, $Q = \mathbf y^{\mathsf T}D\mathbf y$.'
+      - math: '7y_1^2 + 2y_2^2 = 14 \iff \frac{y_1^2}{2} + \frac{y_2^2}{7} = 1'
+        why: Both coefficients are positive, so the curve is an ellipse.
+    answer: 'Principal axes along $\tfrac{1}{\sqrt5}(1, 2)$ and $\tfrac{1}{\sqrt5}(2, -1)$; $Q = 7y_1^2 + 2y_2^2$. The curve $Q = 14$ is an ellipse with semi-axis $\sqrt2$ along $(1, 2)$ and $\sqrt7$ along $(2, -1)$.'
+    commonMistakes:
+      - >-
+        Matching the semi-axes the wrong way round: the larger eigenvalue gives the shorter axis.
+      - >-
+        Using $4$ instead of $2$ for the off-diagonal entries of $A$.
+    verify:
+      type: matrix
+      op: diagonalize
+      A: [[3, 2], [2, 6]]
+      P: [['1/sqrt(5)', '2/sqrt(5)'], ['2/sqrt(5)', '-1/sqrt(5)']]
+      D: [[7, 0], [0, 2]]
+      orthogonal: true
+
+  - id: linalg.symmetric-svd.review.r07
+    topic: linalg.constrained-optimization
+    difficulty: 2
+    statement: 'Find the maximum and minimum of $Q = x_1^2 + 2x_2^2 + 2x_2x_3 + 2x_3^2$ on the unit sphere $x_1^2 + x_2^2 + x_3^2 = 1$, and all the unit vectors where they occur.'
+    hints:
+      - >-
+        $A = \begin{bmatrix} 1 & 0 & 0 \\ 0 & 2 & 1 \\ 0 & 1 & 2 \end{bmatrix}$ is block diagonal.
+      - >-
+        The $2 \times 2$ block has eigenvalues $3$ and $1$; the eigenvalue $1$ also appears in the first slot.
+    steps:
+      - math: '\lambda = 3:\ (0, 1, 1), \qquad \lambda = 1:\ (1, 0, 0),\ (0, 1, -1)'
+        why: 'The block $\begin{bmatrix} 2 & 1 \\ 1 & 2 \end{bmatrix}$ has eigenvectors $(1, 1)$ and $(1, -1)$; $\mathbf e_1$ is an eigenvector for $1$.'
+        check:
+          type: eigen
+          matrix: [[1, 0, 0], [0, 2, 1], [0, 1, 2]]
+          eigenvalues: [1, 1, 3]
+          eigenvectors: [{value: 3, vector: [0, 1, 1]}, {value: 1, vector: [1, 0, 0]}, {value: 1, vector: [0, 1, -1]}]
+      - math: '\max Q = 3 \text{ at } \pm\tfrac{1}{\sqrt2}(0, 1, 1)'
+        why: 'The maximum is $\lambda_{\max}$, at the unit eigenvectors for it.'
+      - math: '\min Q = 1 \text{ at every unit } \mathbf x = a(1, 0, 0) + \tfrac{b}{\sqrt2}(0, 1, -1),\ a^2 + b^2 = 1'
+        why: The eigenspace for $\lambda = 1$ is a plane, so the minimum is reached on a whole circle of unit vectors.
+    answer: 'Maximum $3$ at $\pm\tfrac{1}{\sqrt2}(0, 1, 1)$. Minimum $1$ at every unit vector in $\operatorname{Span}\{(1, 0, 0), (0, 1, -1)\}$, i.e. a whole great circle.'
+    commonMistakes:
+      - >-
+        Giving only $\pm(1, 0, 0)$ for the minimum: the eigenvalue $1$ is repeated, so every unit vector in its eigenspace works.
+      - >-
+        Reading the maximum off the diagonal as $2$; the cross term $2x_2x_3$ pushes it to $3$.
+    verify:
+      type: eigen
+      matrix: [[1, 0, 0], [0, 2, 1], [0, 1, 2]]
+      eigenvalues: [1, 1, 3]
+      eigenvectors: [{value: 3, vector: [0, 1, 1]}, {value: 1, vector: [1, 0, 0]}, {value: 1, vector: [0, 1, -1]}]
+
+  - id: linalg.symmetric-svd.review.r08
+    topic: linalg.svd
+    difficulty: 2
+    statement: 'Find an SVD $A = U\Sigma V^{\mathsf T}$ of $A = \begin{bmatrix} 2 & 2 \\ -1 & 1 \end{bmatrix}$.'
+    hints:
+      - >-
+        $A^{\mathsf T}A = \begin{bmatrix} 5 & 3 \\ 3 & 5 \end{bmatrix}$.
+      - >-
+        Get each $\mathbf u_i$ from $\mathbf u_i = A\mathbf v_i/\sigma_i$.
+    steps:
+      - math: '\lambda = 8,\ \mathbf v_1 = \tfrac{1}{\sqrt2}(1, 1), \qquad \lambda = 2,\ \mathbf v_2 = \tfrac{1}{\sqrt2}(-1, 1)'
+        why: 'Eigenvalues $5 \pm 3$ of $A^{\mathsf T}A$; so $\sigma_1 = 2\sqrt2$ and $\sigma_2 = \sqrt2$.'
+        check:
+          type: eigen
+          matrix: [[5, 3], [3, 5]]
+          eigenvalues: [2, 8]
+          eigenvectors: [{value: 8, vector: [1, 1]}, {value: 2, vector: [-1, 1]}]
+      - math: 'A\mathbf v_1 = \tfrac{1}{\sqrt2}(4, 0) = 2\sqrt2\,(1, 0), \qquad A\mathbf v_2 = \tfrac{1}{\sqrt2}(0, 2) = \sqrt2\,(0, 1)'
+        why: 'So $\mathbf u_1 = (1, 0)$ and $\mathbf u_2 = (0, 1)$.'
+      - math: 'U = I,\quad \Sigma = \begin{bmatrix} 2\sqrt2 & 0 \\ 0 & \sqrt2 \end{bmatrix},\quad V = \frac{1}{\sqrt2}\begin{bmatrix} 1 & -1 \\ 1 & 1 \end{bmatrix}'
+        why: The columns of $V$ are $\mathbf v_1, \mathbf v_2$ in order of decreasing $\sigma$.
+    answer: '$U = I$, $\Sigma = \begin{bmatrix} 2\sqrt2 & 0 \\ 0 & \sqrt2 \end{bmatrix}$, $V = \tfrac{1}{\sqrt2}\begin{bmatrix} 1 & -1 \\ 1 & 1 \end{bmatrix}$ (signs of matching $\mathbf u_i$, $\mathbf v_i$ pairs may flip together).'
+    commonMistakes:
+      - >-
+        Finding $U$ from the eigenvectors of $AA^{\mathsf T}$ separately and getting a sign mismatch with $V$; use $\mathbf u_i = A\mathbf v_i/\sigma_i$.
+      - >-
+        Writing $V$ instead of $V^{\mathsf T}$ in the product; check $U\Sigma V^{\mathsf T} = A$.
+    verify:
+      type: matrix
+      op: svd
+      A: [[2, 2], [-1, 1]]
+      answer: ['2*sqrt(2)', 'sqrt(2)']
+      U: [[1, 0], [0, 1]]
+      S: [['2*sqrt(2)', 0], [0, 'sqrt(2)']]
+      V: [['1/sqrt(2)', '-1/sqrt(2)'], ['1/sqrt(2)', '1/sqrt(2)']]
+
+  - id: linalg.symmetric-svd.review.r09
+    topic: linalg.svd-applications
+    difficulty: 2
+    statement: 'A differential probe reads $x_1 - x_2$, and a second probe with gain $2$ reads $2(x_1 - x_2)$, so $A = \begin{bmatrix} 1 & -1 \\ 2 & -2 \end{bmatrix}$. They report $\mathbf b = (1, 3)$. Find $A^{+}$ and the minimum-norm least-squares estimate $\mathbf x^{+} = A^{+}\mathbf b$.'
+    hints:
+      - >-
+        $A$ has rank 1: $A = \sigma_1\mathbf u_1\mathbf v_1^{\mathsf T}$ with $\mathbf u_1 = \tfrac{1}{\sqrt5}(1, 2)$ and $\mathbf v_1 = \tfrac{1}{\sqrt2}(1, -1)$.
+      - >-
+        For a rank-1 matrix, $A^{+} = \frac{1}{\sigma_1}\mathbf v_1\mathbf u_1^{\mathsf T} = A^{\mathsf T}/\sigma_1^2$.
+    steps:
+      - math: '\sigma_1^2 = 1 + 1 + 4 + 4 = 10'
+        why: For rank 1, $\sigma_1^2$ is the sum of the squared entries.
+      - math: 'A^{+} = \frac{1}{10}\begin{bmatrix} 1 & 2 \\ -1 & -2 \end{bmatrix}'
+        why: '$A^{+} = A^{\mathsf T}/10$.'
+        check:
+          type: matrix
+          op: equal
+          mats: {A: [[1, -1], [2, -2]]}
+          expr: 'A.pinv()'
+          answer: [['1/10', '1/5'], ['-1/10', '-1/5']]
+      - math: '\mathbf x^{+} = \frac{1}{10}\begin{bmatrix} 1 + 6 \\ -1 - 6 \end{bmatrix} = \begin{bmatrix} 0.7 \\ -0.7 \end{bmatrix}'
+        why: 'The best-fit difference is $x_1 - x_2 = 1.4$ (the probes disagree: $1$ versus $1.5$). Of all such $\mathbf x$, this one has the smallest norm.'
+        check:
+          type: matrix
+          op: least-squares
+          A: [[1, -1], [2, -2]]
+          b: [1, 3]
+          answer: ['7/10', '-7/10']
+          min-norm: true
+    answer: '$A^{+} = \tfrac{1}{10}\begin{bmatrix} 1 & 2 \\ -1 & -2 \end{bmatrix}$, $\mathbf x^{+} = (0.7, -0.7)$, so the estimated difference is $x_1 - x_2 = 1.4$.'
+    commonMistakes:
+      - >-
+        Trying $(A^{\mathsf T}A)^{-1}A^{\mathsf T}$: the columns are dependent, so $A^{\mathsf T}A$ is singular.
+      - >-
+        Picking another least-squares solution such as $(1.4, 0)$; it fits as well but is not the minimum-norm one.
+    verify:
+      type: matrix
+      op: least-squares
+      A: [[1, -1], [2, -2]]
+      b: [1, 3]
+      answer: ['7/10', '-7/10']
+      min-norm: true
+
+  - id: linalg.symmetric-svd.review.r10
+    topic: linalg.svd
+    difficulty: 3
+    statement: 'Find a full SVD of $A = \begin{bmatrix} 3 & 2 & 2 \\ 2 & 3 & -2 \end{bmatrix}$, including a complete orthogonal $3 \times 3$ matrix $V$.'
+    hints:
+      - >-
+        $A^{\mathsf T}A$ has eigenvalues $25$, $9$ and $0$. Or use the smaller $AA^{\mathsf T} = \begin{bmatrix} 17 & 8 \\ 8 & 17 \end{bmatrix}$.
+      - >-
+        $\mathbf v_3$ spans $\operatorname{Nul} A$; it must be orthogonal to $\mathbf v_1$ and $\mathbf v_2$.
+    steps:
+      - math: 'AA^{\mathsf T} = \begin{bmatrix} 17 & 8 \\ 8 & 17 \end{bmatrix} \Rightarrow \sigma_1 = 5,\ \sigma_2 = 3,\quad \mathbf u_1 = \tfrac{1}{\sqrt2}(1, 1),\ \mathbf u_2 = \tfrac{1}{\sqrt2}(1, -1)'
+        why: 'Eigenvalues $17 \pm 8 = 25, 9$ with eigenvectors $(1, 1)$ and $(1, -1)$.'
+        check:
+          type: matrix
+          op: svd
+          A: [[3, 2, 2], [2, 3, -2]]
+          answer: [5, 3]
+      - math: '\mathbf v_1 = \tfrac{A^{\mathsf T}\mathbf u_1}{5} = \tfrac{1}{\sqrt2}(1, 1, 0),\quad \mathbf v_2 = \tfrac{A^{\mathsf T}\mathbf u_2}{3} = \tfrac{1}{3\sqrt2}(1, -1, 4)'
+        why: '$A^{\mathsf T}(1, 1) = (5, 5, 0)$ and $A^{\mathsf T}(1, -1) = (1, -1, 4)$, then normalize.'
+      - math: '\mathbf v_3 = \tfrac13(2, -2, -1)'
+        why: 'It solves $A\mathbf x = \mathbf 0$: $6 - 4 - 2 = 0$ and $4 - 6 + 2 = 0$. Its length is $\sqrt{9}/3 = 1$.'
+        check:
+          type: matrix
+          op: basis
+          space: 'null'
+          A: [[3, 2, 2], [2, 3, -2]]
+          answer: [[2, -2, -1]]
+    answer: '$U = \tfrac{1}{\sqrt2}\begin{bmatrix} 1 & 1 \\ 1 & -1 \end{bmatrix}$, $\Sigma = \begin{bmatrix} 5 & 0 & 0 \\ 0 & 3 & 0 \end{bmatrix}$, $V = \begin{bmatrix} 1/\sqrt2 & 1/\sqrt{18} & 2/3 \\ 1/\sqrt2 & -1/\sqrt{18} & -2/3 \\ 0 & 4/\sqrt{18} & -1/3 \end{bmatrix}$.'
+    commonMistakes:
+      - >-
+        Giving a $2 \times 2$ $\Sigma$ with a full $3 \times 3$ $V$: in the full SVD, $\Sigma$ is $2 \times 3$, the shape of $A$.
+      - >-
+        Leaving out $\mathbf v_3$, or choosing a null vector that is not normalized, so $V$ is not orthogonal.
+    verify:
+      type: matrix
+      op: svd
+      A: [[3, 2, 2], [2, 3, -2]]
+      answer: [5, 3]
+      U: [['1/sqrt(2)', '1/sqrt(2)'], ['1/sqrt(2)', '-1/sqrt(2)']]
+      S: [[5, 0, 0], [0, 3, 0]]
+      V: [['1/sqrt(2)', '1/sqrt(18)', '2/3'], ['1/sqrt(2)', '-1/sqrt(18)', '-2/3'], [0, '4/sqrt(18)', '-1/3']]
+
+  - id: linalg.symmetric-svd.review.r11
+    topic: linalg.constrained-optimization
+    difficulty: 3
+    statement: 'A three-node resistor ladder has 2 S from node 1 to ground, 1 S from node 1 to node 2, 1 S from node 2 to node 3, and 2 S from node 3 to ground. The power it dissipates is $P = \mathbf v^{\mathsf T}G\mathbf v$ with $G = \begin{bmatrix} 3 & -1 & 0 \\ -1 & 2 & -1 \\ 0 & -1 & 3 \end{bmatrix}$. Over node-voltage vectors with $\lVert \mathbf v\rVert = 1$ V, find the largest and smallest power and the patterns that give them. Then find the largest power among unit patterns orthogonal to the worst-case one.'
+    hints:
+      - >-
+        Try the patterns $(1, 2, 1)$, $(1, 0, -1)$ and $(1, -1, 1)$.
+      - >-
+        Under the extra constraint $\mathbf v \perp \mathbf u_1$, the maximum is the second-largest eigenvalue.
+    steps:
+      - math: 'G(1, -1, 1) = 4(1, -1, 1),\quad G(1, 0, -1) = 3(1, 0, -1),\quad G(1, 2, 1) = 1(1, 2, 1)'
+        why: The three patterns are eigenvectors, and they are mutually orthogonal as expected for a symmetric $G$.
+        check:
+          type: eigen
+          matrix: [[3, -1, 0], [-1, 2, -1], [0, -1, 3]]
+          eigenvalues: [1, 3, 4]
+          eigenvectors: [{value: 4, vector: [1, -1, 1]}, {value: 3, vector: [1, 0, -1]}, {value: 1, vector: [1, 2, 1]}]
+      - math: 'P_{\max} = 4 \text{ W at } \pm\tfrac{1}{\sqrt3}(1, -1, 1), \qquad P_{\min} = 1 \text{ W at } \pm\tfrac{1}{\sqrt6}(1, 2, 1)'
+        why: 'Alternating signs drive current through every resistor; the smooth pattern $(1, 2, 1)$ keeps neighbouring nodes close.'
+      - math: '\max\lbrace P : \lVert \mathbf v\rVert = 1,\ \mathbf v \perp (1, -1, 1)\rbrace = 3 \text{ W at } \pm\tfrac{1}{\sqrt2}(1, 0, -1)'
+        why: 'Removing the top eigenvector leaves $\lambda_2 = 3$ as the new maximum.'
+    answer: 'Maximum $4$ W at $\pm\tfrac{1}{\sqrt3}(1, -1, 1)$; minimum $1$ W at $\pm\tfrac{1}{\sqrt6}(1, 2, 1)$; orthogonal to the worst case, the maximum is $3$ W at $\pm\tfrac{1}{\sqrt2}(1, 0, -1)$.'
+    commonMistakes:
+      - >-
+        Forgetting to normalize the pattern: $\mathbf v = (1, -1, 1)$ has norm $\sqrt3$ and gives $P = 12$, not $4$.
+      - >-
+        Answering the constrained question with the minimum eigenvalue; orthogonality to $\mathbf u_1$ gives the next largest.
+    verify:
+      type: eigen
+      matrix: [[3, -1, 0], [-1, 2, -1], [0, -1, 3]]
+      eigenvalues: [1, 3, 4]
+      eigenvectors: [{value: 4, vector: [1, -1, 1]}, {value: 3, vector: [1, 0, -1]}, {value: 1, vector: [1, 2, 1]}]
+
+  - id: linalg.symmetric-svd.review.r12
+    topic: linalg.quadratic-forms
+    difficulty: 3
+    statement: 'For $Q = 2x_1x_2 + 2x_1x_3 + 2x_2x_3$, find the symmetric matrix $A$, an orthogonal change of variable $\mathbf x = P\mathbf y$ that removes the cross terms, the classification of $Q$, and the type of the surface $Q = 2$.'
+    hints:
+      - >-
+        $A$ has zeros on the diagonal and ones elsewhere; $A + I$ has rank 1.
+      - >-
+        For the repeated eigenvalue, use Gram-Schmidt to get an orthonormal pair.
+    steps:
+      - math: 'A = \begin{bmatrix} 0 & 1 & 1 \\ 1 & 0 & 1 \\ 1 & 1 & 0 \end{bmatrix}'
+        why: Each cross-term coefficient $2$ is split in half.
+        check:
+          type: matrix
+          op: quadratic-form
+          vars: [x1, x2, x3]
+          form: '2*x1*x2 + 2*x1*x3 + 2*x2*x3'
+          answer: [[0, 1, 1], [1, 0, 1], [1, 1, 0]]
+      - math: '\lambda = 2:\ (1, 1, 1), \qquad \lambda = -1:\ (-1, 1, 0),\ (-1, -1, 2)'
+        why: 'Each row sums to $2$. $E_{-1}$ is the plane $x_1 + x_2 + x_3 = 0$; Gram-Schmidt on $(-1, 1, 0), (-1, 0, 1)$ gives $(-1, 1, 0)$ and $(-\tfrac12, -\tfrac12, 1)$, scaled to $(-1, -1, 2)$.'
+        check:
+          type: matrix
+          op: orthogonal-basis
+          vectors: [[-1, 1, 0], [-1, 0, 1]]
+          answer: [[-1, 1, 0], [-1, -1, 2]]
+      - math: 'P = \begin{bmatrix} 1/\sqrt3 & -1/\sqrt2 & -1/\sqrt6 \\ 1/\sqrt3 & 1/\sqrt2 & -1/\sqrt6 \\ 1/\sqrt3 & 0 & 2/\sqrt6 \end{bmatrix},\quad Q = 2y_1^2 - y_2^2 - y_3^2'
+        why: Normalized eigenvectors as columns, in the order $2, -1, -1$.
+        check:
+          type: matrix
+          op: diagonalize
+          A: [[0, 1, 1], [1, 0, 1], [1, 1, 0]]
+          P: [['1/sqrt(3)', '-1/sqrt(2)', '-1/sqrt(6)'], ['1/sqrt(3)', '1/sqrt(2)', '-1/sqrt(6)'], ['1/sqrt(3)', 0, '2/sqrt(6)']]
+          D: [[2, 0, 0], [0, -1, 0], [0, 0, -1]]
+          orthogonal: true
+      - math: '2y_1^2 - y_2^2 - y_3^2 = 2 \iff y_1^2 - \frac{y_2^2 + y_3^2}{2} = 1'
+        why: 'One positive and two negative coefficients with a positive right side: a hyperboloid of two sheets, with its axis along $(1, 1, 1)$.'
+    answer: '$A = \begin{bmatrix} 0 & 1 & 1 \\ 1 & 0 & 1 \\ 1 & 1 & 0 \end{bmatrix}$; with $P$ as above, $Q = 2y_1^2 - y_2^2 - y_3^2$, so $Q$ is indefinite. The surface $Q = 2$ is a hyperboloid of two sheets around the axis $(1, 1, 1)$.'
+    commonMistakes:
+      - >-
+        Using the two eigenvectors $(-1, 1, 0)$ and $(-1, 0, 1)$ directly in $P$: they are not orthogonal, so $P$ would not be orthogonal.
+      - >-
+        Concluding "indefinite" means a hyperboloid of one sheet; the sign pattern $+, -, -$ with $Q = 2 > 0$ gives two sheets.
+    verify:
+      type: multi
+      parts:
+        - type: matrix
+          op: diagonalize
+          A: [[0, 1, 1], [1, 0, 1], [1, 1, 0]]
+          P: [['1/sqrt(3)', '-1/sqrt(2)', '-1/sqrt(6)'], ['1/sqrt(3)', '1/sqrt(2)', '-1/sqrt(6)'], ['1/sqrt(3)', 0, '2/sqrt(6)']]
+          D: [[2, 0, 0], [0, -1, 0], [0, 0, -1]]
+          orthogonal: true
+        - type: matrix
+          op: definiteness
+          A: [[0, 1, 1], [1, 0, 1], [1, 1, 0]]
+          answer: indefinite

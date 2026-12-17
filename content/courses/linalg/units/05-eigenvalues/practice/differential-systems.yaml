@@ -1,0 +1,416 @@
+topic: linalg.differential-systems
+problems:
+  - id: linalg.differential-systems.p01
+    difficulty: 1
+    statement: 'A $2 \times 2$ matrix $A$ has eigenvector $\mathbf v_1 = (1, 1)$ with $\lambda_1 = -1$ and $\mathbf v_2 = (1, -1)$ with $\lambda_2 = -3$. Solve $\mathbf x^{\prime} = A\mathbf x$ with $\mathbf x(0) = (5, 1)$.'
+    hints:
+      - >-
+        Every solution is $c_1e^{-t}\mathbf v_1 + c_2e^{-3t}\mathbf v_2$.
+      - >-
+        At $t = 0$ the exponentials are $1$, so solve $c_1\mathbf v_1 + c_2\mathbf v_2 = (5, 1)$.
+    steps:
+      - math: 'c_1\begin{bmatrix} 1 \\ 1 \end{bmatrix} + c_2\begin{bmatrix} 1 \\ -1 \end{bmatrix} = \begin{bmatrix} 5 \\ 1 \end{bmatrix} \Rightarrow c_1 = 3,\ c_2 = 2'
+        why: '$c_1 + c_2 = 5$ and $c_1 - c_2 = 1$.'
+        check:
+          type: matrix
+          op: coords
+          basis: [[1, 1], [1, -1]]
+          vector: [5, 1]
+          answer: [3, 2]
+      - math: '\mathbf x(t) = 3e^{-t}\begin{bmatrix} 1 \\ 1 \end{bmatrix} + 2e^{-3t}\begin{bmatrix} 1 \\ -1 \end{bmatrix} = \begin{bmatrix} 3e^{-t} + 2e^{-3t} \\ 3e^{-t} - 2e^{-3t} \end{bmatrix}'
+        why: Each eigenvector term grows or decays with its own exponential.
+    answer: '$\mathbf x(t) = 3e^{-t}(1, 1) + 2e^{-3t}(1, -1)$, so $x_1 = 3e^{-t} + 2e^{-3t}$ and $x_2 = 3e^{-t} - 2e^{-3t}$.'
+    commonMistakes:
+      - >-
+        Using the entries of $\mathbf x(0)$ as the weights, $c_1 = 5$ and $c_2 = 1$.
+      - >-
+        Pairing $e^{-3t}$ with $\mathbf v_1$: each eigenvalue goes with its own eigenvector.
+    verify:
+      type: ode-system
+      var: t
+      funcs: [x1, x2]
+      odes: ["x1' = -2*x1 + x2", "x2' = x1 - 2*x2"]
+      solution:
+        x1: '3*exp(-t) + 2*exp(-3*t)'
+        x2: '3*exp(-t) - 2*exp(-3*t)'
+      ics: {"x1(0)": 5, "x2(0)": 1}
+
+  - id: linalg.differential-systems.p02
+    difficulty: 1
+    statement: 'For $\mathbf x^{\prime} = A\mathbf x$ with $A = \begin{bmatrix} -3 & 2 \\ 0 & -1 \end{bmatrix}$, find the eigenvalues and eigenvectors, write the general solution, and decide whether every solution tends to $\mathbf 0$. Which mode lasts longer?'
+    hints:
+      - >-
+        $A$ is triangular, so its eigenvalues are on the diagonal.
+      - >-
+        Continuous-time stability needs every eigenvalue to have a negative real part.
+    steps:
+      - math: '\lambda_1 = -3:\ \mathbf v_1 = (1, 0), \qquad \lambda_2 = -1:\ A + I = \begin{bmatrix} -2 & 2 \\ 0 & 0 \end{bmatrix},\ \mathbf v_2 = (1, 1)'
+        why: For $\lambda = -1$ the first row says $-2v_1 + 2v_2 = 0$.
+        check:
+          type: eigen
+          matrix: [[-3, 2], [0, -1]]
+          eigenvalues: [-3, -1]
+          eigenvectors: [{value: -3, vector: [1, 0]}, {value: -1, vector: [1, 1]}]
+      - math: '\mathbf x(t) = c_1e^{-3t}\begin{bmatrix} 1 \\ 0 \end{bmatrix} + c_2e^{-t}\begin{bmatrix} 1 \\ 1 \end{bmatrix}'
+        why: One exponential per eigenvector.
+      - math: '-3 < 0,\ -1 < 0 \Rightarrow \mathbf x(t) \to \mathbf 0'
+        why: 'Both modes decay. The $e^{-t}$ mode (time constant $1$) outlasts the $e^{-3t}$ mode (time constant $\tfrac13$).'
+    answer: '$\lambda = -3$ with $(1, 0)$ and $\lambda = -1$ with $(1, 1)$; $\mathbf x = c_1e^{-3t}(1, 0) + c_2e^{-t}(1, 1)$. Every solution decays to $\mathbf 0$ (stable node), and late in time it lines up with $(1, 1)$, the slower $e^{-t}$ mode.'
+    commonMistakes:
+      - >-
+        Using the discrete rule $\lvert \lambda \rvert < 1$: here $\lvert -3 \rvert > 1$, yet that mode decays fastest.
+      - >-
+        Thinking the larger eigenvalue in size dominates late in time; for $e^{\lambda t}$ the one closest to $0$ lasts longest.
+    verify:
+      type: eigen
+      matrix: [[-3, 2], [0, -1]]
+      eigenvalues: [-3, -1]
+      eigenvectors: [{value: -3, vector: [1, 0]}, {value: -1, vector: [1, 1]}]
+
+  - id: linalg.differential-systems.p03
+    difficulty: 1
+    statement: 'The matrix $A = \begin{bmatrix} -1 & -1 \\ 0 & -2 \end{bmatrix}$ factors as $A = PDP^{-1}$ with $P = \begin{bmatrix} 1 & 1 \\ 0 & 1 \end{bmatrix}$ and $D = \operatorname{diag}(-1, -2)$. Compute $e^{At}$.'
+    hints:
+      - >-
+        $e^{At} = Pe^{Dt}P^{-1}$ and $e^{Dt} = \operatorname{diag}(e^{-t}, e^{-2t})$.
+      - >-
+        $P^{-1} = \begin{bmatrix} 1 & -1 \\ 0 & 1 \end{bmatrix}$.
+    steps:
+      - math: 'P^{-1} = \begin{bmatrix} 1 & -1 \\ 0 & 1 \end{bmatrix}'
+        why: The inverse of a unit upper triangular $2 \times 2$ flips the sign of the corner entry.
+        check:
+          type: matrix
+          op: inverse
+          A: [[1, 1], [0, 1]]
+          answer: [[1, -1], [0, 1]]
+      - math: 'Pe^{Dt} = \begin{bmatrix} e^{-t} & e^{-2t} \\ 0 & e^{-2t} \end{bmatrix}'
+        why: Right-multiplying by a diagonal matrix scales the columns.
+      - math: 'e^{At} = \begin{bmatrix} e^{-t} & e^{-2t} - e^{-t} \\ 0 & e^{-2t} \end{bmatrix}'
+        why: Multiply by $P^{-1}$. At $t = 0$ this is $I$, as it must be.
+        check:
+          type: matrix-exp
+          var: t
+          matrix: [[-1, -1], [0, -2]]
+          answer: [['exp(-t)', 'exp(-2*t) - exp(-t)'], [0, 'exp(-2*t)']]
+    answer: '$e^{At} = \begin{bmatrix} e^{-t} & e^{-2t} - e^{-t} \\ 0 & e^{-2t} \end{bmatrix}$'
+    commonMistakes:
+      - >-
+        Exponentiating entry by entry: $e^{At}$ is not the matrix of $e^{a_{ij}t}$ (the corner would be $e^{-t}$, and $t = 0$ would not give $I$).
+      - >-
+        Computing $P^{-1}e^{Dt}P$, the factors in the wrong order.
+    verify:
+      type: matrix-exp
+      var: t
+      matrix: [[-1, -1], [0, -2]]
+      answer: [['exp(-t)', 'exp(-2*t) - exp(-t)'], [0, 'exp(-2*t)']]
+
+  - id: linalg.differential-systems.p04
+    difficulty: 2
+    statement: 'Solve $\mathbf x^{\prime} = \begin{bmatrix} 1 & 2 \\ 2 & 1 \end{bmatrix}\mathbf x$ with $\mathbf x(0) = (2, 0)$. Which starting points give solutions that tend to $\mathbf 0$?'
+    hints:
+      - >-
+        The characteristic equation is $(1 - \lambda)^2 - 4 = 0$.
+      - >-
+        Only the starts with no component along the growing eigenvector decay.
+    steps:
+      - math: '\lambda_1 = 3,\ \mathbf v_1 = (1, 1), \qquad \lambda_2 = -1,\ \mathbf v_2 = (1, -1)'
+        why: '$1 - \lambda = \pm 2$. Each row sum is $3$, so $(1, 1)$ is an eigenvector for $3$.'
+        check:
+          type: eigen
+          matrix: [[1, 2], [2, 1]]
+          eigenvalues: [3, -1]
+          eigenvectors: [{value: 3, vector: [1, 1]}, {value: -1, vector: [1, -1]}]
+      - math: 'c_1(1, 1) + c_2(1, -1) = (2, 0) \Rightarrow c_1 = c_2 = 1'
+        why: Write the start in eigenvector coordinates.
+        check:
+          type: matrix
+          op: coords
+          basis: [[1, 1], [1, -1]]
+          vector: [2, 0]
+          answer: [1, 1]
+      - math: '\mathbf x(t) = e^{3t}\begin{bmatrix} 1 \\ 1 \end{bmatrix} + e^{-t}\begin{bmatrix} 1 \\ -1 \end{bmatrix}'
+        why: The origin is a saddle. A solution decays only if $c_1 = 0$, that is, if it starts on the line through $(1, -1)$.
+    answer: '$\mathbf x(t) = e^{3t}(1, 1) + e^{-t}(1, -1)$, i.e. $x_1 = e^{3t} + e^{-t}$, $x_2 = e^{3t} - e^{-t}$. Only starts on the line spanned by $(1, -1)$ tend to $\mathbf 0$ (a saddle).'
+    commonMistakes:
+      - >-
+        Calling the system stable because one eigenvalue is negative: one positive eigenvalue is enough to make almost every solution blow up.
+      - >-
+        Solving for $c_1, c_2$ with the eigenvectors as rows of $P$ instead of columns.
+    verify:
+      type: ode-system
+      var: t
+      funcs: [x1, x2]
+      odes: ["x1' = x1 + 2*x2", "x2' = 2*x1 + x2"]
+      solution:
+        x1: 'exp(3*t) + exp(-t)'
+        x2: 'exp(3*t) - exp(-t)'
+      ics: {"x1(0)": 2, "x2(0)": 0}
+
+  - id: linalg.differential-systems.p05
+    difficulty: 2
+    statement: 'Tank 1 holds 50 L of brine and tank 2 holds 25 L. Pumps move 10 L/min from tank 1 to tank 2 and 10 L/min back, and nothing enters or leaves the pair. Tank 1 starts with 30 kg of salt and tank 2 with none. Find the salt amounts $x_1(t)$, $x_2(t)$ and the long-run amounts.'
+    hints:
+      - >-
+        The concentration in tank $i$ is $x_i$ divided by its volume, so $x_1^{\prime} = -\tfrac{10}{50}x_1 + \tfrac{10}{25}x_2$.
+      - >-
+        Total salt is conserved, so one eigenvalue is $0$.
+    steps:
+      - math: 'A = \begin{bmatrix} -0.2 & 0.4 \\ 0.2 & -0.4 \end{bmatrix}'
+        why: Each tank loses what is pumped out and gains what is pumped in. The columns add to $0$, so total salt is constant.
+      - math: '\lambda_1 = 0,\ \mathbf v_1 = (2, 1), \qquad \lambda_2 = -0.6,\ \mathbf v_2 = (1, -1)'
+        why: 'Trace $-0.6$ and determinant $0$ give $\lambda(\lambda + 0.6) = 0$. For $\lambda = 0$, $-0.2v_1 + 0.4v_2 = 0$.'
+        check:
+          type: eigen
+          matrix: [['-1/5', '2/5'], ['1/5', '-2/5']]
+          eigenvalues: [0, '-3/5']
+          eigenvectors: [{value: 0, vector: [2, 1]}, {value: '-3/5', vector: [1, -1]}]
+      - math: 'c_1(2, 1) + c_2(1, -1) = (30, 0) \Rightarrow c_1 = c_2 = 10'
+        why: 'The second row gives $c_1 = c_2$, then $3c_1 = 30$.'
+        check:
+          type: matrix
+          op: coords
+          basis: [[2, 1], [1, -1]]
+          vector: [30, 0]
+          answer: [10, 10]
+      - math: 'x_1 = 20 + 10e^{-0.6t}, \qquad x_2 = 10 - 10e^{-0.6t}'
+        why: The $\lambda = 0$ mode is the equilibrium; the other mode dies out with time constant $\tfrac53$ min.
+    answer: '$x_1 = 20 + 10e^{-0.6t}$ kg, $x_2 = 10 - 10e^{-0.6t}$ kg. In the long run tank 1 holds 20 kg and tank 2 holds 10 kg (both at 0.4 kg/L).'
+    commonMistakes:
+      - >-
+        Using the same volume for both tanks: tank 2 is half the size, so its concentration is $x_2/25$.
+      - >-
+        Expecting equal amounts of salt at the end; it is the concentrations that equalize.
+    verify:
+      type: ode-system
+      var: t
+      funcs: [x1, x2]
+      odes: ["x1' = -x1/5 + 2*x2/5", "x2' = x1/5 - 2*x2/5"]
+      solution:
+        x1: '20 + 10*exp(-3*t/5)'
+        x2: '10 - 10*exp(-3*t/5)'
+      ics: {"x1(0)": 30, "x2(0)": 0}
+      domain: [0, 5]
+
+  - id: linalg.differential-systems.p06
+    difficulty: 2
+    statement: 'A series RLC circuit has $R = 3\ \Omega$, $L = 1$ H and $C = 0.5$ F. With state $\mathbf x = (v_C, i)$, $Cv_C^{\prime} = i$ and $Li^{\prime} = -v_C - Ri$. Find $A$, then $e^{At}$ by diagonalizing, and the response when $v_C(0) = 1$ V and $i(0) = 0$.'
+    hints:
+      - >-
+        $A = \begin{bmatrix} 0 & 2 \\ -1 & -3 \end{bmatrix}$ and its characteristic equation is $\lambda^2 + 3\lambda + 2 = 0$.
+      - >-
+        $\mathbf x(t) = e^{At}\mathbf x(0)$ is the first column of $e^{At}$ here.
+    steps:
+      - math: '\lambda_1 = -1,\ \mathbf v_1 = (2, -1), \qquad \lambda_2 = -2,\ \mathbf v_2 = (1, -1)'
+        why: 'Rows of $A + I$ are multiples of $(1, 2)$; rows of $A + 2I$ are multiples of $(1, 1)$.'
+        check:
+          type: eigen
+          matrix: [[0, 2], [-1, -3]]
+          eigenvalues: [-1, -2]
+          eigenvectors: [{value: -1, vector: [2, -1]}, {value: -2, vector: [1, -1]}]
+      - math: 'P = \begin{bmatrix} 2 & 1 \\ -1 & -1 \end{bmatrix}, \quad P^{-1} = \begin{bmatrix} 1 & 1 \\ -1 & -2 \end{bmatrix}'
+        why: '$\det P = -1$.'
+        check:
+          type: matrix
+          op: inverse
+          A: [[2, 1], [-1, -1]]
+          answer: [[1, 1], [-1, -2]]
+      - math: 'e^{At} = \begin{bmatrix} 2e^{-t} - e^{-2t} & 2e^{-t} - 2e^{-2t} \\ -e^{-t} + e^{-2t} & -e^{-t} + 2e^{-2t} \end{bmatrix}'
+        why: '$Pe^{Dt}P^{-1}$ with $e^{Dt} = \operatorname{diag}(e^{-t}, e^{-2t})$. At $t = 0$ it is $I$.'
+        check:
+          type: matrix-exp
+          var: t
+          matrix: [[0, 2], [-1, -3]]
+          answer: [['2*exp(-t) - exp(-2*t)', '2*exp(-t) - 2*exp(-2*t)'], ['-exp(-t) + exp(-2*t)', '-exp(-t) + 2*exp(-2*t)']]
+      - math: 'v_C(t) = 2e^{-t} - e^{-2t}, \qquad i(t) = -e^{-t} + e^{-2t}'
+        why: Multiply $e^{At}$ by $(1, 0)$.
+    answer: '$A = \begin{bmatrix} 0 & 2 \\ -1 & -3 \end{bmatrix}$, $e^{At} = \begin{bmatrix} 2e^{-t} - e^{-2t} & 2e^{-t} - 2e^{-2t} \\ -e^{-t} + e^{-2t} & -e^{-t} + 2e^{-2t} \end{bmatrix}$, and $v_C = 2e^{-t} - e^{-2t}$ V, $i = -e^{-t} + e^{-2t}$ A (overdamped).'
+    commonMistakes:
+      - >-
+        Writing $v_C^{\prime} = Ci$ instead of $v_C^{\prime} = i/C$, which puts $0.5$ in $A$ instead of $2$.
+      - >-
+        Forgetting the check $e^{A\cdot 0} = I$, which catches a swapped $P$ and $P^{-1}$.
+    verify:
+      type: matrix-exp
+      var: t
+      matrix: [[0, 2], [-1, -3]]
+      answer: [['2*exp(-t) - exp(-2*t)', '2*exp(-t) - 2*exp(-2*t)'], ['-exp(-t) + exp(-2*t)', '-exp(-t) + 2*exp(-2*t)']]
+
+  - id: linalg.differential-systems.p07
+    difficulty: 2
+    statement: 'Solve $\mathbf x^{\prime} = \begin{bmatrix} -1 & -2 \\ 2 & -1 \end{bmatrix}\mathbf x$ with $\mathbf x(0) = (1, 0)$ using a complex eigenvector. Describe the trajectory.'
+    hints:
+      - >-
+        The eigenvalues are $-1 \pm 2i$. For $\lambda = -1 + 2i$, the first row of $A - \lambda I$ is $(-2i,\ -2)$.
+      - >-
+        The real and imaginary parts of $e^{\lambda t}\mathbf v$ are two real solutions.
+    steps:
+      - math: '\lambda = -1 + 2i,\quad \mathbf v = (1, -i)'
+        why: '$-2i\cdot 1 - 2\cdot(-i) = 0$.'
+        check:
+          type: eigen
+          matrix: [[-1, -2], [2, -1]]
+          eigenvalues: ['-1 - 2*I', '-1 + 2*I']
+          eigenvectors: [{value: '-1 + 2*I', vector: [1, '-I']}]
+      - math: 'e^{(-1 + 2i)t}\begin{bmatrix} 1 \\ -i \end{bmatrix} = e^{-t}\begin{bmatrix} \cos 2t \\ \sin 2t \end{bmatrix} + ie^{-t}\begin{bmatrix} \sin 2t \\ -\cos 2t \end{bmatrix}'
+        why: Expand $e^{2it} = \cos 2t + i\sin 2t$ and collect real and imaginary parts.
+      - math: '\mathbf x(t) = c_1e^{-t}\begin{bmatrix} \cos 2t \\ \sin 2t \end{bmatrix} + c_2e^{-t}\begin{bmatrix} \sin 2t \\ -\cos 2t \end{bmatrix},\quad c_1 = 1,\ c_2 = 0'
+        why: At $t = 0$ the two real solutions are $(1, 0)$ and $(0, -1)$.
+    answer: '$\mathbf x(t) = e^{-t}(\cos 2t, \sin 2t)$: a counterclockwise spiral into the origin, one turn every $\pi$ time units, radius $e^{-t}$.'
+    commonMistakes:
+      - >-
+        Keeping the complex solution as the answer; for real data take the real and imaginary parts.
+      - >-
+        Reading the frequency as the period: $\omega = 2$ rad per unit time gives period $2\pi/2 = \pi$.
+    verify:
+      type: ode-system
+      var: t
+      funcs: [x1, x2]
+      odes: ["x1' = -x1 - 2*x2", "x2' = 2*x1 - x2"]
+      solution:
+        x1: 'exp(-t)*cos(2*t)'
+        x2: 'exp(-t)*sin(2*t)'
+      ics: {"x1(0)": 1, "x2(0)": 0}
+
+  - id: linalg.differential-systems.p08
+    difficulty: 3
+    statement: 'Three tanks in a row hold 20 L, 40 L and 100 L of water. Fresh water flows into tank 1 at 20 L/min, through tanks 2 and 3 at the same rate, and out of tank 3. Tank 1 starts with 10 kg of dissolved dye; the others start clean. Find the dye amounts $x_1, x_2, x_3$ and the largest amount ever in tank 2.'
+    hints:
+      - >-
+        $x_1^{\prime} = -x_1$, $x_2^{\prime} = x_1 - 0.5x_2$, $x_3^{\prime} = 0.5x_2 - 0.2x_3$. The matrix is lower triangular.
+      - >-
+        The eigenvalues are $-1, -0.5, -0.2$. Solve for the weights from the top row down.
+    steps:
+      - math: 'A = \begin{bmatrix} -1 & 0 & 0 \\ 1 & -0.5 & 0 \\ 0 & 0.5 & -0.2 \end{bmatrix}'
+        why: 'Outflow rate $20/V_i$ from each tank, and tank $i$ feeds tank $i + 1$.'
+      - math: '\mathbf v_1 = (4, -8, 5),\quad \mathbf v_2 = (0, -3, 5),\quad \mathbf v_3 = (0, 0, 1)'
+        why: 'For $-1$, $-0.5$ and $-0.2$, solve $(A - \lambda I)\mathbf v = \mathbf 0$ starting from the first row.'
+        check:
+          type: eigen
+          matrix: [[-1, 0, 0], [1, '-1/2', 0], [0, '1/2', '-1/5']]
+          eigenvalues: [-1, '-1/2', '-1/5']
+          eigenvectors: [{value: -1, vector: [4, -8, 5]}, {value: '-1/2', vector: [0, -3, 5]}, {value: '-1/5', vector: [0, 0, 1]}]
+      - math: 'c_1 = \tfrac52,\quad c_2 = -\tfrac{20}{3},\quad c_3 = \tfrac{125}{6}'
+        why: '$4c_1 = 10$; then $-8c_1 - 3c_2 = 0$; then $5c_1 + 5c_2 + c_3 = 0$.'
+        check:
+          type: matrix
+          op: coords
+          basis: [[4, -8, 5], [0, -3, 5], [0, 0, 1]]
+          vector: [10, 0, 0]
+          answer: ['5/2', '-20/3', '125/6']
+      - math: 'x_1 = 10e^{-t},\quad x_2 = 20e^{-t/2} - 20e^{-t},\quad x_3 = \tfrac{25}{2}e^{-t} - \tfrac{100}{3}e^{-t/2} + \tfrac{125}{6}e^{-t/5}'
+        why: Add up $c_ie^{\lambda_i t}\mathbf v_i$ component by component.
+      - math: 'x_2^{\prime} = 0 \Rightarrow e^{-t/2} = \tfrac12,\ t = 2\ln 2 \approx 1.39,\quad x_2 = 20\left(\tfrac12 - \tfrac14\right) = 5'
+        why: '$x_2^{\prime} = -10e^{-t/2} + 20e^{-t}$ vanishes when $e^{-t/2} = \tfrac12$.'
+    answer: '$x_1 = 10e^{-t}$, $x_2 = 20e^{-t/2} - 20e^{-t}$, $x_3 = \tfrac{25}{2}e^{-t} - \tfrac{100}{3}e^{-t/2} + \tfrac{125}{6}e^{-t/5}$ (kg, $t$ in min). Tank 2 peaks at 5 kg when $t = 2\ln 2 \approx 1.39$ min.'
+    commonMistakes:
+      - >-
+        Using one volume for every tank: the rates $20/20$, $20/40$, $20/100$ differ, which is what makes the eigenvalues distinct.
+      - >-
+        Writing $x_3$ with only the $e^{-t/5}$ term; tank 3 inherits all three modes from upstream.
+    verify:
+      type: ode-system
+      var: t
+      funcs: [x1, x2, x3]
+      odes: ["x1' = -x1", "x2' = x1 - x2/2", "x3' = x2/2 - x3/5"]
+      solution:
+        x1: '10*exp(-t)'
+        x2: '20*exp(-t/2) - 20*exp(-t)'
+        x3: '25*exp(-t)/2 - 100*exp(-t/2)/3 + 125*exp(-t/5)/6'
+      ics: {"x1(0)": 10, "x2(0)": 0, "x3(0)": 0}
+      domain: [0, 5]
+
+  - id: linalg.differential-systems.p09
+    difficulty: 3
+    statement: 'Two 1 kg carts slide on a track. Cart 1 is tied to a wall by a spring with $k_1 = 3$ N/m, cart 2 is tied to cart 1 by a spring with $k_2 = 2$ N/m, and cart 2 has nothing on its other side. Newton''s law gives $\mathbf x^{\prime\prime} = K\mathbf x$ with $K = \begin{bmatrix} -5 & 2 \\ 2 & -2 \end{bmatrix}$. Find the normal modes and their frequencies, then the motion when cart 2 is pulled out $5$ cm, cart 1 is held at $0$, and both are released from rest.'
+    hints:
+      - >-
+        Try $\mathbf x = \cos(\omega t)\mathbf v$: then $K\mathbf v = -\omega^2\mathbf v$, so $\mathbf v$ is an eigenvector of $K$ with eigenvalue $-\omega^2$.
+      - >-
+        The trace of $K$ is $-7$ and the determinant is $6$. Released from rest means only cosines appear.
+    steps:
+      - math: '\lambda^2 + 7\lambda + 6 = 0 \Rightarrow \lambda_1 = -1,\ \lambda_2 = -6'
+        why: 'So $\omega_1 = 1$ rad/s and $\omega_2 = \sqrt6$ rad/s.'
+      - math: '\lambda_1 = -1:\ \mathbf v_1 = (1, 2), \qquad \lambda_2 = -6:\ \mathbf v_2 = (2, -1)'
+        why: 'Rows of $K + I$ are multiples of $(-4, 2)$; rows of $K + 6I$ are multiples of $(1, 2)$. In the slow mode the carts move together; in the fast mode they move against each other.'
+        check:
+          type: eigen
+          matrix: [[-5, 2], [2, -2]]
+          eigenvalues: [-6, -1]
+          eigenvectors: [{value: -1, vector: [1, 2]}, {value: -6, vector: [2, -1]}]
+      - math: '(0, 5) = 2(1, 2) - (2, -1)'
+        why: 'Split the starting displacement into the two modes: $c_1 + 2c_2 = 0$ and $2c_1 - c_2 = 5$.'
+        check:
+          type: matrix
+          op: coords
+          basis: [[1, 2], [2, -1]]
+          vector: [0, 5]
+          answer: [2, -1]
+      - math: '\mathbf x(t) = 2\cos t\begin{bmatrix} 1 \\ 2 \end{bmatrix} - \cos(\sqrt6\,t)\begin{bmatrix} 2 \\ -1 \end{bmatrix}'
+        why: Each mode oscillates at its own frequency; zero initial velocity rules out the sine terms.
+    answer: 'Modes: $(1, 2)$ at $\omega = 1$ rad/s and $(2, -1)$ at $\omega = \sqrt6$ rad/s. Motion (cm): $x_1 = 2\cos t - 2\cos\sqrt6\,t$, $x_2 = 4\cos t + \cos\sqrt6\,t$.'
+    commonMistakes:
+      - >-
+        Taking $\omega$ equal to the eigenvalue: the eigenvalue is $-\omega^2$, so $-6$ gives $\omega = \sqrt6$.
+      - >-
+        Adding sine terms with nonzero weights even though both carts start at rest.
+    verify:
+      type: ode-system
+      var: t
+      funcs: [x1, x2]
+      odes: ["x1pp = -5*x1 + 2*x2", "x2pp = 2*x1 - 2*x2"]
+      solution:
+        x1: '2*cos(t) - 2*cos(sqrt(6)*t)'
+        x2: '4*cos(t) + cos(sqrt(6)*t)'
+      ics: {"x1(0)": 0, "x2(0)": 5, "x1'(0)": 0, "x2'(0)": 0}
+      domain: [-3, 3]
+
+  - id: linalg.differential-systems.p10
+    difficulty: 3
+    statement: 'In a two-node RC circuit, node 1 has a 1 F capacitor and a $1\ \Omega$ resistor to ground, node 2 has a $0.5$ F capacitor and a $2\ \Omega$ resistor to ground, and a $1\ \Omega$ resistor joins the nodes. KCL gives $\mathbf v^{\prime} = A\mathbf v$ with $A = \begin{bmatrix} -2 & 1 \\ 2 & -3 \end{bmatrix}$. Find $e^{At}$. A simulator steps the circuit with $\mathbf v_{k+1} = e^{Ah}\mathbf v_k$; find the step matrix for $h = \ln 2$ s and its eigenvalues.'
+    hints:
+      - >-
+        The trace is $-5$ and the determinant is $4$, so the eigenvalues are $-1$ and $-4$.
+      - >-
+        At $t = \ln 2$, $e^{-t} = \tfrac12$ and $e^{-4t} = \tfrac1{16}$.
+    steps:
+      - math: '\lambda_1 = -1,\ \mathbf v_1 = (1, 1),\qquad \lambda_2 = -4,\ \mathbf v_2 = (1, -2)'
+        why: 'Rows of $A + I$ are multiples of $(-1, 1)$; rows of $A + 4I$ are multiples of $(2, 1)$.'
+        check:
+          type: eigen
+          matrix: [[-2, 1], [2, -3]]
+          eigenvalues: [-4, -1]
+          eigenvectors: [{value: -1, vector: [1, 1]}, {value: -4, vector: [1, -2]}]
+      - math: 'P = \begin{bmatrix} 1 & 1 \\ 1 & -2 \end{bmatrix},\quad P^{-1} = \frac13\begin{bmatrix} 2 & 1 \\ 1 & -1 \end{bmatrix}'
+        why: '$\det P = -3$.'
+        check:
+          type: matrix
+          op: inverse
+          A: [[1, 1], [1, -2]]
+          answer: [['2/3', '1/3'], ['1/3', '-1/3']]
+      - math: 'e^{At} = \frac13\begin{bmatrix} 2e^{-t} + e^{-4t} & e^{-t} - e^{-4t} \\ 2e^{-t} - 2e^{-4t} & e^{-t} + 2e^{-4t} \end{bmatrix}'
+        why: '$Pe^{Dt}P^{-1}$ with $e^{Dt} = \operatorname{diag}(e^{-t}, e^{-4t})$. At $t = 0$ it is $I$.'
+        check:
+          type: matrix-exp
+          var: t
+          matrix: [[-2, 1], [2, -3]]
+          answer: [['(2*exp(-t) + exp(-4*t))/3', '(exp(-t) - exp(-4*t))/3'], ['(2*exp(-t) - 2*exp(-4*t))/3', '(exp(-t) + 2*exp(-4*t))/3']]
+      - math: 'e^{Ah} = \frac13\begin{bmatrix} \tfrac{17}{16} & \tfrac{7}{16} \\ \tfrac78 & \tfrac58 \end{bmatrix} = \begin{bmatrix} \tfrac{17}{48} & \tfrac{7}{48} \\ \tfrac{7}{24} & \tfrac{5}{24} \end{bmatrix}'
+        why: 'Substitute $e^{-h} = \tfrac12$ and $e^{-4h} = \tfrac1{16}$.'
+        check:
+          type: matrix
+          op: equal
+          expr: 'Matrix([[1, 1], [1, -2]])*diag(Rational(1, 2), Rational(1, 16))*Matrix([[1, 1], [1, -2]]).inv()'
+          answer: [['17/48', '7/48'], ['7/24', '5/24']]
+      - math: 'e^{-h} = \tfrac12,\qquad e^{-4h} = \tfrac1{16}'
+        why: 'The step matrix has the same eigenvectors, with eigenvalues $e^{\lambda h}$. Both lie inside the unit circle because both $\lambda < 0$.'
+    answer: '$e^{At} = \tfrac13\begin{bmatrix} 2e^{-t} + e^{-4t} & e^{-t} - e^{-4t} \\ 2e^{-t} - 2e^{-4t} & e^{-t} + 2e^{-4t} \end{bmatrix}$; $e^{A\ln 2} = \begin{bmatrix} 17/48 & 7/48 \\ 7/24 & 5/24 \end{bmatrix}$ with eigenvalues $\tfrac12$ (eigenvector $(1, 1)$) and $\tfrac1{16}$ (eigenvector $(1, -2)$).'
+    commonMistakes:
+      - >-
+        Using $I + Ah$ (one Euler step) as the step matrix; it only approximates $e^{Ah}$.
+      - >-
+        Thinking the step matrix has new eigenvectors; $e^{Ah}$ shares the eigenvectors of $A$.
+    verify:
+      type: matrix-exp
+      var: t
+      matrix: [[-2, 1], [2, -3]]
+      answer: [['(2*exp(-t) + exp(-4*t))/3', '(exp(-t) - exp(-4*t))/3'], ['(2*exp(-t) - 2*exp(-4*t))/3', '(exp(-t) + 2*exp(-4*t))/3']]
