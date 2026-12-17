@@ -1,8 +1,133 @@
 ---
 id: probstats.tests-mean-proportion
 title: Tests on a mean and a proportion
-status: planned
+status: ready
 prerequisites:
   - probstats.hypothesis-testing
-estMinutes: 25
+estMinutes: 50
+description: Run the z and t tests on a population mean and the large-sample z test on a proportion, compute P-values from the normal and t distributions, and use them to decide whether a batch meets its spec or a defect rate exceeds its target.
+flags: [important-ee]
+summary:
+  - label: z test on a mean (sigma known)
+    tex: 'z_0 = \frac{\bar x - \mu_0}{\sigma/\sqrt n}'
+  - label: t test on a mean (sigma unknown)
+    tex: 't_0 = \frac{\bar x - \mu_0}{s/\sqrt n},\qquad \nu = n - 1'
+  - label: z test on a proportion
+    tex: 'z_0 = \frac{\hat p - p_0}{\sqrt{p_0(1 - p_0)/n}},\qquad np_0 \ge 10,\ n(1 - p_0) \ge 10'
+  - label: P-value, upper / lower / two-sided (z)
+    tex: '1 - \Phi(z_0),\qquad \Phi(z_0),\qquad 2\left[1 - \Phi(\lvert z_0 \rvert)\right]'
+  - label: P-value, two-sided (t)
+    tex: 'P = 2\left[1 - F_{t,\,n-1}(\lvert t_0 \rvert)\right]'
+  - label: Decision rule
+    tex: '\text{reject } H_0 \iff P \le \alpha'
 ---
+
+## The idea: how many standard errors away, and how surprising is that?
+
+Every test in this lesson asks one question: **how far is the estimate from the null value, measured in standard errors?** The answer is the test statistic. Then the **P-value** turns that distance into a probability: if $H_0$ were true, how often would chance alone put the statistic at least this far out, in the direction(s) $H_1$ cares about?
+
+A small P-value says the data would be rare under $H_0$, so they count as evidence against it. Comparing $P$ with $\alpha$ gives the same decision as the rejection region, but $P$ also tells you **how strong** the evidence is: $P = 0.049$ and $P = 0.0001$ both reject at 5%, and they should not be reported the same way.
+
+Three tests cover most single-sample engineering questions:
+
+- **$z$ test on a mean** when $\sigma$ is known (a long-characterized instrument or process).
+- **$t$ test on a mean** when $\sigma$ is estimated by $s$ from the same data; the extra uncertainty fattens the tails, so the same $t_0$ gives a larger P-value than a $z_0$ of equal size.
+- **$z$ test on a proportion** for pass/fail data, with the standard error computed from the **null** value $p_0$, because the test asks what the data would look like if $H_0$ were true.
+
+<Definition term="P-value">
+The P-value is the probability, computed assuming $H_0$ is true, that the test statistic takes a value at least as extreme as the one observed, where "extreme" means in the direction of $H_1$ (both tails for a two-sided alternative). It is the smallest significance level at which the observed data would lead to rejection.
+</Definition>
+
+<Theorem name="One-sample t test">
+If $X_1, \dots, X_n$ are a random sample from a normal population, then under $H_0\!: \mu = \mu_0$
+$$T_0 = \frac{\bar X - \mu_0}{S/\sqrt n}$$
+has a $t$ distribution with $n - 1$ degrees of freedom. The P-value is $1 - F_{t,n-1}(t_0)$ for $H_1\!: \mu > \mu_0$, $F_{t,n-1}(t_0)$ for $\mu < \mu_0$, and $2[1 - F_{t,n-1}(\lvert t_0 \rvert)]$ for $\mu \ne \mu_0$. With $\sigma$ known, replace $S$ by $\sigma$ and $F_{t,n-1}$ by $\Phi$.
+</Theorem>
+
+<Theorem name="Large-sample test on a proportion">
+If $X$ is the number of successes in $n$ independent trials with success probability $p$, then under $H_0\!: p = p_0$
+$$Z_0 = \frac{\hat P - p_0}{\sqrt{p_0(1 - p_0)/n}}, \qquad \hat P = X/n,$$
+is approximately standard normal when $np_0 \ge 10$ and $n(1 - p_0) \ge 10$ (some texts accept 5). P-values are computed from $\Phi$ as for the $z$ test on a mean. When the condition fails, compute the P-value exactly from the binomial distribution.
+</Theorem>
+
+<KeyIdea>A test statistic is (estimate minus null value) divided by its standard error under $H_0$; the P-value is the tail area beyond it, and you reject when that area is at most $\alpha$.</KeyIdea>
+
+## How to run a one-sample test
+
+1. **Parameter and hypotheses.** Mean or proportion? State $H_0$ with the spec or target value and pick the direction of $H_1$ from the engineering question ("exceeds the target" is upper-tailed).
+2. **Pick the test and check conditions.** $\sigma$ known: $z$. $\sigma$ unknown and data roughly normal (or $n$ large): $t$ with $n - 1$ df. Proportion: check $np_0 \ge 10$ and $n(1 - p_0) \ge 10$.
+3. **Compute the statistic**: estimate minus null value, over the standard error ($\sigma/\sqrt n$, $s/\sqrt n$, or $\sqrt{p_0(1 - p_0)/n}$).
+4. **Compute the P-value** with `zcdf`/`tcdf` (or a table), using the tail(s) named by $H_1$.
+5. **Decide**: reject $H_0$ if $P \le \alpha$.
+6. **Conclude in context** and report the P-value itself, preferably with a confidence interval so the size of the effect is visible.
+
+## Worked examples
+
+<WorkedExample title="Does a batch of regulators meet its 3.30 V spec? (t test)">
+Twelve LDO regulators from a new batch give output voltages with $\bar x = 3.312$ V and $s = 0.015$ V. The nominal output is $3.30$ V. At $\alpha = 0.05$, is there evidence that the batch mean differs from nominal?
+
+<Solution>
+$H_0\!: \mu = 3.30$, $H_1\!: \mu \ne 3.30$ (a drift either way matters). $\sigma$ is unknown, so use $t$ with $11$ df, assuming the voltages are roughly normal.
+$$t_0 = \frac{3.312 - 3.300}{0.015/\sqrt{12}} = \frac{0.012}{0.004330} = 2.771.$$
+Two-sided P-value:
+$$P = 2\left[1 - F_{t,11}(2.771)\right] = 0.018.$$
+Since $0.018 < 0.05$, reject $H_0$: the batch runs high, by about 12 mV. (At $\alpha = 0.01$ we would not reject; report the P-value so the reader can see that.) Whether 12 mV matters is an engineering judgment against the tolerance, not a statistical one.
+</Solution>
+</WorkedExample>
+
+<WorkedExample title="Is the board defect rate above the 2% target? (z test on a proportion)">
+The target first-pass defect rate on an SMT line is 2%. After a stencil change, 24 of 800 boards fail inspection. At $\alpha = 0.05$, has the defect rate risen above target?
+
+<Solution>
+$H_0\!: p = 0.02$, $H_1\!: p > 0.02$. Conditions: $np_0 = 16 \ge 10$ and $n(1 - p_0) = 784 \ge 10$.
+
+$\hat p = 24/800 = 0.030$ and the null standard error is $\sqrt{0.02 \times 0.98/800} = 0.00495$, so
+$$z_0 = \frac{0.030 - 0.020}{0.00495} = 2.02, \qquad P = 1 - \Phi(2.02) = 0.0217.$$
+$P < 0.05$: reject $H_0$. The data give evidence that the stencil change raised the defect rate. Note the standard error uses $p_0 = 0.02$, not $\hat p = 0.03$; using $\hat p$ would give $z_0 = 1.66$ and a P-value about 2.2 times larger.
+</Solution>
+</WorkedExample>
+
+<WorkedExample title="ADC offset with a known noise level (z test on a mean)">
+A 16-bit ADC with its input shorted should read 0 LSB on average. Its noise is well characterized at $\sigma = 2.0$ LSB. Fifty conversions average $0.70$ LSB. Test for a nonzero offset at $\alpha = 0.05$.
+
+<Solution>
+$H_0\!: \mu = 0$, $H_1\!: \mu \ne 0$, $\sigma$ known:
+$$z_0 = \frac{0.70 - 0}{2.0/\sqrt{50}} = \frac{0.70}{0.2828} = 2.47, \qquad P = 2[1 - \Phi(2.47)] = 0.013.$$
+Reject $H_0$: there is a real offset, estimated at $0.7$ LSB, and the calibration routine should subtract it. A single conversion could never show this (the offset is a third of the noise SD); averaging 50 shrinks the standard error by $\sqrt{50} \approx 7$.
+</Solution>
+</WorkedExample>
+
+<WorkedExample title="Why P-values are uniform under the null (calculus with a CDF)">
+For an upper-tailed $z$ test, show that when $H_0$ is true the P-value $U = 1 - \Phi(Z_0)$ is uniform on $(0, 1)$, and conclude that the rule "reject when $P \le \alpha$" has type I error exactly $\alpha$.
+
+<Solution>
+Under $H_0$, $Z_0 \sim N(0, 1)$ with CDF $\Phi(z) = \int_{-\infty}^{z}\varphi(t)\,dt$, which is continuous and strictly increasing. For $0 < u < 1$,
+$$P(U \le u) = P\big(\Phi(Z_0) \ge 1 - u\big) = P\big(Z_0 \ge \Phi^{-1}(1 - u)\big) = 1 - \Phi\big(\Phi^{-1}(1 - u)\big) = u.$$
+A CDF equal to $u$ on $(0, 1)$ is the uniform CDF; differentiating gives the density $1$. Setting $u = \alpha$: $P(\text{reject} \mid H_0) = P(U \le \alpha) = \alpha$. So if you ran many tests on true nulls, the P-values would spread evenly; about 5% of them fall below 0.05 by chance alone. With a discrete statistic (a binomial count) the CDF jumps, $U$ is not exactly uniform, and the attained type I error is at most $\alpha$.
+</Solution>
+</WorkedExample>
+
+<Callout kind="ee" title="Lot acceptance, burn-in yield and test-time economics">
+The proportion test is the statistics behind yield monitoring: a fab or contract manufacturer tracks the fail rate of each test step against a target, and a significant rise triggers a line stop. The $t$ test on a mean answers "is this reel or batch on nominal?" for resistor values, regulator outputs, oscillator frequency offsets (in ppm) and solder-paste heights. Because $z_0$ grows like $\sqrt n$, test engineers trade measurement time against sensitivity: averaging four times as many ADC samples halves the offset you can detect at the same $\alpha$. In Six Sigma terms, the same tests sit behind the "Analyze" and "Control" steps when a process change is checked against its baseline.
+</Callout>
+
+<Callout kind="tip" title="Use p0 in the standard error, and check np0 before trusting z">
+For a proportion **test**, plug the null value into the standard error, $\sqrt{p_0(1 - p_0)/n}$; for a proportion **interval**, use $\hat p$. The test asks what the data would look like if $H_0$ were true, so the null value is the one that belongs there. With low target defect rates the normal approximation fails quietly: 5 failures in 200 boards against $p_0 = 0.01$ ($np_0 = 2$) gives a normal P-value of $0.017$, but the exact binomial P-value $P(X \ge 5) = 1 - \texttt{binomcdf}(4, 200, 0.01) = 0.052$ is three times larger and does not reject at 5%. When $np_0 < 10$, compute the exact binomial tail. For means, a quick sanity check: the two-sided P-value of a $t$ test is always larger than that of a $z$ test with the same statistic, and the two agree once $n$ is a few dozen.
+</Callout>
+
+<Callout kind="warning">
+- Reading the P-value as the probability that $H_0$ is true. It is computed **assuming** $H_0$ is true.
+- Doubling a one-sided P-value, or forgetting to double for a two-sided test.
+- Using $z$ with $s$ for small samples; the $t$ distribution's heavier tails make the true P-value larger.
+- Using $\hat p$ instead of $p_0$ in the standard error of a proportion test.
+- Using the normal approximation when $np_0$ is small (rare defects), instead of the exact binomial tail.
+- Equating "statistically significant" with "important": with 100 000 parts a 0.1 mV shift can be significant and irrelevant to the spec. Report the estimate and an interval alongside $P$.
+- Treating $P = 0.06$ as "no effect". It means the evidence did not reach the 5% bar, which is weak evidence, not evidence of absence.
+</Callout>
+
+## Further reading
+
+- NIST/SEMATECH e-Handbook, [7.2.2 Are the data consistent with the assumed process mean?](https://itl.nist.gov/div898/handbook/prc/section2/prc22.htm): the one-sample $t$ test as used in process qualification, with a worked wafer-count example.
+- Penn State STAT 500, [6a.4 Hypothesis Test for One-Sample Proportion](https://online.stat.psu.edu/stat500/book/export/html/557): the conditions, the null-value standard error and both the rejection-region and P-value routes.
+- J. Orloff and J. Bloom, [*Null Hypothesis Significance Testing I*, Reading 17b](https://dspace.mit.edu/bitstream/handle/1721.1/153490/18-05-spring-2014/contents/readings/MIT18_05S14_Reading17b.pdf), MIT OCW 18.05: P-values defined from the null distribution, with $z$ and $t$ test examples.
+- OpenStax *Introductory Statistics*, [9.2 Outcomes and the Type I and Type II Errors](https://openstax.org/books/introductory-statistics/pages/9-2-outcomes-and-the-type-i-and-type-ii-errors) and the sections that follow it in chapter 9: many short one-sample test exercises on means and proportions.

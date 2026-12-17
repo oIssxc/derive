@@ -1,0 +1,363 @@
+topic: probstats.p-values-power
+problems:
+  - id: probstats.p-values-power.p01
+    difficulty: 1
+    statement: 'A two-sided $z$ test of $H_0: \mu = 3.300$ V for the mean output of a regulator gives $z_0 = 2.17$. Find the P-value. Is $H_0$ rejected at $\alpha = 0.05$? At $\alpha = 0.01$?'
+    hints:
+      - >-
+        For a two-sided test the P-value counts both tails: $p = 2\,P(Z \ge \lvert z_0 \rvert)$.
+      - >-
+        $\Phi(2.17) = 0.9850$, so one tail is $0.0150$.
+    steps:
+      - math: 'P(Z \ge 2.17) = 1 - \Phi(2.17) = 0.0150'
+        why: Upper-tail area beyond the observed statistic, from the standard normal CDF.
+        check: {type: value, expr: '1 - zcdf(2.17)', value: '0.0150', tol: 0.00005}
+      - math: 'p = 2 \times 0.0150 = 0.0300'
+        why: A two-sided alternative treats a value as extreme in either direction, so double the tail.
+        check: {type: value, expr: '2*(1 - zcdf(2.17))', value: '0.0300', tol: 0.00005}
+      - math: '0.01 < 0.0300 \le 0.05'
+        why: Reject when $p \le \alpha$; so reject at 5% but not at 1%.
+    answer: '$p \approx 0.0300$ (reject at 5%, not at 1%)'
+    commonMistakes:
+      - >-
+        Reporting the one-tail area $0.0150$ as the P-value of a two-sided test.
+      - >-
+        Saying there is a 3% chance that the mean is $3.300$ V.
+    verify:
+      type: value
+      expr: '2*(1 - zcdf(2.17))'
+      value: '0.0300'
+      tol: 0.00005
+
+  - id: probstats.p-values-power.p02
+    difficulty: 1
+    statement: 'Sixteen readings from a pressure sensor are used to test $H_0: \mu = 0$ (no drift) against $H_1: \mu > 0$, with $\sigma$ unknown. The statistic is $t_0 = 2.40$. Find the P-value.'
+    hints:
+      - >-
+        With $\sigma$ estimated from $n = 16$ readings, $t_0$ has a $t$ distribution with $n - 1$ degrees of freedom under $H_0$.
+      - >-
+        Upper-tailed: $p = P(T_{15} \ge 2.40) = 1 - F_{T_{15}}(2.40)$.
+    steps:
+      - math: '\nu = n - 1 = 15'
+        why: One estimated parameter ($\bar x$) is used in computing $s$, so 15 degrees of freedom remain.
+        check: {type: value, expr: '16 - 1', value: '15'}
+      - math: 'p = P(T_{15} \ge 2.40) = 0.0149'
+        why: The alternative points up, so the P-value is the upper tail of $t_{15}$. A table brackets it between $t_{0.025,15} = 2.131$ and $t_{0.01,15} = 2.602$, so $0.01 < p < 0.025$.
+        check: {type: value, expr: '1 - tcdf(2.40, 15)', value: '0.0149', tol: 0.00005}
+    answer: '$p \approx 0.0149$'
+    commonMistakes:
+      - >-
+        Using the normal table, which gives $0.0082$ and overstates the evidence for small $n$.
+      - >-
+        Doubling the tail for a one-sided alternative.
+    verify:
+      type: value
+      expr: '1 - tcdf(2.40, 15)'
+      value: '0.0149'
+      tol: 0.00005
+
+  - id: probstats.p-values-power.p03
+    difficulty: 1
+    statement: 'A firmware validation suite runs 12 independent tests, each at $\alpha = 0.05$, on a build that has no real defects. (a) What is the probability that at least one test fails? (b) What per-test level does the Bonferroni correction use to hold the family-wise error rate at 0.05?'
+    hints:
+      - >-
+        Use the complement: no false alarm in any of 12 independent tests.
+      - >-
+        Bonferroni divides the overall $\alpha$ by the number of tests.
+    steps:
+      - math: 'P(\text{no false alarm}) = 0.95^{12} = 0.5404'
+        why: Every null hypothesis is true and the tests are independent, so the pass probabilities multiply.
+        check: {type: value, expr: '0.95**12', value: '0.5404', tol: 0.00005}
+      - math: 'P(\text{at least one}) = 1 - 0.5404 = 0.4596'
+        why: Complement rule.
+        check: {type: value, expr: '1 - 0.95**12', value: '0.4596', tol: 0.00005}
+      - math: '\alpha^{*} = \frac{0.05}{12} = 0.00417'
+        why: Bonferroni; by the union bound the chance of any false alarm is then at most $12 \times 0.05/12 = 0.05$.
+        check: {type: value, expr: '0.05/12', value: '0.00417', tol: 0.000005}
+    answer: '(a) $0.4596$, (b) $0.00417$'
+    commonMistakes:
+      - >-
+        Computing $12 \times 0.05 = 0.60$ as the probability; the union bound overcounts overlapping events.
+      - >-
+        Thinking each test still has a 5% false-alarm rate after correction.
+    verify:
+      type: multi
+      parts:
+        - {type: value, expr: '1 - 0.95**12', value: '0.4596', tol: 0.00005}
+        - {type: value, expr: '0.05/12', value: '0.00417', tol: 0.000005}
+
+  - id: probstats.p-values-power.p04
+    difficulty: 2
+    statement: 'An LED driver should deliver mean current $50$ mA; the current has $\sigma = 4$ mA. A test of $H_0: \mu = 50$ against $H_1: \mu > 50$ uses $n = 16$ boards and $\alpha = 0.05$. Find $\beta$ and the power when the true mean is $52$ mA.'
+    hints:
+      - >-
+        Find the critical value of $\bar x$ under $H_0$, then compute the probability of falling below it when $\mu = 52$.
+      - >-
+        Standard error $4/\sqrt{16} = 1$ mA, so reject when $\bar x > 50 + 1.645$.
+    steps:
+      - math: '\bar x_c = 50 + z_{0.05}\,\frac{\sigma}{\sqrt n} = 50 + 1.645 \times 1 = 51.645\ \text{mA}'
+        why: The rejection region is fixed by $H_0$ so that its probability under $H_0$ is $\alpha$.
+        check: {type: value, expr: '50 + zinv(0.95)*4/sqrt(16)', value: '51.645', tol: 0.0005}
+      - math: '\beta = P(\bar X \le 51.645 \mid \mu = 52) = \Phi\!\left(\frac{51.645 - 52}{1}\right) = \Phi(-0.355) = 0.3612'
+        why: A miss is failing to reject when the alternative is true; compute with the alternative mean and the same standard error.
+        check: {type: value, expr: 'zcdf(zinv(0.95) - 2)', value: '0.3612', tol: 0.00005}
+      - math: '1 - \beta = 0.6388'
+        why: Power is the complement of $\beta$.
+        check: {type: value, expr: '1 - zcdf(zinv(0.95) - 2)', value: '0.6388', tol: 0.00005}
+    answer: '$\beta \approx 0.3612$, power $\approx 0.6388$'
+    commonMistakes:
+      - >-
+        Computing the probability with the null mean 50 instead of the true mean 52.
+      - >-
+        Using $z_{0.025} = 1.960$ for a one-sided test.
+    verify:
+      type: multi
+      parts:
+        - {type: value, expr: 'zcdf(zinv(0.95) - 2)', value: '0.3612', tol: 0.00005}
+        - {type: value, expr: '1 - zcdf(zinv(0.95) - 2)', value: '0.6388', tol: 0.00005}
+
+  - id: probstats.p-values-power.p05
+    difficulty: 2
+    statement: 'A two-sided $z$ test at $\alpha = 0.05$ checks whether a $10.0$ V reference is on target, using $n = 25$ readings with $\sigma = 0.25$ V. Find the power when the true mean is $10.1$ V.'
+    hints:
+      - >-
+        Two-sided: reject when $\lvert z_0 \rvert > 1.960$. Under the alternative, $Z_0 \sim N(d, 1)$ with $d = \delta\sqrt n/\sigma$.
+      - >-
+        $d = 0.1 \times 5/0.25 = 2$; $\beta = \Phi(1.960 - 2) - \Phi(-1.960 - 2)$.
+    steps:
+      - math: 'd = \frac{\delta\sqrt n}{\sigma} = \frac{0.1 \times 5}{0.25} = 2.0'
+        why: The true shift in standard-error units; it is the mean of $Z_0$ under the alternative.
+        check: {type: value, expr: '0.1*sqrt(25)/0.25', value: '2'}
+      - math: '\beta = \Phi(1.960 - 2) - \Phi(-1.960 - 2) = \Phi(-0.040) - \Phi(-3.960) = 0.4840 - 0.0000 = 0.4840'
+        why: Accept region is $-1.960 \le Z_0 \le 1.960$; its probability under $N(2, 1)$. The far tail is negligible.
+        check: {type: value, expr: 'zcdf(zinv(0.975) - 2) - zcdf(-zinv(0.975) - 2)', value: '0.4840', tol: 0.00005}
+      - math: '1 - \beta = 0.5160'
+        why: Power is the probability of rejecting.
+        check: {type: value, expr: '1 - zcdf(zinv(0.975) - 2) + zcdf(-zinv(0.975) - 2)', value: '0.5160', tol: 0.00005}
+    answer: '$1 - \beta \approx 0.5160$'
+    commonMistakes:
+      - >-
+        Using $z_{0.05} = 1.645$, the one-sided critical value.
+      - >-
+        Forgetting that $d$ uses $\sqrt n$, not $n$.
+    verify:
+      type: value
+      expr: '1 - zcdf(zinv(0.975) - 2) + zcdf(-zinv(0.975) - 2)'
+      value: '0.5160'
+      tol: 0.00005
+
+  - id: probstats.p-values-power.p06
+    difficulty: 2
+    statement: 'Bond-wire pull strength has $\sigma = 8$ g. A one-sided test of $H_0: \mu = 100$ g against $H_1: \mu > 100$ g at $\alpha = 0.05$ should detect a true mean of $103$ g with power $0.90$. How many wires must be pulled?'
+    hints:
+      - >-
+        Use $n = (z_\alpha + z_\beta)^2\sigma^2/\delta^2$ with $\delta = 3$.
+      - >-
+        $z_{0.05} = 1.645$ and $z_{0.10} = 1.282$.
+    steps:
+      - math: 'z_{0.05} = 1.645,\qquad z_{0.10} = 1.282'
+        why: $z_\alpha$ sets the threshold; $z_\beta$ is the distance below the alternative mean (in standard errors) that leaves only $\beta$ below the threshold.
+        check: {type: value, expr: 'zinv(0.90)', value: '1.282', tol: 0.0005}
+      - math: 'n = \frac{(1.645 + 1.282)^2 \times 8^2}{3^2} = 60.9'
+        why: Sample-size formula for a one-sided $z$ test.
+        check: {type: value, expr: '(zinv(0.95) + zinv(0.90))**2*64/9', value: '60.9', tol: 0.05}
+      - math: 'n = 61'
+        why: Round up so the power is at least 0.90.
+        check: {type: value, expr: 'ceiling((zinv(0.95) + zinv(0.90))**2*64/9)', value: '61'}
+    answer: '$n = 61$'
+    commonMistakes:
+      - >-
+        Using $z_{0.025}$ for a one-sided test, which gives 75.
+      - >-
+        Rounding 60.9 down to 60.
+    verify:
+      type: value
+      expr: 'ceiling((zinv(0.95) + zinv(0.90))**2*64/9)'
+      value: '61'
+
+  - id: probstats.p-values-power.p07
+    difficulty: 2
+    statement: 'A test of $H_0: \mu = 100$ (with $\sigma = 8$, $n = 16$) rejects $H_0$ when $\bar x > 103.0$. (a) Find the type I error probability $\alpha$. (b) Find $\beta$ when the true mean is $105$.'
+    hints:
+      - >-
+        $\alpha$ is the probability of the rejection region computed with $\mu = 100$; $\beta$ is the probability of the acceptance region with $\mu = 105$.
+      - >-
+        The standard error is $8/\sqrt{16} = 2$.
+    steps:
+      - math: '\alpha = P(\bar X > 103 \mid \mu = 100) = 1 - \Phi\!\left(\frac{103 - 100}{2}\right) = 1 - \Phi(1.5) = 0.0668'
+        why: Type I error is rejecting a true $H_0$.
+        check: {type: value, expr: '1 - zcdf(1.5)', value: '0.0668', tol: 0.00005}
+      - math: '\beta = P(\bar X \le 103 \mid \mu = 105) = \Phi\!\left(\frac{103 - 105}{2}\right) = \Phi(-1) = 0.1587'
+        why: Type II error is keeping $H_0$ when the alternative is true.
+        check: {type: value, expr: 'zcdf(-1)', value: '0.1587', tol: 0.00005}
+    answer: '(a) $\alpha \approx 0.0668$, (b) $\beta \approx 0.1587$'
+    commonMistakes:
+      - >-
+        Using $\sigma = 8$ instead of $\sigma/\sqrt n = 2$ as the standard deviation of $\bar X$.
+      - >-
+        Assuming $\alpha$ is 0.05 because that is customary; here the rule fixes it.
+    verify:
+      type: multi
+      parts:
+        - {type: value, expr: '1 - zcdf(1.5)', value: '0.0668', tol: 0.00005}
+        - {type: value, expr: 'zcdf(-1)', value: '0.1587', tol: 0.00005}
+
+  - id: probstats.p-values-power.p08
+    difficulty: 2
+    statement: 'A supplier claims a fan''s lifetime is exponential with mean $500$ h. You suspect the mean is longer and test $H_0: \theta = 500$ against $H_1: \theta > 500$ from a single unit, which lasts $t_0 = 1400$ h. Compute the P-value by integrating the null density.'
+    hints:
+      - >-
+        Large lifetimes are evidence for $H_1$, so $p = P(T \ge 1400)$ under $H_0$.
+      - >-
+        Integrate $f(t) = \frac{1}{500}e^{-t/500}$ from $1400$ to $\infty$.
+    steps:
+      - math: 'p = \int_{1400}^{\infty} \frac{1}{500}e^{-t/500}\,dt'
+        why: The P-value is the null probability of a result at least as extreme as observed, in the direction of $H_1$.
+      - math: '= \left[-e^{-t/500}\right]_{1400}^{\infty} = e^{-2.8}'
+        why: Antiderivative of the exponential density; the term at infinity is 0.
+        check: {type: antiderivative, var: t, integrand: 'exp(-t/500)/500', answer: '-exp(-t/500)', domain: [0, 3000]}
+      - math: '= 0.0608'
+        why: Evaluate. Not significant at 5%, though close.
+        check: {type: value, expr: 'exp(-2.8)', value: '0.0608', tol: 0.00005}
+    answer: '$p = e^{-2.8} \approx 0.0608$'
+    commonMistakes:
+      - >-
+        Integrating from 0 to 1400, which gives $1 - p$.
+      - >-
+        Using the rate $500$ instead of $1/500$ in the exponent.
+    verify:
+      type: improper
+      var: t
+      integrand: 'exp(-t/500)/500'
+      lower: 1400
+      upper: oo
+      value: '0.0608'
+      tol: 0.00005
+
+  - id: probstats.p-values-power.p09
+    difficulty: 3
+    statement: 'Continue the fan test: reject $H_0: \theta = 500$ h in favour of $H_1: \theta > 500$ h when a single lifetime exceeds $c$. (a) Find $c$ for $\alpha = 0.05$. (b) Find the power when the true mean is $\theta = 2000$ h. (c) Is one unit a sensible test?'
+    hints:
+      - >-
+        Solve $\int_c^\infty \frac{1}{500}e^{-t/500}\,dt = 0.05$, that is $e^{-c/500} = 0.05$.
+      - >-
+        Power is $\int_c^\infty \frac{1}{2000}e^{-t/2000}\,dt = e^{-c/2000}$.
+    steps:
+      - math: 'e^{-c/500} = 0.05 \;\Rightarrow\; c = 500\ln 20 = 1497.9\ \text{h}'
+        why: Set the null tail area equal to $\alpha$ and solve.
+        check: {type: value, expr: '500*log(20)', value: '1497.9', tol: 0.05}
+      - math: '1 - \beta = \int_{1497.9}^{\infty} \frac{1}{2000}e^{-t/2000}\,dt = e^{-1497.9/2000} = 20^{-1/4}'
+        why: Power is the probability of the rejection region computed with the alternative density.
+        check: {type: improper, var: t, integrand: 'exp(-t/2000)/2000', lower: '500*log(20)', upper: oo, value: '0.4729', tol: 0.00005}
+      - math: '= 0.4729'
+        why: Evaluate. Even a fourfold longer life is detected less than half the time.
+        check: {type: value, expr: '20**(-0.25)', value: '0.4729', tol: 0.00005}
+    answer: '(a) $c \approx 1497.9$ h, (b) power $\approx 0.4729$; (c) no: a single unit has low power even against a large improvement, so test more units'
+    commonMistakes:
+      - >-
+        Using the alternative density to set $c$; the threshold always comes from $H_0$.
+      - >-
+        Concluding the claim is confirmed when the test fails to reject; with power under 0.5 a miss is likely.
+    verify:
+      type: multi
+      parts:
+        - {type: value, expr: '500*log(20)', value: '1497.9', tol: 0.05}
+        - {type: improper, var: t, integrand: 'exp(-t/2000)/2000', lower: '500*log(20)', upper: oo, value: '0.4729', tol: 0.00005}
+
+  - id: probstats.p-values-power.p10
+    difficulty: 3
+    statement: 'For the one-sided $z$ test of $H_0: \mu = 100$ against $H_1: \mu > 100$ with $\sigma = 8$, $n = 16$ and $\alpha = 0.05$, the power function is $\pi(\mu) = 1 - \Phi\big(1.645 - (\mu - 100)/2\big)$. (a) Find $\pi^{\prime}(\mu)$ as a formula in $\mu$. (b) Evaluate the slope at $\mu = 103$ and explain what it measures.'
+    hints:
+      - >-
+        Use the chain rule with $\Phi^{\prime}(z) = \varphi(z) = e^{-z^2/2}/\sqrt{2\pi}$; the inner derivative is $-1/2$.
+      - >-
+        $\pi^{\prime}(\mu) = \tfrac{1}{2}\varphi\big(1.645 - (\mu - 100)/2\big)$.
+    steps:
+      - math: '\pi^{\prime}(\mu) = -\varphi\!\left(1.645 - \tfrac{\mu - 100}{2}\right) \cdot \left(-\tfrac{1}{2}\right)'
+        why: Chain rule; the derivative of the CDF is the density, and the inner function has slope $-\sqrt n/\sigma = -1/2$.
+      - math: '= \frac{1}{2\sqrt{2\pi}}\exp\!\left[-\tfrac{1}{2}\left(1.645 - \tfrac{\mu - 100}{2}\right)^2\right]'
+        why: Write out $\varphi$. The slope is positive for every $\mu$, so power always increases with the true mean.
+        check: {type: derivative, var: mu, f: '1 - (1 + erf((1.645 - (mu - 100)/2)/sqrt(2)))/2', answer: 'exp(-(1.645 - (mu - 100)/2)**2/2)/(2*sqrt(2*pi))', domain: [95, 115]}
+      - math: '\pi^{\prime}(103) = \tfrac{1}{2}\varphi(0.145) = 0.1974\ \text{per g}'
+        why: Near the critical value the OC curve is steepest; each extra unit of true mean adds about 0.20 of power there.
+        check: {type: value, expr: 'exp(-(0.145)**2/2)/(2*sqrt(2*pi))', value: '0.1974', tol: 0.00005}
+    answer: '(a) $\pi^{\prime}(\mu) = \tfrac{1}{2}\varphi\big(1.645 - (\mu - 100)/2\big)$, (b) $\pi^{\prime}(103) \approx 0.1974$'
+    commonMistakes:
+      - >-
+        Dropping the inner factor $-1/2$ (that is, $-\sqrt n/\sigma$) from the chain rule.
+      - >-
+        Differentiating $\Phi$ as if it were $\varphi$; the derivative of the CDF is the density.
+    verify:
+      type: multi
+      parts:
+        - {type: derivative, var: mu, f: '1 - (1 + erf((1.645 - (mu - 100)/2)/sqrt(2)))/2', answer: 'exp(-(1.645 - (mu - 100)/2)**2/2)/(2*sqrt(2*pi))', domain: [95, 115]}
+        - {type: value, expr: 'exp(-(0.145)**2/2)/(2*sqrt(2*pi))', value: '0.1974', tol: 0.00005}
+
+  - id: probstats.p-values-power.p11
+    difficulty: 3
+    statement: 'An op-amp''s input offset is measured with noise $\sigma = 0.5$ mV. You plan a two-sided $z$ test of $H_0: \mu = 0$ at $\alpha = 0.01$ and want power $0.95$ against an offset of $\delta = 0.2$ mV. (a) Derive the sample-size formula from $z_{\alpha/2} - \delta\sqrt n/\sigma = -z_\beta$. (b) Find $n$. (c) Check the power actually achieved with that $n$ (ignore the far tail).'
+    hints:
+      - >-
+        Solve the power condition for $\sqrt n$, then square.
+      - >-
+        $z_{0.005} = 2.576$, $z_{0.05} = 1.645$, and $\sigma/\delta = 2.5$.
+    steps:
+      - math: '\sqrt n = \frac{(z_{\alpha/2} + z_\beta)\sigma}{\delta} \;\Rightarrow\; n = \frac{(z_{\alpha/2} + z_\beta)^2\sigma^2}{\delta^2}'
+        why: The power is $1 - \Phi(z_{\alpha/2} - \delta\sqrt n/\sigma)$; it equals $1 - \beta$ when the argument is $-z_\beta$.
+        check: {type: equal, lhs: '((za + zb)*sigma/delta)**2', rhs: '(za + zb)**2*sigma**2/delta**2', vars: [za, zb, sigma, delta], domain: [0.5, 3]}
+      - math: 'n = \frac{(2.576 + 1.645)^2 (0.5)^2}{(0.2)^2} = (10.55)^2 = 111.3'
+        why: Two-sided at 1% uses $z_{0.005}$; power 0.95 uses $z_{0.05}$.
+        check: {type: value, expr: '((zinv(0.995) + zinv(0.95))*0.5/0.2)**2', value: '111.3', tol: 0.05}
+      - math: 'n = 112'
+        why: Round up.
+        check: {type: value, expr: 'ceiling(((zinv(0.995) + zinv(0.95))*0.5/0.2)**2)', value: '112'}
+      - math: '1 - \beta = 1 - \Phi\!\left(2.576 - \frac{0.2\sqrt{112}}{0.5}\right) = 1 - \Phi(-1.657) = 0.9513'
+        why: Rounding up pushes the power slightly above the 0.95 target, as it should.
+        check: {type: value, expr: '1 - zcdf(zinv(0.995) - 0.4*sqrt(112))', value: '0.9513', tol: 0.00005}
+    answer: '(a) $n = (z_{\alpha/2} + z_\beta)^2\sigma^2/\delta^2$, (b) $n = 112$, (c) power $\approx 0.9513$'
+    commonMistakes:
+      - >-
+        Using $z_{0.01} = 2.326$ for a two-sided 1% test.
+      - >-
+        Using $z_{0.025}$ (that is, $z_{\beta/2}$) for the power term; $\beta$ is a one-tail quantity.
+    verify:
+      type: multi
+      parts:
+        - {type: equal, lhs: '((za + zb)*sigma/delta)**2', rhs: '(za + zb)**2*sigma**2/delta**2', vars: [za, zb, sigma, delta], domain: [0.5, 3]}
+        - {type: value, expr: 'ceiling(((zinv(0.995) + zinv(0.95))*0.5/0.2)**2)', value: '112'}
+        - {type: value, expr: '1 - zcdf(zinv(0.995) - 0.4*sqrt(112))', value: '0.9513', tol: 0.00005}
+
+  - id: probstats.p-values-power.p12
+    difficulty: 3
+    statement: 'A board tester runs one-sided $z$ tests on $m = 40$ independent channels. For a faulty channel the standardized shift is $d = \delta\sqrt n/\sigma = 4$. (a) With Bonferroni control of the family-wise error rate at 0.05, find the per-channel level and critical value. (b) Find the power for a faulty channel with and without the correction. (c) Find the exact family-wise false-alarm probability under the correction.'
+    hints:
+      - >-
+        Per-channel level $\alpha/m$; critical value $z_{\alpha/m}$; power $1 - \Phi(z_{\text{crit}} - d)$.
+      - >-
+        For independent channels the family-wise rate is $1 - (1 - \alpha/m)^{m}$.
+    steps:
+      - math: '\alpha^{*} = \frac{0.05}{40} = 0.00125,\qquad z_{0.00125} = 3.023'
+        why: Bonferroni divides the overall level among the 40 tests; the critical value is the upper $0.00125$ quantile.
+        check: {type: value, expr: 'zinv(1 - 0.05/40)', value: '3.023', tol: 0.0005}
+      - math: '1 - \beta = 1 - \Phi(3.023 - 4) = \Phi(0.977) = 0.8356'
+        why: Power of the corrected test against a shift of 4 standard errors.
+        check: {type: value, expr: '1 - zcdf(zinv(1 - 0.05/40) - 4)', value: '0.8356', tol: 0.00005}
+      - math: '\text{uncorrected: } 1 - \Phi(1.645 - 4) = 0.9907'
+        why: Without correction each channel is more sensitive, but the board-level false-alarm rate would be $1 - 0.95^{40} = 0.87$.
+        check: {type: value, expr: '1 - zcdf(zinv(0.95) - 4)', value: '0.9907', tol: 0.00005}
+      - math: 'P(\text{any false alarm}) = 1 - (1 - 0.00125)^{40} = 0.0488'
+        why: Independence; Bonferroni is slightly conservative, landing just under 0.05.
+        check: {type: value, expr: '1 - (1 - 0.05/40)**40', value: '0.0488', tol: 0.00005}
+    answer: '(a) $0.00125$ and $z = 3.023$, (b) $0.8356$ corrected vs $0.9907$ uncorrected, (c) $0.0488$'
+    commonMistakes:
+      - >-
+        Applying the correction to the power term as well; only the threshold changes.
+      - >-
+        Believing the correction is free: the per-channel miss rate rises from about 1% to about 16%, so more samples per channel are needed.
+    verify:
+      type: multi
+      parts:
+        - {type: value, expr: 'zinv(1 - 0.05/40)', value: '3.023', tol: 0.0005}
+        - {type: value, expr: '1 - zcdf(zinv(1 - 0.05/40) - 4)', value: '0.8356', tol: 0.00005}
+        - {type: value, expr: '1 - zcdf(zinv(0.95) - 4)', value: '0.9907', tol: 0.00005}
+        - {type: value, expr: '1 - (1 - 0.05/40)**40', value: '0.0488', tol: 0.00005}

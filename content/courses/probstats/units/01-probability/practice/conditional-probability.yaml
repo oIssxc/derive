@@ -1,0 +1,378 @@
+topic: probstats.conditional-probability
+problems:
+  - id: probstats.conditional-probability.p01
+    difficulty: 1
+    statement: 'Two fair dice are rolled. Given that the sum is 8, what is the probability that at least one die shows a 6?'
+    hints:
+      - >-
+        Conditioning on the sum restricts the sample space to the outcomes with sum 8; they are still equally likely.
+      - >-
+        List the ordered pairs with sum 8 and count how many contain a 6.
+    steps:
+      - math: 'B = \{(2,6), (3,5), (4,4), (5,3), (6,2)\},\quad P(B) = \tfrac{5}{36}'
+        why: The condition is the new sample space. Use ordered pairs, so $(2,6)$ and $(6,2)$ are different outcomes.
+        check: {type: value, expr: '5/36', value: 'Rational(5, 36)'}
+      - math: 'A \cap B = \{(2,6), (6,2)\},\quad P(A \cap B) = \tfrac{2}{36}'
+        why: Keep only the outcomes in $B$ that also contain a 6.
+        check: {type: value, expr: '2/36', value: 'Rational(1, 18)'}
+      - math: 'P(A \mid B) = \frac{2/36}{5/36} = \frac25'
+        why: Definition of conditional probability; the $\frac{1}{36}$ cancels, so it is a count inside $B$.
+        expr: '(2/36)/(5/36)'
+    answer: '$\dfrac25$'
+    commonMistakes:
+      - >-
+        Answering $\frac{11}{36}$, the unconditional probability of at least one 6, which ignores the information.
+      - >-
+        Using unordered pairs, giving 3 outcomes and an answer of $\frac13$.
+    verify:
+      type: value
+      expr: 'Rational(2, 36)/Rational(5, 36)'
+      value: '2/5'
+
+  - id: probstats.conditional-probability.p02
+    difficulty: 1
+    statement: 'A tray holds 20 microcontrollers, 4 of which are defective. Two are drawn at random without replacement. Find the probability that both are defective.'
+    hints:
+      - >-
+        Use the multiplication rule $P(D_1 \cap D_2) = P(D_1)\,P(D_2 \mid D_1)$.
+      - >-
+        After one defective is removed, 19 parts remain and 3 of them are defective.
+    steps:
+      - math: 'P(D_1) = \frac{4}{20}'
+        why: Four of the twenty are defective.
+        check: {type: value, expr: '4/20', value: '1/5'}
+      - math: 'P(D_2 \mid D_1) = \frac{3}{19}'
+        why: Without replacement, the first defective is gone, so update both counts.
+        check: {type: value, expr: '3/19', value: 'Rational(3, 19)'}
+      - math: 'P(D_1 \cap D_2) = \frac{4}{20}\cdot\frac{3}{19} = \frac{3}{95}'
+        why: Multiplication rule. Check by counting, $\binom42/\binom{20}{2} = 6/190$.
+        expr: '(4/20)*(3/19)'
+    answer: '$\dfrac{3}{95} \approx 0.0316$'
+    commonMistakes:
+      - >-
+        Using $\left(\frac{4}{20}\right)^2 = 0.04$, which is sampling with replacement.
+    verify:
+      type: value
+      expr: 'binomial(4, 2)/binomial(20, 2)'
+      value: '3/95'
+
+  - id: probstats.conditional-probability.p03
+    difficulty: 1
+    statement: 'On a network link, 15% of packets are delayed by more than 50 ms, and 3% of packets are both delayed and dropped. Given that a packet is delayed, what is the probability it is dropped?'
+    hints:
+      - >-
+        The condition is "delayed", so it goes in the denominator.
+      - >-
+        Divide $P(\text{dropped} \cap \text{delayed})$ by $P(\text{delayed})$.
+    steps:
+      - math: 'P(D) = 0.15,\quad P(L \cap D) = 0.03'
+        why: Name the events first. $D$ (delayed) is what you know, so it is the condition; $L$ (dropped) is the question.
+        check: {type: value, expr: '0.03', value: '3/100'}
+      - math: 'P(L \mid D) = \frac{P(L \cap D)}{P(D)} = \frac{0.03}{0.15}'
+        why: Definition of conditional probability, dividing by the probability of the condition.
+        check: {type: value, expr: '0.03/0.15', value: '1/5'}
+      - math: '= 0.2'
+        why: >-
+          One in five delayed packets is dropped, far above a typical overall drop rate: delay and loss are linked (both come from congestion), so the events are not independent.
+        expr: '0.03/0.15'
+    answer: '$0.2$'
+    commonMistakes:
+      - >-
+        Multiplying $0.15 \times 0.03$, as if the intersection were unknown and the events independent.
+      - >-
+        Answering $0.03$: that is the joint probability, not the conditional one.
+    verify:
+      type: value
+      expr: '0.03/0.15'
+      value: '1/5'
+
+  - id: probstats.conditional-probability.p04
+    difficulty: 2
+    statement: 'A lot of 50 precision resistors contains 5 that are out of tolerance. Three are drawn without replacement. Use a tree (the multiplication rule) to find the probability that exactly one of the three is out of tolerance.'
+    hints:
+      - >-
+        Exactly one bad part can be in position 1, 2 or 3. Find one path's probability and check whether the others are equal.
+      - >-
+        The path Bad, Good, Good has probability $\frac{5}{50}\cdot\frac{45}{49}\cdot\frac{44}{48}$.
+    steps:
+      - math: 'P(BGG) = \frac{5}{50}\cdot\frac{45}{49}\cdot\frac{44}{48}'
+        why: Chain rule along one path; each factor is conditioned on the earlier draws.
+        check: {type: value, expr: '(5/50)*(45/49)*(44/48)', value: 'Rational(33, 392)'}
+      - math: 'P(GBG) = \frac{45}{50}\cdot\frac{5}{49}\cdot\frac{44}{48} = P(BGG)'
+        why: The numerators and denominators are the same numbers in a different order, so all three paths have equal probability.
+        check: {type: value, expr: '(45/50)*(5/49)*(44/48)', value: 'Rational(33, 392)'}
+      - math: 'P(\text{exactly one}) = 3\cdot\frac{33}{392} = \frac{99}{392} \approx 0.253'
+        why: Add the three disjoint leaves.
+        expr: '3*Rational(33, 392)'
+    answer: '$\dfrac{99}{392} \approx 0.253$'
+    commonMistakes:
+      - >-
+        Computing only one path and forgetting the factor of 3.
+      - >-
+        Using the binomial formula $3(0.1)(0.9)^2 = 0.243$, which assumes replacement.
+    verify:
+      type: value
+      expr: 'binomial(5, 1)*binomial(45, 2)/binomial(50, 3)'
+      value: '99/392'
+
+  - id: probstats.conditional-probability.p05
+    difficulty: 2
+    statement: 'A power MOSFET''s lifetime $T$ is exponential with mean 2000 hours, so $f(t) = \frac{1}{2000}e^{-t/2000}$ for $t \ge 0$. Given that it has run 1000 hours, find the probability it lasts at least 3000 hours in total.'
+    hints:
+      - >-
+        Write $P(T > 3000 \mid T > 1000)$ and note that $\{T > 3000\}$ is a subset of $\{T > 1000\}$.
+      - >-
+        Integrate the density to get $P(T > t) = e^{-t/2000}$.
+    steps:
+      - math: 'P(T > t) = \int_t^\infty \frac{1}{2000}e^{-s/2000}\,ds = e^{-t/2000}'
+        why: Survival function from the density (an improper integral).
+        check: {type: improper, var: s, integrand: 'exp(-s/2000)/2000', lower: '1000', upper: 'oo', value: 'exp(-1/2)'}
+      - math: 'P(T > 3000 \mid T > 1000) = \frac{P(T > 3000)}{P(T > 1000)}'
+        why: The intersection of the two events is just $T > 3000$.
+      - math: '= \frac{e^{-1.5}}{e^{-0.5}} = e^{-1} \approx 0.368'
+        why: Exactly $P(T > 2000)$ for a new part, the memoryless property of the exponential.
+        expr: 'exp(-Rational(3, 2))/exp(-Rational(1, 2))'
+    answer: '$e^{-1} \approx 0.368$'
+    commonMistakes:
+      - >-
+        Answering $P(T > 3000) = e^{-1.5} \approx 0.223$ and ignoring the condition.
+      - >-
+        Multiplying instead of dividing by $P(T > 1000)$.
+    verify:
+      type: value
+      expr: 'Integral(exp(-t/2000)/2000, (t, 3000, oo))/Integral(exp(-t/2000)/2000, (t, 1000, oo))'
+      value: 'exp(-1)'
+
+  - id: probstats.conditional-probability.p06
+    difficulty: 2
+    statement: 'The queuing delay $D$ (ms) of a packet on a router has density $f(d) = \dfrac{d}{50}$ for $0 \le d \le 10$. Given that a packet has already waited more than 4 ms, find (a) the probability its delay exceeds 8 ms, and (b) the probability its delay is at most 6 ms.'
+    hints:
+      - >-
+        Find the survival function $P(D > t) = \int_t^{10} \frac{s}{50}\,ds$ first; every answer is a ratio of its values.
+      - >-
+        For (b), the event is $4 < D \le 6$ inside the condition $D > 4$.
+    steps:
+      - math: 'P(D > t) = \int_t^{10} \frac{s}{50}\,ds = 1 - \frac{t^2}{100}'
+        why: Integrate the density over the upper tail. At $t = 0$ this is 1, as it must be.
+        check: {type: definite, var: s, integrand: 's/50', lower: '4', upper: '10', value: '21/25'}
+      - math: 'P(D > 4) = 0.84,\quad P(D > 8) = 0.36'
+        why: Evaluate the survival function at the two thresholds.
+        check: {type: definite, var: s, integrand: 's/50', lower: '8', upper: '10', value: '9/25'}
+      - math: 'P(D > 8 \mid D > 4) = \frac{0.36}{0.84} = \frac37 \approx 0.429'
+        why: The event $D > 8$ lies inside $D > 4$, so the intersection is just $D > 8$.
+        part: 0
+        expr: 'Rational(36, 84)'
+      - math: 'P(D \le 6 \mid D > 4) = \frac{P(4 < D \le 6)}{P(D > 4)} = \frac{0.84 - 0.64}{0.84} = \frac{5}{21} \approx 0.238'
+        why: Here the intersection is $4 < D \le 6$, the piece of the condition that also lies in the target event. Complements work inside the condition, so this also equals $1 - P(D > 6 \mid D > 4)$.
+        part: 1
+        expr: 'Rational(20, 84)'
+    answer: '(a) $\dfrac37 \approx 0.429$, (b) $\dfrac{5}{21} \approx 0.238$'
+    commonMistakes:
+      - >-
+        Answering $P(D > 8) = 0.36$ for (a) and ignoring the information that the packet already waited 4 ms.
+      - >-
+        Using $P(D \le 6) = 0.36$ as the numerator in (b); the delays below 4 ms are impossible under the condition.
+    verify:
+      type: multi
+      parts:
+        - {type: value, expr: 'Integral(d/50, (d, 8, 10))/Integral(d/50, (d, 4, 10))', value: '3/7'}
+        - {type: value, expr: 'Integral(d/50, (d, 4, 6))/Integral(d/50, (d, 4, 10))', value: '5/21'}
+
+  - id: probstats.conditional-probability.p07
+    difficulty: 2
+    statement: 'Cards are dealt one at a time from a well-shuffled 52-card deck. Find the probability that the first ace appears on the third card.'
+    hints:
+      - >-
+        The event is "not ace, not ace, ace" in that order. Chain the conditional probabilities.
+      - >-
+        After two non-aces, 50 cards remain and all 4 aces are still among them.
+    steps:
+      - math: 'P(N_1) = \frac{48}{52},\quad P(N_2 \mid N_1) = \frac{47}{51}'
+        why: Each removed non-ace reduces both the non-ace count and the deck size.
+        check: {type: value, expr: '(48/52)*(47/51)', value: 'Rational(188, 221)'}
+      - math: 'P(A_3 \mid N_1 \cap N_2) = \frac{4}{50}'
+        why: All four aces remain among the 50 cards.
+        check: {type: value, expr: '4/50', value: '2/25'}
+      - math: 'P = \frac{48}{52}\cdot\frac{47}{51}\cdot\frac{4}{50} = \frac{376}{5525} \approx 0.0681'
+        why: Chain rule for three events.
+        expr: '(48/52)*(47/51)*(4/50)'
+    answer: '$\dfrac{376}{5525} \approx 0.0681$'
+    commonMistakes:
+      - >-
+        Using $\left(\frac{48}{52}\right)^2\frac{4}{52}$, which treats the draws as with replacement.
+      - >-
+        Computing $P(\text{third card is an ace}) = \frac{4}{52}$, which allows earlier aces.
+    verify:
+      type: value
+      expr: 'Rational(48, 52)*Rational(47, 51)*Rational(4, 50)'
+      value: '376/5525'
+
+  - id: probstats.conditional-probability.p08
+    difficulty: 2
+    statement: 'A four-door Monty Hall game: one car, three goats. You pick door 1. The host, who knows where the car is, always opens one goat door you did not pick (choosing at random if he has a choice). You then either (a) stay, or (b) switch to one of the two remaining closed doors chosen at random. Find the probability of winning under each strategy.'
+    hints:
+      - >-
+        Split on whether your first pick hides the car: probability $\frac14$ or $\frac34$.
+      - >-
+        If your pick is wrong, the car is behind one of the two other closed doors after the host opens a goat.
+    steps:
+      - math: 'P(\text{win} \mid \text{stay}) = P(\text{car behind 1}) = \frac14'
+        why: The host's action never moves the car, and staying wins only if you were right at the start.
+        part: 0
+        expr: '1/4'
+      - math: 'P(\text{win} \mid \text{wrong first pick, switch}) = \frac12'
+        why: The host removes one goat, leaving two closed doors other than yours, one of which has the car.
+        check: {type: value, expr: '1/2', value: '0.5'}
+      - math: 'P(\text{win} \mid \text{switch}) = \frac34\cdot\frac12 + \frac14\cdot 0 = \frac38'
+        why: Multiplication rule along the two branches of the first pick, then add.
+        part: 1
+        expr: '(3/4)*(1/2)'
+    answer: '(a) $\dfrac14$, (b) $\dfrac38$'
+    commonMistakes:
+      - >-
+        Believing the host's reveal makes every remaining door equally likely, giving $\frac13$ for each.
+      - >-
+        Forgetting that switching in this version is a random choice between two doors, so it wins $\frac38$, not $\frac34$.
+    verify:
+      type: multi
+      parts:
+        - {type: value, expr: 'Rational(1, 4)', value: '1/4'}
+        - {type: value, expr: 'Rational(3, 4)*Rational(1, 2)', value: '3/8'}
+
+  - id: probstats.conditional-probability.p09
+    difficulty: 3
+    statement: 'A sensor output voltage $V$ (volts) has density $f(v) = \frac38 v^2$ for $0 \le v \le 2$. A comparator trips when $V > 1$. Given that the comparator has tripped, find (a) the probability that $V > 1.5$, and (b) the conditional mean $E[V \mid V > 1]$.'
+    hints:
+      - >-
+        The conditional density on $\{V > 1\}$ is $f(v)/P(V > 1)$ for $1 < v \le 2$.
+      - >-
+        Start with $P(V > 1) = \int_1^2 \frac38 v^2\,dv$.
+    steps:
+      - math: 'P(V > 1) = \int_1^2 \tfrac38 v^2\,dv = \tfrac18(8 - 1) = \tfrac78'
+        why: Probability of the condition, by integrating the density.
+        check: {type: definite, var: v, integrand: '3*v**2/8', lower: '1', upper: '2', value: '7/8'}
+      - math: 'P(V > 1.5) = \int_{1.5}^2 \tfrac38 v^2\,dv = \tfrac18(8 - 3.375) = \tfrac{37}{64}'
+        why: Integrate over the target event, which lies inside the condition.
+        check: {type: definite, var: v, integrand: '3*v**2/8', lower: '3/2', upper: '2', value: '37/64'}
+      - math: 'P(V > 1.5 \mid V > 1) = \frac{37/64}{7/8} = \frac{37}{56} \approx 0.661'
+        why: Definition of conditional probability.
+        part: 0
+        expr: 'Rational(37, 64)/Rational(7, 8)'
+      - math: '\int_1^2 v\cdot\tfrac38 v^2\,dv = \tfrac{3}{32}(16 - 1) = \tfrac{45}{32}'
+        why: Numerator of the conditional mean, the first moment over the condition.
+        check: {type: definite, var: v, integrand: '3*v**3/8', lower: '1', upper: '2', value: '45/32'}
+      - math: 'E[V \mid V > 1] = \frac{45/32}{7/8} = \frac{45}{28} \approx 1.61\ \text{V}'
+        why: Divide by $P(V > 1)$ so the conditional density integrates to 1. The answer is between 1 and 2, as it must be.
+        part: 1
+        expr: 'Rational(45, 32)/Rational(7, 8)'
+    answer: '(a) $\dfrac{37}{56} \approx 0.661$, (b) $\dfrac{45}{28} \approx 1.61$ V'
+    commonMistakes:
+      - >-
+        Forgetting to divide by $P(V > 1)$ in the conditional mean, which gives $\frac{45}{32}$.
+      - >-
+        Integrating the conditional mean from 0 instead of from 1.
+    verify:
+      type: multi
+      parts:
+        - {type: value, expr: 'Integral(3*v**2/8, (v, Rational(3, 2), 2))/Integral(3*v**2/8, (v, 1, 2))', value: '37/56'}
+        - {type: value, expr: 'Integral(3*v**3/8, (v, 1, 2))/Integral(3*v**2/8, (v, 1, 2))', value: '45/28'}
+
+  - id: probstats.conditional-probability.p10
+    difficulty: 3
+    statement: 'A batch of 10 circuit boards contains 3 defective ones. Boards are tested one at a time, in random order, without replacement, until all 3 defectives have been found. Find the probability that the last defective is found on the 5th test.'
+    hints:
+      - >-
+        The event means exactly 2 defectives among the first 4 tests and a defective on test 5.
+      - >-
+        Use $P(\text{2 in first 4})\cdot P(D_5 \mid \text{2 in first 4})$; the first factor is a hypergeometric count.
+    steps:
+      - math: 'P(\text{2 defective in first 4}) = \frac{\binom32\binom72}{\binom{10}{4}} = \frac{3\cdot 21}{210} = \frac{3}{10}'
+        why: Choose which 2 of the 3 defectives and which 2 of the 7 good boards fill the first four tests.
+        check: {type: value, expr: 'binomial(3, 2)*binomial(7, 2)/binomial(10, 4)', value: '3/10'}
+      - math: 'P(D_5 \mid \text{2 in first 4}) = \frac{1}{6}'
+        why: Six boards remain and exactly one of them is defective.
+        check: {type: value, expr: '1/6', value: 'Rational(1, 6)'}
+      - math: 'P = \frac{3}{10}\cdot\frac16 = \frac{1}{20}'
+        why: Multiplication rule.
+        expr: 'Rational(3, 10)*Rational(1, 6)'
+      - math: '\frac{\binom42}{\binom{10}{3}} = \frac{6}{120} = \frac{1}{20}'
+        why: 'Check: the defective positions are a random 3-subset of the 10; the largest is 5 when the other two are among positions 1 to 4.'
+        check: {type: value, expr: 'binomial(4, 2)/binomial(10, 3)', value: '1/20'}
+    answer: '$\dfrac{1}{20}$'
+    commonMistakes:
+      - >-
+        Requiring the first 4 tests to contain exactly 2 defectives but forgetting the 5th must be defective.
+      - >-
+        Treating each test as an independent trial with probability $0.3$.
+    verify:
+      type: value
+      expr: 'binomial(4, 2)/binomial(10, 3)'
+      value: '1/20'
+
+  - id: probstats.conditional-probability.p11
+    difficulty: 3
+    statement: 'Five wireless sensors each independently pick one of 16 frequency channels uniformly at random. Use the chain rule to find the probability that at least two sensors pick the same channel (a collision).'
+    hints:
+      - >-
+        Find the complement: all five channels are different. Condition on the previous sensors having distinct channels.
+      - >-
+        Given the first $k$ sensors are on distinct channels, the next one avoids them with probability $\frac{16 - k}{16}$.
+    steps:
+      - math: 'P(\text{all distinct}) = \frac{16}{16}\cdot\frac{15}{16}\cdot\frac{14}{16}\cdot\frac{13}{16}\cdot\frac{12}{16}'
+        why: Chain rule; each factor is conditioned on the earlier sensors already being distinct.
+        check: {type: value, expr: '16*15*14*13*12/16**5', value: 'Rational(4095, 8192)'}
+      - math: '= \frac{524160}{1048576} = \frac{4095}{8192} \approx 0.4999'
+        why: Simplify. With only 5 users on 16 channels the odds are about even, the birthday problem.
+        check: {type: value, expr: '524160/1048576', value: 'Rational(4095, 8192)'}
+      - math: 'P(\text{collision}) = 1 - \frac{4095}{8192} = \frac{4097}{8192} \approx 0.500'
+        why: Complement rule.
+        expr: '1 - Rational(4095, 8192)'
+    answer: '$\dfrac{4097}{8192} \approx 0.500$'
+    commonMistakes:
+      - >-
+        Computing the probability that a particular pair collides, $\frac{1}{16}$, and stopping there.
+      - >-
+        Adding $\binom52\cdot\frac1{16} = 0.625$, which double counts overlapping collisions.
+    verify:
+      type: value
+      expr: '1 - Rational(16*15*14*13*12, 16**5)'
+      value: '4097/8192'
+
+  - id: probstats.conditional-probability.p12
+    difficulty: 3
+    statement: 'A bin holds $r$ red and $b$ blue fuses ($r \ge 2$, $b \ge 1$). Two are drawn without replacement. Find (a) $P(R_2)$, the probability the second fuse is red, and (b) $P(R_1 \mid R_2)$. Give formulas in $r$ and $b$.'
+    hints:
+      - >-
+        For (a), add the two tree paths that end with a red second draw: red then red, blue then red.
+      - >-
+        For (b), $P(R_1 \cap R_2) = \frac{r}{r+b}\cdot\frac{r-1}{r+b-1}$; divide by your answer to (a).
+    steps:
+      - math: 'P(R_2) = \frac{r}{r+b}\cdot\frac{r-1}{r+b-1} + \frac{b}{r+b}\cdot\frac{r}{r+b-1}'
+        why: Sum over the first draw's two branches, multiplying along each path.
+      - math: '= \frac{r(r - 1 + b)}{(r+b)(r+b-1)} = \frac{r}{r+b}'
+        why: Factor out $r$; the $(r + b - 1)$ cancels. The second draw is unconditionally just like the first, by symmetry.
+        part: 0
+        expr: 'r/(r + b)'
+      - math: 'P(R_1 \mid R_2) = \frac{\frac{r}{r+b}\cdot\frac{r-1}{r+b-1}}{\frac{r}{r+b}} = \frac{r-1}{r+b-1}'
+        why: Definition of conditional probability. It equals $P(R_2 \mid R_1)$, again by symmetry of the two positions.
+        part: 1
+        expr: '(r - 1)/(r + b - 1)'
+    answer: '(a) $\dfrac{r}{r+b}$, (b) $\dfrac{r-1}{r+b-1}$'
+    commonMistakes:
+      - >-
+        Thinking $P(R_2)$ must depend on what happened first; unconditionally it does not.
+      - >-
+        Thinking conditioning on a later draw cannot change the earlier one; information flows both ways.
+    verify:
+      type: multi
+      parts:
+        - type: equal
+          lhs: 'r/(r + b)*(r - 1)/(r + b - 1) + b/(r + b)*r/(r + b - 1)'
+          rhs: 'r/(r + b)'
+          vars: [r, b]
+          domain: [2, 12]
+        - type: equal
+          lhs: '(r/(r + b)*(r - 1)/(r + b - 1))/(r/(r + b))'
+          rhs: '(r - 1)/(r + b - 1)'
+          vars: [r, b]
+          domain: [2, 12]

@@ -1,8 +1,138 @@
 ---
 id: probstats.independence
 title: Independence and system reliability
-status: planned
+status: ready
 prerequisites:
   - probstats.conditional-probability
-estMinutes: 25
+estMinutes: 45
+description: Recognize when one event carries no information about another, tell independence apart from mutual exclusivity, and compute the reliability of series, parallel and redundant systems.
+flags: [important-ee]
+summary:
+  - label: Independence
+    tex: 'P(A \cap B) = P(A)\,P(B) \iff P(A \mid B) = P(A)\quad (P(B) > 0)'
+  - label: Mutual independence
+    tex: 'P\Big(\bigcap_{i \in S} A_i\Big) = \prod_{i \in S} P(A_i)\ \text{for every subset } S'
+  - label: Series system
+    tex: 'R_{\text{series}} = \prod_{i=1}^{n} R_i'
+  - label: Parallel system
+    tex: 'R_{\text{parallel}} = 1 - \prod_{i=1}^{n} (1 - R_i)'
+  - label: Parallel pair, exponential parts
+    tex: 'R(t) = 2e^{-\lambda t} - e^{-2\lambda t},\quad \text{MTTF} = \int_0^\infty R(t)\,dt = \frac{3}{2\lambda}'
 ---
+
+## Information that doesn't change anything
+
+Two events are independent when learning that one happened tells you nothing about the other. A resistor from reel A being out of tolerance doesn't change the odds for a capacitor from an unrelated reel B. In symbols: $P(A \mid B) = P(A)$. Multiply both sides by $P(B)$ and you get the form that is symmetric and works even when $P(B) = 0$.
+
+<Definition term="Independent events">
+Events $A$ and $B$ are **independent** if
+$$P(A \cap B) = P(A)\,P(B).$$
+If $A$ and $B$ are independent, so are $A$ and $B^c$, $A^c$ and $B$, and $A^c$ and $B^c$.
+</Definition>
+
+Independence is a property of the **probabilities**, not of how the events look. You check it with numbers, or you assume it because the physical setup has no link between the two (separate coins, separate components with no shared stress). Assuming it when there is a link, such as a shared power rail, a shared batch or the same hot enclosure, is the most expensive mistake in reliability engineering.
+
+### Independent is not the same as mutually exclusive
+
+Mutually exclusive events ($A \cap B = \varnothing$) are about as **dependent** as events can be: if $A$ happens, $B$ certainly did not, so $P(B \mid A) = 0$. If $P(A) > 0$ and $P(B) > 0$, disjoint events can never be independent, because $P(A \cap B) = 0 \ne P(A)P(B)$.
+
+| | Mutually exclusive | Independent |
+| --- | --- | --- |
+| Meaning | can't both happen | one tells nothing about the other |
+| Rule | $P(A \cap B) = 0$ | $P(A \cap B) = P(A)P(B)$ |
+| $P(A \cup B)$ | $P(A) + P(B)$ | $P(A) + P(B) - P(A)P(B)$ |
+| Picture | separate blobs in a Venn diagram | overlap with exactly the right area |
+
+### Pairwise is not mutual
+
+For three or more events, checking pairs is not enough.
+
+<Definition term="Mutual independence">
+Events $A_1, \dots, A_n$ are **mutually independent** if for every subcollection $A_{i_1}, \dots, A_{i_k}$ ($k \ge 2$),
+$$P(A_{i_1} \cap \cdots \cap A_{i_k}) = P(A_{i_1})\cdots P(A_{i_k}).$$
+For three events that is four equations: three for the pairs and one for the triple.
+</Definition>
+
+The classic counterexample is a parity bit. Send two independent fair bits $X_1$, $X_2$ and their parity $X_1 \oplus X_2$. Let $A = \{X_1 = 1\}$, $B = \{X_2 = 1\}$, $C = \{X_1 \oplus X_2 = 1\}$. Each has probability $\frac12$ and each pair is independent (for example $P(A \cap C) = P(X_1 = 1, X_2 = 0) = \frac14$). But any two of them determine the third, so $P(A \cap B \cap C) = 0 \ne \frac18$. Error-detecting codes work precisely because the parity bit is **not** independent of the data bits as a group.
+
+<KeyIdea>Independence means multiplying probabilities is allowed. It is a strong modeling assumption, it must hold for every subcollection, and it is the opposite of "mutually exclusive".</KeyIdea>
+
+## System reliability
+
+The **reliability** $R$ of a component is the probability it works for the mission (or up to time $t$). Assume components fail independently.
+
+<Theorem name="Series and parallel systems">
+A **series** system works only if every component works:
+$$R_{\text{series}} = R_1 R_2 \cdots R_n.$$
+A **parallel** (redundant) system works if at least one component works, so it fails only if all fail:
+$$R_{\text{parallel}} = 1 - (1 - R_1)(1 - R_2)\cdots(1 - R_n).$$
+</Theorem>
+
+Series systems are weaker than their weakest component: 50 parts at $0.99$ each give $0.99^{50} \approx 0.605$. Parallel systems are stronger than their best component, but with diminishing returns, and **only if the failures really are independent**.
+
+### How to solve these
+
+1. Draw the reliability block diagram: series where every block is needed, parallel where any one is enough. This follows the logic, not the circuit wiring.
+2. Reduce from the inside out: collapse each innermost parallel group to $1 - \prod(1 - R_i)$, each series chain to $\prod R_i$, and repeat.
+3. For "at least $k$ of $n$" (majority voting), count with the binomial formula.
+4. Check for **common causes** (shared supply, shared firmware, same production lot). Model each as its own block in series with the redundant group.
+5. For lifetimes, replace each $R_i$ by $R_i(t)$ and integrate $R(t)$ from 0 to $\infty$ for the mean time to failure.
+
+## Worked examples
+
+<WorkedExample title="Are these events independent?">
+A fair die is rolled twice. Let $A$ = "the first roll is even" and $B$ = "the sum is 7". Are $A$ and $B$ independent? What about $A$ and $C$ = "the sum is 8"?
+
+<Solution>
+$P(A) = \frac12$ and $P(B) = \frac{6}{36} = \frac16$. The outcomes in $A \cap B$ are $(2,5), (4,3), (6,1)$, so $P(A \cap B) = \frac{3}{36} = \frac{1}{12} = \frac12\cdot\frac16$. **Independent**: whatever the first roll is, exactly one second roll makes 7.
+
+For $C$: $P(C) = \frac{5}{36}$ and $A \cap C = \{(2,6), (4,4), (6,2)\}$, so $P(A \cap C) = \frac{3}{36} \ne \frac12\cdot\frac{5}{36} = \frac{5}{72}$. **Dependent**: an odd first roll needs an odd second roll from a smaller set, and a 1 can't reach 8 at all.
+</Solution>
+</WorkedExample>
+
+<WorkedExample title="A controller board with dual power supplies">
+A board needs power, a regulator and a microcontroller. Power comes from two supplies in parallel, each with one-year reliability $0.98$. The regulator has reliability $0.995$ and the microcontroller $0.999$. Assuming independent failures, find the board's one-year reliability. Then redo it with a single supply.
+
+<Solution>
+The supplies in parallel: $1 - (0.02)^2 = 0.9996$. That block is in series with the other two:
+$$R = 0.9996 \times 0.995 \times 0.999 \approx 0.99361.$$
+With one supply: $0.98 \times 0.995 \times 0.999 \approx 0.97412$. The unreliability drops from $2.59\%$ to $0.64\%$. After the redundancy, the regulator is the weakest block ($0.5\%$), so that's where the next dollar of design effort should go.
+</Solution>
+</WorkedExample>
+
+<WorkedExample title="Mean time to failure of a mirrored pair (calculus)">
+Two disks in a RAID 1 mirror each have exponential lifetimes with rate $\lambda = \frac{1}{50000}$ per hour, failing independently, and no repair is done. Find the system reliability $R(t)$ and its mean time to failure.
+
+<Solution>
+Each disk survives to $t$ with probability $e^{-\lambda t}$. The mirror fails only when both have failed:
+$$R(t) = 1 - (1 - e^{-\lambda t})^2 = 2e^{-\lambda t} - e^{-2\lambda t}.$$
+For a nonnegative lifetime, $\text{MTTF} = \int_0^\infty R(t)\,dt$, so
+$$\text{MTTF} = \int_0^\infty \left(2e^{-\lambda t} - e^{-2\lambda t}\right)dt = \frac{2}{\lambda} - \frac{1}{2\lambda} = \frac{3}{2\lambda} = 75000\ \text{h}.$$
+Doubling the hardware buys only $50\%$ more mean life without repair: after the first failure, the survivor is an ordinary single disk. Real RAID gets its advantage from **replacing** the failed disk quickly, so the second failure has to happen within a short rebuild window.
+</Solution>
+</WorkedExample>
+
+<Callout kind="ee" title="Redundancy in real hardware">
+- **RAID.** RAID 0 (striping) is a series system: any disk failure loses data, so it is *less* reliable than one disk. RAID 1 and RAID 5 are parallel or "$n - 1$ of $n$" systems. Disks from the same batch, in the same chassis, under the same rebuild load, fail together more often than independence predicts, which is why operators mix batches.
+- **Dual power supplies** in servers and telecom racks are only redundant if they are on **separate feeds**. Two supplies on one AC circuit are a parallel pair in series with a single point of failure.
+- **Triple modular redundancy (TMR)** in avionics and radiation-tolerant FPGAs uses three copies and a majority voter: $R = 3p^2 - 2p^3$, which beats a single unit only when $p > \frac12$.
+- **Series parts counts.** MIL-HDBK-217-style board predictions multiply hundreds of component reliabilities (equivalently, add failure rates). This is the series model.
+</Callout>
+
+<Callout kind="tip" title="Add failure rates, multiply reliabilities, and model the common cause">
+For small unreliabilities $q_i = 1 - R_i$, a series system has $1 - R \approx q_1 + q_2 + \cdots$, so you can add failure probabilities to estimate quickly. A parallel pair has $1 - R = q_1 q_2$, which is tiny, so any common-cause failure probability $q_c$ in series with it, even a small one, usually dominates: $1 - R \approx q_c + q_1 q_2$. The **beta-factor model** in reliability practice formalizes this by assigning a fraction $\beta$ of each part's failures to a shared cause.
+</Callout>
+
+<Callout kind="warning">
+- Calling disjoint events independent. Disjoint events with positive probability are always dependent.
+- Checking only pairs and concluding three events are mutually independent.
+- Multiplying probabilities of events that share a cause (same lot, same supply, same temperature).
+- Using $1 - \prod R_i$ for a parallel system; the correct formula is $1 - \prod(1 - R_i)$.
+- Drawing the block diagram from the circuit schematic instead of the failure logic. Two resistors wired in series can be logically "parallel" if either one alone is enough.
+</Callout>
+
+## Further reading
+
+- Orloff and Bloom, MIT OCW 18.05, [Reading 3](https://ocw.mit.edu/courses/18-05-introduction-to-probability-and-statistics-spring-2022/mit18_05_s22_class03-prep.pdf): two equivalent tests for independence, and a note that real data can violate independence through shared causes.
+- Penn State STAT 414, [Lesson 5: Independent events](https://online.stat.psu.edu/stat414/Lesson05.html): definitions of pairwise and mutual independence, with counterexamples.
+- NIST/SEMATECH e-Handbook, [8.1.8.2 Series model](https://itl.nist.gov/div898/handbook/apr/section1/apr182.htm) and [8.1.8.3 Parallel model](https://itl.nist.gov/div898/handbook/apr/section1/apr183.htm): system reliability as products of component reliabilities or CDFs, and the independence assumption behind them.

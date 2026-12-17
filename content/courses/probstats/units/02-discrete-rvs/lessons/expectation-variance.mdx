@@ -1,8 +1,149 @@
 ---
 id: probstats.expectation-variance
 title: Expected value and variance
-status: planned
+status: ready
 prerequisites:
   - probstats.discrete-rvs
-estMinutes: 25
+estMinutes: 50
+description: Summarize a random variable by its long-run average and its spread, compute expectations of functions, and use them to make cost and design decisions.
+summary:
+  - label: Expected value
+    tex: 'E[X] = \mu = \sum_x x\,p(x)'
+  - label: Expectation of a function (LOTUS)
+    tex: 'E[g(X)] = \sum_x g(x)\,p(x)'
+  - label: Linearity
+    tex: 'E[aX + bY + c] = aE[X] + bE[Y] + c'
+  - label: Variance (shortcut form)
+    tex: '\operatorname{Var}(X) = E\big[(X - \mu)^2\big] = E[X^2] - \mu^2,\quad \sigma = \sqrt{\operatorname{Var}(X)}'
+  - label: Linear change of variable
+    tex: '\operatorname{Var}(aX + b) = a^2\operatorname{Var}(X),\quad \sigma_{aX+b} = \lvert a\rvert\,\sigma_X'
+  - label: Transmissions until success (geometric)
+    tex: 'P(N = k) = (1-p)^{k-1}p:\quad E[N] = \frac1p,\ \operatorname{Var}(N) = \frac{1 - p}{p^2}'
 ---
+
+## The idea: the balance point and the spread
+
+Run an experiment thousands of times and average the values of $X$. A value $x$ shows up in about a fraction $p(x)$ of the runs, so the average settles near $\sum_x x\,p(x)$. That number is the **expected value**. Physically it is the **balance point**: put a mass $p(x)$ at each position $x$ on a weightless rod, and $E[X]$ is where the rod balances.
+
+The mean alone hides risk. Two links can both average 1.2 transmissions per packet while one occasionally needs ten. The **variance** measures spread: the average squared distance from the mean, which is the moment of inertia of the same masses about the balance point.
+
+<Definition term="Expected value (mean)">
+For a discrete random variable with PMF $p$,
+$$E[X] = \mu = \sum_x x\,p(x),$$
+provided the sum converges absolutely. $E[X]$ need not be a possible value of $X$ (a mean of 0.6 defects per board is fine).
+</Definition>
+
+<Theorem name="Expectation of a function (LOTUS)">
+For any function $g$,
+$$E[g(X)] = \sum_x g(x)\,p(x).$$
+You do not need the PMF of $g(X)$ first: weight each $g(x)$ by the probability of $x$.
+</Theorem>
+
+<Theorem name="Linearity of expectation">
+For constants $a, b, c$ and random variables $X, Y$ (independent or not),
+$$E[aX + bY + c] = aE[X] + bE[Y] + c.$$
+In general $E[g(X)] \ne g(E[X])$ unless $g$ is linear.
+</Theorem>
+
+<Definition term="Variance and standard deviation">
+$$\operatorname{Var}(X) = \sigma^2 = E\big[(X - \mu)^2\big] = \sum_x (x - \mu)^2 p(x), \qquad \sigma = \sqrt{\operatorname{Var}(X)}.$$
+Expanding the square and using linearity gives the shortcut $\operatorname{Var}(X) = E[X^2] - \mu^2$. The standard deviation has the same units as $X$.
+</Definition>
+
+<Theorem name="Variance of a linear function">
+$$\operatorname{Var}(aX + b) = a^2\operatorname{Var}(X), \qquad \sigma_{aX + b} = \lvert a\rvert\,\sigma_X.$$
+Adding a constant shifts the distribution without spreading it; scaling by $a$ stretches every distance from the mean by $\lvert a\rvert$.
+</Theorem>
+
+<KeyIdea>The mean is the long-run average, found by weighting each value by its probability; the variance is the same weighted average applied to squared distances from the mean.</KeyIdea>
+
+### Infinite sums by calculus
+
+For variables with infinitely many values, the sums are power series, and differentiating a known series is the standard tool. Start from
+$$\sum_{k=0}^{\infty} q^k = \frac{1}{1 - q}, \qquad \lvert q \rvert < 1,$$
+and differentiate term by term:
+$$\sum_{k=1}^{\infty} k\,q^{k-1} = \frac{1}{(1 - q)^2}, \qquad \sum_{k=2}^{\infty} k(k-1)\,q^{k-2} = \frac{2}{(1 - q)^3}.$$
+The first gives $E[X]$, the second gives $E[X(X - 1)]$, and $\operatorname{Var}(X) = E[X(X-1)] + E[X] - (E[X])^2$.
+
+## How to solve these
+
+1. **Write the PMF** as a table (or a formula) and check it sums to 1.
+2. **Add columns** for $x\,p(x)$ and $x^2 p(x)$; sum them to get $E[X]$ and $E[X^2]$.
+3. **Variance by the shortcut** $E[X^2] - \mu^2$, and check it is not negative.
+4. **For costs, profits or powers**, either use LOTUS on $g(X)$ directly, or use linearity when $g$ is linear.
+5. **For decisions**, compute the expected cost (or profit) of each option and compare; report the standard deviation too when risk matters.
+6. **For infinite PMFs**, recognize a geometric or exponential series and differentiate it.
+
+## Worked examples
+
+<WorkedExample title="Defects per board and the cost of rework">
+Defects per board: $p(0) = 0.60$, $p(1) = 0.25$, $p(2) = 0.10$, $p(3) = 0.05$. Rework costs a fixed 5 dollars per board that enters the rework queue plus 15 dollars per defect, and every board passes through the queue, so the cost is $C = 15X + 5$. Find $E[X]$, $\sigma_X$, $E[C]$ and $\sigma_C$.
+
+<Solution>
+$$E[X] = 0(0.60) + 1(0.25) + 2(0.10) + 3(0.05) = 0.60.$$
+$$E[X^2] = 0 + 1(0.25) + 4(0.10) + 9(0.05) = 1.10.$$
+$$\operatorname{Var}(X) = 1.10 - 0.60^2 = 0.74, \qquad \sigma_X = \sqrt{0.74} \approx 0.860 \text{ defects}.$$
+By linearity and the scaling rule,
+$$E[C] = 15(0.60) + 5 = 14 \text{ dollars}, \qquad \sigma_C = 15\,\sigma_X \approx 12.90 \text{ dollars}.$$
+The fixed 5 dollars moves the mean but adds nothing to the spread.
+</Solution>
+</WorkedExample>
+
+<WorkedExample title="Expected transmissions on a lossy link (calculus)">
+Each transmission of a packet succeeds independently with probability $p$. Let $N$ be the number of transmissions needed. Derive $E[N]$ and $\operatorname{Var}(N)$, then evaluate them and the expected number of **re**transmissions for $p = 0.8$.
+
+<Solution>
+$P(N = k) = q^{k-1}p$ for $k = 1, 2, \dots$, with $q = 1 - p$. Using the differentiated geometric series,
+$$E[N] = \sum_{k=1}^{\infty} k\,q^{k-1}p = p\,\frac{d}{dq}\left(\frac{1}{1 - q}\right) = \frac{p}{(1 - q)^2} = \frac{1}{p}.$$
+Differentiate once more for the factorial moment:
+$$E[N(N-1)] = \sum_{k=2}^{\infty} k(k-1)\,q^{k-1}p = pq\,\frac{d^2}{dq^2}\left(\frac{1}{1-q}\right) = \frac{2pq}{(1-q)^3} = \frac{2q}{p^2}.$$
+$$\operatorname{Var}(N) = \frac{2q}{p^2} + \frac1p - \frac{1}{p^2} = \frac{2q + p - 1}{p^2} = \frac{q}{p^2}.$$
+For $p = 0.8$: $E[N] = 1.25$ transmissions, so $E[N - 1] = 0.25$ retransmissions per packet, and $\operatorname{Var}(N) = 0.2/0.64 = 0.3125$, $\sigma_N \approx 0.559$.
+</Solution>
+</WorkedExample>
+
+<WorkedExample title="Decision: is a burn-in test worth it?">
+A power module ships with a latent defect with probability $0.04$. A defect that reaches the field costs 500 dollars in warranty. A burn-in test costs 6 dollars per module and catches 90% of defects; a caught defect costs 40 dollars to rework. Which policy has the lower expected cost per module?
+
+<Solution>
+No test: cost is 500 dollars with probability $0.04$, else 0.
+$$E[C_{\text{none}}] = 0.04 \cdot 500 = 20 \text{ dollars}.$$
+Test: always 6 dollars, plus 40 dollars if the defect is caught (probability $0.04 \cdot 0.9 = 0.036$), plus 500 dollars if it escapes (probability $0.04 \cdot 0.1 = 0.004$):
+$$E[C_{\text{test}}] = 6 + 0.036 \cdot 40 + 0.004 \cdot 500 = 6 + 1.44 + 2 = 9.44 \text{ dollars}.$$
+Testing saves about 10.56 dollars per module on average. Break-even: testing pays as long as its price is below $20 - 3.44 = 16.56$ dollars.
+</Solution>
+</WorkedExample>
+
+<WorkedExample title="Power is not the square of the mean current">
+The current through a 10 $\Omega$ load is 1, 2 or 3 A with probabilities $0.2$, $0.5$, $0.3$. Find the average power $E[P] = R\,E[I^2]$ and compare it with $R\,(E[I])^2$.
+
+<Solution>
+$E[I] = 0.2 + 1.0 + 0.9 = 2.1$ A and $E[I^2] = 0.2 + 2.0 + 2.7 = 4.9\ \text{A}^2$. By LOTUS,
+$$E[P] = 10 \cdot 4.9 = 49 \text{ W}, \qquad R\,(E[I])^2 = 10 \cdot 2.1^2 = 44.1 \text{ W}.$$
+The gap is $R\,(E[I^2] - (E[I])^2) = R\operatorname{Var}(I) = 4.9$ W. Plugging the mean into a nonlinear formula underestimates the heating.
+</Solution>
+</WorkedExample>
+
+<Callout kind="ee" title="Mean and variance in circuits">
+- **DC and AC power**: for a signal $X$, $E[X]$ is the DC level, $E[X^2]$ is the total average power (into 1 $\Omega$), and $\operatorname{Var}(X)$ is the AC power. The identity $E[X^2] = \operatorname{Var}(X) + (E[X])^2$ is "total power = AC power + DC power", and $\sigma$ is the RMS value of the AC part.
+- **Link budgets**: expected transmissions $1/p$ sets the effective throughput of an ARQ link, and the variance sets how much buffer and latency margin you need.
+- **Quality cost**: test, rework and warranty decisions in manufacturing are expected-cost comparisons like the burn-in example.
+</Callout>
+
+<Callout kind="tip" title="Tail-sum shortcut and a sign check">
+For a variable on $0, 1, 2, \dots$, $E[X] = \sum_{k \ge 1} P(X \ge k)$. With the geometric tail $P(N \ge k) = q^{k-1}$ this gives $E[N] = \frac{1}{1-q} = \frac1p$ with no differentiation at all. And always check $E[X^2] \ge (E[X])^2$: if the shortcut variance comes out negative, an arithmetic slip happened (usually squaring the probabilities instead of the values).
+</Callout>
+
+<Callout kind="warning">
+- Computing $E[X^2]$ as $(E[X])^2$, or $E[g(X)]$ as $g(E[X])$, for a nonlinear $g$.
+- Writing $\operatorname{Var}(aX + b) = a\operatorname{Var}(X) + b$; the constant drops out and $a$ is squared.
+- Forgetting to take the square root: the standard deviation, not the variance, has the units of $X$.
+- Squaring the probabilities, $\sum x\,p(x)^2$, instead of the values, $\sum x^2 p(x)$.
+- Confusing transmissions $N$ with retransmissions $N - 1$: their means differ by 1, their variances are equal.
+</Callout>
+
+## Further reading
+
+- J. Orloff and J. Bloom, [*Discrete Random Variables: Expected Value*, Class 4 reading](https://ocw.mit.edu/courses/18-05-introduction-to-probability-and-statistics-spring-2022/mit18_05_s22_class04-prep-b.pdf), MIT OCW 18.05: the mean as a balance point, linearity, $E[h(X)]$ and the geometric mean derived by differentiating a series.
+- J. Orloff and J. Bloom, [*Variance of Discrete Random Variables*, Reading 5a](https://dspace.mit.edu/bitstream/handle/1721.1/153490/18-05-spring-2014/contents/readings/MIT18_05S14_Reading5a.pdf), MIT 18.05 (2014): variance, standard deviation and the rules for $aX + b$ and sums of independent variables.
+- Penn State STAT 414, [Lesson 10.5: The Mean and Variance](https://online.stat.psu.edu/stat414/book/export/html/694): the factorial-moment route $E[X(X-1)]$ to a variance, used again in the binomial lesson.

@@ -1,9 +1,162 @@
 ---
 id: probstats.statistical-process-control
 title: Statistical process control and control charts
-status: planned
+status: ready
 prerequisites:
   - probstats.sampling-distributions
   - probstats.hypothesis-testing
-estMinutes: 25
+estMinutes: 55
+description: Separate the routine scatter of a process from real changes using Shewhart X-bar, R and p charts with 3-sigma limits, measure how fast a chart reacts with the average run length, and judge whether a stable process meets its specification with Cp and Cpk.
+flags: [important-ee]
+summary:
+  - label: X-bar chart limits
+    tex: '\bar{\bar x} \pm A_2\,\bar R \qquad \left(A_2 = \frac{3}{d_2\sqrt n}\right)'
+  - label: R chart limits
+    tex: '\text{LCL} = D_3\,\bar R,\quad \text{CL} = \bar R,\quad \text{UCL} = D_4\,\bar R'
+  - label: p chart limits
+    tex: '\bar p \pm 3\sqrt{\frac{\bar p(1 - \bar p)}{n}}\quad(\text{LCL floored at } 0)'
+  - label: Sigma from the average range
+    tex: '\hat\sigma = \frac{\bar R}{d_2}'
+  - label: Average run length
+    tex: '\text{ARL} = \frac{1}{p_{\text{signal}}},\qquad \text{ARL}_0 = \frac{1}{0.0027} \approx 370'
+  - label: Process capability
+    tex: 'C_p = \frac{\text{USL} - \text{LSL}}{6\sigma},\qquad C_{pk} = \min\!\left(\frac{\text{USL} - \mu}{3\sigma},\ \frac{\mu - \text{LSL}}{3\sigma}\right)'
 ---
+
+## The idea: listen for the signal, ignore the hum
+
+Every manufacturing process wobbles. On a PCB assembly line the solder paste printed on each pad varies by a few micrometres from board to board, the reflow oven drifts a degree or two, and a small fraction of boards fail automated optical inspection (AOI) for reasons no one can pin down. Walter Shewhart's insight (Bell Labs, 1920s) was that this variation comes in two kinds:
+
+- **Common causes**: the many small, always-present sources that together produce stable, predictable scatter. They belong to the system; reducing them needs a redesign (better stencil, tighter oven control).
+- **Special (assignable) causes**: a specific event that changes the process, such as a clogged stencil aperture, a new reel of parts, a mis-set feeder, or an operator change. They should be found and removed.
+
+A **control chart** is a running plot of a sample statistic (the mean of each subgroup of 5 boards, or the fraction defective per shift) with a centre line and limits placed **3 standard errors** either side. While only common causes act, points almost never leave the limits; a point outside is strong evidence of a special cause. Each plotted point is, in effect, a hypothesis test of "the process is unchanged".
+
+<ControlChart chart="xbar" />
+
+Each dot is the mean of a subgroup. Start with no shift: the points bounce randomly inside the limits, and the chart rarely raises a false alarm. Now add a shift of $1\sigma$ starting at subgroup 10 and watch how many subgroups pass before a point falls outside; then raise the subgroup size $n$ and see the limits tighten and the detection speed up. Switch to the p chart to see the same logic for the fraction of defective boards.
+
+<Definition term="Statistical control">
+A process is **in statistical control** when only common causes act: the quality characteristic has a fixed distribution over time (constant mean and variance, independent observations). Control limits describe what the process **does**; specification limits describe what the customer **wants**. The two are unrelated until you compute capability.
+</Definition>
+
+<Definition term="Shewhart control chart">
+For a plotted statistic $W$ with in-control mean $\mu_W$ and standard deviation $\sigma_W$, the chart has
+$$\text{UCL} = \mu_W + 3\sigma_W,\qquad \text{CL} = \mu_W,\qquad \text{LCL} = \mu_W - 3\sigma_W.$$
+For subgroup means of size $n$, $\sigma_W = \sigma/\sqrt n$. When $\mu$ and $\sigma$ are unknown they are estimated from $m$ preliminary subgroups (typically 20 to 25): $\hat\mu = \bar{\bar x}$ (the grand mean) and $\hat\sigma = \bar R/d_2$, where $\bar R$ is the average subgroup range and $d_2 = E[R]/\sigma$ for normal data.
+</Definition>
+
+<Theorem name="X-bar and R chart limits">
+With $m$ subgroups of size $n$, grand mean $\bar{\bar x}$ and average range $\bar R$:
+$$\bar x \text{ chart: } \bar{\bar x} \pm A_2 \bar R,\qquad R \text{ chart: } [D_3 \bar R,\ D_4 \bar R],$$
+where $A_2 = 3/(d_2\sqrt n)$, $D_3 = \max(0,\ 1 - 3d_3/d_2)$, $D_4 = 1 + 3d_3/d_2$, and $d_3$ is the standard deviation of $R/\sigma$. For $n = 4$: $d_2 = 2.059$, $A_2 = 0.729$, $D_3 = 0$, $D_4 = 2.282$. For $n = 5$: $d_2 = 2.326$, $A_2 = 0.577$, $D_3 = 0$, $D_4 = 2.114$.
+</Theorem>
+
+<Theorem name="p chart limits">
+If each subgroup has $n$ units and the in-control fraction nonconforming is $p$ (estimated by $\bar p$ from past subgroups), the sample fraction $\hat p$ has standard deviation $\sqrt{p(1 - p)/n}$, so
+$$\bar p \pm 3\sqrt{\frac{\bar p(1 - \bar p)}{n}},$$
+with a negative LCL replaced by $0$. The LCL is positive only when $n > 9(1 - \bar p)/\bar p$.
+</Theorem>
+
+<Theorem name="Average run length">
+If each plotted point independently signals with probability $p$, the run length (number of points until the first signal) is geometric, so
+$$\text{ARL} = E[\text{RL}] = \sum_{k=1}^{\infty} k\,p(1 - p)^{k-1} = \frac{1}{p}.$$
+In control with 3-sigma limits and normal data, $p = 2\Phi(-3) = 0.0027$ and $\text{ARL}_0 \approx 370$. After the mean shifts by $\delta\sigma$, an $\bar x$ chart signals with probability $p = \Phi(-3 + \delta\sqrt n) + \Phi(-3 - \delta\sqrt n)$.
+</Theorem>
+
+<Theorem name="Process capability">
+For a stable, approximately normal process with mean $\mu$, standard deviation $\sigma$ and specification limits LSL, USL:
+$$C_p = \frac{\text{USL} - \text{LSL}}{6\sigma},\qquad C_{pk} = \min\!\left(\frac{\text{USL} - \mu}{3\sigma},\ \frac{\mu - \text{LSL}}{3\sigma}\right) \le C_p.$$
+$C_p$ is the potential (spec width over process width); $C_{pk}$ also charges for being off centre, and $C_{pk} = C_p$ exactly when $\mu$ sits at the spec midpoint. A centred process with $C_p = 1$ makes about 2700 ppm out of spec; $C_p = 1.33$ about 64 ppm.
+</Theorem>
+
+<KeyIdea>Control limits are $\pm 3$ standard errors of what you plot and say whether the process has changed; capability compares the process spread with the spec and says whether it is good enough, and only a process in control has a capability worth quoting.</KeyIdea>
+
+## How to run a control chart study
+
+1. **Choose the statistic.** A measured variable (paste height, voltage, impedance) in rational subgroups of 4 or 5 consecutive units: $\bar x$ and $R$ charts. A pass/fail count with $n$ units per subgroup: p chart.
+2. **Phase I (set up).** Collect 20 to 25 subgroups. Compute $\bar{\bar x}$, $\bar R$ (or $\bar p$) and trial limits. Check the **R chart first**: if the spread is not stable, the $\bar x$ limits (which use $\bar R$) are meaningless. Remove points with a known assignable cause and recompute.
+3. **Phase II (monitor).** Freeze the limits and plot new subgroups. Investigate any point outside the limits (and, if you use them, runs rules such as 8 points in a row on one side of the centre line).
+4. **Quantify detection** with the ARL: in control you want it long ($\approx 370$), after a shift short. Larger $n$ shortens the out-of-control ARL.
+5. **Only then assess capability.** Estimate $\sigma$ by $\bar R/d_2$, compute $C_p$ and $C_{pk}$, and convert to a fraction out of spec with the normal CDF.
+
+## Worked examples
+
+<WorkedExample title="X-bar and R charts for solder paste height on a PCB line">
+A solder paste inspection (SPI) machine measures paste height on a reference pad of five consecutive boards every 30 minutes. Over 25 subgroups the grand mean is $\bar{\bar x} = 150.0\ \mu\text{m}$ and the average range is $\bar R = 11.6\ \mu\text{m}$. Set up the $\bar x$ and $R$ charts and estimate the process standard deviation. A later subgroup has mean $158.1\ \mu\text{m}$ and range $9\ \mu\text{m}$: what do you conclude?
+
+<Solution>
+With $n = 5$: $A_2 = 0.577$, $D_3 = 0$, $D_4 = 2.114$, $d_2 = 2.326$.
+
+$R$ chart: $\text{UCL} = 2.114 \times 11.6 = 24.52\ \mu\text{m}$, $\text{CL} = 11.6$, $\text{LCL} = 0$.
+
+$\bar x$ chart: $A_2\bar R = 0.577 \times 11.6 = 6.69$, so
+$$\text{LCL} = 143.31\ \mu\text{m},\qquad \text{CL} = 150.0,\qquad \text{UCL} = 156.69\ \mu\text{m}.$$
+Process standard deviation: $\hat\sigma = \bar R/d_2 = 11.6/2.326 = 4.99\ \mu\text{m}$. (Check: $3\hat\sigma/\sqrt 5 = 6.69$, the same half-width.)
+
+The new subgroup's range, 9, is inside the $R$ limits, so the spread is unchanged; its mean, 158.1, is above the UCL. The **level** shifted: a classic cause is a change in squeegee pressure or a stencil that has lifted off the board. Stop and look before printing more boards.
+</Solution>
+</WorkedExample>
+
+<WorkedExample title="Capability of the paste process">
+The paste-height specification is $150 \pm 20\ \mu\text{m}$. In control, the process runs at $\mu = 152\ \mu\text{m}$ with $\hat\sigma = 4.99\ \mu\text{m}$. Find $C_p$, $C_{pk}$ and the expected fraction of pads out of spec.
+
+<Solution>
+$$C_p = \frac{170 - 130}{6 \times 4.99} = \frac{40}{29.92} = 1.34.$$
+The process is 2 µm high, so the upper side is tighter:
+$$C_{pu} = \frac{170 - 152}{3 \times 4.99} = 1.20,\qquad C_{pl} = \frac{152 - 130}{3 \times 4.99} = 1.47,\qquad C_{pk} = 1.20.$$
+Fraction out of spec (normal model):
+$$P(X > 170) + P(X < 130) = \Phi\!\left(-\frac{18}{4.99}\right) + \Phi\!\left(-\frac{22}{4.99}\right) = \Phi(-3.61) + \Phi(-4.41) \approx 1.6\times 10^{-4},$$
+about 160 ppm, almost all on the high side. Re-centring to 150 would raise $C_{pk}$ to $C_p = 1.34$ and cut the rate to about 60 ppm, with no change to the variation.
+</Solution>
+</WorkedExample>
+
+<WorkedExample title="Average run length: why the geometric mean is 1/p (calculus)">
+Derive $\text{ARL} = 1/p$, then find the in-control ARL and the ARL after a $1\sigma$ shift in the mean for the $n = 5$ paste chart.
+
+<Solution>
+Let $q = 1 - p$. The chart first signals at point $k$ with probability $q^{k-1}p$, so
+$$\text{ARL} = \sum_{k=1}^{\infty} k\,p\,q^{k-1} = p\,\frac{d}{dq}\sum_{k=0}^{\infty} q^k = p\,\frac{d}{dq}\left(\frac{1}{1 - q}\right) = \frac{p}{(1 - q)^2} = \frac{1}{p},$$
+differentiating the geometric series term by term (valid for $0 \le q < 1$).
+
+In control: $p = P(\lvert Z \rvert > 3) = 2\Phi(-3) = 0.0027$, so $\text{ARL}_0 = 370$ subgroups: with a subgroup every 30 minutes, one false alarm every 185 hours or so.
+
+After a shift of $1\sigma$, $\bar x$ moves by $1\sigma = \sqrt 5$ standard errors, so
+$$p = \Phi(-3 + \sqrt 5) + \Phi(-3 - \sqrt 5) = \Phi(-0.764) + \Phi(-5.24) = 0.2225,\qquad \text{ARL}_1 = 4.5.$$
+On average the shift is caught about 4.5 subgroups (a little over two hours) after it happens. A $0.5\sigma$ shift would take far longer, which is why small persistent shifts are often watched with CUSUM or EWMA charts instead.
+</Solution>
+</WorkedExample>
+
+<WorkedExample title="p chart for AOI failures">
+Automated optical inspection checks 400 boards per shift. Over 25 shifts the average fraction rejected is $\bar p = 0.012$. Set up the p chart. One shift rejects 14 boards: is that a signal?
+
+<Solution>
+$$3\sqrt{\frac{0.012 \times 0.988}{400}} = 3 \times 0.005444 = 0.01633.$$
+$\text{UCL} = 0.012 + 0.0163 = 0.0283$, $\text{CL} = 0.012$, and $0.012 - 0.0163 < 0$, so $\text{LCL} = 0$. (A positive LCL would need $n > 9 \times 0.988/0.012 = 741$ boards.)
+
+The shift's fraction is $14/400 = 0.035 > 0.0283$: out of control. Check which defect type drove it (tombstoned 0402 parts, solder bridges, missing components) and what changed on that shift.
+</Solution>
+</WorkedExample>
+
+<Callout kind="ee" title="Six Sigma and the 3.4 ppm figure">
+Motorola's Six Sigma programme, born in electronics manufacturing in the 1980s, asks for spec limits at $\pm 6\sigma$ ($C_p = 2$). Long-term experience showed that a process mean wanders by about $1.5\sigma$ between control-chart corrections, so the worst-case nearest limit is $4.5\sigma$ away: $1 - \Phi(4.5) \approx 3.4$ defects per million opportunities, and $C_{pk} = 4.5/3 = 1.5$. On a board with 2000 solder joints, even 3.4 ppm per joint means about 0.7% of boards need rework, which is why PCB assemblers chart paste volume, placement offset and reflow profiles continuously, and why resistor and capacitor tolerance bins are built on capability studies at the component vendor.
+</Callout>
+
+<Callout kind="tip" title="Two quick checks: the half-width and the LCL threshold">
+The $\bar x$ chart half-width $A_2\bar R$ must equal $3\hat\sigma/\sqrt n$ with $\hat\sigma = \bar R/d_2$: computing both catches a wrong table constant immediately. For p charts, the lower limit is zero unless $n > 9(1 - \bar p)/\bar p$; for low defect rates (1% means $n > 891$) the p chart cannot flag an **improvement**, so if you care about seeing improvements, choose $n$ above that threshold or use a chart for counts with a longer window. Finally, $C_p = (C_{pu} + C_{pl})/2$, a quick consistency check on hand calculations.
+</Callout>
+
+<Callout kind="warning">
+- Confusing control limits with specification limits. A point can be inside spec and out of control (a real change worth investigating), or in control and out of spec (a capable-looking chart on an incapable process).
+- Putting $\sigma$ instead of $\sigma/\sqrt n$ into $\bar x$ chart limits, which makes them far too wide.
+- Reading the $\bar x$ chart before the $R$ chart: the $\bar x$ limits are built from $\bar R$ and mean nothing if the spread is unstable.
+- Quoting $C_p$ for an off-centre process; $C_{pk}$ is the one that predicts defects. And quoting either for a process not in control.
+- Reporting a negative LCL for a p chart (or a range chart): it is set to 0.
+- Thinking 3-sigma limits never give false alarms: about 1 point in 370 crosses by chance, and with many charts running, someone will chase noise every day.
+</Callout>
+
+## Further reading
+
+- NIST/SEMATECH e-Handbook, [6.3.2.1 Shewhart X-bar and R and S Control Charts](https://itl.nist.gov/div898/handbook/pmc/section3/pmc321.htm): the limit formulas, the $A_2$, $D_3$, $D_4$ table, and the ARL of 3-sigma limits.
+- NIST/SEMATECH e-Handbook, [6.1.6 What is Process Capability?](https://itl.nist.gov/div898/handbook/pmc/section1/pmc16.htm): $C_p$, $C_{pk}$, $C_{pm}$, the $C_{pk} = C_p(1 - k)$ form, sample-size advice and the ppm table.
+- Lawson, [*Shewhart Control Charts in Phase I*](https://bookdown.org/lawson/an_introduction_to_acceptance_sampling_and_spc_with_r26/shewhart-control-charts-in-phase-i.html): a worked Phase I study, removing assignable causes and recomputing limits.

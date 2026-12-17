@@ -1,0 +1,399 @@
+topic: probstats.ci-proportion-variance
+problems:
+  - id: probstats.ci-proportion-variance.p01
+    difficulty: 1
+    statement: 'An incoming-inspection sample of 400 chips from a supplier lot contains 36 defective parts. Find a 95% Wald confidence interval for the lot defect fraction $p$.'
+    hints:
+      - >-
+        Estimate $p$ by $\hat p = x/n$, check $n\hat p$ and $n(1 - \hat p)$, then use $\hat p \pm z_{0.025}\sqrt{\hat p(1 - \hat p)/n}$.
+      - >-
+        $\hat p = 0.09$ and the standard error is $\sqrt{0.09 \times 0.91/400}$.
+    steps:
+      - math: '\hat p = \frac{36}{400} = 0.09,\qquad n\hat p = 36,\ n(1 - \hat p) = 364'
+        why: Point estimate of a proportion; both counts exceed 10, so the normal approximation behind the Wald interval is reasonable.
+        check: {type: value, expr: '36/400', value: '0.09'}
+      - math: '\text{SE} = \sqrt{\frac{0.09 \times 0.91}{400}} = 0.01431'
+        why: Binomial standard error of $\hat p$ with $\hat p$ plugged in for $p$.
+        check: {type: value, expr: 'sqrt(0.09*0.91/400)', value: '0.01431', tol: 0.000005}
+      - math: 'E = 1.960 \times 0.01431 = 0.0280'
+        why: Margin of error is critical value times standard error; $z_{0.025}$ has lower-tail probability 0.975.
+        check: {type: value, expr: 'zinv(0.975)*sqrt(0.09*0.91/400)', value: '0.0280', tol: 0.00005}
+      - math: '0.09 \pm 0.0280 = [0.062,\ 0.118]'
+        why: Estimate plus or minus margin.
+        check: {type: value, expr: '0.09 - zinv(0.975)*sqrt(0.09*0.91/400)', value: '0.062', tol: 0.0005}
+    answer: '$[0.062,\ 0.118]$'
+    commonMistakes:
+      - >-
+        Using $\sqrt{\hat p/n}$ or forgetting the square root in the standard error.
+      - >-
+        Using $z = 1.645$ (the 90% value) for a 95% interval.
+    verify:
+      type: multi
+      parts:
+        - {type: value, expr: '0.09 - zinv(0.975)*sqrt(0.09*0.91/400)', value: '0.062', tol: 0.0005}
+        - {type: value, expr: '0.09 + zinv(0.975)*sqrt(0.09*0.91/400)', value: '0.118', tol: 0.0005}
+
+  - id: probstats.ci-proportion-variance.p02
+    difficulty: 1
+    statement: 'A network team wants to estimate the packet-loss fraction on a wireless link to within $\pm 0.02$ with 95% confidence. How many packets must be sampled (a) if a pilot study suggests $p \approx 0.05$, (b) with no prior information?'
+    hints:
+      - >-
+        Solve $E = z\sqrt{p^\ast(1 - p^\ast)/n}$ for $n$ and round up.
+      - >-
+        $n = (1.960/0.02)^2\,p^\ast(1 - p^\ast)$; use $p^\ast = \tfrac12$ for (b).
+    steps:
+      - math: 'n = \left(\frac{z_{0.025}}{E}\right)^2 p^\ast(1 - p^\ast)'
+        why: Sample-size formula for a proportion, from setting the Wald margin equal to $E$.
+      - math: '(a)\quad n = \left(\frac{1.960}{0.02}\right)^2 (0.05)(0.95) = 456.2 \Rightarrow 457'
+        why: Planning value from the pilot; always round up so the margin is at most $E$.
+        check: {type: value, expr: '(zinv(0.975)/0.02)**2*0.05*0.95', value: '456.2', tol: 0.05}
+      - math: '(b)\quad n = \left(\frac{1.960}{0.02}\right)^2 (0.25) = 2400.9 \Rightarrow 2401'
+        why: With no information use $p^\ast = \tfrac12$, which maximizes $p(1 - p)$ and so guarantees the margin.
+        check: {type: value, expr: '(zinv(0.975)/0.02)**2*0.25', value: '2400.9', tol: 0.05}
+    answer: '(a) $457$; (b) $2401$'
+    commonMistakes:
+      - >-
+        Rounding 456.2 down to 456, which leaves the margin slightly above 0.02.
+      - >-
+        Forgetting to square the ratio $z/E$.
+    verify:
+      type: multi
+      parts:
+        - {type: value, expr: 'ceiling((zinv(0.975)/0.02)**2*0.05*0.95)', value: '457'}
+        - {type: value, expr: 'ceiling((zinv(0.975)/0.02)**2*0.25)', value: '2401'}
+
+  - id: probstats.ci-proportion-variance.p03
+    difficulty: 1
+    statement: 'The clock-to-output skew of 16 samples of a buffer IC has sample SD $s = 3.5$ ps. Assuming normally distributed skew, find a 90% confidence interval for the population variance $\sigma^2$ and for $\sigma$.'
+    hints:
+      - >-
+        Use $(n - 1)s^2/\sigma^2 \sim \chi^2_{n-1}$ with $n - 1 = 15$ and put 5% in each tail.
+      - >-
+        $(n - 1)s^2 = 15 \times 12.25 = 183.75$; divide by $\chi^2_{0.05,15} = 24.996$ and $\chi^2_{0.95,15} = 7.261$.
+    steps:
+      - math: '(n - 1)s^2 = 15 \times 3.5^2 = 183.75\ \text{ps}^2'
+        why: The numerator of both limits.
+        check: {type: value, expr: '15*3.5**2', value: '183.75'}
+      - math: '\chi^2_{0.05,15} = 24.996,\qquad \chi^2_{0.95,15} = 7.261'
+        why: Upper-tail areas 0.05 and 0.95 with 15 degrees of freedom (lower-tail probabilities 0.95 and 0.05).
+        check: {type: value, expr: 'chi2inv(0.95, 15)', value: '24.996', tol: 0.0005}
+      - math: '\frac{183.75}{24.996} = 7.35 \le \sigma^2 \le \frac{183.75}{7.261} = 25.31\ \text{ps}^2'
+        why: The larger chi-square value gives the lower limit.
+        check: {type: value, expr: '183.75/chi2inv(0.05, 15)', value: '25.31', tol: 0.005}
+      - math: '2.71 \le \sigma \le 5.03\ \text{ps}'
+        why: Square roots of both limits give the interval for the SD.
+        check: {type: value, expr: 'sqrt(183.75/chi2inv(0.95, 15))', value: '2.71', tol: 0.005}
+    answer: '$7.35 \le \sigma^2 \le 25.31\ \text{ps}^2$, $2.71 \le \sigma \le 5.03$ ps'
+    commonMistakes:
+      - >-
+        Dividing by the smaller quantile for the lower limit, which produces an interval with its ends reversed.
+      - >-
+        Using 16 degrees of freedom instead of 15.
+    verify:
+      type: multi
+      parts:
+        - {type: value, expr: '183.75/chi2inv(0.95, 15)', value: '7.35', tol: 0.005}
+        - {type: value, expr: '183.75/chi2inv(0.05, 15)', value: '25.31', tol: 0.005}
+        - {type: value, expr: 'sqrt(183.75/chi2inv(0.95, 15))', value: '2.71', tol: 0.005}
+        - {type: value, expr: 'sqrt(183.75/chi2inv(0.05, 15))', value: '5.03', tol: 0.005}
+
+  - id: probstats.ci-proportion-variance.p04
+    difficulty: 2
+    statement: 'Show that $g(p) = p(1 - p)$ is maximized on $[0, 1]$ at $p = \tfrac12$, and use this to write the worst-case sample size for a $100(1 - \alpha)\%$ margin $E$ in terms of $z = z_{\alpha/2}$ and $E$. Then evaluate it for a 99% interval with $E = 0.04$ on the yield of a wafer lot.'
+    hints:
+      - >-
+        Differentiate $g$, set the derivative to zero, and check the second derivative.
+      - >-
+        $g^{\prime}(p) = 1 - 2p$ and $g^{\prime\prime}(p) = -2$, so $g \le \tfrac14$; then $n \ge z^2 g(p)/E^2$.
+    steps:
+      - math: 'g^{\prime}(p) = 1 - 2p = 0 \Rightarrow p = \tfrac12'
+        why: Critical point of a differentiable function.
+        check: {type: derivative, var: p, f: 'p*(1 - p)', answer: '1 - 2*p'}
+      - math: 'g^{\prime\prime}(p) = -2 < 0,\qquad g\!\left(\tfrac12\right) = \tfrac14'
+        why: Negative second derivative means a maximum; since $g$ is a downward parabola it is the global maximum on $[0, 1]$.
+        check: {type: derivative, var: p, f: 'p*(1 - p)', answer: '-2', order: 2, at: '1/2'}
+      - math: 'n \ge \frac{z^2\,p(1 - p)}{E^2} \;\Rightarrow\; n_{\max} = \frac{z^2}{4E^2}'
+        why: Replacing $p(1 - p)$ by its maximum makes the margin at most $E$ for every $p$.
+        check: {type: equal, lhs: 'z**2*Rational(1, 2)*(1 - Rational(1, 2))/E0**2', rhs: 'z**2/(4*E0**2)', vars: [z, E0], domain: [0.5, 3]}
+      - math: 'n = \frac{2.576^2}{4(0.04)^2} = 1036.7 \Rightarrow 1037'
+        why: $z_{0.005} = 2.576$ for 99%; round up.
+        check: {type: value, expr: 'zinv(0.995)**2/(4*0.04**2)', value: '1036.7', tol: 0.05}
+    answer: '$n = z^2/(4E^2)$; $n = 1037$'
+    commonMistakes:
+      - >-
+        Using $z = 1.960$ for a 99% interval.
+      - >-
+        Writing $n = z/(4E^2)$ without squaring $z$.
+    verify:
+      type: multi
+      parts:
+        - {type: derivative, var: p, f: 'p*(1 - p)', answer: '1 - 2*p'}
+        - {type: value, expr: 'ceiling(zinv(0.995)**2/(4*0.04**2))', value: '1037'}
+
+  - id: probstats.ci-proportion-variance.p05
+    difficulty: 2
+    statement: 'In a burn-in test, 4 of 60 power modules fail. Compute the 95% Wald interval and the 95% Agresti-Coull interval for the failure fraction, and say which one you would report.'
+    hints:
+      - >-
+        Wald: $\hat p \pm 1.96\sqrt{\hat p(1 - \hat p)/n}$. Agresti-Coull: $\tilde n = n + z^2$, $\tilde p = (x + z^2/2)/\tilde n$, then the Wald form with $\tilde p$, $\tilde n$.
+      - >-
+        $z^2 = 3.8415$, so $\tilde n = 63.84$ and $\tilde p = 5.9207/63.84$.
+    steps:
+      - math: '\hat p = \frac{4}{60} = 0.0667,\quad 0.0667 \pm 1.960\sqrt{\frac{0.0667 \times 0.9333}{60}} = [0.0035,\ 0.1298]'
+        why: Wald interval; note $n\hat p = 4$ is well below 10, so its coverage is doubtful.
+        check: {type: value, expr: '4/60 + zinv(0.975)*sqrt((4/60)*(56/60)/60)', value: '0.1298', tol: 0.00005}
+      - math: '\tilde n = 60 + 3.8415 = 63.84,\qquad \tilde p = \frac{4 + 1.9207}{63.84} = 0.0927'
+        why: Agresti-Coull center, the same as the Wilson center; at 95% this is nearly "add two successes and two failures".
+        check: {type: value, expr: '(4 + zinv(0.975)**2/2)/(60 + zinv(0.975)**2)', value: '0.0927', tol: 0.00005}
+      - math: '1.960\sqrt{\frac{0.0927 \times 0.9073}{63.84}} = 0.0712'
+        why: Wald-type margin evaluated at the adjusted estimate and sample size.
+        check: {type: value, expr: 'zinv(0.975)*sqrt(0.09274*(1 - 0.09274)/(60 + zinv(0.975)**2))', value: '0.0712', tol: 0.00005}
+      - math: '0.0927 \pm 0.0712 = [0.0216,\ 0.1639]'
+        why: Report the Agresti-Coull interval; with only 4 failures it has coverage close to 95%, while the Wald interval undercovers and is pulled too low.
+        check: {type: value, expr: '0.09274 - zinv(0.975)*sqrt(0.09274*(1 - 0.09274)/(60 + zinv(0.975)**2))', value: '0.0216', tol: 0.00005}
+    answer: 'Wald $[0.0035,\ 0.1298]$; Agresti-Coull $[0.0216,\ 0.1639]$ (report this one)'
+    commonMistakes:
+      - >-
+        Centering the Agresti-Coull interval at $\hat p$ instead of $\tilde p$.
+      - >-
+        Using $n = 60$ instead of $\tilde n$ in the adjusted standard error.
+    verify:
+      type: multi
+      parts:
+        - {type: value, expr: '4/60 - zinv(0.975)*sqrt((4/60)*(56/60)/60)', value: '0.0035', tol: 0.00005}
+        - {type: value, expr: '4/60 + zinv(0.975)*sqrt((4/60)*(56/60)/60)', value: '0.1298', tol: 0.00005}
+        - {type: value, expr: '(4 + zinv(0.975)**2/2)/(60 + zinv(0.975)**2) - zinv(0.975)*sqrt(((4 + zinv(0.975)**2/2)/(60 + zinv(0.975)**2))*(1 - (4 + zinv(0.975)**2/2)/(60 + zinv(0.975)**2))/(60 + zinv(0.975)**2))', value: '0.0216', tol: 0.00005}
+        - {type: value, expr: '(4 + zinv(0.975)**2/2)/(60 + zinv(0.975)**2) + zinv(0.975)*sqrt(((4 + zinv(0.975)**2/2)/(60 + zinv(0.975)**2))*(1 - (4 + zinv(0.975)**2/2)/(60 + zinv(0.975)**2))/(60 + zinv(0.975)**2))', value: '0.1639', tol: 0.00005}
+
+  - id: probstats.ci-proportion-variance.p06
+    difficulty: 2
+    statement: 'Of 25 temperature sensors from a new supplier, 23 pass a calibration check. (a) Show that the 95% Wald interval for the pass fraction extends above 1. (b) Compute the 95% Wilson score interval.'
+    hints:
+      - >-
+        For the Wald upper limit compute $0.92 + 1.96\sqrt{0.92 \times 0.08/25}$.
+      - >-
+        Wilson center $(x + z^2/2)/(n + z^2)$, half-width $\frac{z\sqrt n}{n + z^2}\sqrt{\hat p(1 - \hat p) + z^2/(4n)}$.
+    steps:
+      - math: '0.92 + 1.960\sqrt{\frac{0.92 \times 0.08}{25}} = 0.92 + 0.106 = 1.026'
+        why: The Wald interval is symmetric about $\hat p$ and ignores the boundary at 1; $n(1 - \hat p) = 2$ fails the rule of thumb.
+        check: {type: value, expr: '0.92 + zinv(0.975)*sqrt(0.92*0.08/25)', value: '1.026', tol: 0.0005}
+      - math: '\text{center} = \frac{23 + 1.9207}{25 + 3.8415} = 0.8641'
+        why: Wilson center, pulled from $\hat p = 0.92$ toward $\tfrac12$.
+        check: {type: value, expr: '(23 + zinv(0.975)**2/2)/(25 + zinv(0.975)**2)', value: '0.8641', tol: 0.00005}
+      - math: '\text{half-width} = \frac{1.960 \times 5}{28.84}\sqrt{0.92 \times 0.08 + \frac{3.8415}{100}} = 0.1137'
+        why: Wilson half-width, from solving $\lvert \hat p - p \rvert \le z\sqrt{p(1 - p)/n}$ for $p$.
+        check: {type: value, expr: 'zinv(0.975)*5/(25 + zinv(0.975)**2)*sqrt(0.92*0.08 + zinv(0.975)**2/100)', value: '0.1137', tol: 0.00005}
+      - math: '[0.750,\ 0.978]'
+        why: Center plus or minus half-width; the interval lies inside $[0, 1]$ and is asymmetric about $\hat p$.
+        check: {type: value, expr: '(23 + zinv(0.975)**2/2)/(25 + zinv(0.975)**2) - zinv(0.975)*5/(25 + zinv(0.975)**2)*sqrt(0.92*0.08 + zinv(0.975)**2/100)', value: '0.750', tol: 0.0005}
+    answer: '(a) Wald upper limit $1.026 > 1$; (b) Wilson $[0.750,\ 0.978]$'
+    commonMistakes:
+      - >-
+        Clipping the Wald interval at 1 and reporting $[0.814, 1]$; clipping does not repair its poor coverage.
+      - >-
+        Using $\hat p$ instead of $(x + z^2/2)/(n + z^2)$ as the Wilson center.
+    verify:
+      type: multi
+      parts:
+        - {type: value, expr: '0.92 + zinv(0.975)*sqrt(0.92*0.08/25)', value: '1.026', tol: 0.0005}
+        - {type: value, expr: '(23 + zinv(0.975)**2/2)/(25 + zinv(0.975)**2) - zinv(0.975)*5/(25 + zinv(0.975)**2)*sqrt(0.92*0.08 + zinv(0.975)**2/100)', value: '0.750', tol: 0.0005}
+        - {type: value, expr: '(23 + zinv(0.975)**2/2)/(25 + zinv(0.975)**2) + zinv(0.975)*5/(25 + zinv(0.975)**2)*sqrt(0.92*0.08 + zinv(0.975)**2/100)', value: '0.978', tol: 0.0005}
+
+  - id: probstats.ci-proportion-variance.p07
+    difficulty: 2
+    statement: 'A voltage-reference design must have output noise SD at most $1.2$ mV. Fifteen boards give $s = 0.80$ mV. Assuming normal noise, find the 95% one-sided upper confidence bound for $\sigma$. Does it demonstrate the requirement?'
+    hints:
+      - >-
+        For an upper bound on $\sigma$, all of $\alpha$ goes in the lower tail of the chi-square: $\sigma^2 \le (n - 1)s^2/\chi^2_{0.95,\,n-1}$.
+      - >-
+        $\chi^2_{0.95,14}$ (upper-tail area 0.95) is $6.571$.
+    steps:
+      - math: '(n - 1)s^2 = 14 \times 0.64 = 8.96\ \text{mV}^2'
+        why: Numerator of the bound, with $n - 1 = 14$ degrees of freedom.
+        check: {type: value, expr: '14*0.8**2', value: '8.96', tol: 0.0000001}
+      - math: '\chi^2_{0.95,14} = 6.571'
+        why: The point with lower-tail probability 0.05; a small divisor makes the bound large, as an upper bound should be.
+        check: {type: value, expr: 'chi2inv(0.05, 14)', value: '6.571', tol: 0.0005}
+      - math: '\sigma^2 \le \frac{8.96}{6.571} = 1.364\ \text{mV}^2 \;\Rightarrow\; \sigma \le 1.168\ \text{mV}'
+        why: One-sided chi-square bound, then the square root for the SD.
+        check: {type: value, expr: 'sqrt(8.96/chi2inv(0.05, 14))', value: '1.168', tol: 0.0005}
+    answer: '$\sigma \le 1.168$ mV, below $1.2$ mV, so the requirement is demonstrated'
+    commonMistakes:
+      - >-
+        Using the two-sided quantile $\chi^2_{0.975,14} = 5.629$, which gives an unnecessarily loose bound (1.262 mV) and the wrong conclusion.
+      - >-
+        Comparing $s = 0.80$ directly with 1.2 and ignoring sampling error in $s$.
+    verify:
+      type: value
+      expr: 'sqrt(14*0.8**2/chi2inv(0.05, 14))'
+      value: '1.168'
+      tol: 0.0005
+
+  - id: probstats.ci-proportion-variance.p08
+    difficulty: 2
+    statement: 'Only $n = 3$ jitter measurements are available, with $s^2 = 2.5\ \text{ps}^2$. The chi-square distribution with 2 degrees of freedom has density $f(x) = \tfrac12 e^{-x/2}$ for $x > 0$. (a) By integrating this density, find the points with lower-tail probabilities 0.05 and 0.95. (b) Give the 90% confidence interval for $\sigma^2$.'
+    hints:
+      - >-
+        The CDF is $F(q) = \int_0^q \tfrac12 e^{-x/2}\,dx = 1 - e^{-q/2}$; set it equal to the tail probability and solve for $q$.
+      - >-
+        $q = -2\ln(1 - P)$; then divide $(n - 1)s^2 = 5$ by each point.
+    steps:
+      - math: 'F(q) = \int_0^q \tfrac12 e^{-x/2}\,dx = 1 - e^{-q/2}'
+        why: CDF of a continuous variable is the integral of its density.
+        check: {type: antiderivative, var: x, integrand: 'exp(-x/2)/2', answer: '1 - exp(-x/2)'}
+      - math: '1 - e^{-q/2} = 0.05 \Rightarrow q_{0.05} = -2\ln 0.95 = 0.1026'
+        why: Lower quantile from inverting the CDF.
+        check: {type: definite, var: x, integrand: 'exp(-x/2)/2', lower: 0, upper: '-2*log(0.95)', value: '0.05', tol: 0.0000001}
+      - math: '1 - e^{-q/2} = 0.95 \Rightarrow q_{0.95} = -2\ln 0.05 = 5.991'
+        why: Upper quantile; agrees with the table value $\chi^2_{0.05,2} = 5.991$.
+        check: {type: value, expr: '-2*log(0.05)', value: '5.991', tol: 0.0005}
+      - math: '\frac{5}{5.991} = 0.835 \le \sigma^2 \le \frac{5}{0.1026} = 48.74\ \text{ps}^2'
+        why: Chi-square interval with $(n - 1)s^2 = 5$; with 2 degrees of freedom the upper limit is almost 60 times the lower one.
+        check: {type: value, expr: '5/(-2*log(0.95))', value: '48.74', tol: 0.005}
+    answer: '(a) $0.1026$ and $5.991$; (b) $0.835 \le \sigma^2 \le 48.74\ \text{ps}^2$'
+    commonMistakes:
+      - >-
+        Solving $e^{-q/2} = 0.05$ for the lower quantile, which swaps the two tails.
+      - >-
+        Using $n s^2 = 7.5$ instead of $(n - 1)s^2 = 5$.
+    verify:
+      type: multi
+      parts:
+        - {type: value, expr: 'chi2inv(0.05, 2)', value: '0.1026', tol: 0.00005}
+        - {type: value, expr: 'chi2inv(0.95, 2)', value: '5.991', tol: 0.0005}
+        - {type: value, expr: '5/chi2inv(0.95, 2)', value: '0.835', tol: 0.0005}
+        - {type: value, expr: '5/chi2inv(0.05, 2)', value: '48.74', tol: 0.005}
+
+  - id: probstats.ci-proportion-variance.p09
+    difficulty: 3
+    statement: 'Boards are drawn 20 at a time from a line whose true defect fraction is $p = 0.10$, and each sample gives a 95% Wald interval for $p$. Find the exact probability that the interval contains $0.10$ (its true coverage).'
+    hints:
+      - >-
+        The interval depends only on the count $X \sim \text{Bin}(20, 0.1)$. List the values of $x$ whose Wald interval contains 0.1, then add their binomial probabilities.
+      - >-
+        Check the edges: $x = 0$ gives the single point $[0, 0]$; compute the lower limit for $x = 6$ and $x = 7$, and the upper limit for $x = 1$.
+    steps:
+      - math: 'x = 0:\ [0,\ 0] \not\ni 0.1;\qquad x = 1:\ 0.05 + 1.960\sqrt{\tfrac{0.05 \times 0.95}{20}} = 0.1455 \ge 0.1'
+        why: A zero count gives a zero-width interval; one defect already gives an interval reaching past 0.1.
+        check: {type: value, expr: '0.05 + zinv(0.975)*sqrt(0.05*0.95/20)', value: '0.1455', tol: 0.00005}
+      - math: 'x = 6:\ 0.30 - 1.960\sqrt{\tfrac{0.30 \times 0.70}{20}} = 0.0992 \le 0.1'
+        why: Six defects still just covers 0.1 at the low end.
+        check: {type: value, expr: '0.3 - zinv(0.975)*sqrt(0.3*0.7/20)', value: '0.0992', tol: 0.00005}
+      - math: 'x = 7:\ 0.35 - 1.960\sqrt{\tfrac{0.35 \times 0.65}{20}} = 0.1410 > 0.1'
+        why: From seven defects up the whole interval lies above 0.1; lower limits increase with $x$ in this range.
+        check: {type: value, expr: '0.35 - zinv(0.975)*sqrt(0.35*0.65/20)', value: '0.1410', tol: 0.00005}
+      - math: 'P(1 \le X \le 6) = F(6) - F(0) = 0.9976 - 0.1216 = 0.876'
+        why: Coverage is the binomial probability of the covering counts; it is 0.876, well below the nominal 0.95, mostly because of the $x = 0$ case.
+        check: {type: value, expr: 'binomcdf(6, 20, 0.1) - binomcdf(0, 20, 0.1)', value: '0.876', tol: 0.0005}
+    answer: '$0.876$'
+    commonMistakes:
+      - >-
+        Assuming the coverage is 0.95 because the interval is called a 95% interval; the normal approximation is poor at $np = 2$.
+      - >-
+        Including $x = 0$, whose interval is the single point 0.
+    verify:
+      type: value
+      expr: 'binomcdf(6, 20, 0.1) - binomcdf(0, 20, 0.1)'
+      value: '0.876'
+      tol: 0.0005
+
+  - id: probstats.ci-proportion-variance.p10
+    difficulty: 3
+    statement: 'A connector survives a vibration test on all $n = 460$ samples. (a) For $x$ failures in $n$ trials, differentiate the log-likelihood $\ell(p) = x\ln p + (n - x)\ln(1 - p)$ and show the MLE is $\hat p = x/n$. (b) Find the exact 99% upper confidence bound for $p$ when $x = 0$, from $(1 - p_U)^n = 0.01$. (c) Show that $p_U \approx 4.6/n$.'
+    hints:
+      - >-
+        Set $\ell^{\prime}(p) = 0$ and solve for $p$. For (b) take the $n$-th root.
+      - >-
+        For (c) take logs and use $\ln(1 - p) \approx -p$; $-\ln 0.01 = 4.605$.
+    steps:
+      - math: '\ell^{\prime}(p) = \frac{x}{p} - \frac{n - x}{1 - p}'
+        why: Derivative of the binomial log-likelihood term by term.
+        check: {type: derivative, var: p, f: 'x*log(p) + (n - x)*log(1 - p)', answer: 'x/p - (n - x)/(1 - p)'}
+      - math: 'x(1 - p) = (n - x)p \;\Rightarrow\; \hat p = \frac{x}{n}'
+        why: Setting the score to zero; $\ell$ is concave, so this is the maximum. With $x = 0$ this gives $\hat p = 0$ and a zero-width Wald interval.
+        check: {type: equal, lhs: '(x/p - (n - x)/(1 - p)).subs(p, x/n)', rhs: '0', vars: [x, n], domain: [0.2, 0.9]}
+      - math: 'p_U = 1 - 0.01^{1/460} = 0.00996'
+        why: The largest $p$ under which zero failures in 460 trials still has probability at least 1%.
+        check: {type: value, expr: '1 - 0.01**(Rational(1, 460))', value: '0.00996', tol: 0.000005}
+      - math: '460\ln(1 - p_U) = \ln 0.01 \;\Rightarrow\; p_U \approx \frac{4.605}{460} = 0.01001'
+        why: First-order Taylor approximation $\ln(1 - p) \approx -p$; the 99% analogue of the rule of three.
+        check: {type: value, expr: '-log(0.01)/460', value: '0.01001', tol: 0.000005}
+    answer: '(a) $\hat p = x/n$; (b) $p_U = 0.00996$; (c) $4.605/460 = 0.0100$'
+    commonMistakes:
+      - >-
+        Using $(1 - p_U)^n = 0.99$, which gives a bound far too small.
+      - >-
+        Reporting the Wald interval $[0, 0]$ when no failures are seen.
+    verify:
+      type: multi
+      parts:
+        - {type: derivative, var: p, f: 'x*log(p) + (n - x)*log(1 - p)', answer: 'x/p - (n - x)/(1 - p)'}
+        - {type: value, expr: '1 - 0.01**(Rational(1, 460))', value: '0.00996', tol: 0.000005}
+        - {type: value, expr: '-log(0.01)/460', value: '0.0100', tol: 0.00005}
+
+  - id: probstats.ci-proportion-variance.p11
+    difficulty: 3
+    statement: 'A lab characterizing RMS jitter wants its 95% confidence interval for $\sigma$ to satisfy (upper limit)/(lower limit) $\le 1.5$. Show that this ratio depends only on $n$, and find the smallest number of measurements $n$ that achieves it (normal jitter assumed).'
+    hints:
+      - >-
+        Take the ratio of the two limits of $\sqrt{(n - 1)s^2/\chi^2}$: the factor $(n - 1)s^2$ cancels.
+      - >-
+        Evaluate $\sqrt{\chi^2_{0.025,k}/\chi^2_{0.975,k}}$ for increasing $k = n - 1$ and find the first $k$ where it drops to 1.5 or below.
+    steps:
+      - math: '\frac{\sigma_U}{\sigma_L} = \sqrt{\frac{(n - 1)s^2/\chi^2_{0.975,\,n-1}}{(n - 1)s^2/\chi^2_{0.025,\,n-1}}} = \sqrt{\frac{\chi^2_{0.025,\,n-1}}{\chi^2_{0.975,\,n-1}}}'
+        why: The data cancel, so the relative precision of a SD estimate is fixed by $n$ alone and can be planned before measuring.
+      - math: 'k = 47:\ \sqrt{\frac{67.82}{29.96}} = 1.505 > 1.5'
+        why: Chi-square quantiles with 47 degrees of freedom; still slightly too wide.
+        check: {type: value, expr: 'sqrt(chi2inv(0.975, 47)/chi2inv(0.025, 47))', value: '1.505', tol: 0.0005}
+      - math: 'k = 48:\ \sqrt{\frac{69.02}{30.75}} = 1.498 \le 1.5'
+        why: The ratio decreases with $k$, so the first $k$ that meets the target is the answer.
+        check: {type: value, expr: 'sqrt(chi2inv(0.975, 48)/chi2inv(0.025, 48))', value: '1.498', tol: 0.0005}
+      - math: 'n = k + 1 = 49'
+        why: Degrees of freedom are $n - 1$.
+        check: {type: value, expr: '48 + 1', value: '49'}
+    answer: '$n = 49$'
+    commonMistakes:
+      - >-
+        Answering $n = 48$ by forgetting that the degrees of freedom are $n - 1$.
+      - >-
+        Applying the ratio target to the variance interval, whose ratio is the square (2.25).
+    verify:
+      type: multi
+      parts:
+        - {type: value, expr: 'sqrt(chi2inv(0.975, 47)/chi2inv(0.025, 47))', value: '1.505', tol: 0.0005}
+        - {type: value, expr: 'sqrt(chi2inv(0.975, 48)/chi2inv(0.025, 48))', value: '1.498', tol: 0.0005}
+
+  - id: probstats.ci-proportion-variance.p12
+    difficulty: 3
+    statement: 'A reel of $1\ \text{k}\Omega$ resistors has spec limits $1000 \pm 5\ \Omega$. A sample of 25 gives $s = 1.9\ \Omega$; assume the process is normal and centered at $1000\ \Omega$. (a) Find a 95% confidence interval for $\sigma$. (b) Estimate the out-of-spec fraction using $s$, and the worst-case fraction using the upper confidence limit for $\sigma$.'
+    hints:
+      - >-
+        (a) is a chi-square interval with 24 degrees of freedom. (b) For a centered normal, the out-of-spec fraction is $2\big(1 - \Phi(5/\sigma)\big)$.
+      - >-
+        $(n - 1)s^2 = 86.64$, $\chi^2_{0.025,24} = 39.364$, $\chi^2_{0.975,24} = 12.401$.
+    steps:
+      - math: '(n - 1)s^2 = 24 \times 3.61 = 86.64\ \Omega^2'
+        why: Numerator of both chi-square limits.
+        check: {type: value, expr: '24*1.9**2', value: '86.64', tol: 0.0000001}
+      - math: '\sqrt{\frac{86.64}{39.364}} = 1.484 \le \sigma \le \sqrt{\frac{86.64}{12.401}} = 2.643\ \Omega'
+        why: Chi-square interval for the variance, then square roots; the larger quantile gives the lower limit.
+        check: {type: value, expr: 'sqrt(86.64/chi2inv(0.025, 24))', value: '2.643', tol: 0.0005}
+      - math: '2\left(1 - \Phi\!\left(\tfrac{5}{1.9}\right)\right) = 2(1 - \Phi(2.632)) = 0.0085'
+        why: Two-tailed normal probability beyond the spec limits at the point estimate $\sigma \approx s$.
+        check: {type: value, expr: '2*(1 - zcdf(5/1.9))', value: '0.0085', tol: 0.00005}
+      - math: '2\left(1 - \Phi\!\left(\tfrac{5}{2.643}\right)\right) = 2(1 - \Phi(1.892)) = 0.0585'
+        why: The fraction out of spec increases with $\sigma$, so plugging in the upper confidence limit gives a conservative (worst plausible) value.
+        check: {type: value, expr: '2*(1 - zcdf(5/sqrt(86.64/chi2inv(0.025, 24))))', value: '0.0585', tol: 0.00005}
+    answer: '(a) $1.484 \le \sigma \le 2.643\ \Omega$; (b) about $0.85\%$ at $s$, up to $5.85\%$ at the upper limit'
+    commonMistakes:
+      - >-
+        Using only $s$ and reporting 0.85% as if $\sigma$ were known; with 25 parts the defect rate could plausibly be seven times larger.
+      - >-
+        Computing a one-tailed fraction $1 - \Phi(5/\sigma)$ when parts fail on both sides.
+    verify:
+      type: multi
+      parts:
+        - {type: value, expr: 'sqrt(24*1.9**2/chi2inv(0.975, 24))', value: '1.484', tol: 0.0005}
+        - {type: value, expr: 'sqrt(24*1.9**2/chi2inv(0.025, 24))', value: '2.643', tol: 0.0005}
+        - {type: value, expr: '2*(1 - zcdf(5/1.9))', value: '0.0085', tol: 0.00005}
+        - {type: value, expr: '2*(1 - zcdf(5/sqrt(24*1.9**2/chi2inv(0.025, 24))))', value: '0.0585', tol: 0.00005}

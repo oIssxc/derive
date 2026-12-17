@@ -1,9 +1,125 @@
 ---
 id: probstats.normal-approximation
 title: Normal approximation to the binomial and Poisson
-status: planned
+status: ready
 prerequisites:
   - probstats.normal-distribution
   - probstats.binomial-distribution
-estMinutes: 25
+estMinutes: 45
+description: Replace a large binomial or Poisson count by a normal with the same mean and variance, correct for continuity by half a unit, and know when the shortcut is trustworthy for yields, defect counts and packet arrivals.
+summary:
+  - label: Binomial to normal
+    tex: 'X \sim \text{Bin}(n, p) \;\approx\; N\big(np,\ np(1-p)\big)\quad \text{if } np \ge 5,\ n(1-p) \ge 5'
+  - label: Poisson to normal
+    tex: 'X \sim \text{Poisson}(\lambda) \;\approx\; N(\lambda,\ \lambda)\quad \text{if } \lambda \gtrsim 10'
+  - label: Continuity correction
+    tex: 'P(X \le k) \approx \Phi\!\left(\frac{k + 0.5 - \mu}{\sigma}\right),\qquad P(X \ge k) \approx 1 - \Phi\!\left(\frac{k - 0.5 - \mu}{\sigma}\right)'
+  - label: A single value
+    tex: 'P(X = k) \approx \Phi\!\left(\frac{k + 0.5 - \mu}{\sigma}\right) - \Phi\!\left(\frac{k - 0.5 - \mu}{\sigma}\right) \approx \frac{1}{\sigma}\,\varphi\!\left(\frac{k - \mu}{\sigma}\right)'
+  - label: Three-sigma validity check
+    tex: '\mu \pm 3\sigma \subset [0, n] \iff n > 9\,\frac{\max(p,\,1-p)}{\min(p,\,1-p)}'
+  - label: Sample proportion
+    tex: '\hat p = X/n \;\approx\; N\!\left(p,\ \frac{p(1-p)}{n}\right)'
 ---
+
+## The idea: a big count looks like a bell curve
+
+A wafer with 400 die, a link carrying 10,000 packets, a switch receiving on average 100 packets per millisecond: the counts in these problems are binomial or Poisson, but summing 300 binomial terms by hand is hopeless, and even software tables stop somewhere. Look at the histogram of such a count and you see a bell. A binomial count is a sum of $n$ independent 0/1 indicators, and a Poisson count with a large mean is a sum of many small independent counts; sums of many small independent pieces are approximately normal. So we replace the count by a normal with the **same mean and the same variance** and use $\Phi$.
+
+There is one wrinkle. The count lives on the integers, and the normal is continuous. The bar for the value $k$ in the histogram covers the interval from $k - 0.5$ to $k + 0.5$, so we integrate the normal over whole bars. That is the **continuity correction**.
+
+<Theorem name="De Moivre-Laplace (normal approximation to the binomial)">
+If $X \sim \text{Bin}(n, p)$ with $0 < p < 1$ fixed, then $\dfrac{X - np}{\sqrt{np(1-p)}}$ converges in distribution to $N(0, 1)$ as $n \to \infty$. In practice $X \approx N\big(np,\ np(1-p)\big)$ is good when $np \ge 5$ and $n(1-p) \ge 5$.
+</Theorem>
+
+<Theorem name="Normal approximation to the Poisson">
+If $X \sim \text{Poisson}(\lambda)$ then $(X - \lambda)/\sqrt{\lambda}$ converges in distribution to $N(0, 1)$ as $\lambda \to \infty$. In practice $X \approx N(\lambda, \lambda)$ is good when $\lambda$ is about 10 or more.
+</Theorem>
+
+<Definition term="Continuity correction">
+To approximate a probability about an integer-valued $X$ by a normal $Y$ with the same mean and variance, first rewrite the event so it covers whole histogram bars, then move each integer endpoint half a unit outward:
+$P(X \le k) \approx P(Y \le k + 0.5)$, $P(X < k) = P(X \le k - 1) \approx P(Y \le k - 0.5)$, $P(X \ge k) \approx P(Y \ge k - 0.5)$, $P(X > k) \approx P(Y \ge k + 0.5)$, and $P(a \le X \le b) \approx P(a - 0.5 \le Y \le b + 0.5)$.
+</Definition>
+
+**Why it works, and why the half unit (the calculus piece).** The bar for $k$ has width 1 and height $P(X = k)$. The approximating density $f(x) = \frac{1}{\sigma}\varphi\big(\frac{x - \mu}{\sigma}\big)$ puts mass $\int_{k - 0.5}^{k + 0.5} f(x)\,dx$ on the same strip. By the midpoint rule that integral is about $1 \cdot f(k)$, which gives the **local** form
+$$P(X = k) \approx \int_{k - 1/2}^{k + 1/2} f(x)\,dx \approx \frac{1}{\sigma}\,\varphi\!\left(\frac{k - \mu}{\sigma}\right).$$
+Integrating from $k + 0.5$ instead of $k$ would cut the bar in half, which is exactly the error the continuity correction removes. The convergence itself can be seen with moment generating functions: for $X \sim \text{Poisson}(\lambda)$ and $Z = (X - \lambda)/\sqrt{\lambda}$,
+$$\ln M_Z(t) = \lambda\big(e^{t/\sqrt{\lambda}} - 1\big) - t\sqrt{\lambda} = \lambda\Big(\frac{t}{\sqrt{\lambda}} + \frac{t^2}{2\lambda} + \frac{t^3}{6\lambda^{3/2}} + \cdots\Big) - t\sqrt{\lambda} = \frac{t^2}{2} + \frac{t^3}{6\sqrt{\lambda}} + \cdots \to \frac{t^2}{2},$$
+the log-MGF of $N(0, 1)$. The leftover term $t^3/(6\sqrt{\lambda})$ is the skewness, and it shrinks like $1/\sqrt{\lambda}$: that is how fast the approximation improves.
+
+<KeyIdea>Match the mean and variance, then let the normal curve cover whole histogram bars by moving each integer cutoff half a unit outward.</KeyIdea>
+
+## How to solve these
+
+1. **Identify the count**: binomial ($n$ fixed trials, constant $p$) or Poisson (events in an interval, rate $\lambda$).
+2. **Check validity**: $np \ge 5$ and $n(1-p) \ge 5$, or $\lambda \gtrsim 10$. If it fails, use the exact PMF (or Poisson for a binomial with small $p$).
+3. **Compute** $\mu$ and $\sigma$: $np$ and $\sqrt{np(1-p)}$, or $\lambda$ and $\sqrt{\lambda}$.
+4. **Rewrite the event with $\le$ and $\ge$ on integers** (for example $X > 25$ is $X \ge 26$), then apply the half-unit correction outward.
+5. **Standardize and look up** $\Phi$, exactly as for any normal.
+
+## Worked examples
+
+<WorkedExample title="Wafer yield">
+A 300 mm wafer carries 400 die, each good with probability $0.9$ independently. The lot is worth shipping if at least 350 die are good. Estimate $P(X \ge 350)$.
+
+<Solution>
+$X \sim \text{Bin}(400, 0.9)$, with $np = 360$ and $n(1-p) = 40$, both far above 5. So $\mu = 360$ and $\sigma = \sqrt{400(0.9)(0.1)} = 6$. The event $X \ge 350$ includes the bar at 350, which starts at $349.5$:
+$$P(X \ge 350) \approx P\Big(Z \ge \frac{349.5 - 360}{6}\Big) = 1 - \Phi(-1.75) = \Phi(1.75) = 0.9599.$$
+The exact binomial sum is $0.9564$. Without the correction, $z = -10/6 = -1.667$ and the estimate $0.9522$ is worse. The remaining error comes from skewness: with $p = 0.9$ the histogram has a longer left tail than the normal.
+</Solution>
+</WorkedExample>
+
+<WorkedExample title="Packet arrivals at a switch buffer">
+Packets arrive at a switch port as a Poisson process with mean 100 per millisecond. The input buffer holds 115 packets per millisecond before it drops. Estimate the probability of overflow in a given millisecond.
+
+<Solution>
+$X \sim \text{Poisson}(100)$, so $\mu = 100$ and $\sigma = \sqrt{100} = 10$. Overflow is $X \ge 116$, whose first bar starts at $115.5$:
+$$P(X \ge 116) \approx 1 - \Phi\Big(\frac{115.5 - 100}{10}\Big) = 1 - \Phi(1.55) = 0.0606.$$
+The exact Poisson tail is $0.0632$. The normal approximation slightly underestimates the right tail of a Poisson, because the Poisson is skewed right. For a buffer sizing decision, that is the unsafe direction.
+</Solution>
+</WorkedExample>
+
+<WorkedExample title="A single value by integration (calculus)">
+For $X \sim \text{Bin}(100, 0.5)$, estimate $P(X = 55)$ by integrating the approximating normal density over the bar at 55, and compare with the exact value.
+
+<Solution>
+Here $\mu = 50$ and $\sigma = \sqrt{100(0.5)(0.5)} = 5$. The bar at 55 runs from $54.5$ to $55.5$, i.e. $z$ from $0.9$ to $1.1$:
+$$P(X = 55) \approx \int_{54.5}^{55.5} \frac{1}{5\sqrt{2\pi}} e^{-(x - 50)^2/50}\,dx = \Phi(1.1) - \Phi(0.9) = 0.04839.$$
+The midpoint shortcut gives $\varphi(1)/5 = 0.24197/5 = 0.04839$ as well. The exact value is $\binom{100}{55}/2^{100} = 0.04847$, so the error is under 0.2%. Without the half-unit strip, $P(Y = 55) = 0$ for the continuous $Y$: a single value of a count needs the continuity correction.
+</Solution>
+</WorkedExample>
+
+<WorkedExample title="When the approximation fails: rare defects">
+A batch of 50 boards each has a 2% chance of a solder defect, independently. Estimate the probability of 3 or more defective boards by the normal approximation, the Poisson approximation, and exactly.
+
+<Solution>
+$np = 1$, far below 5, so expect trouble. The normal uses $\mu = 1$, $\sigma = \sqrt{0.98} = 0.990$:
+$$P(X \ge 3) \approx 1 - \Phi\Big(\frac{2.5 - 1}{0.990}\Big) = 1 - \Phi(1.515) = 0.065.$$
+The Poisson with $\lambda = np = 1$ gives $1 - e^{-1}(1 + 1 + \tfrac12) = 0.0803$, and the exact binomial is $1 - \text{binomcdf}(2, 50, 0.02) = 0.0784$. The normal is off by 17% because the distribution is piled against 0 and strongly skewed; the Poisson, built for rare events, is within 3%.
+</Solution>
+</WorkedExample>
+
+<Callout kind="ee" title="Yields, defect counts and traffic engineering">
+- **Production planning**: the number of good die on a wafer or good units in a lot is binomial with $n$ in the hundreds or thousands, and fabs size their wafer starts by solving $np - z\sqrt{np(1-p)} \ge$ demand, a normal-approximation calculation.
+- **Statistical process control**: the $c$ chart for defects per unit uses control limits $\bar c \pm 3\sqrt{\bar c}$, and the $p$ chart for fraction defective uses $\bar p \pm 3\sqrt{\bar p(1-\bar p)/n}$. Both are the normal approximation to a Poisson or binomial count.
+- **Network buffers**: arrivals per time slot are close to Poisson, so the buffer depth for a target overflow probability is roughly $\lambda + z\sqrt{\lambda}$. The square root is why statistical multiplexing pays: doubling the traffic does not double the headroom needed.
+- **Bit error counting**: a BER tester counts errors in $n$ bits; with enough errors the count is near normal, which gives confidence intervals for the BER.
+</Callout>
+
+<Callout kind="tip" title="The three-sigma check and the skew direction">
+A stricter and more intuitive validity test than $np \ge 5$ is that $\mu \pm 3\sigma$ must fit inside the possible range $[0, n]$; algebraically this is $n > 9(1-p)/p$ and $n > 9p/(1-p)$. If the bell would spill below 0, the count is too skewed. The skewness of $\text{Bin}(n, p)$ is $(1 - 2p)/\sqrt{np(1-p)}$ and that of $\text{Poisson}(\lambda)$ is $1/\sqrt{\lambda}$, so for small $p$ or modest $\lambda$ the true right tail is **heavier** than the normal's: a limit set by the normal for a 1% overflow or false-alarm rate can actually give 1.1% to 1.5%. When the decision is safety-critical, confirm the final threshold with the exact `binomcdf` or `poisscdf`.
+</Callout>
+
+<Callout kind="warning">
+- Using the variance where the standard deviation belongs: $\sigma = \sqrt{np(1-p)}$, not $np(1-p)$; for a Poisson, $\sigma = \sqrt{\lambda}$.
+- Moving the half unit the wrong way: $P(X \ge 26)$ starts at $25.5$, and $P(X > 25)$ is the same event, so it also starts at $25.5$, not $25$ or $26.5$.
+- Forgetting the continuity correction entirely, which matters most for single values and for small $\sigma$.
+- Approximating $P(X = k)$ by $P(Y = k) = 0$ instead of the strip $k \pm 0.5$.
+- Applying the approximation when $np < 5$ or $\lambda$ is small; use the exact PMF or the Poisson approximation instead.
+- Using the continuity correction when the original variable is already continuous (for example a normal resistance value).
+</Callout>
+
+## Further reading
+
+- Penn State STAT 414, [Lesson 28: Approximations for Discrete Distributions](https://online.stat.psu.edu/stat414/Lesson28): the binomial and Poisson approximations with continuity-corrected examples and the $np \ge 5$, $n(1-p) \ge 5$ rule.
+- OpenStax, *Introductory Business Statistics 2e*, [6.3 Estimating the Binomial with the Normal Distribution](https://openstax.org/books/introductory-business-statistics-2e/pages/6-3-estimating-the-binomial-with-the-normal-distribution): the rule of thumb and how the fit depends on how close $p$ is to $0.5$.

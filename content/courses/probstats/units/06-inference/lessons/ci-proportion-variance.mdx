@@ -1,8 +1,136 @@
 ---
 id: probstats.ci-proportion-variance
 title: Confidence intervals for a proportion and a variance
-status: planned
+status: ready
 prerequisites:
   - probstats.ci-mean
-estMinutes: 25
+estMinutes: 45
+description: Build confidence intervals for a yield or defect fraction (Wald, Wilson and Agresti-Coull), size a sample for a target margin on a proportion, and use the chi-square distribution to bound a variance or standard deviation such as oscillator jitter.
+summary:
+  - label: Wald interval for p
+    tex: '\hat p \pm z_{\alpha/2}\sqrt{\frac{\hat p(1 - \hat p)}{n}},\qquad \hat p = \frac{x}{n}'
+  - label: Agresti-Coull interval
+    tex: '\tilde n = n + z_{\alpha/2}^2,\quad \tilde p = \frac{x + z_{\alpha/2}^2/2}{\tilde n},\quad \tilde p \pm z_{\alpha/2}\sqrt{\frac{\tilde p(1 - \tilde p)}{\tilde n}}'
+  - label: Wilson (score) interval
+    tex: '\frac{x + z^2/2}{n + z^2} \pm \frac{z\sqrt n}{n + z^2}\sqrt{\hat p(1 - \hat p) + \frac{z^2}{4n}},\qquad z = z_{\alpha/2}'
+  - label: Sample size for a proportion
+    tex: 'n = \left\lceil \left(\frac{z_{\alpha/2}}{E}\right)^2 p^\ast(1 - p^\ast) \right\rceil,\qquad p^\ast = \tfrac12 \text{ if unknown}'
+  - label: Chi-square interval for a variance
+    tex: '\frac{(n - 1)s^2}{\chi^2_{\alpha/2,\,n-1}} \le \sigma^2 \le \frac{(n - 1)s^2}{\chi^2_{1-\alpha/2,\,n-1}}'
+  - label: Zero failures (rule of three)
+    tex: 'x = 0:\quad p_U = 1 - 0.05^{1/n} \approx \frac{3}{n}\ \ (95\%\ \text{upper bound})'
 ---
+
+## The idea: same recipe, different pivots
+
+The interval for a mean was "estimate plus or minus (critical value) times (standard error)". The same recipe works for other parameters once you know how the estimator scatters.
+
+- **A proportion.** Test $n$ chips and count $x$ defective. $\hat p = x/n$ is a sample mean of 0/1 values, so by the CLT it is approximately normal with mean $p$ and standard deviation $\sqrt{p(1-p)/n}$. Plugging $\hat p$ into that standard deviation gives the textbook (Wald) interval. It is simple, but it behaves badly when $x$ is small or $p$ is near 0 or 1, exactly the situation of a good production line. Two small corrections (Wilson, Agresti-Coull) fix most of that.
+- **A variance.** For normal data, $(n-1)S^2/\sigma^2$ has a chi-square distribution with $n-1$ degrees of freedom, whatever $\sigma$ is. That pivot gives an interval for $\sigma^2$, and square roots give one for $\sigma$. The chi-square density is skewed, so the interval is **not** symmetric about $s^2$.
+
+<Definition term="Wald interval for a proportion">
+With $x$ successes in $n$ independent trials and $\hat p = x/n$, the approximate $100(1 - \alpha)\%$ Wald interval is
+$$\hat p \pm z_{\alpha/2}\sqrt{\frac{\hat p(1 - \hat p)}{n}}.$$
+The usual rule of thumb asks for $n\hat p \ge 10$ and $n(1 - \hat p) \ge 10$ (some texts use 5). Its half-width $E$ is the **margin of error**.
+</Definition>
+
+<Theorem name="Wilson score and Agresti-Coull intervals">
+The Wilson interval is the set of $p$ for which $\lvert \hat p - p \rvert \le z\sqrt{p(1 - p)/n}$, with the **true** $p$ in the standard error; solving that quadratic inequality gives
+$$\frac{x + z^2/2}{n + z^2} \pm \frac{z\sqrt n}{n + z^2}\sqrt{\hat p(1 - \hat p) + \frac{z^2}{4n}},\qquad z = z_{\alpha/2}.$$
+The Agresti-Coull interval keeps the Wilson center $\tilde p = (x + z^2/2)/(n + z^2)$ and uses the Wald form there: $\tilde p \pm z\sqrt{\tilde p(1 - \tilde p)/\tilde n}$ with $\tilde n = n + z^2$. At 95%, $z^2 \approx 4$: **add two successes and two failures**, then use the Wald formula. Both stay inside $[0, 1]$ (Wilson always, Agresti-Coull nearly always) and have coverage close to nominal even for small $n$.
+</Theorem>
+
+<Theorem name="Chi-square interval for a variance">
+If $X_1, \dots, X_n$ are a random sample from a **normal** population, then $(n - 1)S^2/\sigma^2 \sim \chi^2_{n-1}$. With $\chi^2_{a,\,k}$ the point with **upper-tail** area $a$,
+$$\frac{(n - 1)s^2}{\chi^2_{\alpha/2,\,n-1}} \le \sigma^2 \le \frac{(n - 1)s^2}{\chi^2_{1-\alpha/2,\,n-1}}$$
+is a $100(1 - \alpha)\%$ confidence interval for $\sigma^2$; take square roots of both ends for $\sigma$. The **larger** chi-square value gives the **lower** limit. A one-sided upper bound is $\sigma^2 \le (n - 1)s^2/\chi^2_{1-\alpha,\,n-1}$.
+</Theorem>
+
+<KeyIdea>Every interval inverts a pivot: for a proportion, use the binomial standard error at the hypothesized $p$ (Wilson) rather than at $\hat p$; for a variance, divide $(n-1)s^2$ by chi-square quantiles, which gives a lopsided interval that is honest only for normal data.</KeyIdea>
+
+## How to solve these
+
+1. **Name the parameter.** A fraction (yield, defect rate, packet loss) or a spread (variance, SD, jitter).
+2. **Proportion:** compute $\hat p = x/n$ and check $n\hat p$ and $n(1 - \hat p)$. If both are comfortably above 10, the Wald interval is fine; if not, use Wilson or Agresti-Coull. If $x = 0$, report a one-sided upper bound.
+3. **Sample size for a proportion:** solve $E = z_{\alpha/2}\sqrt{p^\ast(1 - p^\ast)/n}$ for $n$ with a planning value $p^\ast$ (a pilot estimate, or $\tfrac12$ for the worst case) and round **up**.
+4. **Variance:** check the data look normal; compute $(n - 1)s^2$; find the two chi-square points with $n - 1$ degrees of freedom; divide, putting the larger quantile under the lower limit.
+5. **SD:** take square roots of the variance limits. Report units ($\text{ps}^2$ versus ps).
+
+## Worked examples
+
+<WorkedExample title="Defect fraction on a board line: Wald versus Agresti-Coull">
+A new reflow profile is trialled on 50 boards and 2 fail inspection. Give a 95% interval for the defect fraction $p$ with the Wald and the Agresti-Coull methods.
+
+<Solution>
+**Wald.** $\hat p = 2/50 = 0.04$ and $\sqrt{0.04 \times 0.96/50} = 0.02771$, so
+$$E = 1.960 \times 0.02771 = 0.0543, \qquad 0.04 \pm 0.0543 = [-0.014,\ 0.094].$$
+A negative defect fraction is impossible, and $n\hat p = 2$ is far below 10: the Wald interval is not trustworthy here.
+
+**Agresti-Coull.** $z^2 = 3.8415$, so $\tilde n = 53.84$ and $\tilde p = (2 + 1.9207)/53.84 = 0.0728$. Then
+$$\sqrt{\frac{0.0728 \times 0.9272}{53.84}} = 0.03541,\qquad 0.0728 \pm 1.960 \times 0.03541 = [0.0034,\ 0.1422].$$
+The interval is shifted upward and is wider on the high side, which is where the uncertainty really is when only 2 failures were seen. The honest summary: the defect rate could be anywhere from about 0.3% to 14%; 50 boards cannot qualify this profile.
+</Solution>
+</WorkedExample>
+
+<WorkedExample title="How many chips to test for a yield estimate?">
+A fab wants the 95% margin of error on die yield to be at most 3 percentage points. How many dies must be tested (a) with no prior information, (b) if the yield is known to be around 90%?
+
+<Solution>
+Solve $E = z\sqrt{p^\ast(1 - p^\ast)/n}$ for $n$: $n = (z/E)^2\,p^\ast(1 - p^\ast)$.
+
+(a) Worst case $p^\ast = \tfrac12$: $n = (1.960/0.03)^2 \times 0.25 = 1067.1$, so **1068** dies.
+
+(b) $p^\ast = 0.9$: $n = (1.960/0.03)^2 \times 0.09 = 384.2$, so **385** dies.
+
+The product $p(1 - p)$ is largest at $p = \tfrac12$ (its derivative $1 - 2p$ vanishes there), so (a) is safe whatever the yield turns out to be; a good prior estimate near 0 or 1 cuts the work by almost two thirds.
+</Solution>
+</WorkedExample>
+
+<WorkedExample title="Oscillator jitter: a chi-square interval for sigma">
+The period of a crystal oscillator is measured over 10 cycles with a time-interval analyzer; the deviations from nominal have sample SD $s = 4.2$ ps. Assuming normal period jitter, find a 95% confidence interval for the RMS jitter $\sigma$.
+
+<Solution>
+Degrees of freedom $n - 1 = 9$; $(n - 1)s^2 = 9 \times 17.64 = 158.76\ \text{ps}^2$. The chi-square points with upper-tail areas 0.025 and 0.975 are $\chi^2_{0.025,9} = 19.023$ and $\chi^2_{0.975,9} = 2.700$.
+$$\frac{158.76}{19.023} = 8.35 \le \sigma^2 \le \frac{158.76}{2.700} = 58.79\ \text{ps}^2,$$
+$$2.89 \le \sigma \le 7.67\ \text{ps}.$$
+The interval is lopsided: $s = 4.2$ sits much closer to the lower limit. With only 10 cycles the upper limit is almost twice $s$; jitter specs are therefore measured over thousands of cycles.
+</Solution>
+</WorkedExample>
+
+<WorkedExample title="Zero failures in a reliability test (calculus)">
+A burn-in test runs 300 regulators and none fails. (a) Show by differentiating the log-likelihood that the MLE of the failure probability is $\hat p = x/n$, and explain why the Wald interval is useless here. (b) Find the exact 95% upper confidence bound for $p$ and compare it with $3/n$.
+
+<Solution>
+(a) The log-likelihood of $x$ failures in $n$ trials is $\ell(p) = x\ln p + (n - x)\ln(1 - p)$ plus a constant. Then
+$$\ell'(p) = \frac{x}{p} - \frac{n - x}{1 - p} = 0 \;\Rightarrow\; x(1 - p) = (n - x)p \;\Rightarrow\; \hat p = \frac{x}{n}.$$
+With $x = 0$, $\hat p = 0$ and $\sqrt{\hat p(1 - \hat p)/n} = 0$: the Wald interval is the single point $[0, 0]$, claiming certainty from a finite test.
+
+(b) The upper bound is the largest $p$ that still gives zero failures with probability at least 5%: $(1 - p_U)^{300} = 0.05$, so
+$$p_U = 1 - 0.05^{1/300} = 0.00994.$$
+Taking logs, $300\ln(1 - p_U) = \ln 0.05 = -2.996$, and $\ln(1 - p) \approx -p$ for small $p$ (the first Taylor term), so $p_U \approx 2.996/300 \approx 3/300 = 0.0100$. That is the **rule of three**: zero failures in $n$ trials gives a 95% upper bound of about $3/n$.
+</Solution>
+</WorkedExample>
+
+<Callout kind="ee" title="Yield, DPPM and jitter budgets">
+Production yield and defect rates are proportions estimated from test samples, and the interesting ones are tiny: a line running at 50 DPPM (defective parts per million) will show zero or one failure in a sample of a few thousand. That is precisely where the Wald interval collapses and Wilson, Agresti-Coull or the exact zero-failure bound are required; the rule of three is how reliability engineers quote "no failures in $n$ units". On the timing side, the random jitter of a clock or SerDes link is a standard deviation. A bit-error-rate budget scales random jitter by about 14 (for $10^{-12}$), so an uncertain $\sigma$ becomes a large uncertainty in eye margin. The chi-square interval tells you how many edges you must capture before the measured RMS jitter can be trusted to a few percent.
+</Callout>
+
+<Callout kind="tip" title="Two quick checks: the ratio test for sigma and the rule of three">
+The relative width of the chi-square interval for $\sigma$ depends only on $n$: the ratio of upper to lower limit is $\sqrt{\chi^2_{\alpha/2,n-1}/\chi^2_{1-\alpha/2,n-1}}$, about 2.65 for $n = 10$ and still 1.5 for $n = 49$ at 95%. Use it to decide in advance how many measurements a spread estimate needs. For proportions, $3/n$ is a fast sanity check on any reported upper bound after zero failures, and $1/E^2$ is the 95% worst-case sample size in one line ($z^2 \approx 4$ times $p(1-p) \le \tfrac14$): $E = 0.03$ gives about 1100.
+</Callout>
+
+<Callout kind="warning">
+- Using the Wald interval with few successes or failures (or $x = 0$): it can extend below 0 or above 1, collapse to a point, and its true coverage can be far below 95% even for moderate $n$.
+- Plugging $\hat p$ from the current sample into the sample-size formula before you have a sample; use a pilot value or $p^\ast = \tfrac12$, and round up.
+- Swapping the chi-square quantiles: dividing by the **smaller** quantile gives the **upper** limit.
+- Building a symmetric interval $s^2 \pm \dots$ for a variance; the pivot is skewed, so the interval is too.
+- Applying the chi-square interval to clearly non-normal data (heavy tails, outliers): unlike the $t$ interval, it does not become robust as $n$ grows.
+- Mixing up $\sigma^2$ and $\sigma$: take square roots of both limits, and keep units ($\text{ps}^2$ vs ps).
+</Callout>
+
+## Further reading
+
+- Penn State STAT 500, [5.3 Inference for the Population Proportion](https://online.stat.psu.edu/stat500/book/export/html/515): the normal-approximation interval, its conditions, and planning-value versus conservative sample sizes.
+- NIST/SEMATECH e-Handbook, [7.2.3.1 Confidence Limits for the Standard Deviation](https://itl.nist.gov/div898/handbook/prc/section2/prc231.htm) and [1.3.5.8 Chi-Square Test for the Variance](https://itl.nist.gov/div898/handbook/eda/section3/eda358.htm): the chi-square pivot, two- and one-sided limits for $\sigma$, and the link to the variance test.
+- L. D. Brown, T. T. Cai and A. DasGupta, [Interval Estimation for a Binomial Proportion](https://projecteuclid.org/euclid.ss/1009213286), *Statistical Science* 16 (2001): why the Wald interval's coverage is erratic even for large $n$, and why Wilson and Agresti-Coull are recommended.
+- A. Agresti and B. Coull, [Approximate Is Better than "Exact" for Interval Estimation of Binomial Proportions](https://math.unm.edu/~james/Agresti1998.pdf), *The American Statistician* (1998): the "add two successes and two failures" interval and its coverage.

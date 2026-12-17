@@ -1,10 +1,127 @@
 ---
 id: probstats.continuous-expectation
 title: Expectation, variance and moments of continuous variables
-status: planned
+status: ready
 prerequisites:
   - probstats.continuous-rvs
   - probstats.expectation-variance
   - calc2.ibp
-estMinutes: 25
+estMinutes: 50
+description: Compute the mean, the mean of a function, the variance and higher moments of a continuous random variable by integrating against its density, with integration by parts for lifetimes and the mean-square value for signal power.
+summary:
+  - label: Mean
+    tex: '\mu = E[X] = \int_{-\infty}^{\infty} x\,f(x)\,dx'
+  - label: Mean of a function (LOTUS)
+    tex: 'E[g(X)] = \int_{-\infty}^{\infty} g(x)\,f(x)\,dx'
+  - label: Variance
+    tex: '\operatorname{Var}(X) = E[(X - \mu)^2] = E[X^2] - \mu^2'
+  - label: Linear change of scale
+    tex: 'E[aX + b] = aE[X] + b,\qquad \operatorname{Var}(aX + b) = a^2\operatorname{Var}(X)'
+  - label: n-th moment
+    tex: 'E[X^n] = \int_{-\infty}^{\infty} x^n f(x)\,dx'
+  - label: Tail formula (X nonnegative)
+    tex: 'E[X] = \int_0^{\infty} \bigl(1 - F(x)\bigr)\,dx = \int_0^{\infty} R(x)\,dx'
+  - label: Gamma-type integral
+    tex: '\int_0^{\infty} t^n e^{-t/\theta}\,dt = n!\,\theta^{n+1}'
 ---
+
+## The idea: the balance point of the density
+
+For a discrete variable the mean is a weighted sum, $\sum x\,p(x)$. A continuous variable has no individual masses, only a density, so the sum becomes an integral: the slice near $x$ has probability about $f(x)\,dx$, and weighting each slice by its location gives
+$$E[X] = \int x\,f(x)\,dx.$$
+Physically this is the **center of mass** of a rod whose linear density is $f$: put a fulcrum at $E[X]$ and the density balances. A long right tail (lifetimes, surge voltages) pulls the balance point to the right of the median.
+
+The same recipe gives the average of anything computed from $X$: to average the power $V^2/R$ of a random voltage, weight $v^2/R$ by $f(v)$ and integrate. You never need the density of $V^2$ itself. The **variance** is the average squared distance from the mean, and it measures spread in squared units; its square root, the standard deviation, is back in the units of $X$.
+
+<Definition term="Expected value of a continuous random variable">
+If $X$ has density $f$ and $\int \lvert x \rvert f(x)\,dx < \infty$, the **expected value** (mean) is $\mu = E[X] = \int_{-\infty}^{\infty} x f(x)\,dx$. If the integral of $\lvert x \rvert f(x)$ diverges, $X$ has **no mean**.
+</Definition>
+
+<Theorem name="Law of the unconscious statistician (LOTUS)">
+For any function $g$ with $\int \lvert g(x) \rvert f(x)\,dx < \infty$,
+$$E[g(X)] = \int_{-\infty}^{\infty} g(x)\,f(x)\,dx.$$
+In particular the **$n$-th moment** is $E[X^n] = \int x^n f(x)\,dx$, and
+$$\operatorname{Var}(X) = E[(X - \mu)^2] = E[X^2] - \mu^2, \qquad \operatorname{Var}(aX + b) = a^2\operatorname{Var}(X).$$
+</Theorem>
+
+<Theorem name="Tail formula for nonnegative variables">
+If $X \ge 0$ with CDF $F$, then $E[X] = \int_0^{\infty} \bigl(1 - F(x)\bigr)\,dx$. For a lifetime this says the mean time to failure is the area under the reliability curve $R(t) = P(T > t)$. (Proof: integrate $\int_0^\infty x f(x)\,dx$ by parts with $u = x$, $dv = f\,dx$, $v = -(1 - F)$.)
+</Theorem>
+
+<KeyIdea>To average anything about a continuous random variable, multiply that thing by the density and integrate; the variance is just the average of the squared distance from the mean.</KeyIdea>
+
+## How to solve these
+
+1. **Write the support** and clip every integral to it.
+2. **Mean**: $\int x f(x)\,dx$. Use symmetry first: if $f$ is symmetric about $c$, then $E[X] = c$ with no integral.
+3. **Second moment**: $\int x^2 f(x)\,dx$, then $\operatorname{Var}(X) = E[X^2] - \mu^2$. Check that the result is positive.
+4. **Function of $X$**: integrate $g(x) f(x)$ directly (LOTUS); do not plug $E[X]$ into $g$.
+5. **Exponential factors** such as $t^n e^{-t/\theta}$: integrate by parts, or use $\int_0^\infty t^n e^{-t/\theta}\,dt = n!\,\theta^{n+1}$. For a lifetime given by its reliability $R(t)$, the tail formula is often faster.
+6. **Units**: $E[X]$ and $\sigma$ carry the units of $X$, the variance carries squared units.
+
+## Worked examples
+
+<WorkedExample title="Mean and spread of a normalized load">
+The peak load $X$ on a feeder, as a fraction of rating, has density $f(x) = 6x(1 - x)$ on $[0, 1]$. Find $E[X]$, $\operatorname{Var}(X)$ and $\sigma$.
+
+<Solution>
+The density is symmetric about $1/2$, so $E[X] = 1/2$. As a check, $\int_0^1 6x^2(1 - x)\,dx = 6\left(\tfrac13 - \tfrac14\right) = \tfrac12$.
+
+Second moment:
+$$E[X^2] = \int_0^1 6x^3(1 - x)\,dx = 6\left(\tfrac14 - \tfrac15\right) = \tfrac{3}{10}.$$
+Variance and standard deviation:
+$$\operatorname{Var}(X) = \tfrac{3}{10} - \tfrac14 = \tfrac{1}{20} = 0.05, \qquad \sigma = \sqrt{0.05} \approx 0.2236.$$
+A typical day's peak is about 22% of rating away from the 50% average.
+</Solution>
+</WorkedExample>
+
+<WorkedExample title="Expected lifetime by integration by parts (calculus)">
+The time to failure $T$ (hours) of a power MOSFET in a stress test has density $f(t) = \dfrac{t}{\theta^2}e^{-t/\theta}$ for $t \ge 0$, with $\theta = 500$ h. Find the mean life and its standard deviation.
+
+<Solution>
+**Mean.** $E[T] = \dfrac{1}{\theta^2}\displaystyle\int_0^\infty t^2 e^{-t/\theta}\,dt$. Integrate by parts with $u = t^2$, $dv = e^{-t/\theta}dt$, $v = -\theta e^{-t/\theta}$:
+$$\int_0^\infty t^2 e^{-t/\theta}\,dt = \Bigl[-\theta t^2 e^{-t/\theta}\Bigr]_0^\infty + 2\theta\int_0^\infty t e^{-t/\theta}\,dt.$$
+The boundary term is 0 at both ends (the exponential beats $t^2$). One more round gives $\int_0^\infty t e^{-t/\theta}\,dt = \theta^2$, so the integral is $2\theta^3$ and
+$$E[T] = \frac{2\theta^3}{\theta^2} = 2\theta = 1000\ \text{h}.$$
+**Second moment.** The same pattern ($\int_0^\infty t^n e^{-t/\theta}dt = n!\,\theta^{n+1}$) gives $E[T^2] = \dfrac{3!\,\theta^4}{\theta^2} = 6\theta^2$.
+
+**Spread.** $\operatorname{Var}(T) = 6\theta^2 - 4\theta^2 = 2\theta^2 = 500\,000\ \text{h}^2$, so $\sigma = \theta\sqrt2 \approx 707$ h. The standard deviation is 71% of the mean: lifetimes are widely scattered, which is why reliability is quoted as a probability and not just a mean.
+</Solution>
+</WorkedExample>
+
+<WorkedExample title="Mean power of a random-phase signal">
+An oscillator output is $V = A\cos\Theta$ volts, where the phase $\Theta$ at the sampling instant has density $\frac{1}{2\pi}$ on $[0, 2\pi]$. With $A = 10$ V across a $50\ \Omega$ load, find $E[V]$, the mean power $E[V^2/R]$ and the RMS voltage.
+
+<Solution>
+By LOTUS with $g(\theta) = A\cos\theta$:
+$$E[V] = \int_0^{2\pi} A\cos\theta\cdot\frac{1}{2\pi}\,d\theta = 0.$$
+For the power use $g(\theta) = A^2\cos^2\theta / R$ and $\cos^2\theta = \frac{1 + \cos 2\theta}{2}$:
+$$E\left[\frac{V^2}{R}\right] = \frac{A^2}{R}\cdot\frac{1}{2\pi}\int_0^{2\pi}\cos^2\theta\,d\theta = \frac{A^2}{2R} = \frac{100}{100} = 1\ \text{W}.$$
+RMS voltage: $\sqrt{E[V^2]} = A/\sqrt2 \approx 7.071$ V. The average of a random sample of the waveform reproduces the time-average power $A^2/(2R)$ you know from circuits. Note that $E[V]^2/R = 0$: plugging the mean into the power formula is badly wrong.
+</Solution>
+</WorkedExample>
+
+<Callout kind="ee" title="Mean square is power: DC plus AC">
+For a voltage $V$ across a resistor $R$, the average power is $E[V^2]/R$, and
+$$E[V^2] = \mu^2 + \sigma^2.$$
+The $\mu^2$ term is the **DC power** and the variance $\sigma^2$ is the **AC (fluctuation) power**. This is why noise is specified by its RMS value: for zero-mean noise, $\sigma$ *is* the RMS voltage and $\sigma^2/R$ is the noise power. The same split appears in power-supply ripple specs and in the signal-to-noise ratio of an ADC, where the quantization noise power is a variance.
+</Callout>
+
+<Callout kind="tip" title="MTTF is the area under the reliability curve">
+For any nonnegative lifetime, $E[T] = \int_0^\infty R(t)\,dt$. When a datasheet gives the reliability or CDF rather than the density, this skips both the differentiation and the integration by parts. Example: $R(t) = (1 + t)^{-2}$ gives $E[T] = \int_0^\infty (1 + t)^{-2}dt = 1$ at once. The same density has $E[T^2] = \infty$: a mean can exist while the variance does not, so always check that the moment integral converges before quoting a standard deviation.
+</Callout>
+
+<Callout kind="warning">
+- Computing $g(E[X])$ instead of $E[g(X)]$. The mean power is $E[V^2]/R$, not $E[V]^2/R$, and $E[1/R] \ne 1/E[R]$.
+- Reporting $E[X^2]$ as the variance; subtract $\mu^2$.
+- Writing $\operatorname{Var}(aX + b) = a\operatorname{Var}(X) + b$. Shifts do not change spread, and scale enters squared.
+- Integrating $x f(x)$ over the whole line when the density is zero outside its support, or forgetting the density altogether and integrating $x$ alone.
+- Dropping the boundary term in integration by parts without checking that it vanishes at both limits.
+- Quoting a variance for a heavy-tailed variable whose second-moment integral diverges.
+</Callout>
+
+## Further reading
+
+- J. Orloff and J. Bloom, [*Expectation, Variance and Standard Deviation for Continuous Random Variables*, Class 6a reading](https://ocw.mit.edu/courses/18-05-introduction-to-probability-and-statistics-spring-2022/mit18_05_s22_class06-prep-a.pdf), MIT OCW 18.05: sums become integrals, LOTUS, $E[X^2] - \mu^2$, and the exponential moments by integration by parts.
+- Penn State STAT 414, [Lesson 14: Continuous Random Variables](https://online.stat.psu.edu/stat414/lesson/14): expected value, variance and moments of continuous distributions with worked derivations.
+- NIST/SEMATECH e-Handbook of Statistical Methods, [8.1.6.1 Exponential](https://itl.nist.gov/div898/handbook/apr/section1/apr161.htm): mean time to failure as a moment of the lifetime distribution, with the reliability function alongside.

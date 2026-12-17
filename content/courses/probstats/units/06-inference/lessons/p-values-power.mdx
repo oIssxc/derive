@@ -1,8 +1,159 @@
 ---
 id: probstats.p-values-power
 title: P-values, errors, power and sample size
-status: planned
+status: ready
 prerequisites:
   - probstats.tests-mean-proportion
-estMinutes: 25
+estMinutes: 50
+description: Read a P-value for what it is (a tail probability computed assuming the null hypothesis), control the two kinds of error, compute the power and operating characteristic of a test, choose the sample size that delivers a target power, and keep false alarms in check when many tests are run.
+flags: [important-ee]
+summary:
+  - label: P-value (z test)
+    tex: 'p = P(Z \ge z_0 \mid H_0)\ \text{(upper)},\qquad p = 2\,P(Z \ge \lvert z_0 \rvert)\ \text{(two-sided)}'
+  - label: Error probabilities
+    tex: '\alpha = P(\text{reject } H_0 \mid H_0 \text{ true}),\qquad \beta = P(\text{fail to reject } H_0 \mid H_1 \text{ true})'
+  - label: Power, one-sided z test (shift delta)
+    tex: '1 - \beta = 1 - \Phi\!\left(z_{\alpha} - \frac{\lvert\delta\rvert\sqrt n}{\sigma}\right)'
+  - label: Beta, two-sided z test
+    tex: '\beta = \Phi\!\left(z_{\alpha/2} - \frac{\delta\sqrt n}{\sigma}\right) - \Phi\!\left(-z_{\alpha/2} - \frac{\delta\sqrt n}{\sigma}\right)'
+  - label: Sample size for power 1 - beta
+    tex: 'n = \left\lceil \frac{(z_{\alpha} + z_{\beta})^2\sigma^2}{\delta^2} \right\rceil\ \ (z_{\alpha/2}\ \text{if two-sided})'
+  - label: Multiple testing (m independent tests)
+    tex: 'P(\text{at least one false alarm}) = 1 - (1 - \alpha)^m,\qquad \text{Bonferroni: test each at } \alpha/m'
 ---
+
+## The idea: a detector with two ways to fail
+
+A hypothesis test is a detector. The null hypothesis $H_0$ says "nothing is there" (the process is on target, the two suppliers are the same); the data are a noisy measurement; the test sounds the alarm when the measurement lands far enough out in the tail of what $H_0$ predicts.
+
+A detector can fail in two ways. It can **false-alarm** (reject a true $H_0$: a type I error, probability $\alpha$) or it can **miss** (keep a false $H_0$: a type II error, probability $\beta$). You choose $\alpha$ when you set the threshold. You do not choose $\beta$ directly: it depends on how big the real effect is, how noisy the data are, and how much data you have. **Power** $= 1 - \beta$ is the probability the detector fires when there really is something there.
+
+<PowerExplorer />
+
+The left curve is the sampling distribution of $\bar x$ if $H_0$ is true; the right curve is the same distribution shifted by the true effect $\delta$. The rejection region is fixed by the left curve (area $\alpha$). The hatched part of the right curve that falls short of the threshold is $\beta$. Slide $\delta$ up and the curves separate; grow $n$ and both curves narrow like $\sigma/\sqrt n$; tighten $\alpha$ and the threshold moves right, trading fewer false alarms for more misses. Notice that when the true mean sits exactly on the threshold, the power is $0.5$.
+
+The **P-value** is the other side of the same picture: given the data you actually got, how far out in the $H_0$ curve is your statistic? Formally it is the probability, **computed assuming $H_0$ is true**, of a statistic at least as extreme as the one observed. Small $p$ means "data like these would be rare if $H_0$ were true". It is **not** the probability that $H_0$ is true.
+
+<Definition term="P-value">
+For a test statistic $T$ with observed value $t_0$, the P-value is $P(T \text{ at least as extreme as } t_0 \mid H_0)$: an upper tail $P(T \ge t_0)$, a lower tail $P(T \le t_0)$, or twice the smaller tail for a two-sided test. Equivalently, it is the smallest significance level at which the data would reject $H_0$. Reject at level $\alpha$ exactly when $p \le \alpha$.
+</Definition>
+
+<Definition term="Power function and operating characteristic">
+The **power function** of a test is $\pi(\mu) = P(\text{reject } H_0 \mid \text{true mean } \mu)$. At $\mu_0$ it equals $\alpha$; for alternatives it equals $1 - \beta(\mu)$. The **operating characteristic (OC) curve** plots $\beta(\mu) = 1 - \pi(\mu)$, the probability of accepting, against $\mu$. Quality engineers use OC curves to show how a test or an acceptance-sampling plan treats lots of different quality.
+</Definition>
+
+<Theorem name="Power and sample size of the z test">
+For $H_0: \mu = \mu_0$ against $H_1: \mu > \mu_0$ with known $\sigma$, the test rejects when $z_0 = (\bar x - \mu_0)/(\sigma/\sqrt n) > z_\alpha$. If the true mean is $\mu_0 + \delta$ with $\delta > 0$,
+$$1 - \beta = P\!\left(Z > z_\alpha - \frac{\delta\sqrt n}{\sigma}\right) = 1 - \Phi\!\left(z_\alpha - \frac{\delta\sqrt n}{\sigma}\right).$$
+Setting this equal to $1 - \beta$ gives $z_\alpha - \delta\sqrt n/\sigma = -z_\beta$, so the sample size needed is
+$$n = \frac{(z_\alpha + z_\beta)^2\,\sigma^2}{\delta^2},$$
+rounded up. For a two-sided test replace $z_\alpha$ by $z_{\alpha/2}$ (ignoring the far tail, which is negligible unless $\delta$ is tiny).
+</Theorem>
+
+<Theorem name="Distribution of the P-value">
+If the test statistic is continuous and $H_0$ is true, the P-value is uniformly distributed on $[0, 1]$: $P(p \le u) = u$. Under an alternative, $P(p \le \alpha)$ is the power.
+</Theorem>
+
+<KeyIdea>A P-value measures how surprising the data are if $H_0$ were true; power measures how likely the test is to notice an effect of a given size, and you buy power with sample size, which grows like $1/\delta^2$.</KeyIdea>
+
+## How to solve these
+
+1. **Write $H_0$, $H_1$ and the sidedness.** The direction of $H_1$ decides which tail the P-value and the rejection region use.
+2. **P-value:** compute the standardized statistic, then the tail probability in the direction of $H_1$ (double it for two-sided). Compare with $\alpha$ and report the number, not just "significant".
+3. **Power at a specific alternative:** find the rejection region in units of $\bar x$ (the critical value $\bar x_c$), then compute $P(\bar X \text{ in the region})$ using the **alternative** mean. The standard deviation $\sigma/\sqrt n$ is the same under both hypotheses for a mean.
+4. **Sample size:** pick $\alpha$, the smallest effect $\delta$ worth detecting, and the target power; plug into $n = (z_\alpha + z_\beta)^2\sigma^2/\delta^2$ and round up.
+5. **Many tests:** count them. If $m$ tests run at level $\alpha$, the chance of at least one false alarm is about $1 - (1 - \alpha)^m$; use $\alpha/m$ per test (Bonferroni) when every alarm is acted on.
+
+## Worked examples
+
+<WorkedExample title="A P-value for a battery capacity claim">
+A cell supplier claims mean capacity $2500$ mAh. Capacity has $\sigma = 60$ mAh from long production history. You test $n = 25$ cells and get $\bar x = 2478$ mAh. Test $H_0: \mu = 2500$ against $H_1: \mu < 2500$ and interpret the P-value.
+
+<Solution>
+The standard error is $60/\sqrt{25} = 12$ mAh, so
+$$z_0 = \frac{2478 - 2500}{12} = -1.833.$$
+The alternative points down, so the P-value is the lower tail:
+$$p = \Phi(-1.833) = 0.0334.$$
+**Reading:** if the true mean really were $2500$ mAh, a sample mean of $2478$ or lower would occur in only about 3.3% of samples of 25 cells. At $\alpha = 0.05$ we reject the claim. This does **not** say there is a 3.3% chance the supplier is right, and it says nothing about whether a 22 mAh shortfall matters for the product: that is an engineering judgment, which a confidence interval for $\mu$ supports better than a P-value.
+</Solution>
+</WorkedExample>
+
+<WorkedExample title="Power and the OC curve of the same test">
+For the battery test at $\alpha = 0.05$, find the probability of detecting a shortfall when the true mean is $2470$ mAh, and the probability of accepting the lot when the true mean is $2490$ and $2480$ mAh.
+
+<Solution>
+Reject when $z_0 < -1.645$, that is when
+$$\bar x < 2500 - 1.645 \times 12 = 2480.26 \text{ mAh}.$$
+Power is the probability of landing there when the mean is **actually** $\mu$, with the same standard error 12:
+$$\pi(2470) = \Phi\!\left(\frac{2480.26 - 2470}{12}\right) = \Phi(0.855) = 0.804, \qquad \beta = 0.196.$$
+For the OC curve (probability of **accepting**):
+
+| true mean (mAh) | $P(\text{reject})$ | $\beta$ |
+| --- | --- | --- |
+| 2500 | 0.050 | 0.950 |
+| 2490 | 0.209 | 0.791 |
+| 2480 | 0.509 | 0.491 |
+| 2470 | 0.804 | 0.196 |
+
+A 20 mAh shortfall is caught only about half the time: the true mean 2480 sits almost on the critical value $2480.26$. With 25 cells this test is good at catching big shortfalls and poor at catching small ones.
+</Solution>
+</WorkedExample>
+
+<WorkedExample title="How many cells for 95% power at a 20 mAh shortfall?">
+Same test, $\alpha = 0.05$, one-sided. How large must $n$ be so that a true mean of $2480$ mAh is detected with probability $0.95$?
+
+<Solution>
+$\delta = 20$, $z_{0.05} = 1.645$ and $z_\beta = z_{0.05} = 1.645$:
+$$n = \frac{(1.645 + 1.645)^2 \times 60^2}{20^2} = (3.290 \times 3)^2 = 97.4.$$
+Round **up** to $n = 98$ cells. Compare: 25 cells gave power 0.51 at this shortfall; quadrupling to 98 lifts it to 0.95. Halving the detectable shortfall to 10 mAh would need four times as many again.
+</Solution>
+</WorkedExample>
+
+<WorkedExample title="Why the P-value is uniform under the null (calculus)">
+For an upper-tailed $z$ test, $p = 1 - \Phi(Z)$. Show that $p \sim \text{Uniform}(0, 1)$ when $H_0$ is true, and that $P(p \le \alpha)$ is the power when the true standardized shift is $d = \delta\sqrt n/\sigma$.
+
+<Solution>
+Under $H_0$, $Z \sim N(0, 1)$. For $0 < u < 1$, the event $p \le u$ is $\Phi(Z) \ge 1 - u$, that is $Z \ge \Phi^{-1}(1 - u)$, so
+$$P(p \le u) = \int_{\Phi^{-1}(1-u)}^{\infty} \frac{e^{-z^2/2}}{\sqrt{2\pi}}\,dz = 1 - \Phi\big(\Phi^{-1}(1-u)\big) = u.$$
+A CDF equal to $u$ on $[0, 1]$ is the uniform CDF; differentiating gives density $1$. So under $H_0$ a P-value below $0.05$ happens exactly 5% of the time, no matter the sample size: that is the false-alarm rate.
+
+Under the alternative, $Z \sim N(d, 1)$, so
+$$P(p \le \alpha) = P(Z \ge z_\alpha) = \int_{z_\alpha}^{\infty} \frac{e^{-(z-d)^2/2}}{\sqrt{2\pi}}\,dz = 1 - \Phi(z_\alpha - d),$$
+which is the power formula. Under $H_1$ the P-values pile up near 0; the more power, the harder they pile.
+</Solution>
+</WorkedExample>
+
+<WorkedExample title="Twenty test channels and the false-alarm budget">
+An automated tester runs 20 independent mean-offset tests on each board, each at $\alpha = 0.05$. On a perfectly good board, what is the chance at least one test fails? What per-test level keeps that chance at most 5%?
+
+<Solution>
+On a good board every $H_0$ is true, and each test passes with probability $0.95$:
+$$P(\text{at least one false alarm}) = 1 - 0.95^{20} = 0.642.$$
+Almost two good boards in three would be flagged. Bonferroni tests each channel at $\alpha/m = 0.05/20 = 0.0025$; then $1 - (1 - 0.0025)^{20} = 0.0488 \le 0.05$. The price is power: each channel now needs $z > 2.807$ instead of $1.645$ to fail, so each channel needs more samples to catch the same offset.
+</Solution>
+</WorkedExample>
+
+<Callout kind="ee" title="Signal detection: false alarm, detection probability and the ROC">
+A receiver deciding whether a pulse is present in Gaussian noise runs exactly this test. The threshold sets the **probability of false alarm** $P_{FA} = \alpha$; the **probability of detection** $P_D$ is the power. Averaging $n$ samples of a constant amplitude $A$ in noise of RMS $\sigma$ gives $d = A\sqrt n/\sigma$, so $P_D = 1 - \Phi(z_{\alpha} - d)$: the same curve the widget draws. Plotting $P_D$ against $P_{FA}$ as the threshold moves gives the receiver operating characteristic (ROC) curve used in radar, communications and sensor design. In production test, $\alpha$ is the rate of scrapping good boards and $\beta$ is the rate of shipping bad ones, and Bonferroni-style limit tightening is why multi-channel testers guard-band per-channel limits.
+</Callout>
+
+<Callout kind="tip" title="Lehr's rule and the number 8">
+For a two-sided test at $\alpha = 0.05$ with 80% power, $(z_{0.025} + z_{0.20})^2 = (1.960 + 0.842)^2 = 7.85 \approx 8$, so a one-sample test needs about $n \approx 8\sigma^2/\delta^2$. A two-sample comparison has twice the variance of the difference, giving **about $16/\Delta^2$ per group**, where $\Delta = \delta/\sigma$ is the effect in standard deviations (Lehr's rule). Use it to sanity-check any power calculation in seconds. Another quick check: if the alternative mean sits exactly at the critical value of $\bar x$, the power must come out as $0.5$.
+</Callout>
+
+<Callout kind="warning">
+- Reading $p$ as $P(H_0 \text{ true})$, or $1 - p$ as the probability that $H_1$ is true. The P-value is computed **assuming** $H_0$.
+- Treating "not significant" as proof that $H_0$ is true. With low power a real effect is easily missed; report a confidence interval.
+- Treating "significant" as "important". With huge $n$, a trivial offset gives a tiny P-value.
+- Using the null mean instead of the alternative mean when computing power. The threshold comes from $H_0$, the probability from $H_1$.
+- Using $z_{\beta/2}$ in the sample-size formula, or $z_\alpha$ where a two-sided test needs $z_{\alpha/2}$; and rounding $n$ down.
+- Computing "observed power" from the observed effect after the fact: it is a fixed function of the P-value and adds nothing.
+- Running many tests (channels, subgroups, re-analyses) and reporting only the significant ones.
+</Callout>
+
+## Further reading
+
+- Penn State STAT 415, [Lesson 25: Power of a Statistical Test](https://online.stat.psu.edu/stat415/book/export/html/845): power functions for the z test, plots of power against the mean, and choosing $n$ for given $\alpha$ and $\beta$.
+- Penn State, [S.5 Power Analysis](https://online.stat.psu.edu/statprogram/book/export/html/532): a compact review of type I and II errors, power and the factors that drive it.
+- B. Grabowski, ["P < 0.05" Might Not Mean What You Think](https://pmc.ncbi.nlm.nih.gov/articles/PMC5017929), JNCI 2016: a short summary of the American Statistical Association's statement on P-values and the common misreadings it lists.
+- NIST/SEMATECH e-Handbook, [7.2.2.2 Sample sizes required](https://itl.nist.gov/div898/handbook/prc/section2/prc222.htm): sample-size formulas for detecting a shift with given $\alpha$ and $\beta$, one- and two-sided, and the one-step iteration when $\sigma$ must be estimated and $t$ replaces $z$.

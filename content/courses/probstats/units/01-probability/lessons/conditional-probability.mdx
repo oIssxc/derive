@@ -1,9 +1,157 @@
 ---
 id: probstats.conditional-probability
 title: Conditional probability and the multiplication rule
-status: planned
+status: ready
 prerequisites:
   - probstats.probability-axioms
   - probstats.counting
-estMinutes: 25
+estMinutes: 45
+description: Update probabilities when you learn something, chain them with the multiplication rule, and organize multi-stage experiments with tree diagrams.
+summary:
+  - label: Conditional probability
+    tex: 'P(A \mid B) = \frac{P(A \cap B)}{P(B)},\quad P(B) > 0'
+  - label: Multiplication rule
+    tex: 'P(A \cap B) = P(B)\,P(A \mid B) = P(A)\,P(B \mid A)'
+  - label: Chain rule
+    tex: 'P(A_1 \cap A_2 \cap \cdots \cap A_n) = P(A_1)\,P(A_2 \mid A_1)\cdots P(A_n \mid A_1 \cap \cdots \cap A_{n-1})'
+  - label: Complement under conditioning
+    tex: 'P(A^c \mid B) = 1 - P(A \mid B)'
+  - label: Continuous conditioning
+    tex: 'P(X \in A \mid X \in B) = \frac{\int_{A \cap B} f(x)\,dx}{\int_B f(x)\,dx}'
 ---
+
+## Shrinking the sample space
+
+You pull a chip from a reel and a quick continuity test says it is not shorted. That information changes the odds that the chip is good: some outcomes are now impossible, and the probability that was spread over them has to be redistributed over the outcomes that remain.
+
+Conditioning on an event $B$ means **$B$ becomes the new sample space**. Outcomes outside $B$ are thrown away, and the probabilities inside $B$ are rescaled so they add up to 1 again. The rescaling factor is $\frac{1}{P(B)}$.
+
+With equally likely outcomes this is just counting inside $B$: roll two dice and learn the sum is 8. Only $(2,6), (3,5), (4,4), (5,3), (6,2)$ remain, so the chance a die shows a 6 is now $\frac25$, not the unconditional $\frac{11}{36}$.
+
+<Definition term="Conditional probability">
+For events $A$ and $B$ with $P(B) > 0$, the probability of $A$ given $B$ is
+$$P(A \mid B) = \frac{P(A \cap B)}{P(B)}.$$
+For fixed $B$, the map $A \mapsto P(A \mid B)$ is itself a probability: it satisfies all three axioms, so complements, unions and every rule you already know work inside it.
+</Definition>
+
+<Theorem name="Multiplication rule (chain rule)">
+$P(A \cap B) = P(B)\,P(A \mid B) = P(A)\,P(B \mid A)$, and more generally
+$$P(A_1 \cap A_2 \cap \cdots \cap A_n) = P(A_1)\,P(A_2 \mid A_1)\,P(A_3 \mid A_1 \cap A_2)\cdots.$$
+</Theorem>
+
+The multiplication rule is the definition read backwards, and it is how you actually use conditional probability: in a multi-stage experiment you usually **know** the conditional probabilities at each stage (the second draw depends on what the first one removed) and want the probability of a whole path.
+
+<KeyIdea>Conditioning on $B$ zooms in on $B$ and rescales: $P(A \mid B)$ is the fraction of $B$'s probability that also lies in $A$, and it is almost never the same number as $P(B \mid A)$.</KeyIdea>
+
+### Tree diagrams
+
+A tree lays out a sequential experiment one stage per level. Each branch carries the probability of that step **given everything on the path so far**.
+
+- The probability of a leaf (a full path) is the **product** of the branch probabilities along it. That is the chain rule.
+- The probability of an event is the **sum** of the leaves that make it up.
+- The branches leaving any node add to 1. If they don't, a branch is missing.
+
+### Sampling without replacement
+
+Draw 2 boards from a tray of 10 in which 3 are defective. The first draw is defective with probability $\frac{3}{10}$. Given that, the tray has 9 boards with 2 defective, so the second is defective with probability $\frac29$:
+$$P(D_1 \cap D_2) = \frac{3}{10}\cdot\frac{2}{9} = \frac{1}{15}.$$
+The same answer comes from counting, $\binom32 / \binom{10}{2} = \frac{3}{45}$. The chain rule and counting always agree; the chain rule is usually faster to set up and harder to get wrong.
+
+A surprise worth knowing: **unconditionally**, the second board is defective with probability exactly $\frac{3}{10}$, the same as the first. Before you look at the first board, every position in the sequence is a random board from the tray.
+
+### The Monty Hall trap
+
+Three doors, one car. You pick door 1. The host, who **knows** where the car is and **always** opens a door with a goat that you did not pick, opens door 3. Should you switch to door 2?
+
+The trap is reasoning "two doors left, so $\frac12$ each". That treats the host's action as if it carried no information about the car beyond eliminating door 3. Follow the tree instead:
+
+- Car behind door 1 (probability $\frac13$): the host can open 2 or 3. Switching loses.
+- Car behind door 2 (probability $\frac13$): the host **must** open 3. Switching wins.
+- Car behind door 3 (probability $\frac13$): the host **must** open 2. Switching wins.
+
+Switching wins whenever your first pick was wrong, which happens with probability $\frac23$. The general lesson: the probability of what you observed depends on **how** it came to be observed. Condition on the event that actually happened ("the host opened door 3 under his rules"), not on a simplified version of it.
+
+### How to solve these
+
+1. Name the events with letters and write the target as $P(\,\cdot \mid \cdot\,)$ before computing anything. Decide which event is the condition (what you know) and which is the question.
+2. If the experiment happens in stages, draw the tree. Put on each branch the probability **given the path so far**.
+3. Multiply along paths to get intersections; add paths to get the probability of an event.
+4. Divide: $P(A \mid B) = P(A \cap B)/P(B)$.
+5. Sanity check: the answer is between 0 and 1, and $P(A \mid B) + P(A^c \mid B) = 1$.
+
+## Worked examples
+
+<WorkedExample title="Conditional probability from a table: solder joints">
+An inspection of 1000 solder joints records the process line and whether each joint passed X-ray inspection.
+
+| | Pass | Fail | Total |
+| --- | --- | --- | --- |
+| Line 1 | 576 | 24 | 600 |
+| Line 2 | 368 | 32 | 400 |
+| Total | 944 | 56 | 1000 |
+
+A joint is picked at random. Find $P(\text{Fail} \mid \text{Line 2})$ and $P(\text{Line 2} \mid \text{Fail})$.
+
+<Solution>
+Conditioning on Line 2 restricts to its row of 400 joints:
+$$P(\text{Fail} \mid \text{Line 2}) = \frac{32}{400} = 0.08.$$
+Conditioning on Fail restricts to the Fail column of 56 joints:
+$$P(\text{Line 2} \mid \text{Fail}) = \frac{32}{56} = \frac{4}{7} \approx 0.571.$$
+Same intersection (32 joints), different denominators. Line 2 makes only 40% of joints but 57% of failures, because its failure rate (8%) is double Line 1's (4%).
+</Solution>
+</WorkedExample>
+
+<WorkedExample title="Chain rule: drawing an acceptance sample">
+A lot of 25 voltage regulators contains 3 that are out of spec. An inspector draws 4 without replacement and accepts the lot only if all 4 are in spec. Find the probability the lot is accepted.
+
+<Solution>
+Let $G_i$ be "the $i$-th regulator drawn is good". By the chain rule, each factor accounts for the good parts already removed:
+$$P(G_1 G_2 G_3 G_4) = \frac{22}{25}\cdot\frac{21}{24}\cdot\frac{20}{23}\cdot\frac{19}{22} = \frac{21\cdot 20\cdot 19}{25\cdot 24\cdot 23} = \frac{7980}{13800} = \frac{133}{230} \approx 0.578.$$
+Check by counting: $\binom{22}{4}/\binom{25}{4} = 7315/12650 = 133/230$. A lot with 12% bad parts still passes this plan 58% of the time, which is why acceptance sampling plans need bigger samples than intuition suggests.
+</Solution>
+</WorkedExample>
+
+<WorkedExample title="Conditioning a continuous lifetime">
+A capacitor's lifetime $T$ (hours) has density $f(t) = \frac{2t}{10^8}e^{-t^2/10^8}$ for $t \ge 0$ (a Weibull wear-out model). Given that it has survived 5000 hours, find the probability it survives to 15000 hours.
+
+<Solution>
+The survival function is
+$$P(T > t) = \int_t^\infty \frac{2s}{10^8}e^{-s^2/10^8}\,ds = \Big[-e^{-s^2/10^8}\Big]_t^\infty = e^{-t^2/10^8}.$$
+Since the event $T > 15000$ is inside $T > 5000$, the intersection is just $T > 15000$:
+$$P(T > 15000 \mid T > 5000) = \frac{e^{-2.25}}{e^{-0.25}} = e^{-2} \approx 0.135.$$
+Compare a new capacitor: $P(T > 10000) = e^{-1} \approx 0.368$. The used one is much less likely to last another 10000 hours. This lifetime model **remembers** its age (it wears out), unlike the exponential, for which the conditional and unconditional answers would match.
+</Solution>
+</WorkedExample>
+
+<WorkedExample title="Monty Hall with the tree">
+Use the multiplication rule to compute $P(\text{car behind 2} \mid \text{host opens 3})$ when you picked door 1.
+
+<Solution>
+Leaves with "host opens 3": car behind 1 then host picks 3, probability $\frac13\cdot\frac12 = \frac16$; car behind 2 then host forced to 3, probability $\frac13\cdot 1 = \frac13$. (Car behind 3 never leads to "opens 3".) So
+$$P(\text{car 2} \mid \text{opens 3}) = \frac{1/3}{1/6 + 1/3} = \frac23.$$
+</Solution>
+</WorkedExample>
+
+<Callout kind="ee" title="Conditioning is how receivers and testers think">
+- **Burn-in and infant mortality.** Semiconductors fail early more often than later. Burn-in screens out weak parts so that the shipped population is conditioned on "survived 48 hours at high temperature", which has a lower failure rate.
+- **Packet networks.** Losses come in bursts. $P(\text{packet } n+1 \text{ lost} \mid \text{packet } n \text{ lost})$ is far larger than the average loss rate, which is why the Gilbert–Elliott channel model and interleaving in error-correcting codes exist.
+- **Acceptance sampling.** Lot acceptance plans (as in the example above) are chain-rule calculations on sampling without replacement, which leads to the hypergeometric distribution.
+</Callout>
+
+<Callout kind="tip" title="Check the unconditional answer two ways">
+When a tree gives you conditional probabilities at each stage, you can always recover an unconditional probability by summing the leaves, and that sum must match any symmetry you know. For example, in sampling without replacement the $k$-th draw has the same unconditional distribution as the first. If your tree says $P(D_2) \ne P(D_1)$, a branch is wrong.
+</Callout>
+
+<Callout kind="warning">
+- Confusing $P(A \mid B)$ with $P(B \mid A)$, often called the prosecutor's fallacy. They share a numerator but have different denominators.
+- Dividing by $P(A)$ instead of $P(B)$: the denominator is always the probability of the condition.
+- Forgetting to update the counts at each stage when sampling without replacement.
+- Branch probabilities in a tree that don't add to 1 at a node.
+- Monty Hall: treating "the host opened door 3" as if it were "door 3 happened to have a goat", which ignores the host's rules.
+</Callout>
+
+## Further reading
+
+- Orloff and Bloom, MIT OCW 18.05, [Reading 3: Conditional probability, independence and Bayes' theorem](https://ocw.mit.edu/courses/18-05-introduction-to-probability-and-statistics-spring-2022/mit18_05_s22_class03-prep.pdf): trees with precise and shorthand labels, and the point that $P(S_2) = \frac14$ for the second card even though the first draw matters.
+- MIT OCW 18.05, [Class 3 slides](https://ocw.mit.edu/courses/18-05-introduction-to-probability-and-statistics-spring-2022/resources/mit18_05_s22_lec03_pdf/): Monty Hall and board problems for practice.
+- Penn State STAT 500, [Lesson 2: Probability](https://online.stat.psu.edu/stat500/Lesson02): two-way tables and conditional probability read from rows and columns.

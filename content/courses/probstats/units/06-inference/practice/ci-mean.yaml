@@ -1,0 +1,376 @@
+topic: probstats.ci-mean
+problems:
+  - id: probstats.ci-mean.p01
+    difficulty: 1
+    statement: 'A voltage reference is measured 25 times with a meter whose noise SD is known to be $\sigma = 0.10$ V. The readings average $\bar x = 4.98$ V. Find a 95% confidence interval for the true mean reading.'
+    hints:
+      - >-
+        $\sigma$ is known, so use the $z$ interval $\bar x \pm z_{\alpha/2}\,\sigma/\sqrt n$.
+      - >-
+        $z_{0.025} = 1.960$ and $\sigma/\sqrt n = 0.10/5 = 0.02$ V.
+    steps:
+      - math: '\frac{\sigma}{\sqrt n} = \frac{0.10}{\sqrt{25}} = 0.020\ \text{V}'
+        why: Standard error of the mean; the spread of $\bar X$ shrinks by $\sqrt n$.
+        check: {type: value, expr: '0.10/sqrt(25)', value: '0.020'}
+      - math: 'E = z_{0.025}\,\frac{\sigma}{\sqrt n} = 1.960 \times 0.020 = 0.0392\ \text{V}'
+        why: Margin of error = critical value times standard error; 95% two-sided uses the point with lower-tail area 0.975.
+        check: {type: value, expr: 'zinv(0.975)*0.02', value: '0.0392', tol: 0.00005}
+      - math: '4.98 \pm 0.0392 = [4.941,\ 5.019]\ \text{V}'
+        why: Center the interval at the sample mean.
+        check: {type: value, expr: '4.98 - zinv(0.975)*0.02', value: '4.941', tol: 0.0005}
+    answer: '$[4.941,\ 5.019]$ V'
+    commonMistakes:
+      - >-
+        Dividing by $n = 25$ instead of $\sqrt{25} = 5$, which gives a margin five times too small.
+      - >-
+        Using $z = 1.645$, the 90% value, for a 95% interval.
+    verify:
+      type: multi
+      parts:
+        - {type: value, expr: '4.98 - zinv(0.975)*0.10/sqrt(25)', value: '4.941', tol: 0.0005}
+        - {type: value, expr: '4.98 + zinv(0.975)*0.10/sqrt(25)', value: '5.019', tol: 0.0005}
+
+  - id: probstats.ci-mean.p02
+    difficulty: 1
+    statement: 'Find the critical values for (a) a 90% $z$ interval, (b) a 99% $z$ interval, and (c) a 95% $t$ interval from a sample of $n = 16$.'
+    hints:
+      - >-
+        A two-sided $100(1 - \alpha)\%$ interval puts $\alpha/2$ in each tail, so you need the quantile with lower-tail probability $1 - \alpha/2$.
+      - >-
+        For (c) the degrees of freedom are $n - 1 = 15$.
+    steps:
+      - math: '\alpha = 0.10:\ z_{0.05} = \Phi^{-1}(0.95) = 1.645'
+        why: Half of the 10% goes in each tail.
+        check: {type: value, expr: 'zinv(0.95)', value: '1.645', tol: 0.0005}
+      - math: '\alpha = 0.01:\ z_{0.005} = \Phi^{-1}(0.995) = 2.576'
+        why: Half of the 1% in each tail.
+        check: {type: value, expr: 'zinv(0.995)', value: '2.576', tol: 0.0005}
+      - math: 't_{0.025,\,15} = 2.131'
+        why: $t$ quantile with lower-tail probability 0.975 and $n - 1 = 15$ degrees of freedom; it is larger than $z_{0.025} = 1.960$.
+        check: {type: value, expr: 'tinv(0.975, 15)', value: '2.131', tol: 0.0005}
+    answer: '(a) $1.645$, (b) $2.576$, (c) $2.131$'
+    commonMistakes:
+      - >-
+        Using $\Phi^{-1}(0.90) = 1.282$ for a 90% interval; that leaves all 10% in one tail.
+      - >-
+        Using 16 degrees of freedom instead of 15.
+    verify:
+      type: multi
+      parts:
+        - {type: value, expr: 'zinv(0.95)', value: '1.645', tol: 0.0005}
+        - {type: value, expr: 'zinv(0.995)', value: '2.576', tol: 0.0005}
+        - {type: value, expr: 'tinv(0.975, 15)', value: '2.131', tol: 0.0005}
+
+  - id: probstats.ci-mean.p03
+    difficulty: 1
+    statement: 'Resistance measurements on a production line have $\sigma = 2.5\ \Omega$. How many resistors must be measured so that a 95% confidence interval for the mean resistance has margin of error at most $0.5\ \Omega$?'
+    hints:
+      - >-
+        Solve $E = z_{\alpha/2}\,\sigma/\sqrt n$ for $n$.
+      - >-
+        $n \ge (1.960 \times 2.5/0.5)^2$, then round up.
+    steps:
+      - math: 'n \ge \left(\frac{z_{0.025}\,\sigma}{E}\right)^2 = \left(\frac{1.960 \times 2.5}{0.5}\right)^2 = 9.80^2 = 96.04'
+        why: Sample-size formula from setting the margin of error equal to the target.
+        check: {type: value, expr: '(zinv(0.975)*2.5/0.5)**2', value: '96.04', tol: 0.005}
+      - math: 'n = 97'
+        why: Always round **up**; 96 would give a margin slightly larger than $0.5\ \Omega$.
+        check: {type: value, expr: 'ceiling((zinv(0.975)*2.5/0.5)**2)', value: '97'}
+    answer: '$n = 97$'
+    commonMistakes:
+      - >-
+        Rounding 96.04 to 96.
+      - >-
+        Forgetting to square, giving $n = 10$.
+    verify:
+      type: value
+      expr: 'ceiling((zinv(0.975)*2.5/0.5)**2)'
+      value: '97'
+
+  - id: probstats.ci-mean.p04
+    difficulty: 2
+    statement: 'Eight resistors from a lot marked $1\ \text{k}\Omega$ measure (in $\Omega$) $1002,\ 998,\ 1005,\ 995,\ 1001,\ 1003,\ 997,\ 999$. Assuming resistance is normally distributed, find a 95% confidence interval for the lot mean.'
+    hints:
+      - >-
+        $\sigma$ is unknown, so compute $\bar x$ and $s$ and use $t$ with $n - 1 = 7$ degrees of freedom.
+      - >-
+        The deviations from the mean are $2, -2, 5, -5, 1, 3, -3, -1$; their squares sum to 78.
+    steps:
+      - math: '\bar x = \frac{8000}{8} = 1000.0\ \Omega'
+        why: Sample mean.
+        check: {type: value, expr: '(1002 + 998 + 1005 + 995 + 1001 + 1003 + 997 + 999)/8', value: '1000'}
+      - math: 's^2 = \frac{78}{7} = 11.14,\qquad s = 3.338\ \Omega'
+        why: Sample variance divides by $n - 1$.
+        check: {type: value, expr: 'sqrt(Rational(78, 7))', value: '3.338', tol: 0.0005}
+      - math: 't_{0.025,\,7} = 2.365'
+        why: $t$ critical value with 7 degrees of freedom.
+        check: {type: value, expr: 'tinv(0.975, 7)', value: '2.365', tol: 0.0005}
+      - math: 'E = 2.365 \times \frac{3.338}{\sqrt 8} = 2.791\ \Omega'
+        why: Margin = critical value times estimated standard error $s/\sqrt n$.
+        check: {type: value, expr: 'tinv(0.975, 7)*sqrt(Rational(78, 7))/sqrt(8)', value: '2.791', tol: 0.0005}
+      - math: '1000.0 \pm 2.791 = [997.21,\ 1002.79]\ \Omega'
+        why: Center at $\bar x$.
+    answer: '$[997.21,\ 1002.79]\ \Omega$'
+    commonMistakes:
+      - >-
+        Dividing the sum of squares by 8 instead of 7, which underestimates $s$.
+      - >-
+        Using $z = 1.960$ with only 8 observations.
+    verify:
+      type: multi
+      parts:
+        - {type: value, expr: '1000 - tinv(0.975, 7)*sqrt(Rational(78, 7))/sqrt(8)', value: '997.21', tol: 0.005}
+        - {type: value, expr: '1000 + tinv(0.975, 7)*sqrt(Rational(78, 7))/sqrt(8)', value: '1002.79', tol: 0.005}
+
+  - id: probstats.ci-mean.p05
+    difficulty: 2
+    statement: 'An engineer reports the interval $\bar x \pm 2\sigma/\sqrt n$ for normal data with known $\sigma$. Using the standard normal density $\varphi(z) = e^{-z^2/2}/\sqrt{2\pi}$, find its exact confidence level as an integral and evaluate it.'
+    hints:
+      - >-
+        The interval covers $\mu$ exactly when $Z = (\bar X - \mu)/(\sigma/\sqrt n)$ lies in $[-2, 2]$.
+      - >-
+        The level is $\int_{-2}^{2} \varphi(z)\,dz = 2\Phi(2) - 1$.
+    steps:
+      - math: '\lvert \bar X - \mu \rvert \le 2\sigma/\sqrt n \iff -2 \le Z \le 2'
+        why: Pivot; the coverage event is an event about the standard normal $Z$.
+      - math: 'P(-2 \le Z \le 2) = \int_{-2}^{2} \frac{e^{-z^2/2}}{\sqrt{2\pi}}\,dz'
+        why: Probability as the integral of the density over the event.
+        check: {type: definite, var: z, integrand: 'exp(-z**2/2)/sqrt(2*pi)', lower: -2, upper: 2, value: '0.9545', tol: 0.00005}
+      - math: '= 2\Phi(2) - 1 = 0.9545'
+        why: Symmetry of $\varphi$ about 0.
+        check: {type: value, expr: '2*zcdf(2) - 1', value: '0.9545', tol: 0.00005}
+    answer: '$0.9545$'
+    commonMistakes:
+      - >-
+        Computing only $\Phi(2) = 0.9772$, the one-sided probability.
+      - >-
+        Assuming "2 SE" means exactly 95%; that needs 1.960.
+    verify:
+      type: definite
+      var: z
+      integrand: 'exp(-z**2/2)/sqrt(2*pi)'
+      lower: -2
+      upper: 2
+      value: '0.9545'
+      tol: 0.00005
+
+  - id: probstats.ci-mean.p06
+    difficulty: 2
+    statement: 'To check a DMM against a $10.0000$ V reference, a technician takes 12 readings: $\bar x = 10.0042$ V, $s = 0.0060$ V. Find a 99% confidence interval for the meter''s mean reading and decide whether it shows a calibration offset at this level.'
+    hints:
+      - >-
+        Use the $t$ interval with 11 degrees of freedom; 99% needs $t_{0.005,\,11}$.
+      - >-
+        The offset is significant at the 1% level only if 10.0000 is outside the interval.
+    steps:
+      - math: 't_{0.005,\,11} = 3.106'
+        why: Quantile with lower-tail probability 0.995 and $n - 1 = 11$ degrees of freedom.
+        check: {type: value, expr: 'tinv(0.995, 11)', value: '3.106', tol: 0.0005}
+      - math: 'E = 3.106 \times \frac{0.0060}{\sqrt{12}} = 0.00538\ \text{V}'
+        why: Margin of error with the estimated standard error.
+        check: {type: value, expr: 'tinv(0.995, 11)*0.006/sqrt(12)', value: '0.00538', tol: 0.000005}
+      - math: '10.0042 \pm 0.00538 = [9.99882,\ 10.00958]\ \text{V}'
+        why: Center at $\bar x$; the reference value 10.0000 V lies inside.
+        check: {type: value, expr: '10.0042 - tinv(0.995, 11)*0.006/sqrt(12)', value: '9.99882', tol: 0.000005}
+    answer: '$[9.99882,\ 10.00958]$ V; 10.0000 V is inside, so no significant offset at the 1% level'
+    commonMistakes:
+      - >-
+        Concluding the meter is "proven accurate"; the data only fail to show an offset, and the interval allows offsets up to about $+9.6$ mV.
+      - >-
+        Using $t_{0.01,\,11}$, which gives a 98% interval.
+    verify:
+      type: multi
+      parts:
+        - {type: value, expr: '10.0042 - tinv(0.995, 11)*0.006/sqrt(12)', value: '9.99882', tol: 0.000005}
+        - {type: value, expr: '10.0042 + tinv(0.995, 11)*0.006/sqrt(12)', value: '10.00958', tol: 0.000005}
+
+  - id: probstats.ci-mean.p07
+    difficulty: 2
+    statement: 'A report gives a 95% $z$ confidence interval of $[12.32,\ 12.68]$ ms for the mean response time of a controller, based on $n = 36$ trials. Recover $\bar x$, the margin of error, and the $\sigma$ that was used. Then give the 90% interval from the same data.'
+    hints:
+      - >-
+        The midpoint is $\bar x$ and the half-width is $E = 1.960\,\sigma/6$.
+      - >-
+        The 90% interval keeps the same center and standard error, with 1.645 in place of 1.960.
+    steps:
+      - math: '\bar x = \frac{12.32 + 12.68}{2} = 12.50,\qquad E = \frac{12.68 - 12.32}{2} = 0.18'
+        why: A symmetric interval is $\bar x \pm E$.
+        check: {type: value, expr: '(12.68 - 12.32)/2', value: '0.18', tol: 0.000001}
+      - math: '\sigma = \frac{E\sqrt n}{z_{0.025}} = \frac{0.18 \times 6}{1.960} = 0.551\ \text{ms}'
+        why: Solve $E = z\sigma/\sqrt n$ for $\sigma$.
+        check: {type: value, expr: '0.18*6/zinv(0.975)', value: '0.551', tol: 0.0005}
+      - math: 'E_{90} = 1.645 \times \frac{0.551}{6} = 0.151 \;\Rightarrow\; [12.349,\ 12.651]\ \text{ms}'
+        why: Same standard error, smaller critical value; equivalently $E_{90} = 0.18 \times 1.645/1.960$.
+        check: {type: value, expr: '0.18*zinv(0.95)/zinv(0.975)', value: '0.151', tol: 0.0005}
+    answer: '$\bar x = 12.50$, $E = 0.18$, $\sigma \approx 0.551$ ms; 90% interval $[12.349,\ 12.651]$ ms'
+    commonMistakes:
+      - >-
+        Taking the full width 0.36 as the margin of error.
+      - >-
+        Thinking a lower confidence level gives a wider interval.
+    verify:
+      type: multi
+      parts:
+        - {type: value, expr: '0.18*6/zinv(0.975)', value: '0.551', tol: 0.0005}
+        - {type: value, expr: '12.5 - 0.18*zinv(0.95)/zinv(0.975)', value: '12.349', tol: 0.0005}
+        - {type: value, expr: '12.5 + 0.18*zinv(0.95)/zinv(0.975)', value: '12.651', tol: 0.0005}
+
+  - id: probstats.ci-mean.p08
+    difficulty: 2
+    statement: 'With known $\sigma$, a 95% interval from $n = 16$ observations has margin of error $0.8$ units. What is the margin of a 99% interval from $n = 64$ observations of the same process? Show that, in general, $E$ scales as $z_{\alpha/2}/\sqrt n$.'
+    hints:
+      - >-
+        $E = z_{\alpha/2}\sigma/\sqrt n$, so the ratio of two margins is the ratio of critical values times the inverse ratio of $\sqrt n$.
+      - >-
+        $E_2 = 0.8 \times (2.576/1.960) \times (4/8)$.
+    steps:
+      - math: '\frac{E_2}{E_1} = \frac{z_{0.005}}{z_{0.025}} \cdot \sqrt{\frac{n_1}{n_2}}'
+        why: $\sigma$ cancels in the ratio of the two margin formulas.
+        check: {type: equal, lhs: '(z2*sigma/sqrt(n2))/(z1*sigma/sqrt(n1))', rhs: '(z2/z1)*sqrt(n1/n2)', vars: [z1, z2, sigma, n1, n2], domain: [1, 10]}
+      - math: '= \frac{2.576}{1.960} \cdot \frac{4}{8} = 0.6571'
+        why: Quadrupling $n$ halves the margin; going from 95% to 99% multiplies it by 1.314.
+        check: {type: value, expr: 'zinv(0.995)/zinv(0.975)/2', value: '0.6571', tol: 0.00005}
+      - math: 'E_2 = 0.8 \times 0.6571 = 0.526'
+        why: Scale the old margin.
+        check: {type: value, expr: '0.8*zinv(0.995)/zinv(0.975)/2', value: '0.526', tol: 0.0005}
+    answer: '$E_2 \approx 0.526$'
+    commonMistakes:
+      - >-
+        Dividing by 4 instead of 2 when $n$ quadruples; the margin scales with $1/\sqrt n$.
+      - >-
+        Forgetting that a higher confidence level widens the interval.
+    verify:
+      type: value
+      expr: '0.8*zinv(0.995)/zinv(0.975)*sqrt(Rational(16, 64))'
+      value: '0.526'
+      tol: 0.0005
+
+  - id: probstats.ci-mean.p09
+    difficulty: 3
+    statement: 'An interval for $\mu$ (normal data, known $\sigma$) has the form $[\bar x - b\,\sigma/\sqrt n,\ \bar x - a\,\sigma/\sqrt n]$ with $\Phi(b) - \Phi(a) = 0.90$. (a) Show that $\frac{d}{dz}\Phi(z) = \varphi(z)$ for $\Phi(z) = \tfrac12\big(1 + \operatorname{erf}(z/\sqrt2)\big)$. (b) Use a Lagrange multiplier to show the shortest such interval has $a = -b$, and find its length in units of $\sigma/\sqrt n$.'
+    hints:
+      - >-
+        Minimize $b - a$ subject to $\Phi(b) - \Phi(a) = 0.90$. Set the gradients proportional.
+      - >-
+        You get $\varphi(a) = \varphi(b)$. Since $\varphi$ is even and decreasing in $\lvert z \rvert$, $a = -b$; then $2\Phi(b) - 1 = 0.90$.
+    steps:
+      - math: '\frac{d}{dz}\,\tfrac12\Big(1 + \operatorname{erf}\big(z/\sqrt2\big)\Big) = \frac{1}{\sqrt{2\pi}}e^{-z^2/2}'
+        why: Chain rule with $\frac{d}{du}\operatorname{erf}(u) = \frac{2}{\sqrt\pi}e^{-u^2}$; the CDF differentiates to the density.
+        check: {type: derivative, var: z, f: '(1 + erf(z/sqrt(2)))/2', answer: 'exp(-z**2/2)/sqrt(2*pi)', domain: [-3, 3]}
+      - math: '\nabla(b - a) = \lambda\,\nabla\big(\Phi(b) - \Phi(a)\big):\quad 1 = \lambda\varphi(b),\ \ -1 = -\lambda\varphi(a)'
+        why: Lagrange condition; the partial derivatives of the constraint are $\varphi(b)$ and $-\varphi(a)$.
+      - math: '\varphi(a) = \varphi(b),\ a < b \;\Rightarrow\; a = -b'
+        why: $\varphi$ is even and strictly decreasing in $\lvert z \rvert$, so equal heights at distinct points force opposite points.
+      - math: '2\Phi(b) - 1 = 0.90 \Rightarrow b = \Phi^{-1}(0.95) = 1.645'
+        why: Substitute $a = -b$ into the constraint.
+        check: {type: value, expr: 'zinv(0.95)', value: '1.645', tol: 0.0005}
+      - math: 'b - a = 2(1.645) = 3.290'
+        why: Length of the shortest 90% interval in units of $\sigma/\sqrt n$.
+        check: {type: value, expr: '2*zinv(0.95)', value: '3.290', tol: 0.0005}
+    answer: '$a = -b$, $b = 1.645$, length $3.290\,\sigma/\sqrt n$'
+    commonMistakes:
+      - >-
+        Assuming symmetry without proof; it relies on $\varphi$ being symmetric and unimodal, and fails for the chi-square pivot.
+      - >-
+        Using $b = \Phi^{-1}(0.90) = 1.282$, which puts all 10% in one tail.
+    verify:
+      type: multi
+      parts:
+        - {type: derivative, var: z, f: '(1 + erf(z/sqrt(2)))/2', answer: 'exp(-z**2/2)/sqrt(2*pi)', domain: [-3, 3]}
+        - {type: value, expr: '2*zinv(0.95)', value: '3.290', tol: 0.0005}
+
+  - id: probstats.ci-mean.p10
+    difficulty: 3
+    statement: 'A pilot run of 10 contact-resistance measurements gives $s = 3.2\ \text{m}\Omega$. Using $s$ as a planning value, find the smallest $n$ for which the 95% $t$ interval has (planned) margin $t_{0.025,\,n-1}\,s/\sqrt n \le 1.0\ \text{m}\Omega$. Start with the $z$ formula and iterate.'
+    hints:
+      - >-
+        The $z$ formula gives a first guess; with that $n$, replace 1.960 by $t_{0.025,\,n-1}$ and recompute.
+      - >-
+        Requirement: $n \ge (t_{0.025,\,n-1} \times 3.2)^2$. Test the candidate and the integer below it.
+    steps:
+      - math: 'n_0 = \left(\frac{1.960 \times 3.2}{1.0}\right)^2 = 39.3 \to 40'
+        why: First pass with the normal critical value.
+        check: {type: value, expr: '(zinv(0.975)*3.2)**2', value: '39.3', tol: 0.05}
+      - math: 'n = 40:\ (t_{0.025,\,39} \times 3.2)^2 = (2.0227 \times 3.2)^2 = 41.9 > 40'
+        why: The $t$ value for 39 df is larger than 1.960, so 40 is not enough.
+        check: {type: value, expr: '(tinv(0.975, 39)*3.2)**2', value: '41.9', tol: 0.05}
+      - math: 'n = 42:\ (t_{0.025,\,41} \times 3.2)^2 = (2.0195 \times 3.2)^2 = 41.76 \le 42'
+        why: The requirement now holds.
+        check: {type: value, expr: '(tinv(0.975, 41)*3.2)**2', value: '41.76', tol: 0.005}
+      - math: 'n = 41:\ (t_{0.025,\,40} \times 3.2)^2 = 41.83 > 41'
+        why: Check the integer below; it fails, so 42 is the smallest.
+        check: {type: value, expr: '(tinv(0.975, 40)*3.2)**2', value: '41.83', tol: 0.005}
+    answer: '$n = 42$'
+    commonMistakes:
+      - >-
+        Stopping at the $z$ answer 40, which gives an interval slightly wider than planned.
+      - >-
+        Using the pilot's 9 degrees of freedom ($t = 2.262$), which grossly overstates the required $n$ (53).
+    verify:
+      type: multi
+      parts:
+        - {type: value, expr: 'ceiling((tinv(0.975, 41)*3.2)**2)', value: '42'}
+        - {type: value, expr: 'ceiling((tinv(0.975, 40)*3.2)**2)', value: '42'}
+
+  - id: probstats.ci-mean.p11
+    difficulty: 3
+    statement: 'A sensor datasheet claims noise $\sigma = 0.20$ mV, but the true noise is $\sigma = 0.30$ mV. An engineer averages $n$ readings and reports the "95%" $z$ interval $\bar x \pm 1.960 \times 0.20/\sqrt n$. Find the actual coverage probability, and the confidence level the engineer should have used to get 95% coverage.'
+    hints:
+      - >-
+        The interval covers $\mu$ when $\lvert \bar X - \mu \rvert \le 1.960 \times 0.20/\sqrt n$. Standardize with the **true** SD $0.30/\sqrt n$.
+      - >-
+        Coverage $= P(\lvert Z \rvert \le 1.960 \times 0.20/0.30) = 2\Phi(1.307) - 1$; $n$ cancels.
+    steps:
+      - math: 'P\!\left(\lvert Z \rvert \le \frac{1.960 \times 0.20}{0.30}\right) = P(\lvert Z \rvert \le 1.307)'
+        why: Divide the half-width by the true standard error; $\sqrt n$ cancels, so the shortfall does not go away with more data.
+        check: {type: value, expr: 'zinv(0.975)*0.2/0.3', value: '1.307', tol: 0.0005}
+      - math: '= 2\Phi(1.307) - 1 = 0.809'
+        why: Symmetric two-sided normal probability.
+        check: {type: value, expr: '2*zcdf(zinv(0.975)*0.2/0.3) - 1', value: '0.809', tol: 0.0005}
+      - math: 'z^\ast \times 0.20 = 1.960 \times 0.30 \Rightarrow z^\ast = 2.940,\quad \text{level} = 2\Phi(2.940) - 1 = 0.9967'
+        why: To get 95% coverage the half-width must be $1.960 \times 0.30/\sqrt n$; with the wrong $\sigma$ this means a nominal level of about 99.67%.
+        check: {type: value, expr: '2*zcdf(zinv(0.975)*0.3/0.2) - 1', value: '0.9967', tol: 0.00005}
+    answer: '$P(\text{cover}) \approx 0.809$; nominal level needed $\approx 99.67\%$'
+    commonMistakes:
+      - >-
+        Expecting a larger $n$ to fix the coverage; the ratio of assumed to true SD is the same at every $n$.
+      - >-
+        Standardizing with the assumed $\sigma$, which just returns 95%.
+    verify:
+      type: multi
+      parts:
+        - {type: value, expr: '2*zcdf(zinv(0.975)*0.2/0.3) - 1', value: '0.809', tol: 0.0005}
+        - {type: value, expr: '2*zcdf(zinv(0.975)*0.3/0.2) - 1', value: '0.9967', tol: 0.00005}
+
+  - id: probstats.ci-mean.p12
+    difficulty: 3
+    statement: 'A qualification spec says the mean leakage current of a capacitor lot must be below $50$ nA. A sample of 20 parts gives $\bar x = 48.3$ nA and $s = 6.1$ nA. (a) Find the 95% one-sided upper confidence bound for $\mu$. Can the lot be certified? (b) If $\bar x$ and $s$ stayed the same, roughly how many parts (use $z$) would make the bound fall below 50 nA?'
+    hints:
+      - >-
+        A one-sided 95% upper bound puts all 5% in one tail: $\bar x + t_{0.05,\,n-1}\,s/\sqrt n$.
+      - >-
+        For (b) solve $1.645 \times 6.1/\sqrt n < 50 - 48.3 = 1.7$ for $n$.
+    steps:
+      - math: 't_{0.05,\,19} = 1.729'
+        why: One-sided bound, so the quantile has lower-tail probability 0.95, with 19 df.
+        check: {type: value, expr: 'tinv(0.95, 19)', value: '1.729', tol: 0.0005}
+      - math: 'U = 48.3 + 1.729 \times \frac{6.1}{\sqrt{20}} = 48.3 + 2.359 = 50.66\ \text{nA}'
+        why: The bound exceeds 50 nA, so the data do not demonstrate compliance at 95% confidence.
+        check: {type: value, expr: '48.3 + tinv(0.95, 19)*6.1/sqrt(20)', value: '50.66', tol: 0.005}
+      - math: '\sqrt n > \frac{1.645 \times 6.1}{1.7} = 5.902 \Rightarrow n > 34.84'
+        why: Solve the margin condition for $n$; the $z$ value is a planning approximation for large $n$.
+        check: {type: value, expr: '(zinv(0.95)*6.1/1.7)**2', value: '34.84', tol: 0.005}
+      - math: 'n = 35'
+        why: Round up.
+        check: {type: value, expr: 'ceiling((zinv(0.95)*6.1/1.7)**2)', value: '35'}
+    answer: '(a) $U \approx 50.66$ nA, not certified; (b) about $n = 35$'
+    commonMistakes:
+      - >-
+        Using $t_{0.025}$ (a two-sided value) for a one-sided bound, which is unnecessarily conservative.
+      - >-
+        Certifying because $\bar x = 48.3 < 50$; the sample mean alone ignores sampling error.
+    verify:
+      type: multi
+      parts:
+        - {type: value, expr: '48.3 + tinv(0.95, 19)*6.1/sqrt(20)', value: '50.66', tol: 0.005}
+        - {type: value, expr: 'ceiling((zinv(0.95)*6.1/1.7)**2)', value: '35'}

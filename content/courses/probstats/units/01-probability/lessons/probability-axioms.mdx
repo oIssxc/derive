@@ -1,8 +1,159 @@
 ---
 id: probstats.probability-axioms
 title: Probability axioms and rules
-status: planned
+status: ready
 prerequisites:
   - probstats.sample-spaces-events
-estMinutes: 25
+estMinutes: 45
+description: Build every probability rule you will use, complement, addition and inclusion-exclusion, from three short axioms, and apply them to equally likely outcomes, relative frequencies and continuous sample spaces.
+flags: [important-ee]
+summary:
+  - label: Kolmogorov axioms
+    tex: 'P(A) \ge 0,\quad P(S) = 1,\quad P\Big(\bigcup_i A_i\Big) = \sum_i P(A_i)\ \text{for disjoint } A_i'
+  - label: Complement rule
+    tex: 'P(A^{c}) = 1 - P(A)'
+  - label: Addition rule
+    tex: 'P(A \cup B) = P(A) + P(B) - P(A \cap B)'
+  - label: Inclusion-exclusion (3 events)
+    tex: 'P(A\cup B\cup C) = \textstyle\sum P(A) - \sum P(A\cap B) + P(A\cap B\cap C)'
+  - label: Equally likely outcomes
+    tex: 'P(A) = \dfrac{\lvert A \rvert}{\lvert S \rvert}'
+  - label: Continuous sample space (density f)
+    tex: 'P(A) = \int_A f(x)\,dx,\qquad \int_S f(x)\,dx = 1'
+  - label: Union (Boole) bound
+    tex: 'P\Big(\bigcup_i A_i\Big) \le \sum_i P(A_i)'
 ---
+
+## The idea: probability is a way of spreading one unit of mass
+
+Think of probability as one kilogram of sand spread over the sample space. An event's probability is how much sand lies on it. Sand can't be negative, there is exactly one kilogram in total, and if two regions don't overlap, the sand on their union is the sand on one plus the sand on the other. That is the whole theory. Andrey Kolmogorov wrote these three facts down as axioms in 1933, and every rule in this course, from the complement rule to the central limit theorem, follows from them.
+
+Where the sand comes from is a separate question. Three sources are common:
+
+- **Equally likely outcomes** (a fair die, a random sample from a lot): spread the sand evenly over a finite $S$, so $P(A) = \lvert A \rvert / \lvert S \rvert$.
+- **Relative frequency**: repeat the experiment $n$ times and use the fraction $n_A / n$ of trials in which $A$ happened. As $n$ grows, this fraction settles down (the law of large numbers), and its limit is what we mean by $P(A)$ in engineering practice. Relative frequencies automatically obey the axioms: they are nonnegative, the fraction for $S$ is 1, and counts of disjoint events add.
+- **A density on a continuous $S$**: spread the sand with a height $f(x) \ge 0$ and compute $P(A) = \int_A f(x)\,dx$. A uniform density turns probability into a share of length or area.
+
+<Definition term="Probability (Kolmogorov axioms)">
+A probability on a sample space $S$ assigns to each event $A$ a number $P(A)$ such that
+
+1. $P(A) \ge 0$ for every event $A$;
+2. $P(S) = 1$;
+3. if $A_1, A_2, \dots$ are mutually exclusive ($A_i \cap A_j = \varnothing$ for $i \ne j$), then $P(A_1 \cup A_2 \cup \cdots) = P(A_1) + P(A_2) + \cdots$.
+</Definition>
+
+<KeyIdea>Every probability rule is a consequence of three axioms: nothing is negative, the total is 1, and disjoint pieces add. When a rule looks unfamiliar, split the event into disjoint pieces and add.</KeyIdea>
+
+## The rules you get for free
+
+Each rule below is proved by cutting events into disjoint pieces and using axiom 3.
+
+<Theorem name="Complement rule">
+$P(A^c) = 1 - P(A)$. In particular $P(\varnothing) = 0$.
+
+*Proof.* $A$ and $A^c$ are disjoint and their union is $S$, so $P(A) + P(A^c) = P(S) = 1$.
+</Theorem>
+
+<Theorem name="Monotonicity">
+If $A \subseteq B$ then $P(A) \le P(B)$, and always $0 \le P(A) \le 1$.
+
+*Proof.* $B = A \cup (B \cap A^c)$, a disjoint union, so $P(B) = P(A) + P(B \cap A^c) \ge P(A)$.
+</Theorem>
+
+<Theorem name="Addition rule">
+For any events $A$ and $B$,
+$$P(A \cup B) = P(A) + P(B) - P(A \cap B).$$
+If $A$ and $B$ are mutually exclusive, $P(A \cup B) = P(A) + P(B)$.
+
+*Proof.* Split $A \cup B$ into the disjoint pieces $A \cap B^c$, $A \cap B$, $A^c \cap B$. Adding $P(A)$ and $P(B)$ counts the middle piece twice.
+</Theorem>
+
+<Theorem name="Inclusion-exclusion">
+For three events,
+$$P(A\cup B\cup C) = P(A) + P(B) + P(C) - P(A \cap B) - P(A \cap C) - P(B \cap C) + P(A \cap B \cap C).$$
+For $n$ events, add the single probabilities, subtract the pairs, add the triples, and so on with alternating signs. Stopping early gives bounds: the first sum alone is the **union (Boole) bound** $P\left(\bigcup A_i\right) \le \sum P(A_i)$, and subtracting the pairs gives a lower bound (Bonferroni).
+</Theorem>
+
+## How to solve these
+
+1. **Name the events** and write the question in set language: "at least one" is a union, "neither" is $(A \cup B)^c$, "exactly one" is $(A \cap B^c) \cup (A^c \cap B)$.
+2. **If "at least one" looks hard, use the complement**: $P(\text{at least one}) = 1 - P(\text{none})$.
+3. **For a union of overlapping events**, use the addition rule or inclusion-exclusion; for disjoint events, just add.
+4. **For two or three events with given overlaps**, a Venn diagram filled with probabilities from the center outward answers every "exactly", "only" and "neither" question.
+5. **Sanity-check every number**: each probability is in $[0, 1]$, $P(A \cap B) \le \min(P(A), P(B))$ and $P(A \cup B) \ge \max(P(A), P(B))$.
+
+## Worked examples
+
+<WorkedExample title="Two defect types on a circuit board">
+In a long production run, 6% of boards have a solder defect ($A$), 4% have a wrong or missing component ($B$), and 1.5% have both. Find the probability that a board has (a) at least one defect, (b) exactly one defect, (c) no defect.
+
+<Solution>
+(a) Addition rule:
+$$P(A \cup B) = 0.06 + 0.04 - 0.015 = 0.085.$$
+(b) "Exactly one" is the union minus the overlap: $0.085 - 0.015 = 0.07$. Equivalently $P(A) + P(B) - 2P(A \cap B) = 0.10 - 0.03 = 0.07$.
+
+(c) Complement of the union (De Morgan):
+$$P(A^c \cap B^c) = 1 - 0.085 = 0.915.$$
+Fill a Venn diagram to check: $0.045$ only $A$, $0.015$ both, $0.025$ only $B$, $0.915$ outside, which add to 1.
+</Solution>
+</WorkedExample>
+
+<WorkedExample title="Probability on a continuous sample space: time to failure">
+The time to failure $T$ (in years) of a power supply is modeled on $S = [0, \infty)$ by the density $f(t) = 0.5\,e^{-0.5t}$, so $P(A) = \int_A f(t)\,dt$. Check axiom 2, then find $P(T > 2)$ and $P(1 < T \le 3)$.
+
+<Solution>
+Axiom 2: the total mass is
+$$\int_0^\infty 0.5\,e^{-0.5t}\,dt = \left[-e^{-0.5t}\right]_0^\infty = 0 - (-1) = 1.$$
+Axiom 1 holds because $f(t) \ge 0$, and axiom 3 holds because integrals over disjoint intervals add.
+
+$$P(T > 2) = \int_2^\infty 0.5\,e^{-0.5t}\,dt = e^{-1} \approx 0.3679.$$
+$$P(1 < T \le 3) = \int_1^3 0.5\,e^{-0.5t}\,dt = e^{-0.5} - e^{-1.5} \approx 0.6065 - 0.2231 = 0.3834.$$
+The complement rule gives $P(T \le 2) = 1 - e^{-1} \approx 0.632$: about 63% of these supplies fail within two years. Notice that $P(T = 2) = \int_2^2 f = 0$: in a continuous sample space single points carry no probability, so $<$ and $\le$ give the same answers.
+</Solution>
+</WorkedExample>
+
+<WorkedExample title="Three fault types and the union bound">
+A sensor module can show drift ($A$), excess noise ($B$) or offset error ($C$). From field data, $P(A) = 0.10$, $P(B) = 0.08$, $P(C) = 0.05$, $P(A\cap B) = 0.03$, $P(A\cap C) = 0.02$, $P(B\cap C) = 0.01$ and $P(A\cap B\cap C) = 0.005$. Find the probability that a module has at least one fault, and compare it with the union bound.
+
+<Solution>
+Inclusion-exclusion:
+$$P(A\cup B\cup C) = (0.10 + 0.08 + 0.05) - (0.03 + 0.02 + 0.01) + 0.005 = 0.23 - 0.06 + 0.005 = 0.175.$$
+The union bound gives $0.23$, an overestimate by about a third here because the faults overlap a lot. The Bonferroni lower bound $0.23 - 0.06 = 0.17$ is already close. So $0.17 \le P \le 0.23$ before you even know the triple overlap.
+</Solution>
+</WorkedExample>
+
+<WorkedExample title="Equally likely outcomes: cables plugged in at random">
+A technician plugs 4 labeled cables into 4 labeled ports in a random order, all $4! = 24$ arrangements equally likely. What is the probability that no cable is in its own port?
+
+<Solution>
+Let $A_i$ = "cable $i$ is in its own port". The answer is $1 - P(A_1 \cup \cdots \cup A_4)$.
+
+Fixing one cable leaves $3!$ arrangements, so $P(A_i) = \frac{3!}{4!} = \frac14$. Fixing two leaves $2!$, so $P(A_i \cap A_j) = \frac{2}{24} = \frac1{12}$; three: $\frac1{24}$; four: $\frac1{24}$. With $\binom4k$ terms at level $k$:
+$$P\Big(\bigcup A_i\Big) = 4\cdot\tfrac14 - 6\cdot\tfrac1{12} + 4\cdot\tfrac1{24} - 1\cdot\tfrac1{24} = 1 - \tfrac12 + \tfrac16 - \tfrac1{24} = \tfrac{15}{24}.$$
+So $P(\text{no match}) = 1 - \frac{15}{24} = \frac{9}{24} = \frac38$. Each level of the sum equals $\frac{1}{k!}$, so for $n$ cables the answer is $\sum_{k=0}^{n} \frac{(-1)^k}{k!}$, which approaches $e^{-1} \approx 0.368$ very quickly.
+</Solution>
+</WorkedExample>
+
+<Callout kind="ee" title="The union bound in reliability and communications">
+The union bound is the workhorse of EE reliability and error analysis because it needs no knowledge of how events overlap. A board with 2000 solder joints, each failing during qualification with probability $10^{-5}$, fails with probability at most $2000 \times 10^{-5} = 0.02$, whatever the correlations. In digital communications, the probability that a receiver picks the wrong symbol out of $M$ is bounded by summing the pairwise error probabilities, which is how symbol error rates of QAM and PSK constellations are estimated. And every "bit error rate" quoted on a datasheet is a relative frequency: errors counted over a very large number of transmitted bits.
+</Callout>
+
+<Callout kind="tip" title="A quick consistency test for given probabilities">
+Before using probabilities someone hands you, check they can exist. From $P(A \cup B) \le 1$ you get $P(A \cap B) \ge P(A) + P(B) - 1$, and from monotonicity $P(A \cap B) \le \min(P(A), P(B))$. So if a report says $P(A) = 0.7$, $P(B) = 0.6$ and $P(A \cap B) = 0.2$, the numbers are impossible: the overlap must be at least $0.3$. In a Venn diagram, every region you fill in must come out nonnegative; a negative region means the data are inconsistent.
+</Callout>
+
+<Callout kind="warning">
+- Adding $P(A) + P(B)$ for events that can happen together; subtract $P(A \cap B)$ unless they are mutually exclusive.
+- Using $\lvert A\rvert / \lvert S\rvert$ when outcomes are not equally likely (for example the sums 2 to 12 of two dice).
+- Confusing mutually exclusive with independent: two disjoint events with positive probabilities are strongly dependent, since one happening rules out the other.
+- Forgetting the triple term in inclusion-exclusion, or adding it with the wrong sign.
+- For a density, forgetting to check that it integrates to 1, or treating $f(x)$ itself as a probability (it can exceed 1).
+- Treating a relative frequency from a small number of trials as the exact probability.
+</Callout>
+
+## Further reading
+
+- J. Orloff and J. Bloom, [*Probability: Terminology and Examples*, Reading 2](https://ocw.mit.edu/courses/18-05-introduction-to-probability-and-statistics-spring-2022/resources/mit18_05_s22_class02-prep_pdf/), MIT OCW 18.05: probability functions, the rules derived from the axioms, and short worked examples.
+- OpenStax, [*Introductory Statistics*, 3.3 Two Basic Rules of Probability](https://openstax.org/books/introductory-statistics/pages/3-3-two-basic-rules-of-probability): the addition and complement rules with many applied exercises.
+- MIT RES.6-012, [*Probability Axioms*](https://www.ocw.mit.edu/courses/res-6-012-introduction-to-probability-spring-2018/resources/probability-axioms): Tsitsiklis's lecture on the axioms and the properties that follow from them, including the union bound.
+- Penn State STAT 414, [Lesson 2: Properties of Probability](https://online.stat.psu.edu/stat414/Lesson02): proofs of the complement, addition and inclusion-exclusion rules from the axioms.

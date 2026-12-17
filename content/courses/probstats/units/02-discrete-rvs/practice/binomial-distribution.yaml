@@ -1,0 +1,364 @@
+topic: probstats.binomial-distribution
+problems:
+  - id: probstats.binomial-distribution.p01
+    difficulty: 1
+    statement: 'A 10-bit control word is sent over a channel that flips each bit independently with probability $0.05$. Find the probability that exactly one bit is in error.'
+    hints:
+      - >-
+        The number of flipped bits is binomial with $n = 10$, $p = 0.05$.
+      - >-
+        $P(X = 1) = \binom{10}{1}(0.05)^1(0.95)^9$.
+    steps:
+      - math: 'X \sim \text{Bin}(10,\ 0.05)'
+        why: Fixed number of trials (bits), independent, same flip probability for each.
+      - math: '(0.95)^9 \approx 0.6302'
+        why: The nine correct bits, multiplied by independence.
+        check: {type: value, expr: '0.95**9', value: '0.6302', tol: 0.00005}
+      - math: 'P(X = 1) = 10(0.05)(0.6302) \approx 0.3151'
+        why: Binomial PMF; the factor $\binom{10}{1} = 10$ counts which bit is wrong.
+        expr: 'binompmf(1, 10, 0.05)'
+    answer: '$\approx 0.3151$'
+    commonMistakes:
+      - >-
+        Leaving out the factor 10 and computing $0.05(0.95)^9 \approx 0.0315$, the chance that one specific bit is the bad one.
+    verify:
+      type: value
+      expr: 'binompmf(1, 10, 0.05)'
+      value: '0.3151'
+      tol: 0.00005
+
+  - id: probstats.binomial-distribution.p02
+    difficulty: 1
+    statement: 'A reel of 50 capacitors comes from a process with a 4% defect rate, defects independent. Find the mean and standard deviation of the number of defective capacitors on the reel.'
+    hints:
+      - >-
+        Binomial with $n = 50$, $p = 0.04$: use $np$ and $\sqrt{np(1-p)}$.
+      - >-
+        $np(1-p) = 50(0.04)(0.96)$.
+    steps:
+      - math: 'E[X] = np = 50(0.04) = 2'
+        why: Mean of a binomial, a sum of 50 Bernoulli indicators.
+        check: {type: value, expr: '50*0.04', value: '2'}
+      - math: '\operatorname{Var}(X) = 50(0.04)(0.96) = 1.92'
+        why: Independent indicators, so the variances $p(1-p)$ add.
+        check: {type: value, expr: '50*0.04*0.96', value: '1.92'}
+      - math: '\sigma = \sqrt{1.92} \approx 1.386'
+        why: The standard deviation is the square root of the variance.
+        check: {type: value, expr: 'sqrt(1.92)', value: '1.386', tol: 0.0005}
+    answer: '$E[X] = 2$, $\sigma \approx 1.386$'
+    commonMistakes:
+      - >-
+        Reporting $1.92$ as the standard deviation.
+      - >-
+        Using $\sqrt{np} = \sqrt2$, which drops the factor $1 - p$.
+    verify:
+      type: multi
+      parts:
+        - {type: value, expr: '50*0.04', value: '2'}
+        - {type: value, expr: 'sqrt(50*0.04*0.96)', value: '1.386', tol: 0.0005}
+
+  - id: probstats.binomial-distribution.p03
+    difficulty: 1
+    statement: 'A sensor module has 12 identical solder joints, each of which fails independently with probability $0.02$. The module works only if every joint is good. Find the probability that the module works.'
+    hints:
+      - >-
+        The number of failed joints is $\text{Bin}(12, 0.02)$; the module works when it is 0.
+      - >-
+        $P(X = 0) = (0.98)^{12}$.
+    steps:
+      - math: 'P(X = 0) = \binom{12}{0}(0.02)^0(0.98)^{12}'
+        why: Binomial PMF at $k = 0$; only one sequence has no failures.
+      - math: '= 0.98^{12} \approx 0.7847'
+        why: Evaluate. Note how 12 small risks add up to about a 22% failure chance.
+        expr: '0.98**12'
+    answer: '$\approx 0.7847$'
+    commonMistakes:
+      - >-
+        Computing $1 - 12(0.02) = 0.76$; adding the failure probabilities overcounts boards with two or more failures.
+    verify:
+      type: value
+      expr: 'binompmf(0, 12, 0.02)'
+      value: '0.7847'
+      tol: 0.00005
+
+  - id: probstats.binomial-distribution.p04
+    difficulty: 2
+    statement: 'A wafer has 25 die, each good with probability $0.85$, independently. The wafer is shipped to the premium line only if at least 22 die are good. Find the probability that a wafer qualifies.'
+    hints:
+      - >-
+        $X \sim \text{Bin}(25, 0.85)$ counts good die; you need $P(X \ge 22)$.
+      - >-
+        Add the four terms $k = 22, 23, 24, 25$, or use $1 - P(X \le 21)$.
+    steps:
+      - math: 'P(X = 22) = \binom{25}{22}(0.85)^{22}(0.15)^3 \approx 0.2174'
+        why: Binomial PMF; $\binom{25}{22} = \binom{25}{3} = 2300$.
+        check: {type: value, expr: 'binompmf(22, 25, 0.85)', value: '0.2174', tol: 0.00005}
+      - math: 'P(X = 23) \approx 0.1607,\quad P(X = 24) \approx 0.0759,\quad P(X = 25) \approx 0.0172'
+        why: The remaining terms of the upper tail.
+        check: {type: value, expr: 'binompmf(23, 25, 0.85) + binompmf(24, 25, 0.85) + binompmf(25, 25, 0.85)', value: '0.2537', tol: 0.00005}
+      - math: 'P(X \ge 22) \approx 0.2174 + 0.2537 = 0.4711'
+        why: Disjoint values add. Equivalently $1 - \text{binomcdf}(21, 25, 0.85)$.
+        expr: '1 - binomcdf(21, 25, 0.85)'
+    answer: '$P(X \ge 22) \approx 0.4711$'
+    commonMistakes:
+      - >-
+        Computing $1 - P(X \le 22)$, which leaves out the term $k = 22$.
+      - >-
+        Using $p = 0.15$ while counting good die.
+    verify:
+      type: value
+      expr: '1 - binomcdf(21, 25, 0.85)'
+      value: '0.4711'
+      tol: 0.00005
+
+  - id: probstats.binomial-distribution.p05
+    difficulty: 2
+    statement: 'A triple-modular-redundant controller works if at least 2 of its 3 independent modules work. (a) Show that the system reliability is $R(r) = 3r^2 - 2r^3$, where $r$ is the reliability of one module. (b) Evaluate it for $r = 0.9$.'
+    hints:
+      - >-
+        The number of working modules is $\text{Bin}(3, r)$. You need $P(X = 2) + P(X = 3)$.
+      - >-
+        $P(X = 2) = 3r^2(1 - r)$ and $P(X = 3) = r^3$.
+    steps:
+      - math: 'R = \binom32 r^2(1 - r) + \binom33 r^3 = 3r^2 - 3r^3 + r^3 = 3r^2 - 2r^3'
+        why: Binomial PMF summed over the working states $k = 2, 3$.
+        check: {type: equal, lhs: 'binomial(3, 2)*r**2*(1 - r) + r**3', rhs: '3*r**2 - 2*r**3', vars: [r], domain: [0, 1]}
+      - math: 'R(0.9) = 3(0.81) - 2(0.729) = 2.43 - 1.458 = 0.972'
+        why: Substitute. Failure probability falls from $0.1$ to $0.028$.
+        check: {type: value, expr: '3*0.9**2 - 2*0.9**3', value: '0.972'}
+    answer: '(a) $R = 3r^2 - 2r^3$; (b) $0.972$'
+    commonMistakes:
+      - >-
+        Using only $P(X = 2)$; the system also works when all three modules do.
+      - >-
+        Writing $P(X = 2) = r^2(1 - r)$, missing the 3 ways to choose the failed module.
+    verify:
+      type: multi
+      parts:
+        - {type: equal, lhs: 'binomial(3, 2)*r**2*(1 - r) + binomial(3, 3)*r**3', rhs: '3*r**2 - 2*r**3', vars: [r], domain: [0, 1]}
+        - {type: value, expr: '1 - binomcdf(1, 3, 0.9)', value: '0.972'}
+
+  - id: probstats.binomial-distribution.p06
+    difficulty: 2
+    statement: 'A 200-bit sensor packet crosses a link with bit error rate $0.002$, errors independent. The packet uses a Hamming-style code that corrects any single bit error. Find the probability that the packet is decoded correctly, and compare it with the uncoded probability of zero errors.'
+    hints:
+      - >-
+        Decoding succeeds when the number of bit errors $X \sim \text{Bin}(200, 0.002)$ is at most 1.
+      - >-
+        $P(X \le 1) = (0.998)^{200} + 200(0.002)(0.998)^{199}$.
+    steps:
+      - math: 'P(X = 0) = 0.998^{200} \approx 0.6701'
+        why: Binomial PMF at 0; this is the uncoded success probability.
+        check: {type: value, expr: 'binompmf(0, 200, 0.002)', value: '0.6701', tol: 0.00005}
+      - math: 'P(X = 1) = 200(0.002)(0.998)^{199} \approx 0.2686'
+        why: Binomial PMF at 1; the 200 accounts for which bit flips.
+        check: {type: value, expr: 'binompmf(1, 200, 0.002)', value: '0.2686', tol: 0.00005}
+      - math: 'P(X \le 1) \approx 0.6701 + 0.2686 = 0.9386'
+        why: Binomial CDF at 1. Correcting one error cuts packet loss from about 33% to about 6%.
+        expr: 'binomcdf(1, 200, 0.002)'
+    answer: '$P(X \le 1) \approx 0.9386$ (uncoded: $\approx 0.6701$)'
+    commonMistakes:
+      - >-
+        Using $1 - 200(0.002) = 0.6$ for zero errors; that linear approximation is poor when $np = 0.4$.
+    verify:
+      type: value
+      expr: 'binomcdf(1, 200, 0.002)'
+      value: '0.9386'
+      tol: 0.00005
+
+  - id: probstats.binomial-distribution.p07
+    difficulty: 2
+    statement: 'Let $X \sim \text{Bin}(n, p)$ and $G(t) = E[t^X] = (1 - p + pt)^n$. Differentiate $G$ and evaluate at $t = 1$ to show $E[X] = np$.'
+    hints:
+      - >-
+        $G(t) = \sum_k P(X = k)t^k$, so $G'(1) = \sum_k k\,P(X = k) = E[X]$.
+      - >-
+        Chain rule: the inner function $1 - p + pt$ has derivative $p$.
+    steps:
+      - math: 'G(t) = \sum_{k=0}^{n} \binom{n}{k}(pt)^k(1 - p)^{n-k} = (1 - p + pt)^n'
+        why: Binomial theorem with $a = pt$, $b = 1 - p$.
+        check: {type: equal, lhs: 'Sum(binomial(4, k)*(p*t)**k*(1 - p)**(4 - k), (k, 0, 4))', rhs: '(1 - p + p*t)**4', vars: [p, t], domain: [0.1, 0.9]}
+      - math: "G'(t) = n p\\,(1 - p + pt)^{n-1}"
+        why: Chain rule. Term by term, $G'(t) = \sum_k k\,P(X = k)\,t^{k-1}$.
+        check: {type: derivative, var: t, f: '(1 - p + p*t)**n', answer: 'n*p*(1 - p + p*t)**(n - 1)', domain: [0.2, 0.9]}
+      - math: "E[X] = G'(1) = np\\,(1)^{n-1} = np"
+        why: At $t = 1$ the inner expression is $1 - p + p = 1$.
+    answer: '$E[X] = np$'
+    commonMistakes:
+      - >-
+        Evaluating at $t = 0$, which gives $P(X = 1)$ rather than the mean.
+      - >-
+        Forgetting the inner derivative $p$ and getting $E[X] = n$.
+    verify:
+      type: derivative
+      var: t
+      f: '(1 - p + p*t)**n'
+      answer: 'n*p*(1 - p + p*t)**(n - 1)'
+      domain: [0.2, 0.9]
+
+  - id: probstats.binomial-distribution.p08
+    difficulty: 2
+    statement: 'A failure mode occurs on 1% of boards, independently. How many boards must a reliability engineer test so that the probability of seeing the failure at least once is at least $0.95$?'
+    hints:
+      - >-
+        $P(X \ge 1) = 1 - (0.99)^n$. Set it $\ge 0.95$ and solve for $n$ with logarithms.
+      - >-
+        $(0.99)^n \le 0.05$ gives $n \ge \frac{\ln 0.05}{\ln 0.99}$; the inequality flips because $\ln 0.99 < 0$.
+    steps:
+      - math: '1 - 0.99^n \ge 0.95 \iff 0.99^n \le 0.05'
+        why: Complement of "no failures among $n$ boards".
+      - math: 'n \ge \frac{\ln 0.05}{\ln 0.99} \approx 298.07'
+        why: Take logs; dividing by the negative number $\ln 0.99$ reverses the inequality.
+        check: {type: value, expr: 'log(0.05)/log(0.99)', value: '298.07', tol: 0.005}
+      - math: 'n = 299:\ 1 - 0.99^{299} \approx 0.9505;\quad n = 298:\ \approx 0.9500 < 0.95'
+        why: Round up to the next integer and check both sides of the boundary.
+        check: {type: value, expr: '1 - 0.99**299', value: '0.9505', tol: 0.00005}
+    answer: '$n = 299$ boards'
+    commonMistakes:
+      - >-
+        Rounding 298.07 down to 298, which falls just short of 0.95.
+      - >-
+        Using the rule of thumb $n = 3/p = 300$ as exact; it is an approximation from $e^{-3} \approx 0.05$.
+    verify:
+      type: value
+      expr: 'ceiling(log(0.05)/log(0.99))'
+      value: '299'
+
+  - id: probstats.binomial-distribution.p09
+    difficulty: 3
+    statement: 'For $X \sim \text{Bin}(n, p)$ with generating function $G(t) = (q + pt)^n$, $q = 1 - p$: (a) find $G^{\prime\prime}(t)$ and show $E[X(X-1)] = n(n-1)p^2$; (b) derive $\operatorname{Var}(X) = np(1 - p)$; (c) check the formula numerically for $n = 5$, $p = 0.3$ by computing $E[X^2] - (E[X])^2$ directly from the PMF.'
+    hints:
+      - >-
+        $G^{\prime\prime}(t) = \sum_k k(k-1)P(X = k)t^{k-2}$, so $G^{\prime\prime}(1) = E[X(X-1)]$.
+      - >-
+        $\operatorname{Var}(X) = E[X(X-1)] + E[X] - (E[X])^2$.
+    steps:
+      - math: 'G^{\prime\prime}(t) = n(n-1)p^2(q + pt)^{n-2}'
+        why: Differentiate twice with the chain rule; each derivative brings down a factor $p$.
+        check: {type: derivative, var: t, f: '(1 - p + p*t)**n', answer: 'n*(n - 1)*p**2*(1 - p + p*t)**(n - 2)', order: 2, domain: [0.2, 0.9]}
+      - math: 'E[X(X-1)] = G^{\prime\prime}(1) = n(n-1)p^2'
+        why: At $t = 1$, $q + p = 1$.
+      - math: '\operatorname{Var}(X) = n(n-1)p^2 + np - n^2p^2 = np - np^2 = np(1 - p)'
+        why: $E[X^2] = E[X(X-1)] + E[X]$, then subtract $(E[X])^2$.
+        check: {type: equal, lhs: 'n*(n - 1)*p**2 + n*p - (n*p)**2', rhs: 'n*p*(1 - p)', vars: [n, p], domain: [0.1, 0.9]}
+      - math: 'n = 5,\ p = 0.3:\ \sum_{k=0}^{5} k^2 P(X = k) - 1.5^2 = 3.3 - 2.25 = 1.05'
+        why: LOTUS directly on the PMF; the mean is $np = 1.5$.
+        check: {type: value, expr: 'Sum(k**2*binompmf(k, 5, 0.3), (k, 0, 5)) - 1.5**2', value: '1.05', tol: 1.0e-9}
+      - math: 'np(1 - p) = 5(0.3)(0.7) = 1.05'
+        why: The formula agrees with the direct computation.
+        check: {type: value, expr: '5*0.3*0.7', value: '1.05'}
+    answer: '(b) $np(1-p)$; (c) both give $1.05$'
+    commonMistakes:
+      - >-
+        Taking $G^{\prime\prime}(1)$ as $E[X^2]$; it is the factorial moment $E[X(X-1)]$.
+    verify:
+      type: multi
+      parts:
+        - {type: equal, lhs: 'n*(n - 1)*p**2 + n*p - (n*p)**2', rhs: 'n*p*(1 - p)', vars: [n, p], domain: [0.1, 0.9]}
+        - {type: value, expr: 'Sum(k**2*binompmf(k, 5, 0.3), (k, 0, 5)) - (Sum(k*binompmf(k, 5, 0.3), (k, 0, 5)))**2', value: '1.05', tol: 1.0e-9}
+
+  - id: probstats.binomial-distribution.p10
+    difficulty: 3
+    statement: 'A storage controller uses 5 independent power stages, each working for the mission with probability $0.9$; the controller runs if at least 3 stages work. (a) Find the system reliability. (b) Compare it with a 2-of-3 design built from the same stages, and with a single stage, by stating each failure probability.'
+    hints:
+      - >-
+        $X \sim \text{Bin}(5, 0.9)$ working stages; reliability is $P(X \ge 3) = 1 - P(X \le 2)$.
+      - >-
+        Add $P(X = 3) + P(X = 4) + P(X = 5)$.
+    steps:
+      - math: 'P(X = 3) = \binom53(0.9)^3(0.1)^2 = 0.0729'
+        why: Binomial PMF; 10 ways to choose which stages work.
+        check: {type: value, expr: 'binompmf(3, 5, 0.9)', value: '0.0729', tol: 1.0e-9}
+      - math: 'P(X = 4) = 5(0.9)^4(0.1) = 0.32805,\quad P(X = 5) = 0.9^5 = 0.59049'
+        why: The remaining working states.
+        check: {type: value, expr: 'binompmf(4, 5, 0.9) + binompmf(5, 5, 0.9)', value: '0.91854', tol: 1.0e-9}
+      - math: 'R_{3/5} = 0.0729 + 0.32805 + 0.59049 = 0.99144'
+        why: $k$-of-$n$ reliability is the binomial upper tail.
+        check: {type: value, expr: '1 - binomcdf(2, 5, 0.9)', value: '0.99144', tol: 1.0e-9}
+      - math: 'R_{2/3} = 3(0.81) - 2(0.729) = 0.972'
+        why: The 2-of-3 formula from TMR.
+        check: {type: value, expr: '1 - binomcdf(1, 3, 0.9)', value: '0.972', tol: 1.0e-9}
+      - math: '\text{failure: } 0.1 \text{ (single)},\ 0.028\ (2/3),\ 0.00856\ (3/5)'
+        why: Complements. The 3-of-5 design is over 3 times better than 2-of-3, at the cost of two more stages.
+        check: {type: value, expr: 'binomcdf(2, 5, 0.9)', value: '0.00856', tol: 1.0e-9}
+    answer: '(a) $0.99144$; (b) failure probabilities $0.1$, $0.028$, $0.00856$'
+    commonMistakes:
+      - >-
+        Computing $1 - P(X \le 3)$ for "at least 3".
+      - >-
+        Assuming any majority design has the same reliability; more modules in the vote push reliability higher when $r > 0.5$.
+    verify:
+      type: multi
+      parts:
+        - {type: value, expr: '1 - binomcdf(2, 5, 0.9)', value: '0.99144', tol: 1.0e-9}
+        - {type: value, expr: 'binomcdf(1, 3, 0.9)', value: '0.028', tol: 1.0e-9}
+        - {type: value, expr: 'binomcdf(2, 5, 0.9)', value: '0.00856', tol: 1.0e-9}
+
+  - id: probstats.binomial-distribution.p11
+    difficulty: 3
+    statement: 'Each wafer carries 24 die, each defective with probability $0.05$, independently. A wafer is graded A if it has at most one defective die. (a) Find the probability that a wafer is graded A. (b) A lot has 10 wafers, graded independently. Find the probability that at least 8 are graded A, and the expected number of grade-A wafers.'
+    hints:
+      - >-
+        Two binomials: defects per wafer $D \sim \text{Bin}(24, 0.05)$, then grade-A wafers per lot $Y \sim \text{Bin}(10, g)$ with $g = P(D \le 1)$.
+      - >-
+        $g = 0.95^{24} + 24(0.05)(0.95)^{23}$; then $P(Y \ge 8) = 1 - \text{binomcdf}(7, 10, g)$.
+    steps:
+      - math: 'P(D = 0) = 0.95^{24} \approx 0.2920,\quad P(D = 1) = 24(0.05)(0.95)^{23} \approx 0.3688'
+        why: Binomial PMF for the defects on one wafer.
+        check: {type: value, expr: 'binompmf(0, 24, 0.05) + binompmf(1, 24, 0.05)', value: '0.6608', tol: 0.00005}
+      - math: 'g = P(D \le 1) \approx 0.6608'
+        why: Binomial CDF at 1. This becomes the success probability of the second stage.
+        check: {type: value, expr: 'binomcdf(1, 24, 0.05)', value: '0.6608', tol: 0.00005}
+      - math: 'P(Y = 8) \approx 0.1882,\ P(Y = 9) \approx 0.0815,\ P(Y = 10) \approx 0.0159'
+        why: Binomial PMF with $n = 10$ and $p = g$; wafers are independent and share the same $g$.
+        check: {type: value, expr: 'binompmf(8, 10, binomcdf(1, 24, 0.05))', value: '0.1882', tol: 0.00005}
+      - math: 'P(Y \ge 8) \approx 0.1882 + 0.0815 + 0.0159 = 0.2856'
+        why: Upper tail of the second binomial.
+        check: {type: value, expr: '1 - binomcdf(7, 10, binomcdf(1, 24, 0.05))', value: '0.2856', tol: 0.00005}
+      - math: 'E[Y] = 10g \approx 6.608'
+        why: Binomial mean $np$.
+        check: {type: value, expr: '10*binomcdf(1, 24, 0.05)', value: '6.608', tol: 0.0005}
+    answer: '(a) $\approx 0.6608$; (b) $P(Y \ge 8) \approx 0.2856$, $E[Y] \approx 6.608$'
+    commonMistakes:
+      - >-
+        Treating all 240 die in the lot as one binomial; the grading is per wafer, so you need the two-stage model.
+      - >-
+        Rounding $g$ to 0.66 early, which shifts the final answer in the third decimal place.
+    verify:
+      type: multi
+      parts:
+        - {type: value, expr: 'binomcdf(1, 24, 0.05)', value: '0.6608', tol: 0.00005}
+        - {type: value, expr: '1 - binomcdf(7, 10, binomcdf(1, 24, 0.05))', value: '0.2856', tol: 0.00005}
+        - {type: value, expr: '10*binomcdf(1, 24, 0.05)', value: '6.608', tol: 0.0005}
+
+  - id: probstats.binomial-distribution.p12
+    difficulty: 3
+    statement: 'In a reliability screen, 7 of 50 independent units fail. Model the failures as $\text{Bin}(50, p)$. (a) Write the log-likelihood $\ell(p) = \ln P(X = 7)$ as a function of $p$. (b) Find the value $\hat p$ that maximizes it by calculus. (c) Using $\hat p$, estimate the standard deviation of the number of failures in a future batch of 200 units.'
+    hints:
+      - >-
+        $\ell(p) = \ln\binom{50}{7} + 7\ln p + 43\ln(1 - p)$. The constant does not affect where the maximum is.
+      - >-
+        Set $\ell^{\prime}(p) = \frac{7}{p} - \frac{43}{1 - p} = 0$.
+    steps:
+      - math: '\ell(p) = \ln\binom{50}{7} + 7\ln p + 43\ln(1 - p)'
+        why: Log of the binomial PMF; logs turn the product into a sum that is easy to differentiate.
+      - math: "\\ell'(p) = \\frac{7}{p} - \\frac{43}{1 - p}"
+        why: Differentiate; the chain rule gives the minus sign on the second term.
+        check: {type: derivative, var: p, f: '7*log(p) + 43*log(1 - p)', answer: '7/p - 43/(1 - p)', domain: [0.05, 0.9]}
+      - math: '7(1 - p) = 43p \;\Rightarrow\; \hat p = \frac{7}{50} = 0.14'
+        why: Solve $\ell^{\prime}(p) = 0$. It is a maximum because $\ell^{\prime\prime}(p) = -\frac{7}{p^2} - \frac{43}{(1-p)^2} < 0$.
+        check: {type: solve, var: p, equation: '7/p - 43/(1 - p) = 0', solutions: ['7/50']}
+      - math: '\sigma = \sqrt{200(0.14)(0.86)} = \sqrt{24.08} \approx 4.907'
+        why: Binomial standard deviation with the estimated $p$.
+        check: {type: value, expr: 'sqrt(200*0.14*0.86)', value: '4.907', tol: 0.0005}
+    answer: '(b) $\hat p = 0.14$; (c) $\sigma \approx 4.907$'
+    commonMistakes:
+      - >-
+        Differentiating $\ln(1 - p)$ as $\frac{1}{1 - p}$, without the minus sign from the chain rule.
+      - >-
+        Forgetting the square root when going from the variance $np(1-p)$ to the standard deviation.
+    verify:
+      type: multi
+      parts:
+        - {type: solve, var: p, equation: '7/p - 43/(1 - p) = 0', solutions: ['7/50']}
+        - {type: value, expr: 'sqrt(200*Rational(7, 50)*Rational(43, 50))', value: '4.907', tol: 0.0005}

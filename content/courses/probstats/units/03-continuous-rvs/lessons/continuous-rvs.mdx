@@ -1,9 +1,122 @@
 ---
 id: probstats.continuous-rvs
 title: Continuous random variables, PDFs and CDFs
-status: planned
+status: ready
 prerequisites:
   - probstats.discrete-rvs
   - calc2.probability
-estMinutes: 25
+estMinutes: 50
+description: Describe a measurement that can take any value in an interval by a density whose integral gives probability, and move between the PDF, the CDF and percentiles with calculus.
+summary:
+  - label: Probability as area
+    tex: 'P(a < X < b) = \int_a^b f(x)\,dx = F(b) - F(a)'
+  - label: Valid PDF
+    tex: 'f(x) \ge 0,\qquad \int_{-\infty}^{\infty} f(x)\,dx = 1'
+  - label: CDF from PDF
+    tex: 'F(x) = P(X \le x) = \int_{-\infty}^{x} f(t)\,dt'
+  - label: PDF from CDF
+    tex: 'f(x) = F^{\prime}(x)\ \text{wherever } F \text{ is differentiable}'
+  - label: Single points
+    tex: 'P(X = c) = 0,\ \text{so } P(a < X < b) = P(a \le X \le b)'
+  - label: Percentile
+    tex: 'x_p \text{ solves } F(x_p) = p;\quad \text{median: } F(m) = 0.5'
 ---
+
+## The idea: probability spread like mass along a line
+
+A 100 Ω resistor off the reel measures 99.73 Ω, or 100.0412 Ω, or anything in between: the value is a point on a continuum, not one of a list. Asking "what is the probability it is exactly 100 Ω?" is like asking how much a rod weighs at a single point: zero. The useful questions are about **intervals**: what fraction of resistors fall between 98 Ω and 102 Ω?
+
+So we describe a continuous random variable by a **density** $f(x)$, measured in probability per unit of $x$ (per ohm, per volt, per hour). Probability is what you get when you integrate density over an interval, the same way mass is the integral of linear density. A thin slice of width $dx$ near $x$ carries probability about $f(x)\,dx$, and the integral adds up the slices.
+
+<ContinuousDistribution family="uniform" />
+
+Drag the endpoints of the interval in the widget. The shaded area is the probability. Shrink the interval to a point and the area, and so the probability, goes to zero. Make the support narrower and the density rises above 1: a density is not a probability, so values above 1 are fine as long as the total area stays 1.
+
+<Definition term="Probability density function (PDF)">
+A random variable $X$ is **continuous** if there is a function $f$ with $f(x) \ge 0$ for all $x$ and $\int_{-\infty}^{\infty} f(x)\,dx = 1$ such that, for every $a \le b$,
+$$P(a \le X \le b) = \int_a^b f(x)\,dx.$$
+The **support** of $X$ is the set where $f(x) > 0$.
+</Definition>
+
+<Definition term="Cumulative distribution function (CDF)">
+$F(x) = P(X \le x) = \int_{-\infty}^{x} f(t)\,dt$. It rises from $0$ at $-\infty$ to $1$ at $+\infty$, never decreases, and is continuous for a continuous random variable. The **$p$-th quantile** (the $100p$-th percentile) is the value $x_p$ with $F(x_p) = p$; the **median** is $x_{0.5}$.
+</Definition>
+
+<Theorem name="PDF and CDF are a derivative pair">
+By the Fundamental Theorem of Calculus, $F^{\prime}(x) = f(x)$ at every point where $f$ is continuous, and
+$$P(a < X \le b) = F(b) - F(a) = \int_a^b f(x)\,dx.$$
+Because $P(X = c) = \int_c^c f(x)\,dx = 0$, it does not matter whether the endpoints are included: $<$ and $\le$ give the same answer.
+</Theorem>
+
+<KeyIdea>For a continuous variable, probability lives in areas under the density, the CDF is the running total of that area, and differentiating the CDF gives the density back.</KeyIdea>
+
+## How to solve these
+
+1. **Write the support.** Sketch $f$ and mark where it is zero. Every integral gets its limits clipped to the support.
+2. **Normalize if needed.** An unknown constant $k$ comes from $\int f = 1$.
+3. **Probability of an interval**: integrate $f$ over the interval, or subtract CDF values. Use the complement $1 - F(a)$ for "greater than".
+4. **CDF**: integrate from the left end of the support to $x$, then state it piece by piece: $0$ to the left of the support, the formula on it, $1$ to the right.
+5. **Percentile**: set $F(x_p) = p$ and solve for $x_p$ (inside the support).
+6. **Given a CDF**, differentiate to get the PDF; check that $F$ ends at 1.
+
+## Worked examples
+
+<WorkedExample title="Resistor value from a parabolic density">
+A process makes nominal $100\ \Omega$ resistors whose actual value $R$ has density $f(r) = k\left[1 - \frac{(r - 100)^2}{25}\right]$ for $95 \le r \le 105$ and $0$ elsewhere. Find $k$ and the fraction of resistors within $\pm 2\%$ of nominal.
+
+<Solution>
+Substitute $u = r - 100$, so the support is $-5 \le u \le 5$:
+$$\int_{-5}^{5}\left(1 - \frac{u^2}{25}\right)du = 10 - \frac{1}{25}\cdot\frac{250}{3} = \frac{20}{3}, \qquad k = \frac{3}{20} = 0.15\ \Omega^{-1}.$$
+Within $\pm 2\%$ means $98 \le R \le 102$, or $-2 \le u \le 2$:
+$$P(98 \le R \le 102) = \frac{3}{20}\int_{-2}^{2}\left(1 - \frac{u^2}{25}\right)du = \frac{3}{20}\left(4 - \frac{16}{75}\right) = \frac{3}{20}\cdot\frac{284}{75} = 0.568.$$
+About 57% of parts make a 2% bin. Note the units: $k$ is per ohm, and multiplying by an interval in ohms gives a pure number.
+</Solution>
+</WorkedExample>
+
+<WorkedExample title="Signal amplitude with a Rayleigh density (calculus)">
+The envelope amplitude $A$ (in mV) of a narrowband noise signal has density $f(a) = \frac{a}{4}e^{-a^2/8}$ for $a \ge 0$. A detector triggers when $A > 5$ mV. Find the CDF, the false-trigger probability and the median amplitude.
+
+<Solution>
+With $w = a^2/8$, $dw = \frac{a}{4}\,da$:
+$$F(a) = \int_0^a \frac{t}{4}e^{-t^2/8}\,dt = \int_0^{a^2/8} e^{-w}\,dw = 1 - e^{-a^2/8}, \qquad a \ge 0.$$
+Check: $F(0) = 0$, $F(\infty) = 1$, and $F^{\prime}(a) = \frac{a}{4}e^{-a^2/8} = f(a)$.
+$$P(A > 5) = 1 - F(5) = e^{-25/8} \approx 0.0439.$$
+Median: $1 - e^{-m^2/8} = 0.5$ gives $m^2 = 8\ln 2$, so $m = \sqrt{8\ln 2} \approx 2.355$ mV. Raising the threshold to 6 mV drops the false-trigger rate to $e^{-4.5} \approx 0.011$: the tail falls off like $e^{-a^2}$, so small threshold changes matter a lot.
+</Solution>
+</WorkedExample>
+
+<WorkedExample title="Time to failure from a CDF">
+The time to failure $T$ (years) of a fan has CDF $F(t) = 1 - \frac{1}{(1 + t)^2}$ for $t \ge 0$. Find the density, $P(1 < T < 3)$, the median life and the 90th percentile.
+
+<Solution>
+Differentiate: $f(t) = F^{\prime}(t) = \frac{2}{(1 + t)^3}$ for $t \ge 0$.
+$$P(1 < T < 3) = F(3) - F(1) = \left(1 - \tfrac{1}{16}\right) - \left(1 - \tfrac14\right) = \tfrac{3}{16} = 0.1875.$$
+The same number comes from $\int_1^3 2(1 + t)^{-3}\,dt = \left[-(1 + t)^{-2}\right]_1^3 = \frac14 - \frac1{16}$.
+
+Median: $(1 + m)^{-2} = 0.5$, so $1 + m = \sqrt2$ and $m = \sqrt2 - 1 \approx 0.414$ years. 90th percentile: $(1 + t)^{-2} = 0.1$, so $t_{0.9} = \sqrt{10} - 1 \approx 2.162$ years. Half the fans die within five months, yet 10% last past two years: a long right tail.
+</Solution>
+</WorkedExample>
+
+<Callout kind="ee" title="Densities on the bench">
+- **Component tolerance**: a "5%" resistor is a statement about the support of $R$; the density inside it decides the yield of a precision bin. Manufacturers that sort the tight parts out first leave a density with a hole in the middle for the looser grade.
+- **Noise and detection**: the envelope of Gaussian noise is Rayleigh distributed, so a radar or receiver threshold is set from $1 - F(\text{threshold})$, the false-alarm probability.
+- **Reliability**: $R(t) = 1 - F(t) = P(T > t)$ is the reliability function of a component, and percentiles such as the $B_{10}$ life (the time by which 10% fail) are quoted on bearing and fan datasheets.
+</Callout>
+
+<Callout kind="tip" title="Check a CDF in three seconds">
+A legitimate CDF must start at 0 at the left end of the support, end at 1 at the right end, and never decrease. Plug in both ends before doing anything else; a wrong constant shows up immediately. A units check helps too: $f(x)$ has the units of $1/x$, so $f(x)\,dx$ is dimensionless, and a "probability" that comes out in ohms or hours means a missing integral.
+</Callout>
+
+<Callout kind="warning">
+- Reading $f(x)$ as a probability. It is a density; $f(x) > 1$ is allowed, and $P(X = x) = 0$.
+- Integrating over the whole interval asked for instead of clipping to the support where $f$ is nonzero.
+- Forgetting the pieces of the CDF: $F(x) = 0$ left of the support and $F(x) = 1$ right of it.
+- Writing $F(x) = \int_0^x f(t)\,dt$ with $x$ as both the limit and the integration variable, or starting the integral at 0 when the support starts elsewhere.
+- Solving $f(x_p) = p$ for a percentile; it is $F(x_p) = p$.
+</Callout>
+
+## Further reading
+
+- J. Orloff and J. Bloom, [*Continuous Random Variables*, Class 5b reading](https://ocw.mit.edu/courses/18-05-introduction-to-probability-and-statistics-spring-2022/mit18_05_s22_class05-prep-b.pdf), MIT OCW 18.05: the density as probability per unit length, $f(x)\,dx$ as the probability of a thin slice, and the CDF properties.
+- Penn State STAT 414, [Lesson 14: Continuous Random Variables](https://online.stat.psu.edu/stat414/lesson/14): PDFs, CDFs, percentiles and their derivations with calculus.
+- Penn State STAT 500, [3.3 Continuous Probability Distributions](https://online.stat.psu.edu/stat500/lesson/3/3.3): a lighter applied introduction to area under a density.

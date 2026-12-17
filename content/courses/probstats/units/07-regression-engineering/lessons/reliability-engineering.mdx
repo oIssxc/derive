@@ -1,9 +1,151 @@
 ---
 id: probstats.reliability-engineering
 title: "Reliability engineering: failure rates and system reliability"
-status: planned
+status: ready
 prerequisites:
   - probstats.gamma-weibull
   - probstats.independence
-estMinutes: 25
+estMinutes: 55
+description: Describe lifetimes with the reliability function and hazard rate, read the bathtub curve, compute MTTF as the integral of R(t), and combine components in series, parallel, k-out-of-n and standby arrangements, using FIT rates for electronic parts.
+flags: [important-ee]
+summary:
+  - label: Reliability and hazard
+    tex: 'R(t) = P(T > t) = 1 - F(t),\qquad h(t) = \frac{f(t)}{R(t)} = -\frac{d}{dt}\ln R(t)'
+  - label: From hazard to reliability
+    tex: 'R(t) = \exp\!\left(-\int_0^t h(u)\,du\right)'
+  - label: Mean time to failure
+    tex: '\text{MTTF} = E[T] = \int_0^\infty R(t)\,dt \quad(= 1/\lambda \text{ for constant } \lambda)'
+  - label: Series and parallel
+    tex: 'R_{\text{series}} = \prod_i R_i,\qquad R_{\text{parallel}} = 1 - \prod_i (1 - R_i)'
+  - label: k-out-of-n (identical, independent)
+    tex: 'R_{k/n} = \sum_{j=k}^{n} \binom{n}{j} R^j (1 - R)^{n-j}'
+  - label: Cold standby, two identical units
+    tex: 'R(t) = e^{-\lambda t}(1 + \lambda t),\qquad \text{MTTF} = \frac{2}{\lambda}'
+  - label: FIT rate
+    tex: '1\ \text{FIT} = 1 \text{ failure per } 10^9 \text{ device-hours},\qquad \lambda = \text{FIT}\times 10^{-9}\ \text{h}^{-1}'
 ---
+
+## The idea: how likely is it still working, and how risky is the next hour?
+
+A reliability engineer asks two questions about a part with random lifetime $T$. First, **what fraction survive to time $t$?** That is the reliability function $R(t) = P(T > t)$, which starts at 1 and falls to 0. Second, **among the parts still working at time $t$, how fast are they failing right now?** That is the hazard rate $h(t)$: the instantaneous failure rate of survivors, in failures per hour.
+
+The hazard rate tells the life story of a product. Plotted against time, it usually looks like a **bathtub**: high and falling early (infant mortality from latent manufacturing defects such as weak wire bonds or cracked capacitors), then low and flat for the useful life (random failures from overstress events, with a constant hazard $\lambda$), then rising (wear-out: electrolytic capacitors drying out, fan bearings, electromigration, solder fatigue). Burn-in screens out the first region; derating and good design lower the floor; preventive replacement deals with the third.
+
+Systems are built from parts, and how they are wired matters as much as what they are made of. In **series** every part must work, so reliabilities multiply and the system is weaker than its weakest part. In **parallel** (redundancy) the system fails only if every part fails.
+
+<ReliabilityBlocks mode="parallel" />
+
+Start with one component, then add a second and a third in parallel and watch the system curve rise above the single-component curve, especially early in the mission. Notice the diminishing returns: each added unit helps less than the one before. Switch to series to see the opposite effect, and change the Weibull shape: $\beta < 1$ is infant mortality, $\beta = 1$ the flat bottom of the bathtub, $\beta > 1$ wear-out.
+
+<Definition term="Reliability function, hazard rate, cumulative hazard">
+For a lifetime $T \ge 0$ with PDF $f$ and CDF $F$:
+$$R(t) = P(T > t) = 1 - F(t),\qquad h(t) = \lim_{\Delta t \to 0}\frac{P(t < T \le t + \Delta t \mid T > t)}{\Delta t} = \frac{f(t)}{R(t)}.$$
+Since $f = -R'$, $h(t) = -\dfrac{d}{dt}\ln R(t)$, and integrating gives $R(t) = \exp\!\left(-H(t)\right)$ with cumulative hazard $H(t) = \int_0^t h(u)\,du$. So $h(t)\,\Delta t$ is approximately the chance that a unit that has survived to $t$ fails in the next $\Delta t$.
+</Definition>
+
+<Theorem name="MTTF is the area under the reliability curve">
+If $E[T]$ is finite, then
+$$\text{MTTF} = E[T] = \int_0^\infty t f(t)\,dt = \int_0^\infty R(t)\,dt.$$
+(Integrate $\int_0^\infty t f(t)\,dt$ by parts with $u = t$, $dv = f\,dt = -dR$; the boundary term $tR(t)$ vanishes.) For a constant hazard $\lambda$, $R(t) = e^{-\lambda t}$ and $\text{MTTF} = 1/\lambda$. For a Weibull lifetime with shape $\beta$ and scale $\eta$, $R(t) = e^{-(t/\eta)^\beta}$, $h(t) = \dfrac{\beta}{\eta}\left(\dfrac{t}{\eta}\right)^{\beta - 1}$, and $\text{MTTF} = \eta\,\Gamma(1 + 1/\beta)$.
+</Theorem>
+
+<Theorem name="System reliability for independent components">
+With independent components of reliabilities $R_1, \dots, R_n$ at a fixed time:
+$$R_{\text{series}} = \prod_{i=1}^n R_i,\qquad R_{\text{parallel}} = 1 - \prod_{i=1}^n (1 - R_i),$$
+and a **k-out-of-n** system of identical components (works if at least $k$ work) has $R = \sum_{j=k}^n \binom{n}{j}R^j(1 - R)^{n-j}$; triple modular redundancy (2-out-of-3) gives $3R^2 - 2R^3$. Constant-hazard parts in series give a constant hazard $\lambda_s = \sum \lambda_i$: **failure rates add**, which is why FIT budgets are sums.
+</Theorem>
+
+<Theorem name="Standby redundancy">
+A unit with constant hazard $\lambda$ backed by an identical cold spare (which cannot fail while idle) and a perfect switch fails at the sum of two independent exponential lifetimes, a gamma (Erlang) variable with shape 2:
+$$R(t) = \int_t^\infty \lambda^2 x\,e^{-\lambda x}\,dx = e^{-\lambda t}(1 + \lambda t),\qquad \text{MTTF} = \frac{2}{\lambda},$$
+better than two active units in parallel, which have $R(t) = 2e^{-\lambda t} - e^{-2\lambda t}$ and $\text{MTTF} = \dfrac{3}{2\lambda}$.
+</Theorem>
+
+<KeyIdea>Reliability is the survival curve, the hazard is the failure rate of the survivors, and MTTF is the area under the survival curve; in series multiply reliabilities (add failure rates), in parallel multiply unreliabilities.</KeyIdea>
+
+## How to solve these
+
+1. **Pin down the lifetime model.** Constant failure rate (FIT, MTTF, "useful life"): exponential. Wear-out or infant mortality: Weibull with $\beta > 1$ or $\beta < 1$. Convert FIT to per hour with $10^{-9}$.
+2. **Draw the reliability block diagram.** A block is in series if its failure alone kills the system, in parallel with others if any one of them suffices.
+3. **Reduce it from the inside out.** Replace each parallel group or k-of-n group by its equivalent reliability, then multiply the series chain. Evaluate every block at the **same mission time**.
+4. **For MTTF**, do not plug the MTTFs into the series or parallel formulas: write the system $R_s(t)$ as a function of $t$ and integrate it from 0 to $\infty$.
+5. **Sanity-check**: a series system is worse than its worst block, a parallel system better than its best, and $R_s(0) = 1$.
+
+## Worked examples
+
+<WorkedExample title="A FIT budget for a controller board (calculus for MTTF)">
+A controller board has one microcontroller (30 FIT), four memory chips (15 FIT each), 100 ceramic capacitors (0.5 FIT each), 50 resistors (0.2 FIT each), a DC-DC converter module (60 FIT) and a connector (40 FIT). Any part failure fails the board. Assuming constant failure rates, find the board's failure rate, its MTTF from $\int_0^\infty R(t)\,dt$, its reliability over a 10-year life (87 600 h), and the expected number of field failures per year in a fleet of 10 000 boards.
+
+<Solution>
+The parts are in series, so failure rates add:
+$$\lambda = 30 + 4(15) + 100(0.5) + 50(0.2) + 60 + 40 = 250\ \text{FIT} = 2.5\times 10^{-7}\ \text{h}^{-1}.$$
+$$\text{MTTF} = \int_0^\infty e^{-\lambda t}\,dt = \left[-\frac{e^{-\lambda t}}{\lambda}\right]_0^\infty = \frac{1}{\lambda} = 4\times 10^{6}\ \text{h}.$$
+$$R(87\,600) = e^{-2.5\times 10^{-7} \times 87\,600} = e^{-0.0219} = 0.978.$$
+Expected failures per year: $10\,000 \times 8760 \times 2.5\times 10^{-7} = 21.9$. An MTTF of 456 years does **not** mean boards last centuries: it means about 2.2% of them fail in 10 years, provided they stay on the flat floor of the bathtub that long.
+</Solution>
+</WorkedExample>
+
+<WorkedExample title="Wear-out of a cooling fan (Weibull hazard and MTTF)">
+A fan bearing has a Weibull lifetime with $\beta = 2$ and $\eta = 50\,000$ h. Find its hazard rate and reliability at 20 000 h and its MTTF.
+
+<Solution>
+$R(t) = e^{-(t/\eta)^2}$, so $-\ln R = t^2/\eta^2$ and
+$$h(t) = \frac{d}{dt}\frac{t^2}{\eta^2} = \frac{2t}{\eta^2},\qquad h(20\,000) = \frac{40\,000}{2.5\times 10^{9}} = 1.6\times 10^{-5}\ \text{h}^{-1}.$$
+That is 16 000 FIT and rising linearly: wear-out. $R(20\,000) = e^{-0.16} = 0.852$.
+
+For the MTTF substitute $u = t/\eta$:
+$$\int_0^\infty e^{-(t/\eta)^2}\,dt = \eta\int_0^\infty e^{-u^2}\,du = \eta\,\frac{\sqrt\pi}{2} = 44\,311\ \text{h},$$
+which is $\eta\,\Gamma(3/2)$. Unlike a constant-hazard part, the chance of failing in the next hour depends on the fan's age, so planned replacement before about 20 000 h makes sense.
+</Solution>
+</WorkedExample>
+
+<WorkedExample title="Redundant power supplies and voted sensors">
+A server rack's controller (reliability 0.99 over one year) is fed by two hot-swappable power supplies in parallel, each with $\lambda = 10^{-5}\ \text{h}^{-1}$, and reads temperature through three sensors with 2-out-of-3 voting, each 0.9 reliable over the year. Find the one-year system reliability.
+
+<Solution>
+One supply: $R = e^{-10^{-5} \times 8760} = e^{-0.0876} = 0.9161$. Parallel pair:
+$$1 - (1 - 0.9161)^2 = 1 - 0.0839^2 = 0.99297.$$
+2-out-of-3 sensors: $3(0.9)^2 - 2(0.9)^3 = 2.430 - 1.458 = 0.972$.
+
+All three blocks are in series:
+$$R_s = 0.99 \times 0.99297 \times 0.972 = 0.9555.$$
+The voted sensors are now the weakest block. Note that the 2-of-3 group (0.972) beats a single sensor (0.9) here, but that is only true while $R > 0.5$.
+</Solution>
+</WorkedExample>
+
+<WorkedExample title="Cold standby versus active redundancy">
+Two identical units with $\lambda = 10^{-4}\ \text{h}^{-1}$ are available. Compare a 5000 h mission reliability and the MTTF of (a) active parallel redundancy and (b) cold standby with a perfect switch.
+
+<Solution>
+$\lambda t = 0.5$.
+
+(a) $R = 2e^{-0.5} - e^{-1} = 1.2131 - 0.3679 = 0.8452$, and
+$$\text{MTTF} = \int_0^\infty \left(2e^{-\lambda t} - e^{-2\lambda t}\right)dt = \frac{2}{\lambda} - \frac{1}{2\lambda} = \frac{3}{2\lambda} = 15\,000\ \text{h}.$$
+(b) $R = e^{-0.5}(1 + 0.5) = 0.9098$ and $\text{MTTF} = 2/\lambda = 20\,000$ h.
+
+Standby wins because the spare does not age while it waits; the price is a switch (and sensing) that must itself be reliable, and a spare that must actually start when needed.
+</Solution>
+</WorkedExample>
+
+<Callout kind="ee" title="FIT rates, MTBF claims and redundant designs">
+Semiconductor vendors publish FIT rates from high-temperature operating life tests, extrapolated to use conditions with the Arrhenius model, and system designers sum them in a FIT budget exactly as above (standards such as MIL-HDBK-217 and Telcordia SR-332 tabulate typical part rates). The sum tells you how big a field-return rate to plan for, which part dominates (often connectors, electrolytic capacitors, fans and power stages, not the ICs), and where redundancy pays: hot-swap N+1 power supplies, RAID arrays (k-out-of-n), ECC memory, and triple modular redundancy in radiation-tolerant and safety-critical controllers.
+</Callout>
+
+<Callout kind="tip" title="Small-λt shortcut and the TMR trap">
+For $\lambda t \ll 1$, $R \approx 1 - \lambda t$: a series chain fails with probability about $\sum \lambda_i t$, and two parallel units with probability about $(\lambda t)^2$, which is why redundancy is so powerful for short missions. But integrate before you celebrate: a 2-out-of-3 TMR system has $\text{MTTF} = \int_0^\infty (3e^{-2\lambda t} - 2e^{-3\lambda t})\,dt = \frac{5}{6\lambda}$, **shorter** than one unit alone, even though it is far more reliable early on. TMR is for short missions or for systems repaired between missions.
+</Callout>
+
+<Callout kind="warning">
+- Treating MTTF as a typical lifetime: for exponential parts only $e^{-1} = 37\%$ survive to the MTTF, and 63% have already failed.
+- Applying series or parallel formulas to MTTFs ($1/\text{MTTF}$ adds in series only for constant failure rates; for parallel there is no such shortcut). Combine $R(t)$, then integrate.
+- Mixing units: FIT is per $10^9$ hours, so $\lambda = \text{FIT}\times 10^{-9}\ \text{h}^{-1}$; a year is 8760 h.
+- Assuming independence for components that share a power rail, a cooling fan or a firmware bug; common-cause failures can defeat redundancy entirely.
+- Using the memoryless property for wear-out parts: for Weibull $\beta > 1$, a used part is worse than a new one.
+- Confusing the hazard rate $h(t)$ with the PDF $f(t)$; the hazard is conditional on survival.
+</Callout>
+
+## Further reading
+
+- NIST/SEMATECH e-Handbook, [8.1.2.4 "Bathtub" curve](https://itl.nist.gov/div898/handbook/apr/section1/apr124.htm): the three regions of the failure-rate curve and how a failure rate is estimated from field data.
+- NIST/SEMATECH e-Handbook, [Chapter 8: Assessing Product Reliability (PDF)](https://itl.nist.gov/div898/handbook/toolaids/pff/apr.pdf): reliability, hazard and cumulative hazard functions, exponential and Weibull models, and system models for series, parallel and standby configurations.
+- Texas Instruments, [Reliability terminology](https://www.ti.com/quality-reliability/reliability/terminology.html): how an IC vendor defines FIT, MTTF and MTBF.

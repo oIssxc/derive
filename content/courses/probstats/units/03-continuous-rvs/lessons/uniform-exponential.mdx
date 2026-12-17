@@ -1,9 +1,142 @@
 ---
 id: probstats.uniform-exponential
 title: Uniform and exponential distributions
-status: planned
+status: ready
 prerequisites:
   - probstats.continuous-expectation
   - probstats.poisson-distribution
-estMinutes: 25
+estMinutes: 55
+description: Model "equally likely anywhere in an interval" with the uniform distribution (including ADC quantization error) and waiting times and constant-hazard lifetimes with the exponential distribution, its memoryless property and its link to the Poisson process.
+flags: [important-ee]
+summary:
+  - label: Uniform on [a, b]
+    tex: 'f(x) = \frac{1}{b - a},\quad F(x) = \frac{x - a}{b - a},\quad a \le x \le b'
+  - label: Uniform mean and variance
+    tex: 'E[X] = \frac{a + b}{2},\qquad \operatorname{Var}(X) = \frac{(b - a)^2}{12}'
+  - label: Quantization noise (rounding, step Delta)
+    tex: 'e \sim U\!\left(-\tfrac{\Delta}{2}, \tfrac{\Delta}{2}\right),\quad \sigma_e^2 = \frac{\Delta^2}{12},\quad \text{SQNR} \approx 6.02N + 1.76\ \text{dB}'
+  - label: Exponential with rate lambda
+    tex: 'f(t) = \lambda e^{-\lambda t},\quad F(t) = 1 - e^{-\lambda t},\quad R(t) = e^{-\lambda t},\quad t \ge 0'
+  - label: Exponential moments
+    tex: 'E[T] = \frac{1}{\lambda},\quad \operatorname{Var}(T) = \frac{1}{\lambda^2},\quad \text{median} = \frac{\ln 2}{\lambda}'
+  - label: Memoryless property
+    tex: 'P(T > s + t \mid T > s) = P(T > t) = e^{-\lambda t}'
+  - label: Poisson process link
+    tex: 'P(T > t) = P(N(t) = 0) = e^{-\lambda t};\quad \min(T_1, \dots, T_n) \sim \text{Exp}(\lambda_1 + \dots + \lambda_n)'
 ---
+
+## The idea: "anywhere in the interval" and "it could happen any moment"
+
+Two continuous models cover a surprising share of engineering work.
+
+The **uniform** distribution says every value in an interval is equally likely. Its density is flat: height $1/(b - a)$ so that the area is 1. The classic engineering case is the **rounding error of an ADC**: a signal that moves over many codes lands anywhere inside a quantization step, so the error $x - Q(x)$ is uniform on $[-\Delta/2, \Delta/2]$.
+
+The **exponential** distribution describes waiting for an event that has a constant chance per unit time of happening: the next packet, the next cosmic-ray upset, the failure of a component in its flat "useful life" stretch. Its density starts at its highest value $\lambda$ and decays, so short waits are the most likely, but long waits are always possible.
+
+<ContinuousDistribution family="exponential" />
+
+Move the rate $\lambda$ and watch the mean $1/\lambda$ track the balance point. Shade $P(T > t)$ and compare it with $P(T > s + t)/P(T > s)$: they are the same number. That is memorylessness.
+
+<Definition term="Uniform distribution">
+$X \sim U(a, b)$ has density $f(x) = \frac{1}{b - a}$ for $a \le x \le b$ (0 elsewhere), CDF $F(x) = \frac{x - a}{b - a}$ on $[a, b]$, mean $\frac{a + b}{2}$ and variance $\frac{(b - a)^2}{12}$. Probabilities are length ratios: $P(c < X < d) = \frac{d - c}{b - a}$ for $[c, d] \subseteq [a, b]$.
+</Definition>
+
+<Definition term="Exponential distribution">
+$T \sim \text{Exp}(\lambda)$, with rate $\lambda > 0$, has density $f(t) = \lambda e^{-\lambda t}$ for $t \ge 0$, CDF $F(t) = 1 - e^{-\lambda t}$ and reliability (survival) $R(t) = e^{-\lambda t}$. Its mean is $1/\lambda$ (the MTTF, or mean waiting time), its variance $1/\lambda^2$ and its median $\ln 2/\lambda \approx 0.693/\lambda$. The **failure rate** (hazard) $f(t)/R(t) = \lambda$ is constant.
+</Definition>
+
+<Theorem name="Memoryless property">
+For $T \sim \text{Exp}(\lambda)$ and all $s, t \ge 0$,
+$$P(T > s + t \mid T > s) = \frac{e^{-\lambda(s + t)}}{e^{-\lambda s}} = e^{-\lambda t} = P(T > t).$$
+A component that has survived $s$ hours is, statistically, as good as new. The exponential is the only continuous distribution with this property.
+</Theorem>
+
+<Theorem name="Exponential waiting times in a Poisson process">
+If events occur as a Poisson process with rate $\lambda$ per unit time, the count $N(t)$ in a window of length $t$ is Poisson with mean $\lambda t$, and the waiting time $T$ to the first event satisfies
+$$P(T > t) = P(N(t) = 0) = e^{-\lambda t},$$
+so $T \sim \text{Exp}(\lambda)$. The gaps between successive events are independent $\text{Exp}(\lambda)$ variables.
+</Theorem>
+
+<KeyIdea>Uniform means "no value in the interval is special", exponential means "no moment in time is special": a constant failure or arrival rate gives exponential waiting times that forget the past.</KeyIdea>
+
+## How to solve these
+
+1. **Identify the model.** "Equally likely anywhere in", "rounding", "random phase" point to uniform. "Constant rate", "Poisson arrivals", "no wear-out", "MTTF given" point to exponential.
+2. **Get the parameter right.** For the exponential, convert a mean to a rate, $\lambda = 1/\text{mean}$, and put $\lambda$ and $t$ in the same time units.
+3. **Tail probabilities**: $P(T > t) = e^{-\lambda t}$; intervals: $P(s < T < t) = e^{-\lambda s} - e^{-\lambda t}$.
+4. **"Given it has already lasted"**: use memorylessness; only the additional time matters.
+5. **Percentiles**: solve $1 - e^{-\lambda t_p} = p$, so $t_p = -\ln(1 - p)/\lambda$.
+6. **Series systems** of independent exponential parts: add the rates.
+
+## Worked examples
+
+<WorkedExample title="ADC quantization noise (calculus)">
+A 12-bit ADC spans $0$ to $3.3$ V. Treat the rounding error $e$ as uniform on $[-\Delta/2, \Delta/2]$. Derive its variance, find the RMS quantization noise, and find the signal-to-quantization-noise ratio (SQNR) for a full-scale sine wave.
+
+<Solution>
+**Step size.** $\Delta = 3.3/2^{12} = 3.3/4096 \approx 0.8057$ mV.
+
+**Variance.** The density is $1/\Delta$ on $[-\Delta/2, \Delta/2]$, and the mean is 0 by symmetry, so
+$$\sigma_e^2 = \int_{-\Delta/2}^{\Delta/2} e^2\cdot\frac{1}{\Delta}\,de = \frac{1}{\Delta}\cdot\frac{2}{3}\left(\frac{\Delta}{2}\right)^3 = \frac{\Delta^2}{12}.$$
+**RMS noise.** $\sigma_e = \Delta/\sqrt{12} \approx 0.8057/3.464 \approx 0.2326$ mV.
+
+**SQNR.** A full-scale sine has amplitude $A = 1.65$ V and mean-square value $A^2/2 = 1.361\ \text{V}^2$. The noise power is $\Delta^2/12 \approx 5.41\times10^{-8}\ \text{V}^2$, so
+$$\text{SQNR} = 10\log_{10}\frac{1.361}{5.41\times10^{-8}} \approx 74.0\ \text{dB},$$
+which matches the rule $6.02N + 1.76 = 6.02(12) + 1.76 = 74.0$ dB. Each extra bit halves $\Delta$, cuts the noise power by 4 and adds about 6 dB.
+</Solution>
+</WorkedExample>
+
+<WorkedExample title="Power-supply lifetime and memorylessness">
+A DC-DC module in its useful-life period has exponential lifetime with MTTF $50\,000$ h. (a) Find the probability it survives one year ($8760$ h) of continuous use. (b) Find its median life. (c) A unit has already run three years. Find the probability it survives one more year.
+
+<Solution>
+The rate is $\lambda = 1/50\,000 = 2\times10^{-5}$ per hour.
+
+(a) $R(8760) = e^{-8760/50\,000} = e^{-0.1752} \approx 0.8393$.
+
+(b) $1 - e^{-\lambda m} = 0.5$ gives $m = 50\,000\ln 2 \approx 34\,657$ h, about 4 years. The median is below the mean: $F(1/\lambda) = 1 - e^{-1} \approx 0.632$, so 63% of units fail before the MTTF.
+
+(c) By memorylessness, $P(T > 4\text{ y} \mid T > 3\text{ y}) = P(T > 1\text{ y}) \approx 0.8393$, the same as for a new unit. That is the mathematical content of "constant failure rate"; it is a good model only while the part is not wearing out.
+</Solution>
+</WorkedExample>
+
+<WorkedExample title="Packet gaps from a Poisson arrival stream">
+Packets reach a router port as a Poisson process at $200$ per second. (a) Find the probability that the gap after a packet exceeds $10$ ms. (b) Find the mean and standard deviation of the gap. (c) Check (a) using the Poisson count.
+
+<Solution>
+(a) The gap $T$ is $\text{Exp}(200\ \text{s}^{-1})$, so $P(T > 0.010) = e^{-200(0.010)} = e^{-2} \approx 0.1353$.
+
+(b) $E[T] = 1/200$ s $= 5$ ms, and $\sigma = 1/\lambda = 5$ ms. For the exponential the standard deviation equals the mean (coefficient of variation 1), a quick fingerprint to test against measured gaps.
+
+(c) The number of packets in a 10 ms window is Poisson with mean $\lambda t = 2$; a gap longer than 10 ms is exactly "zero packets in the window": $P(N = 0) = e^{-2}\cdot 2^0/0! = e^{-2}$. Same answer, as the theorem says.
+</Solution>
+</WorkedExample>
+
+<Callout kind="ee" title="Where these two models live in a design">
+- **ADC and DSP noise budgets**: rounding error with variance $\Delta^2/12$ is the source of the $6.02N + 1.76$ dB SQNR rule and of round-off noise in fixed-point filters. Dither is added precisely to make the uniform-error model hold for slowly varying signals.
+- **Random phase**: the phase of an unsynchronized oscillator at a sampling instant is modeled as $U(0, 2\pi)$, which is what makes the average power of $A\cos\Theta$ equal $A^2/2$.
+- **Board reliability**: with constant failure rates (FIT, failures per $10^9$ h), a board that fails when any part fails has rate $\lambda_{\text{board}} = \sum \lambda_i$, the basis of MIL-HDBK-217 style parts-count predictions.
+- **Traffic and upsets**: packet arrivals, photon counts and single-event upsets are Poisson streams, so the time to the next one is exponential.
+</Callout>
+
+<Callout kind="tip" title="Three quick checks for exponential problems">
+- **The 63% rule**: $F(1/\lambda) = 1 - e^{-1} \approx 0.632$ for every $\lambda$. If your answer says only half the units fail by the MTTF, you have used the median.
+- **Coefficient of variation 1**: the standard deviation equals the mean. Measured gaps or lifetimes with $s \ll \bar{x}$ are not exponential (think wear-out).
+- **Uniform hidden in a Poisson stream**: given that exactly one event happened in $[0, L]$, its time is uniform on $[0, L]$. This turns many "where in the window" questions into length ratios.
+</Callout>
+
+<Callout kind="warning">
+- Using the mean as the rate: for MTTF $= 50\,000$ h the rate is $\lambda = 1/50\,000$ per hour, not $50\,000$.
+- Mixing time units between $\lambda$ and $t$ (rate per hour, time in years).
+- Forgetting memorylessness and computing $P(T > s + t)$ when the question gives that the part has already survived to $s$.
+- Using the exponential for parts that wear out (electrolytic capacitors near end of life, fans, batteries); their failure rate increases, so a Weibull model fits better.
+- Writing the uniform variance as $(b - a)^2/2$ or $(b - a)/12$; it is $(b - a)^2/12$.
+- Treating truncation error like rounding error: truncation is uniform on $[0, \Delta]$, with mean $\Delta/2$, not 0.
+</Callout>
+
+## Further reading
+
+- Penn State STAT 414, [15.3 Exponential Examples](https://online.stat.psu.edu/stat414/book/export/html/757): waiting times from a Poisson arrival rate, battery-life tail probabilities and the memoryless property.
+- NIST/SEMATECH e-Handbook of Statistical Methods, [8.1.6.1 Exponential](https://itl.nist.gov/div898/handbook/apr/section1/apr161.htm): reliability, constant failure rate, MTTF and median, and when the exponential is (and is not) a sensible life model.
+- J. O. Smith, [Round-Off Error Variance](https://ccrma.stanford.edu/~jos/mdft/Round_Off_Error_Variance.html), *Mathematics of the DFT*, Stanford CCRMA: the uniform model of quantization error and the $q^2/12$ derivation.
+- J. Orloff and J. Bloom, [*Expectation, Variance and Standard Deviation for Continuous Random Variables*, Class 6a reading](https://ocw.mit.edu/courses/18-05-introduction-to-probability-and-statistics-spring-2022/mit18_05_s22_class06-prep-a.pdf), MIT OCW 18.05: uniform and exponential moments computed by integration.

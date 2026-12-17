@@ -1,8 +1,162 @@
 ---
 id: probstats.joint-discrete
 title: Joint and marginal distributions (discrete)
-status: planned
+status: ready
 prerequisites:
   - probstats.discrete-rvs
-estMinutes: 25
+estMinutes: 45
+description: Describe two discrete random variables at once with a joint PMF table, then read off marginal and conditional distributions and expectations of functions of both.
+summary:
+  - label: Joint PMF
+    tex: 'p(x, y) = P(X = x,\ Y = y) \ge 0,\qquad \sum_x \sum_y p(x, y) = 1'
+  - label: Probability of an event
+    tex: 'P\big((X, Y) \in A\big) = \sum_{(x, y) \in A} p(x, y)'
+  - label: Marginal PMFs
+    tex: 'p_X(x) = \sum_y p(x, y),\qquad p_Y(y) = \sum_x p(x, y)'
+  - label: Conditional PMF
+    tex: 'p_{Y \mid X}(y \mid x) = \frac{p(x, y)}{p_X(x)},\quad p_X(x) > 0'
+  - label: Expectation of a function of both
+    tex: 'E[g(X, Y)] = \sum_x \sum_y g(x, y)\, p(x, y)'
+  - label: Conditional mean
+    tex: 'E[Y \mid X = x] = \sum_y y\, p_{Y \mid X}(y \mid x)'
 ---
+
+## The idea: one table, two random variables
+
+A digital receiver cares about two things at once: the symbol $X$ that was **sent** and the symbol $Y$ that was **received**. Knowing the distribution of each one separately is not enough. "Ten percent of sent symbols are 1" and "ten percent of received symbols are 1" says nothing about how often a sent 1 arrives as a 1. What you need is how often each *pair* $(x, y)$ happens. That list of pair probabilities is the **joint PMF**, and for two discrete variables it fits in a table: one row per value of $X$, one column per value of $Y$, one probability per cell.
+
+Everything else comes out of the table:
+
+- **Events** such as "the symbol was received wrongly" ($X \ne Y$) are sets of cells; add their probabilities.
+- **Marginals**: the row sums give the distribution of $X$ alone and the column sums give the distribution of $Y$ alone. They are called marginal because they are written in the margins of the table.
+- **Conditionals**: fix a row (you know $X = x$) and rescale that row so it sums to 1. That is the distribution of $Y$ given $X = x$. Fixing a column instead gives $X$ given $Y = y$, which is what the receiver actually needs.
+
+<JointScatter mode="correlation" />
+
+The widget draws 1000 pairs from a continuous joint distribution, but the picture carries over to tables: the cloud is the joint distribution, and the histograms on the edges are its marginals. Slide the correlation: the marginal histograms do not change at all, while the cloud does. **The marginals do not determine the joint distribution.** That is exactly why we need the table.
+
+<Definition term="Joint probability mass function">
+For discrete random variables $X$ and $Y$ on the same sample space, the joint PMF is
+$$p(x, y) = P(X = x \text{ and } Y = y).$$
+It satisfies $p(x, y) \ge 0$ and $\sum_x \sum_y p(x, y) = 1$, and for any set $A$ of pairs, $P\big((X, Y) \in A\big) = \sum_{(x, y) \in A} p(x, y)$.
+</Definition>
+
+<Definition term="Marginal PMF">
+The PMF of one variable alone, found by summing the joint PMF over every value of the other:
+$$p_X(x) = \sum_y p(x, y), \qquad p_Y(y) = \sum_x p(x, y).$$
+This is the law of total probability: the events $\{Y = y\}$ partition the sample space.
+</Definition>
+
+<Definition term="Conditional PMF">
+For $x$ with $p_X(x) > 0$,
+$$p_{Y \mid X}(y \mid x) = P(Y = y \mid X = x) = \frac{p(x, y)}{p_X(x)}.$$
+For each fixed $x$ it is a genuine PMF in $y$ (nonnegative, sums to 1), so it has its own mean $E[Y \mid X = x] = \sum_y y\, p_{Y \mid X}(y \mid x)$ and its own variance.
+</Definition>
+
+<Theorem name="Expectation of a function of two random variables">
+If $g$ is any function of two variables,
+$$E[g(X, Y)] = \sum_x \sum_y g(x, y)\, p(x, y).$$
+In particular $E[X + Y] = E[X] + E[Y]$ always, while $E[XY]$ needs the full joint table.
+</Theorem>
+
+The multiplication rule runs the conditional definition backwards: $p(x, y) = p_X(x)\, p_{Y \mid X}(y \mid x)$. This is how joint tables are usually **built** in engineering: you know how often each symbol is sent ($p_X$) and the channel's transition probabilities ($p_{Y \mid X}$), and you multiply.
+
+<KeyIdea>The joint table is the whole story: sum its rows or columns for marginals, rescale one row or column for a conditional, and you can never go back from marginals alone to the table.</KeyIdea>
+
+## How to solve these
+
+1. **Build or read the table.** Put the values of $X$ down the side and $Y$ across the top. If you are given $p_X$ and $p_{Y \mid X}$ (or a formula with a constant $c$), fill every cell, then check that the cells sum to 1.
+2. **Write the margins.** Row sums are $p_X$, column sums are $p_Y$; both should total 1.
+3. **Translate events into cells.** "$X > Y$" is the cells below the diagonal, "$X + Y \le 2$" is a staircase; list them and add.
+4. **For a conditional, divide by the right margin.** Given $X = x$: divide row $x$ by $p_X(x)$. Given $Y = y$: divide column $y$ by $p_Y(y)$.
+5. **For an expectation of $g(X, Y)$**, multiply each cell by $g$ at that cell and add. For $E[X]$ alone, the margin is quicker.
+
+## Worked examples
+
+<WorkedExample title="Sent and received symbols on a channel with erasures">
+A transmitter sends $X = 0$ with probability $0.6$ and $X = 1$ with probability $0.4$. The receiver outputs $Y \in \lbrace 0, 1, \text{e} \rbrace$, where e is an erasure (the demodulator refuses to decide). For a sent 0 the outputs 0, 1, e occur with probabilities $0.90$, $0.04$, $0.06$; for a sent 1 they occur with probabilities $0.03$, $0.92$, $0.05$. Build the joint PMF, find the marginal of $Y$, the probability of an undetected error, and $P(X = 0 \mid Y = 0)$.
+
+<Solution>
+Multiply each row of transition probabilities by $p_X$: $p(x, y) = p_X(x)\,p_{Y \mid X}(y \mid x)$.
+
+| | $Y = 0$ | $Y = 1$ | $Y = \text{e}$ | $p_X$ |
+| --- | --- | --- | --- | --- |
+| $X = 0$ | $0.540$ | $0.024$ | $0.036$ | $0.6$ |
+| $X = 1$ | $0.012$ | $0.368$ | $0.020$ | $0.4$ |
+| $p_Y$ | $0.552$ | $0.392$ | $0.056$ | $1$ |
+
+The column sums give the marginal of $Y$: $P(Y = 0) = 0.552$, $P(Y = 1) = 0.392$, $P(Y = \text{e}) = 0.056$.
+
+An undetected error is a decided symbol that is wrong, the two off-diagonal cells:
+$$P(\text{error}) = p(0, 1) + p(1, 0) = 0.024 + 0.012 = 0.036.$$
+Given the receiver output a 0, divide the $Y = 0$ column by its total:
+$$P(X = 0 \mid Y = 0) = \frac{0.540}{0.552} \approx 0.9783.$$
+So about 2.2% of received zeros were really ones. This is Bayes' rule, done by reading a column of the table.
+</Solution>
+</WorkedExample>
+
+<WorkedExample title="Defects by type and production line">
+A quality engineer classifies 500 defective boards by line ($X$: A or B) and defect type ($Y$: solder bridge, cracked part, missing part). Counts: line A has 120, 45, 35; line B has 180, 75, 45. A defective board is chosen at random. Find the joint PMF, the marginals, the conditional distribution of the defect type on each line, and decide whether the defect mix depends on the line.
+
+<Solution>
+Divide each count by 500:
+
+| | solder | crack | missing | $p_X$ |
+| --- | --- | --- | --- | --- |
+| A | $0.24$ | $0.09$ | $0.07$ | $0.40$ |
+| B | $0.36$ | $0.15$ | $0.09$ | $0.60$ |
+| $p_Y$ | $0.60$ | $0.24$ | $0.16$ | $1$ |
+
+Conditional on line A, divide the row by $0.40$: solder $0.600$, crack $0.225$, missing $0.175$. On line B, divide by $0.60$: solder $0.600$, crack $0.250$, missing $0.150$.
+
+The rows are not proportional, so the type distribution does depend on the line, though only mildly: line A has relatively more missing parts, line B more cracks. Check one cell: $p_X(\text{A})\,p_Y(\text{missing}) = 0.40 \times 0.16 = 0.064 \ne 0.07$. A single mismatched cell is enough to show $X$ and $Y$ are dependent (the next lesson makes this precise).
+</Solution>
+</WorkedExample>
+
+<WorkedExample title="A joint PMF given by a formula">
+Let $p(x, y) = c\,(x + 2y)$ for $x \in \lbrace 1, 2 \rbrace$ and $y \in \lbrace 1, 2, 3 \rbrace$. Find $c$, the marginal of $X$, $P(X + Y \le 3)$, and $E[XY]$.
+
+<Solution>
+The values $x + 2y$ are $3, 5, 7$ in row $x = 1$ and $4, 6, 8$ in row $x = 2$. They sum to $15 + 18 = 33$, so $c = 1/33$.
+
+Row sums: $p_X(1) = 15/33 = 5/11$ and $p_X(2) = 18/33 = 6/11$.
+
+$X + Y \le 3$ holds at $(1, 1)$ and $(1, 2)$ and $(2, 1)$:
+$$P(X + Y \le 3) = \frac{3 + 5 + 4}{33} = \frac{12}{33} = \frac{4}{11}.$$
+For $E[XY]$, weight each cell by $xy$:
+$$E[XY] = \frac{1}{33}\big[1(3) + 2(5) + 3(7) + 2(4) + 4(6) + 6(8)\big] = \frac{114}{33} = \frac{38}{11} \approx 3.455.$$
+</Solution>
+</WorkedExample>
+
+<WorkedExample title="An infinite joint PMF: summing a geometric series">
+Two independent retry counters on a network link are modelled by $p(x, y) = c\,(1/2)^x (1/3)^y$ for $x, y = 1, 2, 3, \dots$ Find $c$ and the probability that both counters show the same value.
+
+<Solution>
+The double sum factors into two geometric series:
+$$\sum_{x \ge 1} (1/2)^x = 1, \qquad \sum_{y \ge 1} (1/3)^y = \frac{1/3}{1 - 1/3} = \frac12,$$
+so $c \cdot 1 \cdot \tfrac12 = 1$ and $c = 2$. The event $X = Y$ is the diagonal:
+$$P(X = Y) = \sum_{k \ge 1} 2 (1/2)^k (1/3)^k = 2 \sum_{k \ge 1} (1/6)^k = 2 \cdot \frac{1/6}{5/6} = \frac25.$$
+</Solution>
+</WorkedExample>
+
+<Callout kind="ee" title="Channels, confusion matrices and information">
+In communications the conditional PMF $p_{Y \mid X}$ is the **channel transition matrix**: each row is what the channel does to one input symbol. The binary symmetric channel with crossover $\epsilon$ is the $2 \times 2$ matrix with $1 - \epsilon$ on the diagonal. Multiplying by the source distribution gives the joint table; its columns give the **maximum a posteriori** detector (pick the $x$ with the largest $p(x, y)$ in column $y$), and its entries are the inputs to **mutual information** $I(X;Y) = \sum p(x,y)\log_2 \frac{p(x,y)}{p_X(x)p_Y(y)}$, whose maximum over $p_X$ is the channel capacity. The same table under another name, the **confusion matrix**, is how classifiers and automated optical inspection systems are scored on a production line.
+</Callout>
+
+<Callout kind="tip" title="Two quick checks on any table">
+Before computing anything, check that the cells sum to 1 **and** that the row margins and column margins each sum to 1; an arithmetic slip almost always shows up as one of the three disagreeing. After computing a conditional distribution, check that it sums to 1 too. And a zero cell in a row and column whose margins are both positive proves at once that $X$ and $Y$ are dependent, because the product of the margins there is not zero.
+</Callout>
+
+<Callout kind="warning">
+- Dividing by the wrong margin: $P(X = 0 \mid Y = 0)$ divides by the column total $p_Y(0)$, not by the row total $p_X(0)$.
+- Confusing $p_{Y \mid X}(y \mid x)$ with $p_{X \mid Y}(x \mid y)$; the channel gives the first, the receiver needs the second.
+- Trying to rebuild the joint table by multiplying the marginals; that is only correct when $X$ and $Y$ are independent.
+- Computing $E[XY]$ as $E[X]\,E[Y]$ without justification.
+- Forgetting cells when translating an event: list them explicitly for inequalities like $X + Y \le 3$.
+</Callout>
+
+## Further reading
+
+- J. Orloff and J. Bloom, [*Joint Distributions, Independence*, Class 7 reading](https://dspace.mit.edu/bitstream/handle/1721.1/153490/18-05-spring-2014/contents/readings/MIT18_05S14_Reading7a.pdf), MIT OCW 18.05: joint tables with marginals in the margins, events as sets of cells, and the joint CDF.
+- Penn State STAT 414, [Section 4: Bivariate Distributions](https://online.stat.psu.edu/stat414/book/export/html/714): Lesson 17 (two discrete random variables, triangular support, the trinomial) and Lesson 19 (conditional distributions, conditional means and variances).
+- Penn State STAT 414, [17.1 Two Discrete Random Variables](https://online.stat.psu.edu/stat414/book/export/html/723): the joint PMF, marginals and expectations of functions of two variables worked on small tables.

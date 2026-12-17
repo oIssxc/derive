@@ -1,0 +1,418 @@
+topic: probstats.regression-inference
+problems:
+  - id: probstats.regression-inference.p01
+    difficulty: 1
+    statement: 'A least-squares line fitted to $n = 12$ points has $SS_E = 4.80$, $S_{xx} = 250$ and $\hat\beta_1 = 1.84$. Find the estimate $s^2$ of the error variance and the standard error of the slope.'
+    hints:
+      - >-
+        Two coefficients were estimated, so the error variance uses $n - 2$ degrees of freedom.
+      - >-
+        $s^2 = SS_E/(n - 2)$, then $\operatorname{se}(\hat\beta_1) = \sqrt{s^2/S_{xx}}$.
+    steps:
+      - math: 's^2 = \frac{SS_E}{n - 2} = \frac{4.80}{10} = 0.480'
+        why: The residuals satisfy two linear constraints ($\sum e_i = 0$, $\sum x_i e_i = 0$), so only $n - 2$ of them are free; dividing by $n - 2$ makes $s^2$ unbiased.
+        check: {type: value, expr: '4.80/(12 - 2)', value: '0.48', tol: 0.000001}
+      - math: '\operatorname{se}(\hat\beta_1) = \sqrt{\frac{0.480}{250}} = 0.0438'
+        why: $\operatorname{Var}(\hat\beta_1) = \sigma^2/S_{xx}$; replace $\sigma^2$ by $s^2$ and take the square root.
+        check: {type: value, expr: 'sqrt(0.48/250)', value: '0.0438', tol: 0.00005}
+    answer: '$s^2 = 0.480$, $\operatorname{se}(\hat\beta_1) = 0.0438$'
+    commonMistakes:
+      - >-
+        Dividing $SS_E$ by $n - 1 = 11$ (the one-sample habit) or by $n$, which understates the noise.
+      - >-
+        Forgetting the square root, reporting $s^2/S_{xx} = 0.00192$ as the standard error.
+    verify:
+      type: multi
+      parts:
+        - {type: value, expr: '4.80/(12 - 2)', value: '0.48', tol: 0.000001}
+        - {type: value, expr: 'sqrt(4.80/(12 - 2)/250)', value: '0.0438', tol: 0.00005}
+
+  - id: probstats.regression-inference.p02
+    difficulty: 1
+    statement: 'A strain gauge bridge is loaded at $n = 10$ settings. The fitted sensitivity is $\hat\beta_1 = 0.512$ mV/kN with standard error $0.064$ mV/kN. Test $H_0\colon \beta_1 = 0$ against $H_1\colon \beta_1 \ne 0$ at $\alpha = 0.05$: give $T_0$, the critical value, and the decision.'
+    hints:
+      - >-
+        The test statistic is estimate over standard error, compared with a $t$ distribution with $n - 2$ degrees of freedom.
+      - >-
+        $T_0 = 0.512/0.064$ and the critical value is $t_{0.025,\,8}$.
+    steps:
+      - math: 'T_0 = \frac{\hat\beta_1 - 0}{\operatorname{se}(\hat\beta_1)} = \frac{0.512}{0.064} = 8.00'
+        why: Under $H_0$, $(\hat\beta_1 - \beta_1)/\operatorname{se}(\hat\beta_1)$ has a $t_{n-2}$ distribution.
+        check: {type: value, expr: '0.512/0.064', value: '8', tol: 0.000001}
+      - math: 't_{0.025,\,8} = 2.306'
+        why: Two-sided test at 5%, $n - 2 = 8$ degrees of freedom.
+        check: {type: value, expr: 'tinv(0.975, 8)', value: '2.306', tol: 0.0005}
+      - math: '\lvert T_0 \rvert = 8.00 > 2.306 \;\Rightarrow\; \text{reject } H_0'
+        why: The gauge output depends linearly on load; the regression is significant.
+    answer: '$T_0 = 8.00$, $t_{0.025,8} = 2.306$; reject $H_0$'
+    commonMistakes:
+      - >-
+        Using $t_{0.025,\,9}$ ($n - 1$ degrees of freedom) instead of $t_{0.025,\,8}$.
+      - >-
+        Using the one-sided value $t_{0.05,\,8} = 1.860$ for a two-sided alternative.
+    verify:
+      type: multi
+      parts:
+        - {type: value, expr: '0.512/0.064', value: '8', tol: 0.000001}
+        - {type: value, expr: 'tinv(0.975, 8)', value: '2.306', tol: 0.0005}
+
+  - id: probstats.regression-inference.p03
+    difficulty: 1
+    statement: 'From $n = 15$ points, $\hat\beta_1 = -3.20$ with $\operatorname{se}(\hat\beta_1) = 0.45$. Construct a 95% confidence interval for the true slope $\beta_1$.'
+    hints:
+      - >-
+        Estimate plus or minus $t_{\alpha/2,\,n-2}$ times the standard error.
+      - >-
+        Here $n - 2 = 13$, so $t_{0.025,\,13} = 2.160$.
+    steps:
+      - math: 't_{0.025,\,13} = 2.160'
+        why: The slope's standardized error has a $t$ distribution with $n - 2 = 13$ degrees of freedom.
+        check: {type: value, expr: 'tinv(0.975, 13)', value: '2.160', tol: 0.0005}
+      - math: '\text{margin} = 2.160 \times 0.45 = 0.972'
+        why: Critical value times standard error.
+        check: {type: value, expr: 'tinv(0.975, 13)*0.45', value: '0.972', tol: 0.0005}
+      - math: '-3.20 \pm 0.972 = [-4.172,\ -2.228]'
+        why: The interval excludes 0, which matches rejecting $H_0\colon \beta_1 = 0$ at the 5% level.
+    answer: '$[-4.172,\ -2.228]$'
+    commonMistakes:
+      - >-
+        Using $z_{0.025} = 1.96$; with 13 degrees of freedom the $t$ value is noticeably larger.
+      - >-
+        Writing the endpoints in the wrong order for a negative slope.
+    verify:
+      type: multi
+      parts:
+        - {type: value, expr: '-3.20 - tinv(0.975, 13)*0.45', value: '-4.172', tol: 0.0005}
+        - {type: value, expr: '-3.20 + tinv(0.975, 13)*0.45', value: '-2.228', tol: 0.0005}
+
+  - id: probstats.regression-inference.p04
+    difficulty: 2
+    statement: 'The forward voltage of a silicon diode at a fixed current is measured at $n = 8$ temperatures. Summary: $S_{xx} = 4200$ °C², $S_{xy} = -8.82$ V·°C, $S_{yy} = 0.0195$ V². The datasheet gives a temperature coefficient of $-2.0$ mV/°C. Fit the slope, estimate $s^2$, and test $H_0\colon \beta_1 = -0.0020$ V/°C at $\alpha = 0.05$ (two-sided). Report $T_0$ and the $p$-value.'
+    hints:
+      - >-
+        Slope from $S_{xy}/S_{xx}$, then $SS_E = S_{yy} - \hat\beta_1 S_{xy}$, $s^2 = SS_E/(n - 2)$.
+      - >-
+        The null value is not zero: $T_0 = (\hat\beta_1 - (-0.0020))/\sqrt{s^2/S_{xx}}$ with 6 degrees of freedom.
+    steps:
+      - math: '\hat\beta_1 = \frac{-8.82}{4200} = -0.00210\ \text{V/°C}'
+        why: Least-squares slope.
+        check: {type: value, expr: '-8.82/4200', value: '-0.0021', tol: 0.0000005}
+      - math: 'SS_E = 0.0195 - (-0.00210)(-8.82) = 0.000978,\qquad s^2 = \frac{0.000978}{6} = 1.63\times10^{-4}'
+        why: The shortcut $SS_E = S_{yy} - \hat\beta_1 S_{xy}$ avoids computing every residual; divide by $n - 2 = 6$.
+        check: {type: value, expr: '(0.0195 - (-8.82/4200)*(-8.82))/6', value: '1.63e-4', tol: 0.000000005}
+      - math: '\operatorname{se}(\hat\beta_1) = \sqrt{\frac{1.63\times10^{-4}}{4200}} = 1.970\times10^{-4}'
+        why: Standard error of the slope.
+        check: {type: value, expr: 'sqrt(1.63e-4/4200)', value: '1.970e-4', tol: 0.00000005}
+      - math: 'T_0 = \frac{-0.00210 + 0.00200}{1.970\times10^{-4}} = -0.508'
+        why: The test statistic is centered at the hypothesized value, not at zero.
+        check: {type: value, expr: '(-8.82/4200 + 0.002)/sqrt((0.0195 - (-8.82/4200)*(-8.82))/6/4200)', value: '-0.508', tol: 0.0005}
+      - math: 'p = 2P(T_6 \le -0.508) = 0.63 > 0.05'
+        why: Two-sided $p$-value from $t_6$. Do not reject; the measured tempco is consistent with the datasheet.
+        check: {type: value, expr: '2*tcdf(-0.508, 6)', value: '0.63', tol: 0.005}
+    answer: '$T_0 = -0.508$, $p \approx 0.63$: do not reject; consistent with $-2.0$ mV/°C'
+    commonMistakes:
+      - >-
+        Testing against zero out of habit; the question is about the datasheet value.
+      - >-
+        Using $n - 1 = 7$ degrees of freedom.
+      - >-
+        Concluding that the tempco is exactly $-2.0$ mV/°C; failing to reject only means the data cannot tell them apart.
+    verify:
+      type: multi
+      parts:
+        - {type: value, expr: '(-8.82/4200 + 0.002)/sqrt((0.0195 - (-8.82/4200)*(-8.82))/6/4200)', value: '-0.508', tol: 0.0005}
+        - {type: value, expr: '2*tcdf((-8.82/4200 + 0.002)/sqrt((0.0195 - (-8.82/4200)*(-8.82))/6/4200), 6)', value: '0.63', tol: 0.005}
+
+  - id: probstats.regression-inference.p05
+    difficulty: 2
+    statement: 'A 12-bit ADC channel is calibrated with $n = 10$ reference voltages: $\bar x = 2.5$ V, $S_{xx} = 20.625$ V², fitted line $\hat y = 3.1 + 1638.0x$ (codes), and $s = 2.4$ codes. At $x_0 = 4.0$ V find (a) the fitted code, (b) the half-width of a 95% confidence interval for the mean code, and (c) the half-width of a 95% prediction interval for one new conversion.'
+    hints:
+      - >-
+        Both intervals are centered at $\hat y_0$; the prediction interval adds 1 under the square root for the new reading's own noise.
+      - >-
+        $\frac1n + \frac{(x_0 - \bar x)^2}{S_{xx}} = 0.1 + \frac{2.25}{20.625}$ and $t_{0.025,\,8} = 2.306$.
+    steps:
+      - math: '\hat y_0 = 3.1 + 1638.0(4.0) = 6555.1'
+        why: Evaluate the fitted line at $x_0$.
+        check: {type: value, expr: '3.1 + 1638.0*4.0', value: '6555.1', tol: 0.00001}
+      - math: '\frac1{10} + \frac{(4.0 - 2.5)^2}{20.625} = 0.1 + 0.1091 = 0.2091'
+        why: The variance factor for the mean response grows with distance from $\bar x$.
+        check: {type: value, expr: '0.1 + 1.5**2/20.625', value: '0.2091', tol: 0.00005}
+      - math: '\text{CI: } 2.306 \times 2.4\sqrt{0.2091} = 2.53\ \text{codes}'
+        why: Confidence interval for the mean response, $t_{0.025,\,8}\,s\sqrt{1/n + (x_0 - \bar x)^2/S_{xx}}$.
+        check: {type: value, expr: 'tinv(0.975, 8)*2.4*sqrt(0.1 + 1.5**2/20.625)', value: '2.53', tol: 0.005}
+      - math: '\text{PI: } 2.306 \times 2.4\sqrt{1.2091} = 6.09\ \text{codes}'
+        why: A single conversion carries its own noise $\sigma$, so add 1 inside the root. This is the band a production test would use.
+        check: {type: value, expr: 'tinv(0.975, 8)*2.4*sqrt(1 + 0.1 + 1.5**2/20.625)', value: '6.09', tol: 0.005}
+    answer: '(a) $6555.1$, (b) $\pm 2.53$ codes, (c) $\pm 6.09$ codes'
+    commonMistakes:
+      - >-
+        Using the confidence interval for a single reading; it is less than half as wide as the honest prediction interval here.
+      - >-
+        Dropping the $(x_0 - \bar x)^2/S_{xx}$ term, which matters at the end of the calibrated range.
+    verify:
+      type: multi
+      parts:
+        - {type: value, expr: '3.1 + 1638.0*4.0', value: '6555.1', tol: 0.00001}
+        - {type: value, expr: 'tinv(0.975, 8)*2.4*sqrt(1/10 + (4.0 - 2.5)**2/20.625)', value: '2.53', tol: 0.005}
+        - {type: value, expr: 'tinv(0.975, 8)*2.4*sqrt(1 + 1/10 + (4.0 - 2.5)**2/20.625)', value: '6.09', tol: 0.005}
+
+  - id: probstats.regression-inference.p06
+    difficulty: 2
+    statement: 'The prediction-interval half-width at $x_0$ is $w(x_0) = t\,s\sqrt{g(x_0)}$ with $g(x_0) = 1 + \frac1n + \frac{(x_0 - \bar x)^2}{S_{xx}}$. (a) Find $g^{\prime}(x_0)$ and show the band is narrowest at $x_0 = \bar x$. (b) For $n = 10$, $s = 0.5$ and $t_{0.025,\,8} = 2.306$, find the smallest possible half-width.'
+    hints:
+      - >-
+        Since the square root is increasing, minimizing $w$ is the same as minimizing $g$. Differentiate $g$ with respect to $x_0$.
+      - >-
+        $g^{\prime}(x_0) = 2(x_0 - \bar x)/S_{xx}$; it is zero only at $\bar x$, and $g^{\prime\prime} = 2/S_{xx} > 0$.
+    steps:
+      - math: 'g^{\prime}(x_0) = \frac{2(x_0 - \bar x)}{S_{xx}}'
+        why: Chain rule on $(x_0 - \bar x)^2$; the constant terms vanish.
+        check: {type: derivative, var: x0, f: '1 + 1/n + (x0 - xb)**2/Sxx', answer: '2*(x0 - xb)/Sxx'}
+      - math: 'g^{\prime}(x_0) = 0 \iff x_0 = \bar x,\qquad g^{\prime\prime} = \frac{2}{S_{xx}} > 0'
+        why: A single critical point with positive second derivative is the global minimum of this upward parabola.
+        check: {type: derivative, var: x0, f: '1 + 1/n + (x0 - xb)**2/Sxx', answer: '2/Sxx', order: 2}
+      - math: 'w_{\min} = 2.306 \times 0.5\sqrt{1 + \tfrac1{10}} = 1.209'
+        why: At $x_0 = \bar x$ the leverage term is zero; the band never gets narrower than this however the inputs are chosen.
+        check: {type: value, expr: 'tinv(0.975, 8)*0.5*sqrt(1 + Rational(1, 10))', value: '1.209', tol: 0.0005}
+    answer: '(a) $g^{\prime}(x_0) = 2(x_0 - \bar x)/S_{xx}$, minimum at $x_0 = \bar x$; (b) $w_{\min} = 1.209$'
+    commonMistakes:
+      - >-
+        Thinking more data shrinks the prediction band to zero; the 1 under the root stays.
+      - >-
+        Differentiating $\sqrt{g}$ and then mishandling the chain rule; minimize $g$ directly.
+    verify:
+      type: multi
+      parts:
+        - {type: derivative, var: x0, f: '1 + 1/n + (x0 - xb)**2/Sxx', answer: '2*(x0 - xb)/Sxx'}
+        - {type: value, expr: 'tinv(0.975, 8)*0.5*sqrt(1 + Rational(1, 10))', value: '1.209', tol: 0.0005}
+
+  - id: probstats.regression-inference.p07
+    difficulty: 2
+    statement: 'Ten readings are taken at $x = 1, 2, \dots, 9$ and one more at $x = 25$. The fitted line has $s = 0.25$ and the residual at $x = 25$ is only $e = 0.30$. Find (a) the leverage of that point, (b) its studentized residual, and (c) its Cook''s distance. Is the point influential?'
+    hints:
+      - >-
+        Compute $\bar x$ and $S_{xx}$ from the $x$ values alone, then $h = \frac1n + \frac{(x - \bar x)^2}{S_{xx}}$.
+      - >-
+        $\bar x = 7$, $S_{xx} = 910 - 10(49) = 420$. Then $r = e/(s\sqrt{1 - h})$ and $D = \frac{r^2}{2}\cdot\frac{h}{1 - h}$.
+    steps:
+      - math: '\bar x = \frac{45 + 25}{10} = 7,\qquad S_{xx} = (285 + 625) - 10(7)^2 = 420'
+        why: Leverage depends only on the inputs; $\sum_{1}^{9} k^2 = 285$.
+        check: {type: value, expr: '(1 + 4 + 9 + 16 + 25 + 36 + 49 + 64 + 81 + 625) - 10*7**2', value: '420'}
+      - math: 'h = \frac1{10} + \frac{(25 - 7)^2}{420} = 0.871'
+        why: Far above the rule-of-thumb cutoff $2p/n = 0.4$; this one point nearly decides the slope.
+        check: {type: value, expr: 'Rational(1, 10) + (25 - 7)**2/Rational(420)', value: '0.871', tol: 0.0005}
+      - math: 'r = \frac{0.30}{0.25\sqrt{1 - 0.871}} = 3.35'
+        why: $\operatorname{Var}(e_i) = \sigma^2(1 - h_{ii})$; a high-leverage point has a small raw residual because the line bends to it.
+        check: {type: value, expr: '0.30/(0.25*sqrt(1 - (Rational(1, 10) + Rational(324, 420))))', value: '3.35', tol: 0.005}
+      - math: 'D = \frac{3.35^2}{2}\cdot\frac{0.871}{0.129} = 38.0'
+        why: Cook's distance combines residual size and leverage; $D > 1$ means the fit changes a lot without this point.
+        check: {type: value, expr: '(0.30/(0.25*sqrt(1 - Rational(1, 10) - Rational(324, 420))))**2/2*(Rational(1, 10) + Rational(324, 420))/(1 - Rational(1, 10) - Rational(324, 420))', value: '38.0', tol: 0.05}
+    answer: '(a) $h = 0.871$, (b) $r = 3.35$, (c) $D = 38.0$: highly influential'
+    commonMistakes:
+      - >-
+        Judging the point harmless because its raw residual $0.30$ is close to $s$.
+      - >-
+        Using $h > 1/n$ as the cutoff; every point exceeds that.
+    verify:
+      type: multi
+      parts:
+        - {type: value, expr: 'Rational(1, 10) + (25 - 7)**2/Rational(420)', value: '0.871', tol: 0.0005}
+        - {type: value, expr: '0.30/(0.25*sqrt(1 - Rational(1, 10) - Rational(324, 420)))', value: '3.35', tol: 0.005}
+        - {type: value, expr: '(0.30/(0.25*sqrt(1 - Rational(1, 10) - Rational(324, 420))))**2/2*(Rational(1, 10) + Rational(324, 420))/(1 - Rational(1, 10) - Rational(324, 420))', value: '38.0', tol: 0.05}
+
+  - id: probstats.regression-inference.p08
+    difficulty: 2
+    statement: 'A utility regresses daily feeder peak load on outdoor temperature for $n = 20$ days and gets $SS_R = 48.0$ and $SS_E = 36.0$ (MW²). Find (a) $F_0 = MS_R/MS_E$, (b) the equivalent $t$ statistic for $H_0\colon \beta_1 = 0$, (c) $R^2$, and (d) the $p$-value.'
+    hints:
+      - >-
+        $MS_R = SS_R/1$ and $MS_E = SS_E/(n - 2)$. In simple regression $T_0^2 = F_0$.
+      - >-
+        $MS_E = 36/18 = 2$, so $F_0 = 24$; $R^2 = SS_R/(SS_R + SS_E)$.
+    steps:
+      - math: 'MS_E = \frac{36.0}{18} = 2.00,\qquad F_0 = \frac{48.0/1}{2.00} = 24.0'
+        why: Regression has 1 degree of freedom, error has $n - 2 = 18$.
+        check: {type: value, expr: '48.0/(36.0/18)', value: '24', tol: 0.000001}
+      - math: '\lvert T_0 \rvert = \sqrt{24.0} = 4.90'
+        why: The $t$ test of the slope and the ANOVA $F$ test are the same test in simple regression.
+        check: {type: value, expr: 'sqrt(24)', value: '4.90', tol: 0.005}
+      - math: 'R^2 = \frac{48.0}{48.0 + 36.0} = 0.571'
+        why: Fraction of the load variation explained by temperature; $SS_T = SS_R + SS_E$.
+        check: {type: value, expr: '48.0/(48.0 + 36.0)', value: '0.571', tol: 0.0005}
+      - math: 'p = P(F_{1,18} > 24.0) = 2P(T_{18} > 4.90) \approx 0.00012'
+        why: Same $p$-value from either distribution. The slope is highly significant even though $R^2$ is modest; significance and fit quality are different questions.
+        check: {type: value, expr: '1 - fcdf(24, 1, 18)', value: '0.00012', tol: 0.000005}
+    answer: '(a) $F_0 = 24.0$, (b) $\lvert T_0 \rvert = 4.90$, (c) $R^2 = 0.571$, (d) $p \approx 0.00012$'
+    commonMistakes:
+      - >-
+        Dividing $SS_E$ by $n = 20$ or $n - 1 = 19$.
+      - >-
+        Reading a significant slope as a good predictive model; 43% of the variation is still unexplained.
+    verify:
+      type: multi
+      parts:
+        - {type: value, expr: '48.0/(36.0/18)', value: '24', tol: 0.000001}
+        - {type: value, expr: 'sqrt(48.0/(36.0/18))', value: '4.90', tol: 0.005}
+        - {type: value, expr: '48.0/(48.0 + 36.0)', value: '0.571', tol: 0.0005}
+        - {type: value, expr: '2*(1 - tcdf(sqrt(24), 18))', value: '0.00012', tol: 0.000005}
+
+  - id: probstats.regression-inference.p09
+    difficulty: 3
+    statement: 'A solar cell''s short-circuit current $y$ (A) is measured at irradiance $x = 200, 400, 600, 800, 1000, 1200$ W/m²: $y = 1.32,\ 2.71,\ 3.98,\ 5.42,\ 6.61,\ 8.05$. Given $\sum x_i^2 = 3\,640\,000$, $\sum x_i y_i = 24\,342$, $\sum y_i = 28.09$, $\sum y_i^2 = 162.7979$: (a) fit the line, (b) find $s$, (c) give a 95% CI for the slope in mA per W/m², and (d) a 95% prediction interval half-width for a single measurement at 700 W/m².'
+    hints:
+      - >-
+        Build $S_{xx}$, $S_{xy}$, $S_{yy}$ from the sums, then $SS_E = S_{yy} - \hat\beta_1 S_{xy}$ with $n - 2 = 4$ degrees of freedom.
+      - >-
+        $\bar x = 700$, so $x_0 = 700$ is at the center: the leverage term in the prediction interval is zero.
+    steps:
+      - math: 'S_{xx} = 3\,640\,000 - 6(700)^2 = 700\,000,\qquad S_{xy} = 24\,342 - 4200(28.09)/6 = 4679'
+        why: Computational forms $\sum x_i^2 - n\bar x^2$ and $\sum x_i y_i - n\bar x\bar y$.
+        check: {type: value, expr: '24342 - 4200*28.09/6', value: '4679', tol: 0.0005}
+      - math: '\hat\beta_1 = \frac{4679}{700\,000} = 0.0066843\ \text{A per W/m}^2,\qquad \hat\beta_0 = 4.68167 - 0.0066843(700) = 0.0027\ \text{A}'
+        why: Least-squares slope and intercept; the intercept is essentially zero, as physics predicts (no light, no current).
+        check: {type: value, expr: '4679/700000.0', value: '0.0066843', tol: 0.00000005}
+      - math: 'S_{yy} = 162.7979 - \frac{28.09^2}{6} = 31.28988,\qquad SS_E = 31.28988 - 0.0066843(4679) = 0.014110'
+        why: The shortcut for $SS_E$. Keep many digits; it is a small difference of large numbers.
+        check: {type: value, expr: '162.7979 - 28.09**2/6 - 4679**2/700000.0', value: '0.014110', tol: 0.0000005}
+      - math: 's = \sqrt{0.014110/4} = 0.05939\ \text{A}'
+        why: $s^2 = SS_E/(n - 2)$.
+        check: {type: value, expr: 'sqrt((162.7979 - 28.09**2/6 - 4679**2/700000.0)/4)', value: '0.05939', tol: 0.000005}
+      - math: '6.684 \pm 2.776\times\frac{0.05939}{\sqrt{700\,000}}\times 1000 = 6.684 \pm 0.197 = [6.487,\ 6.881]\ \text{mA per W/m}^2'
+        why: $t_{0.025,\,4} = 2.776$; convert A to mA at the end.
+        check: {type: value, expr: '1000*tinv(0.975, 4)*sqrt((162.7979 - 28.09**2/6 - 4679**2/700000.0)/4)/sqrt(700000)', value: '0.197', tol: 0.0005}
+      - math: '\text{PI half-width at } 700 = 2.776 \times 0.05939\sqrt{1 + \tfrac16} = 0.178\ \text{A}'
+        why: At $x_0 = \bar x$ the leverage term vanishes; the prediction interval is $4.682 \pm 0.178$ A.
+        check: {type: value, expr: 'tinv(0.975, 4)*sqrt((162.7979 - 28.09**2/6 - 4679**2/700000.0)/4)*sqrt(1 + Rational(1, 6))', value: '0.178', tol: 0.0005}
+    answer: '(a) $\hat y = 0.0027 + 0.0066843x$; (b) $s = 0.0594$ A; (c) $[6.487,\ 6.881]$ mA per W/m²; (d) $\pm 0.178$ A'
+    commonMistakes:
+      - >-
+        Rounding $\hat\beta_1$ to $0.0067$ before computing $SS_E$; that changes $SS_E$ by more than its own size.
+      - >-
+        Using $t_{0.025,\,5}$; only 4 error degrees of freedom remain with 6 points.
+    verify:
+      type: multi
+      parts:
+        - {type: value, expr: '(24342 - 4200*28.09/6)/(3640000 - 6*700**2)', value: '0.0066843', tol: 0.00000005}
+        - {type: value, expr: 'sqrt((162.7979 - 28.09**2/6 - (24342 - 4200*28.09/6)**2/(3640000 - 6*700**2))/4)', value: '0.0594', tol: 0.00005}
+        - {type: value, expr: '1000*((24342 - 4200*28.09/6)/700000 - tinv(0.975, 4)*sqrt((162.7979 - 28.09**2/6 - 4679**2/700000.0)/4)/sqrt(700000))', value: '6.487', tol: 0.0005}
+        - {type: value, expr: '1000*((24342 - 4200*28.09/6)/700000 + tinv(0.975, 4)*sqrt((162.7979 - 28.09**2/6 - 4679**2/700000.0)/4)/sqrt(700000))', value: '6.881', tol: 0.0005}
+        - {type: value, expr: 'tinv(0.975, 4)*sqrt((162.7979 - 28.09**2/6 - 4679**2/700000.0)/4)*sqrt(1 + Rational(1, 6))', value: '0.178', tol: 0.0005}
+
+  - id: probstats.regression-inference.p10
+    difficulty: 3
+    statement: 'You may place $n = 6$ calibration points anywhere in $[0, 100]$ °C. Design A spaces them equally ($0, 20, \dots, 100$); design B puts three at 0 °C and three at 100 °C. Assuming the same noise $\sigma$, find (a) $S_{xx}$ for each design, (b) the ratio $\operatorname{se}_B(\hat\beta_1)/\operatorname{se}_A(\hat\beta_1)$, and (c) how many equally spaced repetitions of design A (each a full set of 6 points) would be needed to beat design B. What does design B give up?'
+    hints:
+      - >-
+        $\operatorname{se}(\hat\beta_1) = \sigma/\sqrt{S_{xx}}$, so precision depends on the spread of the $x$ values.
+      - >-
+        Both designs have $\bar x = 50$. Repeating design A $k$ times multiplies its $S_{xx}$ by $k$.
+    steps:
+      - math: 'S_{xx}^{A} = 2(50^2 + 30^2 + 10^2) = 7000'
+        why: Deviations from $\bar x = 50$ are $\pm 50, \pm 30, \pm 10$.
+        check: {type: value, expr: '(0 - 50)**2 + (20 - 50)**2 + (40 - 50)**2 + (60 - 50)**2 + (80 - 50)**2 + (100 - 50)**2', value: '7000'}
+      - math: 'S_{xx}^{B} = 6(50^2) = 15\,000'
+        why: Every point sits at the maximum distance 50 from the center, which maximizes $S_{xx}$ on the interval.
+        check: {type: value, expr: '6*50**2', value: '15000'}
+      - math: '\frac{\operatorname{se}_B}{\operatorname{se}_A} = \sqrt{\frac{7000}{15\,000}} = 0.683'
+        why: The standard error scales as $1/\sqrt{S_{xx}}$; design B cuts the slope uncertainty by about a third at no extra cost.
+        check: {type: value, expr: 'sqrt(Rational(7000, 15000))', value: '0.683', tol: 0.0005}
+      - math: 'k \cdot 7000 \ge 15\,000 \;\Rightarrow\; k = 3\ \text{repetitions (18 points)}'
+        why: Two sets give $S_{xx} = 14\,000$, still short; three sets give $21\,000$.
+        check: {type: value, expr: 'ceiling(Rational(15000, 7000))', value: '3'}
+    answer: '(a) $7000$ and $15\,000$; (b) $0.683$; (c) $3$ sets of design A. Design B cannot detect curvature.'
+    commonMistakes:
+      - >-
+        Thinking more points always beats better placement; 12 equally spaced points are still less precise than 6 at the ends.
+      - >-
+        Forgetting that a two-level design leaves no way to check linearity; in practice add a few center points.
+    verify:
+      type: multi
+      parts:
+        - {type: value, expr: '(0 - 50)**2 + (20 - 50)**2 + (40 - 50)**2 + (60 - 50)**2 + (80 - 50)**2 + (100 - 50)**2', value: '7000'}
+        - {type: value, expr: '6*50**2', value: '15000'}
+        - {type: value, expr: 'sqrt(Rational(7000, 15000))', value: '0.683', tol: 0.0005}
+        - {type: value, expr: 'ceiling(Rational(15000, 7000))', value: '3'}
+
+  - id: probstats.regression-inference.p11
+    difficulty: 3
+    statement: 'For the ADC calibration of the earlier problem ($n = 10$, $\bar x = 2.5$ V, $S_{xx} = 20.625$, $\hat y = 3.1 + 1638.0x$, $s = 2.4$ codes): (a) test whether the offset $\beta_0$ is zero at $\alpha = 0.05$ (give $T_0$); (b) a conversion reads $4100$ codes: estimate the input voltage; (c) using the prediction-interval half-width at that point divided by $\lvert\hat\beta_1\rvert$, give an approximate 95% uncertainty for the voltage in mV.'
+    hints:
+      - >-
+        $\operatorname{se}(\hat\beta_0) = s\sqrt{\frac1n + \frac{\bar x^2}{S_{xx}}}$; note $\bar x^2$, not $(x_0 - \bar x)^2$.
+      - >-
+        Invert the line: $\hat x_0 = (y_0 - \hat\beta_0)/\hat\beta_1$. That point is almost at $\bar x$, so the prediction half-width is about $t\,s\sqrt{1.1}$.
+    steps:
+      - math: '\operatorname{se}(\hat\beta_0) = 2.4\sqrt{0.1 + \frac{6.25}{20.625}} = 1.524'
+        why: The intercept is the mean response at $x = 0$, which is $\bar x = 2.5$ V away from the center of the data.
+        check: {type: value, expr: '2.4*sqrt(0.1 + 2.5**2/20.625)', value: '1.524', tol: 0.0005}
+      - math: 'T_0 = \frac{3.1}{1.524} = 2.03 < t_{0.025,\,8} = 2.306'
+        why: Do not reject $\beta_0 = 0$ at 5%; the offset of 3 codes is within the noise of the calibration.
+        check: {type: value, expr: '3.1/(2.4*sqrt(0.1 + 2.5**2/20.625))', value: '2.03', tol: 0.005}
+      - math: '\hat x_0 = \frac{4100 - 3.1}{1638.0} = 2.5012\ \text{V}'
+        why: >-
+          Inverse prediction (the calibration problem): solve the fitted line for $x$.
+        check: {type: value, expr: '(4100 - 3.1)/1638.0', value: '2.5012', tol: 0.00005}
+      - math: 'w = 2.306 \times 2.4\sqrt{1 + 0.1 + \frac{(2.5012 - 2.5)^2}{20.625}} = 5.80\ \text{codes}'
+        why: The leverage term is negligible because the reading falls at the center of the calibrated range.
+        check: {type: value, expr: 'tinv(0.975, 8)*2.4*sqrt(1.1 + ((4100 - 3.1)/1638.0 - 2.5)**2/20.625)', value: '5.80', tol: 0.005}
+      - math: '\frac{5.80}{1638.0} \times 1000 = 3.54\ \text{mV}'
+        why: Dividing a code-domain band by the slope converts it to volts; this is the first-order NIST single-use calibration interval.
+        check: {type: value, expr: '1000*tinv(0.975, 8)*2.4*sqrt(1.1 + ((4100 - 3.1)/1638.0 - 2.5)**2/20.625)/1638.0', value: '3.54', tol: 0.005}
+    answer: '(a) $T_0 = 2.03$, do not reject; (b) $2.5012$ V; (c) about $\pm 3.54$ mV'
+    commonMistakes:
+      - >-
+        Using the mean-response standard error for the inverse estimate; a single field reading needs the prediction interval.
+      - >-
+        Writing $\operatorname{se}(\hat\beta_0) = s/\sqrt{n}$, which ignores the extrapolation from $\bar x$ back to $x = 0$.
+    verify:
+      type: multi
+      parts:
+        - {type: value, expr: '3.1/(2.4*sqrt(1/10 + 2.5**2/20.625))', value: '2.03', tol: 0.005}
+        - {type: value, expr: '(4100 - 3.1)/1638.0', value: '2.5012', tol: 0.00005}
+        - {type: value, expr: '1000*tinv(0.975, 8)*2.4*sqrt(1 + 1/10 + ((4100 - 3.1)/1638.0 - 2.5)**2/20.625)/1638.0', value: '3.54', tol: 0.005}
+
+  - id: probstats.regression-inference.p12
+    difficulty: 3
+    statement: 'The dropout voltage of a regulator (mV) is logged at load currents $x = 0, 50, 100, 150, 200, 250, 300$ mA: $y = 12.0,\ 17.1,\ 22.0,\ 26.9,\ 32.1,\ 37.0,\ 52.0$. The last reading looks wrong. Given $S_{xx} = 70\,000$, $S_{xy} = 8495$, $S_{yy} = 1084.457$: (a) fit the slope, (b) find $s$, (c) the residual, leverage and studentized residual of the 300 mA point, (d) its Cook''s distance, and (e) the slope refitted without it.'
+    hints:
+      - >-
+        After the usual fit, use $h = \frac1n + \frac{(x - \bar x)^2}{S_{xx}}$ with $\bar x = 150$, then $r = e/(s\sqrt{1 - h})$ and $D = \frac{r^2}{2}\frac{h}{1 - h}$.
+      - >-
+        Without the last point the six remaining $x$ values have $\bar x = 125$ and $S_{xx} = 43\,750$; the first six $y$ values rise almost exactly 5 mV per 50 mA.
+    steps:
+      - math: '\hat\beta_1 = \frac{8495}{70\,000} = 0.12136\ \text{mV/mA},\qquad \hat\beta_0 = 28.4429 - 0.12136(150) = 10.239'
+        why: Least squares with the suspect point included.
+        check: {type: value, expr: '8495/70000.0', value: '0.12136', tol: 0.000005}
+      - math: 'SS_E = 1084.457 - 0.12136(8495) = 53.53,\qquad s = \sqrt{53.53/5} = 3.272\ \text{mV}'
+        why: Five error degrees of freedom.
+        check: {type: value, expr: 'sqrt((1084.457 - 8495**2/70000.0)/5)', value: '3.272', tol: 0.0005}
+      - math: 'e_7 = 52.0 - (10.239 + 0.12136 \times 300) = 5.354,\qquad h_{77} = \frac17 + \frac{150^2}{70\,000} = 0.464'
+        why: The point sits at the end of the range. Its leverage is below the $2p/n = 0.571$ flag, yet the line has already bent toward it.
+        check: {type: value, expr: '52.0 - (199.1/7 - 8495/70000.0*150 + 8495/70000.0*300)', value: '5.354', tol: 0.0005}
+      - math: 'r_7 = \frac{5.354}{3.272\sqrt{1 - 0.464}} = 2.24'
+        why: Studentize to compare with the standard scale; $\lvert r \rvert > 2$ is unusual.
+        check: {type: value, expr: '(52.0 - (199.1/7 + 8495/70000.0*150))/(sqrt((1084.457 - 8495**2/70000.0)/5)*sqrt(1 - Rational(1, 7) - Rational(22500, 70000)))', value: '2.24', tol: 0.005}
+      - math: 'D_7 = \frac{2.24^2}{2}\cdot\frac{0.464}{0.536} = 2.17'
+        why: Cook's distance above 1 flags an influential point, even though neither $r$ nor $h$ alone is extreme.
+        check: {type: value, expr: '((52.0 - (199.1/7 + 8495/70000.0*150))/(sqrt((1084.457 - 8495**2/70000.0)/5)*sqrt(1 - Rational(1, 7) - Rational(22500, 70000))))**2/2*(Rational(1, 7) + Rational(22500, 70000))/(1 - Rational(1, 7) - Rational(22500, 70000))', value: '2.17', tol: 0.005}
+      - math: '\hat\beta_1^{(-7)} = \frac{4372.5}{43\,750} = 0.0999\ \text{mV/mA}'
+        why: Refit the six good points ($S_{xy} = \sum (x_i - 125)y_i = 4372.5$). One reading inflated the slope by more than 20%; find its cause (probe contact, thermal limit) before deciding.
+        check: {type: value, expr: '((0 - 125)*12.0 + (50 - 125)*17.1 + (100 - 125)*22.0 + (150 - 125)*26.9 + (200 - 125)*32.1 + (250 - 125)*37.0)/43750', value: '0.0999', tol: 0.00005}
+    answer: '(a) $0.1214$ mV/mA; (b) $s = 3.272$ mV; (c) $e = 5.354$, $h = 0.464$, $r = 2.24$; (d) $D = 2.17$; (e) $0.0999$ mV/mA'
+    commonMistakes:
+      - >-
+        Looking only at the raw residual or only at leverage; influence needs both, which Cook's distance combines.
+      - >-
+        Deleting the point and reporting the refit without saying so or finding the cause.
+      - >-
+        Using $n - 1$ for the error degrees of freedom.
+    verify:
+      type: multi
+      parts:
+        - {type: value, expr: '8495/70000.0', value: '0.1214', tol: 0.00005}
+        - {type: value, expr: 'sqrt((1084.457 - 8495**2/70000.0)/5)', value: '3.272', tol: 0.0005}
+        - {type: value, expr: '52.0 - (199.1/7 + 8495/70000.0*150)', value: '5.354', tol: 0.0005}
+        - {type: value, expr: 'Rational(1, 7) + Rational(22500, 70000)', value: '0.464', tol: 0.0005}
+        - {type: value, expr: '(52.0 - (199.1/7 + 8495/70000.0*150))/(sqrt((1084.457 - 8495**2/70000.0)/5)*sqrt(1 - Rational(1, 7) - Rational(22500, 70000)))', value: '2.24', tol: 0.005}
+        - {type: value, expr: '((52.0 - (199.1/7 + 8495/70000.0*150))/(sqrt((1084.457 - 8495**2/70000.0)/5)*sqrt(1 - Rational(1, 7) - Rational(22500, 70000))))**2/2*(Rational(1, 7) + Rational(22500, 70000))/(1 - Rational(1, 7) - Rational(22500, 70000))', value: '2.17', tol: 0.005}
+        - {type: value, expr: '((0 - 125)*12.0 + (50 - 125)*17.1 + (100 - 125)*22.0 + (150 - 125)*26.9 + (200 - 125)*32.1 + (250 - 125)*37.0)/43750', value: '0.0999', tol: 0.00005}

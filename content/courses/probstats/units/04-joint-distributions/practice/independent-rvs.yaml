@@ -1,0 +1,372 @@
+topic: probstats.independent-rvs
+problems:
+  - id: probstats.independent-rvs.p01
+    difficulty: 1
+    statement: 'On a test bench, $X = 1$ if a board fails the power-on test and $Y = 1$ if it fails the communication test (0 otherwise). The joint PMF is $p(0, 0) = 0.56$, $p(0, 1) = 0.14$, $p(1, 0) = 0.24$, $p(1, 1) = 0.06$. Find the marginals and decide whether $X$ and $Y$ are independent.'
+    hints:
+      - >-
+        Independence requires $p(x, y) = p_X(x)\,p_Y(y)$ in every one of the four cells.
+      - >-
+        $p_X(0) = 0.70$ and $p_Y(0) = 0.80$.
+    steps:
+      - math: 'p_X(0) = 0.56 + 0.14 = 0.70,\quad p_X(1) = 0.30'
+        why: Marginal of $X$ from the row sums.
+        check: {type: value, expr: '0.56 + 0.14', value: '0.70'}
+      - math: 'p_Y(0) = 0.56 + 0.24 = 0.80,\quad p_Y(1) = 0.20'
+        why: Marginal of $Y$ from the column sums.
+        check: {type: value, expr: '0.56 + 0.24', value: '0.80'}
+      - math: '0.7 \cdot 0.8 = 0.56,\ 0.7 \cdot 0.2 = 0.14,\ 0.3 \cdot 0.8 = 0.24,\ 0.3 \cdot 0.2 = 0.06'
+        why: Every cell equals the product of its margins, so the definition of independence holds.
+        check: {type: value, expr: '(0.7*0.8 - 0.56) + (0.7*0.2 - 0.14) + (0.3*0.8 - 0.24) + (0.3*0.2 - 0.06)', value: '0', tol: 0.0000000001}
+    answer: '$p_X = (0.70, 0.30)$, $p_Y = (0.80, 0.20)$; independent, since every cell is the product of its margins'
+    commonMistakes:
+      - >-
+        Checking only the cell $(1, 1)$; for a $2 \times 2$ table one cell does suffice, but only because the margins force the rest, and in larger tables every cell must be checked.
+      - >-
+        Concluding dependence because the two failure rates differ; independence is about the joint table, not equal marginals.
+    verify:
+      type: multi
+      parts:
+        - {type: value, expr: '0.56 + 0.14', value: '0.70'}
+        - {type: value, expr: '0.56 + 0.24', value: '0.80'}
+        - {type: value, expr: '(0.06 + 0.24)*(0.06 + 0.14)', value: '0.06'}
+
+  - id: probstats.independent-rvs.p02
+    difficulty: 1
+    statement: 'Two independent fuses have exponential lifetimes $X$ and $Y$ with means 2 years and 5 years. Write their joint density and find the probability that both fail within the first year.'
+    hints:
+      - >-
+        For independent variables the joint density is the product of the marginals, and a rectangle event factors.
+      - >-
+        $P(X < 1,\ Y < 1) = P(X < 1)\,P(Y < 1) = (1 - e^{-1/2})(1 - e^{-1/5})$.
+    steps:
+      - math: 'f(x, y) = \tfrac12 e^{-x/2}\cdot\tfrac15 e^{-y/5},\quad x, y > 0'
+        why: Independence; joint density is the product of the marginal densities (rates $1/2$ and $1/5$).
+      - math: 'P(X < 1) = 1 - e^{-0.5} \approx 0.3935,\quad P(Y < 1) = 1 - e^{-0.2} \approx 0.1813'
+        why: Exponential CDF $1 - e^{-\lambda t}$.
+        check: {type: value, expr: '1 - exp(-0.5)', value: '0.3935', tol: 0.00005}
+      - math: 'P(X < 1,\ Y < 1) = 0.3935 \times 0.1813 \approx 0.0713'
+        why: The double integral over the square $[0, 1]^2$ factors into a product because $f$ does.
+        check: {type: value, expr: 'Integral(Integral(exp(-x/2)/2*exp(-y/5)/5, (y, 0, 1)), (x, 0, 1))', value: '0.0713', tol: 0.00005}
+    answer: '$P(X < 1,\ Y < 1) \approx 0.0713$'
+    commonMistakes:
+      - >-
+        Using the means as rates, $1 - e^{-2}$ and $1 - e^{-5}$.
+      - >-
+        Adding the two probabilities instead of multiplying.
+    verify:
+      type: value
+      expr: '(1 - exp(-0.5))*(1 - exp(-0.2))'
+      value: '0.0713'
+      tol: 0.00005
+
+  - id: probstats.independent-rvs.p03
+    difficulty: 1
+    statement: 'Independent delays $X \sim \text{Uniform}(0, 2)$ ms and $Y \sim \text{Uniform}(0, 3)$ ms add up in a signal path. Find the joint density and $P(X + Y < 1)$.'
+    hints:
+      - >-
+        The joint density is the product of $\tfrac12$ and $\tfrac13$ on the rectangle.
+      - >-
+        The event is the triangle $x + y < 1$ in the corner of the rectangle; its area is $\tfrac12$.
+    steps:
+      - math: 'f(x, y) = \tfrac12 \cdot \tfrac13 = \tfrac16,\quad 0 < x < 2,\ 0 < y < 3'
+        why: Independence; product of the uniform marginal densities.
+      - math: 'P(X + Y < 1) = \int_0^1\!\!\int_0^{1 - x} \tfrac16\,dy\,dx = \tfrac16 \cdot \tfrac12 = \tfrac{1}{12}'
+        why: A constant density times the area of the region; the triangle lies entirely inside the rectangle.
+        check: {type: value, expr: 'Integral(Integral(Rational(1, 6), (y, 0, 1 - x)), (x, 0, 1))', value: '1/12'}
+    answer: '$P(X + Y < 1) = 1/12$'
+    commonMistakes:
+      - >-
+        Using density 1 (the unit-square value) and answering $\tfrac12$.
+      - >-
+        Computing $P(X < 1)P(Y < 1) = \tfrac16$, which is the square $[0, 1]^2$, not the triangle.
+    verify:
+      type: value
+      expr: 'Integral(Integral(Rational(1, 6), (y, 0, 1 - x)), (x, 0, 1))'
+      value: '1/12'
+
+  - id: probstats.independent-rvs.p04
+    difficulty: 2
+    statement: 'Let $f(x, y) = c\,x^2 y$ for $0 < x < 1$, $0 < y < 2$. (a) Find $c$. (b) Show that $X$ and $Y$ are independent and find their marginals. (c) Find $P(X > \tfrac12,\ Y > 1)$.'
+    hints:
+      - >-
+        The support is a rectangle and the formula is a function of $x$ times a function of $y$: use the factorization test.
+      - >-
+        Normalize each factor separately: $\int_0^1 x^2\,dx = \tfrac13$, $\int_0^2 y\,dy = 2$.
+    steps:
+      - math: 'c \cdot \tfrac13 \cdot 2 = 1 \;\Rightarrow\; c = \tfrac32'
+        why: Normalization; the double integral factors on a rectangle.
+        check: {type: value, expr: '1/Integral(Integral(x**2*y, (y, 0, 2)), (x, 0, 1))', value: '3/2'}
+      - math: 'f(x, y) = \left(3x^2\right)\left(\tfrac{y}{2}\right),\quad f_X(x) = 3x^2,\ f_Y(y) = \tfrac{y}{2}'
+        why: Factorization test; rectangular support and $f = g(x)h(y)$, each factor normalized to a density.
+        check: {type: equal, lhs: 'Integral(Rational(3, 2)*x**2*y, (y, 0, 2))', rhs: '3*x**2', vars: [x], domain: [0, 1]}
+      - math: 'P(X > \tfrac12) = 1 - \tfrac18 = \tfrac78,\quad P(Y > 1) = 1 - \tfrac14 = \tfrac34'
+        why: Integrate each marginal; $F_X(x) = x^3$ and $F_Y(y) = y^2/4$.
+        check: {type: definite, var: y, integrand: 'y/2', lower: 1, upper: 2, value: '3/4'}
+      - math: 'P(X > \tfrac12,\ Y > 1) = \tfrac78 \cdot \tfrac34 = \tfrac{21}{32}'
+        why: Independence lets the probability of a rectangle factor.
+        check: {type: value, expr: 'Integral(Integral(Rational(3, 2)*x**2*y, (y, 1, 2)), (x, Rational(1, 2), 1))', value: '21/32'}
+    answer: '(a) $c = 3/2$; (b) $f_X = 3x^2$, $f_Y = y/2$; (c) $21/32$'
+    commonMistakes:
+      - >-
+        Claiming independence from the product form alone without checking that the support is a rectangle.
+      - >-
+        Splitting the constant wrongly, such as $f_X = \tfrac32 x^2$, which does not integrate to 1.
+    verify:
+      type: multi
+      parts:
+        - {type: value, expr: '1/Integral(Integral(x**2*y, (y, 0, 2)), (x, 0, 1))', value: '3/2'}
+        - {type: equal, lhs: 'Integral(Rational(3, 2)*x**2*y, (y, 0, 2))*Integral(Rational(3, 2)*x**2*y, (x, 0, 1))', rhs: 'Rational(3, 2)*x**2*y', vars: [x, y], domain: [0.1, 1]}
+        - {type: value, expr: 'Integral(Integral(Rational(3, 2)*x**2*y, (y, 1, 2)), (x, Rational(1, 2), 1))', value: '21/32'}
+
+  - id: probstats.independent-rvs.p05
+    difficulty: 2
+    statement: 'In an inverter, the cooling fan lifetime $X$ is exponential with mean 40 thousand hours and the DC-link capacitor lifetime $Y$ is exponential with mean 60 thousand hours, independently. Set up and evaluate the double integral for the probability that the fan fails first.'
+    hints:
+      - >-
+        Multiply the two densities and integrate over the region $y > x$.
+      - >-
+        Integrate $y$ from $x$ to $\infty$ first: the inner integral is $e^{-y/60}$ evaluated at $x$.
+    steps:
+      - math: 'P(X < Y) = \int_0^\infty \frac{1}{40}e^{-x/40}\int_x^\infty \frac{1}{60}e^{-y/60}\,dy\,dx'
+        why: Independence gives the joint density as a product; the event is the region above the diagonal.
+      - math: '= \int_0^\infty \frac{1}{40}e^{-x/40}e^{-x/60}\,dx = \frac{1/40}{1/40 + 1/60}'
+        why: The inner integral is $P(Y > x) = e^{-x/60}$; the outer integrand is exponential with rate $\tfrac{1}{40} + \tfrac{1}{60}$.
+        check: {type: definite, var: x, integrand: 'exp(-x/40)/40*exp(-x/60)', lower: 0, upper: oo, value: '3/5'}
+      - math: '= \frac{3/120}{5/120} = \frac35'
+        why: The race-of-exponentials formula $\lambda_1/(\lambda_1 + \lambda_2)$.
+        check: {type: value, expr: '(Rational(1, 40))/(Rational(1, 40) + Rational(1, 60))', value: '3/5'}
+    answer: '$P(X < Y) = 3/5$'
+    commonMistakes:
+      - >-
+        Writing $\mu_1/(\mu_1 + \mu_2) = 40/100$ with the means instead of the rates; the shorter-lived part is more likely to fail first.
+      - >-
+        Integrating $y$ from 0 to $x$, which gives $P(Y < X) = 2/5$.
+    verify:
+      type: value
+      expr: 'Integral(Integral(exp(-x/40)/40*exp(-y/60)/60, (y, x, oo)), (x, 0, oo))'
+      value: '3/5'
+
+  - id: probstats.independent-rvs.p06
+    difficulty: 2
+    statement: 'A sensor board fails when any of three independent parts fails. Their lifetimes are exponential with failure rates $4$, $6$ and $15$ per million hours (the last is an electrolytic capacitor). Find (a) the board reliability at 5000 hours, (b) the board MTTF, and (c) the probability that the capacitor is the part that causes the board failure.'
+    hints:
+      - >-
+        The board life is the minimum of the three lifetimes: multiply the reliabilities. For (c), extend the race-of-exponentials idea to three parts.
+      - >-
+        The minimum is exponential with rate $25 \times 10^{-6}$ per hour.
+    steps:
+      - math: 'R(t) = e^{-4\cdot10^{-6} t}e^{-6\cdot10^{-6} t}e^{-15\cdot10^{-6} t} = e^{-25\cdot10^{-6} t}'
+        why: Series system; $P(\min > t)$ is the product of the individual reliabilities by independence.
+      - math: 'R(5000) = e^{-0.125} \approx 0.8825'
+        why: Substitute $t = 5000$ h.
+        check: {type: value, expr: 'exp(-25.0e-6*5000)', value: '0.8825', tol: 0.00005}
+      - math: '\text{MTTF} = \int_0^\infty e^{-25\cdot10^{-6} t}\,dt = \frac{1}{25 \times 10^{-6}} = 40\,000 \text{ h}'
+        why: Mean life is the area under the reliability curve.
+        check: {type: definite, var: t, integrand: 'exp(-25.0e-6*t)', lower: 0, upper: oo, value: '40000', tol: 0.001}
+      - math: 'P(\text{capacitor first}) = \frac{15}{4 + 6 + 15} = 0.6'
+        why: The capacitor wins the race against the minimum of the other two, which is exponential with rate 10, so $15/(15 + 10)$.
+        check: {type: value, expr: 'Rational(15, 4 + 6 + 15)', value: '3/5'}
+    answer: '(a) $\approx 0.8825$; (b) $40\,000$ h; (c) $0.6$'
+    commonMistakes:
+      - >-
+        Averaging the three MTTFs; for a series system the rates add.
+      - >-
+        Multiplying failure probabilities $(1 - R_i)$, which is the parallel rule.
+    verify:
+      type: multi
+      parts:
+        - {type: value, expr: 'exp(-4.0e-6*5000)*exp(-6.0e-6*5000)*exp(-15.0e-6*5000)', value: '0.8825', tol: 0.00005}
+        - {type: value, expr: '1/(4.0e-6 + 6.0e-6 + 15.0e-6)', value: '40000', tol: 0.001}
+        - {type: value, expr: 'Rational(15, 25)', value: '0.6'}
+
+  - id: probstats.independent-rvs.p07
+    difficulty: 2
+    statement: 'A server has two independent power supplies in parallel (it runs while either works), each with an exponential lifetime of mean 5 years. Find the probability that the server still has power at 5 years, and its mean time to loss of power.'
+    hints:
+      - >-
+        The system life is the maximum of the two lifetimes: $P(\max \le t) = F(t)^2$.
+      - >-
+        $R_{\text{sys}}(t) = 1 - (1 - e^{-t/5})^2 = 2e^{-t/5} - e^{-2t/5}$; integrate it for the mean.
+    steps:
+      - math: 'R_{\text{sys}}(t) = 1 - \left(1 - e^{-t/5}\right)^2 = 2e^{-t/5} - e^{-2t/5}'
+        why: Parallel system; it fails only when both supplies have failed, and the CDFs multiply by independence.
+        check: {type: equal, lhs: '1 - (1 - exp(-t/5))**2', rhs: '2*exp(-t/5) - exp(-2*t/5)', vars: [t], domain: [0, 20]}
+      - math: 'R_{\text{sys}}(5) = 1 - (1 - e^{-1})^2 \approx 1 - 0.3996 = 0.6004'
+        why: Substitute $t = 5$. One supply alone would give $e^{-1} \approx 0.368$.
+        check: {type: value, expr: '1 - (1 - exp(-1))**2', value: '0.6004', tol: 0.00005}
+      - math: '\text{MTTF} = \int_0^\infty \left(2e^{-t/5} - e^{-2t/5}\right)dt = 10 - 2.5 = 7.5 \text{ years}'
+        why: $E[T] = \int_0^\infty R(t)\,dt$ for a nonnegative lifetime.
+        check: {type: definite, var: t, integrand: '2*exp(-t/5) - exp(-2*t/5)', lower: 0, upper: oo, value: '15/2'}
+    answer: '$R(5) \approx 0.6004$; MTTF $= 7.5$ years'
+    commonMistakes:
+      - >-
+        Using $R^2 = e^{-2}$, the series rule.
+      - >-
+        Saying the MTTF doubles to 10 years; a parallel pair of identical exponentials gives $1.5$ times the single mean.
+    verify:
+      type: multi
+      parts:
+        - {type: value, expr: '1 - (1 - exp(-1))**2', value: '0.6004', tol: 0.00005}
+        - {type: definite, var: t, integrand: '1 - (1 - exp(-t/5))**2', lower: 0, upper: oo, value: '15/2'}
+
+  - id: probstats.independent-rvs.p08
+    difficulty: 2
+    statement: 'Two sensor nodes each start a 0.1 ms transmission at independent times uniformly distributed over a 1 ms slot (measure time in ms). The transmissions collide if their start times differ by less than 0.1 ms. Find the probability of a collision.'
+    hints:
+      - >-
+        $(X, Y)$ is uniform on the unit square. The collision event is the band $\lvert x - y \rvert < 0.1$ around the diagonal.
+      - >-
+        The complement is two corner triangles, each with legs $0.9$.
+    steps:
+      - math: 'f(x, y) = 1,\quad 0 < x, y < 1'
+        why: Independence; product of two Uniform(0, 1) densities.
+      - math: 'P(\lvert X - Y \rvert \ge 0.1) = 2 \int_{0.1}^1\!\!\int_0^{x - 0.1} 1\,dy\,dx = 2 \cdot \tfrac12(0.9)^2 = 0.81'
+        why: The no-collision region is two congruent triangles; integrate over the one below the diagonal and double by symmetry.
+        check: {type: value, expr: '2*Integral(Integral(1, (y, 0, x - 0.1)), (x, 0.1, 1))', value: '0.81', tol: 0.0000001}
+      - math: 'P(\text{collision}) = 1 - 0.81 = 0.19'
+        why: Complement rule.
+        check: {type: value, expr: '1 - 0.9**2', value: '0.19', tol: 0.0000001}
+    answer: '$P(\text{collision}) = 0.19$'
+    commonMistakes:
+      - >-
+        Answering $0.1$, the width of the window for one ordering only; the band has width $0.1$ on each side of the diagonal.
+      - >-
+        Answering $0.2$, which ignores the edge effect near the ends of the slot (the band is clipped by the square).
+    verify:
+      type: value
+      expr: '1 - 2*Integral(Integral(1, (y, 0, x - 0.1)), (x, 0.1, 1))'
+      value: '0.19'
+      tol: 0.0000001
+
+  - id: probstats.independent-rvs.p09
+    difficulty: 3
+    statement: 'A controller polls three sensors and acts only when all three have answered. The response delays are independent and Uniform$(0, 10)$ ms. Let $M$ be the largest delay and $m$ the smallest. (a) Find the CDF and density of $M$. (b) Find $P(M > 8)$. (c) Find $E[M]$ and $E[m]$.'
+    hints:
+      - >-
+        $M \le t$ exactly when all three delays are at most $t$; $m > t$ exactly when all three exceed $t$.
+      - >-
+        $F_M(t) = (t/10)^3$ and $P(m > t) = (1 - t/10)^3$ on $(0, 10)$. Use $E[T] = \int_0^{10} P(T > t)\,dt$.
+    steps:
+      - math: 'F_M(t) = P(X_1 \le t)P(X_2 \le t)P(X_3 \le t) = \left(\frac{t}{10}\right)^3,\quad f_M(t) = \frac{3t^2}{1000},\ 0 < t < 10'
+        why: Maximum of independent variables; the CDFs multiply. Differentiate for the density.
+        check: {type: derivative, var: t, f: '(t/10)**3', answer: '3*t**2/1000'}
+      - math: 'P(M > 8) = 1 - 0.8^3 = 0.488'
+        why: Complement of the CDF.
+        check: {type: value, expr: '1 - Rational(8, 10)**3', value: '0.488'}
+      - math: 'E[M] = \int_0^{10}\left(1 - \frac{t^3}{1000}\right)dt = 10 - 2.5 = 7.5 \text{ ms}'
+        why: Tail formula $E[M] = \int_0^\infty P(M > t)\,dt$.
+        check: {type: definite, var: t, integrand: '1 - (t/10)**3', lower: 0, upper: 10, value: '15/2'}
+      - math: 'E[m] = \int_0^{10}\left(1 - \frac{t}{10}\right)^3 dt = \frac{10}{4} = 2.5 \text{ ms}'
+        why: Minimum of independent variables; the reliabilities multiply. By symmetry $E[m] = 10 - E[M]$.
+        check: {type: definite, var: t, integrand: '(1 - t/10)**3', lower: 0, upper: 10, value: '5/2'}
+    answer: '(a) $F_M(t) = (t/10)^3$, $f_M(t) = 3t^2/1000$; (b) $0.488$; (c) $E[M] = 7.5$ ms, $E[m] = 2.5$ ms'
+    commonMistakes:
+      - >-
+        Using $P(M > 8) = 3(0.2) = 0.6$; adding the individual probabilities double-counts cases where several delays exceed 8 ms.
+      - >-
+        Taking $E[M] = 5$ ms, the mean of one delay; waiting for the slowest of three takes longer.
+    verify:
+      type: multi
+      parts:
+        - {type: derivative, var: t, f: '(t/10)**3', answer: '3*t**2/1000'}
+        - {type: value, expr: '1 - Rational(8, 10)**3', value: '0.488'}
+        - {type: definite, var: t, integrand: 't*3*t**2/1000', lower: 0, upper: 10, value: '15/2'}
+        - {type: definite, var: t, integrand: '(1 - t/10)**3', lower: 0, upper: 10, value: '5/2'}
+
+  - id: probstats.independent-rvs.p10
+    difficulty: 3
+    statement: 'A capacitor''s lifetime $X$ (years) is exponential with mean 1. The equipment it sits in is retired at a time $Y$ uniform on $(0, 2)$ years, independent of $X$. Find the probability that the capacitor fails before the equipment is retired.'
+    hints:
+      - >-
+        Condition on $Y$: $P(X < Y) = \int_0^2 P(X < y)\,f_Y(y)\,dy$.
+      - >-
+        $P(X < y) = 1 - e^{-y}$ and $f_Y(y) = \tfrac12$.
+    steps:
+      - math: 'P(X < Y) = \int_0^2\!\!\int_0^y e^{-x}\cdot\tfrac12\,dx\,dy'
+        why: Independence gives the product density; the event is $x < y$ inside the strip $0 < y < 2$.
+      - math: '= \int_0^2 \tfrac12\left(1 - e^{-y}\right)dy'
+        why: The inner integral is the exponential CDF $F_X(y)$; this is the formula $\int F_X(y) f_Y(y)\,dy$.
+        check: {type: equal, lhs: 'Integral(exp(-x)/2, (x, 0, y))', rhs: '(1 - exp(-y))/2', vars: [y], domain: [0, 2]}
+      - math: '= \tfrac12\left(2 - (1 - e^{-2})\right) = \frac{1 + e^{-2}}{2} \approx 0.5677'
+        why: Integrate term by term; $\int_0^2 e^{-y}dy = 1 - e^{-2}$.
+        check: {type: definite, var: y, integrand: '(1 - exp(-y))/2', lower: 0, upper: 2, value: '0.5677', tol: 0.00005}
+    answer: '$P(X < Y) = \dfrac{1 + e^{-2}}{2} \approx 0.5677$'
+    commonMistakes:
+      - >-
+        Using $P(X < E[Y]) = P(X < 1) = 1 - e^{-1} \approx 0.632$; you must average over $Y$, not plug in its mean.
+      - >-
+        Forgetting the factor $\tfrac12$ from the uniform density.
+    verify:
+      type: value
+      expr: 'Integral(Integral(exp(-x)/2, (x, 0, y)), (y, 0, 2))'
+      value: '0.5677'
+      tol: 0.00005
+
+  - id: probstats.independent-rvs.p11
+    difficulty: 3
+    statement: 'Let $X \sim \text{Exp}(a)$ and $Y \sim \text{Exp}(b)$ be independent lifetimes (rates $a, b > 0$) and $T = \min(X, Y)$. (a) Show that $P(T > t) = e^{-(a + b)t}$. (b) Show that $P(X < Y) = a/(a + b)$. (c) Find $E[T]$.'
+    hints:
+      - >-
+        $T > t$ means both lifetimes exceed $t$. For (b), integrate the product density over $y > x$.
+      - >-
+        The inner integral $\int_x^\infty b e^{-by}\,dy = e^{-bx}$.
+    steps:
+      - math: 'P(T > t) = P(X > t)\,P(Y > t) = e^{-at}e^{-bt} = e^{-(a + b)t}'
+        why: Minimum of independent variables; multiply the reliabilities.
+        check: {type: equal, lhs: 'exp(-a*t)*exp(-b*t)', rhs: 'exp(-(a + b)*t)', vars: [a, b, t], domain: [0.2, 3]}
+      - math: 'P(X < Y) = \int_0^\infty a e^{-ax}\int_x^\infty b e^{-by}\,dy\,dx = \int_0^\infty a e^{-(a + b)x}\,dx'
+        why: Product density over the region above the diagonal.
+        check: {type: equal, lhs: 'a*exp(-a*x)*exp(-b*x)', rhs: 'a*exp(-(a + b)*x)', vars: [a, b, x], domain: [0.2, 3]}
+      - math: '= \frac{a}{a + b}'
+        why: An exponential integral, $\int_0^\infty e^{-cx}dx = 1/c$.
+        check: {type: value, expr: 'Integral(Integral(2*exp(-2*x)*3*exp(-3*y), (y, x, oo)), (x, 0, oo))', value: '2/5'}
+      - math: 'E[T] = \int_0^\infty e^{-(a + b)t}\,dt = \frac{1}{a + b}'
+        why: $T$ is exponential with rate $a + b$; mean is the area under its reliability.
+        check: {type: antiderivative, var: t, integrand: 'exp(-(a + b)*t)', answer: '-exp(-(a + b)*t)/(a + b)'}
+    answer: '(a) $e^{-(a + b)t}$; (b) $a/(a + b)$; (c) $E[T] = \dfrac{1}{a + b}$'
+    commonMistakes:
+      - >-
+        Writing $E[\min(X, Y)] = \min(1/a, 1/b)$; the minimum fails sooner than either part on average.
+      - >-
+        Getting $b/(a + b)$ by integrating over the wrong side of the diagonal.
+    verify:
+      type: multi
+      parts:
+        - {type: equal, lhs: 'exp(-a*t)*exp(-b*t)', rhs: 'exp(-(a + b)*t)', vars: [a, b, t], domain: [0.2, 3]}
+        - {type: value, expr: 'Integral(Integral(Rational(3, 2)*exp(-Rational(3, 2)*x)*Rational(1, 2)*exp(-y/2), (y, x, oo)), (x, 0, oo))', value: '3/4'}
+        - {type: value, expr: 'Integral(exp(-(Rational(3, 2) + Rational(1, 2))*t), (t, 0, oo))', value: '1/2'}
+
+  - id: probstats.independent-rvs.p12
+    difficulty: 3
+    statement: 'A data-acquisition chain has a controller $A$ in series with a redundant pair of ADC modules $B$ and $C$ in parallel. All three have independent exponential lifetimes with mean 10 years. (a) Find the system reliability $R(t)$. (b) Evaluate $R(5)$. (c) Find the system MTTF.'
+    hints:
+      - >-
+        Reduce the block diagram: first the parallel pair, then the series connection with $A$.
+      - >-
+        $R_{BC}(t) = 1 - (1 - e^{-t/10})^2$ and $R(t) = e^{-t/10}R_{BC}(t)$.
+    steps:
+      - math: 'R_{BC}(t) = 1 - \left(1 - e^{-t/10}\right)^2 = 2e^{-t/10} - e^{-t/5}'
+        why: Parallel block; it fails only if both ADCs fail, and their failure probabilities multiply.
+        check: {type: equal, lhs: '1 - (1 - exp(-t/10))**2', rhs: '2*exp(-t/10) - exp(-t/5)', vars: [t], domain: [0, 30]}
+      - math: 'R(t) = e^{-t/10}\left(2e^{-t/10} - e^{-t/5}\right) = 2e^{-t/5} - e^{-3t/10}'
+        why: Series with $A$; the reliabilities multiply by independence.
+        check: {type: equal, lhs: 'exp(-t/10)*(2*exp(-t/10) - exp(-t/5))', rhs: '2*exp(-t/5) - exp(-3*t/10)', vars: [t], domain: [0, 30]}
+      - math: 'R(5) = 2e^{-1} - e^{-1.5} \approx 0.7358 - 0.2231 = 0.5126'
+        why: Substitute $t = 5$.
+        check: {type: value, expr: '2*exp(-1) - exp(-1.5)', value: '0.5126', tol: 0.00005}
+      - math: '\text{MTTF} = \int_0^\infty \left(2e^{-t/5} - e^{-3t/10}\right)dt = 10 - \tfrac{10}{3} = \tfrac{20}{3} \approx 6.67 \text{ years}'
+        why: $E[T] = \int_0^\infty R(t)\,dt$, with $\int_0^\infty e^{-ct}dt = 1/c$.
+        check: {type: definite, var: t, integrand: '2*exp(-t/5) - exp(-3*t/10)', lower: 0, upper: oo, value: '20/3'}
+    answer: '(a) $R(t) = 2e^{-t/5} - e^{-3t/10}$; (b) $\approx 0.5126$; (c) $20/3 \approx 6.67$ years'
+    commonMistakes:
+      - >-
+        Computing the MTTF from the block MTTFs (such as $1/(1/10 + 1/15)$); MTTFs do not combine like rates once a parallel block is present. Integrate $R(t)$.
+      - >-
+        Treating all three units as parallel, or all three as series.
+    verify:
+      type: multi
+      parts:
+        - {type: equal, lhs: 'exp(-t/10)*(1 - (1 - exp(-t/10))**2)', rhs: '2*exp(-t/5) - exp(-3*t/10)', vars: [t], domain: [0, 30]}
+        - {type: value, expr: 'exp(-0.5)*(1 - (1 - exp(-0.5))**2)', value: '0.5126', tol: 0.00005}
+        - {type: definite, var: t, integrand: 'exp(-t/10)*(1 - (1 - exp(-t/10))**2)', lower: 0, upper: oo, value: '20/3'}

@@ -1,8 +1,156 @@
 ---
 id: probstats.descriptive-statistics
 title: Descriptive statistics and data displays
-status: planned
+status: ready
 prerequisites:
   - probstats.expectation-variance
-estMinutes: 25
+estMinutes: 45
+description: Summarize a batch of measurements by its center, spread and shape, with the sample mean and median, the sample variance with its n - 1 divisor, quartiles, boxplots, histograms and z-scores, and flag outliers with the 1.5 IQR rule.
+summary:
+  - label: Sample mean
+    tex: '\bar{x} = \frac{1}{n}\sum_{i=1}^{n} x_i'
+  - label: Sample variance and standard deviation
+    tex: 's^2 = \frac{1}{n - 1}\sum_{i=1}^{n} (x_i - \bar{x})^2 = \frac{\sum x_i^2 - n\bar{x}^2}{n - 1},\qquad s = \sqrt{s^2}'
+  - label: The mean minimizes squared deviations
+    tex: '\sum_{i=1}^{n} (x_i - c)^2 = \sum_{i=1}^{n} (x_i - \bar{x})^2 + n(\bar{x} - c)^2'
+  - label: Quartile positions (interpolate between order statistics)
+    tex: 'Q_1 \text{ at position } \tfrac{n + 1}{4},\quad \tilde{x} \text{ at } \tfrac{n + 1}{2},\quad Q_3 \text{ at } \tfrac{3(n + 1)}{4}'
+  - label: IQR and outlier fences
+    tex: '\text{IQR} = Q_3 - Q_1,\qquad \text{outlier if } x < Q_1 - 1.5\,\text{IQR} \text{ or } x > Q_3 + 1.5\,\text{IQR}'
+  - label: z-score
+    tex: 'z_i = \frac{x_i - \bar{x}}{s}'
+  - label: Linear change of units y = a + bx
+    tex: '\bar{y} = a + b\bar{x},\qquad s_y = \lvert b \rvert\, s_x'
 ---
+
+## The idea: center, spread, shape, and the odd one out
+
+Up to now we started from a model, a PMF or a PDF, and computed probabilities. Statistics runs the other way: a test bench hands you a column of numbers and you have to say what they tell you. Before any inference, you **describe** the data:
+
+- **Center**: where the readings cluster. The *mean* is the balance point; the *median* is the middle reading.
+- **Spread**: how far readings stray from the center. The *standard deviation* measures typical distance from the mean; the *interquartile range* is the width of the middle half.
+- **Shape**: symmetric or skewed, one hump or two. A *histogram* shows it; a *boxplot* shows it in five numbers.
+- **Outliers**: readings that do not fit the pattern. They are either the most important thing in the data (a failing part, a loose probe) or garbage, and you must look at them before deciding which.
+
+The sample statistics mirror the population quantities you already know: $\bar{x}$ is the data's version of $E[X]$, $s^2$ is the data's version of $\operatorname{Var}(X)$, and the quartiles are the data's version of the 25th and 75th percentiles of a distribution.
+
+<Definition term="Sample mean, median and variance">
+For data $x_1, \dots, x_n$ with order statistics $x_{(1)} \le x_{(2)} \le \dots \le x_{(n)}$:
+- the **sample mean** is $\bar{x} = \frac1n \sum x_i$;
+- the **sample median** $\tilde{x}$ is the middle order statistic, $x_{((n+1)/2)}$ for odd $n$ and the average of the two middle ones for even $n$;
+- the **sample variance** is $s^2 = \dfrac{1}{n - 1}\sum (x_i - \bar{x})^2$, and the **sample standard deviation** is $s = \sqrt{s^2}$, in the units of the data.
+</Definition>
+
+Why divide by $n - 1$? The deviations $x_i - \bar{x}$ always sum to zero, so only $n - 1$ of them are free: once you know $n - 1$ of them the last is forced. Those are the **degrees of freedom**. Measuring deviations from $\bar{x}$ instead of the unknown true mean $\mu$ also makes them systematically a little too small (see the theorem below), and dividing by $n - 1$ instead of $n$ exactly corrects for that on average. You will prove $E[S^2] = \sigma^2$ in the point-estimation lesson.
+
+<Definition term="Quartiles, IQR, five-number summary and boxplot">
+The **first quartile** $Q_1$, median and **third quartile** $Q_3$ split the sorted data into four parts. In this course (as in Montgomery and Runger and the NIST handbook) $Q_1$ is the order statistic at position $0.25(n + 1)$ and $Q_3$ the one at position $0.75(n + 1)$, interpolating linearly when the position is not a whole number. The **interquartile range** is $\text{IQR} = Q_3 - Q_1$. The **five-number summary** is $\min, Q_1, \tilde{x}, Q_3, \max$.
+
+A **boxplot** draws a box from $Q_1$ to $Q_3$ with a line at the median, and whiskers out to the most extreme readings that lie within the **inner fences** $Q_1 - 1.5\,\text{IQR}$ and $Q_3 + 1.5\,\text{IQR}$. Points beyond the inner fences are plotted individually as **outliers**; points beyond the outer fences $Q_1 - 3\,\text{IQR}$, $Q_3 + 3\,\text{IQR}$ are **extreme outliers**.
+</Definition>
+
+<Definition term="z-score">
+The **z-score** of a reading is $z_i = (x_i - \bar{x})/s$: how many standard deviations it lies from the mean. It has no units, so it lets you compare readings measured on different scales.
+</Definition>
+
+A **histogram** groups the data into bins of equal width and draws a bar whose height is the count (or relative frequency) in each bin. It is the data's picture of the density. With relative frequency divided by bin width on the vertical axis, the bars have total area 1 and can be laid directly over a candidate PDF.
+
+<Theorem name="The mean minimizes the sum of squared deviations">
+For any number $c$,
+$$\sum_{i=1}^{n} (x_i - c)^2 = \sum_{i=1}^{n} (x_i - \bar{x})^2 + n(\bar{x} - c)^2,$$
+so $\sum (x_i - c)^2$ is smallest exactly when $c = \bar{x}$. In particular $\sum (x_i - \bar{x})^2 \le \sum (x_i - \mu)^2$ for the true mean $\mu$. (The median plays the same role for the sum of absolute deviations $\sum \lvert x_i - c \rvert$.)
+</Theorem>
+
+**Proof by calculus.** Let $g(c) = \sum (x_i - c)^2$, a quadratic in $c$. Differentiating term by term,
+$$g'(c) = \sum_{i=1}^{n} -2(x_i - c) = -2\Big(\sum x_i - nc\Big) = 2n(c - \bar{x}),$$
+which is zero only at $c = \bar{x}$, and $g''(c) = 2n > 0$, so this is the minimum. For the identity, write $x_i - c = (x_i - \bar{x}) + (\bar{x} - c)$ and expand the square: the cross term is $2(\bar{x} - c)\sum (x_i - \bar{x}) = 0$. Expanding the same way with $c = 0$ gives the shortcut formula $\sum (x_i - \bar{x})^2 = \sum x_i^2 - n\bar{x}^2$.
+
+<KeyIdea>The mean and standard deviation are the right summaries for clean, roughly symmetric data; the median and IQR are the right ones when the data are skewed or carry an outlier, because one wild reading can drag the mean and inflate $s$ but barely moves the median and quartiles.</KeyIdea>
+
+## How to summarize a batch of measurements
+
+1. **Sort the data** and look at it. Note the units and the number of readings $n$.
+2. **Five-number summary**: min, $Q_1$ (position $(n + 1)/4$), median (position $(n + 1)/2$), $Q_3$ (position $3(n + 1)/4$), max. Interpolate between neighbours for fractional positions.
+3. **Fences**: compute $\text{IQR}$ and $Q_1 - 1.5\,\text{IQR}$, $Q_3 + 1.5\,\text{IQR}$. List any readings outside them, then find out *why* before deleting anything.
+4. **Mean and standard deviation**: $\bar{x}$, then $s^2$ from the deviations or from $\sum x_i^2 - n\bar{x}^2$ (carry enough digits: the shortcut subtracts two nearly equal numbers).
+5. **Compare** mean and median: mean well above the median suggests right skew or a high outlier; below suggests left skew.
+6. **Report** with units, and say which summary you trust and why.
+
+## Worked examples
+
+<WorkedExample title="Offset voltages from a test bench, with one bad reading">
+Ten op-amp samples on a test bench give input offset voltages (mV)
+$$2.1,\ 1.8,\ 2.4,\ 2.0,\ 1.9,\ 2.2,\ 2.3,\ 5.6,\ 2.0,\ 2.1.$$
+Find the five-number summary, check for outliers, and compare the mean and standard deviation with and without the suspicious reading.
+
+<Solution>
+**Sort:** $1.8,\ 1.9,\ 2.0,\ 2.0,\ 2.1,\ 2.1,\ 2.2,\ 2.3,\ 2.4,\ 5.6$, with $n = 10$.
+
+**Median** at position $5.5$: average of $2.1$ and $2.1$, so $\tilde{x} = 2.1$ mV.
+
+**Quartiles.** $Q_1$ sits at position $0.25 \cdot 11 = 2.75$: three quarters of the way from $x_{(2)} = 1.9$ to $x_{(3)} = 2.0$, so $Q_1 = 1.975$. $Q_3$ sits at position $8.25$: a quarter of the way from $x_{(8)} = 2.3$ to $x_{(9)} = 2.4$, so $Q_3 = 2.325$. Then $\text{IQR} = 0.35$ mV.
+
+**Fences:** $Q_3 + 1.5\,\text{IQR} = 2.325 + 0.525 = 2.85$ and $Q_3 + 3\,\text{IQR} = 3.375$. The reading $5.6$ is beyond the outer fence: an extreme outlier. (On the bench it turned out to be a part seated backwards in the socket.)
+
+**Mean and SD with all ten:** $\sum x_i = 24.4$, so $\bar{x} = 2.44$ mV. With $\sum x_i^2 = 70.92$,
+$$s^2 = \frac{70.92 - 10(2.44)^2}{9} = \frac{11.384}{9} = 1.2649,\qquad s = 1.125\ \text{mV}.$$
+**Without the 5.6 reading** ($n = 9$, $\sum x_i = 18.8$): $\bar{x} = 2.089$ mV, $s = 0.190$ mV, median still $2.1$ mV.
+
+One bad part moved the mean by $0.35$ mV and multiplied the standard deviation by almost six, while the median did not move at all. The five-number summary $1.8,\ 1.975,\ 2.1,\ 2.325,\ 5.6$ tells the story at a glance: a tight box with a long whisker to one far point.
+</Solution>
+</WorkedExample>
+
+<WorkedExample title="Deriving the best single estimate of a calibration constant">
+A shunt resistor is measured four times: $0.502,\ 0.497,\ 0.505,\ 0.500$ ohms. You want one value $c$ that best represents the readings in the least-squares sense. Find it by calculus and give the minimum sum of squares.
+
+<Solution>
+Let $g(c) = (0.502 - c)^2 + (0.497 - c)^2 + (0.505 - c)^2 + (0.500 - c)^2$. Then
+$$g'(c) = -2\big[(0.502 - c) + (0.497 - c) + (0.505 - c) + (0.500 - c)\big] = 8c - 2(2.004) = 8c - 4.008.$$
+Setting $g'(c) = 0$ gives $c = 0.501$ ohms, which is exactly $\bar{x} = 2.004/4$. Since $g''(c) = 8 > 0$ it is a minimum.
+
+The minimum value is the sum of squared deviations from the mean:
+$$g(0.501) = 0.001^2 + 0.004^2 + 0.004^2 + 0.001^2 = 3.4 \times 10^{-5}\ \Omega^2,$$
+so $s^2 = 3.4 \times 10^{-5}/3 = 1.133 \times 10^{-5}$ and $s = 0.00337$ ohms. Any other $c$ adds $4(0.501 - c)^2$ to the sum, which is the theorem above with $n = 4$.
+</Solution>
+</WorkedExample>
+
+<WorkedExample title="Grouped data, a histogram and z-scores">
+A scope measures the rise time of 50 driver outputs, grouped in 2 ns bins:
+
+| Rise time (ns) | 2 to 4 | 4 to 6 | 6 to 8 | 8 to 10 | 10 to 12 |
+| --- | --- | --- | --- | --- | --- |
+| Count | 4 | 11 | 20 | 10 | 5 |
+
+Estimate the mean and the median, then find the z-score of a part with rise time 11.4 ns, given that the raw data had $s = 2.0$ ns.
+
+<Solution>
+**Mean from the histogram.** Represent each bin by its midpoint $3, 5, 7, 9, 11$:
+$$\bar{x} \approx \frac{4(3) + 11(5) + 20(7) + 10(9) + 5(11)}{50} = \frac{12 + 55 + 140 + 90 + 55}{50} = \frac{352}{50} = 7.04\ \text{ns}.$$
+**Median.** The 25th and 26th readings are the middle. The cumulative counts are $4, 15, 35, \dots$, so the median lies in the 6 to 8 bin, $25 - 15 = 10$ readings into a bin of 20. Interpolating, $\tilde{x} \approx 6 + \tfrac{10}{20} \cdot 2 = 7.0$ ns. Mean and median agree, and the histogram rises and falls almost symmetrically about the 6 to 8 bin.
+
+**z-score.** $z = (11.4 - 7.04)/2.0 = 2.18$: the part is a little over two standard deviations slow. For a roughly bell-shaped histogram about 95% of readings lie within $\pm 2$ standard deviations, so this part is worth a second look but is not wildly out of family.
+</Solution>
+</WorkedExample>
+
+<Callout kind="ee" title="Boxplots on the production line">
+Automatic test equipment logs every parameter of every board: supply current, offset, gain, oscillator frequency. Engineers scan those logs as boxplots, one box per lot or per tester, because a box that shifts, a whisker that stretches or a crop of outlier dots shows a drifting process or a bad test fixture long before any spec limit is hit. Robust summaries matter here: a single shorted part can draw amps instead of milliamps, and the mean and standard deviation of that lot become useless, while the median and IQR still describe the good parts. The same reasoning is behind using median filters to remove impulse noise from sensor data.
+</Callout>
+
+<Callout kind="tip" title="Quick checks that catch most arithmetic slips">
+The deviations $x_i - \bar{x}$ must add to zero (up to rounding): compute that sum before squaring. The standard deviation can never exceed half the range, $(\max - \min)/2$ times $\sqrt{n/(n - 1)}$, and for bell-shaped data the range is usually 4 to 6 standard deviations, so an $s$ larger than the range or tiny next to it is wrong. When the readings share a large common part (such as $1000.21, 1000.18, \dots$), subtract a constant first: variance is unchanged by a shift, and the shortcut formula stops losing digits. Finally, a change of units $y = a + bx$ changes the mean to $a + b\bar{x}$ and the SD to $\lvert b \rvert s$, but leaves every z-score unchanged when $b > 0$.
+</Callout>
+
+<Callout kind="warning">
+- Dividing by $n$ instead of $n - 1$ for the sample variance (calculators often offer both: $s$ or $\sigma_{n-1}$ is the one you want).
+- Taking the median of unsorted data.
+- Using $\sum x_i^2 - n\bar{x}^2$ with a rounded $\bar{x}$; the subtraction magnifies the rounding error. Keep full precision.
+- Deleting an outlier automatically. Find out why it is there; it may be the most important reading.
+- Reporting the mean and SD for strongly skewed data, where the median and IQR are more honest.
+- Mixing quartile conventions: software packages use different rules, so small data sets can give slightly different $Q_1$ and $Q_3$. State the rule you used.
+</Callout>
+
+## Further reading
+
+- NIST/SEMATECH e-Handbook of Statistical Methods, [7.1.6 What are outliers in the data?](https://itl.nist.gov/div898/handbook/prc/section1/prc16.htm): quartile positions at $(n + 1)p$, inner and outer fences, mild versus extreme outliers, with a worked data set.
+- J. Orloff and J. Bloom, MIT OCW 18.05, [Reading 6c and the R notes on exploring data](https://ocw.mit.edu/courses/18-05-introduction-to-probability-and-statistics-spring-2022/): histograms as density estimates and the link between sample statistics and expectations.
+- OpenStax, [Introductory Statistics 2e, Chapter 2: Descriptive Statistics](https://openstax.org/books/introductory-statistics-2e/pages/2-introduction): boxplots, percentiles, measures of center and spread, with many practice data sets.

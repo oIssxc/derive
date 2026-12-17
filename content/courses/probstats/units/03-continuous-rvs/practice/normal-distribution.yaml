@@ -1,0 +1,392 @@
+topic: probstats.normal-distribution
+problems:
+  - id: probstats.normal-distribution.p01
+    difficulty: 1
+    statement: 'Film capacitors from one line have capacitance $C \sim N(100, 5^2)$ nF. Find the probability that a randomly chosen capacitor is below $108$ nF.'
+    hints:
+      - >-
+        Standardize the cutoff and read the left-tail area $\Phi(z)$.
+      - >-
+        $z = (108 - 100)/5$.
+    steps:
+      - math: 'z = \frac{108 - 100}{5} = 1.6'
+        why: Standardization; the cutoff is 1.6 standard deviations above the mean.
+        check: {type: value, expr: '(108 - 100)/5', value: '1.6'}
+      - math: 'P(C < 108) = \Phi(1.6) \approx 0.9452'
+        why: The table gives the area to the left of $z$, which is exactly what is asked.
+        expr: 'zcdf(1.6)'
+    answer: '$P(C < 108) \approx 0.9452$'
+    commonMistakes:
+      - >-
+        Dividing by the variance 25 instead of the standard deviation 5, giving $z = 0.32$.
+      - >-
+        Reporting $1 - \Phi(1.6) = 0.0548$, the upper tail.
+    verify:
+      type: value
+      expr: 'normcdf(108, 100, 5)'
+      value: '0.9452'
+      tol: 0.00005
+
+  - id: probstats.normal-distribution.p02
+    difficulty: 1
+    statement: 'For a standard normal $Z$, find $P(-1.2 < Z < 0.8)$.'
+    hints:
+      - >-
+        An interval probability is the difference of two left-tail areas.
+      - >-
+        Use $\Phi(-1.2) = 1 - \Phi(1.2)$ if your table has only positive $z$.
+    steps:
+      - math: '\Phi(0.8) \approx 0.7881'
+        why: Left-tail area up to the upper endpoint.
+        check: {type: value, expr: 'zcdf(0.8)', value: '0.7881', tol: 0.00005}
+      - math: '\Phi(-1.2) = 1 - \Phi(1.2) \approx 1 - 0.8849 = 0.1151'
+        why: Symmetry of the bell curve about 0.
+        check: {type: value, expr: 'zcdf(-1.2)', value: '0.1151', tol: 0.00005}
+      - math: 'P(-1.2 < Z < 0.8) = 0.7881 - 0.1151 = 0.6731'
+        why: Area between = area left of the right end minus area left of the left end.
+        expr: 'zcdf(0.8) - zcdf(-1.2)'
+    answer: '$\approx 0.6731$'
+    commonMistakes:
+      - >-
+        Adding $\Phi(0.8) + \Phi(1.2)$ instead of subtracting the lower tail.
+      - >-
+        Using $\Phi(1.2)$ for $\Phi(-1.2)$ and getting a negative probability.
+    verify:
+      type: value
+      expr: 'zcdf(0.8) - zcdf(-1.2)'
+      value: '0.6731'
+      tol: 0.00005
+
+  - id: probstats.normal-distribution.p03
+    difficulty: 1
+    statement: 'The breakdown voltage of a batch of MOSFETs is $V \sim N(600, 25^2)$ volts. Find the 95th percentile of breakdown voltage.'
+    hints:
+      - >-
+        A backwards problem: find $z_{0.95}$ first, then unstandardize.
+      - >-
+        $z_{0.95} = \Phi^{-1}(0.95) \approx 1.645$.
+    steps:
+      - math: 'z_{0.95} = \Phi^{-1}(0.95) \approx 1.645'
+        why: The $z$ value with 95% of the area to its left (a one-sided cutoff).
+        check: {type: value, expr: 'zinv(0.95)', value: '1.645', tol: 0.0005}
+      - math: 'v_{0.95} = \mu + z_{0.95}\sigma = 600 + 1.645(25) \approx 641.1\ \text{V}'
+        why: Undo the standardization $z = (v - \mu)/\sigma$.
+        expr: '600 + zinv(0.95)*25'
+    answer: '$v_{0.95} \approx 641.1$ V'
+    commonMistakes:
+      - >-
+        Using the two-sided value $1.96$, which gives the 97.5th percentile.
+      - >-
+        Subtracting $1.645\sigma$, which gives the 5th percentile.
+    verify:
+      type: value
+      expr: 'norminv(0.95, 600, 25)'
+      value: '641.1'
+      tol: 0.05
+
+  - id: probstats.normal-distribution.p04
+    difficulty: 2
+    statement: 'Let $f(x) = \dfrac{1}{\sigma\sqrt{2\pi}} e^{-(x-\mu)^2/(2\sigma^2)}$. Show that $f^{\prime\prime}(x) = \dfrac{(x - \mu)^2 - \sigma^2}{\sigma^4} f(x)$, and conclude where the bell curve has its inflection points.'
+    hints:
+      - >-
+        Write $f = c\,e^{g(x)}$ with $g(x) = -(x - \mu)^2/(2\sigma^2)$; then $f' = g' f$ and $f^{\prime\prime} = (g^{\prime\prime} + (g')^2) f$.
+      - >-
+        $g'(x) = -(x - \mu)/\sigma^2$ and $g^{\prime\prime}(x) = -1/\sigma^2$.
+    steps:
+      - math: 'f^{\prime}(x) = -\frac{x - \mu}{\sigma^2} f(x)'
+        why: Chain rule on the exponent; the constant $1/(\sigma\sqrt{2\pi})$ rides along.
+        check:
+          type: derivative
+          var: x
+          f: 'exp(-(x - mu)**2/(2*sig**2))/(sig*sqrt(2*pi))'
+          answer: '-(x - mu)/sig**2*exp(-(x - mu)**2/(2*sig**2))/(sig*sqrt(2*pi))'
+          domain: [-3, 3]
+      - math: 'f^{\prime\prime}(x) = -\frac{1}{\sigma^2} f(x) + \frac{(x - \mu)^2}{\sigma^4} f(x)'
+        why: Product rule on $-(x - \mu)\sigma^{-2} \cdot f(x)$, reusing $f' = -(x-\mu)f/\sigma^2$.
+      - math: 'f^{\prime\prime}(x) = \frac{(x - \mu)^2 - \sigma^2}{\sigma^4} f(x)'
+        why: Common denominator $\sigma^4$.
+      - math: 'f^{\prime\prime}(x) = 0 \iff (x - \mu)^2 = \sigma^2 \iff x = \mu \pm \sigma'
+        why: $f(x) > 0$ everywhere, so only the bracket can vanish, and it changes sign there, so these are inflection points.
+    answer: '$f^{\prime\prime}(x) = \dfrac{(x-\mu)^2 - \sigma^2}{\sigma^4} f(x)$; inflection points at $x = \mu \pm \sigma$'
+    commonMistakes:
+      - >-
+        Forgetting the product rule in the second derivative and getting only the $(x-\mu)^2/\sigma^4$ term.
+      - >-
+        Concluding the inflection points are at $\mu \pm 2\sigma$ or at the 95% limits; they sit at exactly one standard deviation.
+    verify:
+      type: derivative
+      var: x
+      order: 2
+      f: 'exp(-(x - mu)**2/(2*sig**2))/(sig*sqrt(2*pi))'
+      answer: '((x - mu)**2 - sig**2)/sig**4*exp(-(x - mu)**2/(2*sig**2))/(sig*sqrt(2*pi))'
+      domain: [-3, 3]
+
+  - id: probstats.normal-distribution.p05
+    difficulty: 2
+    statement: 'A $1\ \text{k}\Omega$ resistor line is centered at $1000\ \Omega$ with normally distributed values. The customer requires that 99% of parts fall within $\pm 5\%$ ($950$ to $1050\ \Omega$). What is the largest process standard deviation $\sigma$ that meets the requirement?'
+    hints:
+      - >-
+        Two-sided: 99% in the middle leaves 0.5% in each tail, so the limits must sit at $\pm z_{0.995}$ standard deviations.
+      - >-
+        Solve $50 = z_{0.995}\,\sigma$ with $z_{0.995} \approx 2.576$.
+    steps:
+      - math: 'P(\lvert R - 1000 \rvert \le 50) = 2\Phi(50/\sigma) - 1 \ge 0.99 \iff \Phi(50/\sigma) \ge 0.995'
+        why: Symmetric interval about the mean, so $P(\lvert Z \rvert \le z) = 2\Phi(z) - 1$.
+      - math: 'z_{0.995} = \Phi^{-1}(0.995) \approx 2.576'
+        why: Inverse table lookup for a two-sided 99% band.
+        check: {type: value, expr: 'zinv(0.995)', value: '2.576', tol: 0.0005}
+      - math: '\sigma \le \frac{50}{2.576} \approx 19.41\ \Omega'
+        why: Larger $\sigma$ means a smaller $z$ at the limit, so the inequality flips into an upper bound on $\sigma$.
+        expr: '50/zinv(0.995)'
+    answer: '$\sigma \le 19.41\ \Omega$'
+    commonMistakes:
+      - >-
+        Using $z_{0.99} = 2.326$, which puts 1% in each tail and only 98% inside.
+      - >-
+        Using the 3-sigma rule ($\sigma = 50/3$), which gives 99.73%, a stricter target than asked.
+    verify:
+      type: value
+      expr: '50/zinv(0.995)'
+      value: '19.41'
+      tol: 0.005
+
+  - id: probstats.normal-distribution.p06
+    difficulty: 2
+    statement: 'A full-wave rectifier fed with zero-mean Gaussian noise $V \sim N(0, \sigma^2)$ outputs $\lvert V \rvert$. Show by integration that $E\lvert Z \rvert = \sqrt{2/\pi} \approx 0.7979$ for $Z \sim N(0,1)$, so the average rectified noise is about $0.80\sigma$.'
+    hints:
+      - >-
+        By symmetry, $E\lvert Z \rvert = 2\int_0^{\infty} z\,\varphi(z)\,dz$.
+      - >-
+        Substitute $u = z^2/2$, or notice that $\frac{d}{dz}\big(-e^{-z^2/2}\big) = z e^{-z^2/2}$.
+    steps:
+      - math: 'E\lvert Z \rvert = \int_{-\infty}^{\infty} \lvert z \rvert \varphi(z)\,dz = 2\int_0^{\infty} \frac{z}{\sqrt{2\pi}} e^{-z^2/2}\,dz'
+        why: LOTUS; the integrand is even, so double the right half.
+      - math: '\int z e^{-z^2/2}\,dz = -e^{-z^2/2} + C'
+        why: The factor $z$ is the derivative of the exponent up to sign, the same trick as the polar-coordinate proof.
+        check:
+          type: antiderivative
+          var: z
+          integrand: 'z*exp(-z**2/2)'
+          answer: '-exp(-z**2/2)'
+          domain: [-2, 2]
+      - math: '2 \cdot \frac{1}{\sqrt{2\pi}} \Big[-e^{-z^2/2}\Big]_0^{\infty} = \frac{2}{\sqrt{2\pi}} = \sqrt{\frac{2}{\pi}}'
+        why: The exponential vanishes at infinity and equals 1 at 0.
+      - math: '\sqrt{2/\pi} \approx 0.7979'
+        why: Numeric value; for $V = \sigma Z$, $E\lvert V \rvert = 0.7979\sigma$.
+        check: {type: value, expr: 'sqrt(2/pi)', value: '0.7979', tol: 0.00005}
+    answer: '$E\lvert Z \rvert = \sqrt{2/\pi} \approx 0.7979$'
+    commonMistakes:
+      - >-
+        Computing $E[Z] = 0$ and stopping: the absolute value removes the cancellation between the halves.
+      - >-
+        Forgetting the factor 2 from symmetry and getting $1/\sqrt{2\pi} \approx 0.399$.
+    verify:
+      type: improper
+      var: z
+      integrand: '2*z*exp(-z**2/2)/sqrt(2*pi)'
+      lower: 0
+      upper: oo
+      value: 'sqrt(2/pi)'
+
+  - id: probstats.normal-distribution.p07
+    difficulty: 2
+    statement: 'A $1\ \text{k}\Omega$ resistor at $T = 290$ K feeds an audio amplifier with bandwidth $B = 20$ kHz. Its Johnson noise is Gaussian with mean 0 and RMS $\sigma = \sqrt{4 k_B T R B}$. (a) Find $\sigma$. (b) Find the probability that an instantaneous sample exceeds $1.5\ \mu\text{V}$ in magnitude.'
+    hints:
+      - >-
+        Compute $\sigma$ in volts first, then standardize the threshold $\pm 1.5\ \mu$V.
+      - >-
+        Both tails count: $P(\lvert V \rvert > c) = 2\big(1 - \Phi(c/\sigma)\big)$.
+    steps:
+      - math: '\sigma = \sqrt{4(1.381\times10^{-23})(290)(1000)(2\times10^{4})} \approx 5.66\times10^{-7}\ \text{V}'
+        why: Nyquist formula for thermal noise; the RMS value is the standard deviation because the mean is 0.
+        check: {type: quantity, expr: 'sqrt(4*kB*T*R*B)', answer: '0.566 uV'}
+      - math: 'z = \frac{1.5}{0.566} \approx 2.650'
+        why: Standardize the threshold; units cancel.
+        check: {type: value, expr: '1.5e-6/sqrt(4*1.380649e-23*290*1000*20000)', value: '2.650', tol: 0.0005}
+      - math: 'P(\lvert V \rvert > 1.5\ \mu\text{V}) = 2\big(1 - \Phi(2.650)\big) \approx 2(0.00402) = 0.00804'
+        why: Symmetric two-sided tail.
+        check: {type: value, expr: '2*(1 - zcdf(2.650))', value: '0.00804', tol: 0.00005}
+    answer: '(a) $\sigma \approx 0.566\ \mu$V; (b) $\approx 0.00804$'
+    commonMistakes:
+      - >-
+        Forgetting the square root and using $4k_BTRB$ (a mean-square value, in $\text{V}^2$) as $\sigma$.
+      - >-
+        Counting only one tail: "in magnitude" means both $V > c$ and $V < -c$.
+    verify:
+      type: multi
+      parts:
+        - type: quantity
+          given: {T: '290 K', R: '1 kOhm', B: '20 kHz'}
+          expr: 'sqrt(4*kB*T*R*B)'
+          answer: '0.566 uV'
+        - type: value
+          expr: '2*(1 - zcdf(1.5e-6/sqrt(4*1.380649e-23*290*1000*20000)))'
+          value: '0.00804'
+          tol: 0.00005
+
+  - id: probstats.normal-distribution.p08
+    difficulty: 2
+    statement: 'Two independent resistors are wired in series: $R_1 \sim N(1000, 10^2)$ and $R_2 \sim N(2200, 22^2)$ ohms. Find the probability that the total is within $\pm 50\ \Omega$ of $3200\ \Omega$.'
+    hints:
+      - >-
+        A sum of independent normals is normal; means add and variances add.
+      - >-
+        $\sigma_T = \sqrt{10^2 + 22^2}$, not $10 + 22$.
+    steps:
+      - math: 'T = R_1 + R_2 \sim N(3200,\ 10^2 + 22^2) = N(3200,\ 584)'
+        why: Independence makes the variances add; normality is preserved under sums.
+        check: {type: value, expr: '10**2 + 22**2', value: '584'}
+      - math: '\sigma_T = \sqrt{584} \approx 24.17\ \Omega'
+        why: Root-sum-square of the individual spreads.
+        check: {type: value, expr: 'sqrt(584)', value: '24.17', tol: 0.005}
+      - math: 'z = 50/24.17 \approx 2.069'
+        why: Standardize the half-width of the window.
+        check: {type: value, expr: '50/sqrt(584)', value: '2.069', tol: 0.0005}
+      - math: 'P(\lvert T - 3200 \rvert \le 50) = 2\Phi(2.069) - 1 \approx 0.9615'
+        why: Symmetric interval about the mean.
+        expr: '2*zcdf(50/sqrt(584)) - 1'
+    answer: '$\approx 0.9615$'
+    commonMistakes:
+      - >-
+        Adding standard deviations ($\sigma_T = 32$), which gives about $0.882$ and overstates the spread.
+      - >-
+        Forgetting the lower tail and reporting $\Phi(2.069)$.
+    verify:
+      type: value
+      expr: '2*zcdf(50/sqrt(584)) - 1'
+      value: '0.9615'
+      tol: 0.00005
+
+  - id: probstats.normal-distribution.p09
+    difficulty: 3
+    statement: 'A process characteristic is normal with standard deviation $\sigma$, and the spec limits are $6\sigma$ either side of the target. (a) If the mean drifts $1.5\sigma$ off target, find the defect rate in parts per million. (b) For comparison, find the defect rate in ppm of a centered process whose spec limits are only $\pm 3\sigma$.'
+    hints:
+      - >-
+        After the shift, the two limits are $4.5\sigma$ and $7.5\sigma$ from the actual mean.
+      - >-
+        Defect rate $= \big(1 - \Phi(4.5)\big) + \big(1 - \Phi(7.5)\big)$; multiply by $10^6$ for ppm.
+    steps:
+      - math: 'z_{\text{near}} = 6 - 1.5 = 4.5,\qquad z_{\text{far}} = 6 + 1.5 = 7.5'
+        why: Distances from the shifted mean to each limit, in units of $\sigma$.
+        check: {type: value, expr: '6 - 1.5', value: '4.5'}
+      - math: '1 - \Phi(4.5) \approx 3.398\times10^{-6}'
+        why: The near tail; this is the source of the famous 3.4 ppm.
+        check: {type: value, expr: '1 - zcdf(4.5)', value: '3.398e-6', tol: 0.0005e-6}
+      - math: '1 - \Phi(7.5) \approx 3.2\times10^{-14}'
+        why: The far tail is negligible.
+      - math: '\text{(a)}\ \ 10^6\big[(1 - \Phi(4.5)) + (1 - \Phi(7.5))\big] \approx 3.40\ \text{ppm}'
+        why: Add disjoint tails and scale to parts per million.
+        check: {type: value, expr: '1e6*((1 - zcdf(4.5)) + (1 - zcdf(7.5)))', value: '3.40', tol: 0.005}
+      - math: '\text{(b)}\ \ 10^6 \cdot 2\big(1 - \Phi(3)\big) \approx 2700\ \text{ppm}'
+        why: Centered $\pm 3\sigma$ limits leave $0.27\%$ outside (the 99.73% rule).
+        check: {type: value, expr: '1e6*2*(1 - zcdf(3))', value: '2700', tol: 0.5}
+    answer: '(a) $\approx 3.40$ ppm; (b) $\approx 2700$ ppm'
+    commonMistakes:
+      - >-
+        Computing $2(1 - \Phi(6))$ for a centered $6\sigma$ process (about 0.002 ppm) and forgetting the $1.5\sigma$ drift built into the Six Sigma convention.
+      - >-
+        Using $1.5\sigma$ to move only one limit; a mean shift moves the process relative to both limits.
+    verify:
+      type: multi
+      parts:
+        - {type: value, expr: '1e6*((1 - zcdf(4.5)) + (1 - zcdf(7.5)))', value: '3.40', tol: 0.005}
+        - {type: value, expr: '1e6*2*(1 - zcdf(3))', value: '2700', tol: 0.5}
+
+  - id: probstats.normal-distribution.p10
+    difficulty: 3
+    statement: 'Output voltages of a lot of 5 V regulators are normal. Test data show that 10% of units read below $4.95$ V and 5% read above $5.08$ V. Find the mean $\mu$ and standard deviation $\sigma$ of the output.'
+    hints:
+      - >-
+        Each percentile gives one linear equation $x_p = \mu + z_p\sigma$; two percentiles give two equations in $\mu$ and $\sigma$.
+      - >-
+        $z_{0.10} = -1.2816$ and $z_{0.95} = 1.6449$.
+    steps:
+      - math: 'z_{0.10} = \Phi^{-1}(0.10) \approx -1.2816,\qquad z_{0.95} \approx 1.6449'
+        why: 4.95 V is the 10th percentile and 5.08 V is the 95th percentile (5% above means 95% below).
+        check: {type: value, expr: 'zinv(0.10)', value: '-1.2816', tol: 0.00005}
+      - math: '\mu - 1.2816\sigma = 4.95,\qquad \mu + 1.6449\sigma = 5.08'
+        why: Unstandardize each percentile.
+      - math: '2.9264\,\sigma = 0.13 \;\Rightarrow\; \sigma \approx 0.04442\ \text{V}'
+        why: Subtract the equations to eliminate $\mu$.
+        check: {type: value, expr: '0.13/(zinv(0.95) - zinv(0.10))', value: '0.04442', tol: 0.000005}
+      - math: '\mu = 4.95 + 1.2816(0.04442) \approx 5.0069\ \text{V}'
+        why: Back-substitute into the first equation.
+        check: {type: value, expr: '4.95 - zinv(0.10)*0.13/(zinv(0.95) - zinv(0.10))', value: '5.0069', tol: 0.00005}
+    answer: '$\mu \approx 5.0069$ V, $\sigma \approx 0.04442$ V'
+    commonMistakes:
+      - >-
+        Using $z = +1.645$ for "5% above" with the wrong sign convention, or $1.96$ as if it were two-sided.
+      - >-
+        Giving the 10th percentile a positive $z$; it lies below the mean, so $z_{0.10} < 0$.
+    verify:
+      type: multi
+      parts:
+        - {type: value, expr: '4.95 - zinv(0.10)*0.13/(zinv(0.95) - zinv(0.10))', value: '5.0069', tol: 0.00005}
+        - {type: value, expr: '0.13/(zinv(0.95) - zinv(0.10))', value: '0.04442', tol: 0.000005}
+
+  - id: probstats.normal-distribution.p11
+    difficulty: 3
+    statement: 'A receiver''s in-phase and quadrature noise samples $X$ and $Y$ are independent $N(0, 1)$, so their joint density is $\frac{1}{2\pi} e^{-(x^2 + y^2)/2}$. Using polar coordinates, find the probability that the noise vector stays inside the circle of radius 2, $P(X^2 + Y^2 \le 4)$.'
+    hints:
+      - >-
+        The region is a disk and the density depends only on $r$: switch to polar coordinates, $dx\,dy = r\,dr\,d\theta$.
+      - >-
+        The $\theta$ integral gives $2\pi$, which cancels the $1/(2\pi)$; what is left is $\int_0^2 r e^{-r^2/2}\,dr$.
+    steps:
+      - math: 'P = \int_0^{2\pi}\!\int_0^{2} \frac{1}{2\pi} e^{-r^2/2}\, r\,dr\,d\theta'
+        why: Polar coordinates; the Jacobian $r$ is the same factor that makes the Gaussian integral solvable.
+      - math: '= \int_0^{2} r e^{-r^2/2}\,dr'
+        why: The angular integral contributes $2\pi$, cancelling the normalizing constant.
+      - math: '= \Big[-e^{-r^2/2}\Big]_0^{2} = 1 - e^{-2}'
+        why: Antiderivative by the substitution $u = r^2/2$.
+        check:
+          type: antiderivative
+          var: r
+          integrand: 'r*exp(-r**2/2)'
+          answer: '-exp(-r**2/2)'
+      - math: '1 - e^{-2} \approx 0.8647'
+        why: Numeric value. Letting the radius go to infinity gives 1, which is the polar proof that the density integrates to 1.
+        check: {type: value, expr: '1 - exp(-2)', value: '0.8647', tol: 0.00005}
+    answer: '$P(X^2 + Y^2 \le 4) = 1 - e^{-2} \approx 0.8647$'
+    commonMistakes:
+      - >-
+        Dropping the Jacobian $r$, which leaves an integral of $e^{-r^2/2}$ with no elementary antiderivative.
+      - >-
+        Treating the disk as the square $\lvert X \rvert \le 2,\ \lvert Y \rvert \le 2$ and computing $(2\Phi(2) - 1)^2 \approx 0.911$.
+    verify:
+      type: definite
+      var: r
+      integrand: 'r*exp(-r**2/2)'
+      lower: 0
+      upper: 2
+      value: '1 - exp(-2)'
+
+  - id: probstats.normal-distribution.p12
+    difficulty: 3
+    statement: 'A binary link sends $+1$ V or $-1$ V, and the receiver adds Gaussian noise $N(0, \sigma^2)$ and decides by the sign. A bit is in error when the noise pushes the sample across 0, so the bit error rate is $1 - \Phi(1/\sigma)$. (a) What is the largest $\sigma$ for a bit error rate of at most $10^{-6}$? (b) If the actual noise is $\sigma = 0.25$ V, what is the bit error rate?'
+    hints:
+      - >-
+        (a) is a backwards problem: set $1/\sigma = z_{1 - 10^{-6}}$.
+      - >-
+        $\Phi^{-1}(1 - 10^{-6}) \approx 4.753$; for (b), $1/0.25 = 4$.
+    steps:
+      - math: '1 - \Phi(1/\sigma) \le 10^{-6} \iff 1/\sigma \ge \Phi^{-1}(1 - 10^{-6}) \approx 4.753'
+        why: $\Phi$ is increasing, so the tail falls as $1/\sigma$ grows.
+        check: {type: value, expr: 'zinv(1 - 1.0e-6)', value: '4.753', tol: 0.0005}
+      - math: '\sigma \le 1/4.753 \approx 0.2104\ \text{V}'
+        why: Invert; this is the noise budget for the link.
+        check: {type: value, expr: '1/zinv(1 - 1.0e-6)', value: '0.2104', tol: 0.00005}
+      - math: '\text{BER} = 1 - \Phi(1/0.25) = 1 - \Phi(4) \approx 3.17\times10^{-5}'
+        why: Standardize the decision threshold; one tail only, because a $+1$ bit is wrong only if the noise is below $-1$.
+        check: {type: value, expr: '1 - zcdf(4)', value: '3.17e-5', tol: 0.005e-5}
+    answer: '(a) $\sigma \le 0.2104$ V; (b) $\text{BER} \approx 3.17\times10^{-5}$'
+    commonMistakes:
+      - >-
+        Doubling the tail: for a given transmitted bit, only one direction of noise causes an error.
+      - >-
+        Expecting the error rate to scale linearly with $\sigma$: raising $\sigma$ by 19% (0.21 to 0.25 V) raises the BER more than 30-fold.
+    verify:
+      type: multi
+      parts:
+        - {type: value, expr: '1/zinv(1 - 1.0e-6)', value: '0.2104', tol: 0.00005}
+        - {type: value, expr: '1 - zcdf(4)', value: '3.17e-5', tol: 0.005e-5}

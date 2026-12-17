@@ -1,9 +1,143 @@
 ---
 id: probstats.regression-inference
 title: Inference in regression and residual analysis
-status: planned
+status: ready
 prerequisites:
   - probstats.simple-linear-regression
   - probstats.ci-mean
-estMinutes: 25
+estMinutes: 55
+description: Estimate the error variance of a fitted line, test and bound its slope with the t distribution, put confidence limits on the mean response and prediction limits on a new reading, and use residual plots and leverage to catch the points that break the fit.
+summary:
+  - label: Error variance estimate
+    tex: 's^2 = \hat\sigma^2 = \frac{SS_E}{n - 2},\qquad SS_E = S_{yy} - \hat\beta_1 S_{xy}'
+  - label: Standard errors of the coefficients
+    tex: '\operatorname{se}(\hat\beta_1) = \frac{s}{\sqrt{S_{xx}}},\qquad \operatorname{se}(\hat\beta_0) = s\sqrt{\frac1n + \frac{\bar x^2}{S_{xx}}}'
+  - label: t test and CI for the slope
+    tex: 'T_0 = \frac{\hat\beta_1 - \beta_{1,0}}{s/\sqrt{S_{xx}}} \sim t_{n-2},\qquad \hat\beta_1 \pm t_{\alpha/2,\,n-2}\,\frac{s}{\sqrt{S_{xx}}}'
+  - label: CI for the mean response at x0
+    tex: '\hat y_0 \pm t_{\alpha/2,\,n-2}\, s\sqrt{\frac1n + \frac{(x_0 - \bar x)^2}{S_{xx}}}'
+  - label: Prediction interval for a new Y at x0
+    tex: '\hat y_0 \pm t_{\alpha/2,\,n-2}\, s\sqrt{1 + \frac1n + \frac{(x_0 - \bar x)^2}{S_{xx}}}'
+  - label: Leverage and studentized residual
+    tex: 'h_{ii} = \frac1n + \frac{(x_i - \bar x)^2}{S_{xx}},\qquad r_i = \frac{e_i}{s\sqrt{1 - h_{ii}}}'
+  - label: "Cook's distance (p = 2 parameters)"
+    tex: 'D_i = \frac{r_i^2}{p}\cdot\frac{h_{ii}}{1 - h_{ii}}'
 ---
+
+## The idea: the line is an estimate, so it has error bars
+
+A least-squares line computed from nine noisy readings is a random object: run the calibration again and the slope comes out slightly different. Inference answers the engineering questions that follow. Is the sensitivity really $-22.4$ mV/°C, or could it be the datasheet's $-22.0$? How sure is the converted temperature? Is a new reading consistent with the calibration, or a sign of a fault?
+
+Everything rests on one estimate: how far real points scatter about the true line, $\sigma$. The residuals measure it. Two parameters were fitted from the data, so two degrees of freedom are used up and
+$$s^2 = \frac{SS_E}{n - 2}.$$
+With normal errors, every interval below is "estimate $\pm$ $t_{\alpha/2,\,n-2}$ times standard error", just like the $t$ interval for a mean.
+
+<RegressionFit dataset="outlier" />
+
+This is the thermistor data from the previous lesson with one bad reading at 80 °C (a loose connector). Look at the residual plot: one residual is huge, and the others are no longer scattered randomly but slope steadily downward, because the bad point has dragged the whole line toward itself. The bad point sits at the end of the temperature range, where its **leverage** is highest. Drag it back down to about 1.58 V and watch the slope return to $-0.0224$ and the residuals become noise again.
+
+<Definition term="Leverage, studentized residual and influence">
+The **leverage** of observation $i$ is $h_{ii} = \frac1n + \frac{(x_i - \bar x)^2}{S_{xx}}$. It depends only on $x$: points far from $\bar x$ have more pull on the line. Leverages lie between $1/n$ and 1 and sum to $p = 2$ (the number of coefficients), so their average is $2/n$; a common rule flags $h_{ii} > 2p/n$ or $3p/n$.
+
+The raw residuals do not have equal variance: $\operatorname{Var}(e_i) = \sigma^2(1 - h_{ii})$, so high-leverage points have *smaller* residuals, because the line bends toward them. The **studentized residual** $r_i = e_i / (s\sqrt{1 - h_{ii}})$ puts them on a common scale; $\lvert r_i \rvert > 2$ is unusual and $\lvert r_i \rvert > 3$ is an outlier. An **influential** point is one whose removal changes the fit substantially; **Cook's distance** $D_i$ combines size of residual and leverage, and $D_i > 1$ is a strong warning.
+</Definition>
+
+<Theorem name="Sampling distribution of the slope">
+In the model $Y_i = \beta_0 + \beta_1 x_i + \varepsilon_i$ with independent $N(0, \sigma^2)$ errors, $\hat\beta_1 = \sum c_i Y_i$ with $c_i = (x_i - \bar x)/S_{xx}$, so
+$$\hat\beta_1 \sim N\!\left(\beta_1,\ \frac{\sigma^2}{S_{xx}}\right),\qquad \frac{(n - 2)S^2}{\sigma^2} \sim \chi^2_{n-2},$$
+independently. Hence $T = (\hat\beta_1 - \beta_1)/(S/\sqrt{S_{xx}})$ has a $t$ distribution with $n - 2$ degrees of freedom. This gives the $t$ test of $H_0\colon \beta_1 = \beta_{1,0}$ and the confidence interval $\hat\beta_1 \pm t_{\alpha/2,\,n-2}\, s/\sqrt{S_{xx}}$. Testing $\beta_1 = 0$ is the test for "any linear relationship at all"; its $T_0^2$ equals the ANOVA statistic $F_0 = MS_R/MS_E$.
+</Theorem>
+
+<Theorem name="Mean response versus a new observation">
+At an input $x_0$, the estimated mean response $\hat y_0 = \hat\beta_0 + \hat\beta_1 x_0 = \bar y + \hat\beta_1(x_0 - \bar x)$ has variance $\sigma^2\left[\frac1n + \frac{(x_0 - \bar x)^2}{S_{xx}}\right]$. A **new** observation $Y_0 = \beta_0 + \beta_1 x_0 + \varepsilon_0$ adds its own independent error, so $Y_0 - \hat y_0$ has variance $\sigma^2\left[1 + \frac1n + \frac{(x_0 - \bar x)^2}{S_{xx}}\right]$. Replacing $\sigma$ by $s$ and $z$ by $t_{n-2}$ gives the confidence interval for the mean and the (always wider) prediction interval. Both are narrowest at $x_0 = \bar x$ and flare out toward the ends of the data; the prediction interval never shrinks below about $\pm t\,s$, however many points you take.
+</Theorem>
+
+<KeyIdea>Every regression interval is estimate $\pm$ $t_{n-2}$ times a standard error built from $s^2 = SS_E/(n - 2)$, and none of it is trustworthy until the residual plot looks like patternless noise.</KeyIdea>
+
+## How to solve these
+
+1. **Fit the line** and get $S_{xx}$, $S_{xy}$, $S_{yy}$, $\hat\beta_0$, $\hat\beta_1$.
+2. **Estimate the noise**: $SS_E = S_{yy} - \hat\beta_1 S_{xy}$ (or $\sum e_i^2$), $s^2 = SS_E/(n - 2)$, $s = \sqrt{s^2}$.
+3. **Pick the standard error** for the question: slope $s/\sqrt{S_{xx}}$; mean response $s\sqrt{1/n + (x_0 - \bar x)^2/S_{xx}}$; new observation $s\sqrt{1 + 1/n + (x_0 - \bar x)^2/S_{xx}}$.
+4. **Critical value** $t_{\alpha/2,\,n-2}$ (note $n - 2$, not $n - 1$), or a test statistic $T_0$ and its $p$-value from $t_{n-2}$.
+5. **Check the assumptions** with residuals: plot $e_i$ (or $r_i$) against $x_i$ and against $\hat y_i$ (look for curves and funnels), in time order (drift), and on a normal probability plot. Compute $h_{ii}$ and $r_i$ for any point that stands out.
+6. **Interpret in engineering units**, and do not extrapolate beyond the range of $x$ that was calibrated.
+
+## Worked examples
+
+<WorkedExample title="How well is the thermistor sensitivity known?">
+For the thermistor calibration ($n = 9$, $S_{xx} = 6000$, $\hat\beta_1 = -0.0224$ V/°C, $SS_E = 0.0010622$ V²), find $s$, a 95% confidence interval for the slope, and test whether the true sensitivity equals the datasheet value of $-0.0220$ V/°C.
+
+<Solution>
+$$s^2 = \frac{0.0010622}{9 - 2} = 1.5175\times10^{-4}\ \text{V}^2,\qquad s = 0.01232\ \text{V} = 12.3\ \text{mV}.$$
+$$\operatorname{se}(\hat\beta_1) = \frac{0.01232}{\sqrt{6000}} = 1.590\times10^{-4}\ \text{V/°C}.$$
+With $t_{0.025,\,7} = 2.365$ the margin is $2.365 \times 1.590\times10^{-4} = 3.76\times10^{-4}$, so
+$$\beta_1 \in [-0.02278,\ -0.02202]\ \text{V/°C}.$$
+For $H_0\colon \beta_1 = -0.0220$:
+$$T_0 = \frac{-0.0224 - (-0.0220)}{1.590\times10^{-4}} = -2.52,$$
+with two-sided $p = 2P(T_7 \le -2.52) \approx 0.040$. At $\alpha = 0.05$ reject: this part is measurably more sensitive than the datasheet nominal (consistent with $-0.0220$ lying just outside the interval). The test of $\beta_1 = 0$ is not even close: $T_0 = -140.9$.
+</Solution>
+</WorkedExample>
+
+<WorkedExample title="Converting a reading: confidence versus prediction">
+For the same calibration ($\bar x = 40$ °C, $\hat\beta_0 = 3.3804$ V), find at $x_0 = 25$ °C (a) a 95% confidence interval for the mean output and (b) a 95% prediction interval for one new reading.
+
+<Solution>
+$\hat y_0 = 3.3804 - 0.0224(25) = 2.8204$ V and
+$$\frac1n + \frac{(x_0 - \bar x)^2}{S_{xx}} = \frac19 + \frac{225}{6000} = 0.14861.$$
+(a) $\operatorname{se} = 0.01232\sqrt{0.14861} = 0.00475$ V, margin $2.365 \times 0.00475 = 0.0112$ V:
+$$2.8204 \pm 0.0112 = [2.809,\ 2.832]\ \text{V}.$$
+(b) $\operatorname{se} = 0.01232\sqrt{1.14861} = 0.01320$ V, margin $2.365 \times 0.01320 = 0.0312$ V:
+$$2.8204 \pm 0.0312 = [2.789,\ 2.852]\ \text{V}.$$
+The prediction interval is almost three times wider. The line itself is well pinned down; most of the uncertainty in a single reading is the sensor's own 12 mV noise, which no amount of calibration data removes. A reading outside $[2.789, 2.852]$ V when the part is known to be at 25 °C is evidence of a fault.
+</Solution>
+</WorkedExample>
+
+<WorkedExample title="One bad reading: outlier, leverage and influence">
+In the outlier dataset the 80 °C reading is $3.10$ V instead of about $1.58$ V. The refit gives $\hat\beta_1 = -0.01227$, $\hat\beta_0 = 3.144$, $SS_E = 1.4130$. Assess the slope and the suspect point.
+
+<Solution>
+$s^2 = 1.4130/7 = 0.20185$, $s = 0.4493$ V (it was 0.0123 V), and
+$$T_0 = \frac{-0.01227}{0.4493/\sqrt{6000}} = -2.11,\qquad p = 2P(T_7 \le -2.11) \approx 0.072.$$
+One bad point has made a sensor with an obvious temperature response look **not significant** at the 5% level, and $R^2$ has dropped from 0.9996 to 0.39.
+
+At $x = 80$: $h = \frac19 + \frac{(80 - 40)^2}{6000} = 0.378$, the largest leverage in the set (average $2/9 = 0.222$). The residual is $e = 3.10 - (3.144 - 0.01227 \times 80) = 0.937$ V, so
+$$r = \frac{0.937}{0.4493\sqrt{1 - 0.378}} = 2.64,\qquad D = \frac{2.64^2}{2}\cdot\frac{0.378}{0.622} = 2.12.$$
+A large studentized residual at a high-leverage point, with $D > 1$: highly influential. Removing it and refitting the other eight points gives a slope of $-0.02231$. The right action is to find the cause (a loose connector), repair or document it, and refit; never silently delete a point because it is inconvenient.
+</Solution>
+</WorkedExample>
+
+<WorkedExample title="Why divide by n minus 2? The MLE of the noise variance (calculus)">
+With normal errors, the log-likelihood of the line and noise variance $v = \sigma^2$ is
+$$\ell(\beta_0, \beta_1, v) = -\frac n2\ln(2\pi v) - \frac{1}{2v}\sum (y_i - \beta_0 - \beta_1 x_i)^2.$$
+Find the MLE of $v$ and compare it with $s^2$.
+
+<Solution>
+For any $v$, $\ell$ is maximized over $(\beta_0, \beta_1)$ by minimizing the sum of squares, so the MLEs of the coefficients are the least-squares estimates and the sum becomes $SS_E$. Then
+$$\frac{\partial \ell}{\partial v} = -\frac{n}{2v} + \frac{SS_E}{2v^2} = 0 \;\Longrightarrow\; \hat v_{\text{MLE}} = \frac{SS_E}{n}.$$
+The second derivative at that point is $\frac{n}{2v^2} - \frac{SS_E}{v^3} = -\frac{n^3}{2\,SS_E^2} < 0$, a maximum. But $E[SS_E] = (n - 2)\sigma^2$ (two parameters were fitted, so the residuals satisfy two linear constraints), so $E[SS_E/n] = \frac{n - 2}{n}\sigma^2$: the MLE is biased low. For the thermistor, $SS_E/n = 1.180\times10^{-4}$ against $s^2 = 1.5175\times10^{-4}$, a 22% understatement with $n = 9$. That is why regression uses $s^2 = SS_E/(n - 2)$ and $t_{n-2}$.
+</Solution>
+</WorkedExample>
+
+<Callout kind="ee" title="Calibration uncertainty, guard bands and fault detection">
+A calibration certificate for a sensor channel is a regression with error bars: the gain and offset come with confidence intervals, and the uncertainty of a converted reading comes from inverting the **prediction** interval (NIST calls this a calibration interval). Production test uses the same machinery in reverse: a board whose reading falls outside the prediction band at a known stimulus is flagged as faulty. Residual analysis is how linearity specs are checked: ADC integral nonlinearity is literally the largest residual from the best-fit line, in LSB, and a curved residual plot is the signature of a nonlinear sensor or a self-heating thermistor. Leverage tells you where to put calibration points: spread them to the ends of the range to make $S_{xx}$ large and the slope precise.
+</Callout>
+
+<Callout kind="tip" title="Design the calibration to shrink the standard errors">
+Since $\operatorname{se}(\hat\beta_1) = s/\sqrt{S_{xx}}$, you control precision through the $x$ values, not only through $n$. Putting half the points at each end of the range maximizes $S_{xx}$ (about three times larger than equal spacing for the same $n$), but leaves no way to see curvature, so a good compromise is most points at the ends plus a few in the middle as a linearity check. A quick sanity check on any output: the prediction interval at $x_0 = \bar x$ must be about $\pm t\,s\sqrt{1 + 1/n}$, and the leverages must add up to exactly 2.
+</Callout>
+
+<Callout kind="warning">
+- Using $n - 1$ degrees of freedom (or $z$) instead of $t_{n-2}$.
+- Reporting a confidence interval for the mean when the question is about a single new reading; that interval is far too narrow for one measurement.
+- Judging a fit by $R^2$ or by the significance of the slope without looking at the residual plot.
+- Treating the raw residual size alone as the outlier test: a high-leverage point pulls the line toward itself and can hide a large error; use studentized residuals and Cook's distance.
+- Deleting an outlier without finding its cause, or failing to report that it was removed.
+- Extrapolating: the $(x_0 - \bar x)^2$ term inflates the intervals outside the data, and the linear model itself may fail there.
+</Callout>
+
+## Further reading
+
+- Penn State STAT 501, [Lesson 11: Influential Points](https://online.stat.psu.edu/stat501/Lesson11): outliers versus high leverage versus influential points, leverage rules of thumb, studentized residuals and Cook's distance, with small examples.
+- NIST/SEMATECH e-Handbook, [4.5.2.1 Single-Use Calibration Intervals](https://itl.nist.gov/div898/handbook/pmd/section5/pmd521.htm): inverting a fitted calibration curve and its prediction limits to get an uncertainty for a converted reading.
+- J. Orloff and J. Bloom, [*Linear Regression*, Reading 25](https://dspace.mit.edu/bitstream/handle/1721.1/153490/18-05-spring-2014/contents/readings/MIT18_05S14_Reading25.pdf), MIT OCW 18.05: least squares as maximum likelihood under normal errors and the homoscedasticity check by residual plots.

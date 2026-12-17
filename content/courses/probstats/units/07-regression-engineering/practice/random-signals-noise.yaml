@@ -1,0 +1,381 @@
+topic: probstats.random-signals-noise
+problems:
+  - id: probstats.random-signals-noise.p01
+    difficulty: 1
+    statement: 'Express in decibels: (a) a signal power that is 2000 times the noise power; (b) a signal RMS voltage that is 50 times the noise RMS voltage (both measured across the same resistance).'
+    hints:
+      - >-
+        Power ratios use $10\log_{10}$; voltage ratios use $20\log_{10}$, because power goes as voltage squared.
+      - >-
+        (a) $10\log_{10}2000$; (b) $20\log_{10}50 = 10\log_{10}2500$.
+    steps:
+      - math: '10\log_{10}2000 = 10(3.301) = 33.01\ \text{dB}'
+        why: Definition of SNR in dB for a power ratio.
+        check: {type: value, expr: '10*log(2000, 10)', value: '33.01', tol: 0.005}
+      - math: '20\log_{10}50 = 20(1.699) = 33.98\ \text{dB}'
+        why: A voltage ratio of 50 is a power ratio of $50^2 = 2500$; $20\log_{10}$ does the squaring for you.
+        check: {type: value, expr: '20*log(50, 10)', value: '33.98', tol: 0.005}
+    answer: '(a) $33.01$ dB, (b) $33.98$ dB'
+    commonMistakes:
+      - >-
+        Using $20\log_{10}$ on the power ratio, which gives 66 dB, double the true value.
+      - >-
+        Using $10\log_{10}50 = 17$ dB for the voltage ratio.
+    verify:
+      type: multi
+      parts:
+        - {type: value, expr: '10*log(2000, 10)', value: '33.01', tol: 0.005}
+        - {type: value, expr: '20*log(50, 10)', value: '33.98', tol: 0.005}
+
+  - id: probstats.random-signals-noise.p02
+    difficulty: 1
+    statement: 'A sensor output is a DC level of $2.0$ V plus zero-mean random noise with standard deviation $0.5$ V. Find (a) the mean-square value $E[V^2]$ and (b) the RMS value of the output.'
+    hints:
+      - >-
+        Rearrange the variance shortcut: $E[V^2] = \operatorname{Var}(V) + (E[V])^2$.
+      - >-
+        $E[V^2] = 0.5^2 + 2.0^2$.
+    steps:
+      - math: 'E[V^2] = \sigma^2 + \mu^2 = 0.25 + 4 = 4.25\ \text{V}^2'
+        why: The variance identity $\operatorname{Var}(V) = E[V^2] - (E[V])^2$; the DC power and the AC (noise) power add.
+        check: {type: value, expr: '0.5**2 + 2.0**2', value: '4.25'}
+      - math: 'V_{\text{rms}} = \sqrt{4.25} = 2.062\ \text{V}'
+        why: RMS is the square root of the mean square. It is only slightly above the DC level because the noise power is small.
+        check: {type: value, expr: 'sqrt(4.25)', value: '2.062', tol: 0.0005}
+    answer: '(a) $4.25\ \text{V}^2$, (b) $2.062$ V'
+    commonMistakes:
+      - >-
+        Reporting the RMS as $\sigma = 0.5$ V, which is only correct for zero-mean noise.
+      - >-
+        Adding amplitudes, $2.0 + 0.5 = 2.5$ V; the DC and noise parts add in power.
+    verify:
+      type: multi
+      parts:
+        - {type: value, expr: '0.5**2 + 2.0**2', value: '4.25'}
+        - {type: value, expr: 'sqrt(0.5**2 + 2.0**2)', value: '2.062', tol: 0.0005}
+
+  - id: probstats.random-signals-noise.p03
+    difficulty: 1
+    statement: 'Find the RMS thermal noise voltage of a $50\ \Omega$ resistor at $T = 290$ K over a bandwidth of $1$ MHz. ($k = 1.381\times10^{-23}$ J/K.)'
+    hints:
+      - >-
+        Johnson noise: $\overline{v_n^2} = 4kTRB$, then take the square root.
+      - >-
+        $4(1.381\times10^{-23})(290)(50)(10^{6}) = 8.01\times10^{-13}\ \text{V}^2$.
+    steps:
+      - math: '\overline{v_n^2} = 4kTRB = 4(1.381\times10^{-23})(290)(50)(10^6) = 8.01\times10^{-13}\ \text{V}^2'
+        why: Johnson–Nyquist formula; temperature in kelvin, bandwidth in hertz. Units J/K × K × Ω × 1/s = V².
+        check: {type: quantity, expr: '4*kB*T*R*B', answer: '8.01e-13 V^2'}
+      - math: 'v_{n,\text{rms}} = \sqrt{8.01\times10^{-13}} = 0.895\ \mu\text{V}'
+        why: The RMS of zero-mean noise is its standard deviation, the square root of the mean square.
+        check: {type: quantity, expr: 'sqrt(4*kB*T*R*B)', answer: '0.895 uV'}
+    answer: '$v_{n,\text{rms}} = 0.895\ \mu\text{V}$'
+    commonMistakes:
+      - >-
+        Stopping at $4kTRB$, which is a mean square in V², not an RMS voltage.
+      - >-
+        Using $T = 17$ (degrees Celsius) instead of $290$ K.
+    verify:
+      type: quantity
+      given: {T: '290 K', R: '50 Ohm', B: '1 MHz'}
+      expr: 'sqrt(4*kB*T*R*B)'
+      answer: '0.895 uV'
+
+  - id: probstats.random-signals-noise.p04
+    difficulty: 2
+    statement: 'A test signal $s(t) = 3\sin t$ volts is observed with additive independent zero-mean noise of standard deviation $1$ V. (a) Compute the signal mean square $\frac{1}{2\pi}\int_0^{2\pi} 9\sin^2 t\,dt$. (b) Find the SNR in dB.'
+    hints:
+      - >-
+        Use $\sin^2 t = \tfrac12(1 - \cos 2t)$; the cosine integrates to zero over a full period.
+      - >-
+        The noise power is $\sigma^2 = 1\ \text{V}^2$; SNR $= 10\log_{10}(P_s/P_n)$.
+    steps:
+      - math: '\int_0^{2\pi} 9\sin^2 t\,dt = \frac92\int_0^{2\pi}(1 - \cos 2t)\,dt = 9\pi'
+        why: Power-reducing identity; $\cos 2t$ completes two full cycles and averages to zero.
+        check: {type: definite, var: t, integrand: '9*sin(t)**2', lower: 0, upper: '2*pi', value: '9*pi'}
+      - math: 'P_s = \frac{9\pi}{2\pi} = 4.5\ \text{V}^2,\qquad V_{s,\text{rms}} = \frac{3}{\sqrt2} = 2.121\ \text{V}'
+        why: The mean square of a sinusoid of amplitude $A$ is $A^2/2$.
+        check: {type: value, expr: '9*pi/(2*pi)', value: '4.5'}
+      - math: '\mathrm{SNR} = 10\log_{10}\frac{4.5}{1} = 6.53\ \text{dB}'
+        why: Signal power over noise power, where the noise power of zero-mean noise is its variance.
+        check: {type: value, expr: '10*log(4.5, 10)', value: '6.53', tol: 0.005}
+    answer: '(a) $4.5\ \text{V}^2$, (b) $6.53$ dB'
+    commonMistakes:
+      - >-
+        Using the peak value $A = 3$ V as the signal amplitude: $20\log_{10}3 = 9.54$ dB overstates the SNR by 3 dB.
+      - >-
+        Forgetting to divide the integral by the period $2\pi$.
+    verify:
+      type: multi
+      parts:
+        - {type: definite, var: t, integrand: '9*sin(t)**2/(2*pi)', lower: 0, upper: '2*pi', value: '4.5'}
+        - {type: value, expr: '10*log(4.5, 10)', value: '6.53', tol: 0.005}
+
+  - id: probstats.random-signals-noise.p05
+    difficulty: 2
+    statement: 'At the input of a data-acquisition channel, an amplifier contributes $3\ \mu$V RMS of noise and the source resistance contributes $4\ \mu$V RMS, independently. (a) Find the total RMS noise. (b) Find the SNR for a $1$ mV RMS signal. (c) If a quieter amplifier with $1\ \mu$V RMS is substituted, what is the new SNR?'
+    hints:
+      - >-
+        Independent noises add in power: $v_{\text{tot}} = \sqrt{v_1^2 + v_2^2}$.
+      - >-
+        $\sqrt{9 + 16} = 5\ \mu$V; then SNR $= 20\log_{10}(V_s/V_n)$.
+    steps:
+      - math: 'v_{\text{tot}} = \sqrt{3^2 + 4^2} = 5\ \mu\text{V}'
+        why: Variances of independent random variables add; take one square root at the end.
+        check: {type: value, expr: 'sqrt(3**2 + 4**2)', value: '5'}
+      - math: '\mathrm{SNR} = 20\log_{10}\frac{1000}{5} = 46.02\ \text{dB}'
+        why: Ratio of RMS voltages, so $20\log_{10}$.
+        check: {type: value, expr: '20*log(1000/5, 10)', value: '46.02', tol: 0.005}
+      - math: 'v_{\text{tot}}^{\prime} = \sqrt{1 + 16} = 4.123\ \mu\text{V},\qquad \mathrm{SNR} = 20\log_{10}\frac{1000}{4.123} = 47.70\ \text{dB}'
+        why: Cutting the amplifier noise by a factor of 3 helps only 1.7 dB, because the source resistor now dominates the power sum.
+        check: {type: value, expr: '20*log(1000/sqrt(17), 10)', value: '47.70', tol: 0.005}
+    answer: '(a) $5\ \mu$V, (b) $46.02$ dB, (c) $47.70$ dB'
+    commonMistakes:
+      - >-
+        Adding RMS values: $3 + 4 = 7\ \mu$V, which assumes perfectly correlated sources.
+      - >-
+        Expecting a 3x quieter amplifier to raise the SNR by $20\log_{10}3 = 9.5$ dB; the largest term in a power sum dominates.
+    verify:
+      type: multi
+      parts:
+        - {type: value, expr: 'sqrt(3**2 + 4**2)', value: '5'}
+        - {type: value, expr: '20*log(1000/5, 10)', value: '46.02', tol: 0.005}
+        - {type: value, expr: '20*log(1000/sqrt(1 + 16), 10)', value: '47.70', tol: 0.005}
+
+  - id: probstats.random-signals-noise.p06
+    difficulty: 2
+    statement: 'A photodiode carries a DC photocurrent of $1\ \mu$A, measured over a $10$ kHz bandwidth. (a) Find the RMS shot-noise current. (b) Find the SNR in dB if shot noise is the only noise (signal power proportional to $I^2$).'
+    hints:
+      - >-
+        Shot noise: $\overline{i_n^2} = 2qIB$ with $q = 1.602\times10^{-19}$ C.
+      - >-
+        $\sqrt{2(1.602\times10^{-19})(10^{-6})(10^{4})} = \sqrt{3.20\times10^{-21}}$ A.
+    steps:
+      - math: '\overline{i_n^2} = 2qIB = 2(1.602\times10^{-19})(10^{-6})(10^{4}) = 3.20\times10^{-21}\ \text{A}^2'
+        why: Shot noise of a current made of independent electron arrivals (a Poisson process).
+        check: {type: quantity, expr: '2*qe*I0*B', answer: '3.20e-21 A^2'}
+      - math: 'i_{n,\text{rms}} = 5.66\times10^{-11}\ \text{A} = 56.6\ \text{pA}'
+        why: Square root of the mean square.
+        check: {type: quantity, expr: 'sqrt(2*qe*I0*B)', answer: '56.6 pA'}
+      - math: '\mathrm{SNR} = 20\log_{10}\frac{10^{-6}}{5.66\times10^{-11}} = 84.9\ \text{dB}'
+        why: RMS current ratio, so $20\log_{10}$. Equivalently $10\log_{10}\big(I/(2qB)\big)$, which grows only 10 dB per tenfold increase in current.
+        check: {type: value, expr: '20*log(1e-6/sqrt(2*1.602176634e-19*1e-6*1e4), 10)', value: '84.9', tol: 0.05}
+    answer: '(a) $56.6$ pA, (b) $84.9$ dB'
+    commonMistakes:
+      - >-
+        Dropping the factor 2 in $2qIB$.
+      - >-
+        Taking $10\log_{10}$ of the RMS current ratio, which halves the dB figure.
+    verify:
+      type: multi
+      parts:
+        - type: quantity
+          given: {I0: '1 uA', B: '10 kHz'}
+          expr: 'sqrt(2*qe*I0*B)'
+          answer: '56.6 pA'
+        - {type: value, expr: '20*log(1e-6/sqrt(2*1.602176634e-19*1e-6*1e4), 10)', value: '84.9', tol: 0.05}
+
+  - id: probstats.random-signals-noise.p07
+    difficulty: 2
+    statement: 'A BPSK modem operates at $E_b/N_0 = 6$ dB in additive white Gaussian noise. (a) Find the bit error probability $P_b = Q(\sqrt{2E_b/N_0})$. (b) How many bit errors are expected in $10^6$ transmitted bits?'
+    hints:
+      - >-
+        Convert from dB first: $E_b/N_0 = 10^{6/10}$.
+      - >-
+        $\sqrt{2(3.981)} = 2.822$; then $Q(2.822) = 1 - \Phi(2.822)$.
+    steps:
+      - math: '\frac{E_b}{N_0} = 10^{0.6} = 3.981'
+        why: Undo the decibel scale before using the ratio in a formula.
+        check: {type: value, expr: '10**0.6', value: '3.981', tol: 0.0005}
+      - math: '\sqrt{2E_b/N_0} = \sqrt{7.962} = 2.822'
+        why: The threshold at 0 lies $\sqrt{E_b}$ from the signal level, and the noise SD is $\sqrt{N_0/2}$; their ratio is $\sqrt{2E_b/N_0}$.
+        check: {type: value, expr: 'sqrt(2*10**0.6)', value: '2.822', tol: 0.0005}
+      - math: 'P_b = 1 - \Phi(2.822) = 0.00239'
+        why: Upper normal tail beyond 2.822 standard deviations.
+        check: {type: value, expr: '1 - zcdf(sqrt(2*10**0.6))', value: '0.00239', tol: 0.000005}
+      - math: 'E[\text{errors}] = 10^6 \times 0.00239 = 2390'
+        why: The error count is binomial with mean $np$.
+        check: {type: value, expr: '1e6*(1 - zcdf(sqrt(2*10**0.6)))', value: '2388', tol: 3}
+    answer: '(a) $P_b \approx 0.00239$, (b) about 2390 errors'
+    commonMistakes:
+      - >-
+        Using $E_b/N_0 = 6$ directly: $Q(\sqrt{12}) = Q(3.46) \approx 2.7\times10^{-4}$, ten times too optimistic.
+      - >-
+        Using $Q(\sqrt{E_b/N_0})$ without the factor 2.
+    verify:
+      type: multi
+      parts:
+        - {type: value, expr: '1 - zcdf(sqrt(2*10**0.6))', value: '0.00239', tol: 0.000005}
+        - {type: value, expr: '1e6*(1 - zcdf(sqrt(2*10**0.6)))', value: '2390', tol: 5}
+
+  - id: probstats.random-signals-noise.p08
+    difficulty: 2
+    statement: 'A DC strain-gauge voltage is read by an ADC whose readings carry independent zero-mean noise with SD $2$ mV. (a) What is the noise SD of the average of 64 readings? (b) What SNR improvement, in dB, does that average give? (c) How many readings are needed for a noise SD of $0.1$ mV?'
+    hints:
+      - >-
+        The mean of $N$ independent readings has SD $\sigma/\sqrt N$, while the DC value is unchanged.
+      - >-
+        Noise power falls by a factor $N$, so the gain is $10\log_{10}N$ dB. For (c) solve $2/\sqrt N = 0.1$.
+    steps:
+      - math: '\sigma_{\bar V} = \frac{2}{\sqrt{64}} = 0.25\ \text{mV}'
+        why: Variance of the sample mean of independent readings is $\sigma^2/N$.
+        check: {type: value, expr: '2/sqrt(64)', value: '0.25'}
+      - math: '10\log_{10}64 = 18.06\ \text{dB}'
+        why: Signal power unchanged, noise power divided by 64.
+        check: {type: value, expr: '10*log(64, 10)', value: '18.06', tol: 0.005}
+      - math: 'N = \left(\frac{2}{0.1}\right)^2 = 400'
+        why: Solve $\sigma/\sqrt N = 0.1$; a 20x reduction in SD costs $20^2$ readings.
+        check: {type: value, expr: '(2/0.1)**2', value: '400'}
+    answer: '(a) $0.25$ mV, (b) $18.06$ dB, (c) $N = 400$'
+    commonMistakes:
+      - >-
+        Dividing the SD by $N$ instead of $\sqrt N$.
+      - >-
+        Computing the gain as $20\log_{10}64 = 36$ dB; the factor 64 is a power ratio.
+    verify:
+      type: multi
+      parts:
+        - {type: value, expr: '2/sqrt(64)', value: '0.25'}
+        - {type: value, expr: '10*log(64, 10)', value: '18.06', tol: 0.005}
+        - {type: value, expr: '(2/0.1)**2', value: '400'}
+
+  - id: probstats.random-signals-noise.p09
+    difficulty: 3
+    statement: 'An ideal $n$-bit ADC with full-scale range $\pm A$ has step $\Delta = 2A/2^{n}$, and its quantization error is modeled as uniform on $(-\Delta/2, \Delta/2)$. (a) Show by integration that the quantization noise power is $\Delta^2/12$. (b) For a full-scale sine input (power $A^2/2$), find the SQNR of a 12-bit converter in dB.'
+    hints:
+      - >-
+        The error $e$ has density $1/\Delta$ on $(-\Delta/2, \Delta/2)$ and mean 0, so its power is $\int e^2/\Delta\,de$.
+      - >-
+        For (b), $\dfrac{A^2/2}{\Delta^2/12}$ with $\Delta = 2A/2^n$ simplifies to $1.5\cdot 2^{2n}$.
+    steps:
+      - math: 'E[e^2] = \int_{-\Delta/2}^{\Delta/2} \frac{e^2}{\Delta}\,de = \frac{1}{\Delta}\cdot\frac{2}{3}\left(\frac{\Delta}{2}\right)^3 = \frac{\Delta^2}{12}'
+        why: Second moment of a uniform density; the mean is 0, so this is also the variance (the noise power).
+        check: {type: equal, lhs: 'Integral(x**2/d, (x, -d/2, d/2))', rhs: 'd**2/12', vars: [d], domain: [0.1, 5]}
+      - math: '\frac{P_s}{P_q} = \frac{A^2/2}{(2A/2^n)^2/12} = \frac{12\cdot 2^{2n}}{8} = 1.5\cdot 2^{2n}'
+        why: Substitute $\Delta$; $A$ cancels, so the ratio depends only on the bit count.
+        check: {type: equal, lhs: '(a**2/2)/((2*a/2**n)**2/12)', rhs: '3*2**(2*n)/2', vars: [a, n], domain: [1, 8]}
+      - math: '10\log_{10}\!\left(1.5\cdot 2^{24}\right) = 1.76 + 6.02(12) = 74.0\ \text{dB}'
+        why: Each bit doubles the voltage resolution, adding $20\log_{10}2 = 6.02$ dB; the constant $10\log_{10}1.5 = 1.76$ dB comes from the sine's crest factor.
+        check: {type: value, expr: '10*log(1.5*2**24, 10)', value: '74.0', tol: 0.05}
+    answer: '(a) $\Delta^2/12$; (b) $\mathrm{SQNR} \approx 74.0$ dB'
+    commonMistakes:
+      - >-
+        Using $\Delta^2/4$ (the squared maximum error) as the noise power; the average of $e^2$ over a uniform density is $\Delta^2/12$.
+      - >-
+        Taking $\Delta = A/2^n$; the full range $2A$ is split into $2^n$ steps.
+    verify:
+      type: multi
+      parts:
+        - {type: equal, lhs: 'Integral(x**2/d, (x, -d/2, d/2))', rhs: 'd**2/12', vars: [d], domain: [0.1, 5]}
+        - {type: value, expr: '10*log(1.5*2**24, 10)', value: '74.0', tol: 0.05}
+
+  - id: probstats.random-signals-noise.p10
+    difficulty: 3
+    statement: 'In a BPSK receiver the bit "1" is sent as $+1$ V and the received sample is $R = 1 + N$ with $N \sim N(0, 0.125)$ (variance in V²); the receiver decides "0" when $R < 0$. (a) Find $P(\text{error} \mid 1 \text{ sent})$ by writing it as an integral of the normal density. (b) In general $P_b = Q(\sqrt{2E_b/N_0})$; what $E_b/N_0$, in dB, is needed for $P_b = 10^{-6}$?'
+    hints:
+      - >-
+        $R \sim N(1, 0.125)$; the error probability is $\int_{-\infty}^{0} f_R(r)\,dr$. Standardize with $\sigma = \sqrt{0.125} = 0.3536$.
+      - >-
+        For (b) find $x$ with $Q(x) = 10^{-6}$, i.e. $x = \Phi^{-1}(1 - 10^{-6}) = 4.753$, then $E_b/N_0 = x^2/2$.
+    steps:
+      - math: 'P(R < 0) = \int_{-\infty}^{0} \frac{1}{\sqrt{2\pi(0.125)}}\,e^{-(r - 1)^2/(2\cdot 0.125)}\,dr'
+        why: An error happens exactly when the noise pushes the sample below the threshold; integrate the density of $R$ over that region.
+        check: {type: improper, var: r, integrand: 'exp(-(r - 1)**2/(2*Rational(1, 8)))/sqrt(2*pi*Rational(1, 8))', lower: '-oo', upper: 0, value: '0.0023389', tol: 0.0000005}
+      - math: '= \Phi\!\left(\frac{0 - 1}{0.3536}\right) = \Phi(-2.828) = Q(2.828) = 0.00234'
+        why: Substitute $z = (r - 1)/\sigma$; the threshold is $1/0.3536 = \sqrt 8 = 2.828$ standard deviations below the signal.
+        check: {type: value, expr: '1 - zcdf(sqrt(8))', value: '0.00234', tol: 0.000005}
+      - math: 'Q(x) = 10^{-6} \;\Rightarrow\; x = \Phi^{-1}(1 - 10^{-6}) = 4.753'
+        why: Invert the normal tail; the quantile functions take the lower-tail probability.
+        check: {type: value, expr: 'zinv(1 - 1e-6)', value: '4.753', tol: 0.0005}
+      - math: '\frac{E_b}{N_0} = \frac{4.753^2}{2} = 11.30 \;\Rightarrow\; 10\log_{10}11.30 = 10.53\ \text{dB}'
+        why: Solve $\sqrt{2E_b/N_0} = x$, then convert the ratio to decibels.
+        check: {type: value, expr: '10*log(zinv(1 - 1e-6)**2/2, 10)', value: '10.53', tol: 0.005}
+    answer: '(a) $\approx 0.00234$, (b) $E_b/N_0 \approx 10.53$ dB'
+    commonMistakes:
+      - >-
+        Using the variance $0.125$ as the standard deviation when standardizing.
+      - >-
+        Taking $\Phi^{-1}(10^{-6})$ (a large negative number) and then squaring without noticing the sign or the tail.
+      - >-
+        Reporting $E_b/N_0 = 11.3$ as if it were already in dB.
+    verify:
+      type: multi
+      parts:
+        - type: improper
+          var: r
+          integrand: 'exp(-(r - 1)**2/(2*Rational(1, 8)))/sqrt(2*pi*Rational(1, 8))'
+          lower: '-oo'
+          upper: 0
+          value: '0.0023389'
+          tol: 0.0000005
+        - {type: value, expr: '10*log(zinv(1 - 1e-6)**2/2, 10)', value: '10.53', tol: 0.005}
+
+  - id: probstats.random-signals-noise.p11
+    difficulty: 3
+    statement: 'A receiver front end sees a $5\ \mu$V RMS signal from a $50\ \Omega$ antenna at $290$ K, measured over a $200$ kHz bandwidth. Its amplifier adds an independent $0.5\ \mu$V RMS of input-referred noise. Find (a) the thermal noise of the source, (b) the total RMS input noise, and (c) the SNR in dB.'
+    hints:
+      - >-
+        Thermal noise $\sqrt{4kTRB}$; then add the amplifier noise in power.
+      - >-
+        $4kTRB = 1.60\times10^{-13}$ V² and the amplifier contributes $0.25\times10^{-12}$ V².
+    steps:
+      - math: 'v_{th} = \sqrt{4(1.381\times10^{-23})(290)(50)(2\times10^{5})} = \sqrt{1.60\times10^{-13}} = 0.400\ \mu\text{V}'
+        why: Johnson–Nyquist noise of the source resistance.
+        check: {type: quantity, expr: 'sqrt(4*kB*T*R*B)', answer: '0.400 uV'}
+      - math: 'v_{n} = \sqrt{(0.400)^2 + (0.5)^2} = \sqrt{0.410} = 0.640\ \mu\text{V}'
+        why: Independent noise sources add in power (variances add).
+        check: {type: quantity, expr: 'sqrt(4*kB*T*R*B + va**2)', answer: '0.640 uV'}
+      - math: '\mathrm{SNR} = 20\log_{10}\frac{5}{0.640} = 17.85\ \text{dB}'
+        why: Ratio of RMS voltages at the same node.
+        check: {type: value, expr: '20*log(5e-6/sqrt(4*1.380649e-23*290*50*2e5 + 0.25e-12), 10)', value: '17.85', tol: 0.005}
+    answer: '(a) $0.400\ \mu$V, (b) $0.640\ \mu$V, (c) $17.85$ dB'
+    commonMistakes:
+      - >-
+        Adding $0.400 + 0.5 = 0.9\ \mu$V, which understates the SNR by about 3 dB.
+      - >-
+        Forgetting that the bandwidth is $2\times10^5$ Hz, not $200$ Hz.
+    verify:
+      type: multi
+      parts:
+        - type: quantity
+          given: {T: '290 K', R: '50 Ohm', B: '200 kHz', va: '0.5 uV'}
+          expr: 'sqrt(4*kB*T*R*B)'
+          answer: '0.400 uV'
+        - type: quantity
+          given: {T: '290 K', R: '50 Ohm', B: '200 kHz', va: '0.5 uV'}
+          expr: 'sqrt(4*kB*T*R*B + va**2)'
+          answer: '0.640 uV'
+        - {type: value, expr: '20*log(5e-6/sqrt(4*1.380649e-23*290*50*2e5 + 0.25e-12), 10)', value: '17.85', tol: 0.005}
+
+  - id: probstats.random-signals-noise.p12
+    difficulty: 3
+    statement: 'A pressure sensor reading is the average of $n$ independent samples, each equal to the true value plus Gaussian noise with SD $\sigma$. (a) Find, in terms of $\sigma$, the error tolerance $\delta$ and the normal quantile $z = z_{\alpha/2}$, the smallest $n$ (before rounding up) such that $P(\lvert \bar V - v \rvert > \delta) = \alpha$. (b) Evaluate it for $\sigma = 5$ mV, $\delta = 1$ mV and $\alpha = 0.01$.'
+    hints:
+      - >-
+        $\bar V - v \sim N(0, \sigma^2/n)$, so $P(\lvert \bar V - v \rvert > \delta) = 2Q(\delta\sqrt n/\sigma)$.
+      - >-
+        Set $\delta\sqrt n/\sigma = z_{\alpha/2}$ and solve for $n$; for $\alpha = 0.01$, $z_{0.005} = 2.576$.
+    steps:
+      - math: '\bar V - v \sim N\!\left(0, \frac{\sigma^2}{n}\right)'
+        why: The average of independent Gaussian noise samples is Gaussian with variance divided by $n$.
+      - math: '\frac{\delta\sqrt n}{\sigma} = z \;\Rightarrow\; n = \left(\frac{z\,\sigma}{\delta}\right)^2'
+        why: The two-sided tail beyond $\delta$ equals $\alpha$ exactly when $\delta$ is $z_{\alpha/2}$ standard errors.
+        check: {type: equal, lhs: '2*(1 - zcdf(d*sqrt((z*sig/d)**2)/sig))', rhs: '2*(1 - zcdf(z))', vars: [z, sig, d], domain: [0.5, 5]}
+      - math: 'n = \left(\frac{2.576 \times 5}{1}\right)^2 = 165.9 \;\Rightarrow\; n = 166'
+        why: Use $z_{0.005} = \Phi^{-1}(0.995)$ and round up so the tail probability is at most $\alpha$.
+        check: {type: value, expr: 'ceiling((zinv(0.995)*5/1)**2)', value: '166'}
+    answer: '(a) $n = (z_{\alpha/2}\,\sigma/\delta)^2$; (b) $n = 166$'
+    commonMistakes:
+      - >-
+        Using $z_{0.01} = 2.326$ (one tail) when the error may be in either direction.
+      - >-
+        Rounding $165.9$ down to 165, which leaves the error probability slightly above $\alpha$.
+    verify:
+      type: multi
+      parts:
+        - type: equal
+          lhs: '2*(1 - zcdf(d*sqrt((z*sig/d)**2)/sig))'
+          rhs: '2*(1 - zcdf(z))'
+          vars: [z, sig, d]
+          domain: [0.5, 5]
+        - {type: value, expr: 'ceiling((zinv(0.995)*5/1)**2)', value: '166'}

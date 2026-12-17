@@ -1,9 +1,172 @@
 ---
 id: probstats.random-signals-noise
 title: "Random signals and noise: SNR, thermal noise and bit errors"
-status: planned
+status: ready
 prerequisites:
   - probstats.normal-distribution
   - probstats.sums-of-rvs
-estMinutes: 25
+estMinutes: 50
+description: Treat a noise voltage as a random variable, so that its mean is the DC level and its variance is the noise power, then compute thermal and shot noise, signal-to-noise ratios in decibels, the bit error rate of a binary link, and the gain from averaging.
+flags: [important-ee]
+summary:
+  - label: Mean square, variance and RMS
+    tex: 'E[V^2] = \mu^2 + \sigma^2,\qquad V_{\text{rms}} = \sqrt{E[V^2]}\ \ (= \sigma \text{ for zero-mean noise})'
+  - label: Thermal (Johnson) noise
+    tex: '\overline{v_n^2} = 4kTRB'
+  - label: Shot noise
+    tex: '\overline{i_n^2} = 2qIB'
+  - label: SNR in decibels
+    tex: '\mathrm{SNR}_{\text{dB}} = 10\log_{10}\frac{P_s}{P_n} = 20\log_{10}\frac{V_{s,\text{rms}}}{V_{n,\text{rms}}}'
+  - label: Independent noise powers add
+    tex: 'v_{n,\text{tot}}^2 = v_{n1}^2 + v_{n2}^2 + \cdots'
+  - label: BPSK bit error rate
+    tex: 'P_b = Q\!\left(\sqrt{2E_b/N_0}\right),\qquad Q(x) = 1 - \Phi(x)'
+  - label: Averaging N samples
+    tex: '\sigma_{\bar V} = \frac{\sigma}{\sqrt N},\qquad \text{SNR gain} = 10\log_{10} N\ \text{dB}'
 ---
+
+## The idea: noise is a random variable with units of volts
+
+Put an oscilloscope across a resistor with nothing connected and turn the gain all the way up: the trace is a fuzzy band, never flat. Sample it at any instant and you get a number you cannot predict, so the voltage $V$ at that instant is a **random variable**. Everything in this lesson is the probability you already know, read with an engineer's vocabulary:
+
+- the **mean** $E[V]$ is the DC level;
+- the **mean square** $E[V^2]$ is the average power the voltage would deliver into $1\ \Omega$;
+- the **variance** $\sigma^2 = E[V^2] - (E[V])^2$ is the AC (fluctuating) power, so for zero-mean noise the noise power is just $\sigma^2$;
+- the **RMS** value $\sqrt{E[V^2]}$ is the DC voltage that would heat a resistor equally. For zero-mean noise, RMS $= \sigma$.
+
+Three more facts carry the whole subject. Independent noise sources have **variances** that add, so noise powers add and noise RMS values add "in quadrature". A signal that is the same every time, averaged over $N$ readings, keeps its size while the noise SD falls by $\sqrt N$. And a receiver that decides "1 or 0" by comparing a noisy voltage with a threshold makes a mistake exactly when the Gaussian noise pushes the sample across that threshold: a normal tail probability.
+
+<NoiseBer />
+
+The two humps are the received samples when the transmitter sends $+1$ or $-1$; the noise is Gaussian. Slide $E_b/N_0$ up and the humps narrow relative to their separation; the shaded spill-over past the threshold at $0$ is the bit error rate. Compare the simulated count with the theory curve, and notice how few errors you see at high SNR unless $N$ is large.
+
+<Definition term="Mean square, RMS and signal-to-noise ratio">
+For a random (or time-varying) voltage $V$, the mean-square value is $E[V^2]$ (for a deterministic periodic signal, the time average $\frac1T\int_0^T v^2(t)\,dt$), and the RMS value is $\sqrt{E[V^2]}$. Power in a resistor $R$ is $V_{\text{rms}}^2/R$.
+
+The **signal-to-noise ratio** is the ratio of signal power to noise power, usually in decibels:
+$$\mathrm{SNR}_{\text{dB}} = 10\log_{10}\frac{P_s}{P_n} = 20\log_{10}\frac{V_{s,\text{rms}}}{V_{n,\text{rms}}},$$
+the factor 20 appearing because power goes as voltage squared (with both measured across the same resistance).
+</Definition>
+
+<Theorem name="Thermal (Johnson–Nyquist) noise">
+A resistor $R$ at absolute temperature $T$ produces an open-circuit noise voltage that is Gaussian with zero mean and, over a bandwidth $B$, mean square
+$$\overline{v_n^2} = 4kTRB,$$
+where $k = 1.380649\times10^{-23}$ J/K is Boltzmann's constant. Equivalently, a noise current with $\overline{i_n^2} = 4kTB/R$ in parallel with $R$. The noise power it can deliver to a matched load is $kTB$, independent of $R$.
+</Theorem>
+
+<Theorem name="Shot noise">
+A DC current $I$ made of discrete charges $q$ crossing a junction at random (Poisson) times carries a noise current with
+$$\overline{i_n^2} = 2qIB.$$
+Its relative size $\sqrt{2qB/I}$ shrinks as $I$ grows, which is the Poisson fact that the SD of a count is the square root of its mean.
+</Theorem>
+
+<Theorem name="Sums of independent noises">
+If $N_1, \dots, N_m$ are independent zero-mean noise voltages, then $\operatorname{Var}(N_1 + \cdots + N_m) = \sigma_1^2 + \cdots + \sigma_m^2$, so
+$$v_{n,\text{tot}} = \sqrt{v_{n1}^2 + v_{n2}^2 + \cdots + v_{nm}^2}.$$
+RMS values never add directly unless the sources are perfectly correlated. As a consistency check, two resistors in series give $4kT R_1 B + 4kT R_2 B = 4kT(R_1 + R_2)B$, the noise of the combined resistor.
+</Theorem>
+
+<Theorem name="Bit error rate of BPSK in Gaussian noise">
+Send $\pm\sqrt{E_b}$ (energy $E_b$ per bit) and receive $R = \pm\sqrt{E_b} + N$ with $N \sim N(0, N_0/2)$; decide "1" when $R > 0$. Then
+$$P_b = P\!\left(N < -\sqrt{E_b}\right) = \int_{-\infty}^{-\sqrt{E_b}} \frac{1}{\sqrt{\pi N_0}}\,e^{-n^2/N_0}\,dn = Q\!\left(\sqrt{\frac{2E_b}{N_0}}\right),$$
+where $Q(x) = 1 - \Phi(x)$ is the standard normal upper tail.
+</Theorem>
+
+<KeyIdea>Noise power is a variance: independent noises add in power (not in volts), averaging $N$ readings divides it by $N$, and a bit error is a normal tail beyond the decision threshold.</KeyIdea>
+
+## How to solve these
+
+1. **Decide what is a power and what is an amplitude.** Variances, mean squares, $4kTRB$ and $2qIB$ are powers (V² or A²); RMS values and $\sigma$ are amplitudes. Convert before adding or forming a ratio.
+2. **Add independent noise sources in power**, then take one square root at the end.
+3. **Form the SNR** as a power ratio and take $10\log_{10}$, or as an RMS ratio and take $20\log_{10}$. Never mix them.
+4. **For a detection or bit error question**, write the received sample as signal plus Gaussian noise, find the distance from the signal level to the threshold in units of $\sigma$, and read the normal tail: $P = Q(\text{distance}/\sigma)$.
+5. **Convert decibels back** with $10^{\text{dB}/10}$ before using $E_b/N_0$ in a formula.
+6. **Check units and limits**: $4kTRB$ must come out in V²; doubling $B$ or $R$ raises noise by $\sqrt 2$ in volts, about 3 dB.
+
+## Worked examples
+
+<WorkedExample title="Mean square of a sine wave plus noise (calculus)">
+A sensor outputs $v(t) = A\sin(\omega t)$ with $A = 2$ V, buried in independent zero-mean Gaussian noise of SD $\sigma = 0.25$ V. Find the RMS of the clean signal, the RMS of the noisy output, and the SNR in dB.
+
+<Solution>
+Average $v^2$ over one period $T = 2\pi/\omega$ (substitute $\theta = \omega t$):
+$$\overline{v^2} = \frac{1}{2\pi}\int_0^{2\pi} A^2\sin^2\theta\,d\theta = \frac{A^2}{2\pi}\cdot\pi = \frac{A^2}{2} = 2\ \text{V}^2,$$
+so $V_{s,\text{rms}} = A/\sqrt2 = 1.414$ V.
+
+The noise is independent of the signal and has zero mean, so the cross term $2\,E[s\,N]$ vanishes and the mean squares add:
+$$E[(s + N)^2] = 2 + 0.25^2 = 2.0625\ \text{V}^2, \qquad V_{\text{rms}} = 1.436\ \text{V}.$$
+The noise barely changes the RMS reading, but the SNR is
+$$10\log_{10}\frac{2}{0.0625} = 10\log_{10}32 = 15.05\ \text{dB}.$$
+</Solution>
+</WorkedExample>
+
+<WorkedExample title="Thermal noise at an amplifier input">
+A $10\ \text{k}\Omega$ source resistor at $300$ K feeds an audio amplifier with a $20$ kHz bandwidth. Find the RMS thermal noise voltage, and the SNR of a $1$ mV RMS signal from that source.
+
+<Solution>
+$$\overline{v_n^2} = 4kTRB = 4(1.381\times10^{-23})(300)(10^4)(2\times10^4) = 3.31\times10^{-12}\ \text{V}^2,$$
+$$v_{n,\text{rms}} = 1.82\ \mu\text{V}.$$
+Unit check: J/K × K × Ω × 1/s = J·Ω/s = W·Ω = V². The SNR is
+$$20\log_{10}\frac{10^{-3}}{1.82\times10^{-6}} = 20\log_{10}549 = 54.8\ \text{dB}.$$
+This is the floor set by physics alone; any real amplifier adds its own noise on top, in power.
+</Solution>
+</WorkedExample>
+
+<WorkedExample title="Photodiode receiver: shot noise plus load-resistor noise">
+A photodiode delivers a signal current $I = 2\ \mu$A into a $100\ \text{k}\Omega$ load at $300$ K; the bandwidth is $1$ MHz. Find the total RMS noise current and the SNR in dB (signal power $\propto I^2$).
+
+<Solution>
+Shot noise of the photocurrent:
+$$\overline{i_{sh}^2} = 2qIB = 2(1.602\times10^{-19})(2\times10^{-6})(10^6) = 6.41\times10^{-19}\ \text{A}^2\quad(0.80\ \text{nA rms}).$$
+Thermal noise of the load, as a current:
+$$\overline{i_{th}^2} = \frac{4kTB}{R} = \frac{4(1.381\times10^{-23})(300)(10^6)}{10^5} = 1.66\times10^{-19}\ \text{A}^2\quad(0.41\ \text{nA rms}).$$
+The two mechanisms are independent, so the powers add: $\overline{i_n^2} = 8.07\times10^{-19}$ A², $i_{n,\text{rms}} = 0.898$ nA. Then
+$$\mathrm{SNR} = 10\log_{10}\frac{(2\times10^{-6})^2}{8.07\times10^{-19}} = 10\log_{10}(4.96\times10^{6}) = 67.0\ \text{dB}.$$
+Adding the RMS values instead ($0.80 + 0.41 = 1.21$ nA) would have understated the SNR by about 2.6 dB.
+</Solution>
+</WorkedExample>
+
+<WorkedExample title="Bit error rate of a BPSK link at 8 dB">
+A BPSK link operates at $E_b/N_0 = 8$ dB. Find the bit error probability and the expected number of errors in a $10^6$-bit frame.
+
+<Solution>
+Convert from decibels: $E_b/N_0 = 10^{0.8} = 6.310$. Then
+$$\sqrt{2E_b/N_0} = \sqrt{12.62} = 3.552,\qquad P_b = Q(3.552) = 1 - \Phi(3.552) = 1.91\times10^{-4}.$$
+The number of errors in $10^6$ independent bits is binomial with mean $np = 191$. Geometrically: the noise SD is $\sqrt{N_0/2}$ and the signal sits $\sqrt{E_b}$ from the threshold, so the threshold is $\sqrt{2E_b/N_0} = 3.55$ standard deviations away. Raising $E_b/N_0$ by 1 dB to 9 dB gives $Q(3.986) = 3.4\times10^{-5}$, more than five times fewer errors.
+</Solution>
+</WorkedExample>
+
+<WorkedExample title="Averaging ADC readings to dig a DC level out of noise">
+An ADC reads a slowly varying sensor voltage with additive zero-mean noise of SD $3$ mV, independent from sample to sample. How many readings must be averaged to bring the noise SD down to $0.3$ mV, and what SNR gain is that in dB?
+
+<Solution>
+The average of $N$ independent readings has SD $\sigma/\sqrt N$, while the DC level is unchanged. Need $3/\sqrt N = 0.3$, so $\sqrt N = 10$, $N = 100$. The noise power falls by a factor of 100:
+$$\text{gain} = 10\log_{10}100 = 20\ \text{dB}.$$
+Each further 10 dB costs ten times as many samples, and the gain is real only if the noise samples are independent (white). Low-frequency drift and $1/f$ noise are correlated from sample to sample and do not average away.
+</Solution>
+</WorkedExample>
+
+<Callout kind="ee" title="Noise budgets, noise figure and the link budget">
+Receiver designers keep a **noise budget**: every stage's noise is referred to the input as a power, and the powers are summed exactly as independent variances. The reference level is the thermal floor $kTB$: at $290$ K that is $-174$ dBm per hertz of bandwidth, a number every RF engineer knows by heart. A **noise figure** of 3 dB means the amplifier doubles the noise power above that floor. On the digital side, a **link budget** adds transmitter power and antenna gains, subtracts path loss and the noise floor, and arrives at $E_b/N_0$; the $Q$ function then turns that into a bit error rate, and the required BER (say $10^{-6}$ before coding) sets how much margin the link needs.
+</Callout>
+
+<Callout kind="tip" title="Two numbers to remember, and a 3 dB sanity check">
+At room temperature, a $1\ \text{k}\Omega$ resistor makes about $4\ \text{nV}/\sqrt{\text{Hz}}$ of thermal noise; scale by $\sqrt{R/1\,\text{k}\Omega}$ and $\sqrt B$ and you can estimate any thermal noise in your head. For BPSK, $P_b \approx 10^{-5}$ needs about $9.6$ dB of $E_b/N_0$. And any time a bandwidth, a resistance or a number of averaged samples doubles, the noise power changes by a factor of 2, which is $3.01$ dB; if your answer moved by 6 dB, you mixed a voltage ratio with a power ratio.
+</Callout>
+
+<Callout kind="warning">
+- Adding RMS noise voltages directly. Independent sources add in power: $\sqrt{a^2 + b^2}$, not $a + b$.
+- Using $10\log_{10}$ on a voltage ratio or $20\log_{10}$ on a power ratio.
+- Plugging $E_b/N_0$ in decibels straight into $Q(\sqrt{2E_b/N_0})$; convert with $10^{\text{dB}/10}$ first.
+- Forgetting the factor $\sqrt 2$: $P_b = Q(\sqrt{2E_b/N_0})$, not $Q(\sqrt{E_b/N_0})$, because the noise variance is $N_0/2$.
+- Using temperature in degrees Celsius in $4kTRB$. $T$ is absolute (kelvin).
+- Expecting averaging to remove drift or $1/f$ noise; the $\sqrt N$ law needs independent samples.
+- Reporting an RMS that ignores the DC level: $V_{\text{rms}}^2 = \mu^2 + \sigma^2$.
+</Callout>
+
+## Further reading
+
+- D. Staelin, [Receivers, Antennas, and Signals, Lecture 3](https://ocw.mit.edu/courses/6-661-receivers-antennas-and-signals-spring-2003/resources/lecture03), MIT OCW 6.661: thermal and shot noise, noise temperature and how receiver noise is budgeted.
+- Purdue ECE 440, [lecture notes on BPSK error probability](https://engineering.purdue.edu/~jvk/440f22/S-E-37-39.pdf): the matched-filter receiver and the derivation of $Q(\sqrt{2E_b/N_0})$ from a Gaussian tail.
+- J. Orloff and J. Bloom, [*Central Limit Theorem and the Law of Large Numbers*, Reading 6b](https://ocw.mit.edu/courses/18-05-introduction-to-probability-and-statistics-spring-2014/pages/readings/), MIT OCW 18.05: why averages of independent samples have SD $\sigma/\sqrt n$, the fact behind averaging gain.
+- NIST/SEMATECH e-Handbook, [2.5.5 Propagation of error considerations](https://itl.nist.gov/div898/handbook/mpc/section5/mpc55.htm): adding independent error variances and when covariances must be included.

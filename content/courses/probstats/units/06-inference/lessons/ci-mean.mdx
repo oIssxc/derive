@@ -1,9 +1,140 @@
 ---
 id: probstats.ci-mean
 title: Confidence intervals for a mean
-status: planned
+status: ready
 prerequisites:
   - probstats.central-limit-theorem
   - probstats.t-chi-square-f
-estMinutes: 25
+estMinutes: 50
+description: Turn a sample mean into an interval that captures the true mean with a stated long-run success rate, using the z interval when sigma is known and the t interval when it is not, and choose the sample size that delivers a target margin of error.
+flags: [important-ee]
+summary:
+  - label: z interval (sigma known)
+    tex: '\bar x \pm z_{\alpha/2}\,\frac{\sigma}{\sqrt n}'
+  - label: t interval (sigma unknown, normal data)
+    tex: '\bar x \pm t_{\alpha/2,\,n-1}\,\frac{s}{\sqrt n}'
+  - label: Margin of error
+    tex: 'E = (\text{critical value}) \times (\text{standard error}),\qquad \text{width} = 2E'
+  - label: Sample size for margin E
+    tex: 'n = \left\lceil \left(\frac{z_{\alpha/2}\,\sigma}{E}\right)^{2} \right\rceil'
+  - label: One-sided upper bound
+    tex: '\mu \le \bar x + t_{\alpha,\,n-1}\,\frac{s}{\sqrt n}'
+  - label: Coverage
+    tex: 'P\!\left(\bar X - E \le \mu \le \bar X + E\right) = 1 - \alpha'
 ---
+
+## The idea: a net thrown at a fixed target
+
+A sample mean $\bar x$ is a single number, and it is almost never exactly the true mean $\mu$. A confidence interval admits that honestly: it reports a range $\bar x \pm E$ built by a recipe that, **in the long run, captures $\mu$ in a stated fraction of samples**, such as 95%.
+
+The recipe comes straight from the sampling distribution. If the data are normal (or $n$ is large enough for the CLT), $\bar X$ lands within $1.96\,\sigma/\sqrt n$ of $\mu$ with probability 0.95. Read that sentence backwards: $\mu$ lies within $1.96\,\sigma/\sqrt n$ of $\bar X$ with probability 0.95. The randomness is in $\bar X$, so in the **interval**; $\mu$ is a fixed number that does not move.
+
+<CiCoverage kind="t" />
+
+Each horizontal bar is the interval from one sample of a filling process with true mean 500 g; red bars missed. Press "New samples" a few times: about 95 of 100 bars cover $\mu$ at 95% confidence, but you can never tell from a single bar whether it is one of the lucky ones. Raise $n$ and the bars shrink like $1/\sqrt n$; raise the confidence level and they grow. With $n = 3$ switch between the $t$ and $z$ versions: the $z$ bars, computed with $s$ in place of $\sigma$ but the normal critical value, miss far more often than 5%. That is why the $t$ distribution exists.
+
+<Definition term="Confidence interval and confidence level">
+An interval $[L, U]$ whose endpoints are statistics (computed from the data, with no unknown parameters in them) is a $100(1 - \alpha)\%$ **confidence interval** for $\mu$ if $P(L \le \mu \le U) = 1 - \alpha$ for every value of $\mu$. The probability refers to repeated sampling. Once the data are in, $[\ell, u]$ is a fixed pair of numbers that either contains $\mu$ or does not; the $1 - \alpha$ describes the **method**.
+
+The **margin of error** $E$ is the half-width of a symmetric interval: $\bar x \pm E$.
+</Definition>
+
+<Theorem name="z interval for a mean, sigma known">
+If $X_1, \dots, X_n$ are a random sample from $N(\mu, \sigma^2)$ with $\sigma$ known (or $n$ is large and the CLT applies), then, with $z_{\alpha/2}$ the point with upper-tail area $\alpha/2$,
+$$\bar x - z_{\alpha/2}\frac{\sigma}{\sqrt n} \;\le\; \mu \;\le\; \bar x + z_{\alpha/2}\frac{\sigma}{\sqrt n}$$
+is a $100(1 - \alpha)\%$ confidence interval. Common values: $z_{0.05} = 1.645$ (90%), $z_{0.025} = 1.960$ (95%), $z_{0.005} = 2.576$ (99%).
+</Theorem>
+
+<Theorem name="t interval for a mean, sigma unknown">
+If $X_1, \dots, X_n$ are a random sample from a normal population, then $T = \dfrac{\bar X - \mu}{S/\sqrt n}$ has a $t$ distribution with $n - 1$ degrees of freedom, and
+$$\bar x \pm t_{\alpha/2,\,n-1}\,\frac{s}{\sqrt n}$$
+is a $100(1 - \alpha)\%$ confidence interval for $\mu$. Because $t_{\alpha/2,\,n-1} > z_{\alpha/2}$, the interval is wider than the $z$ interval; the extra width pays for estimating $\sigma$.
+</Theorem>
+
+<Theorem name="Sample size for a target margin">
+To make the margin of error of the $z$ interval at most $E$,
+$$n \ge \left(\frac{z_{\alpha/2}\,\sigma}{E}\right)^2,$$
+always **rounded up**. Halving $E$ needs four times as many observations.
+</Theorem>
+
+<KeyIdea>A 95% confidence interval comes from a procedure that captures the fixed true mean in 95% of samples; its width is (critical value) times (standard error), so precision grows only like $\sqrt n$.</KeyIdea>
+
+## How to solve these
+
+1. **Identify the parameter and the data.** A population mean $\mu$; you need $\bar x$, $n$, and either a known $\sigma$ or the sample SD $s$.
+2. **Pick the pivot.** $\sigma$ known (from a datasheet, a long calibration history): use $z$. $\sigma$ estimated from the same sample: use $t$ with $n - 1$ degrees of freedom. For small $n$, check the data look roughly normal (no strong skew or outliers).
+3. **Find the critical value** for the confidence level: $z_{\alpha/2}$ or $t_{\alpha/2,\,n-1}$ (lower-tail probability $1 - \alpha/2$).
+4. **Compute the standard error** $\sigma/\sqrt n$ or $s/\sqrt n$, then $E$ = critical value times standard error.
+5. **Report** $\bar x \pm E$ with units, and interpret it in context: "we are 95% confident the lot mean lies between ... ", meaning the method works 95% of the time.
+6. **For a sample-size question**, solve $E = z_{\alpha/2}\sigma/\sqrt n$ for $n$ and round up. If $\sigma$ must come from a pilot sample, use $s$ and, for small $n$, re-check with the $t$ critical value.
+
+## Worked examples
+
+<WorkedExample title="Calibrating a temperature sensor against a reference bath (sigma known)">
+A thermocouple channel is placed in a reference bath held at $100.00$ °C. Its readings scatter with a well-established $\sigma = 0.20$ °C (from the instrument's characterization). Sixteen readings average $\bar x = 100.12$ °C. Give a 95% confidence interval for the channel's true mean reading. Is there evidence of a calibration offset?
+
+<Solution>
+$\sigma$ is known, so use $z$. The standard error is $\sigma/\sqrt n = 0.20/4 = 0.050$ °C and
+$$E = 1.960 \times 0.050 = 0.098 \text{ °C}.$$
+The interval is
+$$100.12 \pm 0.098 = [100.022,\ 100.218] \text{ °C}.$$
+The bath value $100.00$ °C lies outside it, so the channel reads high: a plausible offset is between about $0.02$ and $0.22$ °C, and the calibration correction should subtract roughly $0.12$ °C. (An interval that excludes a value is exactly a two-sided test at $\alpha = 0.05$ rejecting that value.)
+</Solution>
+</WorkedExample>
+
+<WorkedExample title="Mean resistance of a lot (sigma unknown, t interval)">
+Ten resistors drawn from a reel marked $100\ \Omega$ give $\bar x = 99.6\ \Omega$ and $s = 1.8\ \Omega$. Find a 95% confidence interval for the mean resistance of the reel.
+
+<Solution>
+$\sigma$ is estimated from the same 10 parts, so use $t$ with $n - 1 = 9$ degrees of freedom: $t_{0.025,\,9} = 2.262$.
+$$E = 2.262 \times \frac{1.8}{\sqrt{10}} = 2.262 \times 0.5692 = 1.288\ \Omega.$$
+$$99.6 \pm 1.288 = [98.31,\ 100.89]\ \Omega.$$
+The nominal $100\ \Omega$ is inside, so these data are consistent with an on-target reel. With $z = 1.960$ instead of $2.262$, the margin would be $1.116\ \Omega$: about 13% too narrow, and coverage would fall below 95%.
+</Solution>
+</WorkedExample>
+
+<WorkedExample title="How many readings for a tighter calibration?">
+For the thermocouple above ($\sigma = 0.20$ °C), how many readings are needed so that a 99% confidence interval has margin of error at most $0.05$ °C?
+
+<Solution>
+$z_{0.005} = 2.576$, so
+$$n \ge \left(\frac{2.576 \times 0.20}{0.05}\right)^2 = (10.30)^2 = 106.2.$$
+Round **up**: $n = 107$ readings. Rounding down to 106 would leave $E$ slightly above the target. Compare with the 95% interval from 16 readings ($E = 0.098$): halving the margin and raising the confidence costs almost seven times as many readings.
+</Solution>
+</WorkedExample>
+
+<WorkedExample title="Why the symmetric interval is the shortest (calculus)">
+Among all intervals $[\bar x - b\,\sigma/\sqrt n,\ \bar x - a\,\sigma/\sqrt n]$ with $\Phi(b) - \Phi(a) = 0.95$, show that the shortest one has $a = -b$.
+
+<Solution>
+Write $Z = (\bar X - \mu)/(\sigma/\sqrt n)$. The event $a \le Z \le b$ has probability $\int_a^b \varphi(z)\,dz = \Phi(b) - \Phi(a)$, and it rearranges to $\bar X - b\,\sigma/\sqrt n \le \mu \le \bar X - a\,\sigma/\sqrt n$, of length proportional to $b - a$.
+
+Minimize $b - a$ subject to $g(a, b) = \Phi(b) - \Phi(a) = 0.95$. With a Lagrange multiplier $\lambda$:
+$$\frac{\partial}{\partial b}:\ 1 = \lambda\,\varphi(b), \qquad \frac{\partial}{\partial a}:\ -1 = -\lambda\,\varphi(a),$$
+using $\Phi'(z) = \varphi(z) = e^{-z^2/2}/\sqrt{2\pi}$. Hence $\varphi(a) = \varphi(b)$. Since $\varphi$ is even and strictly decreasing in $\lvert z \rvert$, and $a < b$, this forces $a = -b$. The constraint becomes $2\Phi(b) - 1 = 0.95$, so $b = z_{0.025} = 1.960$. The same argument works for any symmetric unimodal pivot, such as $t$; it fails for the skewed chi-square, which is why variance intervals are not symmetric about $s^2$.
+</Solution>
+</WorkedExample>
+
+<Callout kind="ee" title="Calibration, measurement uncertainty and test limits">
+Every calibration certificate quotes a measured offset with an expanded uncertainty, typically "$\pm U$ at $k = 2$": that is a confidence interval with $z \approx 2$ (about 95%). In production test, averaging $n$ ADC samples of a DC level reduces the noise on the reported value by $\sqrt n$, and the sample-size formula tells you how many conversions buy a given resolution, which sets test time per board. When a test engineer guard-bands a limit (rejecting a part whose measured mean is inside the spec but too close to the edge), the guard band is a one-sided confidence bound on the true value.
+</Callout>
+
+<Callout kind="tip" title="Read an interval backwards, and check it with the t table's last row">
+Any reported symmetric interval gives back its ingredients: the midpoint is $\bar x$ and the half-width is $E$, so with $n$ and the confidence level you can recover $\sigma$ or $s$ (and compare two reports that used different levels). Two quick checks on a $t$ interval: the critical value must be **larger** than the $z$ value at the same level, and as $n$ grows it must fall toward $z$ ($t_{0.025,\,30} = 2.042$, $t_{0.025,\,120} = 1.980$, $z = 1.960$). Also, the interval excludes $\mu_0$ exactly when a two-sided test at the matching $\alpha$ rejects $\mu_0$, so you can often skip a separate test.
+</Callout>
+
+<Callout kind="warning">
+- Saying "there is a 95% probability that $\mu$ is in $[98.31, 100.89]$". After the data are in, that interval either contains $\mu$ or not; the 95% belongs to the procedure.
+- Saying 95% of the **data** lie in the interval. The interval is for the mean; individual values scatter about $\sqrt n$ times wider.
+- Using $z$ with $s$ for a small sample, which makes the interval too narrow.
+- Using $n$ instead of $n - 1$ degrees of freedom, or the wrong tail: a 95% two-sided interval needs $t_{0.025}$, the point with lower-tail probability $0.975$.
+- Rounding a sample size down, or forgetting to square in $n = (z\sigma/E)^2$.
+- Treating the CLT as a licence for any $n$: with small samples from skewed data (failure times, leakage currents), the $t$ interval's coverage can be well below nominal.
+</Callout>
+
+## Further reading
+
+- J. Orloff and J. Bloom, [*Confidence Intervals for Normal Data*, Reading 22](https://dspace.mit.edu/bitstream/handle/1721.1/153490/18-05-spring-2014/contents/readings/MIT18_05S14_Reading22.pdf), MIT OCW 18.05: z and t intervals by pivoting, the "interval is random, $\mu$ is fixed" view, and the link between intervals and tests.
+- NIST/SEMATECH e-Handbook, [1.3.5.2 Confidence Limits for the Mean](https://www.itl.nist.gov/div898/handbook/eda/section3/eda352.htm): the t interval on real measurement data, its interpretation, and how width scales with $n$ and $s$.
+- OpenStax *Introductory Statistics*, [8.1 A Single Population Mean Using the Normal Distribution](https://openstax.org/books/statistics/pages/8-1-a-single-population-mean-using-the-normal-distribution): margin of error, changing the confidence level and the sample size, with many short exercises.
+- Penn State STAT 500, [5.4 Inference for the Population Mean](https://online.stat.psu.edu/stat500/book/export/html/519): when to use $t$, the normality check for small samples, and sample size for a margin.

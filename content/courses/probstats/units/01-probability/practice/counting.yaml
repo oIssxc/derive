@@ -1,0 +1,341 @@
+topic: probstats.counting
+problems:
+  - id: probstats.counting.p01
+    difficulty: 1
+    statement: 'A component part number is two letters (A to Z) followed by three digits (0 to 9). Repeats are allowed. How many part numbers are possible?'
+    hints:
+      - >-
+        Build the part number one character at a time and use the multiplication rule.
+      - >-
+        Each letter has 26 choices and each digit 10.
+    steps:
+      - math: '26 \cdot 26 \cdot 10 \cdot 10 \cdot 10'
+        why: Multiplication rule; five positions, filled independently because repeats are allowed.
+      - math: '= 676 \cdot 1000 = 676{,}000'
+        why: $26^2 = 676$ letter pairs, each followed by $10^3$ digit strings.
+        expr: '676000'
+    answer: '$676{,}000$'
+    commonMistakes:
+      - >-
+        Using $26 \cdot 25 \cdot 10 \cdot 9 \cdot 8$, which forbids repeats the problem allows.
+      - >-
+        Adding the choices ($26 + 26 + 10 + 10 + 10$) instead of multiplying.
+    verify:
+      type: value
+      expr: '26**2*10**3'
+      value: '676000'
+
+  - id: probstats.counting.p02
+    difficulty: 1
+    statement: 'Three different jobs (layout, firmware, test) must each be given to a different engineer from a team of 10. In how many ways can the jobs be assigned?'
+    hints:
+      - >-
+        The jobs are different, so order matters: this is a permutation.
+      - >-
+        Fill the layout job first, then firmware, then test.
+    steps:
+      - math: '10 \cdot 9 \cdot 8'
+        why: Multiplication rule; each engineer gets at most one job, so the pool shrinks by one each time.
+      - math: 'P(10, 3) = \frac{10!}{7!} = 720'
+        why: The same product written as a permutation count.
+        expr: '720'
+    answer: '$720$'
+    commonMistakes:
+      - >-
+        Using $\binom{10}{3} = 120$, which only picks the three engineers and ignores who does which job.
+    verify:
+      type: value
+      expr: 'factorial(10)/factorial(7)'
+      value: '720'
+
+  - id: probstats.counting.p03
+    difficulty: 1
+    statement: 'A crosstalk tester checks every pair of traces on a bus once. (a) Find the number of tests for $n$ traces as a formula in $n$. (b) Evaluate it for $n = 20$.'
+    hints:
+      - >-
+        A pair is an unordered selection of 2 traces: $\binom{n}{2}$.
+      - >-
+        Ordered pairs number $n(n-1)$; each unordered pair appears twice.
+    steps:
+      - math: '\binom{n}{2} = \frac{n(n-1)}{2}'
+        why: Count ordered pairs with the multiplication rule, then divide by the $2!$ orders of each pair.
+        check: {type: equal, lhs: 'n*(n - 1)/2', rhs: '(n**2 - n)/2', vars: [n]}
+      - math: '\binom{20}{2} = \frac{20 \cdot 19}{2} = 190'
+        why: Substitute $n = 20$.
+        check: {type: value, expr: 'binomial(20, 2)', value: '190'}
+    answer: '(a) $\frac{n(n-1)}{2}$; (b) $190$'
+    commonMistakes:
+      - >-
+        Answering $n(n-1)$, which tests each pair twice.
+      - >-
+        Answering $n^2$, which also pairs each trace with itself.
+    verify:
+      type: multi
+      parts:
+        - {type: equal, lhs: 'factorial(n)/(2*factorial(n - 2))', rhs: 'n*(n - 1)/2', vars: [n], domain: [3, 12]}
+        - {type: value, expr: 'binomial(20, 2)', value: '190'}
+
+  - id: probstats.counting.p04
+    difficulty: 2
+    statement: 'A tray of 50 chips contains 6 defectives. Five chips are chosen at random without replacement. What is the probability that exactly one of them is defective?'
+    hints:
+      - >-
+        All $\binom{50}{5}$ samples are equally likely. Count the favorable samples by choosing the defective and the good chips separately.
+      - >-
+        Favorable samples: $\binom61\binom{44}{4}$.
+    steps:
+      - math: '\binom{50}{5} = 2{,}118{,}760'
+        why: Total number of unordered samples of 5 from 50.
+        check: {type: value, expr: 'binomial(50, 5)', value: '2118760'}
+      - math: '\binom{6}{1}\binom{44}{4} = 6 \cdot 135{,}751 = 814{,}506'
+        why: Multiplication rule; pick which defective, then 4 of the 44 good chips.
+        check: {type: value, expr: 'binomial(6, 1)*binomial(44, 4)', value: '814506'}
+      - math: 'P = \frac{814{,}506}{2{,}118{,}760} \approx 0.3844'
+        why: Equally likely outcomes; favorable over total, both counted unordered.
+        expr: '814506/2118760'
+    answer: '$\approx 0.3844$'
+    commonMistakes:
+      - >-
+        Using $\binom{6}{1}\binom{49}{4}$ for the favorable samples, which lets more defectives sneak into the other four.
+      - >-
+        Treating the draws as independent with $p = 0.12$, which is the with-replacement (binomial) model.
+    verify:
+      type: value
+      expr: 'binomial(6, 1)*binomial(44, 4)/binomial(50, 5)'
+      value: '814506/2118760'
+
+  - id: probstats.counting.p05
+    difficulty: 2
+    statement: 'From the same tray (50 chips, 6 defective), five chips are tested. Find the probability that none is defective (a) if each chip is put back before the next draw (with replacement) and (b) without replacement.'
+    hints:
+      - >-
+        With replacement, count ordered samples: $50^5$ total, $44^5$ all good.
+      - >-
+        Without replacement, use $\binom{44}{5}$ over $\binom{50}{5}$ (or the ordered version $\frac{44}{50}\cdot\frac{43}{49}\cdots$).
+    steps:
+      - math: '\frac{44^5}{50^5} = 0.88^5 \approx 0.5277'
+        why: With replacement every ordered 5-tuple is equally likely, and each position can be any of the 44 good chips.
+        check: {type: value, expr: '(Rational(44, 50))**5', value: '0.5277319168'}
+      - math: '\frac{\binom{44}{5}}{\binom{50}{5}} = \frac{1{,}086{,}008}{2{,}118{,}760} \approx 0.5126'
+        why: Without replacement; unordered samples are equally likely.
+        check: {type: value, expr: 'binomial(44, 5)/binomial(50, 5)', value: '1086008/2118760'}
+      - math: '\frac{44}{50}\cdot\frac{43}{49}\cdot\frac{42}{48}\cdot\frac{41}{47}\cdot\frac{40}{46} \approx 0.5126'
+        why: The ordered count gives the same answer. Without replacement, each good chip removed makes the next one slightly less likely to be good, so (b) is smaller.
+        check: {type: value, expr: 'Rational(44*43*42*41*40, 50*49*48*47*46)', value: '1086008/2118760'}
+    answer: '(a) $\approx 0.5277$; (b) $\approx 0.5126$'
+    commonMistakes:
+      - >-
+        Using unordered samples with replacement as if they were equally likely.
+      - >-
+        Expecting the two answers to be equal; they are close only because the sample is small compared with the tray.
+    verify:
+      type: multi
+      parts:
+        - {type: value, expr: '(Rational(44, 50))**5', value: '0.5277319168'}
+        - {type: value, expr: 'binomial(44, 5)/binomial(50, 5)', value: '1086008/2118760'}
+
+  - id: probstats.counting.p06
+    difficulty: 2
+    statement: 'Twelve distinct boards are loaded into three burn-in ovens with exactly 4 boards in each. (a) How many loadings are possible? (b) A ternary test pattern is a string of 12 symbols containing exactly four 0s, four 1s and four 2s. How many such patterns are there?'
+    hints:
+      - >-
+        Choose oven 1's boards, then oven 2's from the rest; oven 3 gets what is left.
+      - >-
+        Both parts are the multinomial coefficient $\frac{12!}{4!\,4!\,4!}$: positions in the string play the role of boards and symbols play the role of ovens.
+    steps:
+      - math: '\binom{12}{4}\binom{8}{4}\binom{4}{4} = 495 \cdot 70 \cdot 1 = 34{,}650'
+        why: Multiplication rule over the three ovens, choosing an unordered group for each.
+        check: {type: value, expr: 'binomial(12, 4)*binomial(8, 4)', value: '34650'}
+      - math: '\frac{12!}{4!\,4!\,4!} = 34{,}650'
+        why: Multinomial coefficient; arrange all 12 objects, then divide out the orderings within each group.
+        check: {type: value, expr: 'factorial(12)/factorial(4)**3', value: '34650'}
+    answer: '(a) $34{,}650$; (b) $34{,}650$'
+    commonMistakes:
+      - >-
+        Dividing by an extra $3!$; that would be right only if the ovens were interchangeable (unlabeled).
+      - >-
+        Answering $3^{12}$, which allows any number of boards per oven.
+    verify:
+      type: multi
+      parts:
+        - {type: value, expr: 'binomial(12, 4)*binomial(8, 4)*binomial(4, 4)', value: '34650'}
+        - {type: value, expr: 'factorial(12)/(factorial(4)**3)', value: '34650'}
+
+  - id: probstats.counting.p07
+    difficulty: 2
+    statement: 'In a 6-of-49 lottery, a ticket picks 6 distinct numbers and 6 numbers are drawn. Find the probability of matching exactly 4.'
+    hints:
+      - >-
+        The draw is an unordered 6-subset of 49; all $\binom{49}{6}$ are equally likely.
+      - >-
+        The draw must contain 4 of your 6 numbers and 2 of the 43 you did not pick.
+    steps:
+      - math: '\binom{49}{6} = 13{,}983{,}816'
+        why: Total equally likely draws.
+        check: {type: value, expr: 'binomial(49, 6)', value: '13983816'}
+      - math: '\binom{6}{4}\binom{43}{2} = 15 \cdot 903 = 13{,}545'
+        why: Multiplication rule; choose the 4 matches, then the 2 non-matches.
+        check: {type: value, expr: 'binomial(6, 4)*binomial(43, 2)', value: '13545'}
+      - math: 'P = \frac{13{,}545}{13{,}983{,}816} \approx 9.69 \times 10^{-4}'
+        why: Favorable over total; about 1 in 1032.
+        expr: '13545/13983816'
+    answer: '$\approx 9.69 \times 10^{-4}$'
+    commonMistakes:
+      - >-
+        Using $\binom{49}{2}$ for the non-matching numbers, which can include more of your own numbers.
+    verify:
+      type: value
+      expr: 'binomial(6, 4)*binomial(43, 2)/binomial(49, 6)'
+      value: '13545/13983816'
+
+  - id: probstats.counting.p08
+    difficulty: 2
+    statement: 'Three packets arrive at independent, uniformly random times $X_1, X_2, X_3$ in $[0, 1]$. Find the probability that packet 1 arrives first, (a) as an integral over the unit cube and (b) by a counting argument.'
+    hints:
+      - >-
+        Packet 1 is first when $X_2 > x$ and $X_3 > x$ given $X_1 = x$; each has length $1 - x$.
+      - >-
+        For counting, the $3!$ arrival orders are equally likely; count those that start with packet 1.
+    steps:
+      - math: 'P = \int_0^1 (1 - x)^2\,dx'
+        why: For each arrival time $x$ of packet 1, the other two times must lie in $(x, 1]$, a square of area $(1-x)^2$.
+      - math: '= \left[-\tfrac{(1 - x)^3}{3}\right]_0^1 = \tfrac13'
+        why: Power rule with the substitution $u = 1 - x$.
+        check: {type: definite, var: x, integrand: '(1 - x)**2', lower: '0', upper: '1', value: '1/3'}
+      - math: '\frac{2!}{3!} = \frac13'
+        why: Orders beginning with packet 1 arrange the other two in $2!$ ways, out of $3!$ equally likely orders (ties have probability 0).
+        check: {type: value, expr: 'factorial(2)/factorial(3)', value: '1/3'}
+    answer: '$\dfrac13$'
+    commonMistakes:
+      - >-
+        Integrating $(1 - x)$ instead of $(1 - x)^2$, which forgets one of the two other packets.
+    verify:
+      type: definite
+      var: x
+      integrand: '(1 - x)**2'
+      lower: '0'
+      upper: '1'
+      value: '1/3'
+
+  - id: probstats.counting.p09
+    difficulty: 3
+    statement: 'How many 16-bit words have exactly four 1s with no two 1s in adjacent positions? If a word with exactly four 1s is chosen at random, what is the probability that no two 1s are adjacent?'
+    hints:
+      - >-
+        Lay down the 12 zeros first. They create 13 gaps (including both ends).
+      - >-
+        Place each 1 in a different gap; this guarantees no two are adjacent.
+    steps:
+      - math: '\underbrace{\_\,0\,\_\,0\,\_\cdots\_\,0\,\_}_{12 \text{ zeros},\ 13 \text{ gaps}}'
+        why: Putting at most one 1 in each gap between zeros is exactly the no-adjacent condition.
+      - math: '\binom{13}{4} = 715'
+        why: Choose which 4 of the 13 gaps get a 1; the order of the 1s does not matter.
+        check: {type: value, expr: 'binomial(13, 4)', value: '715'}
+      - math: '\binom{16}{4} = 1820'
+        why: All weight-4 words.
+        check: {type: value, expr: 'binomial(16, 4)', value: '1820'}
+      - math: 'P = \frac{715}{1820} = \frac{11}{28} \approx 0.393'
+        why: Equally likely weight-4 words; favorable over total.
+        check: {type: value, expr: 'binomial(13, 4)/binomial(16, 4)', value: '11/28'}
+    answer: '$715$ words; probability $\frac{11}{28} \approx 0.393$'
+    commonMistakes:
+      - >-
+        Placing the 1s first and trying to subtract adjacent pairs; the overlaps (three or four in a row, two separate pairs) make that error-prone.
+      - >-
+        Counting only the 11 gaps between zeros and forgetting the two ends.
+    verify:
+      type: multi
+      parts:
+        - {type: value, expr: 'binomial(13, 4)', value: '715'}
+        - {type: value, expr: 'binomial(13, 4)/binomial(16, 4)', value: '11/28'}
+
+  - id: probstats.counting.p10
+    difficulty: 3
+    statement: 'A design-review panel of 5 is chosen from 8 electrical and 6 mechanical engineers. (a) How many panels include at least 2 mechanical engineers? (b) If the panel is chosen at random, what is the probability of that?'
+    hints:
+      - >-
+        "At least 2" is easier through the complement: 0 or 1 mechanical engineers.
+      - >-
+        Panels with exactly one ME: $\binom61\binom84$.
+    steps:
+      - math: '\binom{14}{5} = 2002'
+        why: All panels of 5 from 14 people.
+        check: {type: value, expr: 'binomial(14, 5)', value: '2002'}
+      - math: '\binom{8}{5} = 56,\qquad \binom{6}{1}\binom{8}{4} = 6\cdot 70 = 420'
+        why: Panels with no ME, and with exactly one ME (multiplication rule).
+        check: {type: value, expr: 'binomial(8, 5) + 6*binomial(8, 4)', value: '476'}
+      - math: '2002 - 56 - 420 = 1526'
+        why: Complement count.
+        check: {type: value, expr: '2002 - 476', value: '1526'}
+      - math: 'P = \frac{1526}{2002} = \frac{109}{143} \approx 0.762'
+        why: Equally likely panels.
+        check: {type: value, expr: 'Rational(1526, 2002)', value: '109/143'}
+    answer: '(a) $1526$; (b) $\frac{109}{143} \approx 0.762$'
+    commonMistakes:
+      - >-
+        Counting $\binom62\binom{12}{3}$ ("pick 2 MEs, then anyone"), which counts a panel with 3 MEs several times.
+    verify:
+      type: multi
+      parts:
+        - {type: value, expr: 'binomial(14, 5) - binomial(8, 5) - 6*binomial(8, 4)', value: '1526'}
+        - {type: value, expr: '(binomial(14, 5) - binomial(8, 5) - 6*binomial(8, 4))/binomial(14, 5)', value: '109/143'}
+
+  - id: probstats.counting.p11
+    difficulty: 3
+    statement: 'Acceptance sampling: a lot of 100 chips contains 10 defectives. An inspector tests 10 chips without replacement and accepts the lot if at most one defective is found. Find the probability that the lot is accepted.'
+    hints:
+      - >-
+        Split "at most one" into the disjoint cases 0 defective and exactly 1 defective.
+      - >-
+        Each case is a hypergeometric count over $\binom{100}{10}$.
+    steps:
+      - math: 'P(X = 0) = \frac{\binom{90}{10}}{\binom{100}{10}} \approx 0.3305'
+        why: All 10 tested chips come from the 90 good ones.
+        check: {type: value, expr: 'binomial(90, 10)/binomial(100, 10)', value: '0.330476211', tol: 5.0e-9}
+      - math: 'P(X = 1) = \frac{\binom{10}{1}\binom{90}{9}}{\binom{100}{10}} \approx 0.4080'
+        why: Choose the one defective, then 9 good chips.
+        check: {type: value, expr: '10*binomial(90, 9)/binomial(100, 10)', value: '0.407995322', tol: 5.0e-9}
+      - math: 'P(\text{accept}) = P(X = 0) + P(X = 1) \approx 0.7385'
+        why: The two cases are disjoint, so their counts add. A lot with 10% defectives is still accepted almost three times in four.
+        expr: '(binomial(90, 10) + 10*binomial(90, 9))/binomial(100, 10)'
+    answer: '$P(\text{accept}) \approx 0.7385$'
+    commonMistakes:
+      - >-
+        Computing only $P(X = 0)$, which is the plan "accept only with zero defectives".
+      - >-
+        Using $\binom{100}{9}$ instead of $\binom{90}{9}$ for the good chips in the one-defective case.
+    verify:
+      type: value
+      expr: '(binomial(90, 10) + 10*binomial(90, 9))/binomial(100, 10)'
+      value: '0.7385'
+      tol: 5.0e-5
+
+  - id: probstats.counting.p12
+    difficulty: 3
+    statement: 'Twenty-five wireless sensors each pick one of 256 channels uniformly at random, independently. Find the probability that at least two sensors pick the same channel. Compare with the approximation $1 - e^{-k(k-1)/(2n)}$.'
+    hints:
+      - >-
+        Count ordered channel assignments: $256^{25}$ in all, equally likely.
+      - >-
+        The complement "all different" is a permutation count $P(256, 25)$.
+    steps:
+      - math: 'P(\text{all distinct}) = \frac{P(256, 25)}{256^{25}} = \prod_{i=0}^{24}\frac{256 - i}{256} \approx 0.2979'
+        why: Multiplication rule; each new sensor must avoid the channels already taken.
+        check: {type: value, expr: 'factorial(256)/(factorial(231)*256**25)', value: '0.2979', tol: 5.0e-5}
+      - math: 'P(\text{collision}) = 1 - 0.2979 \approx 0.7021'
+        why: Complement rule; "at least two share" is the complement of "all distinct".
+        check: {type: value, expr: '1 - factorial(256)/(factorial(231)*256**25)', value: '0.7021', tol: 5.0e-5}
+      - math: '1 - e^{-25\cdot 24/512} \approx 0.690'
+        why: Using $1 - x \approx e^{-x}$ on each factor; the exponent is the number of pairs over $n$. Close, and slightly low.
+        check: {type: value, expr: '1 - exp(-Rational(25*24, 512))', value: '0.690214', tol: 5.0e-7}
+    answer: '$\approx 0.7021$'
+    commonMistakes:
+      - >-
+        Answering $\frac{25}{256}$ or $\binom{25}{2}/256$, which treats the pairs as non-overlapping events.
+      - >-
+        Using $\binom{256}{25}$ in the numerator without the $25!$ orderings while the denominator $256^{25}$ is ordered.
+    verify:
+      type: value
+      expr: '1 - factorial(256)/(factorial(231)*256**25)'
+      value: '0.7021'
+      tol: 5.0e-5

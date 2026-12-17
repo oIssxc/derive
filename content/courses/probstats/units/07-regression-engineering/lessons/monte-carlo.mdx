@@ -1,9 +1,155 @@
 ---
 id: probstats.monte-carlo
 title: Monte Carlo simulation and error propagation
-status: planned
+status: ready
 prerequisites:
   - probstats.law-large-numbers
   - probstats.linear-combinations
-estMinutes: 25
+estMinutes: 50
+description: Estimate probabilities, integrals and circuit yields by averaging random simulations, quantify the 1/sqrt(N) error of the estimate, and compare Monte Carlo tolerance analysis with linearized error propagation and worst-case design.
+flags: [important-ee]
+summary:
+  - label: Monte Carlo estimator
+    tex: '\hat\theta_N = \frac1N\sum_{i=1}^N g(X_i) \;\to\; \theta = E[g(X)]'
+  - label: Standard error (1/sqrt N law)
+    tex: '\operatorname{SE}(\hat\theta_N) = \frac{\sigma_g}{\sqrt N} \approx \frac{s_g}{\sqrt N}'
+  - label: Integral as an expectation
+    tex: '\int_a^b h(x)\,dx = (b - a)\,E[h(U)],\quad U \sim \text{Uniform}(a, b)'
+  - label: Estimated probability or yield
+    tex: '\hat p = \frac{\#\text{pass}}{N},\qquad \operatorname{SE}(\hat p) = \sqrt{\frac{p(1 - p)}{N}}'
+  - label: Linearized error propagation
+    tex: '\sigma_Y^2 \approx \sum_i \left(\frac{\partial f}{\partial x_i}\right)^{2}\sigma_{i}^{2}'
+  - label: Uniform tolerance as an SD
+    tex: 'X \sim \text{Uniform}(x_0 \pm t\,x_0) \;\Rightarrow\; \sigma_X = \frac{t\,x_0}{\sqrt3}'
+  - label: Worst case (linearized)
+    tex: '\Delta Y_{\max} \approx \sum_i \left\lvert\frac{\partial f}{\partial x_i}\right\rvert \Delta x_i'
 ---
+
+## The idea: let the computer roll the dice
+
+Many engineering questions have the form "what is the average, or the probability, of some complicated function of random inputs?". What fraction of boards will have an output voltage inside spec, when every resistor is a little off? What is the expected delay of a path through twenty gates? Often the function is too messy for a clean integral, but it is easy to **compute once** for given inputs. Monte Carlo simulation does exactly that, many times: draw random inputs from their distributions, compute the output, repeat $N$ times, and average.
+
+Two theorems you already know make this rigorous. The **law of large numbers** says the average converges to the true expectation. The **central limit theorem** says how fast: the error is roughly normal with standard deviation $\sigma/\sqrt N$. That $1/\sqrt N$ is the whole story of Monte Carlo: it works in any number of dimensions and for any function, but each extra correct digit costs **100 times** as many samples.
+
+<MonteCarloSim mode="pi" />
+
+Throw darts uniformly at the unit square; the fraction that land inside the quarter circle estimates $\pi/4$. On the log-log error plot, the error wanders around a line of slope $-1/2$: that is the $1/\sqrt N$ law, visible.
+
+<Definition term="Monte Carlo estimator">
+To estimate $\theta = E[g(X)]$, where $X$ may be a vector of random inputs, draw independent copies $X_1, \dots, X_N$ and compute
+$$\hat\theta_N = \frac1N \sum_{i=1}^{N} g(X_i).$$
+It is unbiased, $E[\hat\theta_N] = \theta$, with $\operatorname{Var}(\hat\theta_N) = \sigma_g^2/N$ where $\sigma_g^2 = \operatorname{Var}(g(X))$. A probability is the special case $g = $ indicator of an event, so $\hat p$ is the fraction of runs in which the event happened.
+</Definition>
+
+<Theorem name="Accuracy of a Monte Carlo estimate">
+For large $N$, $\hat\theta_N$ is approximately $N(\theta, \sigma_g^2/N)$, so
+$$\hat\theta_N \pm z_{\alpha/2}\,\frac{s_g}{\sqrt N}$$
+is an approximate $100(1 - \alpha)\%$ confidence interval, with $s_g$ the sample SD of the $g(X_i)$. To reach a standard error $\varepsilon$ you need $N \approx \sigma_g^2/\varepsilon^2$ runs.
+</Theorem>
+
+<Theorem name="Linearized propagation of error">
+If $Y = f(X_1, \dots, X_k)$ with independent inputs of means $\mu_i$ and small SDs $\sigma_i$, a first-order Taylor expansion about the means gives
+$$\mu_Y \approx f(\mu_1, \dots, \mu_k), \qquad \sigma_Y^2 \approx \sum_{i=1}^{k}\left(\frac{\partial f}{\partial x_i}\right)^{2}\sigma_i^2,$$
+with the partial derivatives (sensitivities) evaluated at the means. This is exact for a linear $f$, and it is the variance rule for linear combinations applied to the tangent plane.
+</Theorem>
+
+<KeyIdea>Monte Carlo turns any expectation into an average of simulations with error $\sigma/\sqrt N$, so it handles nonlinear, non-normal, many-input problems that the linearized formula only approximates, at the price of 100 times more runs per extra digit.</KeyIdea>
+
+### Tolerance analysis: three ways to answer "will it be in spec?"
+
+Take a voltage divider $V_{out} = V_{in}\,\dfrac{R_2}{R_1 + R_2}$ built from resistors with percentage tolerances.
+
+- **Worst case** pushes every part to the edge of its tolerance in the unluckiest direction. It guarantees 100% yield but usually over-designs, because all parts at their limits at once is very rare.
+- **Statistical (root-sum-square, RSS) design** uses the linearized formula with each part's SD. It predicts the spread well when tolerances are small, but it gives only a mean and an SD; the shape of the distribution is assumed normal.
+- **Monte Carlo** draws each resistor from its actual distribution (often close to uniform within the tolerance band, or truncated after factory sorting), computes $V_{out}$ for thousands of virtual boards, and counts how many fail. It captures nonlinearity and non-normal shapes, and it gives the yield directly.
+
+<MonteCarloSim mode="tolerance" />
+
+Set $R_1$ to $\pm1\%$ and $R_2$ to $\pm5\%$ with uniform spread. The histogram is flat-topped, not bell-shaped, and the normal curve from the linearized SD misjudges the fraction outside a tight spec window. Make the two tolerances equal and the histogram becomes a triangle.
+
+## How to solve these
+
+1. **Write the output as a function of the random inputs**, $Y = f(X_1, \dots, X_k)$, and state each input's distribution. For a tolerance of $\pm t$ with uniform spread, $\sigma = t\,x_0/\sqrt3$; for a "$\pm t = 3\sigma$" normal part, $\sigma = t\,x_0/3$.
+2. **For a quick spread estimate**, differentiate $f$ to get the sensitivities and combine $\sigma_Y^2 \approx \sum (\partial f/\partial x_i)^2\sigma_i^2$.
+3. **For the worst case**, evaluate $f$ at the corner of the tolerance box that pushes $Y$ furthest (or use $\sum \lvert\partial f/\partial x_i\rvert\Delta x_i$).
+4. **For a Monte Carlo estimate**, simulate $N$ outputs, report $\hat\theta$ with its standard error $s/\sqrt N$ (or $\sqrt{\hat p(1 - \hat p)/N}$ for a yield).
+5. **Size the run**: to get a standard error $\varepsilon$, use $N \approx \sigma^2/\varepsilon^2$; for a probability near $p$, $N \approx z^2 p(1 - p)/E^2$ for a margin $E$.
+
+## Worked examples
+
+<WorkedExample title="Estimating an integral and its error (calculus)">
+Estimate $\theta = \int_0^1 e^{-x^2}\,dx$ by Monte Carlo with $N = 10\,000$ uniform samples. What standard error should you expect, and how many samples are needed for a standard error of $0.0005$?
+
+<Solution>
+Write $\theta = E[g(U)]$ with $g(u) = e^{-u^2}$ and $U \sim \text{Uniform}(0, 1)$ (density 1 on $[0,1]$). The estimator is $\hat\theta = \frac1N\sum e^{-U_i^2}$.
+
+Its per-sample variance needs two integrals:
+$$E[g(U)] = \int_0^1 e^{-x^2}\,dx = 0.7468, \qquad E[g(U)^2] = \int_0^1 e^{-2x^2}\,dx = 0.5981,$$
+so $\sigma_g^2 = 0.5981 - 0.7468^2 = 0.0404$ and $\sigma_g = 0.201$. Then
+$$\operatorname{SE} = \frac{0.201}{\sqrt{10\,000}} = 0.0020.$$
+For $\operatorname{SE} = 0.0005$: $N = 0.0404/0.0005^2 \approx 161\,600$. Four times the accuracy cost sixteen times the runs. (In practice you do not know $\sigma_g$; you estimate it from the same simulated values.)
+</Solution>
+</WorkedExample>
+
+<WorkedExample title="How good is the dartboard estimate of pi?">
+Darts land uniformly in the unit square; $\hat\pi = 4\hat p$ where $\hat p$ is the fraction inside the quarter circle. Find the standard error of $\hat\pi$ for $N = 10\,000$, and the $N$ needed to get $\pi$ to within $\pm0.001$ with 95% confidence.
+
+<Solution>
+Each dart is a Bernoulli trial with $p = \pi/4 = 0.7854$, so $\operatorname{SE}(\hat p) = \sqrt{p(1 - p)/N}$ and
+$$\operatorname{SE}(\hat\pi) = 4\sqrt{\frac{0.7854 \times 0.2146}{10\,000}} = 4(0.004106) = 0.0164.$$
+For a 95% margin of $0.001$: $1.960 \times 4\sqrt{0.1685/N} = 0.001$ gives
+$$N = \frac{(1.960 \times 4)^2(0.1685)}{0.001^2} \approx 1.04\times10^{7}.$$
+Ten million darts for three decimal places: Monte Carlo is a poor way to compute $\pi$, and a superb way to handle problems with no formula at all.
+</Solution>
+</WorkedExample>
+
+<WorkedExample title="Divider tolerance: worst case, RSS and the true shape">
+$V_{in} = 5$ V, $R_1 = R_2 = 10\ \text{k}\Omega$, with $R_1$ uniform within $\pm1\%$ and $R_2$ uniform within $\pm5\%$, independent. Nominal $V_{out} = 2.5$ V. Compare the worst-case deviation, the linearized SD, and the fraction of boards outside $2.5\ \text{V} \pm 2\%$ (that is, $\pm 50$ mV).
+
+<Solution>
+**Sensitivities** at the nominal point:
+$$\frac{\partial V}{\partial R_1} = -\frac{V_{in}R_2}{(R_1 + R_2)^2} = -1.25\times10^{-4}\ \text{V}/\Omega, \qquad \frac{\partial V}{\partial R_2} = +\frac{V_{in}R_1}{(R_1 + R_2)^2} = +1.25\times10^{-4}\ \text{V}/\Omega.$$
+
+**Worst case**: $R_1 = 9900\ \Omega$, $R_2 = 10\,500\ \Omega$ gives $V = 5(10\,500)/20\,400 = 2.5735$ V, a deviation of $73.5$ mV, outside the $\pm50$ mV spec. A worst-case designer would reject this design.
+
+**RSS**: $\sigma_1 = 100/\sqrt3 = 57.7\ \Omega$, $\sigma_2 = 500/\sqrt3 = 288.7\ \Omega$, so
+$$\sigma_V = 1.25\times10^{-4}\sqrt{57.7^2 + 288.7^2} = 0.0368\ \text{V} = 36.8\ \text{mV}.$$
+A normal model then predicts $P(\lvert V - 2.5\rvert > 0.05) = 2\big(1 - \Phi(0.05/0.0368)\big) = 2(1 - \Phi(1.359)) = 0.174$.
+
+**The true shape**: to first order $V - 2.5 = 1.25\times10^{-4}(\Delta R_2 - \Delta R_1)$, the sum of a uniform on $\pm500\ \Omega$ and a uniform on $\pm100\ \Omega$. That convolution is a trapezoid: flat at height $1/1000$ for $\lvert d \rvert < 400\ \Omega$, falling linearly to zero at $600\ \Omega$. The spec edge $50\text{ mV}/1.25\times10^{-4} = 400\ \Omega$ is exactly where the ramps start, so each tail is a triangle of area $\tfrac12(200)(1/1000) = 0.1$: **20%** of boards fail, not 17.4%. A Monte Carlo run of $5000$ boards (as in the widget) estimates this with a standard error of $\sqrt{0.2(0.8)/5000} = 0.0057$, easily good enough to see the normal model is off.
+</Solution>
+</WorkedExample>
+
+<WorkedExample title="How many simulated boards to quote a yield?">
+A team will report the yield of a filter design from a Monte Carlo study. They expect a yield near $97\%$ and want a 95% margin of error of $\pm0.2$ percentage points. How many virtual boards are needed?
+
+<Solution>
+Each board passes or fails, so $\operatorname{SE}(\hat p) = \sqrt{p(1 - p)/N}$, and the margin is $1.960\,\operatorname{SE}$:
+$$N = \frac{1.960^2\,(0.97)(0.03)}{0.002^2} = \frac{3.8415 \times 0.0291}{4\times10^{-6}} \approx 27\,950.$$
+Round up to about 28 000 runs. If the expected yield were unknown, the conservative $p = 0.5$ would ask for about $240\,000$ runs; near 100% yield the binomial variance is small, which helps, but estimating a tiny **failure** rate such as $10^{-6}$ needs far more runs (or importance sampling) because almost no failures are ever seen.
+</Solution>
+</WorkedExample>
+
+<Callout kind="ee" title="Monte Carlo in SPICE and in production">
+Every SPICE simulator has a Monte Carlo mode: each component gets a distribution (with "lot" variation shared by all parts on a die and "device" mismatch for each part), the circuit is simulated hundreds or thousands of times, and the histogram of a performance measure such as gain, offset or cutoff frequency predicts manufacturing yield before a board is built. IC designers run Monte Carlo over process corners to size matched transistor pairs; system engineers use it for timing budgets, link budgets and battery life. Worst-case analysis still has its place for safety limits (a fuse rating, a maximum junction temperature), where 100% coverage is the point.
+</Callout>
+
+<Callout kind="tip" title="Check your simulation against the linear formula, and count failures, not runs">
+Before trusting a Monte Carlo result, run it with very small tolerances: the sample SD must match the linearized $\sigma_Y$, which catches unit and sensitivity bugs. When estimating a small probability $p$, the relative error of $\hat p$ is about $1/\sqrt{\text{number of failures observed}}$; to know a failure rate to $\pm10\%$ you need about 100 failures, so $N \approx 100/p$ runs. Also seed your random-number generator and record the seed, so a surprising result can be reproduced.
+</Callout>
+
+<Callout kind="warning">
+- Expecting 10 times more runs to give 10 times the accuracy. Error falls like $1/\sqrt N$: 10 times more runs buys about 3.2 times the accuracy.
+- Treating a "$\pm5\%$" tolerance as the SD. For a uniform spread the SD is $5\%/\sqrt3 = 2.9\%$; for a $3\sigma$ normal spec it is $5\%/3$.
+- Adding worst-case deviations and calling it a statistical answer, or quoting an RSS spread and calling it a guarantee.
+- Assuming the output is normal because the linearized formula gives an SD. Uniform inputs, few inputs or a nonlinear $f$ give other shapes, and tails matter for yield.
+- Reporting a Monte Carlo number with no standard error.
+- Ignoring correlation: resistors from the same reel or matched networks drift together, and the RSS formula with independent inputs is then wrong.
+</Callout>
+
+## Further reading
+
+- MIT OCW 6.0002, [Lecture 6: Monte Carlo Simulation](https://ocw.mit.edu/courses/6-0002-introduction-to-computational-thinking-and-data-science-fall-2016/5af20311b02eaab959fcdb7ffb5694d3_MIT6_0002F16_lec6.pdf): estimating quantities by sampling, the law of large numbers, and confidence intervals for simulation output.
+- NIST/SEMATECH e-Handbook, [2.5.5 Propagation of error considerations](https://itl.nist.gov/div898/handbook/mpc/section5/mpc55.htm): the sensitivity-coefficient formula, when covariance terms are needed, and checking propagated errors against direct replication.
+- NIST Technical Note 1900, [Simple Guide for Evaluating and Expressing the Uncertainty of NIST Measurement Results](https://nvlpubs.nist.gov/nistpubs/TechnicalNotes/NIST.TN.1900.pdf): Monte Carlo uncertainty evaluation as an alternative to the linearized (Gauss) formula, with worked measurement examples.
+- MIT OCW 18.05, [R code and simulation tutorials](https://ocw.mit.edu/courses/18-05-introduction-to-probability-and-statistics-spring-2014/pages/1805-r-code/): short simulations that estimate probabilities and expectations by repeated sampling.

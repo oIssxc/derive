@@ -1,0 +1,364 @@
+topic: probstats.tests-mean-proportion
+problems:
+  - id: probstats.tests-mean-proportion.p01
+    difficulty: 1
+    statement: 'Machined shafts should have mean diameter $5.000$ mm; the process SD is known to be $\sigma = 0.040$ mm. Sixteen shafts average $\bar x = 5.018$ mm. Test $H_0\!: \mu = 5.000$ against $H_1\!: \mu \ne 5.000$: find $z_0$ and the P-value. Reject at $\alpha = 0.05$?'
+    hints:
+      - >-
+        $\sigma$ is known, so $z_0 = (\bar x - \mu_0)/(\sigma/\sqrt n)$.
+      - >-
+        Two-sided: $P = 2[1 - \Phi(\lvert z_0 \rvert)]$.
+    steps:
+      - math: 'z_0 = \frac{5.018 - 5.000}{0.040/4} = \frac{0.018}{0.010} = 1.80'
+        why: Distance from the null value in standard errors.
+        check: {type: value, expr: '(5.018 - 5.000)/(0.040/sqrt(16))', value: '1.80', tol: 0.000001}
+      - math: 'P = 2[1 - \Phi(1.80)] = 2(0.0359) = 0.0719'
+        why: Two-sided alternative, so both tails count.
+        check: {type: value, expr: '2*(1 - zcdf(1.8))', value: '0.0719', tol: 0.00005}
+      - math: '0.0719 > 0.05 \Rightarrow \text{fail to reject}'
+        why: The evidence of an off-target mean is not strong enough at 5%.
+    answer: '$z_0 = 1.80$, $P \approx 0.0719$; fail to reject'
+    commonMistakes:
+      - >-
+        Reporting the one-tail area 0.0359 and rejecting.
+      - >-
+        Dividing by $\sigma$ instead of $\sigma/\sqrt n$.
+    verify:
+      type: multi
+      parts:
+        - {type: value, expr: '(5.018 - 5.000)/(0.040/sqrt(16))', value: '1.80', tol: 0.000001}
+        - {type: value, expr: '2*(1 - zcdf((5.018 - 5.000)/(0.040/sqrt(16))))', value: '0.0719', tol: 0.00005}
+
+  - id: probstats.tests-mean-proportion.p02
+    difficulty: 1
+    statement: 'A supplier claims that at most 10% of its relays exceed the contact-bounce limit. In a sample of 400 relays, 52 exceed it. Test $H_0\!: p = 0.10$ against $H_1\!: p > 0.10$. Find $z_0$ and the P-value.'
+    hints:
+      - >-
+        $\hat p = 52/400$; the standard error uses $p_0 = 0.10$.
+      - >-
+        $\sqrt{0.10 \times 0.90/400} = 0.015$.
+    steps:
+      - math: '\hat p = \frac{52}{400} = 0.13,\qquad np_0 = 40 \ge 10'
+        why: Sample proportion; the large-sample condition holds.
+        check: {type: value, expr: '52/400', value: '0.13'}
+      - math: 'z_0 = \frac{0.13 - 0.10}{\sqrt{0.10(0.90)/400}} = \frac{0.03}{0.015} = 2.00'
+        why: Null-value standard error, because $Z_0$ is standardized under $H_0$.
+        check: {type: value, expr: '(0.13 - 0.10)/sqrt(0.10*0.90/400)', value: '2.00', tol: 0.000001}
+      - math: 'P = 1 - \Phi(2.00) = 0.0228'
+        why: Upper-tailed alternative.
+        check: {type: value, expr: '1 - zcdf(2)', value: '0.0228', tol: 0.00005}
+    answer: '$P(Z > 2.00) \approx 0.0228$'
+    commonMistakes:
+      - >-
+        Using $\hat p = 0.13$ in the standard error.
+      - >-
+        Doubling the P-value although the alternative is one-sided.
+    verify:
+      type: value
+      expr: '1 - zcdf((52/400 - 0.10)/sqrt(0.10*0.90/400))'
+      value: '0.0228'
+      tol: 0.00005
+
+  - id: probstats.tests-mean-proportion.p03
+    difficulty: 1
+    statement: 'Nine measurements of a battery pack''s capacity give $\bar x = 10.4$ Ah and $s = 0.6$ Ah. Test $H_0\!: \mu = 10.0$ Ah against $H_1\!: \mu > 10.0$ Ah. Find $t_0$ and the P-value, assuming normal data.'
+    hints:
+      - >-
+        $\sigma$ is unknown: $t_0 = (\bar x - \mu_0)/(s/\sqrt n)$ with $n - 1 = 8$ df.
+      - >-
+        Upper-tailed: $P = 1 - F_{t,8}(t_0)$.
+    steps:
+      - math: 't_0 = \frac{10.4 - 10.0}{0.6/3} = \frac{0.4}{0.2} = 2.00'
+        why: Estimated standard error $s/\sqrt n$.
+        check: {type: value, expr: '(10.4 - 10.0)/(0.6/sqrt(9))', value: '2.00', tol: 0.000001}
+      - math: 'P = 1 - F_{t,8}(2.00) = 0.0403'
+        why: Tail area of the $t$ distribution with 8 df; larger than the normal value $0.0228$ because of the heavier tails.
+        check: {type: value, expr: '1 - tcdf(2, 8)', value: '0.0403', tol: 0.00005}
+    answer: '$t_0 = 2.00$, $P \approx 0.0403$'
+    commonMistakes:
+      - >-
+        Using 9 degrees of freedom.
+      - >-
+        Looking up $\Phi(2.00)$ and reporting $P = 0.0228$.
+    verify:
+      type: multi
+      parts:
+        - {type: value, expr: '(10.4 - 10.0)/(0.6/sqrt(9))', value: '2.00', tol: 0.000001}
+        - {type: value, expr: '1 - tcdf((10.4 - 10.0)/(0.6/sqrt(9)), 8)', value: '0.0403', tol: 0.00005}
+
+  - id: probstats.tests-mean-proportion.p04
+    difficulty: 2
+    statement: 'Six capacitors from a reel marked $47$ nF measure $46.2,\ 47.1,\ 45.8,\ 46.5,\ 46.9,\ 46.1$ nF. Assuming normality, test at $\alpha = 0.05$ whether the reel mean differs from 47 nF. Give $\bar x$, $s$, $t_0$ and the P-value.'
+    hints:
+      - >-
+        Compute $\bar x$ and $s$ (divide the sum of squared deviations by $n - 1 = 5$).
+      - >-
+        The squared deviations from $\bar x = 46.433$ sum to $1.2333$.
+    steps:
+      - math: '\bar x = \frac{278.6}{6} = 46.433\ \text{nF}'
+        why: Sample mean.
+        check: {type: value, expr: '(46.2 + 47.1 + 45.8 + 46.5 + 46.9 + 46.1)/6', value: '46.433', tol: 0.0005}
+      - math: 's = \sqrt{\frac{1.2333}{5}} = 0.4967\ \text{nF}'
+        why: Sample SD with $n - 1$ in the denominator.
+        check: {type: value, expr: 'sqrt(((46.2 - 1393/30)**2 + (47.1 - 1393/30)**2 + (45.8 - 1393/30)**2 + (46.5 - 1393/30)**2 + (46.9 - 1393/30)**2 + (46.1 - 1393/30)**2)/5)', value: '0.4967', tol: 0.00005}
+      - math: 't_0 = \frac{46.433 - 47}{0.4967/\sqrt 6} = -2.795'
+        why: One-sample $t$ statistic, 5 df.
+        check: {type: value, expr: '(Rational(1393, 30) - 47)/(sqrt(Rational(37, 150))/sqrt(6))', value: '-2.795', tol: 0.0005}
+      - math: 'P = 2\,F_{t,5}(-2.795) = 0.0382 < 0.05'
+        why: Two-sided, so double the lower tail; reject $H_0$, the reel runs low.
+        check: {type: value, expr: '2*tcdf((Rational(1393, 30) - 47)/(sqrt(Rational(37, 150))/sqrt(6)), 5)', value: '0.0382', tol: 0.00005}
+    answer: '$t_0 \approx -2.795$, $P \approx 0.0382$; reject $H_0$'
+    commonMistakes:
+      - >-
+        Computing $2[1 - F(t_0)]$ with the negative $t_0$, which gives a "P-value" above 1.
+      - >-
+        Using $n = 6$ in the variance denominator.
+    verify:
+      type: multi
+      parts:
+        - {type: value, expr: '(Rational(1393, 30) - 47)/(sqrt(Rational(37, 150))/sqrt(6))', value: '-2.795', tol: 0.0005}
+        - {type: value, expr: '2*tcdf((Rational(1393, 30) - 47)/(sqrt(Rational(37, 150))/sqrt(6)), 5)', value: '0.0382', tol: 0.00005}
+
+  - id: probstats.tests-mean-proportion.p05
+    difficulty: 2
+    statement: 'The target fail rate at final test of a chip is 2%. In a week, 42 of 1500 chips fail. At $\alpha = 0.05$, is the fail rate above target? Give $z_0$ and the P-value.'
+    hints:
+      - >-
+        $H_0\!: p = 0.02$, $H_1\!: p > 0.02$; check $np_0 = 30$.
+      - >-
+        $\hat p = 0.028$ and $\sqrt{0.02 \times 0.98/1500} = 0.003615$.
+    steps:
+      - math: '\hat p = \frac{42}{1500} = 0.028'
+        why: Sample proportion.
+        check: {type: value, expr: '42/1500', value: '0.028'}
+      - math: 'z_0 = \frac{0.028 - 0.020}{\sqrt{0.02(0.98)/1500}} = \frac{0.008}{0.003615} = 2.213'
+        why: Null standard error; $np_0 = 30$ and $n(1 - p_0) = 1470$ make the normal approximation fine.
+        check: {type: value, expr: '(0.028 - 0.02)/sqrt(0.02*0.98/1500)', value: '2.213', tol: 0.0005}
+      - math: 'P = 1 - \Phi(2.213) = 0.0134 < 0.05'
+        why: Upper-tailed P-value; reject $H_0$.
+        check: {type: value, expr: '1 - zcdf((0.028 - 0.02)/sqrt(0.02*0.98/1500))', value: '0.0134', tol: 0.00005}
+    answer: '$z_0 \approx 2.213$, $P \approx 0.0134$; the fail rate is above target'
+    commonMistakes:
+      - >-
+        Comparing $\hat p = 2.8\%$ with $2\%$ and declaring a rise without accounting for sampling variation.
+      - >-
+        Standardizing with $\hat p$, which gives $z_0 = 1.88$.
+    verify:
+      type: multi
+      parts:
+        - {type: value, expr: '(0.028 - 0.02)/sqrt(0.02*0.98/1500)', value: '2.213', tol: 0.0005}
+        - {type: value, expr: '1 - zcdf((0.028 - 0.02)/sqrt(0.02*0.98/1500))', value: '0.0134', tol: 0.00005}
+
+  - id: probstats.tests-mean-proportion.p06
+    difficulty: 2
+    statement: 'A wireless link historically drops 5% of packets. After a firmware update, 82 of 2000 test packets are lost. Does this show, at $\alpha = 0.05$, that the update reduced the loss rate? Give $z_0$ and the P-value.'
+    hints:
+      - >-
+        "Reduced" makes this lower-tailed: $H_1\!: p < 0.05$.
+      - >-
+        $\hat p = 0.041$; $P = \Phi(z_0)$.
+    steps:
+      - math: '\hat p = \frac{82}{2000} = 0.041'
+        why: Sample loss rate.
+        check: {type: value, expr: '82/2000', value: '0.041'}
+      - math: 'z_0 = \frac{0.041 - 0.050}{\sqrt{0.05(0.95)/2000}} = \frac{-0.009}{0.004873} = -1.847'
+        why: Null standard error; $np_0 = 100$.
+        check: {type: value, expr: '(0.041 - 0.05)/sqrt(0.05*0.95/2000)', value: '-1.847', tol: 0.0005}
+      - math: 'P = \Phi(-1.847) = 0.0324 < 0.05'
+        why: Lower-tailed P-value; reject $H_0$, the evidence supports a lower loss rate.
+        check: {type: value, expr: 'zcdf((0.041 - 0.05)/sqrt(0.05*0.95/2000))', value: '0.0324', tol: 0.00005}
+    answer: '$z_0 \approx -1.847$, $P \approx 0.0324$; reject $H_0$'
+    commonMistakes:
+      - >-
+        Computing $1 - \Phi(-1.847) = 0.968$, the wrong tail.
+      - >-
+        Running a two-sided test after the fact; the question asked about a reduction, chosen before the data.
+    verify:
+      type: multi
+      parts:
+        - {type: value, expr: '(0.041 - 0.05)/sqrt(0.05*0.95/2000)', value: '-1.847', tol: 0.0005}
+        - {type: value, expr: 'zcdf((0.041 - 0.05)/sqrt(0.05*0.95/2000))', value: '0.0324', tol: 0.00005}
+
+  - id: probstats.tests-mean-proportion.p07
+    difficulty: 2
+    statement: 'Cable insulation must have mean breakdown voltage of at least 600 V. The process SD is known, $\sigma = 20$ V. A sample of 25 specimens averages $592$ V. Test $H_0\!: \mu = 600$ against $H_1\!: \mu < 600$. Find the P-value, and state the decision at $\alpha = 0.05$ and at $\alpha = 0.01$.'
+    hints:
+      - >-
+        $\sigma/\sqrt n = 4$ V.
+      - >-
+        Lower-tailed: $P = \Phi(z_0)$. Compare with each $\alpha$.
+    steps:
+      - math: 'z_0 = \frac{592 - 600}{20/5} = -2.00'
+        why: $z$ statistic with known $\sigma$.
+        check: {type: value, expr: '(592 - 600)/(20/sqrt(25))', value: '-2.00', tol: 0.000001}
+      - math: 'P = \Phi(-2.00) = 0.0228'
+        why: Lower tail, the direction of $H_1$.
+        check: {type: value, expr: 'zcdf(-2)', value: '0.0228', tol: 0.00005}
+      - math: '0.01 < 0.0228 < 0.05'
+        why: Reject at 5% (the lot is below spec), but not at 1%. The P-value carries both answers at once.
+    answer: '$P(Z < -2.00) \approx 0.0228$: reject at 5%, not at 1%'
+    commonMistakes:
+      - >-
+        Concluding "the lot meets spec" at $\alpha = 0.01$; failing to reject is not evidence of compliance.
+      - >-
+        Using $1 - \Phi(-2)$ for a lower-tailed test.
+    verify:
+      type: value
+      expr: 'zcdf((592 - 600)/(20/sqrt(25)))'
+      value: '0.0228'
+      tol: 0.00005
+
+  - id: probstats.tests-mean-proportion.p08
+    difficulty: 2
+    statement: 'An upper-tailed $z$ test on a sensor offset gives $z_0 = 2.20$. Write the P-value as an improper integral of the standard normal density $\varphi(z) = e^{-z^2/2}/\sqrt{2\pi}$ and evaluate it.'
+    hints:
+      - >-
+        The P-value is the area under $\varphi$ beyond the observed statistic, in the direction of $H_1$.
+      - >-
+        $\int_{2.2}^{\infty}\varphi(z)\,dz = 1 - \Phi(2.2)$.
+    steps:
+      - math: 'P = P(Z \ge 2.20 \mid H_0) = \int_{2.20}^{\infty} \frac{e^{-z^2/2}}{\sqrt{2\pi}}\,dz'
+        why: Definition of the P-value with the null density.
+        check: {type: improper, var: z, integrand: 'exp(-z**2/2)/sqrt(2*pi)', lower: '2.2', upper: oo, value: '0.0139', tol: 0.00005}
+      - math: '= 1 - \Phi(2.20) = 0.0139'
+        why: The integral has no elementary antiderivative; it is tabulated as $\Phi$.
+        check: {type: value, expr: '1 - zcdf(2.2)', value: '0.0139', tol: 0.00005}
+    answer: '$P \approx 0.0139$'
+    commonMistakes:
+      - >-
+        Integrating from $-\infty$ to $2.20$, which gives $0.9861$.
+      - >-
+        Forgetting the factor $1/\sqrt{2\pi}$.
+    verify:
+      type: improper
+      var: z
+      integrand: 'exp(-z**2/2)/sqrt(2*pi)'
+      lower: '2.2'
+      upper: oo
+      value: '0.0139'
+      tol: 0.00005
+
+  - id: probstats.tests-mean-proportion.p09
+    difficulty: 3
+    statement: 'A contract manufacturer guarantees a board defect rate of 2%. An audit of 150 boards finds 7 defective. (a) Compute the large-sample $z$ P-value for $H_1\!: p > 0.02$. (b) Check the large-sample condition. (c) Compute the exact binomial P-value $P(X \ge 7 \mid p = 0.02)$. Which decision at $\alpha = 0.05$ do you trust?'
+    hints:
+      - >-
+        $np_0 = 3$, well below 10, so be suspicious of the normal approximation.
+      - >-
+        Exact: $P(X \ge 7) = 1 - P(X \le 6)$ with $X \sim \text{Bin}(150, 0.02)$.
+    steps:
+      - math: 'z_0 = \frac{7/150 - 0.02}{\sqrt{0.02(0.98)/150}} = 2.333,\qquad P = 1 - \Phi(2.333) = 0.0098'
+        why: The textbook large-sample test.
+        check: {type: value, expr: '1 - zcdf((7/150 - 0.02)/sqrt(0.02*0.98/150))', value: '0.0098', tol: 0.00005}
+      - math: 'np_0 = 150 \times 0.02 = 3 < 10'
+        why: The condition fails; the binomial is strongly right-skewed here.
+        check: {type: value, expr: '150*0.02', value: '3'}
+      - math: 'P(X \ge 7) = 1 - \sum_{k=0}^{6}\binom{150}{k}(0.02)^k(0.98)^{150-k} = 0.0320'
+        why: Exact tail of the null binomial distribution.
+        check: {type: value, expr: '1 - binomcdf(6, 150, 0.02)', value: '0.0320', tol: 0.00005}
+    answer: '(a) $0.0098$, (c) exact $P \approx 0.0320$; trust the exact value (still rejects at 5%)'
+    commonMistakes:
+      - >-
+        Reporting the normal P-value as if it were accurate; here it understates the true tail by a factor of about 3.
+      - >-
+        Computing $1 - P(X \le 7)$, which leaves out $X = 7$.
+    verify:
+      type: multi
+      parts:
+        - {type: value, expr: '1 - zcdf((7/150 - 0.02)/sqrt(0.02*0.98/150))', value: '0.0098', tol: 0.00005}
+        - {type: value, expr: '1 - binomcdf(6, 150, 0.02)', value: '0.0320', tol: 0.00005}
+
+  - id: probstats.tests-mean-proportion.p10
+    difficulty: 3
+    statement: 'Fifteen 1.8 V rails on a board family read $\bar x = 1.806$ V with $s = 0.012$ V. (a) Find $t_0$ and the two-sided P-value for $H_0\!: \mu = 1.800$ V. (b) Find the lower end of the 90% $t$ confidence interval. (c) Explain why (a) and (b) agree on the decision at $\alpha = 0.10$.'
+    hints:
+      - >-
+        $s/\sqrt n = 0.012/\sqrt{15} = 0.003098$ V; 14 df.
+      - >-
+        The 90% interval uses $t_{0.05,\,14} = 1.761$.
+    steps:
+      - math: 't_0 = \frac{1.806 - 1.800}{0.012/\sqrt{15}} = 1.936'
+        why: One-sample $t$ statistic.
+        check: {type: value, expr: '0.006/(0.012/sqrt(15))', value: '1.936', tol: 0.0005}
+      - math: 'P = 2[1 - F_{t,14}(1.936)] = 0.0733'
+        why: Two-sided P-value with 14 df.
+        check: {type: value, expr: '2*(1 - tcdf(0.006/(0.012/sqrt(15)), 14))', value: '0.0733', tol: 0.00005}
+      - math: 'L = 1.806 - 1.761 \times 0.003098 = 1.80054\ \text{V}'
+        why: 90% two-sided interval, lower end.
+        check: {type: value, expr: '1.806 - tinv(0.95, 14)*0.012/sqrt(15)', value: '1.80054', tol: 0.000005}
+      - math: 'P = 0.073 < 0.10 \iff 1.800 \notin [1.80054,\ 1.81146]'
+        why: Duality; the level-0.10 two-sided test rejects exactly the null values outside the 90% interval. At $\alpha = 0.05$, by contrast, neither rejects.
+    answer: '(a) $t_0 \approx 1.936$, $P \approx 0.0733$; (b) $L \approx 1.80054$ V'
+    commonMistakes:
+      - >-
+        Using a 95% interval to judge a test at $\alpha = 0.10$; levels must match ($1 - \alpha$).
+      - >-
+        Using $t_{0.025}$ for the 90% interval.
+    verify:
+      type: multi
+      parts:
+        - {type: value, expr: '0.006/(0.012/sqrt(15))', value: '1.936', tol: 0.0005}
+        - {type: value, expr: '2*(1 - tcdf(0.006/(0.012/sqrt(15)), 14))', value: '0.0733', tol: 0.00005}
+        - {type: value, expr: '1.806 - tinv(0.95, 14)*0.012/sqrt(15)', value: '1.80054', tol: 0.000005}
+
+  - id: probstats.tests-mean-proportion.p11
+    difficulty: 3
+    statement: 'A line monitors daily samples of $n = 500$ units against a target defect rate $p_0 = 0.02$, using the upper-tailed $z$ test at $\alpha = 0.05$. (a) What is the smallest number of defectives that triggers an alarm? (b) What is the exact probability (binomial) that a day with $p = 0.02$ triggers a false alarm under that rule?'
+    hints:
+      - >-
+        Reject when $x/500 > 0.02 + 1.645\sqrt{0.02 \times 0.98/500}$; solve for $x$ and round up to an integer.
+      - >-
+        False-alarm probability $= P(X \ge x^\ast) = 1 - \texttt{binomcdf}(x^\ast - 1,\ 500,\ 0.02)$.
+    steps:
+      - math: 'x > 500\left(0.02 + 1.645\sqrt{\tfrac{0.02(0.98)}{500}}\right) = 10 + 1.645\sqrt{9.8} = 15.15'
+        why: Translate the rejection region $z_0 > z_{0.05}$ into a count; $\sqrt{np_0(1 - p_0)} = \sqrt{9.8}$.
+        check: {type: value, expr: '500*(0.02 + zinv(0.95)*sqrt(0.02*0.98/500))', value: '15.15', tol: 0.005}
+      - math: 'x^\ast = 16'
+        why: The count is an integer, so the alarm needs at least 16 defectives.
+        check: {type: value, expr: 'ceiling(500*(0.02 + zinv(0.95)*sqrt(0.02*0.98/500)))', value: '16'}
+      - math: 'P(X \ge 16 \mid p = 0.02) = 1 - P(X \le 15) = 0.0470'
+        why: The attained false-alarm rate of a discrete rule is not exactly the nominal 0.05.
+        check: {type: value, expr: '1 - binomcdf(15, 500, 0.02)', value: '0.0470', tol: 0.00005}
+    answer: '(a) 16 defectives, (b) $0.0470$'
+    commonMistakes:
+      - >-
+        Rounding 15.15 down to 15, which gives a rule with a higher false-alarm rate than 5%.
+      - >-
+        Computing $1 - P(X \le 16)$ for "at least 16".
+    verify:
+      type: multi
+      parts:
+        - {type: value, expr: 'ceiling(500*(0.02 + zinv(0.95)*sqrt(0.02*0.98/500)))', value: '16'}
+        - {type: value, expr: '1 - binomcdf(15, 500, 0.02)', value: '0.0470', tol: 0.00005}
+
+  - id: probstats.tests-mean-proportion.p12
+    difficulty: 3
+    statement: 'With only $n = 6$ readings of an oscillator''s frequency offset, an engineer finds $\bar x - \mu_0 = 0.9$ ppm and $s = 1.0$ ppm and computes $(\bar x - \mu_0)/(s/\sqrt n)$. (a) Find the two-sided P-value if this is (wrongly) referred to the normal distribution. (b) Find the correct $t$ P-value. (c) What decision does each give at $\alpha = 0.05$?'
+    hints:
+      - >-
+        The statistic is $0.9\sqrt 6 = 2.205$ in both cases; only the reference distribution changes.
+      - >-
+        $t$ with $n - 1 = 5$ df has much heavier tails than $N(0, 1)$.
+    steps:
+      - math: 't_0 = \frac{0.9}{1.0/\sqrt 6} = 2.205'
+        why: Same statistic for both versions.
+        check: {type: value, expr: '0.9*sqrt(6)', value: '2.205', tol: 0.0005}
+      - math: 'P_z = 2[1 - \Phi(2.205)] = 0.0275'
+        why: Normal reference; ignores the uncertainty in $s$.
+        check: {type: value, expr: '2*(1 - zcdf(0.9*sqrt(6)))', value: '0.0275', tol: 0.00005}
+      - math: 'P_t = 2[1 - F_{t,5}(2.205)] = 0.0786'
+        why: Correct reference distribution, 5 df.
+        check: {type: value, expr: '2*(1 - tcdf(0.9*sqrt(6), 5))', value: '0.0786', tol: 0.00005}
+      - math: 'P_z < 0.05 < P_t'
+        why: The normal version rejects, the correct $t$ test does not. Using $z$ with $s$ on small samples inflates the false-alarm rate.
+    answer: '(a) $0.0275$ (rejects), (b) $0.0786$ (does not reject)'
+    commonMistakes:
+      - >-
+        Believing the choice between $z$ and $t$ is cosmetic; at 5 df it nearly triples the P-value.
+      - >-
+        Using 6 degrees of freedom.
+    verify:
+      type: multi
+      parts:
+        - {type: value, expr: '2*(1 - zcdf(0.9*sqrt(6)))', value: '0.0275', tol: 0.00005}
+        - {type: value, expr: '2*(1 - tcdf(0.9*sqrt(6), 5))', value: '0.0786', tol: 0.00005}

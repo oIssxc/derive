@@ -1,9 +1,120 @@
 ---
 id: probstats.independent-rvs
 title: Independent random variables
-status: planned
+status: ready
 prerequisites:
   - probstats.joint-continuous
   - probstats.independence
-estMinutes: 25
+estMinutes: 45
+description: Recognize independent random variables by factorization of the joint PMF or density, and use independence to compute P(X < Y) and the lifetimes of series and parallel systems.
+flags: [important-ee]
+summary:
+  - label: Independence (densities)
+    tex: 'f(x, y) = f_X(x)\, f_Y(y)\ \text{ for all } x, y\quad(\text{discrete: } p(x, y) = p_X(x)\,p_Y(y))'
+  - label: Factorization test
+    tex: 'f(x, y) = g(x)\,h(y) \text{ on a product (rectangular) support} \iff X \perp Y'
+  - label: Products of functions
+    tex: 'X \perp Y \implies E[g(X)\,h(Y)] = E[g(X)]\,E[h(Y)]'
+  - label: Race of exponentials
+    tex: 'X \sim \text{Exp}(\lambda_1),\ Y \sim \text{Exp}(\lambda_2) \text{ indep.} \implies P(X < Y) = \frac{\lambda_1}{\lambda_1 + \lambda_2}'
+  - label: Series system (minimum)
+    tex: 'P(\min(X_1, \dots, X_n) > t) = \prod_{i} R_i(t);\quad \text{exponentials: rate } \textstyle\sum \lambda_i'
+  - label: Parallel system (maximum)
+    tex: 'P(\max(X_1, \dots, X_n) \le t) = \prod_{i} F_i(t),\quad R_{\text{par}}(t) = 1 - \prod_i \big(1 - R_i(t)\big)'
 ---
+
+## The idea: knowing one tells you nothing about the other
+
+Two random variables are independent when learning the value of one does not change the distribution of the other. In the joint-distribution language you already have, that means **every conditional distribution of $Y$ given $X = x$ is the same**, and therefore equal to the marginal of $Y$. Rearranging $f_{Y \mid X}(y \mid x) = f(x, y)/f_X(x) = f_Y(y)$ gives the working definition: the joint density is the product of the marginals.
+
+<JointScatter mode="correlation" />
+
+Set the correlation slider to 0: the cloud has no tilt, and a thin vertical strip at any $x$ has the same spread and center of $y$ values as any other strip. That is what independence looks like. (For normal variables zero correlation is exactly independence; in general independence is stronger than zero correlation, as the covariance lesson shows.)
+
+Independence is what makes engineering reliability computable. A board fails when its first critical component fails (the **minimum** of the lifetimes); a redundant pair fails when its last unit fails (the **maximum**). With independent components, both reduce to products of one-variable probabilities.
+
+<Definition term="Independent random variables">
+$X$ and $Y$ are independent if $P(X \in A,\ Y \in B) = P(X \in A)\,P(Y \in B)$ for all sets $A$, $B$. Equivalently, $F(x, y) = F_X(x)\,F_Y(y)$ for all $x, y$; for discrete variables $p(x, y) = p_X(x)\,p_Y(y)$ for **every** cell; for jointly continuous variables $f(x, y) = f_X(x)\,f_Y(y)$ for all $x, y$.
+</Definition>
+
+<Theorem name="Factorization test">
+If the joint density (or PMF) can be written as $f(x, y) = g(x)\,h(y)$ for all $x, y$, including the indicator of the support, then $X$ and $Y$ are independent, with $f_X \propto g$ and $f_Y \propto h$. In particular the support must be a product set (a rectangle, possibly infinite): a triangular support such as $0 < x < y$ forces dependence.
+</Theorem>
+
+<Theorem name="Consequences of independence">
+If $X \perp Y$ then $E[g(X)\,h(Y)] = E[g(X)]\,E[h(Y)]$ (so $E[XY] = E[X]\,E[Y]$), and for independent lifetimes $X_1, \dots, X_n$ with reliability functions $R_i(t) = P(X_i > t)$ and CDFs $F_i$,
+$$P\big(\min_i X_i > t\big) = \prod_{i=1}^n R_i(t), \qquad P\big(\max_i X_i \le t\big) = \prod_{i=1}^n F_i(t).$$
+For exponential lifetimes with rates $\lambda_i$, the minimum is exponential with rate $\sum \lambda_i$, and $P(X_1 < X_2) = \lambda_1 / (\lambda_1 + \lambda_2)$.
+</Theorem>
+
+<KeyIdea>Independence means the joint distribution factors into the marginals, and that turns joint questions about minimums, maximums and races into products of one-variable probabilities.</KeyIdea>
+
+## How to solve these
+
+1. **To test independence**, look at the support first: if it is not a rectangle, the variables are dependent. Then try to split $f(x, y)$ into $g(x)\,h(y)$. In a table, check $p(x, y) = p_X(x)\,p_Y(y)$; one failing cell proves dependence, but independence needs every cell.
+2. **To use independence**, write the joint density as the product of the given marginals and integrate over the region of interest.
+3. **For $P(X < Y)$**, integrate $f_X(x) f_Y(y)$ over $y > x$, or condition: $P(X < Y) = \int P(X < y)\,f_Y(y)\,dy = \int F_X(y)\,f_Y(y)\,dy$.
+4. **For a series system** (fails at the first failure), multiply reliabilities; **for a parallel system** (fails at the last), multiply CDFs. Mixed systems: reduce blocks one at a time.
+5. **For a mean lifetime**, use $E[T] = \int_0^\infty R(t)\,dt$ for any nonnegative $T$.
+
+## Worked examples
+
+<WorkedExample title="Factor or not?">
+Decide whether $X$ and $Y$ are independent: (a) $f(x, y) = 6e^{-2x - 3y}$ for $x, y > 0$; (b) $f(x, y) = 8xy$ for $0 < y < x < 1$; (c) the defect table with $p(\text{A}, \text{missing}) = 0.07$, $p_X(\text{A}) = 0.40$, $p_Y(\text{missing}) = 0.16$.
+
+<Solution>
+(a) $6e^{-2x - 3y} = (2e^{-2x})(3e^{-3y})$ on the quadrant $x > 0$, $y > 0$, a product set. Independent: $X \sim \text{Exp}(2)$, $Y \sim \text{Exp}(3)$.
+
+(b) The formula $8xy$ looks like a product, but the support $0 < y < x < 1$ is a triangle. Writing the indicator in, $f(x, y) = 8xy \cdot \mathbf{1}\lbrace y < x \rbrace$, which does not split. Concretely $f_X(x) = \int_0^x 8xy\,dy = 4x^3$ and $f_Y(y) = \int_y^1 8xy\,dx = 4y(1 - y^2)$, and at $(x, y) = (0.2, 0.5)$ the joint density is $0$ while $f_X f_Y = 4(0.008)(2)(0.75) \ne 0$. Dependent.
+
+(c) $0.40 \times 0.16 = 0.064 \ne 0.07$: one failing cell is enough. Dependent.
+</Solution>
+</WorkedExample>
+
+<WorkedExample title="Which part fails first? A double integral">
+On a motor drive, the cooling fan has exponential lifetime $X$ with mean 30 (thousand hours) and the electrolytic capacitor has exponential lifetime $Y$ with mean 60, independently. Find the probability that the fan fails first.
+
+<Solution>
+Rates: $\lambda_1 = 1/30$ and $\lambda_2 = 1/60$. By independence the joint density is the product $f(x, y) = \lambda_1 e^{-\lambda_1 x}\,\lambda_2 e^{-\lambda_2 y}$ on $x, y > 0$. Integrate over the region $y > x$:
+$$P(X < Y) = \int_0^\infty \lambda_1 e^{-\lambda_1 x} \int_x^\infty \lambda_2 e^{-\lambda_2 y}\,dy\,dx = \int_0^\infty \lambda_1 e^{-(\lambda_1 + \lambda_2)x}\,dx = \frac{\lambda_1}{\lambda_1 + \lambda_2}.$$
+With numbers, $\dfrac{1/30}{1/30 + 1/60} = \dfrac{2}{3}$. The part with the higher failure rate wins the race in proportion to its rate.
+</Solution>
+</WorkedExample>
+
+<WorkedExample title="Series and parallel lifetimes">
+A sensor board has three critical parts in series with independent exponential lifetimes, failure rates $2$, $5$ and $13$ per million hours. (a) Find the board reliability at 10 000 hours and its mean time to failure. (b) Two such boards are run in parallel (the system works while either board works). Find the system reliability at 10 000 hours and the system MTTF.
+
+<Solution>
+(a) Series: the board lifetime is $T = \min(X_1, X_2, X_3)$, and
+$$P(T > t) = e^{-\lambda_1 t} e^{-\lambda_2 t} e^{-\lambda_3 t} = e^{-(\lambda_1 + \lambda_2 + \lambda_3)t},$$
+so $T$ is exponential with rate $20 \times 10^{-6}$ per hour. At $t = 10^4$ h, $R(t) = e^{-0.2} \approx 0.8187$, and $\text{MTTF} = 1/(20 \times 10^{-6}) = 50\,000$ h.
+
+(b) Parallel: the system life is $\max(T_1, T_2)$, which is below $t$ only if both boards have failed:
+$$R_{\text{sys}}(t) = 1 - (1 - e^{-\lambda t})^2 = 2e^{-\lambda t} - e^{-2\lambda t},\qquad \lambda = 2 \times 10^{-5}.$$
+At $t = 10^4$: $1 - (1 - 0.8187)^2 \approx 0.9671$. The mean is the area under the reliability curve:
+$$\text{MTTF} = \int_0^\infty \big(2e^{-\lambda t} - e^{-2\lambda t}\big)\,dt = \frac{2}{\lambda} - \frac{1}{2\lambda} = \frac{3}{2\lambda} = 75\,000 \text{ h}.$$
+Redundancy raises the 10 000-hour reliability a lot, but the mean life only by 50%.
+</Solution>
+</WorkedExample>
+
+<Callout kind="ee" title="FIT rates and reliability block diagrams">
+Component failure rates are quoted in **FIT** (failures per $10^9$ device-hours). Because a board with independent, constant-rate parts in series has rate equal to the **sum** of the part rates, a reliability engineer simply adds the FIT numbers from the parts list (MIL-HDBK-217 or Telcordia SR-332 style prediction) to get the board's FIT and MTTF. Redundancy (parallel blocks, 2-of-3 voting, N+1 power supplies) uses the product of failure probabilities instead. Both rules lean entirely on independence, which is why common-cause failures (one overheating fan killing both "redundant" supplies) are the first thing a design review looks for.
+</Callout>
+
+<Callout kind="tip" title="Symmetry and the support shortcut">
+If $X$ and $Y$ are independent and identically distributed and continuous, $P(X < Y) = \tfrac12$ with no integral at all: swapping the names cannot change the answer, and ties have probability zero. And before attempting any factorization, look at the support: if it is not a rectangle (a triangle, a disc, a region like $x < y$), the variables are dependent, however product-like the formula looks.
+</Callout>
+
+<Callout kind="warning">
+- Declaring independence because the formula is a product, such as $8xy$, while ignoring a triangular support.
+- Checking $p(x, y) = p_X(x)\,p_Y(y)$ in one cell and concluding independence; every cell must agree.
+- Multiplying reliabilities for a parallel system (that is the series rule); parallel systems multiply failure probabilities.
+- Averaging means for a series system: the MTTF of a series system is $1/\sum \lambda_i$, not an average of the individual MTTFs.
+- Assuming $E[XY] = E[X]\,E[Y]$ without independence (or at least zero covariance).
+</Callout>
+
+## Further reading
+
+- J. Orloff and J. Bloom, [*Joint Distributions, Independence*, Class 7 reading](https://dspace.mit.edu/bitstream/handle/1721.1/153490/18-05-spring-2014/contents/readings/MIT18_05S14_Reading7a.pdf), MIT OCW 18.05: independence of random variables through the joint PMF, density and CDF.
+- Penn State STAT 414, [20.1 Two Continuous Random Variables](https://online.stat.psu.edu/stat414/book/export/html/726): testing independence by comparing the joint density with the product of the marginals, and why a triangular support rules it out.
+- Penn State STAT 414, [Section 4: Bivariate Distributions](https://online.stat.psu.edu/stat414/book/export/html/714): independence for discrete and continuous pairs, with conditional distributions.

@@ -1,10 +1,140 @@
 ---
 id: probstats.joint-continuous
 title: Joint densities, marginals and conditionals
-status: planned
+status: ready
 prerequisites:
   - probstats.joint-discrete
   - probstats.continuous-rvs
   - calc3.double-integrals-general
-estMinutes: 25
+estMinutes: 50
+description: Describe two continuous random variables with a joint density, compute probabilities as double integrals over regions, and integrate out one variable to get marginal and conditional densities.
+summary:
+  - label: Joint density
+    tex: 'f(x, y) \ge 0,\qquad \iint_{\mathbb{R}^2} f(x, y)\,dA = 1'
+  - label: Probability of a region
+    tex: 'P\big((X, Y) \in R\big) = \iint_R f(x, y)\,dA'
+  - label: Marginal densities
+    tex: 'f_X(x) = \int_{-\infty}^{\infty} f(x, y)\,dy,\qquad f_Y(y) = \int_{-\infty}^{\infty} f(x, y)\,dx'
+  - label: Conditional density
+    tex: 'f_{Y \mid X}(y \mid x) = \frac{f(x, y)}{f_X(x)},\quad f_X(x) > 0'
+  - label: Expectation of a function of both
+    tex: 'E[g(X, Y)] = \iint g(x, y)\, f(x, y)\,dA'
+  - label: Joint CDF and density
+    tex: 'F(x, y) = P(X \le x,\ Y \le y),\qquad f(x, y) = \frac{\partial^2 F}{\partial x\,\partial y}'
 ---
+
+## The idea: probability as volume
+
+With two discrete variables we had a table of pair probabilities. With two continuous variables, such as the lifetimes of the two components on a board, there are infinitely many pairs and each single pair has probability zero. The table becomes a **surface** $z = f(x, y)$ over the $xy$-plane, and probability becomes **volume** under that surface:
+
+- The probability that $(X, Y)$ lands in a region $R$ is the volume under $f$ above $R$: a double integral.
+- The marginal density of $X$ comes from "summing out" $y$, which is now integrating $f(x, y)$ along a vertical line.
+- The conditional density of $Y$ given $X = x$ is the slice of the surface along that vertical line, rescaled so its area is 1.
+
+Every formula from the discrete lesson survives with $\sum$ replaced by $\int$.
+
+<JointScatter mode="correlation" />
+
+Each dot is one draw of $(X, Y)$; where dots crowd, the joint density is high. The histograms on the edges are the marginals. As you slide the correlation, the cloud tilts and narrows while the edge histograms stay the same: the marginals cannot tell you the joint density. Picture a thin vertical strip at one value of $x$: the dots inside it form the conditional distribution of $Y$ given $X = x$, and with strong correlation that strip is narrow and its center moves with $x$.
+
+<Definition term="Joint probability density function">
+Random variables $X$ and $Y$ are jointly continuous with joint density $f(x, y)$ if $f(x, y) \ge 0$, $\iint_{\mathbb{R}^2} f\,dA = 1$, and for every (reasonable) region $R$ of the plane
+$$P\big((X, Y) \in R\big) = \iint_R f(x, y)\,dA.$$
+The **support** is the set where $f > 0$. A value $f(x, y)$ is not a probability: $f(x, y)\,\Delta x\,\Delta y \approx P(x < X \le x + \Delta x,\ y < Y \le y + \Delta y)$.
+</Definition>
+
+<Definition term="Marginal and conditional densities">
+The marginal densities are $f_X(x) = \int f(x, y)\,dy$ and $f_Y(y) = \int f(x, y)\,dx$, integrating over the support only. For $f_X(x) > 0$ the conditional density of $Y$ given $X = x$ is
+$$f_{Y \mid X}(y \mid x) = \frac{f(x, y)}{f_X(x)},$$
+a genuine density in $y$, with conditional mean $E[Y \mid X = x] = \int y\, f_{Y \mid X}(y \mid x)\,dy$.
+</Definition>
+
+<Theorem name="Expectation of a function of two continuous random variables">
+For any function $g$ with $\iint \lvert g \rvert f\,dA < \infty$,
+$$E[g(X, Y)] = \iint_{\mathbb{R}^2} g(x, y)\, f(x, y)\,dA.$$
+The joint CDF $F(x, y) = P(X \le x, Y \le y)$ determines $f$ through $f = \partial^2 F / \partial x\,\partial y$.
+</Theorem>
+
+<KeyIdea>Every joint-density question is a double integral of $f$ over the right region; the work is in drawing the support and setting the limits, not in the integration.</KeyIdea>
+
+## How to solve these
+
+1. **Sketch the support.** Write down where $f > 0$: a rectangle, a triangle such as $0 < x < y$, a disc. Most errors come from ignoring it.
+2. **Shade the event.** Draw the curve where the inequality becomes an equality ($y = x$, $x + y = 1$) and shade the part of the support where the event holds.
+3. **Choose the order and set limits.** For $dy\,dx$: the outer limits are the extreme $x$ values of the shaded region; for each fixed $x$, the inner limits run from the lower boundary curve to the upper one. If one order needs two pieces, try the other.
+4. **For a marginal**, integrate out the other variable over the support at that fixed value, and state where the marginal is positive. Check it integrates to 1.
+5. **For a conditional**, divide the joint density by the marginal of the variable you condition on; the result has the same support slice and integrates to 1 in the remaining variable.
+
+## Worked examples
+
+<WorkedExample title="Finding the constant, a region probability and a marginal">
+Two normalized calibration offsets $(X, Y)$ have joint density $f(x, y) = c\,(x + 2y)$ on the unit square $0 < x < 1$, $0 < y < 1$. Find $c$, $P(X > Y)$, the marginal of $X$, and $E[Y \mid X = x]$.
+
+<Solution>
+**Constant.** $\int_0^1\!\int_0^1 (x + 2y)\,dy\,dx = \int_0^1 (x + 1)\,dx = \tfrac32$, so $c = \tfrac23$.
+
+**Region.** $X > Y$ is the triangle below the diagonal: $0 < y < x$, $0 < x < 1$.
+$$P(X > Y) = \frac23 \int_0^1 \int_0^x (x + 2y)\,dy\,dx = \frac23 \int_0^1 (x^2 + x^2)\,dx = \frac23 \cdot \frac23 = \frac49.$$
+**Marginal.** $f_X(x) = \tfrac23 \int_0^1 (x + 2y)\,dy = \tfrac23 (x + 1)$ for $0 < x < 1$; it integrates to $\tfrac23 \cdot \tfrac32 = 1$.
+
+**Conditional mean.** $f_{Y \mid X}(y \mid x) = \dfrac{x + 2y}{x + 1}$ for $0 < y < 1$, so
+$$E[Y \mid X = x] = \frac{1}{x + 1}\int_0^1 y(x + 2y)\,dy = \frac{x/2 + 2/3}{x + 1} = \frac{3x + 4}{6(x + 1)}.$$
+At $x = 0$ this is $\tfrac23$, at $x = 1$ it is $\tfrac{7}{12}$: the conditional mean of $Y$ drifts down as $X$ grows, so $X$ and $Y$ are dependent.
+</Solution>
+</WorkedExample>
+
+<WorkedExample title="Two component lifetimes in a cold-standby system">
+A controller has a main power module and a cold spare that switches in when the main one dies. Let $X$ be the time (years) of the first failure and $Y$ the time the spare also fails. With both modules exponential with rate $\lambda = 0.5$ per year, the joint density is
+$$f(x, y) = \lambda^2 e^{-\lambda y} = 0.25\,e^{-0.5 y}, \qquad 0 < x < y.$$
+Find both marginals, the conditional density of $X$ given $Y = y$, and $P(Y \le 4)$.
+
+<Solution>
+The support is the wedge above the diagonal, $0 < x < y$. For a fixed $x$, $y$ runs from $x$ to $\infty$; for a fixed $y$, $x$ runs from $0$ to $y$.
+
+$$f_X(x) = \int_x^\infty 0.25\,e^{-0.5y}\,dy = 0.5\,e^{-0.5x}, \qquad x > 0,$$
+the exponential lifetime of the main module, as it should be.
+$$f_Y(y) = \int_0^y 0.25\,e^{-0.5y}\,dx = 0.25\,y\,e^{-0.5y}, \qquad y > 0,$$
+a gamma density with shape 2: the system life is the sum of two exponential lives.
+
+Conditional: $f_{X \mid Y}(x \mid y) = \dfrac{0.25\,e^{-0.5y}}{0.25\,y\,e^{-0.5y}} = \dfrac1y$ for $0 < x < y$. Knowing the system died at time $y$, the switchover time is **uniform** on $(0, y)$.
+
+System failure within 4 years, by parts:
+$$P(Y \le 4) = \int_0^4 0.25\,y\,e^{-0.5y}\,dy = 1 - e^{-2}(1 + 2) = 1 - 3e^{-2} \approx 0.5940.$$
+</Solution>
+</WorkedExample>
+
+<WorkedExample title="Uniform on a triangle: where the limits come from">
+A test fixture places a probe at a point $(X, Y)$ uniformly distributed on the triangle $0 < y < x < 2$ (millimetres). Find the density, $P(X + Y < 2)$, and the marginal of $Y$.
+
+<Solution>
+The triangle has area $\tfrac12 \cdot 2 \cdot 2 = 2$, so $f(x, y) = \tfrac12$ on it.
+
+The event $x + y < 2$ cuts the triangle along the line $y = 2 - x$. For a fixed $y$ in $(0, 1)$, $x$ runs from $y$ (the diagonal) to $2 - y$; for $y \ge 1$ there is nothing left. Using $dx$ inside:
+$$P(X + Y < 2) = \int_0^1 \int_y^{2 - y} \tfrac12\,dx\,dy = \int_0^1 (1 - y)\,dy = \tfrac12.$$
+(Doing it with $dy$ inside would need two pieces, split at $x = 1$.)
+
+Marginal of $Y$: for $0 < y < 2$, $f_Y(y) = \int_y^2 \tfrac12\,dx = \tfrac{2 - y}{2}$. Not uniform, even though the joint density is: a uniform joint density on a non-rectangular region gives non-uniform marginals.
+</Solution>
+</WorkedExample>
+
+<Callout kind="ee" title="Joint densities in reliability and in signal space">
+Reliability engineers model the failure times of interacting parts (a primary and its standby, two chips sharing one heat sink) with joint densities exactly like the standby example, and the system life is then a double integral over a region such as $\lbrace \max(x, y) \le t \rbrace$. In digital communications the received point of a QPSK or QAM symbol is a pair $(I, Q)$ with a joint density centred on the transmitted constellation point; the symbol error probability is the double integral of that density over the region outside the correct decision cell. Monte Carlo tolerance analysis samples component values from a joint density and counts how many land in the failing region, which is the same double integral estimated by dots.
+</Callout>
+
+<Callout kind="tip" title="Scale invariance and quick sanity checks">
+For a density that depends on $x/a$ and $y/a$ only (such as $c(x + y)$ on the square $[0, a]^2$), probabilities of regions defined by the same shapes do not depend on $a$: compute on the unit square and you are done. Two further checks catch most errors: every marginal you derive must integrate to 1, and every conditional density must integrate to 1 over its slice. If $f(x, y)$ has a non-rectangular support, the limits of the inner integral **must** depend on the outer variable; constant limits on a triangle are always wrong.
+</Callout>
+
+<Callout kind="warning">
+- Integrating over the whole square when the support is a triangle; the limits must follow the support.
+- Writing a marginal without its range, such as "$f_Y(y) = 0.25 y e^{-0.5y}$" without "$y > 0$".
+- Leaving the other variable in a marginal: after $\int \cdot\,dy$, no $y$ may remain, but on a non-rectangular support $x$ appears in the limits.
+- Dividing by the wrong marginal in a conditional density: $f_{Y \mid X}$ divides by $f_X(x)$.
+- Treating $f(x, y)$ as a probability; it can exceed 1 and only its volume over a region is a probability.
+</Callout>
+
+## Further reading
+
+- J. Orloff and J. Bloom, [*Joint Distributions, Independence*, Class 7 reading](https://dspace.mit.edu/bitstream/handle/1721.1/153490/18-05-spring-2014/contents/readings/MIT18_05S14_Reading7a.pdf), MIT OCW 18.05: joint densities, probabilities as double integrals over regions, marginals and the joint CDF.
+- Penn State STAT 414, [20.1 Two Continuous Random Variables](https://online.stat.psu.edu/stat414/book/export/html/726): validity checks, $P(Y < X)$ over a triangle, and marginals on the unit square.
+- Penn State STAT 414, [Lesson 20: Distributions of Two Continuous Random Variables](https://online.stat.psu.edu/stat414/book/export/html/933): conditional densities, conditional means and variances worked on triangular supports.

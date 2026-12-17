@@ -1,9 +1,138 @@
 ---
 id: probstats.poisson-distribution
 title: The Poisson distribution and the Poisson process
-status: planned
+status: ready
 prerequisites:
   - probstats.binomial-distribution
   - calc2.taylor-maclaurin
-estMinutes: 25
+estMinutes: 50
+description: Count rare, independent events in a fixed time, length or area, derive the Poisson as a limit of the binomial, prove that its mean and variance are both lambda with the exponential series, and apply it to packet arrivals, wafer defects and shot noise.
+flags: [important-ee]
+summary:
+  - label: Poisson PMF
+    tex: 'P(X = k) = \frac{e^{-\lambda}\lambda^k}{k!},\quad k = 0, 1, 2, \dots'
+  - label: Mean and variance
+    tex: 'E[X] = \operatorname{Var}(X) = \lambda,\qquad \sigma = \sqrt{\lambda}'
+  - label: Poisson process (rate scales with time or area)
+    tex: 'N(t) \sim \text{Poisson}(\lambda t),\qquad \lambda = \text{rate} \times \text{exposure}'
+  - label: Limit of the binomial
+    tex: '\binom{n}{k}p^k(1-p)^{n-k} \to \frac{e^{-\lambda}\lambda^k}{k!}\ \text{ as } n\to\infty,\ np = \lambda'
+  - label: No events
+    tex: 'P(X = 0) = e^{-\lambda}\quad(\text{die yield } Y = e^{-DA})'
+  - label: MGF
+    tex: 'M(t) = e^{\lambda(e^t - 1)}'
+  - label: Sum of independent Poissons
+    tex: 'X_1 + X_2 \sim \text{Poisson}(\lambda_1 + \lambda_2)'
 ---
+
+## The idea: counting rare events
+
+Packets reach a router, photons reach a photodiode, alpha particles flip bits in a DRAM, and particles land on a wafer and kill die. All of these are **counts of events that happen at random times or places**. There are many chances for an event, each chance is tiny, and the events do not influence one another. You never know the number of "trials", only the average rate.
+
+Chop a one-second window into $n$ tiny slots. Each slot holds an event with probability $p = \lambda/n$ and no slot holds two. The count is then $\text{Bin}(n, \lambda/n)$. Now make the slots infinitely fine:
+$$\binom{n}{k}\left(\frac{\lambda}{n}\right)^k\left(1 - \frac{\lambda}{n}\right)^{n-k} = \underbrace{\frac{n(n-1)\cdots(n-k+1)}{n^k}}_{\to\,1}\cdot\frac{\lambda^k}{k!}\cdot\underbrace{\left(1 - \frac{\lambda}{n}\right)^{n}}_{\to\,e^{-\lambda}}\cdot\underbrace{\left(1 - \frac{\lambda}{n}\right)^{-k}}_{\to\,1} \longrightarrow \frac{e^{-\lambda}\lambda^k}{k!}.$$
+Only the average count $\lambda = np$ survives the limit.
+
+<DiscreteDistribution family="poisson" />
+
+Slide $\lambda$ in the widget. For small $\lambda$ the PMF is a steep staircase down from $k = 0$. As $\lambda$ grows, the hump moves right, spreads like $\sqrt{\lambda}$, and starts to look like a bell curve. That is why a Poisson count with large $\lambda$ can be treated as approximately normal.
+
+<Definition term="Poisson random variable">
+$X \sim \text{Poisson}(\lambda)$ with $\lambda > 0$ if
+$$P(X = k) = \frac{e^{-\lambda}\lambda^k}{k!}, \qquad k = 0, 1, 2, \dots$$
+The probabilities sum to 1 because $\sum_{k \ge 0} \lambda^k/k! = e^{\lambda}$, the Maclaurin series of the exponential.
+</Definition>
+
+<Definition term="Poisson process">
+Events occur in time (or along a length, or over an area) at rate $\lambda$ per unit, with
+1. counts in non-overlapping intervals independent,
+2. the probability of one event in a short interval of length $h$ about $\lambda h$, and
+3. the probability of two or more events in that interval negligible compared with $h$.
+
+Then the number of events $N(t)$ in any interval of length $t$ is $\text{Poisson}(\lambda t)$.
+</Definition>
+
+The parameter is always **rate times exposure**. That can be 4 packets per ms times 2.5 ms, 0.3 defects per cm² times a 2 cm² die, or 1 upset per $10^9$ bit-hours times the memory size times the mission time. Get the units right and the rest is the PMF.
+
+<Theorem name="Mean and variance of the Poisson">
+If $X \sim \text{Poisson}(\lambda)$, then $E[X] = \lambda$ and $\operatorname{Var}(X) = \lambda$.
+</Theorem>
+
+**Proof with the exponential series.** The $k = 0$ term of $\sum k\,P(X = k)$ is zero, and $k/k! = 1/(k-1)!$, so
+$$E[X] = e^{-\lambda}\sum_{k=1}^\infty \frac{\lambda^k}{(k-1)!} = \lambda e^{-\lambda}\sum_{j=0}^\infty \frac{\lambda^j}{j!} = \lambda e^{-\lambda}e^{\lambda} = \lambda.$$
+In the same way $E[X(X-1)] = \lambda^2 e^{-\lambda}\sum_{j \ge 0}\lambda^j/j! = \lambda^2$, so $\operatorname{Var}(X) = \lambda^2 + \lambda - \lambda^2 = \lambda$. The MGF gives both at once: $M(t) = \sum e^{tk}e^{-\lambda}\lambda^k/k! = e^{\lambda(e^t - 1)}$, with $M^{\prime}(0) = \lambda$ and $M^{\prime\prime}(0) = \lambda^2 + \lambda$.
+
+<KeyIdea>A Poisson count is set by one number, rate times exposure, and its variance equals its mean, so its relative spread $1/\sqrt{\lambda}$ shrinks as you count more events.</KeyIdea>
+
+## How to solve these
+
+1. **Check the model.** Events are rare and independent, and you know a rate, not a number of trials. Or you have a binomial with large $n$ and small $p$ (a common rule of thumb is $n \ge 20$ with $p \le 0.05$).
+2. **Scale the rate to the window**: $\lambda = \text{rate} \times \text{length of time, length or area}$, with the units cancelling.
+3. **Use the complement** for "at least one" and "more than": $P(X \ge 1) = 1 - e^{-\lambda}$, and $P(X > c) = 1 - \text{poisscdf}(c, \lambda)$.
+4. **Combine and split.** Independent Poisson streams add their rates. Each event, kept independently with probability $q$, leaves a Poisson stream with rate $q\lambda$ (thinning).
+5. **Sanity check**: the most likely count is $\lfloor \lambda \rfloor$, and nearly all the mass lies within $\lambda \pm 3\sqrt{\lambda}$.
+
+## Worked examples
+
+<WorkedExample title="Bit errors on a long frame: the binomial limit">
+A serial link has bit error probability $3\times10^{-5}$, and errors are independent. A block of $10^5$ bits is protected by a code that corrects a single error. Find the probability that the block has at least 2 errors (an uncorrectable block), with the Poisson approximation, and compare with the exact binomial.
+
+<Solution>
+$\lambda = np = 10^5 \cdot 3\times10^{-5} = 3$.
+$$P(X \ge 2) = 1 - e^{-3}(1 + 3) = 1 - 4e^{-3} \approx 1 - 0.1991 = 0.8009.$$
+The exact binomial gives $1 - \text{binomcdf}(1, 10^5, 3\times10^{-5}) \approx 0.8009$ as well. The two agree to about $5\times10^{-6}$, since $p$ is tiny. The design conclusion is clear: with 3 errors expected per block, single-error correction is hopeless. The block has to be shorter or the code stronger.
+</Solution>
+</WorkedExample>
+
+<WorkedExample title="Defects per wafer area and die yield">
+A process deposits killer defects at random with density $D = 0.5$ defects/cm². A die has area $A = 0.8$ cm², and a die is good only if it has no killer defect. Find the die yield, and the expected number of good die on a wafer with 200 die sites.
+
+<Solution>
+The defect count on one die is $\text{Poisson}(\lambda)$ with $\lambda = DA = 0.5 \times 0.8 = 0.4$:
+$$Y = P(X = 0) = e^{-0.4} \approx 0.6703.$$
+By linearity, the expected number of good die is $200 \times 0.6703 \approx 134.1$. This is the classical Poisson yield model $Y = e^{-DA}$. Halving the die area raises the yield to $e^{-0.2} \approx 0.819$. That is why yield falls off so quickly for very large chips.
+</Solution>
+</WorkedExample>
+
+<WorkedExample title="Mean and variance from the MGF (calculus)">
+Starting from the PMF, derive the MGF of $X \sim \text{Poisson}(\lambda)$ and differentiate it to find $E[X]$ and $\operatorname{Var}(X)$.
+
+<Solution>
+$$M(t) = \sum_{k=0}^\infty e^{tk}\frac{e^{-\lambda}\lambda^k}{k!} = e^{-\lambda}\sum_{k=0}^\infty \frac{(\lambda e^t)^k}{k!} = e^{-\lambda}e^{\lambda e^t} = e^{\lambda(e^t - 1)}.$$
+By the chain rule, $M^{\prime}(t) = \lambda e^t M(t)$, so $E[X] = M^{\prime}(0) = \lambda$. By the product rule,
+$$M^{\prime\prime}(t) = \lambda e^t M(t) + (\lambda e^t)^2 M(t), \qquad E[X^2] = M^{\prime\prime}(0) = \lambda + \lambda^2.$$
+So $\operatorname{Var}(X) = \lambda + \lambda^2 - \lambda^2 = \lambda$. Taking $\ln M(t) = \lambda(e^t - 1)$ shows another fact. The MGF of a sum of independent Poissons is the product $e^{(\lambda_1 + \lambda_2)(e^t - 1)}$, which is again Poisson.
+</Solution>
+</WorkedExample>
+
+<WorkedExample title="Packet bursts at a router buffer">
+Packets arrive at a switch port as a Poisson process with rate 300 packets/s. The port can absorb at most 5 packets in any 10 ms window without dropping. Find the probability that a given 10 ms window overflows.
+
+<Solution>
+Scale the rate to the window: $\lambda = 300\ \text{s}^{-1} \times 0.010\ \text{s} = 3$.
+$$P(X > 5) = 1 - \sum_{k=0}^{5}\frac{e^{-3}3^k}{k!} = 1 - e^{-3}\left(1 + 3 + 4.5 + 4.5 + 3.375 + 2.025\right) = 1 - 18.4e^{-3} \approx 0.0839.$$
+About 1 window in 12 overflows, even though the average load is only 3 packets per window. Buffers must be sized for the tail of the distribution, not for its mean.
+</Solution>
+</WorkedExample>
+
+<Callout kind="ee" title="Shot noise and photon counting">
+Current in a photodiode or across a pn junction is carried by discrete electrons that cross at random, so the number crossing in time $T$ is Poisson with mean $\bar N = IT/q$. Because $\operatorname{Var}(N) = \bar N$, the current fluctuates. Turned into a power spectral density, this gives the **shot noise** formula $\overline{i_n^2} = 2qI\,\Delta f$. A photon-counting receiver that expects $\bar N$ photons per bit has $\text{SNR} = \bar N/\sqrt{\bar N} = \sqrt{\bar N}$. In the quantum limit, a "0" sent as no light is misread only if a "1" yields zero photons, which happens with probability $e^{-\bar N}$. A BER of $10^{-9}$ therefore needs about 21 photons per bit. The same Poisson counting runs through packet arrival models in queueing (M/M/1), soft-error rates in memories, and defect-limited yield.
+</Callout>
+
+<Callout kind="tip" title="Variance-to-mean ratio as a model check">
+For real count data, compare the sample variance with the sample mean. A Poisson model needs the ratio (the index of dispersion) to be near 1. A ratio well above 1 means overdispersion: defects that cluster on a wafer, or traffic that arrives in bursts. In that case use a negative binomial or a compound model; a plain Poisson will understate the tail probabilities. A ratio well below 1 means the events are more regular than random, as in a paced transmitter. A second quick check is scaling: double the window and both the mean and the variance should double.
+</Callout>
+
+<Callout kind="warning">
+- Forgetting to scale the rate: 120 packets per second in a 25 ms window is $\lambda = 3$, not 120.
+- Using $\sigma = \lambda$ instead of $\sigma = \sqrt{\lambda}$.
+- Off-by-one errors in tails: $P(X > 5) = 1 - P(X \le 5)$, and $P(X \ge 5) = 1 - P(X \le 4)$.
+- Applying the Poisson approximation when $p$ is not small (for example $n = 20$, $p = 0.4$); the binomial variance $np(1-p)$ is then far from $np$.
+- Assuming a Poisson model for clustered or bursty events whose variance is much larger than the mean.
+</Callout>
+
+## Further reading
+
+- Penn State STAT 414, [Lesson 12: The Poisson Distribution](https://online.stat.psu.edu/stat414/book/export/html/678): the three Poisson-process assumptions, the derivation as a limit of the binomial, the MGF and the rule of thumb for when the Poisson approximates the binomial.
+- NIST/SEMATECH e-Handbook of Statistical Methods, [1.3.6.6.19 Poisson Distribution](https://itl.nist.gov/div898/handbook/eda/section3/eda366j.htm): PMF and CDF plots for several $\lambda$, mean, mode, skewness $1/\sqrt{\lambda}$, and the sample mean as the maximum likelihood estimate.
+- J. Orloff and J. Bloom, [*Discrete Random Variables*, Class 4 reading](https://ocw.mit.edu/courses/18-05-introduction-to-probability-and-statistics-spring-2022/mit18_05_s22_class04-prep-a.pdf), MIT OCW 18.05: the standard discrete families side by side, including the Poisson.

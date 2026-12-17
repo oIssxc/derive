@@ -1,8 +1,158 @@
 ---
 id: probstats.point-estimation
 title: "Point estimation: bias, variance and MSE"
-status: planned
+status: ready
 prerequisites:
   - probstats.sampling-distributions
-estMinutes: 25
+estMinutes: 45
+description: Treat an estimator as a random variable and judge it by its bias, its variance and their combination, the mean squared error, including the proof that the sample variance with n - 1 is unbiased.
+summary:
+  - label: Bias of an estimator
+    tex: '\operatorname{bias}(\hat\theta) = E[\hat\theta] - \theta'
+  - label: Mean squared error
+    tex: '\operatorname{MSE}(\hat\theta) = E\big[(\hat\theta - \theta)^2\big] = \operatorname{Var}(\hat\theta) + \operatorname{bias}(\hat\theta)^2'
+  - label: Sample mean
+    tex: 'E[\bar X] = \mu,\qquad \operatorname{Var}(\bar X) = \frac{\sigma^2}{n},\qquad \operatorname{SE}(\bar X) = \frac{\sigma}{\sqrt n}'
+  - label: Sample variance is unbiased
+    tex: 'S^2 = \frac{1}{n - 1}\sum_{i=1}^n (X_i - \bar X)^2,\qquad E[S^2] = \sigma^2'
+  - label: Relative efficiency of two unbiased estimators
+    tex: '\operatorname{eff}(\hat\theta_1, \hat\theta_2) = \frac{\operatorname{Var}(\hat\theta_2)}{\operatorname{Var}(\hat\theta_1)}'
+  - label: Consistency (sufficient condition)
+    tex: '\operatorname{MSE}(\hat\theta_n) \to 0 \;\Rightarrow\; \hat\theta_n \to \theta \text{ in probability}'
 ---
+
+## The idea: an estimator is a random variable
+
+You test eight power supplies until they fail and average the lifetimes to estimate the mean time to failure. Test eight different supplies and you get a different average. The number you report, the **estimate**, is one draw from a distribution: the sampling distribution of the **estimator**, the rule that turns data into a number.
+
+So "is this a good estimator?" is a question about that distribution, and the picture is a dartboard with the true value $\theta$ at the bullseye:
+
+- **Bias** is how far the centre of the cloud of darts sits from the bullseye: $E[\hat\theta] - \theta$.
+- **Variance** is how spread out the cloud is: $\operatorname{Var}(\hat\theta)$.
+- **Mean squared error** is the average squared distance of a dart from the bullseye, and it is exactly variance plus bias squared.
+
+A tight cloud a little off-centre can beat a wide cloud centred on the target. Unbiasedness is a virtue, not a requirement; small MSE is what you actually want.
+
+<Definition term="Point estimator, estimate, standard error">
+A **point estimator** of a parameter $\theta$ is a statistic $\hat\theta = h(X_1, \dots, X_n)$, a function of the random sample; it is a random variable. Its value $h(x_1, \dots, x_n)$ for the observed data is the **estimate**. The standard deviation of $\hat\theta$ is its **standard error**, $\operatorname{SE}(\hat\theta) = \sqrt{\operatorname{Var}(\hat\theta)}$; replacing unknown parameters in it by estimates gives the estimated standard error.
+</Definition>
+
+<Definition term="Bias, unbiased, mean squared error">
+The **bias** of $\hat\theta$ is $E[\hat\theta] - \theta$. The estimator is **unbiased** if $E[\hat\theta] = \theta$ for every value of $\theta$. Its **mean squared error** is $\operatorname{MSE}(\hat\theta) = E\big[(\hat\theta - \theta)^2\big]$.
+</Definition>
+
+<Theorem name="Bias-variance decomposition">
+For any estimator with finite variance,
+$$\operatorname{MSE}(\hat\theta) = \operatorname{Var}(\hat\theta) + \big(\operatorname{bias}(\hat\theta)\big)^2.$$
+*Proof.* Write $\hat\theta - \theta = (\hat\theta - E\hat\theta) + (E\hat\theta - \theta)$ and square. The cross term has expectation $2(E\hat\theta - \theta)\,E[\hat\theta - E\hat\theta] = 0$, the first square has expectation $\operatorname{Var}(\hat\theta)$, and the second is the constant $\operatorname{bias}^2$.
+</Theorem>
+
+<Theorem name="The sample variance is unbiased">
+If $X_1, \dots, X_n$ are independent with common mean $\mu$ and variance $\sigma^2$, then $E[S^2] = \sigma^2$, where $S^2 = \frac{1}{n - 1}\sum (X_i - \bar X)^2$. Consequently $\hat\sigma^2 = \frac1n \sum (X_i - \bar X)^2$ has $E[\hat\sigma^2] = \frac{n - 1}{n}\sigma^2$ and bias $-\sigma^2/n$.
+</Theorem>
+
+**Efficiency** compares unbiased estimators: if both are unbiased, the one with the smaller variance is more efficient, and $\operatorname{Var}(\hat\theta_2)/\operatorname{Var}(\hat\theta_1)$ says how many times more data $\hat\theta_2$ would need to match $\hat\theta_1$. Among biased and unbiased estimators together, compare MSEs.
+
+**Consistency** is about large samples: $\hat\theta_n$ is consistent if $P(\lvert\hat\theta_n - \theta\rvert > \varepsilon) \to 0$ for every $\varepsilon > 0$. By Chebyshev's (Markov's) inequality, $P(\lvert\hat\theta_n - \theta\rvert > \varepsilon) \le \operatorname{MSE}/\varepsilon^2$, so an MSE that goes to zero is enough. $\bar X$ is consistent for $\mu$ because $\operatorname{MSE}(\bar X) = \sigma^2/n \to 0$.
+
+<KeyIdea>Judge an estimator by its whole sampling distribution: where it is centred (bias), how wide it is (variance), and the single number that combines them, $\text{MSE} = \text{variance} + \text{bias}^2$.</KeyIdea>
+
+## How to analyse an estimator
+
+1. **Write it as a function of the $X_i$**, not of the data values: $\hat\theta = 2\bar X$, $\hat\theta = \max X_i$, $\hat\sigma^2 = \frac1n\sum X_i^2$.
+2. **Find $E[\hat\theta]$** with linearity for sums and averages, or from the density of the statistic (for a maximum or minimum, differentiate its CDF and integrate).
+3. **Find $\operatorname{Var}(\hat\theta)$**: for independent $X_i$, $\operatorname{Var}(\sum a_i X_i) = \sum a_i^2 \operatorname{Var}(X_i)$; otherwise use $E[\hat\theta^2] - (E\hat\theta)^2$.
+4. **Combine**: bias, MSE $=$ Var $+$ bias$^2$, and if both candidates are unbiased, the ratio of variances.
+5. **Check consistency**: does the MSE go to 0 as $n \to \infty$?
+
+## Worked examples
+
+<WorkedExample title="Proof that S² is unbiased, and the bias of dividing by n">
+Prove $E[S^2] = \sigma^2$ for independent $X_1, \dots, X_n$ with mean $\mu$ and variance $\sigma^2$, and find the bias of $\hat\sigma^2 = \frac1n\sum (X_i - \bar X)^2$ for $n = 10$, $\sigma^2 = 4$.
+
+<Solution>
+**Algebra first.** Expanding the square and using $\sum X_i = n\bar X$,
+$$\sum_{i=1}^n (X_i - \bar X)^2 = \sum X_i^2 - 2\bar X \sum X_i + n\bar X^2 = \sum X_i^2 - n\bar X^2.$$
+
+**Two second moments.** From $\operatorname{Var}(Y) = E[Y^2] - (E Y)^2$:
+$$E[X_i^2] = \sigma^2 + \mu^2, \qquad E[\bar X^2] = \operatorname{Var}(\bar X) + \mu^2 = \frac{\sigma^2}{n} + \mu^2.$$
+
+**Take expectations.**
+$$E\Big[\sum (X_i - \bar X)^2\Big] = n(\sigma^2 + \mu^2) - n\Big(\frac{\sigma^2}{n} + \mu^2\Big) = (n - 1)\sigma^2.$$
+Dividing by $n - 1$ gives $E[S^2] = \sigma^2$. Notice that normality was never used: the result holds for any distribution with a finite variance.
+
+Why does $n$ undershoot? The deviations are measured from $\bar X$, which is pulled toward the data, so $\sum (X_i - \bar X)^2 \le \sum (X_i - \mu)^2$: one "degree of freedom" is used up estimating the centre.
+
+**The biased version.** $E[\hat\sigma^2] = \frac{n - 1}{n}\sigma^2$, so the bias is $-\sigma^2/n = -4/10 = -0.4$: on average it reports 3.6 instead of 4. The bias shrinks like $1/n$, so $\hat\sigma^2$ is still consistent.
+</Solution>
+</WorkedExample>
+
+<WorkedExample title="Estimating mean time to failure: the average beats n times the first failure">
+Lifetimes of a power-supply model are exponential with unknown mean $\theta$ (hours). With $n$ units on test you could estimate $\theta$ by the sample mean $\bar X$, or, to finish the test early, by $n\,X_{(1)}$ where $X_{(1)} = \min X_i$ is the first failure. Show both are unbiased and find the efficiency of $\bar X$ relative to $n X_{(1)}$.
+
+<Solution>
+**Sample mean.** $E[\bar X] = \theta$ and $\operatorname{Var}(\bar X) = \theta^2/n$, since an exponential with mean $\theta$ has variance $\theta^2$.
+
+**First failure.** By independence, $P(X_{(1)} > t) = \big(e^{-t/\theta}\big)^n = e^{-nt/\theta}$, so $X_{(1)}$ is exponential with mean $\theta/n$. Using $E[Y] = \int_0^\infty P(Y > t)\,dt$ for a nonnegative variable:
+$$E[X_{(1)}] = \int_0^\infty e^{-nt/\theta}\,dt = \frac{\theta}{n}, \qquad E[n X_{(1)}] = \theta.$$
+Its variance is $n^2 \cdot (\theta/n)^2 = \theta^2$.
+
+**Efficiency.**
+$$\frac{\operatorname{Var}(n X_{(1)})}{\operatorname{Var}(\bar X)} = \frac{\theta^2}{\theta^2/n} = n.$$
+With 8 units, the average is 8 times as efficient: the first-failure estimator would need 64 units on test to match the precision of the average of 8. Even worse, $\operatorname{Var}(n X_{(1)}) = \theta^2$ does not shrink as $n$ grows, so $n X_{(1)}$ is unbiased but **not consistent**.
+</Solution>
+</WorkedExample>
+
+<WorkedExample title="Estimating a noise variance when the mean is known to be zero">
+An amplifier's output with its input shorted is zero-mean noise. Ten samples (microvolts) are
+$-3,\ 5,\ 1,\ -4,\ 2,\ 0,\ -2,\ 4,\ -1,\ 3$. Estimate the noise power $\sigma^2$ two ways and say which estimator to prefer.
+
+<Solution>
+$\sum x_i = 5$, $\bar x = 0.5$, and $\sum x_i^2 = 9 + 25 + 1 + 16 + 4 + 0 + 4 + 16 + 1 + 9 = 85$.
+
+**Using the known mean.** $\hat\sigma_0^2 = \frac1n \sum X_i^2$ is unbiased because $E[X_i^2] = \sigma^2$ when $\mu = 0$:
+$$\hat\sigma_0^2 = \frac{85}{10} = 8.5\ \mu\text{V}^2.$$
+**Ignoring it.** $s^2 = \dfrac{\sum x_i^2 - n\bar x^2}{n - 1} = \dfrac{85 - 2.5}{9} \approx 9.17\ \mu\text{V}^2$.
+
+Both are unbiased. For normal noise, $\operatorname{Var}(\hat\sigma_0^2) = 2\sigma^4/n$ (use $E[X^4] = 3\sigma^4$) while $\operatorname{Var}(S^2) = 2\sigma^4/(n - 1)$, so the known-mean estimator is more efficient by the factor $n/(n - 1) = 10/9$: knowing the mean is worth one extra sample. Prefer $\hat\sigma_0^2 = 8.5\ \mu\text{V}^2$, an RMS noise of about $2.92\ \mu$V.
+</Solution>
+</WorkedExample>
+
+<WorkedExample title="A biased estimator with smaller MSE">
+A trigger delay is uniform on $(0, \theta)$ with $\theta$ unknown. From $n = 10$ delays compare (a) $\hat\theta_1 = 2\bar X$, (b) the largest delay $M = \max X_i$, and (c) $\hat\theta_2 = \frac{n + 1}{n} M$.
+
+<Solution>
+**(a)** $E[X] = \theta/2$ and $\operatorname{Var}(X) = \theta^2/12$, so $2\bar X$ is unbiased with $\operatorname{Var}(2\bar X) = 4 \cdot \frac{\theta^2}{12 n} = \frac{\theta^2}{3n} = \frac{\theta^2}{30}$.
+
+**(b)** $P(M \le m) = (m/\theta)^n$, so $f_M(m) = n m^{n - 1}/\theta^n$ on $(0, \theta)$ and
+$$E[M] = \int_0^\theta m \cdot \frac{n m^{n - 1}}{\theta^n}\,dm = \frac{n}{n + 1}\theta, \qquad E[M^2] = \frac{n}{n + 2}\theta^2.$$
+So $M$ is biased low by $\theta/(n + 1)$ (it can never exceed $\theta$), with $\operatorname{Var}(M) = \frac{n\theta^2}{(n + 1)^2(n + 2)}$ and
+$$\operatorname{MSE}(M) = \frac{n\theta^2}{(n + 1)^2(n + 2)} + \frac{\theta^2}{(n + 1)^2} = \frac{2\theta^2}{(n + 1)(n + 2)} = \frac{\theta^2}{66}.$$
+**(c)** Rescaling removes the bias: $\operatorname{Var}(\hat\theta_2) = \frac{(n + 1)^2}{n^2}\operatorname{Var}(M) = \frac{\theta^2}{n(n + 2)} = \frac{\theta^2}{120}$.
+
+Ranking by MSE: $\theta^2/120 < \theta^2/66 < \theta^2/30$. The biased $M$ beats the unbiased $2\bar X$ by a factor of about 2, and the corrected maximum is 4 times as efficient as $2\bar X$. Its variance falls like $1/n^2$ rather than $1/n$.
+</Solution>
+</WorkedExample>
+
+<Callout kind="ee" title="Estimators inside every instrument">
+A digital multimeter that averages $n$ conversions is the estimator $\bar X$, and its datasheet "noise, RMS" figure improves by $\sqrt n$ because $\operatorname{SE}(\bar X) = \sigma/\sqrt n$. Noise-power and SNR meters estimate $\sigma^2$ from samples, and whether they divide by $n$ or $n - 1$ is the bias question above. Reliability engineers estimate a failure rate from a life test, and a calibration offset that is never subtracted is pure bias: averaging longer shrinks the variance but leaves the bias, so the MSE levels off at $\text{bias}^2$ no matter how long you average.
+</Callout>
+
+<Callout kind="tip" title="Unbiasedness does not survive nonlinear functions">
+$S^2$ is unbiased for $\sigma^2$, but $S$ is biased low for $\sigma$: by Jensen's inequality $E[S] \le \sqrt{E[S^2]} = \sigma$, with equality only if $S$ never varies. Likewise $\bar X$ is unbiased for an exponential mean $\theta$, but $1/\bar X$ overestimates the rate $1/\theta$ on average. Quick test for any claimed unbiased estimator: try $n = 1$ or a tiny case where you can compute $E[\hat\theta]$ by hand.
+</Callout>
+
+<Callout kind="warning">
+- Calling a single number biased. Bias belongs to the estimator (the rule), not to one estimate.
+- Dividing by $n$ and calling the result "the sample variance"; $S^2$ divides by $n - 1$, and calculators label the two differently.
+- Assuming an unbiased estimator is always best. Compare MSEs: a small bias can buy a large drop in variance.
+- Using $\operatorname{Var}(\bar X) = \sigma^2/n$ for correlated samples; the formula needs independence.
+- Assuming $g(\hat\theta)$ is unbiased for $g(\theta)$ because $\hat\theta$ is unbiased for $\theta$.
+- Confusing the standard deviation of the data, $\sigma$, with the standard error of the estimator, $\sigma/\sqrt n$.
+</Callout>
+
+## Further reading
+
+- Penn State STAT 415, [Lesson 1: Point Estimation](https://online.stat.psu.edu/stat415/lesson/1): definitions of estimator and bias, unbiased estimation, and the sample variance.
+- MIT OCW 18.05, [Class 10 slides: Introduction to Statistics; Maximum Likelihood Estimates](https://ocw.mit.edu/courses/18-05-introduction-to-probability-and-statistics-spring-2022/resources/mit18_05_s22_lec10_pdf/): estimators as random variables and the language of point estimation.
+- Hyebin Song, [STAT 415 notes: Point Estimation](https://hsong1.github.io/teachings/psu-sp21-stat415/2_Point%20Estimation.html) (Penn State): bias and MSE, relative efficiency, consistency and the Cramér-Rao bound, with Bernoulli, normal, uniform and Poisson examples.

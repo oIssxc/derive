@@ -1,0 +1,358 @@
+topic: probstats.law-large-numbers
+problems:
+  - id: probstats.law-large-numbers.p01
+    difficulty: 1
+    statement: 'A motor driver''s current draw $I$ is never negative and averages $2$ A, but its distribution is unknown. Give an upper bound on $P(I \ge 5\ \text{A})$.'
+    hints:
+      - >-
+        Only the mean is known and the variable is nonnegative: Markov's inequality.
+      - >-
+        $P(I \ge a) \le E[I]/a$ with $a = 5$.
+    steps:
+      - math: 'I \ge 0,\quad E[I] = 2\ \text{A}'
+        why: Markov needs a nonnegative variable and its mean, nothing else.
+        check: {type: value, expr: '2', value: '2'}
+      - math: 'P(I \ge 5) \le \frac{2}{5} = 0.4'
+        why: Markov's inequality with $a = 5$ A; the units cancel.
+        check: {type: value, expr: 'Rational(2, 5)', value: '0.4'}
+    answer: '$P(I \ge 5) \le 0.4$'
+    commonMistakes:
+      - >-
+        Writing $5/2$; that is larger than 1 and bounds nothing.
+      - >-
+        Claiming $P(I \ge 5) = 0.4$; Markov gives only an upper bound.
+    verify: {type: value, expr: 'Rational(2, 5)', value: '0.4'}
+
+  - id: probstats.law-large-numbers.p02
+    difficulty: 1
+    statement: 'A sensor''s output has mean $50$ mV and standard deviation $4$ mV, with unknown distribution. Bound the probability that a reading differs from $50$ mV by $10$ mV or more.'
+    hints:
+      - >-
+        Mean and variance known, distribution unknown: Chebyshev's inequality.
+      - >-
+        $P(\lvert X - \mu \rvert \ge k) \le \sigma^2/k^2$ with $\sigma^2 = 16$, $k = 10$.
+    steps:
+      - math: '\sigma^2 = 4^2 = 16\ \text{mV}^2'
+        why: Chebyshev uses the variance, the square of the standard deviation.
+        check: {type: value, expr: '4**2', value: '16'}
+      - math: 'P(\lvert X - 50 \rvert \ge 10) \le \frac{16}{100} = 0.16'
+        why: Chebyshev's inequality with $k = 10$ mV, which is $2.5$ standard deviations ($1/2.5^2 = 0.16$).
+        check: {type: value, expr: 'Rational(16, 100)', value: '0.16'}
+    answer: '$P(\lvert X - 50 \rvert \ge 10) \le 0.16$'
+    commonMistakes:
+      - >-
+        Using $\sigma/k = 0.4$ instead of $\sigma^2/k^2$.
+      - >-
+        Reading a normal table; nothing says the output is normal.
+    verify: {type: value, expr: 'Rational(16, 100)', value: '0.16'}
+
+  - id: probstats.law-large-numbers.p03
+    difficulty: 1
+    statement: 'For any distribution with finite variance, what fraction of the probability is guaranteed to lie within $3$ standard deviations of the mean? Compare with the exact fraction for a normal distribution.'
+    hints:
+      - >-
+        Chebyshev with $k = 3\sigma$ bounds the probability outside; take the complement.
+      - >-
+        Outside is at most $1/9$. For the normal, use $2\Phi(3) - 1$.
+    steps:
+      - math: 'P(\lvert X - \mu \rvert \ge 3\sigma) \le \frac{\sigma^2}{9\sigma^2} = \frac19'
+        why: Chebyshev's inequality with $k = 3\sigma$.
+        check: {type: value, expr: 'Rational(1, 9)', value: '1/9'}
+      - math: 'P(\lvert X - \mu \rvert < 3\sigma) \ge 1 - \frac19 = \frac89 \approx 0.889'
+        why: Complement rule.
+        check: {type: value, expr: '1 - Rational(1, 9)', value: '8/9'}
+      - math: '\text{normal: } 2\Phi(3) - 1 = 0.9973'
+        why: The empirical rule; the bound holds for every distribution, so it is weaker than the normal value.
+        check: {type: value, expr: '2*zcdf(3) - 1', value: '0.9973', tol: 0.00005}
+    answer: 'At least $8/9 \approx 0.889$; for a normal distribution, $0.9973$'
+    commonMistakes:
+      - >-
+        Answering $1/9$, the bound on the probability outside, instead of its complement.
+      - >-
+        Thinking Chebyshev contradicts the 99.7% rule; a lower bound of 88.9% is consistent with an actual 99.7%.
+    verify:
+      type: multi
+      parts:
+        - {type: value, expr: '1 - Rational(1, 9)', value: '8/9'}
+        - {type: value, expr: '2*zcdf(3) - 1', value: '0.9973', tol: 0.00005}
+
+  - id: probstats.law-large-numbers.p04
+    difficulty: 2
+    statement: 'A component''s lifetime (in years) has density $f(x) = e^{-x}$ for $x > 0$. Find its mean and variance by integration, use Chebyshev to bound $P(X \ge 3)$, and compute the exact value.'
+    hints:
+      - >-
+        $E[X] = \int_0^\infty x e^{-x}\,dx$, $E[X^2] = \int_0^\infty x^2 e^{-x}\,dx$. The event $X \ge 3$ is inside $\lvert X - \mu \rvert \ge 3 - \mu$.
+      - >-
+        $\mu = 1$ and $\sigma^2 = 1$, so $k = 2$.
+    steps:
+      - math: '\mu = \int_0^\infty x e^{-x}\,dx = 1'
+        why: Expected value; integrate by parts.
+        check: {type: improper, var: x, integrand: 'x*exp(-x)', lower: 0, upper: oo, value: '1'}
+      - math: 'E[X^2] = \int_0^\infty x^2 e^{-x}\,dx = 2,\qquad \sigma^2 = 2 - 1 = 1'
+        why: Shortcut variance formula.
+        check: {type: improper, var: x, integrand: 'x**2*exp(-x)', lower: 0, upper: oo, value: '2'}
+      - math: 'P(X \ge 3) \le P(\lvert X - 1 \rvert \ge 2) \le \frac{1}{4}'
+        why: The one-sided event is part of the two-sided one, so Chebyshev with $k = 2$ still bounds it.
+        check: {type: value, expr: 'Rational(1, 2**2)', value: '1/4'}
+      - math: 'P(X \ge 3) = \int_3^\infty e^{-x}\,dx = e^{-3} \approx 0.0498'
+        why: Integrate the density over the event; the bound is true but about five times too large.
+        check: {type: improper, var: x, integrand: 'exp(-x)', lower: 3, upper: oo, value: '0.0498', tol: 0.00005}
+    answer: '$\mu = 1$, $\sigma^2 = 1$; Chebyshev bound $0.25$; exact $e^{-3} \approx 0.0498$'
+    commonMistakes:
+      - >-
+        Using $k = 3$ (the threshold) instead of $k = 3 - \mu = 2$ (the distance from the mean).
+      - >-
+        Forgetting to subtract $\mu^2$ and using $\sigma^2 = 2$.
+    verify:
+      type: multi
+      parts:
+        - {type: improper, var: x, integrand: 'x*exp(-x)', lower: 0, upper: oo, value: '1'}
+        - {type: value, expr: 'Integral(x**2*exp(-x), (x, 0, oo)) - 1', value: '1'}
+        - {type: value, expr: 'Rational(1, 4)', value: '1/4'}
+        - {type: value, expr: 'exp(-3)', value: '0.0498', tol: 0.00005}
+
+  - id: probstats.law-large-numbers.p05
+    difficulty: 2
+    statement: 'A temperature probe has independent reading noise with standard deviation $0.2\ ^\circ\text{C}$ and unknown distribution. How many readings must be averaged to guarantee that the average is within $0.05\ ^\circ\text{C}$ of the true temperature with probability at least $0.96$?'
+    hints:
+      - >-
+        Chebyshev for the sample mean: $P(\lvert \bar{X}_n - \mu \rvert \ge \varepsilon) \le \sigma^2/(n\varepsilon^2)$. Set this at most $\delta = 0.04$.
+      - >-
+        $n \ge \sigma^2/(\varepsilon^2\delta) = 0.04/(0.0025 \cdot 0.04)$.
+    steps:
+      - math: '\operatorname{Var}(\bar{X}_n) = \frac{0.04}{n}'
+        why: Variance of the sample mean of independent readings, $\sigma^2/n$.
+        check: {type: value, expr: '0.2**2', value: '0.04', tol: 0.0000005}
+      - math: '\frac{0.04}{n(0.05)^2} \le 0.04'
+        why: Chebyshev's inequality applied to $\bar{X}_n$, with risk $\delta = 1 - 0.96$.
+        check: {type: value, expr: '1 - 0.96', value: '0.04', tol: 0.0000005}
+      - math: 'n \ge \frac{0.04}{0.0025 \times 0.04} = 400'
+        why: Solve for $n$; this guarantee holds for any noise distribution with this variance.
+        check: {type: value, expr: '0.2**2/(0.05**2*0.04)', value: '400', tol: 0.00005}
+    answer: '$n = 400$ readings'
+    commonMistakes:
+      - >-
+        Setting the bound equal to $0.96$ instead of $1 - 0.96$.
+      - >-
+        Using $\sigma = 0.2$ in place of $\sigma^2 = 0.04$.
+    verify: {type: value, expr: '0.2**2/(0.05**2*0.04)', value: '400', tol: 0.00005}
+
+  - id: probstats.law-large-numbers.p06
+    difficulty: 2
+    statement: 'A fab wants to estimate the yield $p$ of a new chip from a random sample, to within $0.02$ with probability at least $0.90$, without assuming anything about $p$. Use Chebyshev to find a sample size that guarantees this.'
+    hints:
+      - >-
+        The sample yield is the mean of indicators with variance $p(1 - p)$, which is at most $\tfrac14$.
+      - >-
+        $n \ge \dfrac{1}{4\varepsilon^2\delta}$ with $\varepsilon = 0.02$, $\delta = 0.10$.
+    steps:
+      - math: 'p(1 - p) \le \tfrac14'
+        why: The parabola $p(1 - p)$ peaks at $p = \tfrac12$; using the maximum makes the answer safe for any $p$.
+        check: {type: value, expr: 'Rational(1, 2)*(1 - Rational(1, 2))', value: '1/4'}
+      - math: 'P(\lvert \hat{P} - p \rvert \ge 0.02) \le \frac{1/4}{n(0.02)^2} \le 0.10'
+        why: Chebyshev's inequality for a sample proportion.
+        check: {type: value, expr: '0.02**2', value: '0.0004', tol: 0.0000005}
+      - math: 'n \ge \frac{1}{4(0.0004)(0.10)} = 6250'
+        why: Solve for $n$.
+        check: {type: value, expr: '1/(4*0.02**2*0.10)', value: '6250', tol: 0.0005}
+    answer: '$n = 6250$ chips'
+    commonMistakes:
+      - >-
+        Plugging in a guess such as $p = 0.9$ when the problem says nothing about $p$ is known.
+      - >-
+        Using $\varepsilon = 2$ (percent) in the formula instead of $0.02$.
+    verify: {type: value, expr: '1/(4*0.02**2*0.10)', value: '6250', tol: 0.0005}
+
+  - id: probstats.law-large-numbers.p07
+    difficulty: 2
+    statement: 'A normalized signal level $X$ has density $f(x) = 3x^2$ on $0 < x < 1$. Bound $P(X \ge 0.9)$ by Markov''s inequality and compute the exact probability. Then show that Chebyshev gives no information here.'
+    hints:
+      - >-
+        Markov needs only $E[X] = \int_0^1 3x^3\,dx$. For Chebyshev you also need $\operatorname{Var}(X)$, and the distance $0.9 - \mu$.
+      - >-
+        $E[X] = 3/4$ and $E[X^2] = 3/5$.
+    steps:
+      - math: 'E[X] = \int_0^1 3x^3\,dx = \frac34'
+        why: Expected value of a continuous random variable.
+        check: {type: definite, var: x, integrand: '3*x**3', lower: 0, upper: 1, value: '3/4'}
+      - math: 'P(X \ge 0.9) \le \frac{0.75}{0.9} = 0.8333'
+        why: Markov's inequality; $X$ is nonnegative.
+        check: {type: value, expr: '0.75/0.9', value: '0.8333', tol: 0.00005}
+      - math: 'P(X \ge 0.9) = \int_{0.9}^{1} 3x^2\,dx = 1 - 0.729 = 0.271'
+        why: Exact probability by integrating the density.
+        check: {type: definite, var: x, integrand: '3*x**2', lower: 0.9, upper: 1, value: '0.271', tol: 0.0000005}
+      - math: '\sigma^2 = \frac35 - \frac{9}{16} = \frac{3}{80},\qquad \frac{\sigma^2}{0.15^2} = \frac{0.0375}{0.0225} = 1.667 > 1'
+        why: Chebyshev with $k = 0.9 - 0.75 = 0.15$ gives a bound above 1, which says nothing; the threshold is less than one SD ($0.194$) from the mean.
+        check: {type: value, expr: '(Rational(3, 5) - Rational(9, 16))/Rational(15, 100)**2', value: '5/3'}
+    answer: 'Markov $\le 0.8333$; exact $0.271$; Chebyshev bound $1.667$ is useless'
+    commonMistakes:
+      - >-
+        Believing a bound must be close to the true value; both bounds here are valid and far off.
+      - >-
+        Using $k = 0.9$ in Chebyshev; $k$ is a distance from the mean.
+    verify:
+      type: multi
+      parts:
+        - {type: value, expr: 'Integral(3*x**3, (x, 0, 1))/0.9', value: '0.8333', tol: 0.00005}
+        - {type: definite, var: x, integrand: '3*x**2', lower: 0.9, upper: 1, value: '0.271', tol: 0.0000005}
+        - {type: value, expr: '(Rational(3, 5) - Rational(9, 16))/Rational(15, 100)**2', value: '5/3'}
+
+  - id: probstats.law-large-numbers.p08
+    difficulty: 2
+    statement: 'A signal passes through $50$ cascaded stages whose delays are independent, each with mean $2.0$ ns and standard deviation $0.3$ ns. Bound the probability that the total delay differs from $100$ ns by $5$ ns or more.'
+    hints:
+      - >-
+        Find the mean and variance of the total, then apply Chebyshev to it.
+      - >-
+        $\operatorname{Var}(T) = 50(0.3)^2$ because independent variances add.
+    steps:
+      - math: 'E[T] = 50(2.0) = 100\ \text{ns}'
+        why: Linearity of expectation.
+        check: {type: value, expr: '50*2.0', value: '100', tol: 0.00005}
+      - math: '\operatorname{Var}(T) = 50(0.09) = 4.5\ \text{ns}^2'
+        why: Variances of independent terms add.
+        check: {type: value, expr: '50*0.3**2', value: '4.5', tol: 0.00005}
+      - math: 'P(\lvert T - 100 \rvert \ge 5) \le \frac{4.5}{25} = 0.18'
+        why: Chebyshev's inequality for the total with $k = 5$ ns.
+        check: {type: value, expr: '50*0.3**2/5**2', value: '0.18', tol: 0.00005}
+    answer: '$P(\lvert T - 100 \rvert \ge 5) \le 0.18$'
+    commonMistakes:
+      - >-
+        Adding standard deviations, $50 \times 0.3 = 15$ ns, which makes the bound exceed 1.
+      - >-
+        Using the variance of one stage instead of the total.
+    verify: {type: value, expr: '50*0.3**2/5**2', value: '0.18', tol: 0.00005}
+
+  - id: probstats.law-large-numbers.p09
+    difficulty: 3
+    statement: 'An ADC''s noise has standard deviation $12$ mV. You want the average of $n$ readings to be within $2$ mV of the true value with probability at least $0.95$. (a) Find $n$ from Chebyshev (no assumption on the noise). (b) Find $n$ if the noise is Gaussian, so the average is exactly normal. (c) How many times more readings does the distribution-free guarantee cost?'
+    hints:
+      - >-
+        (a) $n \ge \sigma^2/(\varepsilon^2\delta)$. (b) Need $\varepsilon/(\sigma/\sqrt{n}) \ge z_{0.975}$.
+      - >-
+        (b) $n \ge (1.96 \times 12/2)^2$, then round up.
+    steps:
+      - math: 'n \ge \frac{144}{4 \times 0.05} = 720'
+        why: Chebyshev for the sample mean with $\varepsilon = 2$, $\delta = 0.05$.
+        check: {type: value, expr: '12**2/(2**2*0.05)', value: '720', tol: 0.0005}
+      - math: '\frac{2}{12/\sqrt{n}} \ge 1.96 \;\Rightarrow\; n \ge \left(\frac{1.96 \times 12}{2}\right)^2 = 138.3'
+        why: For Gaussian noise $\bar{X}_n \sim N(\mu, \sigma^2/n)$; a two-sided 95% band is $\pm 1.96$ standard errors.
+        check: {type: value, expr: '(zinv(0.975)*12/2)**2', value: '138.3', tol: 0.05}
+      - math: 'n = 139'
+        why: Round up the normal-theory size.
+        check: {type: value, expr: 'ceiling((zinv(0.975)*12/2)**2)', value: '139'}
+      - math: '\frac{720}{139} \approx 5.2'
+        why: The price of assuming nothing about the noise shape.
+        check: {type: value, expr: '720/139', value: '5.2', tol: 0.05}
+    answer: '(a) $720$; (b) $139$; (c) about $5.2$ times as many'
+    commonMistakes:
+      - >-
+        Using the one-sided $z_{0.95} = 1.645$ for a two-sided requirement.
+      - >-
+        Rounding 138.3 down to 138.
+    verify:
+      type: multi
+      parts:
+        - {type: value, expr: '12**2/(2**2*0.05)', value: '720', tol: 0.0005}
+        - {type: value, expr: 'ceiling((zinv(0.975)*12/2)**2)', value: '139'}
+        - {type: value, expr: '720/139', value: '5.2', tol: 0.05}
+
+  - id: probstats.law-large-numbers.p10
+    difficulty: 3
+    statement: 'A lifetime $X$ is exponential with rate $\lambda$, so $\mu = \sigma = 1/\lambda$. For $k > 0$, Chebyshev gives $P(X \ge \mu + k\sigma) \le 1/k^2$. Find the exact value of $P(X \ge \mu + k\sigma)$ as a formula, and evaluate both for $k = 2$.'
+    hints:
+      - >-
+        $\mu + k\sigma = (1 + k)/\lambda$. Integrate the density $\lambda e^{-\lambda x}$ from there to $\infty$.
+      - >-
+        The tail of an exponential is $P(X \ge t) = e^{-\lambda t}$.
+    steps:
+      - math: '\mu + k\sigma = \frac{1 + k}{\lambda}'
+        why: For an exponential the mean and standard deviation are both $1/\lambda$.
+        check: {type: equal, lhs: '1/lam + k/lam', rhs: '(1 + k)/lam', vars: [lam, k], domain: [0.5, 3]}
+      - math: 'P\!\left(X \ge \tfrac{1 + k}{\lambda}\right) = \int_{(1 + k)/\lambda}^{\infty} \lambda e^{-\lambda x}\,dx = e^{-(1 + k)}'
+        why: Integrate the density over the tail; $\lambda$ cancels, so the answer is the same for every rate.
+        check: {type: equal, lhs: 'Integral(lam*exp(-lam*x), (x, (1 + k)/lam, oo))', rhs: 'exp(-(1 + k))', vars: [lam, k], domain: [0.5, 3]}
+      - math: 'k = 2:\quad e^{-3} \approx 0.0498 \quad\text{versus}\quad \frac14'
+        why: The exact tail decays exponentially in $k$; Chebyshev only like $1/k^2$.
+        check: {type: value, expr: 'exp(-3)', value: '0.0498', tol: 0.00005}
+    answer: '$P(X \ge \mu + k\sigma) = e^{-(1 + k)}$; at $k = 2$: $0.0498$ versus the bound $0.25$'
+    commonMistakes:
+      - >-
+        Writing $e^{-k}$, forgetting that the threshold starts at the mean $1/\lambda$, not at 0.
+      - >-
+        Leaving $\lambda$ in the answer; it cancels.
+    verify:
+      type: equal
+      lhs: 'Integral(lam*exp(-lam*x), (x, (1 + k)/lam, oo))'
+      rhs: 'exp(-(1 + k))'
+      vars: [lam, k]
+      domain: [0.5, 3]
+
+  - id: probstats.law-large-numbers.p11
+    difficulty: 3
+    statement: 'A Monte Carlo tolerance analysis of a filter runs $n = 2000$ random component sets and $1840$ meet spec. (a) Give the estimated yield. (b) Bound $P(\lvert \hat{P} - p \rvert \ge 0.02)$ by Chebyshev using the worst case $p(1 - p) \le \tfrac14$, and again using $p(1 - p) \approx \hat{p}(1 - \hat{p})$. (c) How many runs would make the worst-case bound at most $0.05$?'
+    hints:
+      - >-
+        $P(\lvert \hat{P} - p \rvert \ge \varepsilon) \le p(1 - p)/(n\varepsilon^2)$.
+      - >-
+        $n\varepsilon^2 = 2000 \times 0.0004 = 0.8$.
+    steps:
+      - math: '\hat{p} = \frac{1840}{2000} = 0.92'
+        why: The sample proportion estimates the yield.
+        check: {type: value, expr: '1840/2000', value: '0.92', tol: 0.00005}
+      - math: '\text{worst case: } \frac{0.25}{0.8} = 0.3125'
+        why: Chebyshev for a proportion with the largest possible variance.
+        check: {type: value, expr: '0.25/(2000*0.02**2)', value: '0.3125', tol: 0.00005}
+      - math: '\text{plug-in: } \frac{0.92(0.08)}{0.8} = \frac{0.0736}{0.8} = 0.092'
+        why: A yield near 1 has a much smaller variance than the worst case, so the bound is much tighter (though now approximate, since $p$ was estimated).
+        check: {type: value, expr: '0.92*0.08/(2000*0.02**2)', value: '0.092', tol: 0.00005}
+      - math: '\frac{0.25}{n(0.0004)} \le 0.05 \;\Rightarrow\; n \ge 12500'
+        why: Solve the worst-case Chebyshev bound for $n$.
+        check: {type: value, expr: '0.25/(0.02**2*0.05)', value: '12500', tol: 0.0005}
+    answer: '(a) $0.92$; (b) $0.3125$ worst case, $0.092$ plug-in; (c) $12\,500$ runs'
+    commonMistakes:
+      - >-
+        Using $\varepsilon = 2$ instead of $0.02$.
+      - >-
+        Treating the plug-in bound as a guarantee; it depends on the estimate $\hat{p}$.
+    verify:
+      type: multi
+      parts:
+        - {type: value, expr: '1840/2000', value: '0.92', tol: 0.00005}
+        - {type: value, expr: '0.25/(2000*0.02**2)', value: '0.3125', tol: 0.00005}
+        - {type: value, expr: '0.92*0.08/(2000*0.02**2)', value: '0.092', tol: 0.00005}
+        - {type: value, expr: '0.25/(0.02**2*0.05)', value: '12500', tol: 0.0005}
+
+  - id: probstats.law-large-numbers.p12
+    difficulty: 3
+    statement: 'Monte Carlo integration estimates $\int_0^1 e^x\,dx$ by the average $\bar{Y}_n$ of $Y_i = e^{U_i}$, with $U_i$ independent uniform on $(0, 1)$. Find $E[Y]$ and $\operatorname{Var}(Y)$ by integration, and the number of samples that Chebyshev says guarantees $P(\lvert \bar{Y}_n - E[Y] \rvert \ge 0.01) \le 0.05$.'
+    hints:
+      - >-
+        $E[Y] = \int_0^1 e^u\,du$ and $E[Y^2] = \int_0^1 e^{2u}\,du$, since the uniform density is 1.
+      - >-
+        $\operatorname{Var}(Y) = \frac{e^2 - 1}{2} - (e - 1)^2 \approx 0.2420$. Then $n \ge \operatorname{Var}(Y)/(\varepsilon^2\delta)$.
+    steps:
+      - math: 'E[Y] = \int_0^1 e^u\,du = e - 1 \approx 1.7183'
+        why: Expectation of a function of $U$ (LOTUS); this is the integral being estimated, so $\bar{Y}_n$ is unbiased.
+        check: {type: definite, var: u, integrand: 'exp(u)', lower: 0, upper: 1, value: 'E - 1'}
+      - math: 'E[Y^2] = \int_0^1 e^{2u}\,du = \frac{e^2 - 1}{2} \approx 3.1945'
+        why: LOTUS again with $g(u) = e^{2u}$.
+        check: {type: definite, var: u, integrand: 'exp(2*u)', lower: 0, upper: 1, value: '(E**2 - 1)/2'}
+      - math: '\operatorname{Var}(Y) = \frac{e^2 - 1}{2} - (e - 1)^2 \approx 0.2420'
+        why: Shortcut variance formula.
+        check: {type: value, expr: '(E**2 - 1)/2 - (E - 1)**2', value: '0.2420', tol: 0.00005}
+      - math: 'n \ge \frac{0.24204}{(0.01)^2(0.05)} = 48\,407.1 \;\Rightarrow\; n = 48\,408'
+        why: Chebyshev for the sample mean; round up. The law of large numbers is what makes Monte Carlo converge, at the slow rate $1/\sqrt{n}$.
+        check: {type: value, expr: 'ceiling(((E**2 - 1)/2 - (E - 1)**2)/(0.01**2*0.05))', value: '48408'}
+    answer: '$E[Y] = e - 1$, $\operatorname{Var}(Y) \approx 0.2420$; $n = 48\,408$ samples'
+    commonMistakes:
+      - >-
+        Using $\operatorname{Var}(Y) = E[Y^2] = 3.19$, which inflates $n$ thirteenfold.
+      - >-
+        Computing $E[Y^2]$ as $(E[Y])^2$; that is exactly the quantity subtracted to get the variance.
+    verify:
+      type: multi
+      parts:
+        - {type: definite, var: u, integrand: 'exp(u)', lower: 0, upper: 1, value: 'E - 1'}
+        - {type: value, expr: '(E**2 - 1)/2 - (E - 1)**2', value: '0.2420', tol: 0.00005}
+        - {type: value, expr: 'ceiling(((E**2 - 1)/2 - (E - 1)**2)/(0.01**2*0.05))', value: '48408'}

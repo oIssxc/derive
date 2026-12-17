@@ -1,0 +1,360 @@
+topic: probstats.geometric-negative-binomial
+problems:
+  - id: probstats.geometric-negative-binomial.p01
+    difficulty: 1
+    statement: 'A sensor node retransmits a packet until the gateway acknowledges it. Each transmission succeeds independently with probability $0.7$. Find the probability that exactly 4 transmissions are needed.'
+    hints:
+      - >-
+        The number of transmissions until the first success is geometric with $p = 0.7$.
+      - >-
+        Exactly 4 transmissions means 3 failures in a row, then a success.
+    steps:
+      - math: 'X \sim \text{Geom}(0.7),\qquad P(X = k) = (0.3)^{k-1}(0.7)'
+        why: Independent trials with constant success probability, counting trials up to and including the first success.
+      - math: '(0.3)^3 = 0.027'
+        why: The first three transmissions must all fail; by independence the failure probabilities multiply.
+        check: {type: value, expr: '0.3**3', value: '0.027'}
+      - math: 'P(X = 4) = 0.027(0.7) = 0.0189'
+        why: Multiply by the probability that the fourth transmission succeeds.
+        expr: '0.3**3*0.7'
+    answer: '$P(X = 4) = 0.0189$'
+    commonMistakes:
+      - >-
+        Using $(0.3)^4(0.7)$, which is the probability of 4 failures before the success (5 transmissions in all).
+      - >-
+        Swapping $p$ and $1 - p$ and computing $(0.7)^3(0.3)$.
+    verify:
+      type: value
+      expr: '0.3**3*0.7'
+      value: '0.0189'
+
+  - id: probstats.geometric-negative-binomial.p02
+    difficulty: 1
+    statement: 'An inspector tests connectors one at a time until the first defective one is found. Each connector is defective with probability $0.05$, independently. Find the mean and standard deviation of the number of connectors tested.'
+    hints:
+      - >-
+        The count is geometric with $p = 0.05$; use $E[X] = 1/p$ and $\operatorname{Var}(X) = (1-p)/p^2$.
+      - >-
+        $\operatorname{Var}(X) = 0.95/0.0025$.
+    steps:
+      - math: 'E[X] = \frac{1}{0.05} = 20'
+        why: Mean of a geometric waiting time; rare events take long on average.
+        check: {type: value, expr: '1/0.05', value: '20'}
+      - math: '\operatorname{Var}(X) = \frac{0.95}{0.05^2} = 380'
+        why: Geometric variance $(1-p)/p^2$.
+        check: {type: value, expr: '0.95/0.05**2', value: '380'}
+      - math: '\sigma = \sqrt{380} \approx 19.49'
+        why: Standard deviation is the square root of the variance. It is almost as large as the mean.
+        check: {type: value, expr: 'sqrt(380)', value: '19.49', tol: 0.005}
+    answer: '$E[X] = 20$, $\sigma \approx 19.49$'
+    commonMistakes:
+      - >-
+        Reporting the variance 380 as the standard deviation.
+      - >-
+        Using the failures-before convention, mean $(1-p)/p = 19$, when the question counts every connector tested including the defective one.
+    verify:
+      type: multi
+      parts:
+        - {type: value, expr: '1/0.05', value: '20'}
+        - {type: value, expr: 'sqrt(0.95)/0.05', value: '19.49', tol: 0.005}
+
+  - id: probstats.geometric-negative-binomial.p03
+    difficulty: 1
+    statement: 'A relay is cycled until its contacts first fail to close. Each cycle fails independently with probability $0.1$. Find the probability that the relay survives more than 5 cycles, that is, $P(X > 5)$.'
+    hints:
+      - >-
+        Use the geometric tail rather than summing the PMF.
+      - >-
+        $X > 5$ means the first 5 cycles were all good.
+    steps:
+      - math: 'P(X > k) = (1-p)^k'
+        why: The event "first failure after cycle $k$" is the same as "the first $k$ cycles all succeed".
+      - math: 'P(X > 5) = 0.9^5 = 0.59049'
+        why: Substitute $1 - p = 0.9$ and $k = 5$.
+        expr: '0.9**5'
+    answer: '$P(X > 5) = 0.59049$'
+    commonMistakes:
+      - >-
+        Using $(0.9)^4$, an off-by-one error from mixing up $P(X > 5)$ and $P(X \ge 5)$.
+      - >-
+        Computing $1 - 0.9^5$, which is $P(X \le 5)$.
+    verify:
+      type: value
+      expr: '0.9**5'
+      value: '0.59049'
+
+  - id: probstats.geometric-negative-binomial.p04
+    difficulty: 2
+    statement: 'A wireless link delivers each frame with probability $0.6$, independently. The first 3 attempts for a frame have failed. What is the probability that more than 5 attempts in total will be needed?'
+    hints:
+      - >-
+        This is a conditional probability for a geometric variable: memorylessness applies.
+      - >-
+        $P(X > 5 \mid X > 3) = P(X > 5)/P(X > 3)$.
+    steps:
+      - math: 'P(X > 5 \mid X > 3) = \frac{P(X > 5)}{P(X > 3)} = \frac{0.4^5}{0.4^3}'
+        why: Definition of conditional probability; the event $X > 5$ is contained in $X > 3$, and the geometric tail is $(1-p)^k$.
+      - math: '= 0.4^2 = 0.16'
+        why: Memorylessness; the answer equals $P(X > 2)$ for a fresh frame, since 2 more failures are needed.
+        expr: '0.4**2'
+    answer: '$0.16$'
+    commonMistakes:
+      - >-
+        Answering $P(X > 5) = 0.4^5 \approx 0.0102$, which ignores the information that 3 attempts already failed.
+      - >-
+        Thinking that a success is overdue after several failures (the gambler's fallacy).
+    verify:
+      type: value
+      expr: '0.4**5/0.4**3'
+      value: '0.16'
+
+  - id: probstats.geometric-negative-binomial.p05
+    difficulty: 2
+    statement: 'A radio link protocol gives up on a frame after $L$ attempts. Each attempt succeeds with probability $0.75$, independently. Find the smallest retry limit $L$ for which the probability that a frame is lost (all $L$ attempts fail) is at most $10^{-6}$.'
+    hints:
+      - >-
+        A frame is lost exactly when the geometric waiting time exceeds $L$, so the loss probability is $(0.25)^L$.
+      - >-
+        Solve $0.25^L \le 10^{-6}$ with logarithms; dividing by $\ln 0.25 < 0$ flips the inequality.
+    steps:
+      - math: 'P(\text{lost}) = P(X > L) = 0.25^L'
+        why: Geometric tail; all $L$ independent attempts must fail.
+      - math: 'L \ln 0.25 \le \ln 10^{-6}\ \Rightarrow\ L \ge \frac{\ln 10^{-6}}{\ln 0.25} \approx 9.966'
+        why: Take logs; $\ln 0.25$ is negative, so the inequality reverses when dividing.
+        check: {type: value, expr: 'log(1.0e-6)/log(0.25)', value: '9.966', tol: 0.0005}
+      - math: 'L = 10,\qquad 0.25^{10} \approx 9.54\times 10^{-7} \le 10^{-6}'
+        why: $L$ must be an integer, so round up and confirm.
+        check: {type: value, expr: '0.25**10', value: '9.54e-7', tol: 0.005e-7}
+    answer: '$L = 10$'
+    commonMistakes:
+      - >-
+        Rounding $9.966$ down to 9; then $0.25^9 \approx 3.8\times10^{-6}$ is too large.
+      - >-
+        Forgetting to reverse the inequality when dividing by a negative logarithm.
+    verify:
+      type: value
+      expr: 'ceiling(log(1.0e-6)/log(0.25))'
+      value: '10'
+
+  - id: probstats.geometric-negative-binomial.p06
+    difficulty: 2
+    statement: 'An IC tester screens chips until it has found 2 defective ones. Each chip is defective with probability $0.05$, independently. (a) Find the probability that the second defective chip is the 10th chip tested. (b) Find the expected number of chips tested.'
+    hints:
+      - >-
+        The number of chips tested until the 2nd defective is negative binomial with $r = 2$, $p = 0.05$.
+      - >-
+        Chip 10 must be defective, and exactly one of the first 9 must be defective.
+    steps:
+      - math: 'P(X = 10) = \binom{9}{1}(0.05)^2(0.95)^8'
+        why: Negative binomial PMF $\binom{k-1}{r-1}p^r(1-p)^{k-r}$; the last trial is forced to be the 2nd success.
+      - math: '(0.95)^8 \approx 0.6634'
+        why: The 8 good chips among the first 10.
+        check: {type: value, expr: '0.95**8', value: '0.6634', tol: 0.00005}
+      - math: 'P(X = 10) = 9(0.0025)(0.6634) \approx 0.01493'
+        why: Multiply the pieces.
+        check: {type: value, expr: '9*0.05**2*0.95**8', value: '0.01493', tol: 0.000005}
+      - math: 'E[X] = \frac{r}{p} = \frac{2}{0.05} = 40'
+        why: The wait is a sum of 2 independent geometric waits, each with mean $1/p = 20$.
+        check: {type: value, expr: '2/0.05', value: '40'}
+    answer: '(a) $\approx 0.01493$; (b) $40$'
+    commonMistakes:
+      - >-
+        Using $\binom{10}{2}$ instead of $\binom{9}{1}$, which allows the 10th chip to be good.
+      - >-
+        Using the binomial $P(\text{2 defective in 10})$, which does not require the 10th chip to be the second defective.
+    verify:
+      type: multi
+      parts:
+        - {type: value, expr: 'binomial(9, 1)*0.05**2*0.95**8', value: '0.01493', tol: 0.000005}
+        - {type: value, expr: '2/0.05', value: '40'}
+
+  - id: probstats.geometric-negative-binomial.p07
+    difficulty: 2
+    statement: 'A protocol makes at most $L$ attempts to send a frame and stops at the first success. Each attempt succeeds with probability $p$, independently, and $q = 1 - p$. (a) Use $E[N] = \sum_{k \ge 0} P(N > k)$ to show that the expected number of attempts is $E[N] = \dfrac{1 - q^L}{p}$. (b) Evaluate it for $p = 0.6$, $L = 4$.'
+    hints:
+      - >-
+        For $k < L$, more than $k$ attempts are made exactly when the first $k$ attempts fail; no more than $L$ attempts are ever made.
+      - >-
+        So $E[N] = \sum_{k=0}^{L-1} q^k$, a finite geometric series.
+    steps:
+      - math: 'P(N > k) = q^k\ \ (0 \le k \le L-1),\qquad P(N > k) = 0\ \ (k \ge L)'
+        why: Attempt $k+1$ happens only if the first $k$ attempts all failed; the cap stops the process at $L$.
+      - math: 'E[N] = \sum_{k=0}^{L-1} q^k = \frac{1 - q^L}{1 - q} = \frac{1 - q^L}{p}'
+        why: Tail-sum formula for a nonnegative integer variable, then the finite geometric series formula.
+        check: {type: equal, lhs: '1 + q + q**2 + q**3', rhs: '(1 - q**4)/(1 - q)', vars: [q], domain: [0.1, 0.9]}
+      - math: 'E[N] = \frac{1 - 0.4^4}{0.6} = \frac{0.9744}{0.6} = 1.624'
+        why: Substitute $q = 0.4$, $L = 4$. Limiting check; as $L \to \infty$ this tends to $1/p \approx 1.667$.
+        check: {type: value, expr: '(1 - 0.4**4)/0.6', value: '1.624'}
+      - math: '\lim_{L\to\infty}E[N] = \sum_{k=0}^{\infty}0.4^k = \frac{1}{0.6} \approx 1.667'
+        why: With no cap the tail sum is the full geometric series, giving the uncapped mean $1/p$; the cap saves only about 0.04 attempts.
+        check: {type: series-sum, term: '0.4**k', index: k, start: 0, value: '5/3'}
+    answer: '(a) $E[N] = \frac{1 - q^L}{p}$; (b) $1.624$'
+    commonMistakes:
+      - >-
+        Using $1/p$, which ignores the retry cap.
+      - >-
+        Summing the tail up to $k = L$, which adds a term $q^L$ for an attempt that never happens.
+    verify:
+      type: multi
+      parts:
+        - {type: equal, lhs: '1 + q + q**2 + q**3', rhs: '(1 - q**4)/(1 - q)', vars: [q], domain: [0.1, 0.9]}
+        - {type: value, expr: '1 + 0.4 + 0.4**2 + 0.4**3', value: '1.624'}
+
+  - id: probstats.geometric-negative-binomial.p08
+    difficulty: 2
+    statement: 'Some software defines the geometric variable as the number of failures $Y$ before the first success, $P(Y = j) = (1-p)^j p$ for $j = 0, 1, 2, \dots$ For $p = 0.25$, find (a) $E[Y]$ and (b) $P(Y \ge 3)$.'
+    hints:
+      - >-
+        $Y = X - 1$ where $X$ counts trials until the first success.
+      - >-
+        $E[Y] = E[X] - 1$, and $Y \ge 3$ is the same event as $X > 3$.
+    steps:
+      - math: 'E[Y] = E[X] - 1 = \frac{1}{0.25} - 1 = 3'
+        why: Linearity of expectation; equivalently $(1-p)/p = 0.75/0.25$.
+        check: {type: value, expr: '1/0.25 - 1', value: '3'}
+      - math: 'P(Y \ge 3) = P(\text{first 3 trials fail}) = 0.75^3 = 0.421875'
+        why: At least 3 failures before the first success means the first 3 trials were all failures.
+        check: {type: value, expr: '0.75**3', value: '0.421875'}
+    answer: '(a) $3$; (b) $0.421875$'
+    commonMistakes:
+      - >-
+        Answering $E[Y] = 4$, the mean of the trials-until convention.
+      - >-
+        Computing $P(Y \ge 3)$ as $0.75^2$ by shifting the index the wrong way.
+    verify:
+      type: multi
+      parts:
+        - {type: series-sum, term: 'j*0.75**j*0.25', index: j, start: 0, value: '3'}
+        - {type: value, expr: '1 - (0.25 + 0.75*0.25 + 0.75**2*0.25)', value: '0.421875'}
+
+  - id: probstats.geometric-negative-binomial.p09
+    difficulty: 3
+    statement: 'Let $X \sim \text{Geom}(p)$ (trials until the first success) and $q = 1 - p$. Starting from $\sum_{k=0}^\infty q^k = \frac{1}{1-q}$ and differentiating term by term, derive $E[X^2]$ and $\operatorname{Var}(X)$ as functions of $p$. Then check $E[X^2]$ numerically for $p = 0.25$.'
+    hints:
+      - >-
+        Differentiate twice to get $\sum k q^{k-1}$ and $\sum k(k-1) q^{k-2}$; these give $E[X]$ and $E[X(X-1)]$.
+      - >-
+        $E[X(X-1)] = pq\sum_{k \ge 2} k(k-1)q^{k-2}$, and $E[X^2] = E[X(X-1)] + E[X]$.
+    steps:
+      - math: '\frac{d}{dq}\frac{1}{1-q} = \frac{1}{(1-q)^2},\qquad \frac{d^2}{dq^2}\frac{1}{1-q} = \frac{2}{(1-q)^3}'
+        why: A power series may be differentiated term by term inside its radius of convergence, here $\lvert q \rvert < 1$.
+        check: {type: derivative, var: q, f: '1/(1 - q)', answer: '2/(1 - q)**3', order: 2, domain: [0.1, 0.9]}
+      - math: 'E[X] = p\sum_{k\ge1} kq^{k-1} = \frac{p}{p^2} = \frac1p,\qquad E[X(X-1)] = pq\sum_{k\ge2}k(k-1)q^{k-2} = \frac{2pq}{p^3} = \frac{2q}{p^2}'
+        why: Factor the PMF so the sums match the derivatives, then set $1 - q = p$.
+      - math: 'E[X^2] = \frac{2(1-p)}{p^2} + \frac1p = \frac{2 - p}{p^2}'
+        why: $X^2 = X(X-1) + X$, and expectation is linear.
+        check: {type: equal, lhs: '2*(1 - p)/p**2 + 1/p', rhs: '(2 - p)/p**2', vars: [p], domain: [0.1, 0.9]}
+      - math: '\operatorname{Var}(X) = \frac{2 - p}{p^2} - \frac{1}{p^2} = \frac{1 - p}{p^2}'
+        why: $\operatorname{Var}(X) = E[X^2] - E[X]^2$.
+        check: {type: equal, lhs: '(2 - p)/p**2 - 1/p**2', rhs: '(1 - p)/p**2', vars: [p], domain: [0.1, 0.9]}
+      - math: 'p = 0.25:\quad E[X^2] = \frac{1.75}{0.0625} = 28 = \sum_{k\ge1}k^2(0.75)^{k-1}(0.25)'
+        why: Numerical check against the series itself.
+        check: {type: series-sum, term: 'k**2*0.75**(k - 1)*0.25', index: k, start: 1, value: '28'}
+    answer: '$E[X^2] = \frac{2-p}{p^2}$, $\operatorname{Var}(X) = \frac{1-p}{p^2}$'
+    commonMistakes:
+      - >-
+        Forgetting the extra factor $q$ when matching $\sum k(k-1)q^{k-1}$ to the second derivative.
+      - >-
+        Subtracting $E[X]$ instead of $E[X]^2$ when forming the variance.
+    verify:
+      type: multi
+      parts:
+        - {type: equal, lhs: '2*(1 - p)/p**2 + 1/p', rhs: '(2 - p)/p**2', vars: [p], domain: [0.1, 0.9]}
+        - {type: equal, lhs: '(2 - p)/p**2 - 1/p**2', rhs: '(1 - p)/p**2', vars: [p], domain: [0.1, 0.9]}
+
+  - id: probstats.geometric-negative-binomial.p10
+    difficulty: 3
+    statement: 'For $X \sim \text{Geom}(0.2)$ (trials until the first success): (a) Show that the moment generating function is $M(t) = \dfrac{0.2e^t}{1 - 0.8e^t}$ for $0.8e^t < 1$. (b) Use $M^{\prime}(0)$ and $M^{\prime\prime}(0)$ to find $E[X]$, $E[X^2]$ and $\operatorname{Var}(X)$.'
+    hints:
+      - >-
+        $M(t) = \sum_{k \ge 1} e^{tk}(0.8)^{k-1}(0.2)$; pull out $0.2e^t$ and sum a geometric series in $0.8e^t$.
+      - >-
+        Use the quotient rule. $E[X] = M^{\prime}(0)$ and $E[X^2] = M^{\prime\prime}(0)$.
+    steps:
+      - math: 'M(t) = 0.2e^t\sum_{k\ge1}(0.8e^t)^{k-1} = \frac{0.2e^t}{1 - 0.8e^t}'
+        why: Geometric series with ratio $0.8e^t$, which converges when $0.8e^t < 1$, an interval around $t = 0$.
+      - math: 'M^{\prime}(t) = \frac{0.2e^t}{(1 - 0.8e^t)^2},\qquad M^{\prime}(0) = \frac{0.2}{0.04} = 5'
+        why: Quotient rule; the cross terms cancel to leave $0.2e^t$ over the squared denominator.
+        check: {type: derivative, var: t, f: '0.2*exp(t)/(1 - 0.8*exp(t))', answer: '0.2*exp(t)/(1 - 0.8*exp(t))**2', domain: [-1, 0.1]}
+      - math: 'M^{\prime\prime}(0) = E[X^2] = 45'
+        why: Differentiate again and set $t = 0$; it agrees with $(2-p)/p^2 = 1.8/0.04$.
+        check: {type: derivative, var: t, f: '0.2*exp(t)/(1 - 0.8*exp(t))', order: 2, at: 0, answer: '45'}
+      - math: '\operatorname{Var}(X) = 45 - 5^2 = 20'
+        why: $E[X^2] - E[X]^2$; matches $(1-p)/p^2 = 0.8/0.04$.
+        check: {type: value, expr: '45 - 25', value: '20'}
+    answer: '$E[X] = 5$, $E[X^2] = 45$, $\operatorname{Var}(X) = 20$'
+    commonMistakes:
+      - >-
+        Starting the series at $k = 0$, which gives $\frac{0.2}{1 - 0.8e^t}$, the MGF of the failures-before variable.
+      - >-
+        Reporting $M^{\prime\prime}(0)$ as the variance.
+    verify:
+      type: multi
+      parts:
+        - {type: derivative, var: t, f: '0.2*exp(t)/(1 - 0.8*exp(t))', at: 0, answer: '5'}
+        - {type: derivative, var: t, f: '0.2*exp(t)/(1 - 0.8*exp(t))', order: 2, at: 0, answer: '45'}
+        - {type: value, expr: '0.8/0.2**2', value: '20'}
+
+  - id: probstats.geometric-negative-binomial.p11
+    difficulty: 3
+    statement: 'A burn-in rack tests boards one at a time until the third failing board is found. Each board fails independently with probability $0.04$. (a) Find the probability that more than 50 boards must be tested. (b) Find the mean and standard deviation of the number of boards tested.'
+    hints:
+      - >-
+        More than 50 boards are needed exactly when the first 50 boards contain at most 2 failures.
+      - >-
+        So $P(X > 50) = P(\text{Bin}(50, 0.04) \le 2)$; for (b) use $r/p$ and $r(1-p)/p^2$ with $r = 3$.
+    steps:
+      - math: 'X \sim \text{NB}(3,\ 0.04),\qquad \{X > 50\} = \{\text{Bin}(50, 0.04) \le 2\}'
+        why: The negative binomial tail equals a binomial CDF; this avoids summing infinitely many terms.
+      - math: 'P(Y \le 2) = 0.96^{50} + 50(0.04)(0.96)^{49} + \binom{50}{2}(0.04)^2(0.96)^{48}'
+        why: Binomial PMF for 0, 1 and 2 failures in 50 boards.
+        check: {type: value, expr: '0.96**50 + 50*0.04*0.96**49 + binomial(50, 2)*0.04**2*0.96**48', value: '0.6767', tol: 0.00005}
+      - math: 'P(X > 50) \approx 0.1299 + 0.2706 + 0.2762 = 0.6767'
+        why: Add the three terms.
+        check: {type: value, expr: 'binomcdf(2, 50, 0.04)', value: '0.6767', tol: 0.00005}
+      - math: 'E[X] = \frac{3}{0.04} = 75,\qquad \sigma = \frac{\sqrt{3(0.96)}}{0.04} \approx 42.43'
+        why: Sum of 3 independent geometric waits; means and variances add.
+        check: {type: value, expr: 'sqrt(3*0.96)/0.04', value: '42.43', tol: 0.005}
+    answer: '(a) $\approx 0.6767$; (b) $E[X] = 75$, $\sigma \approx 42.43$'
+    commonMistakes:
+      - >-
+        Using $P(\text{Bin}(50, 0.04) \le 3)$; at most $r - 1 = 2$ failures in the first 50 is what keeps the wait going.
+      - >-
+        Using $\sqrt{r(1-p)}/p$ with $r$ outside the root incorrectly, or forgetting to square $p$ in the variance.
+    verify:
+      type: multi
+      parts:
+        - {type: value, expr: 'binomcdf(2, 50, 0.04)', value: '0.6767', tol: 0.00005}
+        - {type: value, expr: '3/0.04', value: '75'}
+        - {type: value, expr: 'sqrt(3*0.96)/0.04', value: '42.43', tol: 0.005}
+
+  - id: probstats.geometric-negative-binomial.p12
+    difficulty: 3
+    statement: 'In a slotted ALOHA network, 5 stations each transmit in a given slot with probability $0.2$, independently of each other and of other slots. A slot is successful when exactly one station transmits. (a) Find the probability $p_s$ that a slot is successful. (b) Find the expected number of slots up to and including the first successful slot. (c) Find the probability that the first 3 slots are all unsuccessful.'
+    hints:
+      - >-
+        The number of transmitters in a slot is $\text{Bin}(5, 0.2)$; success means exactly one.
+      - >-
+        Slots are independent with the same success probability $p_s$, so the slot index of the first success is $\text{Geom}(p_s)$.
+    steps:
+      - math: 'p_s = \binom51(0.2)(0.8)^4 = 0.4096'
+        why: Binomial PMF at $k = 1$ for the number of stations transmitting.
+        check: {type: value, expr: 'binompmf(1, 5, 0.2)', value: '0.4096'}
+      - math: 'E[X] = \frac{1}{0.4096} \approx 2.441'
+        why: Geometric mean $1/p_s$ for the number of slots until the first success.
+        check: {type: value, expr: '1/0.4096', value: '2.441', tol: 0.0005}
+      - math: 'P(X > 3) = (1 - 0.4096)^3 = 0.5904^3 \approx 0.2058'
+        why: Geometric tail; all three slots must fail (idle or collision).
+        check: {type: value, expr: '0.5904**3', value: '0.2058', tol: 0.00005}
+    answer: '(a) $0.4096$; (b) $\approx 2.441$; (c) $\approx 0.2058$'
+    commonMistakes:
+      - >-
+        Treating a slot as successful whenever at least one station transmits; collisions (2 or more) are failures.
+      - >-
+        Using the per-station probability $0.2$ as the geometric parameter.
+    verify:
+      type: multi
+      parts:
+        - {type: value, expr: 'binompmf(1, 5, 0.2)', value: '0.4096'}
+        - {type: value, expr: '1/binompmf(1, 5, 0.2)', value: '2.441', tol: 0.0005}
+        - {type: value, expr: '(1 - binompmf(1, 5, 0.2))**3', value: '0.2058', tol: 0.00005}

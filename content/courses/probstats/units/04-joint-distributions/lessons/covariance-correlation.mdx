@@ -1,9 +1,156 @@
 ---
 id: probstats.covariance-correlation
 title: Covariance and correlation
-status: planned
+status: ready
 prerequisites:
   - probstats.joint-continuous
   - probstats.continuous-expectation
-estMinutes: 25
+estMinutes: 45
+description: Measure how two random variables move together with covariance and the scale-free correlation coefficient, and learn why uncorrelated does not mean independent.
+summary:
+  - label: Covariance
+    tex: '\operatorname{Cov}(X, Y) = E\big[(X - \mu_X)(Y - \mu_Y)\big] = E[XY] - \mu_X \mu_Y'
+  - label: Correlation coefficient
+    tex: '\rho_{XY} = \frac{\operatorname{Cov}(X, Y)}{\sigma_X \sigma_Y},\qquad -1 \le \rho \le 1'
+  - label: Bilinearity
+    tex: '\operatorname{Cov}(aX + b,\ cY + d) = ac\,\operatorname{Cov}(X, Y)'
+  - label: Variance of a sum
+    tex: '\operatorname{Var}(X + Y) = \operatorname{Var}(X) + \operatorname{Var}(Y) + 2\operatorname{Cov}(X, Y)'
+  - label: Independence and covariance
+    tex: 'X, Y \text{ independent} \Rightarrow \operatorname{Cov}(X, Y) = 0 \quad (\text{not conversely})'
+  - label: Perfect correlation
+    tex: '\lvert \rho \rvert = 1 \iff Y = aX + b \text{ with probability } 1'
 ---
+
+## The idea: do they move together?
+
+Two temperature sensors bolted to the same heat sink both read a little high on a hot afternoon. Two bits in the same burst of interference both tend to be in error. In each case, when one variable is above its mean, the other tends to be above its mean as well. **Covariance** turns that tendency into a number: average the product of the two deviations from the mean.
+
+- If $X$ above its mean usually comes with $Y$ above its mean (and below with below), the products $(X - \mu_X)(Y - \mu_Y)$ are mostly positive and the covariance is positive.
+- If high $X$ comes with low $Y$, the products are mostly negative.
+- If there is no linear tendency either way, positive and negative products cancel and the covariance is near zero.
+
+Covariance carries the units of $X$ times the units of $Y$, so its size depends on whether you measure in volts or millivolts. Dividing by both standard deviations gives the **correlation coefficient** $\rho$, a pure number between $-1$ and $1$.
+
+<JointScatter mode="correlation" />
+
+Slide the correlation and watch the cloud. At $\rho = 0$ it is round; as $\rho \to 1$ it collapses onto a rising line, and as $\rho \to -1$ onto a falling one. The marginal histograms never change: correlation lives only in the joint distribution.
+
+<Definition term="Covariance">
+For random variables $X$ and $Y$ with means $\mu_X$, $\mu_Y$,
+$$\operatorname{Cov}(X, Y) = E\big[(X - \mu_X)(Y - \mu_Y)\big] = E[XY] - \mu_X\mu_Y.$$
+In particular $\operatorname{Cov}(X, X) = \operatorname{Var}(X)$. For a joint density, $E[XY] = \iint xy\,f(x, y)\,dA$; for a joint pmf, $E[XY] = \sum_x \sum_y xy\,p(x, y)$.
+</Definition>
+
+<Definition term="Correlation coefficient">
+If $\sigma_X > 0$ and $\sigma_Y > 0$,
+$$\rho_{XY} = \operatorname{Corr}(X, Y) = \frac{\operatorname{Cov}(X, Y)}{\sigma_X\,\sigma_Y}.$$
+It is dimensionless. $X$ and $Y$ are called **uncorrelated** when $\rho = 0$, that is when $\operatorname{Cov}(X, Y) = 0$.
+</Definition>
+
+<Theorem name="Properties of covariance and correlation">
+For constants $a, b, c, d$ and random variables $X, Y, Z$:
+
+1. $\operatorname{Cov}(X, Y) = \operatorname{Cov}(Y, X)$ and $\operatorname{Cov}(X + Z, Y) = \operatorname{Cov}(X, Y) + \operatorname{Cov}(Z, Y)$.
+2. $\operatorname{Cov}(aX + b, cY + d) = ac\,\operatorname{Cov}(X, Y)$: added constants drop out.
+3. $\operatorname{Corr}(aX + b, cY + d) = \operatorname{sign}(ac)\,\operatorname{Corr}(X, Y)$: correlation ignores changes of units and offsets.
+4. $\operatorname{Var}(X + Y) = \operatorname{Var}(X) + \operatorname{Var}(Y) + 2\operatorname{Cov}(X, Y)$.
+5. $-1 \le \rho \le 1$, with $\lvert \rho \rvert = 1$ exactly when $Y = aX + b$ for some constants with $a \ne 0$ (the sign of $\rho$ is the sign of $a$).
+6. If $X$ and $Y$ are independent then $E[XY] = E[X]E[Y]$, so $\operatorname{Cov}(X, Y) = 0$. The converse is **false**.
+</Theorem>
+
+Property 5 follows from property 4: with standardized variables $U = (X - \mu_X)/\sigma_X$ and $V = (Y - \mu_Y)/\sigma_Y$, $0 \le \operatorname{Var}(U \pm V) = 2 \pm 2\rho$, so $\lvert\rho\rvert \le 1$, and equality forces $U \pm V$ to be a constant.
+
+<KeyIdea>Correlation measures how close the cloud of $(X, Y)$ is to a straight line; zero correlation rules out a linear trend, not every relationship.</KeyIdea>
+
+## How to solve these
+
+1. **Get the three means.** Compute $E[X]$, $E[Y]$ and $E[XY]$ from the joint pmf (a double sum) or joint density (a double integral over the support, with limits that follow the support).
+2. **Use the shortcut.** $\operatorname{Cov} = E[XY] - E[X]E[Y]$ is almost always faster than averaging products of deviations.
+3. **For $\rho$, also get the variances** from $E[X^2] - (E[X])^2$ and the same for $Y$, then divide.
+4. **When variables are built from shared pieces** (such as $X = R + N_1$, $Y = R + N_2$), skip the integrals: expand with bilinearity and use $\operatorname{Cov}$ of independent pieces $= 0$.
+5. **Sanity check.** $\lvert \rho \rvert$ must not exceed 1, and the sign should agree with a sketch of the support or with the physical story.
+
+## Worked examples
+
+<WorkedExample title="A joint pmf: temperature and timing errors">
+On a test bench, $X = 1$ if the board is in the hot chamber and $0$ otherwise, and $Y$ is the number of timing errors (0, 1 or 2) in a short test. The joint pmf is
+
+| $p(x, y)$ | $y = 0$ | $y = 1$ | $y = 2$ |
+| --- | --- | --- | --- |
+| $x = 0$ | 0.20 | 0.15 | 0.05 |
+| $x = 1$ | 0.10 | 0.20 | 0.30 |
+
+Find $\operatorname{Cov}(X, Y)$ and $\rho$.
+
+<Solution>
+Marginals: $P(X = 1) = 0.6$, so $E[X] = 0.6$ and $\operatorname{Var}(X) = 0.6 \cdot 0.4 = 0.24$. For $Y$: $P(Y = 0) = 0.30$, $P(Y = 1) = 0.35$, $P(Y = 2) = 0.35$, so
+$$E[Y] = 0.35 + 2(0.35) = 1.05,\qquad E[Y^2] = 0.35 + 4(0.35) = 1.75,\qquad \operatorname{Var}(Y) = 1.75 - 1.05^2 = 0.6475.$$
+Only cells with $x = 1$ and $y \ge 1$ contribute to $E[XY]$:
+$$E[XY] = 1 \cdot 1 \cdot 0.20 + 1 \cdot 2 \cdot 0.30 = 0.80.$$
+$$\operatorname{Cov}(X, Y) = 0.80 - 0.6 \cdot 1.05 = 0.17,\qquad \rho = \frac{0.17}{\sqrt{0.24 \cdot 0.6475}} \approx 0.431.$$
+A moderate positive correlation: the hot chamber goes with more timing errors.
+</Solution>
+</WorkedExample>
+
+<WorkedExample title="Calculus: the largest and smallest of two readings">
+Two independent readings are uniform on $(0, 1)$. Their maximum $X$ and minimum $Y$ have joint density $f(x, y) = 2$ on the triangle $0 < y < x < 1$. Find $\rho_{XY}$.
+
+<Solution>
+Every expectation is a double integral over the triangle, with $y$ from $0$ to $x$ inside:
+$$E[X] = \int_0^1\!\!\int_0^x 2x\,dy\,dx = \int_0^1 2x^2\,dx = \tfrac23,\qquad E[Y] = \int_0^1\!\!\int_0^x 2y\,dy\,dx = \int_0^1 x^2\,dx = \tfrac13,$$
+$$E[XY] = \int_0^1\!\!\int_0^x 2xy\,dy\,dx = \int_0^1 x^3\,dx = \tfrac14 \;\Rightarrow\; \operatorname{Cov}(X, Y) = \tfrac14 - \tfrac29 = \tfrac{1}{36}.$$
+Second moments: $E[X^2] = \int_0^1 2x^3\,dx = \tfrac12$ and $E[Y^2] = \int_0^1 \tfrac23 x^3\,dx = \tfrac16$, so
+$$\operatorname{Var}(X) = \tfrac12 - \tfrac49 = \tfrac{1}{18},\qquad \operatorname{Var}(Y) = \tfrac16 - \tfrac19 = \tfrac{1}{18},\qquad \rho = \frac{1/36}{1/18} = \frac12.$$
+The positive sign matches the picture: the support lies on one side of the diagonal, and a large maximum leaves room for a large minimum.
+</Solution>
+</WorkedExample>
+
+<WorkedExample title="I/Q channels: uncorrelated but completely dependent">
+A carrier with unknown phase produces the in-phase and quadrature samples $I = \cos\Theta$ and $Q = \sin\Theta$, with $\Theta$ uniform on $[0, 2\pi)$. Show that $I$ and $Q$ are uncorrelated but not independent.
+
+<Solution>
+With $f_\Theta(\theta) = \frac{1}{2\pi}$,
+$$E[I] = \frac{1}{2\pi}\int_0^{2\pi}\cos\theta\,d\theta = 0,\qquad E[Q] = 0,\qquad E[IQ] = \frac{1}{2\pi}\int_0^{2\pi}\sin\theta\cos\theta\,d\theta = \frac{1}{4\pi}\int_0^{2\pi}\sin 2\theta\,d\theta = 0.$$
+So $\operatorname{Cov}(I, Q) = 0$ and $\rho = 0$.
+
+But $I^2 + Q^2 = 1$ always: the point $(I, Q)$ lives on the unit circle. Knowing $I = 0.99$ forces $\lvert Q \rvert = \sqrt{1 - 0.99^2} \approx 0.14$, so $Q$ is not independent of $I$. For example $P(I > 0.9) > 0$ and $P(Q > 0.9) > 0$, yet $P(I > 0.9,\ Q > 0.9) = 0$ since $0.81 + 0.81 > 1$. Covariance saw no *linear* trend, because the circle is symmetric, and missed a perfect nonlinear dependence.
+</Solution>
+</WorkedExample>
+
+<WorkedExample title="Correlated sensor errors from a shared reference">
+Two thermocouple channels share one cold-junction reference. The error of each channel is $E_1 = R + N_1$ and $E_2 = R + N_2$, where the reference error $R$ has SD $0.3$ °C and the channel noises $N_1$, $N_2$ have SD $0.4$ °C, all three independent. Find $\rho(E_1, E_2)$ and the SD of the averaged error $(E_1 + E_2)/2$.
+
+<Solution>
+Bilinearity, with independent pieces contributing zero covariance:
+$$\operatorname{Cov}(E_1, E_2) = \operatorname{Cov}(R, R) + \operatorname{Cov}(R, N_2) + \operatorname{Cov}(N_1, R) + \operatorname{Cov}(N_1, N_2) = \operatorname{Var}(R) = 0.09.$$
+Each channel has $\operatorname{Var}(E_i) = 0.09 + 0.16 = 0.25$, so $\rho = 0.09/0.25 = 0.36$.
+
+For the average,
+$$\operatorname{Var}\!\left(\tfrac{E_1 + E_2}{2}\right) = \tfrac14\big(0.25 + 0.25 + 2(0.09)\big) = 0.17,\qquad \text{SD} \approx 0.412\ ^\circ\text{C}.$$
+Had the errors been independent the SD would be $\sqrt{0.125} \approx 0.354$ °C. Averaging cannot remove the shared reference error: $\operatorname{Var}(R) = 0.09$ stays no matter how many channels you average.
+</Solution>
+</WorkedExample>
+
+<Callout kind="ee" title="Where correlation shows up on the bench">
+Common-mode errors (a shared reference, supply ripple, ambient temperature) make the errors of different channels positively correlated; that is why a differential measurement $X - Y$ can be far quieter than either channel, while averaging channels helps less than $\sigma/\sqrt{n}$ promises. In communications, the I and Q components of narrowband noise are uncorrelated and, because they are jointly Gaussian, also independent; for a signal with random phase, as in the example above, they are uncorrelated yet dependent. Correlation coefficients also drive adaptive noise cancelling: the more strongly a reference microphone or reference sensor is correlated with the noise, the more of it can be subtracted.
+</Callout>
+
+<Callout kind="tip" title="Two quick checks">
+For jointly normal variables, and only for them, $\rho = 0$ does imply independence, which is why the warning about uncorrelated-but-dependent pairs rarely bites in Gaussian noise models but does bite with phases, squares and absolute values. A fast test for a dependent but uncorrelated pair: if $Y = g(X)$ with $X$ symmetric about 0 and $g$ even (such as $Y = X^2$), then $\operatorname{Cov}(X, Y) = E[X\,g(X)] = 0$ by symmetry. And if you ever compute $\lvert\rho\rvert > 1$, a variance or $E[XY]$ is wrong; recheck the limits of integration first.
+</Callout>
+
+<Callout kind="warning">
+- Concluding independence from $\operatorname{Cov}(X, Y) = 0$; zero covariance only rules out a linear relation.
+- Forgetting to subtract $E[X]E[Y]$, reporting $E[XY]$ as the covariance.
+- Comparing covariances measured in different units; compare correlations instead.
+- Dropping the $2\operatorname{Cov}$ term in $\operatorname{Var}(X + Y)$ when the variables are dependent.
+- Thinking that constants added to $X$ or $Y$ change the covariance, or that scaling by a negative number leaves the sign of $\rho$ alone.
+- Reading a small $\rho$ as "no relationship" when the scatter shows a strong curve.
+</Callout>
+
+## Further reading
+
+- J. Orloff and J. Bloom, [*Covariance and Correlation*, Class 7 reading](https://ocw.mit.edu/courses/18-05-introduction-to-probability-and-statistics-spring-2022/mit18_05_s22_class07-prep-b.pdf), MIT OCW 18.05: the properties list, the proof that $\lvert\rho\rvert \le 1$, and the $Y = X^2$ counterexample.
+- Penn State STAT 414, [Lesson 18: The Correlation Coefficient](https://online.stat.psu.edu/stat414/lesson/18): correlation for discrete joint pmfs and the interpretation of $\rho$ as linear association.
+- NIST/SEMATECH e-Handbook, [2.5.5 Propagation of error considerations](https://itl.nist.gov/div898/handbook/mpc/section5/mpc55.htm): why covariances between measurements with shared calibration cannot be ignored.

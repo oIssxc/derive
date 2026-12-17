@@ -1,9 +1,154 @@
 ---
 id: probstats.functions-of-rvs
 title: Functions of a random variable
-status: planned
+status: ready
 prerequisites:
   - probstats.continuous-rvs
   - calc1.chain-rule
-estMinutes: 25
+estMinutes: 50
+description: Find the distribution of Y = g(X) with the CDF method and the change-of-variables formula, and use it for linear rescaling, power from a random voltage, the log-normal model and inverse-CDF simulation.
+flags: [important-ee]
+summary:
+  - label: CDF method
+    tex: 'F_Y(y) = P(g(X) \le y)\ \text{(rewrite as an event in } X\text{)},\quad f_Y(y) = F_Y''(y)'
+  - label: Change of variables (g monotone)
+    tex: 'f_Y(y) = f_X\!\left(g^{-1}(y)\right)\left\lvert \frac{d}{dy}g^{-1}(y)\right\rvert'
+  - label: Linear transform
+    tex: 'Y = aX + b:\quad f_Y(y) = \frac{1}{\lvert a\rvert}f_X\!\left(\frac{y - b}{a}\right),\quad E[Y] = aE[X] + b,\ \operatorname{Var}(Y) = a^2\operatorname{Var}(X)'
+  - label: Square of a variable
+    tex: 'Y = X^2:\quad f_Y(y) = \frac{f_X(\sqrt y) + f_X(-\sqrt y)}{2\sqrt y},\ y > 0'
+  - label: Log-normal
+    tex: 'Y = e^X,\ X \sim N(\mu, \sigma^2):\quad P(Y \le y) = \Phi\!\left(\frac{\ln y - \mu}{\sigma}\right),\ \text{median } e^{\mu},\ E[Y] = e^{\mu + \sigma^2/2}'
+  - label: Inverse-CDF simulation
+    tex: 'U \sim \text{Unif}(0, 1) \Rightarrow X = F^{-1}(U) \text{ has CDF } F;\quad \text{exponential: } X = -\tfrac{1}{\lambda}\ln(1 - U)'
 ---
+
+## The idea: push the probability through the function
+
+Engineers rarely care about the random quantity they measure directly. A noise voltage $V$ is random, but the question is about the power $V^2/R$. A failure time is log-normal because its logarithm is normal. A simulator draws uniform random numbers and needs exponential or Weibull lifetimes. Each time, a known distribution for $X$ has to be turned into the distribution of $Y = g(X)$.
+
+The reliable method is to go through the CDF, because the CDF is a probability and probabilities transform by plain logic: the event $\{Y \le y\}$ is the same event as "$X$ lands in the set where $g(X) \le y$". Find that set, compute its probability with $F_X$, and differentiate.
+
+The density itself does **not** simply carry over: $f_Y(y) \ne f_X(g^{-1}(y))$. A density is probability *per unit length*, and $g$ stretches or squeezes lengths. Where $g$ stretches an interval by a factor of 3, the same probability is spread over 3 times the length, so the density drops by 3. That correction factor is the derivative, exactly as in $u$-substitution.
+
+<Theorem name="CDF method">
+For any function $g$, $F_Y(y) = P(g(X) \le y)$. Write the event as a statement about $X$ (solve the inequality, keeping track of signs and of every branch), evaluate it with $F_X$, then $f_Y(y) = \frac{d}{dy}F_Y(y)$ wherever the derivative exists.
+</Theorem>
+
+<Theorem name="Change of variables (monotone g)">
+If $g$ is strictly increasing or strictly decreasing and differentiable on the support of $X$, with inverse $x = g^{-1}(y)$, then
+$$f_Y(y) = f_X\!\left(g^{-1}(y)\right)\left\lvert \frac{dx}{dy}\right\rvert$$
+on the image of the support, and 0 elsewhere. The absolute value handles the decreasing case: there $F_Y(y) = 1 - F_X(g^{-1}(y))$ and the minus signs cancel.
+</Theorem>
+
+Why it works, in one line for increasing $g$: $F_Y(y) = P(X \le g^{-1}(y)) = F_X(g^{-1}(y))$, and the chain rule gives $f_Y(y) = f_X(g^{-1}(y))\cdot \frac{d}{dy}g^{-1}(y)$.
+
+For a function that is not one-to-one, such as $Y = X^2$, the event $\{Y \le y\}$ is $\{-\sqrt y \le X \le \sqrt y\}$, and both branches contribute:
+$$F_Y(y) = F_X(\sqrt y) - F_X(-\sqrt y), \qquad f_Y(y) = \frac{f_X(\sqrt y) + f_X(-\sqrt y)}{2\sqrt y}, \quad y > 0.$$
+
+**Linear transforms** are the most common case: changing units, adding a gain and offset in a signal chain, standardizing. With $Y = aX + b$ ($a \ne 0$), the inverse is $x = (y - b)/a$ and $\lvert dx/dy\rvert = 1/\lvert a\rvert$, so the shape is just shifted and stretched. A linear function of a normal variable is normal again, which is why $Z = (X - \mu)/\sigma$ works.
+
+<Definition term="Log-normal distribution">
+$Y$ is log-normal with parameters $\mu$ and $\sigma$ if $\ln Y \sim N(\mu, \sigma^2)$, that is $Y = e^X$ with $X$ normal. By the change-of-variables formula ($x = \ln y$, $dx/dy = 1/y$),
+$$f_Y(y) = \frac{1}{y\,\sigma\sqrt{2\pi}}\exp\!\left(-\frac{(\ln y - \mu)^2}{2\sigma^2}\right), \quad y > 0.$$
+Its median is $e^{\mu}$, its mean is $e^{\mu + \sigma^2/2}$ (the normal MGF at $t = 1$), and $\operatorname{Var}(Y) = e^{2\mu + \sigma^2}\left(e^{\sigma^2} - 1\right)$. Note that $\mu$ and $\sigma$ are the mean and SD of $\ln Y$, not of $Y$.
+</Definition>
+
+The log-normal is to products what the normal is to sums: if a quantity is the product of many small independent positive factors (each degradation step multiplies the damage, each stage of a fading channel multiplies the signal), its logarithm is a sum and is close to normal.
+
+<Theorem name="Inverse-CDF (inverse transform) method">
+Let $F$ be a continuous, strictly increasing CDF and $U \sim \text{Uniform}(0, 1)$. Then $X = F^{-1}(U)$ has CDF $F$, because $P(F^{-1}(U) \le x) = P(U \le F(x)) = F(x)$. Conversely, $F(X) \sim \text{Uniform}(0, 1)$ (the probability integral transform).
+</Theorem>
+
+So any distribution with an invertible CDF can be simulated from a uniform random number generator: solve $u = F(x)$ for $x$. For the exponential, $u = 1 - e^{-\lambda x}$ gives $x = -\ln(1 - u)/\lambda$; for the Weibull, $x = \eta[-\ln(1 - u)]^{1/k}$.
+
+<KeyIdea>Transform probabilities, not densities: write $P(Y \le y)$ as a probability about $X$, then differentiate, and the factor $\lvert dx/dy\rvert$ appears on its own.</KeyIdea>
+
+## How to solve these
+
+1. **Find the support of $Y$.** Map the range of $X$ through $g$. Write it down: densities are 0 outside it, and forgetting it is the most common lost point.
+2. **Check monotonicity.** If $g$ is one-to-one on the support, the change-of-variables formula is fastest. If not (squares, absolute values, $\cos$), use the CDF method and collect every branch.
+3. **CDF method:** $F_Y(y) = P(g(X) \le y)$, solve for $X$ (flip the inequality if $g$ is decreasing), evaluate with $F_X$, differentiate with the chain rule.
+4. **Change of variables:** solve $y = g(x)$ for $x$, compute $\lvert dx/dy\rvert$, substitute.
+5. **Check.** $\int f_Y = 1$ over the new support; and for moments, $E[g(X)] = \int g(x)f_X(x)\,dx$ needs no transformed density at all.
+
+## Worked examples
+
+<WorkedExample title="Power from a random voltage (calculus, CDF method)">
+A test source puts a voltage $V \sim \text{Uniform}(0, 5)$ volts across a $10\ \Omega$ resistor. Find the density of the dissipated power $P = V^2/10$ and its mean, and compare with the power at the mean voltage.
+
+<Solution>
+Support: $V \in (0, 5)$ maps to $P \in (0, 2.5]$ watts, and $g(v) = v^2/10$ is increasing there. For $0 < p \le 2.5$:
+$$F_P(p) = P\!\left(\tfrac{V^2}{10} \le p\right) = P\!\left(V \le \sqrt{10p}\right) = \frac{\sqrt{10p}}{5}.$$
+Differentiate:
+$$f_P(p) = \frac{1}{5}\cdot\frac{\sqrt{10}}{2\sqrt p} = \frac{1}{\sqrt{10\,p}}, \qquad 0 < p \le 2.5.$$
+The density blows up near 0: small voltages are squeezed into a tiny range of powers. Check: $\int_0^{2.5} (10p)^{-1/2}\,dp = \tfrac{2}{\sqrt{10}}\sqrt{2.5} = 1$.
+
+Mean, without the new density: $E[P] = \tfrac{1}{10}E[V^2] = \tfrac{1}{10}\int_0^5 \tfrac{v^2}{5}\,dv = \tfrac{1}{10}\cdot\tfrac{25}{3} \approx 0.833$ W. The power at the mean voltage is $2.5^2/10 = 0.625$ W, about 25% low. In general $E[g(X)] \ne g(E[X])$; for a convex $g$ like $v^2$, the mean of $g$ is larger (Jensen's inequality).
+</Solution>
+</WorkedExample>
+
+<WorkedExample title="Instantaneous power of Gaussian noise (Y = X², two branches)">
+The noise voltage across a $1\ \Omega$ load is $V \sim N(0, \sigma^2)$. Find the density of the instantaneous power $Y = V^2$, and the probability that it exceeds $4\sigma^2$.
+
+<Solution>
+$g(v) = v^2$ is not one-to-one, so use the CDF method. For $y > 0$:
+$$F_Y(y) = P(-\sqrt y \le V \le \sqrt y) = \Phi\!\left(\frac{\sqrt y}{\sigma}\right) - \Phi\!\left(-\frac{\sqrt y}{\sigma}\right) = 2\Phi\!\left(\frac{\sqrt y}{\sigma}\right) - 1.$$
+Differentiate with the chain rule ($\Phi' = \varphi$, the standard normal density):
+$$f_Y(y) = 2\varphi\!\left(\frac{\sqrt y}{\sigma}\right)\cdot\frac{1}{2\sigma\sqrt y} = \frac{1}{\sigma\sqrt{2\pi y}}\,e^{-y/(2\sigma^2)}, \qquad y > 0.$$
+Compare with the gamma PDF: this is $\text{Gamma}\!\left(\tfrac12, \tfrac{1}{2\sigma^2}\right)$, which is $\sigma^2$ times a chi-square with 1 degree of freedom. Its mean is $k/\lambda = \sigma^2$, as it must be since $E[V^2] = \operatorname{Var}(V)$.
+
+The exceedance needs no new integral: $P(Y > 4\sigma^2) = P(\lvert V\rvert > 2\sigma) = 2[1 - \Phi(2)] \approx 0.0455$.
+</Solution>
+</WorkedExample>
+
+<WorkedExample title="Electromigration lifetime (log-normal)">
+Interconnect lifetimes under an accelerated electromigration test are log-normal with median $T_{50} = 20{,}000$ h and $\sigma = 0.5$ (so $\mu = \ln 20{,}000$). Find the fraction of lines that fail before $10{,}000$ h and the mean lifetime.
+
+<Solution>
+Take logs: $\ln T \sim N(\ln 20{,}000,\ 0.5^2)$, so
+$$P(T < 10{,}000) = \Phi\!\left(\frac{\ln 10{,}000 - \ln 20{,}000}{0.5}\right) = \Phi\!\left(\frac{\ln 0.5}{0.5}\right) = \Phi(-1.386) \approx 0.0828.$$
+About 8.3% fail before half the median life. The mean is
+$$E[T] = e^{\mu + \sigma^2/2} = 20{,}000\,e^{0.125} \approx 22{,}660 \text{ h},$$
+above the median because the long right tail pulls the mean up.
+</Solution>
+</WorkedExample>
+
+<WorkedExample title="Simulating Weibull lifetimes from uniform numbers">
+A Monte Carlo reliability model needs bearing lifetimes that are Weibull with $k = 2$ and $\eta = 1000$ h. Derive the generator and convert the uniform draws $u = 0.10,\ 0.50,\ 0.95$.
+
+<Solution>
+Solve $u = F(t) = 1 - e^{-(t/1000)^2}$ for $t$: $(t/1000)^2 = -\ln(1 - u)$, so
+$$t = F^{-1}(u) = 1000\sqrt{-\ln(1 - u)}.$$
+Then $u = 0.10 \mapsto 324.6$ h, $u = 0.50 \mapsto 832.6$ h (the median), and $u = 0.95 \mapsto 1730.8$ h. Equal steps in $u$ are unequal steps in $t$: the uniform numbers are spread out according to the shape of $F$. Since $1 - U$ is also uniform, $1000\sqrt{-\ln U}$ works just as well.
+</Solution>
+</WorkedExample>
+
+<Callout kind="ee" title="Where EE transforms random variables">
+- **Power and energy detectors.** A square-law detector outputs $V^2$; the gamma and chi-square laws of the second example set the false-alarm threshold of a radar or spectrum-sensing receiver.
+- **Signal chains.** Gain and offset stages and ADC scaling are linear transforms, so a sensor's normal error stays normal with SD multiplied by $\lvert a\rvert$; offsets never add noise.
+- **Shadow fading.** Received power in dBm is modelled as normal, so power in milliwatts is log-normal; link budgets add a fade margin in dB because the logarithm makes the model Gaussian.
+- **Monte Carlo circuit analysis.** SPICE-style Monte Carlo draws component values and lifetimes by inverse-CDF (or similar) transforms of uniform random numbers, then pushes them through the circuit equations, which is the numerical version of finding the distribution of $g(X)$.
+</Callout>
+
+<Callout kind="tip" title="Shortcuts and sanity checks">
+- **Moments do not need $f_Y$.** $E[g(X)] = \int g(x)f_X(x)\,dx$ (the law of the unconscious statistician). Derive the density only when you need probabilities or a shape.
+- **Quantiles transform directly.** For increasing $g$, the median (or any percentile) of $Y$ is $g$ of the percentile of $X$. That is why the log-normal median is $e^{\mu}$, while the mean is not $e^{\mu}$.
+- **Units check.** $f_Y$ has units of 1 over the units of $Y$; the factor $\lvert dx/dy\rvert$ is what converts per-volt to per-watt.
+- **Probability integral check.** After a derivation, confirm $\int f_Y = 1$ over the new support; a missing branch or missing absolute value usually shows up as a total of $\tfrac12$ or $-1$.
+</Callout>
+
+<Callout kind="warning">
+- Substituting $x = g^{-1}(y)$ into $f_X$ and forgetting the factor $\lvert dx/dy\rvert$.
+- Forgetting to flip the inequality (and hence getting $1 - F_X$) when $g$ is decreasing, or dropping the absolute value.
+- Using the monotone formula for $Y = X^2$ when $X$ takes negative values; both branches $\pm\sqrt y$ contribute.
+- Not stating the support of $Y$, or keeping the old support of $X$.
+- Assuming $E[g(X)] = g(E[X])$: true for linear $g$ only.
+- Reading the log-normal parameters $\mu$, $\sigma$ as the mean and SD of $Y$ itself; they belong to $\ln Y$.
+</Callout>
+
+## Further reading
+
+- MIT OCW 18.05 (Spring 2022), [Class 5 prep, reading 5d: manipulating continuous random variables](https://ocw.mit.edu/courses/18-05-introduction-to-probability-and-statistics-spring-2022/mit18_05_s22_class05-prep-d.pdf): the CDF method and the pdf (u-substitution) method side by side on the same examples.
+- Penn State STAT 414, [22.1 Distribution Function Technique](https://online.stat.psu.edu/stat414/book/export/html/770) and [22.2 Change-of-Variable Technique](https://online.stat.psu.edu/stat414/book/export/html/771): derivations for increasing and decreasing functions and why the absolute value appears.
+- NIST/SEMATECH e-Handbook, [8.1.6.4 Lognormal](https://itl.nist.gov/div898/handbook/apr/section1/apr164.htm): the reliability form of the log-normal ($T_{50}$ and $\sigma$) and the multiplicative-degradation argument for semiconductor failure mechanisms.

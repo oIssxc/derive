@@ -1,0 +1,372 @@
+topic: probstats.sampling-distributions
+problems:
+  - id: probstats.sampling-distributions.p01
+    difficulty: 1
+    statement: 'A battery pack''s terminal voltage has population mean $12.0$ V and standard deviation $0.6$ V. A random sample of $36$ packs is measured. Find the mean and the standard error of the sample mean $\bar{X}$.'
+    hints:
+      - >-
+        The sample mean is centred on $\mu$; its standard deviation is $\sigma/\sqrt{n}$.
+      - >-
+        $\sqrt{36} = 6$.
+    steps:
+      - math: 'E[\bar{X}] = \mu = 12.0\ \text{V}'
+        why: Linearity of expectation; averaging introduces no bias.
+        check: {type: value, expr: '12.0', value: '12.0'}
+      - math: '\sigma_{\bar{X}} = \frac{0.6}{\sqrt{36}} = 0.1\ \text{V}'
+        why: Variance of a mean of independent readings is $\sigma^2/n$, so the standard error is $\sigma/\sqrt{n}$.
+        check: {type: value, expr: '0.6/sqrt(36)', value: '0.1', tol: 0.00005}
+    answer: '$E[\bar{X}] = 12.0$ V, $\sigma_{\bar{X}} = 0.1$ V'
+    commonMistakes:
+      - >-
+        Dividing by $n = 36$ instead of $\sqrt{36}$, which gives $0.0167$ V.
+      - >-
+        Reporting $0.6$ V, the spread of a single pack, as the spread of the average.
+    verify:
+      type: multi
+      parts:
+        - {type: value, expr: '12.0', value: '12.0'}
+        - {type: value, expr: '0.6/sqrt(36)', value: '0.1', tol: 0.00005}
+
+  - id: probstats.sampling-distributions.p02
+    difficulty: 1
+    statement: 'A connector line produces 2% defective parts. Quality control inspects a random sample of $400$ connectors. Find the mean and the standard error of the sample proportion defective $\hat{P}$.'
+    hints:
+      - >-
+        $\hat{P}$ is the mean of 400 indicator variables, each with mean $p$ and variance $p(1 - p)$.
+      - >-
+        $\sigma_{\hat{P}} = \sqrt{p(1 - p)/n}$ with $p = 0.02$, $n = 400$.
+    steps:
+      - math: 'E[\hat{P}] = p = 0.02'
+        why: The sample proportion is an unbiased estimate of $p$.
+        check: {type: value, expr: '0.02', value: '0.02'}
+      - math: '\sigma_{\hat{P}} = \sqrt{\frac{0.02(0.98)}{400}} = \sqrt{4.9 \times 10^{-5}} = 0.0070'
+        why: Binomial variance $np(1 - p)$ divided by $n^2$.
+        check: {type: value, expr: 'sqrt(0.02*0.98/400)', value: '0.0070', tol: 0.00005}
+    answer: '$E[\hat{P}] = 0.02$, $\sigma_{\hat{P}} = 0.0070$'
+    commonMistakes:
+      - >-
+        Using $\sqrt{np(1 - p)} = 2.8$, which is the standard deviation of the count $X$, not of the proportion.
+      - >-
+        Forgetting the square root and reporting the variance $4.9 \times 10^{-5}$.
+    verify:
+      type: multi
+      parts:
+        - {type: value, expr: '0.02', value: '0.02'}
+        - {type: value, expr: 'sqrt(0.02*0.98/400)', value: '0.0070', tol: 0.00005}
+
+  - id: probstats.sampling-distributions.p03
+    difficulty: 1
+    statement: 'A population consists of the three equally likely values $0, 2, 4$. A random sample of size $2$ is drawn with replacement. List the sampling distribution of $\bar{X}$, find $P(\bar{X} = 2)$, and verify that $\operatorname{Var}(\bar{X}) = \sigma^2/2$.'
+    hints:
+      - >-
+        There are $3^2 = 9$ equally likely ordered samples. Average each one.
+      - >-
+        The possible means are $0, 1, 2, 3, 4$. The population variance is $\sigma^2 = 8/3$.
+    steps:
+      - math: '\bar{x}:\ 0,\ 1,\ 2,\ 3,\ 4 \text{ with probabilities } \tfrac19,\ \tfrac29,\ \tfrac39,\ \tfrac29,\ \tfrac19'
+        why: Count ordered samples; $\bar{x} = 2$ arises from $(0,4), (4,0), (2,2)$.
+        check: {type: value, expr: 'Rational(3, 9)', value: '1/3'}
+      - math: '\sigma^2 = \frac{(0 - 2)^2 + (2 - 2)^2 + (4 - 2)^2}{3} = \frac83'
+        why: Population variance (the population is the whole set, so divide by 3).
+        check: {type: value, expr: 'Rational(4 + 0 + 4, 3)', value: '8/3'}
+      - math: '\operatorname{Var}(\bar{X}) = \frac{4 + 2(1) + 0 + 2(1) + 4}{9} = \frac{12}{9} = \frac43 = \frac{8/3}{2}'
+        why: Definition of variance applied to the sampling distribution, around $E[\bar{X}] = 2$; it matches $\sigma^2/n$.
+        check: {type: value, expr: 'Rational(1, 9)*4 + Rational(2, 9)*1 + Rational(2, 9)*1 + Rational(1, 9)*4', value: '4/3'}
+    answer: '$P(\bar{X} = 2) = 1/3$; $\operatorname{Var}(\bar{X}) = 4/3 = \sigma^2/2$'
+    commonMistakes:
+      - >-
+        Listing unordered samples ($\lbrace 0, 4 \rbrace$ once) and treating them as equally likely.
+      - >-
+        Dividing the population variance by $n - 1$; for a whole population listed exactly, divide by its size.
+    verify:
+      type: multi
+      parts:
+        - {type: value, expr: 'Rational(3, 9)', value: '1/3'}
+        - {type: value, expr: 'Rational(1, 9)*4 + Rational(2, 9)*1 + Rational(2, 9)*1 + Rational(1, 9)*4', value: '4/3'}
+
+  - id: probstats.sampling-distributions.p04
+    difficulty: 2
+    statement: 'The timing offset $X$ of a sampled clock edge is uniform on $[0, 2]$ ns, density $f(x) = \tfrac12$. Find $\mu$ and $\sigma^2$ by integration, then the mean and standard error of the average of $n = 12$ independent offsets.'
+    hints:
+      - >-
+        $\mu = \int x f(x)\,dx$ and $\sigma^2 = \int x^2 f(x)\,dx - \mu^2$.
+      - >-
+        $\int_0^2 \tfrac{x^2}{2}\,dx = \tfrac43$.
+    steps:
+      - math: '\mu = \int_0^2 \frac{x}{2}\,dx = 1\ \text{ns}'
+        why: Expected value of a continuous random variable.
+        check: {type: definite, var: x, integrand: 'x/2', lower: 0, upper: 2, value: '1'}
+      - math: 'E[X^2] = \int_0^2 \frac{x^2}{2}\,dx = \frac43,\qquad \sigma^2 = \frac43 - 1 = \frac13\ \text{ns}^2'
+        why: Shortcut variance $E[X^2] - \mu^2$; matches $(b - a)^2/12 = 4/12$.
+        check: {type: definite, var: x, integrand: 'x**2/2', lower: 0, upper: 2, value: '4/3'}
+      - math: '\operatorname{Var}(\bar{X}) = \frac{1/3}{12} = \frac{1}{36},\qquad \sigma_{\bar{X}} = \frac16 \approx 0.167\ \text{ns}'
+        why: Variance of the sample mean is $\sigma^2/n$.
+        check: {type: value, expr: 'sqrt(Rational(1, 3)/12)', value: '1/6'}
+    answer: '$\mu = 1$ ns, $\sigma^2 = 1/3$; $E[\bar{X}] = 1$ ns, $\sigma_{\bar{X}} = 1/6 \approx 0.167$ ns'
+    commonMistakes:
+      - >-
+        Taking $\sigma^2 = E[X^2] = 4/3$ and forgetting to subtract $\mu^2$.
+      - >-
+        Dividing the standard deviation $\sigma = 0.577$ by 12 instead of $\sqrt{12}$.
+    verify:
+      type: multi
+      parts:
+        - {type: definite, var: x, integrand: 'x/2', lower: 0, upper: 2, value: '1'}
+        - {type: value, expr: 'Integral(x**2/2, (x, 0, 2)) - 1', value: '1/3'}
+        - {type: value, expr: 'sqrt(Rational(1, 3)/12)', value: '1/6'}
+
+  - id: probstats.sampling-distributions.p05
+    difficulty: 2
+    statement: 'A 5 V regulator''s output is normally distributed with mean $5.00$ V and standard deviation $0.05$ V. A test station averages $9$ regulators. Find the probability that the average is below $4.97$ V, and compare with the probability that a single regulator is below $4.97$ V.'
+    hints:
+      - >-
+        A normal population gives an exactly normal $\bar{X}$, with standard error $\sigma/\sqrt{n}$.
+      - >-
+        $\sigma_{\bar{X}} = 0.05/3$. Standardize with it.
+    steps:
+      - math: '\sigma_{\bar{X}} = \frac{0.05}{\sqrt9} = 0.01667\ \text{V}'
+        why: Standard error of the mean.
+        check: {type: value, expr: '0.05/3', value: '0.01667', tol: 0.000005}
+      - math: 'z = \frac{4.97 - 5.00}{0.01667} = -1.80,\qquad P(\bar{X} < 4.97) = \Phi(-1.80) = 0.0359'
+        why: Standardize with the standard error, then use the normal CDF.
+        check: {type: value, expr: 'zcdf((4.97 - 5.00)/(0.05/3))', value: '0.0359', tol: 0.00005}
+      - math: 'P(X < 4.97) = \Phi(-0.60) = 0.2743'
+        why: A single regulator uses $\sigma = 0.05$; low single parts are common, low averages are not.
+        check: {type: value, expr: 'zcdf((4.97 - 5.00)/0.05)', value: '0.2743', tol: 0.00005}
+    answer: '$P(\bar{X} < 4.97) \approx 0.0359$ (single regulator $\approx 0.2743$)'
+    commonMistakes:
+      - >-
+        Standardizing the average with $\sigma = 0.05$ instead of $0.05/3$.
+      - >-
+        Thinking $\bar{X}$ is only approximately normal here; with a normal population it is exactly normal for any $n$.
+    verify:
+      type: multi
+      parts:
+        - {type: value, expr: 'zcdf((4.97 - 5.00)/(0.05/3))', value: '0.0359', tol: 0.00005}
+        - {type: value, expr: 'zcdf((4.97 - 5.00)/0.05)', value: '0.2743', tol: 0.00005}
+
+  - id: probstats.sampling-distributions.p06
+    difficulty: 2
+    statement: 'A sensor''s readings of a steady input have independent noise with standard deviation $8$ mV. (a) How many readings must be averaged for the standard error of the average to be at most $1$ mV? (b) Starting from that $n$, how many readings would be needed to halve the standard error again?'
+    hints:
+      - >-
+        Solve $\sigma/\sqrt{n} \le$ target for $n$.
+      - >-
+        Halving the standard error needs four times as many readings.
+    steps:
+      - math: '\frac{8}{\sqrt{n}} \le 1 \;\Rightarrow\; \sqrt{n} \ge 8 \;\Rightarrow\; n \ge 64'
+        why: Standard error of the mean; square both sides.
+        check: {type: value, expr: '(8/1)**2', value: '64'}
+      - math: '\frac{8}{\sqrt{n}} \le 0.5 \;\Rightarrow\; n \ge 256 = 4 \times 64'
+        why: The square-root law; standard error scales as $1/\sqrt{n}$.
+        check: {type: value, expr: '(8/0.5)**2', value: '256'}
+    answer: '(a) $n = 64$; (b) $n = 256$'
+    commonMistakes:
+      - >-
+        Answering $n = 8$ by solving $8/n \le 1$.
+      - >-
+        Doubling $n$ to halve the error; that only reduces it by a factor $\sqrt2$.
+    verify:
+      type: multi
+      parts:
+        - {type: value, expr: '(8/1)**2', value: '64'}
+        - {type: value, expr: '(8/0.5)**2', value: '256'}
+
+  - id: probstats.sampling-distributions.p07
+    difficulty: 2
+    statement: 'A link loses each packet independently with probability $0.01$. A monitor sends $500$ packets and reports the loss rate $\hat{P}$. Find the standard error of $\hat{P}$ and the exact probability that the reported loss rate exceeds $2\%$.'
+    hints:
+      - >-
+        The number lost $X$ is binomial with $n = 500$, $p = 0.01$; $\hat{P} > 0.02$ means $X > 10$.
+      - >-
+        $P(X \ge 11) = 1 - P(X \le 10)$; use the binomial CDF.
+    steps:
+      - math: '\sigma_{\hat{P}} = \sqrt{\frac{0.01(0.99)}{500}} = 0.00445'
+        why: Standard error of a sample proportion.
+        check: {type: value, expr: 'sqrt(0.01*0.99/500)', value: '0.00445', tol: 0.000005}
+      - math: '\hat{P} > 0.02 \iff X > 10 \iff X \ge 11'
+        why: Translate the proportion event into a count event; $0.02 \times 500 = 10$, and the inequality is strict.
+        check: {type: value, expr: '0.02*500', value: '10', tol: 0.00005}
+      - math: 'P(X \ge 11) = 1 - P(X \le 10) = 0.0132'
+        why: Exact sampling distribution of the count, $X \sim \text{Bin}(500, 0.01)$.
+        check: {type: value, expr: '1 - binomcdf(10, 500, 0.01)', value: '0.0132', tol: 0.00005}
+    answer: '$\sigma_{\hat{P}} \approx 0.00445$; $P(\hat{P} > 0.02) \approx 0.0132$'
+    commonMistakes:
+      - >-
+        Computing $1 - P(X \le 11)$, which drops the case $X = 11$.
+      - >-
+        Using a normal approximation here; $np = 5$ is too small for it to be reliable.
+    verify:
+      type: multi
+      parts:
+        - {type: value, expr: 'sqrt(0.01*0.99/500)', value: '0.00445', tol: 0.000005}
+        - {type: value, expr: '1 - binomcdf(10, 500, 0.01)', value: '0.0132', tol: 0.00005}
+
+  - id: probstats.sampling-distributions.p08
+    difficulty: 2
+    statement: 'Gaps between packets on a link are exponential with density $f(x) = 4e^{-4x}$, $x > 0$ (in ms). Find the population mean and variance by integration, then the mean and standard error of the average of $100$ independent gaps.'
+    hints:
+      - >-
+        $\mu = \int_0^\infty x\,4e^{-4x}\,dx$ and $E[X^2] = \int_0^\infty x^2\,4e^{-4x}\,dx$ (integration by parts or the gamma integral).
+      - >-
+        $\int_0^\infty x^k e^{-ax}\,dx = k!/a^{k + 1}$.
+    steps:
+      - math: '\mu = \int_0^\infty 4x e^{-4x}\,dx = \frac14\ \text{ms}'
+        why: Expected value; by parts or $\int_0^\infty x e^{-ax}\,dx = 1/a^2$.
+        check: {type: improper, var: x, integrand: '4*x*exp(-4*x)', lower: 0, upper: oo, value: '1/4'}
+      - math: 'E[X^2] = \int_0^\infty 4x^2 e^{-4x}\,dx = \frac18,\qquad \sigma^2 = \frac18 - \frac{1}{16} = \frac{1}{16}'
+        why: Shortcut variance; for an exponential $\sigma = \mu$.
+        check: {type: improper, var: x, integrand: '4*x**2*exp(-4*x)', lower: 0, upper: oo, value: '1/8'}
+      - math: 'E[\bar{X}] = 0.25\ \text{ms},\qquad \sigma_{\bar{X}} = \frac{1/4}{\sqrt{100}} = 0.025\ \text{ms}'
+        why: Mean and standard error of a sample mean.
+        check: {type: value, expr: 'sqrt(Rational(1, 16))/sqrt(100)', value: '0.025', tol: 0.0000005}
+    answer: '$\mu = 0.25$ ms, $\sigma^2 = 1/16$ ms$^2$; $E[\bar{X}] = 0.25$ ms, $\sigma_{\bar{X}} = 0.025$ ms'
+    commonMistakes:
+      - >-
+        Taking the rate $4$ as the mean; the mean of an exponential is $1/\lambda$.
+      - >-
+        Using $\sigma^2 = E[X^2]$ without subtracting $\mu^2$.
+    verify:
+      type: multi
+      parts:
+        - {type: improper, var: x, integrand: '4*x*exp(-4*x)', lower: 0, upper: oo, value: '1/4'}
+        - {type: value, expr: 'Integral(4*x**2*exp(-4*x), (x, 0, oo)) - Rational(1, 16)', value: '1/16'}
+        - {type: value, expr: 'sqrt(Rational(1, 16))/sqrt(100)', value: '0.025', tol: 0.0000005}
+
+  - id: probstats.sampling-distributions.p09
+    difficulty: 3
+    statement: 'Two suppliers ship $100\ \Omega$ resistors. Supplier A''s values are $N(100, 2^2)$ and supplier B''s are $N(99, 3^2)$ (ohms). A lab measures $16$ from A and $9$ from B. Find the distribution of $\bar{X}_A - \bar{X}_B$ and the probability that B''s sample average comes out higher than A''s.'
+    hints:
+      - >-
+        Each sample mean is exactly normal; the two samples are independent, so the difference is normal with variances added.
+      - >-
+        $\operatorname{Var}(\bar{X}_A - \bar{X}_B) = 4/16 + 9/9$. Find $P(\bar{X}_A - \bar{X}_B < 0)$.
+    steps:
+      - math: 'E[\bar{X}_A - \bar{X}_B] = 100 - 99 = 1\ \Omega'
+        why: Linearity of expectation.
+        check: {type: value, expr: '100 - 99', value: '1'}
+      - math: '\operatorname{Var}(\bar{X}_A - \bar{X}_B) = \frac{4}{16} + \frac{9}{9} = 1.25'
+        why: For independent variables variances add, even for a difference (the coefficient $-1$ is squared).
+        check: {type: value, expr: 'Rational(4, 16) + Rational(9, 9)', value: '5/4'}
+      - math: 'z = \frac{0 - 1}{\sqrt{1.25}} = -0.894'
+        why: Standardize the difference with its own standard error.
+        check: {type: value, expr: '-1/sqrt(1.25)', value: '-0.894', tol: 0.0005}
+      - math: 'P(\bar{X}_A - \bar{X}_B < 0) = \Phi(-0.894) = 0.1855'
+        why: Normal CDF. Nearly one time in five the worse supplier looks better on these sample sizes.
+        check: {type: value, expr: 'zcdf(-1/sqrt(1.25))', value: '0.1855', tol: 0.00005}
+    answer: '$\bar{X}_A - \bar{X}_B \sim N(1, 1.25)$; $P(\bar{X}_B > \bar{X}_A) \approx 0.1855$'
+    commonMistakes:
+      - >-
+        Subtracting the variances, $0.25 - 1$, which is negative and impossible.
+      - >-
+        Using the population variances $4 + 9$ without dividing by the sample sizes.
+    verify:
+      type: multi
+      parts:
+        - {type: value, expr: '100 - 99', value: '1'}
+        - {type: value, expr: 'Rational(4, 16) + Rational(9, 9)', value: '5/4'}
+        - {type: value, expr: 'zcdf(-1/sqrt(1.25))', value: '0.1855', tol: 0.00005}
+
+  - id: probstats.sampling-distributions.p10
+    difficulty: 3
+    statement: 'For a sample proportion from a sample of size $n$, the variance is $v(p) = p(1 - p)/n$. Use calculus to find the $p$ that maximizes $v$, give the worst-case standard error as a formula in $n$, and find the smallest $n$ that guarantees a standard error of at most $0.01$ whatever $p$ is.'
+    hints:
+      - >-
+        Differentiate $v(p)$ with respect to $p$ and set it to zero; $n$ is a constant.
+      - >-
+        $v'(p) = (1 - 2p)/n$.
+    steps:
+      - math: 'v''(p) = \frac{1 - 2p}{n} = 0 \;\Rightarrow\; p = \tfrac12'
+        why: Critical point of a downward parabola; $v^{\prime\prime}(p) = -2/n < 0$, so it is a maximum.
+        check: {type: derivative, var: p, f: 'p*(1 - p)/n', answer: '(1 - 2*p)/n'}
+      - math: '\sigma_{\max} = \sqrt{\frac{\tfrac12 \cdot \tfrac12}{n}} = \frac{1}{2\sqrt{n}}'
+        why: Substitute $p = \tfrac12$ into the standard error.
+        check: {type: equal, lhs: 'sqrt(Rational(1, 2)*(1 - Rational(1, 2))/n)', rhs: '1/(2*sqrt(n))', vars: [n], domain: [1, 100]}
+      - math: '\frac{1}{2\sqrt{n}} \le 0.01 \;\Rightarrow\; \sqrt{n} \ge 50 \;\Rightarrow\; n \ge 2500'
+        why: Solve the worst-case bound for $n$; this works for every $p$.
+        check: {type: value, expr: '(1/(2*0.01))**2', value: '2500', tol: 0.00005}
+    answer: 'Maximum at $p = \tfrac12$; worst-case standard error $\dfrac{1}{2\sqrt{n}}$; $n = 2500$'
+    commonMistakes:
+      - >-
+        Differentiating with respect to $n$; the question is about the unknown $p$.
+      - >-
+        Using $p = 0.5$ in the final answer as if it were the true rate; it is the worst case, used because $p$ is unknown.
+    verify:
+      type: multi
+      parts:
+        - {type: derivative, var: p, f: 'p*(1 - p)/n', answer: '(1 - 2*p)/n'}
+        - {type: equal, lhs: 'sqrt(Rational(1, 2)*(1 - Rational(1, 2))/n)', rhs: '1/(2*sqrt(n))', vars: [n], domain: [1, 100]}
+        - {type: value, expr: '(1/(2*0.01))**2', value: '2500', tol: 0.00005}
+
+  - id: probstats.sampling-distributions.p11
+    difficulty: 3
+    statement: 'A normalized photodiode amplitude $X$ has density $f(x) = 2x$ on $0 < x < 1$. A detector sums $n = 50$ independent amplitudes. Find $\mu$ and $\sigma^2$ of one amplitude by integration, then the mean and standard deviation of the sample mean $\bar{X}$ and of the total $T = \sum X_i$.'
+    hints:
+      - >-
+        Integrate $x f(x)$ and $x^2 f(x)$ over $(0, 1)$. A total has mean $n\mu$ and variance $n\sigma^2$.
+      - >-
+        $\mu = 2/3$ and $E[X^2] = 1/2$.
+    steps:
+      - math: '\mu = \int_0^1 2x^2\,dx = \frac23'
+        why: Expected value of a continuous random variable.
+        check: {type: definite, var: x, integrand: '2*x**2', lower: 0, upper: 1, value: '2/3'}
+      - math: 'E[X^2] = \int_0^1 2x^3\,dx = \frac12,\qquad \sigma^2 = \frac12 - \frac49 = \frac{1}{18}'
+        why: Shortcut variance formula.
+        check: {type: value, expr: 'Integral(2*x**3, (x, 0, 1)) - Rational(4, 9)', value: '1/18'}
+      - math: 'E[\bar{X}] = \frac23,\qquad \sigma_{\bar{X}} = \sqrt{\frac{1/18}{50}} = \frac{1}{30}'
+        why: Mean and standard error of the sample mean.
+        check: {type: value, expr: 'sqrt(Rational(1, 18)/50)', value: '1/30'}
+      - math: 'E[T] = 50 \cdot \frac23 = 33.33,\qquad \sigma_T = \sqrt{50 \cdot \tfrac{1}{18}} = \frac53'
+        why: The total is $n\bar{X}$, so its mean scales by $n$ and its SD by $n$ times $\sigma_{\bar{X}}$, that is $\sqrt{n}\,\sigma$.
+        check: {type: value, expr: 'sqrt(50*Rational(1, 18))', value: '5/3'}
+    answer: '$\mu = 2/3$, $\sigma^2 = 1/18$; $\bar{X}$: mean $2/3$, SD $1/30$; $T$: mean $100/3$, SD $5/3$'
+    commonMistakes:
+      - >-
+        Giving the total a standard deviation of $n\sigma$; independent errors add in quadrature, so it is $\sqrt{n}\,\sigma$.
+      - >-
+        Assuming $\mu = \tfrac12$ as for a uniform variable; the density $2x$ puts more weight near 1.
+    verify:
+      type: multi
+      parts:
+        - {type: definite, var: x, integrand: '2*x**2', lower: 0, upper: 1, value: '2/3'}
+        - {type: value, expr: 'Integral(2*x**3, (x, 0, 1)) - Rational(4, 9)', value: '1/18'}
+        - {type: value, expr: 'sqrt(Rational(1, 18)/50)', value: '1/30'}
+        - {type: value, expr: '50*Rational(2, 3)', value: '100/3'}
+        - {type: value, expr: 'sqrt(50*Rational(1, 18))', value: '5/3'}
+
+  - id: probstats.sampling-distributions.p12
+    difficulty: 3
+    statement: 'Capacitances in a lot are normal with standard deviation $0.4\ \mu\text{F}$ and mean $\mu$ that depends on the lot. The acceptance plan measures $16$ capacitors and accepts the lot if $\bar{x} \ge 9.8\ \mu\text{F}$. (a) Find the probability of accepting a good lot with $\mu = 10.0$. (b) Find the probability of accepting a bad lot with $\mu = 9.7$. (c) Keeping the cutoff $9.8$, what is the smallest sample size that makes the probability of accepting the bad lot at most $0.05$?'
+    hints:
+      - >-
+        $\bar{X} \sim N(\mu, 0.4^2/n)$ exactly. Each part is a normal tail probability with the standard error $0.4/\sqrt{n}$.
+      - >-
+        For (c), require $(9.8 - 9.7)/(0.4/\sqrt{n}) \ge z_{0.95} = 1.645$.
+    steps:
+      - math: '\sigma_{\bar{X}} = \frac{0.4}{\sqrt{16}} = 0.1\ \mu\text{F}'
+        why: Standard error of the mean.
+        check: {type: value, expr: '0.4/sqrt(16)', value: '0.1', tol: 0.00005}
+      - math: 'P(\bar{X} \ge 9.8 \mid \mu = 10.0) = 1 - \Phi(-2) = 0.9772'
+        why: Standardize the cutoff, $z = (9.8 - 10.0)/0.1 = -2$.
+        check: {type: value, expr: '1 - zcdf((9.8 - 10.0)/0.1)', value: '0.9772', tol: 0.00005}
+      - math: 'P(\bar{X} \ge 9.8 \mid \mu = 9.7) = 1 - \Phi(1) = 0.1587'
+        why: Same cutoff, now $z = (9.8 - 9.7)/0.1 = 1$. One bad lot in six slips through.
+        check: {type: value, expr: '1 - zcdf((9.8 - 9.7)/0.1)', value: '0.1587', tol: 0.00005}
+      - math: '\frac{0.1}{0.4/\sqrt{n}} \ge 1.645 \;\Rightarrow\; \sqrt{n} \ge 6.58 \;\Rightarrow\; n \ge 43.3'
+        why: Need $P(Z \ge z) \le 0.05$, so $z \ge \Phi^{-1}(0.95)$; solve for $n$.
+        check: {type: value, expr: '(zinv(0.95)*0.4/0.1)**2', value: '43.3', tol: 0.05}
+      - math: 'n = 44'
+        why: Round up; 43 would leave the risk slightly above 5%.
+        check: {type: value, expr: 'ceiling((zinv(0.95)*0.4/0.1)**2)', value: '44'}
+    answer: '(a) $0.9772$; (b) $0.1587$; (c) $n = 44$'
+    commonMistakes:
+      - >-
+        Using $\sigma = 0.4$ instead of the standard error, which gives acceptance probabilities near 0.69 and 0.40.
+      - >-
+        Rounding $n = 43.3$ down to 43.
+    verify:
+      type: multi
+      parts:
+        - {type: value, expr: '1 - zcdf((9.8 - 10.0)/0.1)', value: '0.9772', tol: 0.00005}
+        - {type: value, expr: '1 - zcdf((9.8 - 9.7)/0.1)', value: '0.1587', tol: 0.00005}
+        - {type: value, expr: 'ceiling((zinv(0.95)*0.4/0.1)**2)', value: '44'}

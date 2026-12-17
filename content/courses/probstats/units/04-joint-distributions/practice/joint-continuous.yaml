@@ -1,0 +1,384 @@
+topic: probstats.joint-continuous
+problems:
+  - id: probstats.joint-continuous.p01
+    difficulty: 1
+    statement: 'The joint density of $X$ and $Y$ is $f(x, y) = c\,xy$ for $0 < x < 1$, $0 < y < 2$, and $0$ elsewhere. Find $c$ and $P(X < \tfrac12,\ Y < 1)$.'
+    hints:
+      - >-
+        The total volume under $f$ must be 1. On a rectangle with a product integrand the double integral splits into two single integrals.
+      - >-
+        $\int_0^1 x\,dx = \tfrac12$ and $\int_0^2 y\,dy = 2$.
+    steps:
+      - math: '\int_0^1\!\!\int_0^2 xy\,dy\,dx = \left(\int_0^1 x\,dx\right)\left(\int_0^2 y\,dy\right) = \tfrac12 \cdot 2 = 1 \;\Rightarrow\; c = 1'
+        why: Normalization of a joint density; a product integrand over a rectangle factors.
+        check: {type: value, expr: 'Integral(Integral(x*y, (y, 0, 2)), (x, 0, 1))', value: '1'}
+      - math: 'P(X < \tfrac12,\ Y < 1) = \int_0^{1/2}\!\!\int_0^1 xy\,dy\,dx = \tfrac18 \cdot \tfrac12 = \tfrac{1}{16}'
+        why: Probability of a region is the double integral of the density over it; the region is the rectangle $[0, \tfrac12] \times [0, 1]$.
+        check: {type: value, expr: 'Integral(Integral(x*y, (y, 0, 1)), (x, 0, Rational(1, 2)))', value: '1/16'}
+    answer: '$c = 1$, $P = 1/16$'
+    commonMistakes:
+      - >-
+        Integrating $y$ only from 0 to 1 when normalizing, which gives $c = 4$.
+      - >-
+        Multiplying the side lengths $\tfrac12 \times 1$ as if the density were uniform.
+    verify:
+      type: multi
+      parts:
+        - {type: value, expr: '1/Integral(Integral(x*y, (y, 0, 2)), (x, 0, 1))', value: '1'}
+        - {type: value, expr: 'Integral(Integral(x*y, (y, 0, 1)), (x, 0, Rational(1, 2)))', value: '1/16'}
+
+  - id: probstats.joint-continuous.p02
+    difficulty: 1
+    statement: 'Normalized loads $(X, Y)$ on two phases of a feeder have joint density $f(x, y) = x + y$ on the unit square $0 < x < 1$, $0 < y < 1$. Find the marginal density of $X$ and $E[X]$.'
+    hints:
+      - >-
+        Integrate $y$ out over its whole range at a fixed $x$.
+      - >-
+        $\int_0^1 (x + y)\,dy = x + \tfrac12$.
+    steps:
+      - math: 'f_X(x) = \int_0^1 (x + y)\,dy = x + \tfrac12,\quad 0 < x < 1'
+        why: Marginal density; integrate the joint density over the other variable.
+        check: {type: equal, lhs: 'Integral(x + y, (y, 0, 1))', rhs: 'x + Rational(1, 2)', vars: [x], domain: [0, 1]}
+      - math: '\int_0^1 \left(x + \tfrac12\right)dx = \tfrac12 + \tfrac12 = 1'
+        why: Check that the marginal is a valid density.
+        check: {type: definite, var: x, integrand: 'x + Rational(1, 2)', lower: 0, upper: 1, value: '1'}
+      - math: 'E[X] = \int_0^1 x\left(x + \tfrac12\right)dx = \tfrac13 + \tfrac14 = \tfrac{7}{12}'
+        why: One-variable expectation from the marginal density.
+        check: {type: definite, var: x, integrand: 'x*(x + Rational(1, 2))', lower: 0, upper: 1, value: '7/12'}
+    answer: '$f_X(x) = x + \tfrac12$ on $(0, 1)$; $E[X] = 7/12$'
+    commonMistakes:
+      - >-
+        Writing $f_X(x) = x + y$ or $x$; the variable $y$ must be integrated out, which adds $\int_0^1 y\,dy = \tfrac12$.
+      - >-
+        Computing $E[X] = \int_0^1 x\,dx = \tfrac12$, which treats $X$ as uniform.
+    verify:
+      type: multi
+      parts:
+        - {type: equal, lhs: 'Integral(x + y, (y, 0, 1))', rhs: 'x + Rational(1, 2)', vars: [x], domain: [0, 1]}
+        - {type: value, expr: 'Integral(Integral(x*(x + y), (y, 0, 1)), (x, 0, 1))', value: '7/12'}
+
+  - id: probstats.joint-continuous.p03
+    difficulty: 1
+    statement: 'A point $(X, Y)$ is uniformly distributed on the triangle $0 < y < x < 1$. Find the joint density, the marginal density of $X$, and $P(X < \tfrac12)$.'
+    hints:
+      - >-
+        Uniform means constant density equal to 1 over the area of the region.
+      - >-
+        For fixed $x$, $y$ runs from 0 to $x$.
+    steps:
+      - math: '\text{area} = \tfrac12 \;\Rightarrow\; f(x, y) = 2,\quad 0 < y < x < 1'
+        why: A uniform density is the reciprocal of the area of its support.
+        check: {type: value, expr: 'Integral(Integral(1, (y, 0, x)), (x, 0, 1))', value: '1/2'}
+      - math: 'f_X(x) = \int_0^x 2\,dy = 2x,\quad 0 < x < 1'
+        why: Marginal density; the inner limits follow the triangle, so they depend on $x$.
+        check: {type: equal, lhs: 'Integral(2, (y, 0, x))', rhs: '2*x', vars: [x], domain: [0, 1]}
+      - math: 'P(X < \tfrac12) = \int_0^{1/2} 2x\,dx = \tfrac14'
+        why: Integrate the marginal over the event.
+        check: {type: definite, var: x, integrand: '2*x', lower: 0, upper: 'Rational(1, 2)', value: '1/4'}
+    answer: '$f = 2$ on the triangle, $f_X(x) = 2x$, $P(X < \tfrac12) = 1/4$'
+    commonMistakes:
+      - >-
+        Taking the density to be 1 (the unit square value) instead of 2.
+      - >-
+        Answering $\tfrac12$ by assuming $X$ is uniform; the triangle is narrow near $x = 0$.
+    verify:
+      type: multi
+      parts:
+        - {type: value, expr: '1/Integral(Integral(1, (y, 0, x)), (x, 0, 1))', value: '2'}
+        - {type: equal, lhs: 'Integral(2, (y, 0, x))', rhs: '2*x', vars: [x], domain: [0, 1]}
+        - {type: value, expr: 'Integral(Integral(2, (y, 0, x)), (x, 0, Rational(1, 2)))', value: '1/4'}
+
+  - id: probstats.joint-continuous.p04
+    difficulty: 2
+    statement: 'A telemetry node has a main battery and a cold spare. With $X$ the time (years) the main battery dies and $Y$ the time the spare dies, the joint density is $f(x, y) = 0.04\,e^{-0.2y}$ for $0 < x < y$. Find the marginal density of $Y$ and the probability that the node is still running at 10 years.'
+    hints:
+      - >-
+        Sketch the support: the wedge above the line $y = x$. For a fixed $y$, $x$ runs from 0 to $y$.
+      - >-
+        $f_Y(y) = \int_0^y 0.04\,e^{-0.2y}\,dx$; then integrate $f_Y$ from 10 to $\infty$ by parts.
+    steps:
+      - math: 'f_Y(y) = \int_0^y 0.04\,e^{-0.2y}\,dx = 0.04\,y\,e^{-0.2y},\quad y > 0'
+        why: Marginal density; the integrand does not depend on $x$, so the inner integral is the length $y$ of the slice.
+        check: {type: definite, var: y, integrand: '0.04*y*exp(-0.2*y)', lower: 0, upper: oo, value: '1'}
+      - math: 'P(Y > 10) = \int_{10}^\infty 0.04\,y\,e^{-0.2y}\,dy = \Big[-(0.2y + 1)e^{-0.2y}\Big]_{10}^\infty'
+        why: Integration by parts; an antiderivative of $0.04\,y\,e^{-0.2y}$ is $-(0.2y + 1)e^{-0.2y}$.
+        check: {type: antiderivative, var: y, integrand: '0.04*y*exp(-0.2*y)', answer: '-(0.2*y + 1)*exp(-0.2*y)', domain: [0, 20]}
+      - math: '= 3e^{-2} \approx 0.4060'
+        why: Evaluate at $y = 10$; the term at infinity is 0.
+        check: {type: value, expr: '3*exp(-2)', value: '0.4060', tol: 0.00005}
+    answer: '$f_Y(y) = 0.04\,y\,e^{-0.2y}$ for $y > 0$; $P(Y > 10) = 3e^{-2} \approx 0.4060$'
+    commonMistakes:
+      - >-
+        Integrating $x$ from 0 to $\infty$, ignoring that $x < y$, which makes the integral diverge.
+      - >-
+        Using only the main battery, $P(X > 10) = e^{-2} \approx 0.135$; the node runs until the spare dies.
+    verify:
+      type: multi
+      parts:
+        - {type: equal, lhs: 'Integral(0.04*exp(-0.2*y), (x, 0, y))', rhs: '0.04*y*exp(-0.2*y)', vars: [y], domain: [0.1, 20]}
+        - {type: value, expr: 'Integral(Integral(0.04*exp(-0.2*y), (x, 0, y)), (y, 10, oo))', value: '0.4060', tol: 0.00005}
+
+  - id: probstats.joint-continuous.p05
+    difficulty: 2
+    statement: 'Let $f(x, y) = 6(1 - y)$ for $0 < x < y < 1$. Verify that $f$ is a joint density, find the marginal density of $X$, and find $P(X + Y < 1)$.'
+    hints:
+      - >-
+        Sketch the triangle $0 < x < y < 1$ and the line $x + y = 1$. The event is where $y$ lies between $x$ and $1 - x$.
+      - >-
+        That strip is nonempty only for $x < \tfrac12$. Integrate $y$ first, from $x$ to $1 - x$.
+    steps:
+      - math: '\int_0^1\!\!\int_0^y 6(1 - y)\,dx\,dy = \int_0^1 6y(1 - y)\,dy = 1'
+        why: Normalization; with $dx$ inside, the inner limits are 0 to $y$.
+        check: {type: value, expr: 'Integral(Integral(6*(1 - y), (x, 0, y)), (y, 0, 1))', value: '1'}
+      - math: 'f_X(x) = \int_x^1 6(1 - y)\,dy = 3(1 - x)^2,\quad 0 < x < 1'
+        why: Marginal density; for fixed $x$, $y$ runs from $x$ to 1.
+        check: {type: equal, lhs: 'Integral(6*(1 - y), (y, x, 1))', rhs: '3*(1 - x)**2', vars: [x], domain: [0, 1]}
+      - math: '\int_x^{1 - x} 6(1 - y)\,dy = 3 - 6x,\quad 0 < x < \tfrac12'
+        why: Inner integral over the slice of the event at fixed $x$.
+        check: {type: equal, lhs: 'Integral(6*(1 - y), (y, x, 1 - x))', rhs: '3 - 6*x', vars: [x], domain: [0, 0.5]}
+      - math: 'P(X + Y < 1) = \int_0^{1/2} (3 - 6x)\,dx = \tfrac32 - \tfrac34 = \tfrac34'
+        why: Outer integral over the $x$-range of the shaded region.
+        check: {type: definite, var: x, integrand: '3 - 6*x', lower: 0, upper: 'Rational(1, 2)', value: '3/4'}
+    answer: '$f_X(x) = 3(1 - x)^2$ on $(0, 1)$; $P(X + Y < 1) = 3/4$'
+    commonMistakes:
+      - >-
+        Integrating $x$ out to 1 in the event, forgetting that the strip $x < y < 1 - x$ is empty once $x > \tfrac12$.
+      - >-
+        Using $y$ from 0 to $1 - x$ and ignoring the support condition $y > x$.
+    verify:
+      type: multi
+      parts:
+        - {type: equal, lhs: 'Integral(6*(1 - y), (y, x, 1))', rhs: '3*(1 - x)**2', vars: [x], domain: [0, 1]}
+        - {type: definite, var: x, integrand: 'Integral(6*(1 - y), (y, x, 1 - x))', lower: 0, upper: 'Rational(1, 2)', value: '3/4'}
+
+  - id: probstats.joint-continuous.p06
+    difficulty: 2
+    statement: 'For the joint density $f(x, y) = 6(1 - y)$ on $0 < x < y < 1$ (marginal $f_X(x) = 3(1 - x)^2$), find the conditional density of $Y$ given $X = x$, the conditional mean $E[Y \mid X = x]$, and $P(Y > \tfrac34 \mid X = \tfrac12)$.'
+    hints:
+      - >-
+        Divide the joint density by $f_X(x)$; the conditional support is $x < y < 1$.
+      - >-
+        $f_{Y \mid X}(y \mid x) = \dfrac{2(1 - y)}{(1 - x)^2}$.
+    steps:
+      - math: 'f_{Y \mid X}(y \mid x) = \frac{6(1 - y)}{3(1 - x)^2} = \frac{2(1 - y)}{(1 - x)^2},\quad x < y < 1'
+        why: Conditional density is the slice of the joint density divided by the marginal.
+        check: {type: equal, lhs: 'Integral(2*(1 - y)/(1 - x)**2, (y, x, 1))', rhs: '1', vars: [x], domain: [0, 0.9]}
+      - math: 'E[Y \mid X = x] = \frac{1}{(1 - x)^2}\int_x^1 2y(1 - y)\,dy = \frac{1 + 2x}{3}'
+        why: Mean of the conditional density; $\int_x^1 (2y - 2y^2)\,dy = (1 - x)^2(1 + 2x)/3$.
+        check: {type: equal, lhs: 'Integral(2*y*(1 - y), (y, x, 1))/(1 - x)**2', rhs: '(1 + 2*x)/3', vars: [x], domain: [0, 0.9]}
+      - math: 'P(Y > \tfrac34 \mid X = \tfrac12) = \int_{3/4}^1 8(1 - y)\,dy = 8 \cdot \tfrac{1}{32} = \tfrac14'
+        why: At $x = \tfrac12$ the conditional density is $2(1 - y)/(1/4) = 8(1 - y)$ on $(\tfrac12, 1)$.
+        check: {type: definite, var: y, integrand: '8*(1 - y)', lower: 'Rational(3, 4)', upper: 1, value: '1/4'}
+    answer: '$f_{Y \mid X}(y \mid x) = 2(1 - y)/(1 - x)^2$ on $(x, 1)$; $E[Y \mid X = x] = (1 + 2x)/3$; $P = 1/4$'
+    commonMistakes:
+      - >-
+        Integrating the conditional density from 0 instead of from $x$; it is zero below $y = x$.
+      - >-
+        Using the joint density $6(1 - y)$ directly as if it were the conditional, which gives $\tfrac{3}{16}$.
+    verify:
+      type: multi
+      parts:
+        - {type: equal, lhs: '6*(1 - y)/Integral(6*(1 - y), (y, x, 1))', rhs: '2*(1 - y)/(1 - x)**2', vars: [x, y], domain: [0, 0.9]}
+        - {type: equal, lhs: 'Integral(y*6*(1 - y), (y, x, 1))/(3*(1 - x)**2)', rhs: '(1 + 2*x)/3', vars: [x], domain: [0, 0.9]}
+        - {type: definite, var: y, integrand: '6*(1 - y)/(3*(1 - Rational(1, 2))**2)', lower: 'Rational(3, 4)', upper: 1, value: '1/4'}
+
+  - id: probstats.joint-continuous.p07
+    difficulty: 2
+    statement: 'For the phase loads with joint density $f(x, y) = x + y$ on the unit square, find $E[XY]$ and compare it with $E[X]\,E[Y]$, given $E[X] = E[Y] = \tfrac{7}{12}$.'
+    hints:
+      - >-
+        $E[XY] = \iint xy\,f(x, y)\,dA$ over the square.
+      - >-
+        Expand: $xy(x + y) = x^2 y + x y^2$, and each term factors on the square.
+    steps:
+      - math: 'E[XY] = \int_0^1\!\!\int_0^1 (x^2 y + x y^2)\,dy\,dx'
+        why: Expectation of a function of two variables is the double integral of $g \cdot f$.
+      - math: '= \tfrac13 \cdot \tfrac12 + \tfrac12 \cdot \tfrac13 = \tfrac13'
+        why: Each term is a product of one-variable integrals on the rectangle.
+        check: {type: value, expr: 'Integral(Integral(x*y*(x + y), (y, 0, 1)), (x, 0, 1))', value: '1/3'}
+      - math: 'E[X]E[Y] = \tfrac{49}{144} \ne \tfrac{48}{144} = E[XY]'
+        why: The product rule $E[XY] = E[X]E[Y]$ fails, so $X$ and $Y$ are not independent (slightly negatively related).
+        check: {type: value, expr: 'Rational(7, 12)**2 - Rational(1, 3)', value: '1/144'}
+    answer: '$E[XY] = 1/3$, while $E[X]E[Y] = 49/144$'
+    commonMistakes:
+      - >-
+        Assuming $E[XY] = E[X]E[Y] = 49/144$ without checking independence.
+      - >-
+        Forgetting the density: $\iint xy\,dA = \tfrac14$ is the answer for a uniform square, not this one.
+    verify:
+      type: multi
+      parts:
+        - {type: value, expr: 'Integral(Integral(x*y*(x + y), (y, 0, 1)), (x, 0, 1))', value: '1/3'}
+        - {type: value, expr: 'Integral(Integral(x*(x + y), (y, 0, 1)), (x, 0, 1))*Integral(Integral(y*(x + y), (y, 0, 1)), (x, 0, 1))', value: '49/144'}
+
+  - id: probstats.joint-continuous.p08
+    difficulty: 2
+    statement: 'A laser spot lands at a point $(X, Y)$ uniformly distributed over a circular photodiode of radius 1 mm centred at the origin. Find the marginal density of $X$ and the probability that $\lvert X \rvert < 0.5$ mm.'
+    hints:
+      - >-
+        The joint density is $1/\pi$ on the disc. For fixed $x$, $y$ runs between $\pm\sqrt{1 - x^2}$.
+      - >-
+        $\int \sqrt{1 - x^2}\,dx = \tfrac12\big(x\sqrt{1 - x^2} + \arcsin x\big)$.
+    steps:
+      - math: 'f(x, y) = \frac1\pi,\quad x^2 + y^2 < 1'
+        why: Uniform density is one over the area $\pi$.
+      - math: 'f_X(x) = \int_{-\sqrt{1 - x^2}}^{\sqrt{1 - x^2}} \frac{1}{\pi}\,dy = \frac{2}{\pi}\sqrt{1 - x^2},\quad -1 < x < 1'
+        why: Marginal density; the slice length at $x$ is $2\sqrt{1 - x^2}$. Not uniform, even though the joint density is.
+        check: {type: definite, var: x, integrand: '2/pi*sqrt(1 - x**2)', lower: -1, upper: 1, value: '1'}
+      - math: 'P(\lvert X \rvert < \tfrac12) = \frac{2}{\pi}\int_{-1/2}^{1/2}\sqrt{1 - x^2}\,dx = \frac{2}{\pi}\left(\frac{\sqrt3}{4} + \frac{\pi}{6}\right)'
+        why: Integrate the marginal; the antiderivative is $\tfrac12(x\sqrt{1 - x^2} + \arcsin x)$, evaluated at $\pm\tfrac12$.
+        check: {type: antiderivative, var: x, integrand: 'sqrt(1 - x**2)', answer: '(x*sqrt(1 - x**2) + asin(x))/2', domain: [-0.9, 0.9]}
+      - math: '= \frac{\sqrt3}{2\pi} + \frac13 \approx 0.6090'
+        why: Simplify. About 61% of the spots fall in the central vertical band that is half the diameter wide.
+        check: {type: value, expr: 'sqrt(3)/(2*pi) + Rational(1, 3)', value: '0.6090', tol: 0.00005}
+    answer: '$f_X(x) = \tfrac{2}{\pi}\sqrt{1 - x^2}$ on $(-1, 1)$; $P(\lvert X \rvert < 0.5) \approx 0.6090$'
+    commonMistakes:
+      - >-
+        Assuming $X$ is uniform on $(-1, 1)$ and answering $0.5$.
+      - >-
+        Integrating $y$ from 0 to $\sqrt{1 - x^2}$ only, which halves the marginal.
+    verify:
+      type: multi
+      parts:
+        - {type: equal, lhs: 'Integral(1/pi, (y, -sqrt(1 - x**2), sqrt(1 - x**2)))', rhs: '2/pi*sqrt(1 - x**2)', vars: [x], domain: [-0.9, 0.9]}
+        - {type: definite, var: x, integrand: '2/pi*sqrt(1 - x**2)', lower: '-Rational(1, 2)', upper: 'Rational(1, 2)', value: '0.6090', tol: 0.00005}
+
+  - id: probstats.joint-continuous.p09
+    difficulty: 3
+    statement: 'Lifetimes (thousands of hours) of two interacting components have joint density $f(x, y) = \tfrac12 (x + y)\,e^{-(x + y)}$ for $x, y > 0$. (a) Find the marginal density of $X$. (b) Find $P(X > 1)$. (c) Find the probability that the total lifetime $X + Y$ is less than 2.'
+    hints:
+      - >-
+        For (a), split $(x + y)e^{-y}$ and use $\int_0^\infty e^{-y}\,dy = 1$, $\int_0^\infty y e^{-y}\,dy = 1$. For (c), the region is the triangle $x + y < 2$ in the first quadrant.
+      - >-
+        In (c), integrate over $y$ from 0 to $2 - x$, then $x$ from 0 to 2. Or note the density depends only on $s = x + y$.
+    steps:
+      - math: 'f_X(x) = \tfrac12 e^{-x}\int_0^\infty (x + y)e^{-y}\,dy = \tfrac12 (x + 1)e^{-x},\quad x > 0'
+        why: Marginal density; $\int_0^\infty x e^{-y}dy = x$ and $\int_0^\infty y e^{-y}dy = 1$.
+        check: {type: equal, lhs: 'Integral((x + y)*exp(-(x + y))/2, (y, 0, oo))', rhs: '(x + 1)*exp(-x)/2', vars: [x], domain: [0.1, 5]}
+      - math: 'P(X > 1) = \tfrac12\int_1^\infty (x + 1)e^{-x}\,dx = \tfrac12\left(2e^{-1} + e^{-1}\right) = \tfrac32 e^{-1} \approx 0.5518'
+        why: Integrate the marginal; $\int_1^\infty x e^{-x}dx = 2e^{-1}$ by parts.
+        check: {type: definite, var: x, integrand: '(x + 1)*exp(-x)/2', lower: 1, upper: oo, value: '0.5518', tol: 0.00005}
+      - math: 'P(X + Y < 2) = \int_0^2\!\!\int_0^{2 - x} \tfrac12 (x + y)e^{-(x + y)}\,dy\,dx'
+        why: Probability of the triangular region; the inner limit follows the line $y = 2 - x$.
+      - math: '= \int_0^2 \tfrac12 s^2 e^{-s}\,ds = 1 - e^{-2}(1 + 2 + 2) = 1 - 5e^{-2} \approx 0.3233'
+        why: Along each line $x + y = s$ the density is constant and the line has length $s$ inside the quadrant, so $S = X + Y$ has density $\tfrac12 s^2 e^{-s}$ (gamma, shape 3).
+        check: {type: value, expr: 'Integral(Integral((x + y)*exp(-(x + y))/2, (y, 0, 2 - x)), (x, 0, 2))', value: '0.3233', tol: 0.00005}
+    answer: '(a) $f_X(x) = \tfrac12(x + 1)e^{-x}$; (b) $\tfrac32 e^{-1} \approx 0.5518$; (c) $1 - 5e^{-2} \approx 0.3233$'
+    commonMistakes:
+      - >-
+        Treating $X$ as exponential with mean 1 because of the factor $e^{-x}$; the marginal has the extra factor $(x + 1)/2$.
+      - >-
+        Using limits $0$ to $2$ for both variables in (c), which is the square, not the triangle.
+    verify:
+      type: multi
+      parts:
+        - {type: equal, lhs: 'Integral((x + y)*exp(-(x + y))/2, (y, 0, oo))', rhs: '(x + 1)*exp(-x)/2', vars: [x], domain: [0.1, 5]}
+        - {type: value, expr: 'Rational(3, 2)*exp(-1)', value: '0.5518', tol: 0.00005}
+        - {type: value, expr: 'Integral(Integral((x + y)*exp(-(x + y))/2, (y, 0, 2 - x)), (x, 0, 2))', value: '0.3233', tol: 0.00005}
+
+  - id: probstats.joint-continuous.p10
+    difficulty: 3
+    statement: 'Two normalized trim settings have joint density $f(x, y) = \tfrac23(2x + y)$ on the unit square. (a) Find $f_X$ and the conditional density of $Y$ given $X = x$. (b) Find a formula for $E[Y \mid X = x]$ and evaluate it at $x = \tfrac12$. (c) Find $P(Y < \tfrac12 \mid X = \tfrac12)$.'
+    hints:
+      - >-
+        Integrate out $y$ for $f_X$, divide to get the conditional, then integrate $y$ times the conditional.
+      - >-
+        $f_X(x) = \tfrac23(2x + \tfrac12)$, so $f_{Y \mid X}(y \mid x) = \dfrac{2x + y}{2x + 1/2}$.
+    steps:
+      - math: 'f_X(x) = \tfrac23\int_0^1 (2x + y)\,dy = \tfrac23\left(2x + \tfrac12\right),\quad 0 < x < 1'
+        why: Marginal density by integrating out $y$.
+        check: {type: equal, lhs: 'Integral(Rational(2, 3)*(2*x + y), (y, 0, 1))', rhs: 'Rational(2, 3)*(2*x + Rational(1, 2))', vars: [x], domain: [0, 1]}
+      - math: 'f_{Y \mid X}(y \mid x) = \frac{2x + y}{2x + 1/2},\quad 0 < y < 1'
+        why: Conditional density; the factor $\tfrac23$ cancels.
+        check: {type: equal, lhs: 'Integral((2*x + y)/(2*x + Rational(1, 2)), (y, 0, 1))', rhs: '1', vars: [x], domain: [0, 1]}
+      - math: 'E[Y \mid X = x] = \frac{\int_0^1 y(2x + y)\,dy}{2x + 1/2} = \frac{x + 1/3}{2x + 1/2} = \frac{6x + 2}{12x + 3}'
+        why: Conditional mean; multiply top and bottom by 6 to clear fractions.
+        check: {type: equal, lhs: 'Integral(y*(2*x + y), (y, 0, 1))/(2*x + Rational(1, 2))', rhs: '(6*x + 2)/(12*x + 3)', vars: [x], domain: [0, 1]}
+      - math: 'E[Y \mid X = \tfrac12] = \frac{5}{9}'
+        why: Substitute $x = \tfrac12$.
+        check: {type: value, expr: '(6*Rational(1, 2) + 2)/(12*Rational(1, 2) + 3)', value: '5/9'}
+      - math: 'P(Y < \tfrac12 \mid X = \tfrac12) = \frac{\int_0^{1/2}(1 + y)\,dy}{3/2} = \frac{5/8}{3/2} = \frac{5}{12}'
+        why: Integrate the conditional density at $x = \tfrac12$ over $(0, \tfrac12)$.
+        check: {type: definite, var: y, integrand: '(1 + y)/Rational(3, 2)', lower: 0, upper: 'Rational(1, 2)', value: '5/12'}
+    answer: '(a) $f_{Y \mid X}(y \mid x) = (2x + y)/(2x + \tfrac12)$; (b) $E[Y \mid X = x] = (6x + 2)/(12x + 3)$, $5/9$ at $x = \tfrac12$; (c) $5/12$'
+    commonMistakes:
+      - >-
+        Dividing by $f_Y(y)$ instead of $f_X(x)$ when conditioning on $X$.
+      - >-
+        Keeping the factor $\tfrac23$ in the conditional density, so it no longer integrates to 1.
+    verify:
+      type: multi
+      parts:
+        - {type: equal, lhs: 'Rational(2, 3)*(2*x + y)/Integral(Rational(2, 3)*(2*x + y), (y, 0, 1))', rhs: '(2*x + y)/(2*x + Rational(1, 2))', vars: [x, y], domain: [0, 1]}
+        - {type: equal, lhs: 'Integral(y*(2*x + y), (y, 0, 1))/Integral(2*x + y, (y, 0, 1))', rhs: '(6*x + 2)/(12*x + 3)', vars: [x], domain: [0, 1]}
+        - {type: value, expr: '(6*Rational(1, 2) + 2)/(12*Rational(1, 2) + 3)', value: '5/9'}
+        - {type: value, expr: 'Integral(2*Rational(1, 2) + y, (y, 0, Rational(1, 2)))/Integral(2*Rational(1, 2) + y, (y, 0, 1))', value: '5/12'}
+
+  - id: probstats.joint-continuous.p11
+    difficulty: 3
+    statement: 'A pump controller runs on a primary module (exponential life, mean 1 year) and, after it fails, on a warm spare whose remaining life is exponential with mean $\tfrac12$ year. With $X$ the switchover time and $Y$ the system failure time, $f(x, y) = 2e^{x - 2y}$ for $0 < x < y$. (a) Check that $f$ is a density. (b) Find the marginal density of $Y$ and $E[Y]$. (c) Find $P(Y < 2X)$, the probability that the spare runs for a shorter time than the primary did.'
+    hints:
+      - >-
+        Sketch the wedge $0 < x < y$. For (c), the event is the thinner wedge $x < y < 2x$.
+      - >-
+        For (b), integrate $x$ from 0 to $y$. For (c), integrate $y$ from $x$ to $2x$ first.
+    steps:
+      - math: '\int_0^\infty\!\!\int_x^\infty 2e^{x - 2y}\,dy\,dx = \int_0^\infty e^{x}e^{-2x}\,dx = 1'
+        why: Normalization; with $dy$ inside, $y$ runs from $x$ to $\infty$.
+        check: {type: value, expr: 'Integral(Integral(2*exp(x - 2*y), (y, x, oo)), (x, 0, oo))', value: '1'}
+      - math: 'f_Y(y) = \int_0^y 2e^{x - 2y}\,dx = 2e^{-2y}(e^{y} - 1) = 2\left(e^{-y} - e^{-2y}\right),\quad y > 0'
+        why: Marginal density; for fixed $y$, $x$ runs from 0 to $y$.
+        check: {type: equal, lhs: 'Integral(2*exp(x - 2*y), (x, 0, y))', rhs: '2*(exp(-y) - exp(-2*y))', vars: [y], domain: [0.1, 5]}
+      - math: 'E[Y] = \int_0^\infty 2y\left(e^{-y} - e^{-2y}\right)dy = 2\left(1 - \tfrac14\right) = \tfrac32'
+        why: Mean from the marginal, using $\int_0^\infty y e^{-ay}dy = 1/a^2$. It matches $1 + \tfrac12$, the two mean lives added.
+        check: {type: definite, var: y, integrand: '2*y*(exp(-y) - exp(-2*y))', lower: 0, upper: oo, value: '3/2'}
+      - math: 'P(Y < 2X) = \int_0^\infty\!\!\int_x^{2x} 2e^{x - 2y}\,dy\,dx = \int_0^\infty \left(e^{-x} - e^{-3x}\right)dx = 1 - \tfrac13 = \tfrac23'
+        why: Probability of the wedge $x < y < 2x$; inner integral $e^{x}(e^{-2x} - e^{-4x})$.
+        check: {type: value, expr: 'Integral(Integral(2*exp(x - 2*y), (y, x, 2*x)), (x, 0, oo))', value: '2/3'}
+    answer: '(b) $f_Y(y) = 2(e^{-y} - e^{-2y})$, $E[Y] = 3/2$ years; (c) $P(Y < 2X) = 2/3$'
+    commonMistakes:
+      - >-
+        Integrating $x$ from 0 to $\infty$ for $f_Y$, which ignores $x < y$ and diverges.
+      - >-
+        Writing the event $Y < 2X$ as $y < 2x$ over the whole quadrant and forgetting the support condition $y > x$.
+    verify:
+      type: multi
+      parts:
+        - {type: value, expr: 'Integral(Integral(2*exp(x - 2*y), (y, x, oo)), (x, 0, oo))', value: '1'}
+        - {type: equal, lhs: 'Integral(2*exp(x - 2*y), (x, 0, y))', rhs: '2*(exp(-y) - exp(-2*y))', vars: [y], domain: [0.1, 5]}
+        - {type: definite, var: y, integrand: '2*y*(exp(-y) - exp(-2*y))', lower: 0, upper: oo, value: '3/2'}
+        - {type: value, expr: 'Integral(Integral(2*exp(x - 2*y), (y, x, 2*x)), (x, 0, oo))', value: '2/3'}
+
+  - id: probstats.joint-continuous.p12
+    difficulty: 3
+    statement: 'Two offsets in a tolerance band $[0, a]$ (with $a > 0$) have joint density $f(x, y) = c\,(x + y)$ on the square $0 < x < a$, $0 < y < a$. (a) Find $c$ in terms of $a$. (b) Find the marginal density $f_X(x)$. (c) Show that $P(X + Y < a)$ does not depend on $a$, and find it.'
+    hints:
+      - >-
+        Integrate symbolically with $a$ as a constant. For (c), the region is the triangle below the anti-diagonal $y = a - x$.
+      - >-
+        $\int_0^a\!\int_0^a (x + y)\,dy\,dx = a^3$.
+    steps:
+      - math: '\int_0^a\!\!\int_0^a (x + y)\,dy\,dx = \int_0^a \left(ax + \tfrac{a^2}{2}\right)dx = \tfrac{a^3}{2} + \tfrac{a^3}{2} = a^3 \;\Rightarrow\; c = \frac{1}{a^3}'
+        why: Normalization of the joint density.
+        check: {type: equal, lhs: 'Integral(Integral(x + y, (y, 0, a)), (x, 0, a))', rhs: 'a**3', vars: [a], domain: [0.5, 3]}
+      - math: 'f_X(x) = \frac{1}{a^3}\left(ax + \frac{a^2}{2}\right) = \frac{2x + a}{2a^2},\quad 0 < x < a'
+        why: Marginal density by integrating out $y$ over $(0, a)$.
+        check: {type: equal, lhs: 'Integral((x + y)/a**3, (y, 0, a))', rhs: '(2*x + a)/(2*a**2)', vars: [x, a], domain: [0.5, 3]}
+      - math: 'P(X + Y < a) = \frac{1}{a^3}\int_0^a\!\!\int_0^{a - x}(x + y)\,dy\,dx = \frac{1}{a^3}\int_0^a \frac{a^2 - x^2}{2}\,dx'
+        why: Region probability over the triangle; the inner integral is $x(a - x) + \tfrac12(a - x)^2 = \tfrac12(a^2 - x^2)$.
+        check: {type: equal, lhs: 'Integral(x + y, (y, 0, a - x))', rhs: '(a**2 - x**2)/2', vars: [x, a], domain: [0.5, 3]}
+      - math: '= \frac{1}{a^3}\cdot\frac12\left(a^3 - \frac{a^3}{3}\right) = \frac13'
+        why: The powers of $a$ cancel; the density is a scaled copy of $x + y$ on the unit square, so region probabilities of the same shape are scale-free.
+        check: {type: equal, lhs: 'Integral(Integral((x + y)/a**3, (y, 0, a - x)), (x, 0, a))', rhs: 'Rational(1, 3)', vars: [a], domain: [0.5, 3]}
+    answer: '(a) $c = 1/a^3$; (b) $f_X(x) = (2x + a)/(2a^2)$; (c) $P(X + Y < a) = 1/3$'
+    commonMistakes:
+      - >-
+        Getting $c = 1/a^2$ by treating the square's area as the normalizer, as if the density were uniform.
+      - >-
+        Using the inner upper limit $a$ instead of $a - x$ in (c).
+    verify:
+      type: multi
+      parts:
+        - {type: equal, lhs: '1/Integral(Integral(x + y, (y, 0, a)), (x, 0, a))', rhs: '1/a**3', vars: [a], domain: [0.5, 3]}
+        - {type: equal, lhs: 'Integral((x + y)/a**3, (y, 0, a))', rhs: '(2*x + a)/(2*a**2)', vars: [x, a], domain: [0.5, 3]}
+        - {type: value, expr: 'Integral(Integral((x + y)/2**3, (y, 0, 2 - x)), (x, 0, 2))', value: '1/3'}

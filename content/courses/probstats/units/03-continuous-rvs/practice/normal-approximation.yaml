@@ -1,0 +1,406 @@
+topic: probstats.normal-approximation
+problems:
+  - id: probstats.normal-approximation.p01
+    difficulty: 1
+    statement: 'Let $X \sim \text{Bin}(100, 0.2)$. Check the rule of thumb for the normal approximation, and give the mean and standard deviation of the approximating normal.'
+    hints:
+      - >-
+        The rule is $np \ge 5$ and $n(1-p) \ge 5$.
+      - >-
+        Match moments: $\mu = np$ and $\sigma = \sqrt{np(1-p)}$.
+    steps:
+      - math: 'np = 20 \ge 5,\qquad n(1 - p) = 80 \ge 5'
+        why: Both expected counts are large enough, so the histogram is close to a symmetric bell.
+        check: {type: value, expr: '100*0.2', value: '20'}
+      - math: '\mu = np = 20'
+        why: The normal must have the same mean as the binomial.
+        check: {type: value, expr: '100*0.2', value: '20'}
+      - math: '\sigma = \sqrt{100(0.2)(0.8)} = \sqrt{16} = 4'
+        why: Same variance $np(1-p)$; take the square root for the standard deviation.
+        check: {type: value, expr: 'sqrt(100*0.2*0.8)', value: '4'}
+    answer: 'Valid ($np = 20$, $n(1-p) = 80$); $\mu = 20$, $\sigma = 4$'
+    commonMistakes:
+      - >-
+        Giving the variance 16 as $\sigma$.
+      - >-
+        Checking only $np \ge 5$; for $p$ near 1 the other condition is the one that fails.
+    verify:
+      type: multi
+      parts:
+        - {type: value, expr: '100*0.2', value: '20'}
+        - {type: value, expr: 'sqrt(100*0.2*0.8)', value: '4'}
+
+  - id: probstats.normal-approximation.p02
+    difficulty: 1
+    statement: 'Let $X \sim \text{Bin}(50, 0.4)$. Use the normal approximation with continuity correction to estimate $P(X \le 25)$.'
+    hints:
+      - >-
+        $\mu = np$, $\sigma = \sqrt{np(1-p)}$; the bar at 25 ends at $25.5$.
+      - >-
+        $z = (25.5 - 20)/\sqrt{12}$.
+    steps:
+      - math: '\mu = 20,\qquad \sigma = \sqrt{50(0.4)(0.6)} = \sqrt{12} \approx 3.464'
+        why: Match the binomial mean and variance; $np = 20$ and $n(1-p) = 30$ pass the rule of thumb.
+        check: {type: value, expr: 'sqrt(12)', value: '3.464', tol: 0.0005}
+      - math: 'z = \frac{25.5 - 20}{3.464} \approx 1.588'
+        why: Continuity correction; "at most 25" includes the whole bar at 25, up to $25.5$.
+        check: {type: value, expr: '5.5/sqrt(12)', value: '1.588', tol: 0.0005}
+      - math: 'P(X \le 25) \approx \Phi(1.588) \approx 0.9438'
+        why: Left-tail area. The exact binomial value is $0.9427$.
+        expr: 'zcdf(5.5/sqrt(12))'
+    answer: '$P(X \le 25) \approx 0.9438$'
+    commonMistakes:
+      - >-
+        Using $25$ or $24.5$ as the cutoff; "$\le 25$" keeps the bar at 25, so the boundary is $25.5$.
+      - >-
+        Standardizing with the variance 12 instead of $\sqrt{12}$.
+    verify:
+      type: value
+      expr: 'zcdf(5.5/sqrt(12))'
+      value: '0.9438'
+      tol: 0.00005
+
+  - id: probstats.normal-approximation.p03
+    difficulty: 1
+    statement: 'Calls reach a help desk at a Poisson average of 64 per hour. Use the normal approximation with continuity correction to estimate the probability of at least 72 calls in an hour.'
+    hints:
+      - >-
+        A Poisson count has mean and variance both equal to $\lambda$.
+      - >-
+        "At least 72" starts at the bar of 72, i.e. at $71.5$.
+    steps:
+      - math: '\mu = 64,\qquad \sigma = \sqrt{64} = 8'
+        why: For a Poisson, $\operatorname{Var}(X) = \lambda$; $\lambda = 64$ is large enough.
+        check: {type: value, expr: 'sqrt(64)', value: '8'}
+      - math: 'z = \frac{71.5 - 64}{8} = 0.9375'
+        why: Continuity correction moves the integer cutoff 72 half a unit down.
+        check: {type: value, expr: '(71.5 - 64)/8', value: '0.9375'}
+      - math: 'P(X \ge 72) \approx 1 - \Phi(0.9375) \approx 0.1743'
+        why: Upper tail. The exact Poisson tail is $0.1735$.
+        expr: '1 - zcdf(0.9375)'
+    answer: '$P(X \ge 72) \approx 0.1743$'
+    commonMistakes:
+      - >-
+        Using $\sigma = 64$; the variance is 64, the standard deviation is 8.
+      - >-
+        Using $72.5$, which drops the bar at 72 from the event.
+    verify:
+      type: value
+      expr: '1 - zcdf(0.9375)'
+      value: '0.1743'
+      tol: 0.00005
+
+  - id: probstats.normal-approximation.p04
+    difficulty: 2
+    statement: 'A lot of 500 microcontrollers comes from a line with a 4% defect rate, defects independent. The lot is rejected if more than 25 parts are defective. Estimate the probability of rejection.'
+    hints:
+      - >-
+        $X \sim \text{Bin}(500, 0.04)$. Rewrite "more than 25" as "at least 26".
+      - >-
+        The bar at 26 starts at $25.5$; $\sigma = \sqrt{500(0.04)(0.96)}$.
+    steps:
+      - math: 'np = 20,\quad n(1-p) = 480,\quad \sigma = \sqrt{19.2} \approx 4.382'
+        why: Validity check, then match moments.
+        check: {type: value, expr: 'sqrt(500*0.04*0.96)', value: '4.382', tol: 0.0005}
+      - math: 'P(X > 25) = P(X \ge 26) \approx P\Big(Z \ge \frac{25.5 - 20}{4.382}\Big)'
+        why: Strict inequality on integers first, then the half-unit correction.
+      - math: 'z = 5.5/4.382 \approx 1.255'
+        why: Standardize.
+        check: {type: value, expr: '5.5/sqrt(19.2)', value: '1.255', tol: 0.0005}
+      - math: 'P \approx 1 - \Phi(1.255) \approx 0.1047'
+        why: Upper tail. The exact binomial value is $0.1076$; the normal slightly underestimates a right-skewed tail.
+        expr: '1 - zcdf(5.5/sqrt(19.2))'
+    answer: '$\approx 0.1047$'
+    commonMistakes:
+      - >-
+        Correcting to $26.5$ or $25$: "more than 25" is "at least 26", whose first bar starts at $25.5$.
+      - >-
+        Using $\sigma = \sqrt{np} = \sqrt{20}$, the Poisson spread, instead of $\sqrt{np(1-p)}$.
+    verify:
+      type: value
+      expr: '1 - zcdf(5.5/sqrt(19.2))'
+      value: '0.1047'
+      tol: 0.00005
+
+  - id: probstats.normal-approximation.p05
+    difficulty: 2
+    statement: 'The binomial MGF is $M(t) = (1 - p + p e^{t})^n$. Differentiate it to find $E[X] = M^{\prime}(0)$ and $E[X^2] = M^{\prime\prime}(0)$, and show that $\operatorname{Var}(X) = np(1 - p)$, the variance used by the normal approximation.'
+    hints:
+      - >-
+        Chain rule: $M^{\prime}(t) = n(1 - p + pe^t)^{n-1} \cdot pe^t$.
+      - >-
+        For $M^{\prime\prime}$ use the product rule on $(1 - p + pe^t)^{n-1}$ and $pe^t$, then set $t = 0$ where $1 - p + pe^0 = 1$.
+    steps:
+      - math: 'M^{\prime}(t) = np e^{t}(1 - p + pe^{t})^{n - 1}'
+        why: Chain rule on the outer power.
+        check:
+          type: derivative
+          var: t
+          f: '(1 - p + p*exp(t))**n'
+          answer: 'n*p*exp(t)*(1 - p + p*exp(t))**(n - 1)'
+          domain: [-1, 1]
+      - math: 'M^{\prime}(0) = np'
+        why: At $t = 0$ the bracket equals 1.
+      - math: 'M^{\prime\prime}(0) = n(n - 1)p^2 + np'
+        why: Product rule; the two terms evaluate to $n(n-1)p^2$ and $np$ at $t = 0$.
+        check:
+          type: derivative
+          var: t
+          order: 2
+          f: '(1 - p + p*exp(t))**n'
+          answer: 'n*(n - 1)*p**2*exp(2*t)*(1 - p + p*exp(t))**(n - 2) + n*p*exp(t)*(1 - p + p*exp(t))**(n - 1)'
+          domain: [-1, 1]
+      - math: '\operatorname{Var}(X) = n(n - 1)p^2 + np - (np)^2 = np - np^2 = np(1 - p)'
+        why: $\operatorname{Var}(X) = E[X^2] - (E[X])^2$.
+        check: {type: equal, lhs: 'n*(n - 1)*p**2 + n*p - (n*p)**2', rhs: 'n*p*(1 - p)', vars: [n, p]}
+    answer: '$E[X] = np$, $E[X^2] = n(n-1)p^2 + np$, $\operatorname{Var}(X) = np(1-p)$'
+    commonMistakes:
+      - >-
+        Reporting $M^{\prime\prime}(0)$ as the variance; it is the second raw moment $E[X^2]$.
+      - >-
+        Dropping the inner derivative $pe^t$ in the chain rule.
+    verify:
+      type: multi
+      parts:
+        - type: derivative
+          var: t
+          f: '(1 - p + p*exp(t))**n'
+          answer: 'n*p*exp(t)*(1 - p + p*exp(t))**(n - 1)'
+          domain: [-1, 1]
+        - type: derivative
+          var: t
+          order: 2
+          f: '(1 - p + p*exp(t))**n'
+          answer: 'n*(n - 1)*p**2*exp(2*t)*(1 - p + p*exp(t))**(n - 2) + n*p*exp(t)*(1 - p + p*exp(t))**(n - 1)'
+          domain: [-1, 1]
+        - {type: equal, lhs: 'n*(n - 1)*p**2 + n*p - (n*p)**2', rhs: 'n*p*(1 - p)', vars: [n, p]}
+
+  - id: probstats.normal-approximation.p06
+    difficulty: 2
+    statement: 'A fair-coin bit stream of 64 bits has $X \sim \text{Bin}(64, 0.5)$ ones. Estimate $P(X = 32)$ by integrating the approximating normal density over the bar at 32, i.e. compute $\displaystyle\int_{31.5}^{32.5} \frac{1}{4\sqrt{2\pi}} e^{-(x - 32)^2/32}\,dx$, and compare with the exact value $\binom{64}{32}/2^{64}$.'
+    hints:
+      - >-
+        $\mu = 32$ and $\sigma = \sqrt{64 \cdot 0.25} = 4$; standardize the limits of integration.
+      - >-
+        The integral equals $\Phi(0.125) - \Phi(-0.125) = 2\Phi(0.125) - 1$.
+    steps:
+      - math: '\mu = 32,\quad \sigma = 4,\quad z = \pm\frac{0.5}{4} = \pm 0.125'
+        why: Substitute $z = (x - 32)/4$, $dx = 4\,dz$, which turns the integrand into $\varphi(z)$.
+        check: {type: value, expr: '0.5/sqrt(64*0.25)', value: '0.125'}
+      - math: '\int_{-0.125}^{0.125} \varphi(z)\,dz = 2\Phi(0.125) - 1 \approx 0.09948'
+        why: Area of a symmetric strip around the mean.
+        check: {type: value, expr: '2*zcdf(0.125) - 1', value: '0.09948', tol: 0.000005}
+      - math: '\text{midpoint check: } \frac{\varphi(0)}{4} = \frac{0.39894}{4} \approx 0.09974'
+        why: The local approximation; the strip is narrow, so the integral is close to width times height.
+        check: {type: value, expr: '1/(4*sqrt(2*pi))', value: '0.09974', tol: 0.000005}
+      - math: '\binom{64}{32}/2^{64} \approx 0.09935'
+        why: Exact binomial value; the approximation is within 0.15%.
+        check: {type: value, expr: 'binomial(64, 32)/2**64', value: '0.09935', tol: 0.000005}
+    answer: '$\approx 0.09948$ (exact $0.09935$)'
+    commonMistakes:
+      - >-
+        Integrating from 32 to 33, a strip off-center by half a unit.
+      - >-
+        Treating $P(X = 32)$ as zero because a continuous variable has no point masses; the bar has width 1.
+    verify:
+      type: definite
+      var: x
+      integrand: 'exp(-(x - 32)**2/32)/(4*sqrt(2*pi))'
+      lower: 31.5
+      upper: 32.5
+      value: '0.09948'
+      tol: 0.000005
+
+  - id: probstats.normal-approximation.p07
+    difficulty: 2
+    statement: 'Solder defects found per shift on an assembly line are Poisson with mean 36. Using the normal approximation with continuity correction, find the smallest integer control limit $c$ such that $P(X > c) \le 0.01$ when the process is in control.'
+    hints:
+      - >-
+        $P(X > c) = P(X \ge c + 1) \approx 1 - \Phi\big((c + 0.5 - 36)/6\big)$.
+      - >-
+        Require $(c + 0.5 - 36)/6 \ge z_{0.99} \approx 2.326$ and round $c$ up.
+    steps:
+      - math: '\mu = 36,\quad \sigma = 6,\quad z_{0.99} \approx 2.326'
+        why: Poisson mean and variance are both $\lambda$; one-sided 1% tail.
+        check: {type: value, expr: 'zinv(0.99)', value: '2.326', tol: 0.0005}
+      - math: 'c + 0.5 \ge 36 + 2.326(6) = 49.96 \;\Rightarrow\; c \ge 49.46'
+        why: Solve the standardized inequality; the bar above $c$ starts at $c + 0.5$.
+        check: {type: value, expr: '36 + 6*zinv(0.99) - 0.5', value: '49.46', tol: 0.005}
+      - math: 'c = 50'
+        why: The smallest integer that satisfies the inequality.
+        expr: 'ceiling(36 + 6*zinv(0.99) - 0.5)'
+      - math: '\text{exact: } P(X > 50) = 1 - \text{poisscdf}(50, 36) \approx 0.0106'
+        why: The Poisson is right-skewed, so the true tail is a little heavier than the normal predicts. A guaranteed 1% needs $c = 51$.
+        check: {type: value, expr: '1 - poisscdf(50, 36)', value: '0.0106', tol: 0.00005}
+    answer: '$c = 50$'
+    commonMistakes:
+      - >-
+        Using $z = 2.576$ (a two-sided 1%), which sets the limit too high.
+      - >-
+        Rounding $49.46$ down to 49, which breaks the 1% requirement.
+    verify:
+      type: value
+      expr: 'ceiling(36 + 6*zinv(0.99) - 0.5)'
+      value: '50'
+
+  - id: probstats.normal-approximation.p08
+    difficulty: 2
+    statement: 'For $X \sim \text{Bin}(30, 0.5)$, estimate $P(X \le 12)$ (a) with the continuity correction and (b) without it. The exact value is $0.1808$; which estimate is better?'
+    hints:
+      - >-
+        $\mu = 15$, $\sigma = \sqrt{7.5}$. With the correction the cutoff is $12.5$; without it, $12$.
+      - >-
+        Compute $\Phi(-2.5/\sqrt{7.5})$ and $\Phi(-3/\sqrt{7.5})$.
+    steps:
+      - math: '\mu = 15,\quad \sigma = \sqrt{30(0.5)(0.5)} = \sqrt{7.5} \approx 2.739'
+        why: Match moments.
+        check: {type: value, expr: 'sqrt(7.5)', value: '2.739', tol: 0.0005}
+      - math: '\text{(a) } \Phi\Big(\frac{12.5 - 15}{2.739}\Big) = \Phi(-0.913) \approx 0.1807'
+        why: The bar at 12 extends to $12.5$.
+        check: {type: value, expr: 'zcdf(-2.5/sqrt(7.5))', value: '0.1807', tol: 0.00005}
+      - math: '\text{(b) } \Phi\Big(\frac{12 - 15}{2.739}\Big) = \Phi(-1.095) \approx 0.1367'
+        why: Without the correction, half of the bar at 12 is lost.
+        check: {type: value, expr: 'zcdf(-3/sqrt(7.5))', value: '0.1367', tol: 0.00005}
+      - math: '\text{exact } \text{binomcdf}(12, 30, 0.5) \approx 0.1808'
+        why: The corrected estimate is off by $0.0001$; the uncorrected one by $0.044$, a 24% relative error.
+        check: {type: value, expr: 'binomcdf(12, 30, 0.5)', value: '0.1808', tol: 0.00005}
+    answer: '(a) $0.1807$; (b) $0.1367$; the corrected estimate is far better'
+    commonMistakes:
+      - >-
+        Thinking the correction matters only for small $n$; with $\sigma \approx 2.7$ half a unit is almost $0.2\sigma$.
+      - >-
+        Moving the cutoff to $11.5$, which drops the bar at 12.
+    verify:
+      type: multi
+      parts:
+        - {type: value, expr: 'zcdf(-2.5/sqrt(7.5))', value: '0.1807', tol: 0.00005}
+        - {type: value, expr: 'zcdf(-3/sqrt(7.5))', value: '0.1367', tol: 0.00005}
+
+  - id: probstats.normal-approximation.p09
+    difficulty: 3
+    statement: 'Let $X \sim \text{Poisson}(\lambda)$, with MGF $M_X(t) = e^{\lambda(e^t - 1)}$, and let $Z = (X - \lambda)/\sqrt{\lambda}$. Show that $\ln M_Z(t) = \lambda\big(e^{t/\sqrt{\lambda}} - 1\big) - t\sqrt{\lambda}$ and that it tends to $t^2/2$ as $\lambda \to \infty$, so $Z$ is approximately standard normal.'
+    hints:
+      - >-
+        $M_{aX + b}(t) = e^{bt} M_X(at)$ with $a = 1/\sqrt{\lambda}$ and $b = -\sqrt{\lambda}$.
+      - >-
+        Expand $e^{u} = 1 + u + u^2/2 + u^3/6 + \cdots$ with $u = t/\sqrt{\lambda}$.
+    steps:
+      - math: 'M_Z(t) = e^{-t\sqrt{\lambda}}\, M_X\!\big(t/\sqrt{\lambda}\big) = \exp\!\Big(\lambda\big(e^{t/\sqrt{\lambda}} - 1\big) - t\sqrt{\lambda}\Big)'
+        why: MGF of a linear transformation.
+      - math: '\lambda\Big(\frac{t}{\sqrt{\lambda}} + \frac{t^2}{2\lambda} + \frac{t^3}{6\lambda^{3/2}} + \cdots\Big) - t\sqrt{\lambda} = \frac{t^2}{2} + \frac{t^3}{6\sqrt{\lambda}} + \cdots'
+        why: Taylor series of the exponential; the $t\sqrt{\lambda}$ terms cancel exactly.
+        check:
+          type: equal
+          lhs: 'lam*(t/sqrt(lam) + t**2/(2*lam) + t**3/(6*lam**Rational(3, 2))) - t*sqrt(lam)'
+          rhs: 't**2/2 + t**3/(6*sqrt(lam))'
+          vars: [lam, t]
+          domain: [1, 4]
+      - math: '\lim_{\lambda \to \infty} \ln M_Z(t) = \frac{t^2}{2}'
+        why: Every remaining term carries a positive power of $1/\sqrt{\lambda}$. $e^{t^2/2}$ is the MGF of $N(0, 1)$, and MGF convergence implies convergence in distribution.
+    answer: '$\displaystyle\lim_{\lambda\to\infty} \ln M_Z(t) = \frac{t^2}{2}$'
+    commonMistakes:
+      - >-
+        Forgetting the factor $e^{-t\sqrt{\lambda}}$ from the shift, which leaves a term growing like $t\sqrt{\lambda}$.
+      - >-
+        Scaling by $\lambda$ instead of $\sqrt{\lambda}$; the standard deviation is $\sqrt{\lambda}$.
+    verify:
+      type: limit
+      var: lam
+      expr: 'lam*(exp(t/sqrt(lam)) - 1) - t*sqrt(lam)'
+      to: oo
+      value: 't**2/2'
+
+  - id: probstats.normal-approximation.p10
+    difficulty: 3
+    statement: 'A fab must deliver 1000 good chips. Each chip started is good with probability $0.8$, independently. Using the normal approximation with continuity correction, find the smallest number $n$ of chips to start so that $P(\text{at least 1000 good}) \ge 0.99$.'
+    hints:
+      - >-
+        $P(X \ge 1000) \approx 1 - \Phi\big((999.5 - 0.8n)/\sqrt{0.16n}\big)$; require the $z$ value to be at most $-2.326$.
+      - >-
+        This gives $0.8n - 2.326(0.4)\sqrt{n} - 999.5 = 0$, a quadratic in $u = \sqrt{n}$.
+    steps:
+      - math: '\frac{0.8n - 999.5}{0.4\sqrt{n}} \ge z_{0.99} \approx 2.326'
+        why: The mean $0.8n$ must sit $2.326$ standard deviations above the corrected cutoff $999.5$; $\sigma = \sqrt{n(0.8)(0.2)} = 0.4\sqrt{n}$.
+        check: {type: value, expr: 'zinv(0.99)', value: '2.326', tol: 0.0005}
+      - math: '0.8u^2 - 0.9305u - 999.5 = 0,\quad u = \frac{0.9305 + \sqrt{0.9305^2 + 4(0.8)(999.5)}}{1.6} \approx 35.933'
+        why: Quadratic formula in $u = \sqrt{n}$; take the positive root.
+        check: {type: value, expr: '(0.4*zinv(0.99) + sqrt((0.4*zinv(0.99))**2 + 4*0.8*999.5))/1.6', value: '35.933', tol: 0.0005}
+      - math: 'n \ge 35.933^2 \approx 1291.2 \;\Rightarrow\; n = 1292'
+        why: Round up to a whole chip.
+        expr: 'ceiling(((0.4*zinv(0.99) + sqrt((0.4*zinv(0.99))**2 + 4*0.8*999.5))/1.6)**2)'
+      - math: '\text{exact: } 1 - \text{binomcdf}(999, 1292, 0.8) \approx 0.9904'
+        why: A check with the exact binomial confirms the target is met.
+        check: {type: value, expr: '1 - binomcdf(999, 1292, 0.8)', value: '0.9904', tol: 0.00005}
+    answer: '$n = 1292$'
+    commonMistakes:
+      - >-
+        Using $n = 1000/0.8 = 1250$: that only gets the mean to 1000, giving about a 50% chance of falling short.
+      - >-
+        Treating $\sigma$ as a constant when it depends on the unknown $n$; the equation is quadratic in $\sqrt{n}$.
+    verify:
+      type: value
+      expr: 'ceiling(((0.4*zinv(0.99) + sqrt((0.4*zinv(0.99))**2 + 4*0.8*999.5))/1.6)**2)'
+      value: '1292'
+
+  - id: probstats.normal-approximation.p11
+    difficulty: 3
+    statement: 'Packets reach a router port as a Poisson process at 2000 packets per second. The port processes traffic in 50 ms windows and can buffer 120 packets per window; packets beyond that are lost. (a) Estimate the probability that a given window overflows. (b) Treating the 20 windows in one second as independent, estimate the probability of no overflow during a whole second.'
+    hints:
+      - >-
+        Packets per window: $\lambda = 2000 \times 0.05 = 100$. Overflow is $X \ge 121$.
+      - >-
+        (b) is a binomial "zero successes" probability: $(1 - q)^{20}$ with $q$ from (a).
+    steps:
+      - math: '\lambda = 2000(0.05) = 100,\qquad \sigma = 10'
+        why: A Poisson process gives a Poisson count with mean rate times time.
+        check: {type: value, expr: '2000*0.05', value: '100'}
+      - math: 'q = P(X \ge 121) \approx 1 - \Phi\Big(\frac{120.5 - 100}{10}\Big) = 1 - \Phi(2.05) \approx 0.0202'
+        why: Continuity correction at the first overflowing bar, 121.
+        check: {type: value, expr: '1 - zcdf(2.05)', value: '0.0202', tol: 0.00005}
+      - math: 'P(\text{no overflow in 1 s}) = (1 - 0.0202)^{20} \approx 0.665'
+        why: Twenty independent windows; all must avoid overflow (multiplication rule).
+        check: {type: value, expr: '(zcdf(2.05))**20', value: '0.665', tol: 0.0005}
+    answer: '(a) $\approx 0.0202$; (b) $\approx 0.665$'
+    commonMistakes:
+      - >-
+        Using $\lambda = 2000$ for a 50 ms window; scale the rate to the window length.
+      - >-
+        Answering (b) with $1 - 20q$, which is only a first-order approximation and ignores overlaps.
+    verify:
+      type: multi
+      parts:
+        - {type: value, expr: '1 - zcdf(2.05)', value: '0.0202', tol: 0.00005}
+        - {type: value, expr: '(zcdf(2.05))**20', value: '0.665', tol: 0.0005}
+
+  - id: probstats.normal-approximation.p12
+    difficulty: 3
+    statement: 'A lot of boards has three independent defect sources: solder bridges, $\text{Poisson}(4)$; missing parts, $\text{Poisson}(6)$; and tombstoned resistors, $\text{Poisson}(10)$. Estimate the probability that the total number of defects in a lot is between 15 and 25 inclusive, and compare with the exact Poisson value.'
+    hints:
+      - >-
+        A sum of independent Poisson counts is Poisson with the rates added.
+      - >-
+        Total $\sim \text{Poisson}(20)$; the event covers the bars from $14.5$ to $25.5$.
+    steps:
+      - math: 'T \sim \text{Poisson}(4 + 6 + 10) = \text{Poisson}(20),\quad \sigma = \sqrt{20} \approx 4.472'
+        why: Independent Poisson counts add (their MGFs multiply), and $\lambda = 20$ is large enough for the normal.
+        check: {type: value, expr: 'sqrt(20)', value: '4.472', tol: 0.0005}
+      - math: 'z = \pm\frac{5.5}{4.472} \approx \pm 1.230'
+        why: Continuity-corrected limits $14.5$ and $25.5$ sit symmetrically about 20.
+        check: {type: value, expr: '5.5/sqrt(20)', value: '1.230', tol: 0.0005}
+      - math: 'P(15 \le T \le 25) \approx 2\Phi(1.230) - 1 \approx 0.7812'
+        why: Symmetric interval about the mean.
+        check: {type: value, expr: '2*zcdf(5.5/sqrt(20)) - 1', value: '0.7812', tol: 0.00005}
+      - math: '\text{exact: } \text{poisscdf}(25, 20) - \text{poisscdf}(14, 20) \approx 0.7830'
+        why: The exact value; the normal estimate is within 0.002.
+        check: {type: value, expr: 'poisscdf(25, 20) - poisscdf(14, 20)', value: '0.7830', tol: 0.00005}
+    answer: 'Normal approximation $\approx 0.7812$; exact $\approx 0.7830$'
+    commonMistakes:
+      - >-
+        Adding the standard deviations $2 + \sqrt6 + \sqrt{10}$ instead of the variances.
+      - >-
+        Subtracting $\text{poisscdf}(15, 20)$ in the exact calculation, which drops the value 15.
+    verify:
+      type: multi
+      parts:
+        - {type: value, expr: '2*zcdf(5.5/sqrt(20)) - 1', value: '0.7812', tol: 0.00005}
+        - {type: value, expr: 'poisscdf(25, 20) - poisscdf(14, 20)', value: '0.7830', tol: 0.00005}

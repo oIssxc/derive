@@ -1,0 +1,371 @@
+topic: probstats.hypothesis-testing
+problems:
+  - id: probstats.hypothesis-testing.p01
+    difficulty: 1
+    statement: 'A filling process has known $\sigma = 5$ g. To test $H_0\!: \mu = 50$ g against $H_1\!: \mu > 50$ g, an inspector weighs $n = 25$ packages and rejects $H_0$ if $\bar x > 51.5$ g. Find the significance level of this rule.'
+    hints:
+      - >-
+        The significance level is $P(\text{reject} \mid H_0)$: compute $P(\bar X > 51.5)$ when $\mu = 50$.
+      - >-
+        Under $H_0$, $\bar X \sim N(50,\ (5/\sqrt{25})^2) = N(50,\ 1)$.
+    steps:
+      - math: '\frac{\sigma}{\sqrt n} = \frac{5}{5} = 1\ \text{g}'
+        why: Standard error of the mean.
+        check: {type: value, expr: '5/sqrt(25)', value: '1'}
+      - math: 'z = \frac{51.5 - 50}{1} = 1.5'
+        why: Standardize the critical value using the null mean, since $\alpha$ is computed assuming $H_0$ is true.
+        check: {type: value, expr: '(51.5 - 50)/1', value: '1.5'}
+      - math: '\alpha = P(Z > 1.5) = 1 - \Phi(1.5) = 0.0668'
+        why: Upper-tail normal probability.
+        check: {type: value, expr: '1 - zcdf(1.5)', value: '0.0668', tol: 0.00005}
+    answer: '$P(\bar X > 51.5) \approx 0.0668$'
+    commonMistakes:
+      - >-
+        Using $\sigma = 5$ instead of the standard error $\sigma/\sqrt n = 1$ to standardize.
+      - >-
+        Reporting $\Phi(1.5) = 0.9332$, the probability of **not** rejecting.
+    verify:
+      type: value
+      expr: '1 - zcdf((51.5 - 50)/(5/sqrt(25)))'
+      value: '0.0668'
+      tol: 0.00005
+
+  - id: probstats.hypothesis-testing.p02
+    difficulty: 1
+    statement: 'Give the rejection region for the $z$ statistic $z_0$ in each case: (a) $H_1\!: \mu \ne \mu_0$ at $\alpha = 0.01$; (b) $H_1\!: \mu > \mu_0$ at $\alpha = 0.05$; (c) $H_1\!: \mu < \mu_0$ at $\alpha = 0.10$.'
+    hints:
+      - >-
+        The region sits in the tail(s) that $H_1$ points to, with total area $\alpha$.
+      - >-
+        Two-sided: $\alpha/2$ in each tail. One-sided: all of $\alpha$ in one tail.
+    steps:
+      - math: '\lvert z_0 \rvert > z_{0.005} = \Phi^{-1}(0.995) = 2.576'
+        why: Two-sided, so 0.005 in each tail.
+        check: {type: value, expr: 'zinv(0.995)', value: '2.576', tol: 0.0005}
+      - math: 'z_0 > z_{0.05} = \Phi^{-1}(0.95) = 1.645'
+        why: Upper-tailed; all 0.05 in the right tail.
+        check: {type: value, expr: 'zinv(0.95)', value: '1.645', tol: 0.0005}
+      - math: 'z_0 < -z_{0.10} = \Phi^{-1}(0.10) = -1.282'
+        why: Lower-tailed; all 0.10 in the left tail, so the critical value is negative.
+        check: {type: value, expr: 'zinv(0.10)', value: '-1.282', tol: 0.0005}
+    answer: '(a) $\lvert z_0 \rvert > 2.576$, (b) $z_0 > 1.645$, (c) $z_0 < -1.282$'
+    commonMistakes:
+      - >-
+        Using $z_{0.01} = 2.326$ for the two-sided 1% test, which puts all of $\alpha$ in one tail.
+      - >-
+        Writing the lower-tailed region as $z_0 > -1.282$ (the wrong side).
+    verify:
+      type: multi
+      parts:
+        - {type: value, expr: 'zinv(0.995)', value: '2.576', tol: 0.0005}
+        - {type: value, expr: 'zinv(0.95)', value: '1.645', tol: 0.0005}
+        - {type: value, expr: 'zinv(0.10)', value: '-1.282', tol: 0.0005}
+
+  - id: probstats.hypothesis-testing.p03
+    difficulty: 1
+    statement: 'A 12 V supply is checked by averaging $n = 9$ readings from a meter whose noise SD is $\sigma = 0.30$ V. Write the two-sided $\alpha = 0.05$ test of $H_0\!: \mu = 12.00$ V as a rule on $\bar x$: reject if $\bar x$ is below $c_1$ or above $c_2$. Find $c_1$ and $c_2$.'
+    hints:
+      - >-
+        Reject when $\lvert \bar x - 12 \rvert > z_{0.025}\,\sigma/\sqrt n$.
+      - >-
+        $\sigma/\sqrt n = 0.30/3 = 0.10$ V and $z_{0.025} = 1.960$.
+    steps:
+      - math: '\frac{\sigma}{\sqrt n} = \frac{0.30}{3} = 0.10\ \text{V}'
+        why: Standard error of $\bar X$.
+        check: {type: value, expr: '0.30/sqrt(9)', value: '0.10'}
+      - math: 'z_{0.025}\,\frac{\sigma}{\sqrt n} = 1.960 \times 0.10 = 0.196\ \text{V}'
+        why: Half-width of the acceptance region; two-sided, so the quantile with lower-tail area 0.975.
+        check: {type: value, expr: 'zinv(0.975)*0.10', value: '0.196', tol: 0.0005}
+      - math: 'c_1 = 11.804\ \text{V},\qquad c_2 = 12.196\ \text{V}'
+        why: Center the acceptance region on the null value $\mu_0 = 12$, not on $\bar x$.
+        check: {type: value, expr: '12 - zinv(0.975)*0.10', value: '11.804', tol: 0.0005}
+    answer: '$c_1 = 11.804$ V, $c_2 = 12.196$ V'
+    commonMistakes:
+      - >-
+        Centering the region on an observed $\bar x$; the rejection region is fixed before data, around $\mu_0$.
+      - >-
+        Using $\sigma$ in place of $\sigma/\sqrt n$, which gives a region three times too wide.
+    verify:
+      type: multi
+      parts:
+        - {type: value, expr: '12 - zinv(0.975)*0.30/sqrt(9)', value: '11.804', tol: 0.0005}
+        - {type: value, expr: '12 + zinv(0.975)*0.30/sqrt(9)', value: '12.196', tol: 0.0005}
+
+  - id: probstats.hypothesis-testing.p04
+    difficulty: 2
+    statement: 'For the filling rule of problem 1 ($\sigma = 5$ g, $n = 25$, reject $H_0\!: \mu = 50$ if $\bar x > 51.5$), find the probability of a type II error and the power when the true mean is $\mu = 52$ g.'
+    hints:
+      - >-
+        A type II error means $\bar X \le 51.5$ even though $\mu = 52$.
+      - >-
+        Standardize $51.5$ with the **alternative** mean: $(51.5 - 52)/1$.
+    steps:
+      - math: '\bar X \sim N(52,\ 1^2) \text{ under } \mu = 52'
+        why: The standard error is still $5/\sqrt{25} = 1$; only the center moves.
+      - math: '\beta = P(\bar X \le 51.5) = \Phi\!\left(\frac{51.5 - 52}{1}\right) = \Phi(-0.5) = 0.3085'
+        why: Fail-to-reject region evaluated under the alternative.
+        check: {type: value, expr: 'zcdf(-0.5)', value: '0.3085', tol: 0.00005}
+      - math: '1 - \beta = 0.6915'
+        why: Power is the complement of the type II error probability.
+        check: {type: value, expr: '1 - zcdf(-0.5)', value: '0.6915', tol: 0.00005}
+    answer: '$\beta \approx 0.3085$, power $\approx 0.6915$'
+    commonMistakes:
+      - >-
+        Standardizing with $\mu = 50$, which returns $1 - \alpha$ instead of $\beta$.
+      - >-
+        Treating $\beta$ as $1 - \alpha$; the two error rates are not complements of each other.
+    verify:
+      type: multi
+      parts:
+        - {type: value, expr: 'zcdf((51.5 - 52)/(5/sqrt(25)))', value: '0.3085', tol: 0.00005}
+        - {type: value, expr: '1 - zcdf((51.5 - 52)/(5/sqrt(25)))', value: '0.6915', tol: 0.00005}
+
+  - id: probstats.hypothesis-testing.p05
+    difficulty: 2
+    statement: 'Incoming lots of connectors are accepted if the defect rate is $p = 0.05$. The inspection plan draws 20 connectors and rejects the lot (rejects $H_0\!: p = 0.05$ in favour of $H_1\!: p > 0.05$) if 3 or more are defective. (a) Find the significance level. (b) Find the probability of accepting a lot whose true defect rate is $0.15$.'
+    hints:
+      - >-
+        The number of defectives is binomial with $n = 20$. $\alpha = P(X \ge 3 \mid p = 0.05)$.
+      - >-
+        Use complements: $P(X \ge 3) = 1 - P(X \le 2)$. For (b), $\beta = P(X \le 2 \mid p = 0.15)$.
+    steps:
+      - math: 'P(X \le 2 \mid p = 0.05) = \sum_{k=0}^{2}\binom{20}{k}(0.05)^k(0.95)^{20-k} = 0.9245'
+        why: Binomial CDF under the null.
+        check: {type: value, expr: 'binomcdf(2, 20, 0.05)', value: '0.9245', tol: 0.00005}
+      - math: '\alpha = 1 - 0.9245 = 0.0755'
+        why: The rejection region is $X \ge 3$. With a discrete statistic, $\alpha$ cannot usually be exactly 0.05.
+        check: {type: value, expr: '1 - binomcdf(2, 20, 0.05)', value: '0.0755', tol: 0.00005}
+      - math: '\beta = P(X \le 2 \mid p = 0.15) = 0.4049'
+        why: Accepting a bad lot is a type II error; evaluate the acceptance region under the alternative.
+        check: {type: value, expr: 'binomcdf(2, 20, 0.15)', value: '0.4049', tol: 0.00005}
+    answer: '(a) $\alpha \approx 0.0755$, (b) $\beta \approx 0.4049$'
+    commonMistakes:
+      - >-
+        Computing $P(X > 3)$ or $1 - P(X \le 3)$; "3 or more" includes 3.
+      - >-
+        Using the null rate $0.05$ in part (b).
+    verify:
+      type: multi
+      parts:
+        - {type: value, expr: '1 - binomcdf(2, 20, 0.05)', value: '0.0755', tol: 0.00005}
+        - {type: value, expr: 'binomcdf(2, 20, 0.15)', value: '0.4049', tol: 0.00005}
+
+  - id: probstats.hypothesis-testing.p06
+    difficulty: 2
+    statement: 'A normalized sensor reading $X$ on $(0, 1)$ has density $f(x) = \theta x^{\theta - 1}$. Under $H_0$ the sensor is healthy and $\theta = 1$ (uniform); under $H_1$ it has drifted and $\theta = 2$. Using one reading, reject $H_0$ if $X > c$. (a) Find $c$ for $\alpha = 0.05$. (b) Find the power by integrating the density under $H_1$.'
+    hints:
+      - >-
+        Under $H_0$, $P(X > c) = \int_c^1 1\,dx = 1 - c$.
+      - >-
+        Power $= \int_{c}^{1} 2x\,dx$ with the $c$ from (a).
+    steps:
+      - math: '\alpha = \int_c^1 1\,dx = 1 - c = 0.05 \Rightarrow c = 0.95'
+        why: Type I error is the null probability of the rejection region.
+        check: {type: definite, var: x, integrand: '1', lower: '0.95', upper: 1, value: '0.05'}
+      - math: '1 - \beta = \int_{0.95}^{1} 2x\,dx = \left[x^2\right]_{0.95}^{1} = 1 - 0.9025 = 0.0975'
+        why: Power is the probability of the same region under the alternative density $2x$.
+        check: {type: definite, var: x, integrand: '2*x', lower: '0.95', upper: 1, value: '0.0975'}
+    answer: '(a) $c = 0.95$, (b) power $= 0.0975$'
+    commonMistakes:
+      - >-
+        Integrating the alternative density to find $c$; the critical value is fixed by $H_0$.
+      - >-
+        Expecting high power from one observation; here it barely beats $\alpha$, so a single reading is nearly useless.
+    verify:
+      type: multi
+      parts:
+        - {type: value, expr: '1 - 0.05', value: '0.95'}
+        - {type: definite, var: x, integrand: '2*x', lower: '0.95', upper: 1, value: '0.0975'}
+
+  - id: probstats.hypothesis-testing.p07
+    difficulty: 2
+    statement: 'A report gives a 95% $z$ confidence interval $[4.92,\ 5.06]$ V for the mean output of a reference (sigma known). Without the raw data, test $H_0\!: \mu = 5.10$ V against $H_1\!: \mu \ne 5.10$ V at $\alpha = 0.05$ and find the $z$ statistic.'
+    hints:
+      - >-
+        The midpoint is $\bar x$ and the half-width is $1.960\,\sigma/\sqrt n$.
+      - >-
+        Then $z_0 = (\bar x - 5.10)/(\sigma/\sqrt n)$. Duality already tells you the decision.
+    steps:
+      - math: '\bar x = \frac{4.92 + 5.06}{2} = 4.99\ \text{V},\qquad E = 0.07\ \text{V}'
+        why: A symmetric interval is $\bar x \pm E$.
+        check: {type: value, expr: '(4.92 + 5.06)/2', value: '4.99', tol: 0.000001}
+      - math: '\frac{\sigma}{\sqrt n} = \frac{0.07}{1.960} = 0.03571\ \text{V}'
+        why: Undo the margin of error, $E = z_{0.025}\,\sigma/\sqrt n$.
+        check: {type: value, expr: '0.07/zinv(0.975)', value: '0.03571', tol: 0.000005}
+      - math: 'z_0 = \frac{4.99 - 5.10}{0.03571} = -3.08'
+        why: $\lvert z_0 \rvert > 1.960$, so reject $H_0$, consistent with 5.10 lying outside the 95% interval.
+        check: {type: value, expr: '(4.99 - 5.10)/(0.07/zinv(0.975))', value: '-3.08', tol: 0.005}
+    answer: '$z_0 \approx -3.08$; reject $H_0$'
+    commonMistakes:
+      - >-
+        Using the half-width $0.07$ as the standard error, which gives $z_0 = -1.57$ and the wrong decision.
+      - >-
+        Thinking a separate test can disagree with the interval; at matching $\alpha$ and two sides they always agree.
+    verify:
+      type: value
+      expr: '(4.99 - 5.10)/(0.07/zinv(0.975))'
+      value: '-3.08'
+      tol: 0.005
+
+  - id: probstats.hypothesis-testing.p08
+    difficulty: 2
+    statement: 'A photodetector output is $Y = s + N$ with Gaussian noise $N \sim N(0,\ 0.5^2)$ V. When no light pulse arrives $s = 0$; when one arrives $s = 1.5$ V. (a) Choose the detection threshold $\tau$ (declare "pulse" if $Y > \tau$) for a false-alarm probability of 0.01. (b) Find the probability of detecting a pulse.'
+    hints:
+      - >-
+        A false alarm is a type I error: $P(N > \tau) = 0.01$.
+      - >-
+        $\tau = 0.5\,z_{0.01}$. Detection probability $= P(Y > \tau \mid s = 1.5)$.
+    steps:
+      - math: '\tau = 0.5 \times z_{0.01} = 0.5 \times 2.326 = 1.163\ \text{V}'
+        why: Upper 1% point of $N(0, 0.5^2)$; the threshold depends only on the noise, not the signal.
+        check: {type: value, expr: '0.5*zinv(0.99)', value: '1.163', tol: 0.0005}
+      - math: 'P_D = P\!\left(Z > \frac{1.163 - 1.5}{0.5}\right) = P(Z > -0.674) = 0.750'
+        why: Under $H_1$, $Y \sim N(1.5, 0.5^2)$; power is the rejection probability under the alternative.
+        check: {type: value, expr: '1 - zcdf((0.5*zinv(0.99) - 1.5)/0.5)', value: '0.750', tol: 0.0005}
+    answer: '(a) $\tau \approx 1.163$ V, (b) $P_D \approx 0.750$'
+    commonMistakes:
+      - >-
+        Placing the threshold halfway between 0 and 1.5 V; that equalizes the two error rates but gives a false-alarm rate near 7%, not 1%.
+      - >-
+        Using $z_{0.005}$ as if the test were two-sided; a pulse only raises the voltage.
+    verify:
+      type: multi
+      parts:
+        - {type: value, expr: '0.5*zinv(0.99)', value: '1.163', tol: 0.0005}
+        - {type: value, expr: '1 - zcdf((0.5*zinv(0.99) - 1.5)/0.5)', value: '0.750', tol: 0.0005}
+
+  - id: probstats.hypothesis-testing.p09
+    difficulty: 3
+    statement: 'For the upper-tailed test of $H_0\!: \mu = \mu_0$ against $H_1\!: \mu > \mu_0$ with known $\sigma$ and sample size $n$, (a) write the critical value $c$ of $\bar x$ at level $\alpha$ in terms of $\mu_0$, $\sigma$, $n$ and $z_\alpha$; (b) show that the type II error at $\mu_1 > \mu_0$ is $\beta = \Phi\!\left(z_\alpha - (\mu_1 - \mu_0)\sqrt n/\sigma\right)$; (c) evaluate $\beta$ for $\mu_0 = 50$, $\mu_1 = 51.5$, $\sigma = 4$, $n = 16$, $\alpha = 0.05$.'
+    hints:
+      - >-
+        Reject when $(\bar x - \mu_0)/(\sigma/\sqrt n) > z_\alpha$; solve for $\bar x$.
+      - >-
+        $\beta = P(\bar X \le c \mid \mu = \mu_1)$; standardize $c$ with $\mu_1$ and simplify.
+    steps:
+      - math: 'c = \mu_0 + z_\alpha\,\frac{\sigma}{\sqrt n}'
+        why: Solve the $z$ rejection inequality for $\bar x$.
+      - math: '\beta = \Phi\!\left(\frac{c - \mu_1}{\sigma/\sqrt n}\right) = \Phi\!\left(\frac{\mu_0 - \mu_1}{\sigma/\sqrt n} + z_\alpha\right)'
+        why: Under $\mu_1$, $\bar X \sim N(\mu_1, \sigma^2/n)$; substituting $c$ splits the argument into $z_\alpha$ and the standardized shift.
+        check:
+          type: equal
+          lhs: 'zcdf((mu0 + z0*sig/sqrt(n) - mu1)/(sig/sqrt(n)))'
+          rhs: 'zcdf(z0 - (mu1 - mu0)*sqrt(n)/sig)'
+          vars: [mu0, mu1, z0, sig, n]
+          domain: [0.5, 3]
+      - math: '\frac{(\mu_1 - \mu_0)\sqrt n}{\sigma} = \frac{1.5 \times 4}{4} = 1.5'
+        why: The standardized shift; it grows like $\sqrt n$.
+        check: {type: value, expr: '1.5*sqrt(16)/4', value: '1.5'}
+      - math: '\beta = \Phi(1.645 - 1.5) = \Phi(0.145) = 0.558'
+        why: Plug in $z_{0.05} = 1.645$.
+        check: {type: value, expr: 'zcdf(zinv(0.95) - 1.5)', value: '0.558', tol: 0.0005}
+    answer: '(a) $c = \mu_0 + z_\alpha\sigma/\sqrt n$; (c) $\beta \approx 0.558$'
+    commonMistakes:
+      - >-
+        Getting the sign of the shift wrong, which gives $\beta > 1 - \alpha$ for an alternative in the direction of $H_1$.
+      - >-
+        Using $z_{\alpha/2}$ for a one-sided test.
+    verify:
+      type: multi
+      parts:
+        - type: equal
+          lhs: 'zcdf((mu0 + z0*sig/sqrt(n) - mu1)/(sig/sqrt(n)))'
+          rhs: 'zcdf(z0 - (mu1 - mu0)*sqrt(n)/sig)'
+          vars: [mu0, mu1, z0, sig, n]
+          domain: [0.5, 3]
+        - {type: value, expr: 'zcdf(zinv(0.95) - 1.5*sqrt(16)/4)', value: '0.558', tol: 0.0005}
+
+  - id: probstats.hypothesis-testing.p10
+    difficulty: 3
+    statement: 'Lifetimes of a converter module are exponential with mean $\theta$. To test $H_0\!: \theta = 1000$ h against $H_1\!: \theta < 1000$ h, two modules are run and $H_0$ is rejected if the total life $T = X_1 + X_2$ is below $c$. The density of $T$ is $f(t) = t\,e^{-t/\theta}/\theta^2$ for $t \ge 0$. (a) Show that $P(T < c) = 1 - e^{-c/\theta}(1 + c/\theta)$. (b) Find $c$ for $\alpha = 0.05$. (c) Find the power when $\theta = 200$ h.'
+    hints:
+      - >-
+        Integrate by parts, or check by differentiating: $\frac{d}{dc}\left[1 - e^{-c/\theta}(1 + c/\theta)\right]$ should be the density.
+      - >-
+        With $u = c/1000$, solve $1 - e^{-u}(1 + u) = 0.05$ numerically; it has a root between 0.3 and 0.4.
+    steps:
+      - math: 'P(T < c) = \int_0^c \frac{t}{\theta^2}e^{-t/\theta}\,dt = 1 - e^{-c/\theta}\left(1 + \frac{c}{\theta}\right)'
+        why: Integration by parts with $u = t$, $dv = e^{-t/\theta}dt/\theta^2$; the sum of two independent exponentials is a gamma variable with shape 2.
+        check: {type: antiderivative, var: t, integrand: 't*exp(-t/3)/9', answer: '1 - exp(-t/3)*(1 + t/3)', domain: [0.5, 5]}
+      - math: '1 - e^{-u}(1 + u) = 0.05 \Rightarrow u = 0.3554'
+        why: Type I error equation at $\theta = 1000$, solved numerically (no closed form).
+        check: {type: root, var: u, f: '1 - exp(-u)*(1 + u)', a: 0.3, b: 0.4, target: '0.05', value: '0.3554', tol: 0.00005}
+      - math: 'c = 1000u = 355.4\ \text{h}'
+        why: Undo the scaling.
+        check: {type: value, expr: '1000*0.35536', value: '355.4', tol: 0.05}
+      - math: '1 - \beta = 1 - e^{-1.777}(1 + 1.777) = 0.530'
+        why: Under $\theta = 200$ the scaled threshold is $355.4/200 = 1.777$; power is the rejection probability under $H_1$.
+        check: {type: value, expr: '1 - exp(-355.36/200)*(1 + 355.36/200)', value: '0.530', tol: 0.0005}
+    answer: '(b) $c \approx 355.4$ h, (c) power $\approx 0.530$'
+    commonMistakes:
+      - >-
+        Using the one-unit cutoff $-\theta\ln 0.95$ with $T$; the sum has a different (gamma) distribution.
+      - >-
+        Rejecting for **large** $T$; short lifetimes are the evidence for $\theta < 1000$.
+    verify:
+      type: multi
+      parts:
+        - {type: root, var: u, f: '1000 - 1000*exp(-u/1000)*(1 + u/1000)', a: 300, b: 400, target: '50', value: '355.4', tol: 0.05}
+        - {type: value, expr: '1 - exp(-355.36/200)*(1 + 355.36/200)', value: '0.530', tol: 0.0005}
+
+  - id: probstats.hypothesis-testing.p11
+    difficulty: 3
+    statement: 'A board test checks 10 independent parameters, each with a two-sided $z$ test at $\alpha = 0.05$. On a perfectly good board (all ten nulls true), (a) what is the probability of at least one false failure? (b) If each test is run at $\alpha = 0.05/10$ instead (Bonferroni), what is that probability, and (c) what is the new per-test critical value $z^\ast$?'
+    hints:
+      - >-
+        Independent tests: $P(\text{no false alarm}) = (1 - \alpha)^{10}$.
+      - >-
+        Two-sided at $\alpha = 0.005$ puts $0.0025$ in each tail.
+    steps:
+      - math: '1 - 0.95^{10} = 0.401'
+        why: Complement of "all ten pass"; independence lets the probabilities multiply.
+        check: {type: value, expr: '1 - 0.95**10', value: '0.401', tol: 0.0005}
+      - math: '1 - 0.995^{10} = 0.0489'
+        why: Bonferroni keeps the family-wise rate at or below 0.05.
+        check: {type: value, expr: '1 - 0.995**10', value: '0.0489', tol: 0.00005}
+      - math: 'z^\ast = \Phi^{-1}(1 - 0.0025) = 2.807'
+        why: Two-sided per-test level 0.005.
+        check: {type: value, expr: 'zinv(0.9975)', value: '2.807', tol: 0.0005}
+    answer: '(a) $0.401$, (b) $0.0489$, (c) $z^\ast \approx 2.807$'
+    commonMistakes:
+      - >-
+        Adding the ten rates to get 0.50; that is only an upper bound, not the probability.
+      - >-
+        Using $\Phi^{-1}(0.995)$ for the Bonferroni test, which forgets to split $0.005$ between two tails.
+    verify:
+      type: multi
+      parts:
+        - {type: value, expr: '1 - 0.95**10', value: '0.401', tol: 0.0005}
+        - {type: value, expr: '1 - 0.995**10', value: '0.0489', tol: 0.00005}
+        - {type: value, expr: 'zinv(0.9975)', value: '2.807', tol: 0.0005}
+
+  - id: probstats.hypothesis-testing.p12
+    difficulty: 3
+    statement: 'A spec requires mean rise time at most 50 ns. The test is $H_0\!: \mu \le 50$ against $H_1\!: \mu > 50$, with $\sigma = 2$ ns known and $n = 16$, rejecting when $\bar x > 50 + 1.645\,\sigma/\sqrt n$. (a) Find the critical value. (b) Find the probability of rejecting when $\mu = 49.5$ ns. (c) Find the power at $\mu = 51$ ns.'
+    hints:
+      - >-
+        $\sigma/\sqrt n = 0.5$ ns. The rule is built at the boundary $\mu = 50$.
+      - >-
+        For (b) and (c) standardize the critical value with the true mean.
+    steps:
+      - math: 'c = 50 + 1.645 \times 0.5 = 50.822\ \text{ns}'
+        why: Critical value in original units.
+        check: {type: value, expr: '50 + zinv(0.95)*0.5', value: '50.822', tol: 0.0005}
+      - math: 'P(\bar X > 50.822 \mid \mu = 49.5) = 1 - \Phi(2.645) = 0.0041'
+        why: Inside the composite null the rejection probability is below 0.05; it peaks at the boundary $\mu = 50$, which is why $\alpha$ is defined there.
+        check: {type: value, expr: '1 - zcdf((50 + zinv(0.95)*0.5 - 49.5)/0.5)', value: '0.0041', tol: 0.00005}
+      - math: '1 - \beta = 1 - \Phi\!\left(\frac{50.822 - 51}{0.5}\right) = \Phi(0.355) = 0.639'
+        why: Rejection probability under the alternative.
+        check: {type: value, expr: '1 - zcdf((50 + zinv(0.95)*0.5 - 51)/0.5)', value: '0.639', tol: 0.0005}
+    answer: '(a) $c \approx 50.822$ ns, (b) $0.0041$, (c) power $\approx 0.639$'
+    commonMistakes:
+      - >-
+        Believing the type I error rate is 0.05 at every null value; it is at most 0.05, equal only at the boundary.
+      - >-
+        Testing $H_0\!: \mu \ge 50$ instead; that would require evidence the part is **good**, a different question.
+    verify:
+      type: multi
+      parts:
+        - {type: value, expr: '50 + zinv(0.95)*2/sqrt(16)', value: '50.822', tol: 0.0005}
+        - {type: value, expr: '1 - zcdf((50 + zinv(0.95)*0.5 - 49.5)/0.5)', value: '0.0041', tol: 0.00005}
+        - {type: value, expr: '1 - zcdf((50 + zinv(0.95)*0.5 - 51)/0.5)', value: '0.639', tol: 0.0005}

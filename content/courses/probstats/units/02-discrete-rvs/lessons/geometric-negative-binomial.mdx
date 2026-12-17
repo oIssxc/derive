@@ -1,9 +1,154 @@
 ---
 id: probstats.geometric-negative-binomial
 title: Geometric and negative binomial distributions
-status: planned
+status: ready
 prerequisites:
   - probstats.binomial-distribution
   - calc2.series-basics
-estMinutes: 25
+estMinutes: 45
+description: Model the waiting time until the first or the r-th success in independent trials, derive the mean and variance by differentiating a geometric series, and use memorylessness for retransmissions and test-until-failure problems.
+summary:
+  - label: Geometric PMF (trials until first success)
+    tex: 'P(X = k) = (1-p)^{k-1}p,\quad k = 1, 2, 3, \dots'
+  - label: Geometric tail
+    tex: 'P(X > k) = (1-p)^k,\qquad P(X \le k) = 1 - (1-p)^k'
+  - label: Geometric mean and variance
+    tex: 'E[X] = \frac{1}{p},\quad \operatorname{Var}(X) = \frac{1-p}{p^2}'
+  - label: Memorylessness
+    tex: 'P(X > m + n \mid X > m) = P(X > n)'
+  - label: Negative binomial PMF (trials until r-th success)
+    tex: 'P(X = k) = \binom{k-1}{r-1}p^r(1-p)^{k-r},\quad k = r, r+1, \dots'
+  - label: Negative binomial mean and variance
+    tex: 'E[X] = \frac{r}{p},\quad \operatorname{Var}(X) = \frac{r(1-p)}{p^2}'
+  - label: Link to the binomial
+    tex: 'P(X_r > n) = P(\text{Bin}(n, p) \le r - 1)'
 ---
+
+## The idea: how long until it works?
+
+The binomial fixes the number of trials and counts successes. Flip the question around: keep running independent trials, each a success with probability $p$, and count **how many trials it takes**. A link layer resends a frame until an acknowledgment comes back. A test engineer pulls parts off a line until the first defective one turns up. A burn-in rack runs boards until the third failure. These are waiting times in discrete steps.
+
+For the first success to happen on trial $k$, the first $k - 1$ trials must all fail and trial $k$ must succeed. By independence, that has probability $(1-p)^{k-1}p$. The probabilities shrink by the same factor $1 - p$ at every step, so the PMF is a decaying geometric sequence, which is where the name comes from.
+
+<DiscreteDistribution family="geometric" />
+
+Slide $p$ in the widget. For $p$ near 1 almost all the mass sits at $k = 1$; for small $p$ the bars decay slowly and the tail is long. The mean $1/p$ sits well to the right of the most likely value, which is always $k = 1$.
+
+<Definition term="Geometric random variable">
+In a sequence of independent Bernoulli trials with success probability $p$, the number of trials $X$ up to and including the first success is geometric, $X \sim \text{Geom}(p)$:
+$$P(X = k) = (1-p)^{k-1}p, \qquad k = 1, 2, 3, \dots$$
+Some books (MIT 18.05, many software packages) count the **failures before** the first success instead, $Y = X - 1$ with $P(Y = j) = (1-p)^j p$ for $j = 0, 1, \dots$; then $E[Y] = (1-p)/p$. Always check which one a problem means.
+</Definition>
+
+The tail is the easiest thing to compute: $X > k$ means the first $k$ trials all failed, so $P(X > k) = (1-p)^k$, with no sum needed.
+
+<Theorem name="Mean and variance of the geometric distribution">
+If $X \sim \text{Geom}(p)$ with $q = 1 - p$, then
+$$E[X] = \frac{1}{p}, \qquad \operatorname{Var}(X) = \frac{q}{p^2}.$$
+</Theorem>
+
+**Proof by differentiating a series.** For $\lvert q \rvert < 1$, $\sum_{k=0}^{\infty} q^k = \frac{1}{1-q}$. A power series can be differentiated term by term inside its radius of convergence:
+$$\sum_{k=1}^{\infty} k q^{k-1} = \frac{1}{(1-q)^2}, \qquad \sum_{k=2}^{\infty} k(k-1) q^{k-2} = \frac{2}{(1-q)^3}.$$
+So $E[X] = \sum k q^{k-1} p = \frac{p}{p^2} = \frac1p$, and $E[X(X-1)] = pq\sum k(k-1)q^{k-2} = \frac{2pq}{p^3} = \frac{2q}{p^2}$. Then
+$$\operatorname{Var}(X) = E[X(X-1)] + E[X] - E[X]^2 = \frac{2q}{p^2} + \frac{p}{p^2} - \frac{1}{p^2} = \frac{2q + p - 1}{p^2} = \frac{q}{p^2}.$$
+
+<Theorem name="Memorylessness">
+For $X \sim \text{Geom}(p)$ and nonnegative integers $m, n$,
+$$P(X > m + n \mid X > m) = \frac{(1-p)^{m+n}}{(1-p)^m} = (1-p)^n = P(X > n).$$
+The geometric is the only distribution on the positive integers with this property.
+</Theorem>
+
+Having already waited $m$ trials without success tells you nothing about how much longer you will wait: the trials have no memory, so the process "restarts" at every step. A part that has passed 30 tests is no more "due" to fail than a fresh one.
+
+<Definition term="Negative binomial random variable">
+The number of trials $X$ needed to get the $r$-th success is negative binomial, $X \sim \text{NB}(r, p)$:
+$$P(X = k) = \binom{k-1}{r-1}p^r(1-p)^{k-r}, \qquad k = r, r+1, \dots$$
+The last trial must be the $r$-th success; the other $r - 1$ successes can be anywhere among the first $k - 1$ trials, which gives the $\binom{k-1}{r-1}$.
+</Definition>
+
+Because the process restarts after each success, $X$ is a sum of $r$ independent geometric waiting times $X = G_1 + \cdots + G_r$. Means and (by independence) variances add:
+$$E[X] = \frac{r}{p}, \qquad \operatorname{Var}(X) = \frac{r(1-p)}{p^2}.$$
+
+<KeyIdea>A geometric variable is a waiting time with no memory: its tail is $(1-p)^k$, its mean is $1/p$, and the negative binomial is just $r$ of these waits laid end to end.</KeyIdea>
+
+## How to solve these
+
+1. **Identify the waiting structure**: independent trials, constant $p$, and the question asks *when* a success happens, not *how many* in a fixed number of trials.
+2. **Pick the convention** (trials or failures) and write it down. Everything below uses trials, $k = 1, 2, \dots$
+3. **Use the tail** for "more than" and "within" questions: $P(X > k) = (1-p)^k$ and $P(X \le k) = 1 - (1-p)^k$.
+4. **Condition with memorylessness** when the problem says "given that the first $m$ trials failed": just drop the $m$.
+5. **For the $r$-th success**, use the negative binomial PMF for one value, and the binomial link $P(X > n) = P(\text{at most } r - 1 \text{ successes in } n \text{ trials})$ for tails.
+
+## Worked examples
+
+<WorkedExample title="Retransmissions on a lossy link">
+A wireless link delivers each frame transmission successfully with probability $0.8$, independently; a failed frame is resent. Let $X$ be the number of transmissions needed. Find $P(X = 3)$, the probability that more than 3 transmissions are needed, and the mean and standard deviation of $X$.
+
+<Solution>
+$X \sim \text{Geom}(0.8)$, so the failure probability is $q = 0.2$.
+$$P(X = 3) = (0.2)^2(0.8) = 0.032, \qquad P(X > 3) = (0.2)^3 = 0.008.$$
+$$E[X] = \frac{1}{0.8} = 1.25, \qquad \operatorname{Var}(X) = \frac{0.2}{0.64} = 0.3125, \qquad \sigma \approx 0.559.$$
+On average a frame costs 1.25 transmissions, so the link's useful throughput is $1/1.25 = 80\%$ of the raw rate, and fewer than 1 frame in 100 needs a fourth try.
+</Solution>
+</WorkedExample>
+
+<WorkedExample title="Mean and variance by series differentiation (calculus)">
+Starting from $f(q) = \sum_{k=0}^\infty q^k = (1 - q)^{-1}$, derive $E[X]$ and $E[X(X-1)]$ for $X \sim \text{Geom}(p)$, then check the variance numerically for $p = 0.25$.
+
+<Solution>
+Differentiate term by term (valid for $\lvert q \rvert < 1$):
+$$f'(q) = \sum_{k=1}^\infty k q^{k-1} = (1-q)^{-2}, \qquad f''(q) = \sum_{k=2}^\infty k(k-1) q^{k-2} = 2(1-q)^{-3}.$$
+Multiply by $p$ and set $1 - q = p$:
+$$E[X] = p\,f'(q) = \frac{1}{p}, \qquad E[X(X-1)] = pq\,f''(q) = \frac{2q}{p^2}.$$
+For $p = 0.25$, $q = 0.75$: $E[X] = 4$, $E[X(X-1)] = 1.5/0.0625 = 24$, so
+$$\operatorname{Var}(X) = 24 + 4 - 16 = 12 = \frac{0.75}{0.0625}.$$
+</Solution>
+</WorkedExample>
+
+<WorkedExample title="Testing until a defect: memorylessness">
+Parts from a line are tested one at a time; each is defective with probability $0.02$, independently. The first 30 parts tested were all good. What is the probability that more than 50 additional parts must be tested before the first defective one?
+
+<Solution>
+Let $X \sim \text{Geom}(0.02)$ be the index of the first defective part. We want
+$$P(X > 80 \mid X > 30) = \frac{0.98^{80}}{0.98^{30}} = 0.98^{50} \approx 0.3642.$$
+This is exactly $P(X > 50)$ for a fresh start: the 30 good parts are irrelevant. A common wrong instinct is that a defect is "overdue"; independent trials do not keep score.
+</Solution>
+</WorkedExample>
+
+<WorkedExample title="Burn-in until the third failure (negative binomial)">
+In a burn-in test each board fails independently with probability $0.1$. Boards are tested until the third failure. Find the probability that the third failure occurs on board 20, the probability that more than 20 boards are needed, and the mean and standard deviation of the number of boards tested.
+
+<Solution>
+$X \sim \text{NB}(3, 0.1)$.
+$$P(X = 20) = \binom{19}{2}(0.1)^3(0.9)^{17} = 171(0.001)(0.16677) \approx 0.0285.$$
+More than 20 boards are needed exactly when the first 20 boards contain at most 2 failures:
+$$P(X > 20) = P(\text{Bin}(20, 0.1) \le 2) = \text{binomcdf}(2, 20, 0.1) \approx 0.6769.$$
+$$E[X] = \frac{3}{0.1} = 30, \qquad \operatorname{Var}(X) = \frac{3(0.9)}{0.01} = 270, \qquad \sigma \approx 16.4.$$
+The standard deviation is more than half the mean: waiting times for rare events are very spread out.
+</Solution>
+</WorkedExample>
+
+<Callout kind="ee" title="Where waiting times show up in EE">
+- **ARQ protocols** (Wi-Fi, TCP, CAN bus retries): with frame success probability $p$, the number of transmissions is geometric, the mean cost is $1/p$ transmissions per delivered frame, and a retry limit $L$ leaves a residual loss $(1-p)^L$.
+- **Reliability testing**: the number of cycles until a relay contact or a flash cell fails, in a discrete-cycle model, is geometric; its continuous cousin is the exponential lifetime.
+- **Yield modeling**: semiconductor yield models use the negative binomial for the defect count per die because real defects cluster, which makes the variance larger than the mean (a Poisson count cannot do that).
+- **Random access** (slotted ALOHA, Ethernet backoff): the number of slots until a station gets through is geometric with $p$ the per-slot success probability.
+</Callout>
+
+<Callout kind="tip" title="Tail sum shortcut for the mean">
+For any variable on $1, 2, 3, \dots$, $E[X] = \sum_{k=0}^{\infty} P(X > k)$. For the geometric this is $\sum (1-p)^k = 1/p$ in one line, with no derivatives. The same trick handles a capped retry scheme: with at most $L$ attempts, the expected number of attempts used is $\sum_{k=0}^{L-1} (1-p)^k = \frac{1 - (1-p)^L}{p}$. Limiting check: as $L \to \infty$ it returns $1/p$.
+</Callout>
+
+<Callout kind="warning">
+- Mixing the two conventions: "trials until" starts at 1 with mean $1/p$; "failures before" starts at 0 with mean $(1-p)/p$.
+- Writing $P(X > k) = (1-p)^{k-1}$; the event "more than $k$ trials" means the first $k$ all failed, so the exponent is $k$.
+- Believing a success is overdue after a long run of failures (the gambler's fallacy); memorylessness says the remaining wait has the same distribution.
+- Using $\binom{k}{r}$ instead of $\binom{k-1}{r-1}$ in the negative binomial: the last trial is forced to be a success.
+- Using the geometric when $p$ changes from trial to trial (for example, drawing without replacement from a small lot).
+</Callout>
+
+## Further reading
+
+- Penn State STAT 414, [Lesson 11: Geometric and Negative Binomial Distributions](https://online.stat.psu.edu/stat414/lesson/11): the PMFs, the series-differentiation proofs of the mean and variance, and the negative binomial MGF.
+- J. Orloff and J. Bloom, [*Discrete Random Variables*, Class 4 reading](https://ocw.mit.edu/courses/18-05-introduction-to-probability-and-statistics-spring-2022/mit18_05_s22_class04-prep-a.pdf), MIT OCW 18.05: the "failures before the first success" convention and a warning about mixing it up with "trials until".
+- NIST/SEMATECH e-Handbook of Statistical Methods, [1.3.6.6 Gallery of Distributions](https://www.itl.nist.gov/div898/handbook/eda/section3/eda366.htm): reference formulas for the discrete families used in engineering statistics.

@@ -1,9 +1,150 @@
 ---
 id: probstats.central-limit-theorem
 title: The central limit theorem
-status: planned
+status: ready
 prerequisites:
   - probstats.sampling-distributions
   - probstats.normal-distribution
-estMinutes: 25
+estMinutes: 50
+description: Sums and averages of many independent random quantities are approximately normal whatever the shape of each term, which is why totals of small errors, aggregate loads and noise are modeled as Gaussian.
+flags: [important-ee]
+summary:
+  - label: Sum of n iid terms
+    tex: 'S_n = X_1 + \cdots + X_n \;\approx\; N\!\left(n\mu,\ n\sigma^2\right)'
+  - label: Sample mean
+    tex: '\bar X_n \;\approx\; N\!\left(\mu,\ \frac{\sigma^2}{n}\right),\qquad \sigma_{\bar X} = \frac{\sigma}{\sqrt n}'
+  - label: Central limit theorem
+    tex: 'Z_n = \frac{S_n - n\mu}{\sigma\sqrt n} = \frac{\bar X_n - \mu}{\sigma/\sqrt n},\qquad \lim_{n\to\infty} P(Z_n \le z) = \Phi(z)'
+  - label: MGF sketch
+    tex: 'M_{Z_n}(t) = \left[M_Y\!\left(\tfrac{t}{\sqrt n}\right)\right]^n = \left[1 + \frac{t^2}{2n} + o\!\left(\tfrac1n\right)\right]^n \to e^{t^2/2}'
+  - label: Continuity correction (integer-valued sum)
+    tex: 'P(S_n \le k) \approx \Phi\!\left(\frac{k + 0.5 - n\mu}{\sigma\sqrt n}\right)'
+  - label: Uniform error on a width-w interval
+    tex: '\operatorname{Var}(U) = \frac{w^2}{12}\quad(\text{quantization: } w = \Delta)'
 ---
+
+## The idea: add enough independent pieces and a bell appears
+
+Take any random quantity with a finite mean and variance: the error of one resistor, the traffic from one user, the rounding error of one ADC sample, the life of one component. Add up many independent copies. Whatever the shape of one copy (flat, lopsided, discrete), the **total** has a histogram that looks more and more like a normal curve. Its center is $n\mu$ and its spread is $\sigma\sqrt n$, and once you rescale by those two numbers the shape is the standard normal.
+
+<CltSimulator population="exponential" />
+
+Start the simulator with a single exponential draw: the histogram is a steep ramp with a long right tail. Raise $n$ to 2, 5, 10, 30 and watch the histogram of the sample mean: the peak moves away from 0, the tail shortens, and by $n = 30$ the bell curve overlay fits closely. The spread shrinks like $1/\sqrt n$, so to halve it you need four times as many terms. A skewed population such as the exponential needs more terms than a symmetric one; a uniform population looks normal by about $n = 10$.
+
+Two numbers do all the work: the mean and the variance of one term. You never need the population's density to use the CLT, which is why it is the workhorse of engineering tolerance and noise calculations.
+
+<Definition term="Standardized sum">
+For iid $X_1, \dots, X_n$ with mean $\mu$ and finite variance $\sigma^2 > 0$, let $S_n = \sum X_i$ and $\bar X_n = S_n / n$. The standardized sum is
+$$Z_n = \frac{S_n - n\mu}{\sigma\sqrt n} = \frac{\bar X_n - \mu}{\sigma/\sqrt n},$$
+which has mean 0 and variance 1 for every $n$ (by linearity of expectation and additivity of variance for independent terms).
+</Definition>
+
+<Theorem name="Central limit theorem (Lindeberg and Lévy)">
+If $X_1, X_2, \dots$ are iid with mean $\mu$ and finite variance $\sigma^2 > 0$, then for every real $z$
+$$\lim_{n \to \infty} P(Z_n \le z) = \Phi(z).$$
+In practice, for large $n$: $S_n \approx N(n\mu, n\sigma^2)$ and $\bar X_n \approx N(\mu, \sigma^2/n)$. If the $X_i$ are themselves normal these statements are exact for every $n$.
+</Theorem>
+
+<KeyIdea>Sums and averages of many independent pieces are approximately normal with mean $n\mu$ and standard deviation $\sigma\sqrt n$; only the mean and variance of one piece matter.</KeyIdea>
+
+### Why it works: the MGF sketch
+
+Standardize each term: $Y_i = (X_i - \mu)/\sigma$ has mean 0 and variance 1, and $Z_n = (Y_1 + \cdots + Y_n)/\sqrt n$. Suppose $Y$ has a moment generating function $M_Y(s) = E[e^{sY}]$ near $s = 0$. Its Taylor series is fixed by the first two moments:
+$$M_Y(s) = 1 + E[Y]\,s + \frac{E[Y^2]}{2}s^2 + o(s^2) = 1 + \frac{s^2}{2} + o(s^2).$$
+The MGF of a sum of independent terms is the product of their MGFs, and scaling by $1/\sqrt n$ rescales the argument, so
+$$M_{Z_n}(t) = \left[M_Y\!\left(\frac{t}{\sqrt n}\right)\right]^n = \left[1 + \frac{t^2}{2n} + o\!\left(\frac1n\right)\right]^n \longrightarrow e^{t^2/2},$$
+using $(1 + a/n)^n \to e^a$. The limit $e^{t^2/2}$ is the MGF of $N(0, 1)$, and a continuity theorem for MGFs (Lévy) turns convergence of MGFs into convergence of CDFs. Notice where the details of the population went: the third and higher moments sit in the $o(1/n)$ term and are washed out. That is the whole reason the shape of one term does not matter. (Full proofs use the characteristic function $E[e^{itY}]$, which always exists, so the theorem needs only a finite variance.)
+
+### How large must $n$ be?
+
+There is no single number. The error of the normal approximation is governed by skewness: the **Berry–Esseen bound** says
+$$\sup_z \left\lvert P(Z_n \le z) - \Phi(z)\right\rvert \le \frac{C\,E\lvert X - \mu\rvert^3}{\sigma^3\sqrt n}, \qquad C < 0.48,$$
+so the worst-case error falls like $1/\sqrt n$ and is larger for lopsided populations. Useful rules:
+
+- Symmetric, light-tailed terms (uniform tolerances, quantization errors): $n \approx 5$ to $12$ is already good.
+- Moderately skewed terms: the textbook $n \ge 30$.
+- Strongly skewed terms (exponential lifetimes, bursty traffic) and far-tail probabilities (0.001 and below): $n$ in the hundreds, or use the exact distribution. The CLT is most accurate near the center and least accurate in the tails.
+- Binomial counts: $np \ge 5$ and $n(1 - p) \ge 5$ (some texts ask for 10), with a continuity correction.
+
+## How to solve these
+
+1. **Identify the pieces.** What is one term $X_i$, and is the question about the sum $S_n$ or the mean $\bar X_n$?
+2. **Get $\mu$ and $\sigma^2$ of one term.** From the problem, or by integrating its density (uniform on width $w$: $\sigma^2 = w^2/12$; exponential with mean $\theta$: $\sigma = \theta$).
+3. **Scale up.** Sum: mean $n\mu$, SD $\sigma\sqrt n$. Mean: mean $\mu$, SD $\sigma/\sqrt n$. Add variances, never standard deviations.
+4. **Standardize and read $\Phi$.** For an integer-valued sum, move the boundary half a unit first (continuity correction).
+5. **Sanity-check $n$.** Is the population skewed, and is the probability in a far tail? If so, say the answer is approximate or compute it exactly.
+
+## Worked examples
+
+<WorkedExample title="Tolerance stacking in a series string">
+Twenty 1 k$\Omega$ resistors with $\pm 1\%$ tolerance are wired in series. Model each value as uniform on $[990, 1010]$ $\Omega$, independent. Find the probability that the total is within $\pm 50$ $\Omega$ of $20$ k$\Omega$, and compare with the worst-case spread.
+
+<Solution>
+One term: $\mu = 1000$ $\Omega$, $\sigma^2 = \dfrac{20^2}{12} = 33.33$ $\Omega^2$ (a uniform on an interval of width $w$ has variance $w^2/12$).
+
+The sum: $E[S] = 20\,000$ $\Omega$, $\operatorname{Var}(S) = 20 \cdot 33.33 = 666.7$ $\Omega^2$, so $\sigma_S = 25.82$ $\Omega$.
+
+$$P(\lvert S - 20\,000\rvert \le 50) \approx 2\,\Phi\!\left(\frac{50}{25.82}\right) - 1 = 2\,\Phi(1.936) - 1 \approx 0.947.$$
+
+The worst case is $\pm 200$ $\Omega$ (all twenty at one end), but the $\pm 3\sigma$ statistical spread is only $\pm 77$ $\Omega$: random errors partly cancel. Uniform terms are symmetric, so $n = 20$ is plenty for the CLT.
+</Solution>
+</WorkedExample>
+
+<WorkedExample title="Quantization noise of an accumulated signal (calculus)">
+An ADC with step $\Delta = 1$ mV rounds each sample, so each rounding error $e$ is uniform on $[-\Delta/2, \Delta/2]$. A digital filter adds 100 consecutive samples, so their errors add. Derive the variance of one error and estimate the probability that the accumulated error exceeds 5 mV in magnitude.
+
+<Solution>
+The density of one error is $1/\Delta$ on $[-\Delta/2, \Delta/2]$ and its mean is 0 by symmetry, so
+$$\sigma_e^2 = \int_{-\Delta/2}^{\Delta/2} e^2 \cdot \frac{1}{\Delta}\,de = \frac{1}{\Delta}\left[\frac{e^3}{3}\right]_{-\Delta/2}^{\Delta/2} = \frac{\Delta^2}{12}.$$
+With $\Delta = 1$ mV, $\sigma_e^2 = 1/12$ mV$^2$. For the total of 100 independent errors, $\operatorname{Var} = 100/12 = 8.33$ mV$^2$ and $\sigma = 2.887$ mV. By the CLT,
+$$P(\lvert T\rvert > 5) \approx 2\left[1 - \Phi\!\left(\frac{5}{2.887}\right)\right] = 2\left[1 - \Phi(1.732)\right] \approx 0.083.$$
+This is why quantization noise is modeled as Gaussian once it has passed through any filter that sums many samples.
+</Solution>
+</WorkedExample>
+
+<WorkedExample title="Aggregate network load and link sizing">
+A campus uplink carries 400 independent users. Each user's average demand over a one-second window has mean 0.5 Mb/s and standard deviation 0.8 Mb/s (bursty: mostly idle, occasionally heavy). Find the probability that the total exceeds 230 Mb/s, and the capacity that is exceeded only 0.1% of the time.
+
+<Solution>
+Total: mean $400 \times 0.5 = 200$ Mb/s, SD $0.8\sqrt{400} = 16$ Mb/s.
+$$P(L > 230) \approx 1 - \Phi\!\left(\frac{230 - 200}{16}\right) = 1 - \Phi(1.875) \approx 0.030.$$
+For a 0.1% overflow, $c = 200 + z_{0.999} \cdot 16 = 200 + 3.090 \times 16 \approx 249$ Mb/s.
+
+This is **statistical multiplexing**: the peak of the sum is far below the sum of the peaks. The per-user SD is larger than the mean, so a single user is very skewed; with 400 users the center is reliable, but a 0.1% tail is exactly where the CLT is weakest, so real designs add headroom.
+</Solution>
+</WorkedExample>
+
+<WorkedExample title="How large is large? Exact versus CLT for exponential lifetimes">
+Ten devices are tested one after another; each lifetime is exponential with mean 1 (in thousands of hours). Find $P(\bar X > 1.5)$ exactly and by the CLT.
+
+<Solution>
+**CLT.** $\mu = \sigma = 1$, so $\sigma_{\bar X} = 1/\sqrt{10} = 0.3162$ and
+$$P(\bar X > 1.5) \approx 1 - \Phi\!\left(\frac{0.5}{0.3162}\right) = 1 - \Phi(1.581) \approx 0.057.$$
+**Exact.** The total $S = 10\bar X$ is gamma with shape 10 and rate 1 (the time of the 10th event of a rate-1 Poisson process). $S > 15$ means at most 9 events by time 15, so
+$$P(S > 15) = P(\text{Poisson}(15) \le 9) = \sum_{k=0}^{9} e^{-15}\frac{15^k}{k!} \approx 0.070.$$
+The CLT underestimates the right tail by about 20%: with $n = 10$ the average of a right-skewed population is still right-skewed. Doubling $n$ shrinks the gap, as the Berry–Esseen bound predicts.
+</Solution>
+</WorkedExample>
+
+<Callout kind="ee" title="Why noise is Gaussian">
+Thermal (Johnson) noise in a resistor is the sum of the tiny voltage kicks of an enormous number of electrons moving independently, and shot noise is the sum of many independent charge arrivals; the CLT is why both are modeled as Gaussian with variance $4kTRB$ and $2qIB$. The same argument underlies Monte Carlo circuit analysis: an output that depends nearly linearly on many independent component tolerances is close to normal, so its yield is set by its mean and standard deviation alone. In digital receivers the matched filter integrates many noisy samples, and the CLT makes the decision statistic Gaussian even when the individual noise samples are not, which is what lets bit error rates be written with the $Q$ function.
+</Callout>
+
+<Callout kind="tip" title="The square-root law, and a fast skew check">
+Everything random about a sum grows like $\sqrt n$ while the sum grows like $n$, so relative scatter shrinks like $1/\sqrt n$: averaging 4 readings halves the noise, averaging 100 cuts it by 10. Before trusting a tail probability, check skewness: for a single term with mean $\mu$ and SD $\sigma$ that cannot go negative, if $\sigma \ge \mu$ the term is strongly skewed, so expect to need $n$ in the hundreds for tail accuracy. And for a sum of integer counts, the continuity correction often matters more than the size of $n$.
+</Callout>
+
+<Callout kind="warning">
+- Adding standard deviations instead of variances: the SD of a sum of $n$ terms is $\sigma\sqrt n$, not $n\sigma$.
+- Using $\sigma$ instead of $\sigma/\sqrt n$ for the sample mean (or $\sigma/\sqrt n$ for a total).
+- Claiming the CLT makes the **population** normal; it is the sum or mean that becomes normal, while individual values keep their shape.
+- Applying the CLT to dependent terms (a drifting oven temperature affects every resistor at once), or to terms with infinite variance.
+- Trusting far-tail probabilities from the CLT with skewed terms and modest $n$.
+- Forgetting the continuity correction for integer-valued sums such as defect or packet counts.
+</Callout>
+
+## Further reading
+
+- J. Orloff and J. Bloom, [*Central Limit Theorem and the Law of Large Numbers*, Class 6 reading](https://dspace.mit.edu/bitstream/handle/1721.1/153490/18-05-spring-2014/contents/readings/MIT18_05S14_Reading6b.pdf), MIT OCW 18.05: the statement, standardization, coin-flip examples and simulations of how fast uniform and exponential averages become normal.
+- MIT OCW 18.05, [Class 6 slides](https://dspace.mit.edu/bitstream/handle/1721.1/153490/18-05-spring-2014/contents/class-slides/MIT18_05S14_class6slides.pdf): board questions on sums of iid variables and polling margins of error.
+- MIT OCW 6.436J, [Lecture 17 notes](https://ocw.mit.edu/courses/6-436j-fundamentals-of-probability-fall-2018/f44fa78f05ac31a4ba2bd82f599dcf60_MIT6_436JF18_lec17.pdf): the transform-based proof of the CLT and its conditions, for the curious.

@@ -1,8 +1,153 @@
 ---
 id: probstats.linear-combinations
 title: "Linear combinations: means, variances and error propagation"
-status: planned
+status: ready
 prerequisites:
   - probstats.covariance-correlation
-estMinutes: 25
+estMinutes: 50
+description: Find the mean and variance of weighted sums of random variables, see why averaging n readings shrinks the spread by the square root of n, and propagate measurement uncertainty through a formula to first order.
+flags: [important-ee]
+summary:
+  - label: Mean of a linear combination
+    tex: 'E[aX + bY + c] = a\mu_X + b\mu_Y + c'
+  - label: Variance of a linear combination
+    tex: '\operatorname{Var}(aX + bY + c) = a^2\sigma_X^2 + b^2\sigma_Y^2 + 2ab\,\operatorname{Cov}(X, Y)'
+  - label: General sum
+    tex: '\operatorname{Var}\Big(\sum_i a_i X_i\Big) = \sum_i a_i^2\sigma_i^2 + 2\sum_{i < j} a_i a_j \operatorname{Cov}(X_i, X_j)'
+  - label: Independent terms (root sum of squares)
+    tex: '\sigma_{X_1 + \cdots + X_n} = \sqrt{\sigma_1^2 + \cdots + \sigma_n^2}'
+  - label: Sample mean of n independent readings
+    tex: 'E[\bar X] = \mu,\qquad \operatorname{Var}(\bar X) = \frac{\sigma^2}{n},\qquad \sigma_{\bar X} = \frac{\sigma}{\sqrt n}'
+  - label: First-order error propagation
+    tex: '\sigma_Y^2 \approx \sum_i \left(\frac{\partial g}{\partial x_i}\right)^2 \sigma_i^2 \quad (\text{independent inputs, partials at the means})'
 ---
+
+## The idea: means add, spreads add in quadrature
+
+Put three resistors in series and the total resistance is a sum of three random values. Average sixteen oscilloscope sweeps and the displayed trace is a sum of sixteen noisy traces, divided by 16. Compute power from a measured voltage and a measured resistance, and the uncertainty in each reading flows into the answer. All three are questions about a **linear combination** $aX + bY + \cdots$, or about a formula that is nearly linear over the small range the inputs wander.
+
+Two facts carry the whole lesson:
+
+- **Expectation is linear, always.** The mean of a sum is the sum of the means, whether or not the variables are independent.
+- **Variance is not linear.** Constants come out squared, and every pair of variables contributes a covariance term. When the terms are independent the covariances vanish and variances simply add, so standard deviations combine as a **root sum of squares**: $3$ and $4$ give $5$, not $7$.
+
+<JointScatter mode="sum" />
+
+Watch the histogram of $X + Y$ as you change the correlation. The center never moves. With positive correlation the highs line up with highs and the sum spreads out; with negative correlation the errors cancel and the sum tightens. At zero correlation the spread is exactly $\sqrt{\sigma_X^2 + \sigma_Y^2}$.
+
+<Theorem name="Mean and variance of a linear combination">
+For constants $a, b, c$ and random variables $X, Y$:
+$$E[aX + bY + c] = a\mu_X + b\mu_Y + c,$$
+$$\operatorname{Var}(aX + bY + c) = a^2\sigma_X^2 + b^2\sigma_Y^2 + 2ab\,\operatorname{Cov}(X, Y).$$
+More generally, for $W = \sum_{i=1}^n a_i X_i$,
+$$E[W] = \sum_i a_i\mu_i,\qquad \operatorname{Var}(W) = \sum_i a_i^2\sigma_i^2 + 2\sum_{i < j} a_i a_j\operatorname{Cov}(X_i, X_j).$$
+If the $X_i$ are independent (or merely uncorrelated), the covariance sum is zero.
+</Theorem>
+
+The variance formula is just $\operatorname{Cov}(W, W)$ expanded by bilinearity: an $n \times n$ grid of terms $a_i a_j \operatorname{Cov}(X_i, X_j)$, with the variances on the diagonal and each off-diagonal covariance appearing twice.
+
+<Theorem name="Averaging n independent measurements">
+If $X_1, \dots, X_n$ are independent with common mean $\mu$ and SD $\sigma$, the sample mean $\bar X = \frac1n\sum X_i$ has
+$$E[\bar X] = \mu,\qquad \operatorname{Var}(\bar X) = \frac{1}{n^2}\cdot n\sigma^2 = \frac{\sigma^2}{n},\qquad \sigma_{\bar X} = \frac{\sigma}{\sqrt n}.$$
+</Theorem>
+
+To halve the random error you need four times as many readings; to gain a factor of 10 you need 100. The sum $X_1 + \cdots + X_n$ goes the other way: its SD grows like $\sigma\sqrt n$, more slowly than its mean $n\mu$.
+
+<Definition term="First-order (linearized) error propagation">
+Let $Y = g(X_1, \dots, X_n)$ where each input has a small SD $\sigma_i$ around its mean $\mu_i$. A first-order Taylor expansion at the means gives
+$$Y \approx g(\mu_1, \dots, \mu_n) + \sum_i \frac{\partial g}{\partial x_i}(X_i - \mu_i),$$
+a linear combination, so
+$$\sigma_Y^2 \approx \sum_i \left(\frac{\partial g}{\partial x_i}\right)^2\sigma_i^2 + 2\sum_{i < j}\frac{\partial g}{\partial x_i}\frac{\partial g}{\partial x_j}\operatorname{Cov}(X_i, X_j),$$
+with every partial derivative evaluated at the means. The partials are the **sensitivity coefficients**.
+</Definition>
+
+For a product or quotient of powers, $Y = c\,X^p Z^q$ with independent inputs, this collapses to a rule in **relative** errors: $\left(\sigma_Y/\mu_Y\right)^2 \approx p^2\left(\sigma_X/\mu_X\right)^2 + q^2\left(\sigma_Z/\mu_Z\right)^2$.
+
+<KeyIdea>Means add exactly; variances add only after you square the coefficients and include every covariance, which is why independent errors combine as a root sum of squares and an average of n readings is only $\sqrt n$ times better.</KeyIdea>
+
+## How to solve these
+
+1. **Write the quantity as a combination** $W = \sum a_i X_i + c$. Subtraction is a coefficient of $-1$; an average has coefficients $1/n$.
+2. **Mean:** plug the means into the same combination.
+3. **Variance:** square each coefficient times its variance, then add $2a_ia_j\operatorname{Cov}(X_i, X_j)$ for every pair. Decide explicitly whether the terms are independent; if a correlation is given, convert it with $\operatorname{Cov} = \rho\,\sigma_i\sigma_j$.
+4. **Take the square root last** to get the SD. Never add SDs directly unless the terms are perfectly correlated.
+5. **For a nonlinear formula,** compute the partial derivatives at the nominal values, then treat them as the coefficients $a_i$ in step 3. Check that each term has the units of $Y^2$.
+6. **For probabilities,** if the terms are normal (or there are many of them), $W$ is normal with that mean and SD; standardize and use the normal table.
+
+## Worked examples
+
+<WorkedExample title="Resistor tolerance stack-up: worst case versus root sum of squares">
+Three resistors in series have nominal values $1.0$ kΩ, $2.2$ kΩ and $4.7$ kΩ. Each comes from a process whose SD is 1% of nominal, and the parts are independent. Find the mean and SD of the total resistance $R_T$, compare with the worst-case spread from adding SDs, and find $P(\lvert R_T - 7900 \rvert < 100\ \Omega)$ assuming normal parts.
+
+<Solution>
+The mean adds: $E[R_T] = 1000 + 2200 + 4700 = 7900\ \Omega$.
+
+The SDs are $10$, $22$ and $47\ \Omega$. Independent, so the variances add:
+$$\operatorname{Var}(R_T) = 10^2 + 22^2 + 47^2 = 100 + 484 + 2209 = 2793\ \Omega^2,\qquad \sigma_{R_T} = \sqrt{2793} \approx 52.85\ \Omega.$$
+Adding the SDs would give $79\ \Omega$, about 50% too pessimistic; that number is right only if the three errors were perfectly correlated.
+
+A sum of independent normals is normal, so
+$$P(\lvert R_T - 7900 \rvert < 100) = 2\Phi\!\left(\frac{100}{52.85}\right) - 1 = 2\Phi(1.892) - 1 \approx 0.9415.$$
+About 94% of assembled strings land within $\pm 100\ \Omega$ of nominal.
+</Solution>
+</WorkedExample>
+
+<WorkedExample title="How many readings to average?">
+A thermocouple channel has random noise with SD $\sigma = 0.5$ °C per reading, independent from reading to reading. How many readings must be averaged so the SD of the average is at most $0.1$ °C? With that $n$, what is the probability the average is within $0.2$ °C of the true temperature (assume normal noise and no bias)?
+
+<Solution>
+$\sigma_{\bar X} = \sigma/\sqrt n \le 0.1$ means $\sqrt n \ge 0.5/0.1 = 5$, so $n \ge 25$. Shrinking the error by a factor of 5 costs a factor of 25 in readings.
+
+With $n = 25$, $\bar X$ is normal with SD $0.1$ °C, so
+$$P(\lvert \bar X - \mu \rvert < 0.2) = 2\Phi\!\left(\frac{0.2}{0.1}\right) - 1 = 2\Phi(2) - 1 \approx 0.9545.$$
+A fixed calibration offset would not shrink at all: averaging attacks only the random, independent part of the error.
+</Solution>
+</WorkedExample>
+
+<WorkedExample title="Calculus: propagating error into dissipated power">
+The power in a resistor is computed as $P = V^2/R$ from a measured $V = 5.00$ V (SD $0.05$ V) and $R = 100\ \Omega$ (SD $1\ \Omega$), independent. Estimate the SD of $P$ to first order.
+
+<Solution>
+Nominal power: $P_0 = 25/100 = 0.25$ W. Sensitivity coefficients at the nominal values:
+$$\frac{\partial P}{\partial V} = \frac{2V}{R} = \frac{10}{100} = 0.1\ \text{W/V},\qquad \frac{\partial P}{\partial R} = -\frac{V^2}{R^2} = -\frac{25}{10^4} = -0.0025\ \text{W}/\Omega.$$
+Treat these as the coefficients of a linear combination of independent errors:
+$$\sigma_P^2 \approx (0.1)^2(0.05)^2 + (0.0025)^2(1)^2 = 2.5\times10^{-5} + 6.25\times10^{-6} = 3.125\times10^{-5}\ \text{W}^2,$$
+$$\sigma_P \approx 0.00559\ \text{W}.$$
+Check with the relative-error rule: $V$ is off by 1% and enters squared, $R$ is off by 1% and enters to the power $-1$, so $\sigma_P/P \approx \sqrt{(2 \cdot 1\%)^2 + (1 \cdot 1\%)^2} = \sqrt5\,\% \approx 2.236\%$, and $0.02236 \times 0.25 = 0.00559$ W. The voltage term dominates: improving the resistor measurement would barely help.
+</Solution>
+</WorkedExample>
+
+<WorkedExample title="A difference of correlated readings">
+Two strain gauges on the same beam read $X$ and $Y$ (in microstrain) with $\sigma_X = \sigma_Y = 8$ and correlation $0.75$ from shared temperature drift. Find the SD of the bridge output $X - Y$ and of the average $(X + Y)/2$.
+
+<Solution>
+$\operatorname{Cov}(X, Y) = 0.75 \cdot 8 \cdot 8 = 48$. With coefficients $1$ and $-1$:
+$$\operatorname{Var}(X - Y) = 64 + 64 - 2(48) = 32,\qquad \sigma \approx 5.66.$$
+With coefficients $\tfrac12$ and $\tfrac12$:
+$$\operatorname{Var}\!\left(\tfrac{X + Y}{2}\right) = \tfrac14(64 + 64 + 2 \cdot 48) = 56,\qquad \sigma \approx 7.48.$$
+The difference cancels the shared drift, which is why strain and temperature sensors are wired as bridges, while the average barely improves on a single gauge's $8$.
+</Solution>
+</WorkedExample>
+
+<Callout kind="ee" title="Tolerance stack-up, averaging and Monte Carlo">
+Designers budget tolerances two ways. **Worst case** adds the tolerance limits, guaranteeing every unit works but over-specifying parts. **Root sum of squares (RSS)** adds variances, predicting the spread of real production when the errors are independent; that is the basis of statistical tolerancing and of Six Sigma capability targets. When the formula is strongly nonlinear or the parts are correlated (same reel, same temperature), engineers run a **Monte Carlo** analysis in SPICE: draw every component at random, simulate, and read the spread off the histogram, which is the brute-force version of the propagation formula. The $\sigma/\sqrt n$ law is why an oscilloscope's averaging mode with 16 sweeps cuts random noise by a factor of 4 (about 12 dB) while leaving the repetitive signal untouched, and why lock-in amplifiers and GPS receivers integrate for longer to pull signals out of noise.
+</Callout>
+
+<Callout kind="tip" title="Check the linearization">
+First-order propagation ignores curvature. For $Y = X^2$ with $X$ normal, the exact result is $E[X^2] = \mu^2 + \sigma^2$ and $\operatorname{Var}(X^2) = 4\mu^2\sigma^2 + 2\sigma^4$, while the linearization gives $\mu^2$ and $4\mu^2\sigma^2$. The ratio of the neglected term to the kept one is $\sigma^2/(2\mu^2)$, tiny for a 1% measurement and serious when $\sigma$ is a sizable fraction of $\mu$. A quick test: if the relative SD of every input is under about 10%, first order is usually fine; otherwise simulate. Also check units: every term in $\sigma_Y^2$ must carry the units of $Y^2$.
+</Callout>
+
+<Callout kind="warning">
+- Adding standard deviations instead of variances for independent terms.
+- Forgetting to square the coefficient: $\operatorname{Var}(3X) = 9\operatorname{Var}(X)$, not $3\operatorname{Var}(X)$, and $\operatorname{Var}(-X) = \operatorname{Var}(X)$.
+- Subtracting variances for a difference: $\operatorname{Var}(X - Y) = \operatorname{Var}(X) + \operatorname{Var}(Y) - 2\operatorname{Cov}(X, Y)$.
+- Treating $X_1 + X_2$ (two different parts) as $2X$ (one part doubled): the first has variance $2\sigma^2$, the second $4\sigma^2$.
+- Dropping covariance terms when the inputs share a cause (same reference, same lot, same temperature).
+- Expecting averaging to remove a systematic bias.
+</Callout>
+
+## Further reading
+
+- NIST/SEMATECH e-Handbook, [2.5.5 Propagation of error considerations](https://itl.nist.gov/div898/handbook/mpc/section5/mpc55.htm): the sensitivity-coefficient formula, the product example, and when covariance terms must be kept.
+- J. Orloff and J. Bloom, [*Central Limit Theorem and the Law of Large Numbers*, Class 6 reading](https://ocw.mit.edu/courses/18-05-introduction-to-probability-and-statistics-spring-2022/mit18_05_s22_class06-prep-b.pdf), MIT OCW 18.05: the variance of the sample mean and why its SD falls like $1/\sqrt n$.
+- Penn State STAT 414, [Lesson 25.2: M.G.F.s of linear combinations](https://online.stat.psu.edu/stat414/book/export/html/783): means and variances of linear combinations of independent variables, leading into their distributions.

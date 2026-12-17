@@ -1,0 +1,384 @@
+topic: probstats.t-chi-square-f
+problems:
+  - id: probstats.t-chi-square-f.p01
+    difficulty: 1
+    statement: 'Read the following lower-tail quantiles (from a table or software): (a) $t_{0.975,\,12}$; (b) $\chi^2_{0.95,\,8}$; (c) $F_{0.95}(4, 10)$.'
+    hints:
+      - >-
+        Each subscript is the area to the left. For the t table, a two-sided 95% value is the same as a one-sided 0.975 value.
+      - >-
+        Use row $\nu = 12$ for t, row $k = 8$ for chi-square, and numerator df 4, denominator df 10 for F.
+    steps:
+      - math: 't_{0.975,\,12} = 2.179'
+        why: The t quantile that leaves 2.5% in the upper tail with 12 degrees of freedom; larger than $z_{0.975} = 1.960$ because of the heavier tails.
+        check: {type: value, expr: 'tinv(0.975, 12)', value: '2.179', tol: 0.0005}
+      - math: '\chi^2_{0.95,\,8} = 15.51'
+        why: Chi-square with 8 df has mean 8, and its upper 5% point lies well to the right because the distribution is right-skewed.
+        check: {type: value, expr: 'chi2inv(0.95, 8)', value: '15.51', tol: 0.005}
+      - math: 'F_{0.95}(4, 10) = 3.48'
+        why: Numerator df first. The F table is indexed by both df; swapping them would give a different number.
+        check: {type: value, expr: 'finv(0.95, 4, 10)', value: '3.48', tol: 0.005}
+    answer: '(a) $2.179$; (b) $15.51$; (c) $3.48$'
+    commonMistakes:
+      - >-
+        Reading the t table column for upper-tail area $0.025$ as $0.975$ in a table that is labeled by upper-tail area (or vice versa); check that the value exceeds 1.96.
+      - >-
+        Swapping the F degrees of freedom; $F_{0.95}(10, 4) = 5.96$ is a different number.
+    verify:
+      type: multi
+      parts:
+        - {type: value, expr: 'tinv(0.975, 12)', value: '2.179', tol: 0.0005}
+        - {type: value, expr: 'chi2inv(0.95, 8)', value: '15.51', tol: 0.005}
+        - {type: value, expr: 'finv(0.95, 4, 10)', value: '3.48', tol: 0.005}
+
+  - id: probstats.t-chi-square-f.p02
+    difficulty: 1
+    statement: 'A statistic $T$ has the $t_{14}$ distribution. Find $c$ such that $P(-c \le T \le c) = 0.99$, and compare it with the corresponding standard normal value.'
+    hints:
+      - >-
+        Central 99% leaves 0.5% in each tail, so $c$ is the 0.995 lower-tail quantile.
+      - >-
+        $c = t_{0.995,\,14}$; the normal value is $z_{0.995} = 2.576$.
+    steps:
+      - math: 'P(-c \le T \le c) = 0.99 \iff P(T \le c) = 0.995'
+        why: Symmetry of the t distribution about 0 splits the remaining 1% equally between the tails.
+        check: {type: value, expr: '1 - (1 - 0.99)/2', value: '0.995'}
+      - math: 'c = t_{0.995,\,14} = 2.977'
+        why: Table lookup with 14 degrees of freedom.
+        check: {type: value, expr: 'tinv(0.995, 14)', value: '2.977', tol: 0.0005}
+      - math: 'z_{0.995} = 2.576 < 2.977'
+        why: The t distribution has heavier tails, so the same central area needs a wider interval.
+        check: {type: value, expr: 'zinv(0.995)', value: '2.576', tol: 0.0005}
+    answer: '$c = 2.977$'
+    commonMistakes:
+      - >-
+        Using $t_{0.99,\,14} = 2.624$, which puts all 1% in one tail.
+      - >-
+        Using 15 degrees of freedom for a statistic stated to be $t_{14}$.
+    verify: {type: value, expr: 'tinv(0.995, 14)', value: '2.977', tol: 0.0005}
+
+  - id: probstats.t-chi-square-f.p03
+    difficulty: 1
+    statement: 'Twenty measurements of a capacitor''s leakage current come from a normal population with $\sigma^2 = 9\ \text{nA}^2$. Find the probability that the sample variance exceeds $13.5\ \text{nA}^2$.'
+    hints:
+      - >-
+        Convert the event about $S^2$ into one about $(n - 1)S^2/\sigma^2 \sim \chi^2_{n - 1}$.
+      - >-
+        $19 \times 13.5 / 9 = 28.5$; you need $P(\chi^2_{19} > 28.5)$.
+    steps:
+      - math: '\frac{(n - 1)S^2}{\sigma^2} = \frac{19 S^2}{9} \sim \chi^2_{19}'
+        why: Sampling distribution of the sample variance of a normal sample, with $n - 1 = 19$ degrees of freedom.
+        check: {type: value, expr: '20 - 1', value: '19'}
+      - math: 'S^2 > 13.5 \iff \frac{19 S^2}{9} > \frac{19 \times 13.5}{9} = 28.5'
+        why: Multiply both sides by the positive constant $19/9$.
+        check: {type: value, expr: '19*13.5/9', value: '28.5'}
+      - math: 'P(\chi^2_{19} > 28.5) = 0.0743'
+        why: Upper tail of the chi-square distribution (between the table entries 27.20 at 0.90 and 30.14 at 0.95).
+        check: {type: value, expr: '1 - chi2cdf(28.5, 19)', value: '0.0743', tol: 0.00005}
+    answer: '$P(S^2 > 13.5) \approx 0.0743$'
+    commonMistakes:
+      - >-
+        Using 20 degrees of freedom instead of 19.
+      - >-
+        Standardizing with a normal approximation for $S^2$ at this small $n$; the chi-square is still skewed with 19 df.
+    verify: {type: value, expr: '1 - chi2cdf(19*13.5/9, 19)', value: '0.0743', tol: 0.00005}
+
+  - id: probstats.t-chi-square-f.p04
+    difficulty: 2
+    statement: 'In a Rayleigh-fading radio channel the in-phase and quadrature gains are independent $N(0, \sigma^2)$, so the normalized received power $Q = (X^2 + Y^2)/\sigma^2$ is $\chi^2_2$ with density $f(q) = \tfrac12 e^{-q/2}$, $q > 0$. (a) Verify by integration that $E[Q] = 2$. (b) A deep fade is when the power is below 10% of its mean, that is $Q < 0.2$. Find the probability of a deep fade.'
+    hints:
+      - >-
+        $\chi^2_2$ is an exponential distribution with mean 2. Integrate $q f(q)$ for the mean and $f(q)$ from 0 to 0.2 for the fade probability.
+      - >-
+        $\int_0^{0.2} \tfrac12 e^{-q/2}\,dq = 1 - e^{-0.1}$.
+    steps:
+      - math: 'E[Q] = \int_0^\infty q\cdot\tfrac12 e^{-q/2}\,dq = 2'
+        why: Expectation as an integral of $q f(q)$; integration by parts, or the exponential mean. It matches $E[\chi^2_k] = k$.
+        check: {type: improper, var: q, integrand: 'q*exp(-q/2)/2', lower: 0, upper: oo, value: '2'}
+      - math: 'P(Q < 0.2) = \int_0^{0.2} \tfrac12 e^{-q/2}\,dq = \Big[-e^{-q/2}\Big]_0^{0.2} = 1 - e^{-0.1}'
+        why: Integrate the density over the event; an antiderivative of $\tfrac12 e^{-q/2}$ is $-e^{-q/2}$.
+        check: {type: antiderivative, var: q, integrand: 'exp(-q/2)/2', answer: '-exp(-q/2)', domain: [0, 5]}
+      - math: '1 - e^{-0.1} = 0.0952'
+        why: About 9.5% of the time the link is in a 10 dB fade, which is why fading links need diversity or large margins.
+        check: {type: value, expr: 'chi2cdf(0.2, 2)', value: '0.0952', tol: 0.00005}
+    answer: '(a) $E[Q] = 2$; (b) $P(Q < 0.2) = 1 - e^{-0.1} \approx 0.0952$'
+    commonMistakes:
+      - >-
+        Treating $Q$ as exponential with mean 1 (forgetting that each squared normal contributes 1 to the mean).
+      - >-
+        Using the 10% fade threshold as $Q < 0.1$ instead of 10% of the mean, $0.2$.
+    verify:
+      type: multi
+      parts:
+        - {type: improper, var: q, integrand: 'q*exp(-q/2)/2', lower: 0, upper: oo, value: '2'}
+        - {type: definite, var: q, integrand: 'exp(-q/2)/2', lower: 0, upper: '0.2', value: '0.0952', tol: 0.00005}
+
+  - id: probstats.t-chi-square-f.p05
+    difficulty: 2
+    statement: 'The MGF of $\chi^2_k$ is $M(t) = (1 - 2t)^{-k/2}$ for $t < \tfrac12$. Use it to find $\operatorname{Var}(\chi^2_k)$, and then derive $\operatorname{Var}(S^2)$ for a normal sample of size $n$ with variance $\sigma^2$, in terms of $n$ and $\sigma$.'
+    hints:
+      - >-
+        $E[Q] = M'(0)$, $E[Q^2] = M^{\prime\prime}(0)$. Then write $S^2 = \dfrac{\sigma^2}{n - 1}\,Q$ with $Q \sim \chi^2_{n - 1}$.
+      - >-
+        $M'(t) = k(1 - 2t)^{-k/2 - 1}$ and $M^{\prime\prime}(t) = k(k + 2)(1 - 2t)^{-k/2 - 2}$.
+    steps:
+      - math: 'M''(t) = k(1 - 2t)^{-k/2 - 1}'
+        why: Chain rule on $(1 - 2t)^{-k/2}$; the inner derivative $-2$ cancels the factor $\tfrac12$.
+        check: {type: derivative, var: t, f: '(1 - 2*t)**(-k/2)', answer: 'k*(1 - 2*t)**(-k/2 - 1)', domain: [-0.4, 0.4]}
+      - math: 'M^{\prime\prime}(t) = k(k + 2)(1 - 2t)^{-k/2 - 2}'
+        why: Differentiate once more with the chain rule.
+        check: {type: derivative, var: t, f: '(1 - 2*t)**(-k/2)', answer: 'k*(k + 2)*(1 - 2*t)**(-k/2 - 2)', order: 2, domain: [-0.4, 0.4]}
+      - math: '\operatorname{Var}(Q) = M^{\prime\prime}(0) - M''(0)^2 = k(k + 2) - k^2 = 2k'
+        why: Variance from the first two moments.
+        check: {type: equal, lhs: 'k*(k + 2) - k**2', rhs: '2*k', vars: [k], domain: [1, 30]}
+      - math: '\operatorname{Var}(S^2) = \left(\frac{\sigma^2}{n - 1}\right)^2 \cdot 2(n - 1) = \frac{2\sigma^4}{n - 1}'
+        why: $\operatorname{Var}(cQ) = c^2\operatorname{Var}(Q)$ with $c = \sigma^2/(n - 1)$ and $k = n - 1$.
+        check: {type: equal, lhs: '(sig**2/(n - 1))**2*2*(n - 1)', rhs: '2*sig**4/(n - 1)', vars: [sig, n], domain: [2, 10]}
+    answer: '$\operatorname{Var}(\chi^2_k) = 2k$; $\operatorname{Var}(S^2) = \dfrac{2\sigma^4}{n - 1}$'
+    commonMistakes:
+      - >-
+        Taking $M^{\prime\prime}(0) = k(k + 2)$ as the variance; it is $E[Q^2]$.
+      - >-
+        Writing $\operatorname{Var}(cQ) = c\operatorname{Var}(Q)$; constants come out squared.
+    verify:
+      type: equal
+      lhs: '(sig**2/(n - 1))**2*((n - 1)*(n + 1) - (n - 1)**2)'
+      rhs: '2*sig**4/(n - 1)'
+      vars: [sig, n]
+      domain: [2, 10]
+
+  - id: probstats.t-chi-square-f.p06
+    difficulty: 2
+    statement: 'Ten MOSFETs from a reel have threshold voltages with sample mean $\bar x = 1.850$ V and sample standard deviation $s = 0.120$ V. Assuming normal thresholds, find a 95% confidence interval for the mean threshold: give the half-width and the lower limit.'
+    hints:
+      - >-
+        $\sigma$ is unknown and $n$ is small, so use $\bar x \pm t_{0.975,\,n-1}\,s/\sqrt n$.
+      - >-
+        $t_{0.975,\,9} = 2.262$ and $s/\sqrt{10} = 0.03795$.
+    steps:
+      - math: '\frac{s}{\sqrt n} = \frac{0.120}{\sqrt{10}} = 0.03795\ \text{V}'
+        why: Estimated standard error of the mean.
+        check: {type: value, expr: '0.12/sqrt(10)', value: '0.03795', tol: 0.000005}
+      - math: 't_{0.975,\,9} = 2.262'
+        why: $(\bar X - \mu)/(S/\sqrt n) \sim t_{n - 1}$; 9 degrees of freedom, 2.5% in each tail.
+        check: {type: value, expr: 'tinv(0.975, 9)', value: '2.262', tol: 0.0005}
+      - math: 'h = 2.262 \times 0.03795 = 0.0858\ \text{V}'
+        why: Half-width of the t interval.
+        check: {type: value, expr: 'tinv(0.975, 9)*0.12/sqrt(10)', value: '0.0858', tol: 0.00005}
+      - math: '1.850 - 0.0858 = 1.764\ \text{V},\qquad \text{CI} = [1.764,\ 1.936]\ \text{V}'
+        why: Center plus and minus the half-width.
+        check: {type: value, expr: '1.85 - tinv(0.975, 9)*0.12/sqrt(10)', value: '1.764', tol: 0.0005}
+    answer: '$h \approx 0.0858$ V; CI $= [1.764,\ 1.936]$ V'
+    commonMistakes:
+      - >-
+        Using $z = 1.96$, which gives a half-width of $0.0744$ V and an interval that is too narrow.
+      - >-
+        Using $s$ instead of $s/\sqrt n$ in the half-width.
+    verify:
+      type: multi
+      parts:
+        - {type: value, expr: 'tinv(0.975, 9)*0.12/sqrt(10)', value: '0.0858', tol: 0.00005}
+        - {type: value, expr: '1.85 - tinv(0.975, 9)*0.12/sqrt(10)', value: '1.764', tol: 0.0005}
+
+  - id: probstats.t-chi-square-f.p07
+    difficulty: 2
+    statement: 'Fifteen solder joints have resistances with sample standard deviation $s = 0.80\ \text{m}\Omega$. Assuming normality, find a 95% confidence interval for the population standard deviation $\sigma$.'
+    hints:
+      - >-
+        Start from $\chi^2_{0.025,\,14} \le (n - 1)S^2/\sigma^2 \le \chi^2_{0.975,\,14}$ and solve for $\sigma^2$; the large quantile gives the lower limit.
+      - >-
+        $(n - 1)s^2 = 14 \times 0.64 = 8.96$; the quantiles are $5.629$ and $26.12$.
+    steps:
+      - math: '(n - 1)s^2 = 14 \times 0.80^2 = 8.96'
+        why: Numerator of the chi-square pivot.
+        check: {type: value, expr: '14*0.8**2', value: '8.96', tol: 0.000001}
+      - math: '\chi^2_{0.025,\,14} = 5.629,\qquad \chi^2_{0.975,\,14} = 26.12'
+        why: Chi-square is skewed, so both quantiles are looked up separately.
+        check: {type: value, expr: 'chi2inv(0.975, 14)', value: '26.12', tol: 0.005}
+      - math: '\sigma_{\text{lo}} = \sqrt{\frac{8.96}{26.12}} = 0.586\ \text{m}\Omega'
+        why: Inverting the pivot flips the inequality, so the larger quantile gives the smaller bound.
+        check: {type: value, expr: 'sqrt(8.96/chi2inv(0.975, 14))', value: '0.586', tol: 0.0005}
+      - math: '\sigma_{\text{hi}} = \sqrt{\frac{8.96}{5.629}} = 1.262\ \text{m}\Omega'
+        why: The smaller quantile gives the upper bound; note the interval is not symmetric about $s = 0.80$.
+        check: {type: value, expr: 'sqrt(8.96/chi2inv(0.025, 14))', value: '1.262', tol: 0.0005}
+    answer: '$0.586 \le \sigma \le 1.262\ \text{m}\Omega$'
+    commonMistakes:
+      - >-
+        Pairing the quantiles with the wrong limits, which gives an "interval" with the lower end above the upper.
+      - >-
+        Writing the interval as $s \pm$ something; chi-square intervals for $\sigma$ are asymmetric.
+    verify:
+      type: multi
+      parts:
+        - {type: value, expr: 'sqrt(14*0.8**2/chi2inv(0.975, 14))', value: '0.586', tol: 0.0005}
+        - {type: value, expr: 'sqrt(14*0.8**2/chi2inv(0.025, 14))', value: '1.262', tol: 0.0005}
+
+  - id: probstats.t-chi-square-f.p08
+    difficulty: 2
+    statement: 'Two ADC designs are compared by recording the output noise with the input grounded. Design A: $n_1 = 9$ captures, $s_1^2 = 3.6\ \text{LSB}^2$. Design B: $n_2 = 13$ captures, $s_2^2 = 1.5\ \text{LSB}^2$. Assuming normal noise, compute the F statistic, the 5% one-sided critical value, and the upper-tail probability for testing whether A is noisier than B.'
+    hints:
+      - >-
+        Put the variance suspected to be larger in the numerator. Under equal variances $S_1^2/S_2^2 \sim F_{n_1 - 1,\, n_2 - 1}$.
+      - >-
+        $f = 3.6/1.5 = 2.4$ with $(8, 12)$ degrees of freedom.
+    steps:
+      - math: 'f = \frac{s_1^2}{s_2^2} = \frac{3.6}{1.5} = 2.40,\qquad (d_1, d_2) = (8, 12)'
+        why: Ratio of two independent chi-square variables over their df, the $\sigma^2$ cancelling under the null hypothesis.
+        check: {type: value, expr: '3.6/1.5', value: '2.4', tol: 0.000001}
+      - math: 'F_{0.95}(8, 12) = 2.85'
+        why: Upper 5% point of the F distribution, numerator df first.
+        check: {type: value, expr: 'finv(0.95, 8, 12)', value: '2.85', tol: 0.005}
+      - math: 'P(F_{8,12} > 2.40) = 0.083 > 0.05'
+        why: The observed ratio is below the critical value, so the data do not show at the 5% level that A is noisier.
+        check: {type: value, expr: '1 - fcdf(2.4, 8, 12)', value: '0.083', tol: 0.0005}
+    answer: '$f = 2.40$, critical value $2.85$, tail probability $\approx 0.083$: not significant at 5%'
+    commonMistakes:
+      - >-
+        Using $(12, 8)$ degrees of freedom; the numerator sample sets the first df.
+      - >-
+        Comparing standard deviations ($\sqrt{2.4} = 1.55$) with an F critical value; F is a ratio of variances.
+    verify:
+      type: multi
+      parts:
+        - {type: value, expr: 'finv(0.95, 8, 12)', value: '2.85', tol: 0.005}
+        - {type: value, expr: '1 - fcdf(3.6/1.5, 8, 12)', value: '0.083', tol: 0.0005}
+
+  - id: probstats.t-chi-square-f.p09
+    difficulty: 3
+    statement: 'With one degree of freedom the t density is $f(t) = \dfrac{1}{\pi(1 + t^2)}$ (the Cauchy density; it is also the distribution of the ratio of two independent zero-mean Gaussian noise samples). (a) Compute $P(\lvert T\rvert > 2)$ by integrating the density. (b) Compare with $P(\lvert Z\rvert > 2)$ for a standard normal. (c) Show that $E\lvert T\rvert$ is infinite by computing $\int_0^b \frac{t}{\pi(1 + t^2)}\,dt$.'
+    hints:
+      - >-
+        An antiderivative of $\frac{1}{1 + t^2}$ is $\arctan t$, and of $\frac{t}{1 + t^2}$ is $\tfrac12\ln(1 + t^2)$.
+      - >-
+        $P(\lvert T\rvert > 2) = 2\int_2^\infty \frac{dt}{\pi(1 + t^2)} = 1 - \frac{2}{\pi}\arctan 2$.
+    steps:
+      - math: 'P(\lvert T\rvert > 2) = 2\int_2^\infty \frac{dt}{\pi(1 + t^2)} = \frac{2}{\pi}\left(\frac{\pi}{2} - \arctan 2\right) = 0.2952'
+        why: Symmetry doubles the right tail; $\arctan t \to \pi/2$ as $t \to \infty$.
+        check: {type: improper, var: t, integrand: '2/(pi*(1 + t**2))', lower: 2, upper: oo, value: '0.2952', tol: 0.00005}
+      - math: 'P(\lvert Z\rvert > 2) = 2[1 - \Phi(2)] = 0.0455'
+        why: The normal tail is more than six times thinner; with one df the estimated SD is extremely unreliable.
+        check: {type: value, expr: '2*(1 - zcdf(2))', value: '0.0455', tol: 0.00005}
+      - math: '\int_0^b \frac{t}{\pi(1 + t^2)}\,dt = \frac{\ln(1 + b^2)}{2\pi}'
+        why: Substitution $u = 1 + t^2$; this grows without bound as $b \to \infty$, so $E\lvert T\rvert = \infty$ and the mean does not exist.
+        check: {type: antiderivative, var: t, integrand: 't/(pi*(1 + t**2))', answer: 'log(1 + t**2)/(2*pi)', domain: [0, 10]}
+    answer: '(a) $1 - \tfrac{2}{\pi}\arctan 2 \approx 0.2952$; (b) $0.0455$; (c) $\ln(1 + b^2)/(2\pi) \to \infty$'
+    commonMistakes:
+      - >-
+        Forgetting the factor 2 for the two tails, giving $0.1476$.
+      - >-
+        Assuming every symmetric distribution has mean 0; the Cauchy integral for the mean diverges, so the mean is undefined.
+    verify:
+      type: multi
+      parts:
+        - {type: improper, var: t, integrand: '1/(pi*(1 + t**2))', lower: 2, upper: oo, value: '0.1476', tol: 0.00005}
+        - {type: value, expr: '2*(1 - tcdf(2, 1))', value: '0.2952', tol: 0.00005}
+        - {type: value, expr: '2*(1 - zcdf(2))', value: '0.0455', tol: 0.00005}
+        - {type: improper, var: t, integrand: 't/(pi*(1 + t**2))', lower: 0, upper: oo, diverges: true}
+
+  - id: probstats.t-chi-square-f.p10
+    difficulty: 3
+    statement: 'A receiver estimates noise power by averaging $k$ squared samples of zero-mean Gaussian noise, so $k\hat\sigma^2/\sigma^2 \sim \chi^2_k$. (a) Using the normal approximation to $\chi^2_k$ (mean $k$, variance $2k$), find the smallest $k$ with $P(0.9\sigma^2 < \hat\sigma^2 < 1.1\sigma^2) \ge 0.95$. (b) Compute that probability exactly from the chi-square CDF at your $k$.'
+    hints:
+      - >-
+        The event is $0.9k < Q < 1.1k$ with $Q \sim \chi^2_k$. Standardize: the half-width $0.1k$ must be at least $1.96\sqrt{2k}$.
+      - >-
+        $0.1k \ge 1.96\sqrt{2k} \iff k \ge 2(19.6)^2 = 768.3$.
+    steps:
+      - math: '0.9\sigma^2 < \hat\sigma^2 < 1.1\sigma^2 \iff 0.9k < Q < 1.1k'
+        why: Multiply through by $k/\sigma^2$ to get the chi-square pivot.
+        check: {type: value, expr: '1.1 - 0.9', value: '0.2', tol: 0.000001}
+      - math: '\frac{0.1k}{\sqrt{2k}} \ge z_{0.975} = 1.960 \iff k \ge 2\left(\frac{1.960}{0.1}\right)^2 = 768.3'
+        why: CLT for a chi-square (it is a sum of $k$ iid squared normals with mean 1 and variance 2).
+        check: {type: value, expr: '2*(zinv(0.975)/0.1)**2', value: '768.3', tol: 0.05}
+      - math: 'k = 769'
+        why: Round up to an integer that meets the requirement.
+        check: {type: value, expr: 'ceiling(2*(zinv(0.975)/0.1)**2)', value: '769'}
+      - math: 'P(0.9(769) < \chi^2_{769} < 1.1(769)) = 0.9503'
+        why: The exact chi-square probability; with 769 df the chi-square is very nearly normal, so the approximation holds.
+        check: {type: value, expr: 'chi2cdf(1.1*769, 769) - chi2cdf(0.9*769, 769)', value: '0.9503', tol: 0.00005}
+    answer: '(a) $k = 769$; (b) $0.9503$'
+    commonMistakes:
+      - >-
+        Using variance $k$ instead of $2k$ for $\chi^2_k$, which gives $k = 385$.
+      - >-
+        Rounding 768.3 down to 768.
+    verify:
+      type: multi
+      parts:
+        - {type: value, expr: 'ceiling(2*(zinv(0.975)/0.1)**2)', value: '769'}
+        - {type: value, expr: 'chi2cdf(1.1*769, 769) - chi2cdf(0.9*769, 769)', value: '0.9503', tol: 0.00005}
+
+  - id: probstats.t-chi-square-f.p11
+    difficulty: 3
+    statement: 'Two lines make the same electrolytic capacitor; ESR samples (normal) give line 1: $n_1 = 10$, $\bar x_1 = 42.0\ \text{m}\Omega$, $s_1 = 3.0$; line 2: $n_2 = 12$, $\bar x_2 = 39.5\ \text{m}\Omega$, $s_2 = 2.6$. (a) Compute the F ratio $s_1^2/s_2^2$ and the two-sided 5% acceptance bounds to check that equal variances are plausible. (b) Then use the pooled $t$ statistic $t = \dfrac{\bar x_1 - \bar x_2}{s_p\sqrt{1/n_1 + 1/n_2}}$, with $s_p^2 = \dfrac{(n_1 - 1)s_1^2 + (n_2 - 1)s_2^2}{n_1 + n_2 - 2}$ and $n_1 + n_2 - 2$ degrees of freedom, to find the two-sided p-value for a difference in mean ESR.'
+    hints:
+      - >-
+        F bounds: upper $F_{0.975}(9, 11)$, lower $1/F_{0.975}(11, 9)$. The pooled t has 20 df because two means were estimated.
+      - >-
+        $f = 9/6.76 = 1.331$; $s_p^2 = (81 + 74.36)/20 = 7.768$.
+    steps:
+      - math: 'f = \frac{3.0^2}{2.6^2} = \frac{9}{6.76} = 1.331'
+        why: Ratio of sample variances, $F_{9, 11}$ under equal population variances.
+        check: {type: value, expr: '9/6.76', value: '1.331', tol: 0.0005}
+      - math: '\frac{1}{F_{0.975}(11, 9)} = 0.256 < 1.331 < F_{0.975}(9, 11) = 3.588'
+        why: Two-sided 5% acceptance region; the lower bound comes from the reciprocal rule with swapped df. Equal variances are plausible, so pooling is justified.
+        check: {type: value, expr: 'finv(0.975, 9, 11)', value: '3.588', tol: 0.0005}
+      - math: 's_p^2 = \frac{9(9) + 11(6.76)}{20} = 7.768,\qquad \text{SE} = \sqrt{7.768\left(\tfrac{1}{10} + \tfrac{1}{12}\right)} = 1.193'
+        why: The pooled variance weights each sample variance by its degrees of freedom.
+        check: {type: value, expr: 'sqrt((9*9 + 11*6.76)/20*(Rational(1, 10) + Rational(1, 12)))', value: '1.193', tol: 0.0005}
+      - math: 't = \frac{42.0 - 39.5}{1.193} = 2.095'
+        why: Standardized difference of means with an estimated SD.
+        check: {type: value, expr: '2.5/sqrt((9*9 + 11*6.76)/20*(Rational(1, 10) + Rational(1, 12)))', value: '2.095', tol: 0.0005}
+      - math: 'p = 2P(T_{20} > 2.095) = 0.049'
+        why: Two-sided tail with 20 df; just under 0.05 (equivalently $2.095 > t_{0.975,\,20} = 2.086$), so the difference is significant at 5%, but only barely.
+        check: {type: value, expr: '2*(1 - tcdf(2.095, 20))', value: '0.049', tol: 0.0005}
+    answer: '(a) $f = 1.331$, inside $[0.256,\ 3.588]$; (b) $t = 2.095$, $p \approx 0.049$'
+    commonMistakes:
+      - >-
+        Using $n_1 + n_2 - 1 = 21$ or $\min(n_1, n_2) - 1$ degrees of freedom for the pooled t.
+      - >-
+        Getting the lower F bound as $1/F_{0.975}(9, 11)$ without swapping the degrees of freedom.
+      - >-
+        Averaging $s_1^2$ and $s_2^2$ equally instead of weighting by degrees of freedom.
+    verify:
+      type: multi
+      parts:
+        - {type: value, expr: '9/6.76', value: '1.331', tol: 0.0005}
+        - {type: value, expr: '1/finv(0.975, 11, 9)', value: '0.256', tol: 0.0005}
+        - {type: value, expr: 'finv(0.975, 9, 11)', value: '3.588', tol: 0.0005}
+        - {type: value, expr: '2*(1 - tcdf(2.5/sqrt((9*9 + 11*6.76)/20*(Rational(1, 10) + Rational(1, 12))), 20))', value: '0.049', tol: 0.0005}
+
+  - id: probstats.t-chi-square-f.p12
+    difficulty: 3
+    statement: 'A gauge-repeatability check takes only $n = 3$ readings from a normal population with SD $\sigma$. Then $Q = 2S^2/\sigma^2 \sim \chi^2_2$, with density $\tfrac12 e^{-q/2}$. (a) Find $P(S < \sigma/2)$, the chance the check makes the gauge look at least twice as precise as it is. (b) Show that $E[S] = \dfrac{\sqrt\pi}{2}\sigma \approx 0.886\sigma$ by computing $E[\sqrt Q]$ with an integral, so $S$ is a biased estimator of $\sigma$. (c) Check the identity $t_{0.975,\,12}^2 = F_{0.95}(1, 12)$ numerically.'
+    hints:
+      - >-
+        (a) $S < \sigma/2 \iff Q < 2 \cdot \tfrac14 = 0.5$. (b) $S = \sigma\sqrt{Q/2}$, so $E[S] = \frac{\sigma}{\sqrt2}\int_0^\infty \sqrt q\,\tfrac12 e^{-q/2}\,dq$.
+      - >-
+        $\int_0^\infty \sqrt q\,\tfrac12 e^{-q/2}\,dq = \sqrt{2}\,\Gamma(\tfrac32) = \sqrt{\pi/2}$. For (c), $T^2 \sim F_{1, \nu}$, and the two-sided t tail equals the upper F tail.
+    steps:
+      - math: 'P(S < \sigma/2) = P(Q < 0.5) = \int_0^{0.5} \tfrac12 e^{-q/2}\,dq = 1 - e^{-0.25} = 0.221'
+        why: Rewrite the event through the chi-square pivot, then integrate the $\chi^2_2$ density.
+        check: {type: definite, var: q, integrand: 'exp(-q/2)/2', lower: 0, upper: '0.5', value: '0.221', tol: 0.0005}
+      - math: 'E[\sqrt Q] = \int_0^\infty \sqrt q\cdot\tfrac12 e^{-q/2}\,dq = \sqrt{\frac{\pi}{2}}'
+        why: Expectation of a function of $Q$; the integral is a gamma integral, $\sqrt2\,\Gamma(3/2)$ with $\Gamma(3/2) = \sqrt\pi/2$.
+        check: {type: improper, var: q, integrand: 'sqrt(q)*exp(-q/2)/2', lower: 0, upper: oo, value: 'sqrt(pi/2)'}
+      - math: 'E[S] = \frac{\sigma}{\sqrt2}\sqrt{\frac{\pi}{2}} = \frac{\sqrt\pi}{2}\,\sigma \approx 0.886\,\sigma'
+        why: Linearity of expectation. Although $S^2$ is unbiased for $\sigma^2$, the square root is concave, so $S$ underestimates $\sigma$ on average (Jensen).
+        check: {type: value, expr: 'sqrt(pi)/2', value: '0.886', tol: 0.0005}
+      - math: 't_{0.975,\,12}^2 = 2.179^2 = 4.747 = F_{0.95}(1, 12)'
+        why: If $T \sim t_\nu$ then $T^2 = Z^2/(V/\nu) \sim F_{1,\nu}$, and $P(\lvert T\rvert > c) = P(T^2 > c^2)$.
+        check: {type: value, expr: 'finv(0.95, 1, 12)', value: '4.747', tol: 0.0005}
+    answer: '(a) $1 - e^{-1/4} \approx 0.221$; (b) $E[S] = \tfrac{\sqrt\pi}{2}\sigma \approx 0.886\sigma$; (c) both equal $4.747$'
+    commonMistakes:
+      - >-
+        Converting $S < \sigma/2$ into $Q < 1$ by forgetting to square: the event is $S^2 < \sigma^2/4$.
+      - >-
+        Assuming $E[S] = \sigma$ because $E[S^2] = \sigma^2$; expectation does not commute with the square root.
+    verify:
+      type: multi
+      parts:
+        - {type: definite, var: q, integrand: 'exp(-q/2)/2', lower: 0, upper: '0.5', value: '0.221', tol: 0.0005}
+        - {type: value, expr: 'Integral(sqrt(q)*exp(-q/2)/2, (q, 0, oo))/sqrt(2)', value: 'sqrt(pi)/2'}
+        - {type: value, expr: 'tinv(0.975, 12)**2', value: '4.747', tol: 0.0005}
+        - {type: value, expr: 'finv(0.95, 1, 12)', value: '4.747', tol: 0.0005}

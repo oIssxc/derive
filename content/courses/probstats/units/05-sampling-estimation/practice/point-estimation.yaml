@@ -1,0 +1,397 @@
+topic: probstats.point-estimation
+problems:
+  - id: probstats.point-estimation.p01
+    difficulty: 1
+    statement: 'Three independent readings $X_1, X_2, X_3$ of a reference voltage each have mean $\mu$ and variance $\sigma^2$. A technician proposes the weighted estimator $\hat\mu = \tfrac14(X_1 + 2X_2 + X_3)$. Is it unbiased? Find its variance as a multiple of $\sigma^2$, and the efficiency of $\bar X$ relative to $\hat\mu$.'
+    hints:
+      - >-
+        Use linearity of expectation for the mean, and $\operatorname{Var}(\sum a_i X_i) = \sum a_i^2 \sigma^2$ for independent readings.
+      - >-
+        The weights are $\tfrac14, \tfrac12, \tfrac14$. Their sum gives $E[\hat\mu]/\mu$; their squares give $\operatorname{Var}(\hat\mu)/\sigma^2$.
+    steps:
+      - math: 'E[\hat\mu] = \left(\tfrac14 + \tfrac12 + \tfrac14\right)\mu = \mu'
+        why: Linearity of expectation. A weighted average is unbiased exactly when the weights sum to 1.
+        check: {type: value, expr: 'Rational(1, 4) + Rational(1, 2) + Rational(1, 4)', value: '1'}
+      - math: '\operatorname{Var}(\hat\mu) = \left(\tfrac{1}{16} + \tfrac14 + \tfrac{1}{16}\right)\sigma^2 = \tfrac38\sigma^2'
+        why: Variance of a linear combination of independent variables; the weights are squared, so constants come out squared.
+        check: {type: value, expr: 'Rational(1, 16) + Rational(1, 4) + Rational(1, 16)', value: '3/8'}
+      - math: '\frac{\operatorname{Var}(\hat\mu)}{\operatorname{Var}(\bar X)} = \frac{3/8}{1/3} = \frac98'
+        why: Relative efficiency of two unbiased estimators is the ratio of variances; $\operatorname{Var}(\bar X) = \sigma^2/3$. Equal weights do better.
+        check: {type: value, expr: 'Rational(3, 8)/Rational(1, 3)', value: '9/8'}
+    answer: 'Unbiased; $\operatorname{Var}(\hat\mu) = \tfrac38\sigma^2$; $\bar X$ is $\tfrac98$ times as efficient'
+    commonMistakes:
+      - >-
+        Forgetting to square the weights, which gives $\operatorname{Var}(\hat\mu) = \sigma^2$.
+      - >-
+        Concluding that $\hat\mu$ is biased because the weights are unequal; only their sum matters for the mean.
+    verify:
+      type: multi
+      parts:
+        - {type: value, expr: 'Rational(1, 4) + Rational(1, 2) + Rational(1, 4)', value: '1'}
+        - {type: value, expr: 'Rational(1, 4)**2 + Rational(1, 2)**2 + Rational(1, 4)**2', value: '3/8'}
+        - {type: value, expr: 'Rational(3, 8)/Rational(1, 3)', value: '9/8'}
+
+  - id: probstats.point-estimation.p02
+    difficulty: 1
+    statement: 'Five resistors from a lot of nominal $100\ \Omega$ parts measure $99.2,\ 100.5,\ 100.1,\ 99.8,\ 100.4\ \Omega$. Compute the point estimates $\bar x$ and $s^2$ of the lot mean and variance, and the value of the divide-by-$n$ estimator $\hat\sigma^2$.'
+    hints:
+      - >-
+        Find the mean first, then square the deviations from it.
+      - >-
+        $\bar x = 100.0$; the deviations are $-0.8, 0.5, 0.1, -0.2, 0.4$.
+    steps:
+      - math: '\bar x = \frac{500.0}{5} = 100.0\ \Omega'
+        why: The sample mean is the unbiased estimator of $\mu$.
+        check: {type: value, expr: '(99.2 + 100.5 + 100.1 + 99.8 + 100.4)/5', value: '100.0', tol: 0.00005}
+      - math: '\sum (x_i - \bar x)^2 = 0.64 + 0.25 + 0.01 + 0.04 + 0.16 = 1.10'
+        why: Sum of squared deviations from the sample mean.
+        check: {type: value, expr: '0.8**2 + 0.5**2 + 0.1**2 + 0.2**2 + 0.4**2', value: '1.10', tol: 0.00005}
+      - math: 's^2 = \frac{1.10}{4} = 0.275\ \Omega^2,\qquad \hat\sigma^2 = \frac{1.10}{5} = 0.220\ \Omega^2'
+        why: The unbiased $S^2$ divides by $n - 1 = 4$; the divide-by-$n$ version is smaller by the factor $(n - 1)/n$.
+        check: {type: value, expr: '1.10/4', value: '0.275', tol: 0.0005}
+    answer: '$\bar x = 100.0\ \Omega$, $s^2 = 0.275\ \Omega^2$, $\hat\sigma^2 = 0.220\ \Omega^2$'
+    commonMistakes:
+      - >-
+        Dividing by $n = 5$ and reporting $0.22$ as the sample variance.
+      - >-
+        Reporting $s^2$ in ohms instead of ohms squared, or confusing it with $s \approx 0.524\ \Omega$.
+    verify:
+      type: multi
+      parts:
+        - {type: value, expr: '(99.2 + 100.5 + 100.1 + 99.8 + 100.4)/5', value: '100.0', tol: 0.00005}
+        - {type: value, expr: '((99.2 - 100)**2 + (100.5 - 100)**2 + (100.1 - 100)**2 + (99.8 - 100)**2 + (100.4 - 100)**2)/4', value: '0.275', tol: 0.0005}
+        - {type: value, expr: '((99.2 - 100)**2 + (100.5 - 100)**2 + (100.1 - 100)**2 + (99.8 - 100)**2 + (100.4 - 100)**2)/5', value: '0.220', tol: 0.0005}
+
+  - id: probstats.point-estimation.p03
+    difficulty: 1
+    statement: 'Two temperature sensors read a bath held at $\theta$. Sensor A is unbiased with standard deviation $0.5\,^\circ$C. Sensor B reads $0.2\,^\circ$C high on average with standard deviation $0.3\,^\circ$C. Find the MSE of a single reading from each. Then find the MSE of the average of 4 independent readings from each sensor.'
+    hints:
+      - >-
+        $\text{MSE} = \text{Var} + \text{bias}^2$. Averaging divides the variance by $n$ but leaves the bias alone.
+      - >-
+        Single readings: $0.25 + 0$ and $0.09 + 0.04$.
+    steps:
+      - math: '\operatorname{MSE}_A = 0.5^2 + 0^2 = 0.25,\qquad \operatorname{MSE}_B = 0.3^2 + 0.2^2 = 0.13\ (^\circ\text{C})^2'
+        why: Bias-variance decomposition. For one reading, the biased sensor B is better.
+        check: {type: value, expr: '0.3**2 + 0.2**2', value: '0.13', tol: 0.00005}
+      - math: '\operatorname{MSE}(\bar X_A) = \frac{0.25}{4} = 0.0625'
+        why: $\operatorname{Var}(\bar X) = \sigma^2/n$ and $\bar X_A$ stays unbiased.
+        check: {type: value, expr: '0.25/4', value: '0.0625', tol: 0.00005}
+      - math: '\operatorname{MSE}(\bar X_B) = \frac{0.09}{4} + 0.2^2 = 0.0225 + 0.04 = 0.0625'
+        why: Averaging shrinks B's variance, but its bias of $0.2$ survives every average. With 4 readings they tie; with more, A wins.
+        check: {type: value, expr: '0.09/4 + 0.2**2', value: '0.0625', tol: 0.00005}
+    answer: 'Single reading: $0.25$ (A) and $0.13$ (B); average of 4: both $0.0625\ (^\circ\text{C})^2$'
+    commonMistakes:
+      - >-
+        Dividing the bias by $n$ too when averaging; averaging cannot remove a systematic offset.
+      - >-
+        Adding the bias, not its square, to the variance.
+    verify:
+      type: multi
+      parts:
+        - {type: value, expr: '0.5**2', value: '0.25', tol: 0.00005}
+        - {type: value, expr: '0.3**2 + 0.2**2', value: '0.13', tol: 0.00005}
+        - {type: value, expr: '0.25/4', value: '0.0625', tol: 0.00005}
+        - {type: value, expr: '0.09/4 + 0.2**2', value: '0.0625', tol: 0.00005}
+
+  - id: probstats.point-estimation.p04
+    difficulty: 2
+    statement: 'For a random sample with mean $\mu$ and variance $\sigma^2$, find $E[\hat\sigma^2]$ and the bias of $\hat\sigma^2 = \frac1n\sum (X_i - \bar X)^2$ in terms of $n$ and $\sigma^2$. Evaluate the bias when $n = 8$ readings of a noise voltage with $\sigma^2 = 2.4\ \text{mV}^2$ are used.'
+    hints:
+      - >-
+        Use $\sum (X_i - \bar X)^2 = \sum X_i^2 - n\bar X^2$ and take expectations term by term.
+      - >-
+        $E[X_i^2] = \sigma^2 + \mu^2$ and $E[\bar X^2] = \sigma^2/n + \mu^2$.
+    steps:
+      - math: 'E\Big[\sum (X_i - \bar X)^2\Big] = n(\sigma^2 + \mu^2) - n\left(\frac{\sigma^2}{n} + \mu^2\right) = (n - 1)\sigma^2'
+        why: Linearity of expectation together with $E[Y^2] = \operatorname{Var}(Y) + (EY)^2$ applied to $X_i$ and to $\bar X$.
+        check: {type: equal, lhs: 'n*(s2 + mu**2) - n*(s2/n + mu**2)', rhs: '(n - 1)*s2', vars: [n, s2, mu], domain: {n: [2, 30], s2: [0.5, 5], mu: [-3, 3]}}
+      - math: 'E[\hat\sigma^2] = \frac{n - 1}{n}\sigma^2,\qquad \operatorname{bias}(\hat\sigma^2) = \frac{n - 1}{n}\sigma^2 - \sigma^2 = -\frac{\sigma^2}{n}'
+        why: Divide by $n$ instead of $n - 1$, then subtract the target.
+        check: {type: equal, lhs: '(n - 1)*s2/n - s2', rhs: '-s2/n', vars: [n, s2], domain: {n: [2, 30], s2: [0.5, 5]}}
+      - math: '\operatorname{bias} = -\frac{2.4}{8} = -0.3\ \text{mV}^2'
+        why: Substitute. The estimator reports $2.1$ on average instead of $2.4$, an underestimate of 12.5 percent.
+        check: {type: value, expr: '-2.4/8', value: '-0.3', tol: 0.00005}
+    answer: '$E[\hat\sigma^2] = \frac{n - 1}{n}\sigma^2$, bias $= -\sigma^2/n = -0.3\ \text{mV}^2$'
+    commonMistakes:
+      - >-
+        Writing $E[\bar X^2] = \mu^2$, which forgets the variance $\sigma^2/n$ of the mean and makes $\hat\sigma^2$ look unbiased.
+      - >-
+        Getting the sign of the bias wrong; dividing by the larger $n$ makes the estimate too small.
+    verify:
+      type: multi
+      parts:
+        - {type: equal, lhs: '(n*(s2 + mu**2) - n*(s2/n + mu**2))/n - s2', rhs: '-s2/n', vars: [n, s2, mu], domain: {n: [2, 30], s2: [0.5, 5], mu: [-3, 3]}}
+        - {type: value, expr: '-2.4/8', value: '-0.3', tol: 0.00005}
+
+  - id: probstats.point-estimation.p05
+    difficulty: 2
+    statement: 'A trigger delay is uniform on $(0, \theta)$ microseconds, with $\theta$ unknown. Use integrals to show that $\hat\theta = 2\bar X$ is unbiased and find $\operatorname{Var}(\hat\theta)$ in terms of $\theta$ and $n$. Six measured delays sum to $10.2\ \mu$s: give the estimate and its estimated standard error.'
+    hints:
+      - >-
+        The density is $1/\theta$ on $(0, \theta)$. Compute $E[X]$ and $E[X^2]$ by integration.
+      - >-
+        $E[X] = \theta/2$, $E[X^2] = \theta^2/3$, so $\operatorname{Var}(X) = \theta^2/12$ and $\operatorname{Var}(2\bar X) = 4\operatorname{Var}(X)/n$.
+    steps:
+      - math: 'E[X] = \int_0^\theta \frac{x}{\theta}\,dx = \frac\theta2 \;\Rightarrow\; E[2\bar X] = 2 \cdot \frac\theta2 = \theta'
+        why: Expectation from the density, then linearity. So $2\bar X$ is unbiased.
+        check: {type: equal, lhs: 'Integral(x/th, (x, 0, th))', rhs: 'th/2', vars: [th], domain: [0.5, 5]}
+      - math: 'E[X^2] = \int_0^\theta \frac{x^2}{\theta}\,dx = \frac{\theta^2}{3},\quad \operatorname{Var}(X) = \frac{\theta^2}{3} - \frac{\theta^2}{4} = \frac{\theta^2}{12}'
+        why: Second moment by integration, then $\operatorname{Var} = E[X^2] - (EX)^2$.
+        check: {type: equal, lhs: 'Integral(x**2/th, (x, 0, th)) - (th/2)**2', rhs: 'th**2/12', vars: [th], domain: [0.5, 5]}
+      - math: '\operatorname{Var}(2\bar X) = 4 \cdot \frac{\theta^2}{12n} = \frac{\theta^2}{3n}'
+        why: Constants come out of a variance squared, and $\operatorname{Var}(\bar X) = \operatorname{Var}(X)/n$.
+        check: {type: equal, lhs: '4*(th**2/12)/n', rhs: 'th**2/(3*n)', vars: [th, n], domain: {th: [0.5, 5], n: [1, 20]}}
+      - math: '\hat\theta = 2 \cdot \frac{10.2}{6} = 3.4\ \mu\text{s},\qquad \widehat{\operatorname{SE}} = \frac{3.4}{\sqrt{18}} \approx 0.801\ \mu\text{s}'
+        why: Plug the estimate into $\operatorname{SE} = \theta/\sqrt{3n}$ with $n = 6$.
+        check: {type: value, expr: '3.4/sqrt(18)', value: '0.801', tol: 0.0005}
+    answer: '$\operatorname{Var}(2\bar X) = \theta^2/(3n)$; $\hat\theta = 3.4\ \mu$s with estimated SE $\approx 0.801\ \mu$s'
+    commonMistakes:
+      - >-
+        Writing $\operatorname{Var}(2\bar X) = 2\operatorname{Var}(\bar X)$; the factor 2 comes out as 4.
+      - >-
+        Using $\operatorname{Var}(X) = \theta^2/3$, which is $E[X^2]$, not the variance.
+    verify:
+      type: multi
+      parts:
+        - {type: equal, lhs: '4*(Integral(x**2/th, (x, 0, th)) - Integral(x/th, (x, 0, th))**2)/n', rhs: 'th**2/(3*n)', vars: [th, n], domain: {th: [0.5, 5], n: [1, 20]}}
+        - {type: value, expr: '2*10.2/6', value: '3.4', tol: 0.00005}
+        - {type: value, expr: '(2*10.2/6)/sqrt(3*6)', value: '0.801', tol: 0.0005}
+
+  - id: probstats.point-estimation.p06
+    difficulty: 2
+    statement: 'Eight power supplies are run to failure; their lifetimes are modelled as exponential with mean $\theta$, and the total of the eight lifetimes is $9600$ h. Estimate the mean time to failure, give its estimated standard error, and estimate the failure rate $\lambda = 1/\theta$.'
+    hints:
+      - >-
+        $\bar X$ is unbiased for $\theta$. For an exponential, the standard deviation equals the mean.
+      - >-
+        $\operatorname{SE}(\bar X) = \theta/\sqrt n$; plug in the estimate.
+    steps:
+      - math: '\hat\theta = \bar x = \frac{9600}{8} = 1200\ \text{h}'
+        why: The sample mean estimates the population mean without bias.
+        check: {type: value, expr: '9600/8', value: '1200'}
+      - math: '\widehat{\operatorname{SE}} = \frac{\hat\theta}{\sqrt 8} = \frac{1200}{2.828} \approx 424.3\ \text{h}'
+        why: For an exponential, $\sigma = \theta$, so $\operatorname{SE}(\bar X) = \theta/\sqrt n$. With only 8 failures the estimate is uncertain by about a third.
+        check: {type: value, expr: '1200/sqrt(8)', value: '424.3', tol: 0.05}
+      - math: '\hat\lambda = \frac{1}{1200} \approx 8.33 \times 10^{-4}\ \text{per hour}'
+        why: Reciprocal of the MTTF estimate. Note that $1/\bar X$ is slightly biased high for $\lambda$, even though $\bar X$ is unbiased for $\theta$.
+        check: {type: value, expr: '1/1200', value: '0.000833', tol: 0.0000005}
+    answer: '$\hat\theta = 1200$ h, SE $\approx 424.3$ h, $\hat\lambda \approx 8.33\times10^{-4}$ per hour'
+    commonMistakes:
+      - >-
+        Using the standard deviation $\theta$ of one lifetime as the standard error of the average.
+      - >-
+        Claiming $1/\bar X$ is unbiased for $\lambda$ because $\bar X$ is unbiased for $\theta$.
+    verify:
+      type: multi
+      parts:
+        - {type: value, expr: '9600/8', value: '1200'}
+        - {type: value, expr: '(9600/8)/sqrt(8)', value: '424.3', tol: 0.05}
+        - {type: value, expr: '8/9600', value: '0.000833', tol: 0.0000005}
+
+  - id: probstats.point-estimation.p07
+    difficulty: 2
+    statement: 'Two independent unbiased meters measure the same voltage. Meter A has variance $4\ \text{mV}^2$, meter B has variance $1\ \text{mV}^2$. Among estimators $\hat\mu_w = wA + (1 - w)B$, find the weight $w$ that minimizes the variance, the minimum variance, and compare with the plain average $\tfrac12(A + B)$.'
+    hints:
+      - >-
+        Every $\hat\mu_w$ is unbiased because the weights sum to 1, so minimize $V(w) = \operatorname{Var}(\hat\mu_w)$ with calculus.
+      - >-
+        $V(w) = 4w^2 + (1 - w)^2$. Set $V'(w) = 0$.
+    steps:
+      - math: 'V(w) = 4w^2 + (1 - w)^2'
+        why: Variance of a linear combination of independent variables.
+      - math: 'V''(w) = 8w - 2(1 - w) = 10w - 2'
+        why: Differentiate with the chain rule; $V$ is a parabola opening upward, so the critical point is the minimum.
+        check: {type: derivative, var: w, f: '4*w**2 + (1 - w)**2', answer: '10*w - 2', domain: [0, 1]}
+      - math: 'V''(w) = 0 \;\Rightarrow\; w = 0.2'
+        why: Solve. The weight is inversely proportional to variance, $w = \frac{1/4}{1/4 + 1/1}$.
+        check: {type: solve, var: w, equation: '10*w - 2 = 0', solutions: ['1/5']}
+      - math: 'V(0.2) = 4(0.04) + 0.64 = 0.8,\qquad V(0.5) = 1 + 0.25 = 1.25\ \text{mV}^2'
+        why: Evaluate. The plain average is worse than meter B alone; inverse-variance weighting beats both.
+        check: {type: value, expr: '4*0.2**2 + 0.8**2', value: '0.8', tol: 0.00005}
+    answer: '$w = 0.2$, minimum variance $0.8\ \text{mV}^2$; the plain average has $1.25\ \text{mV}^2$'
+    commonMistakes:
+      - >-
+        Weighting by variance instead of by inverse variance, which puts more weight on the noisier meter.
+      - >-
+        Assuming the plain average is always better than either single meter.
+    verify:
+      type: multi
+      parts:
+        - {type: solve, var: w, equation: '8*w - 2*(1 - w) = 0', solutions: ['1/5']}
+        - {type: value, expr: '4*Rational(1, 5)**2 + Rational(4, 5)**2', value: '4/5'}
+        - {type: value, expr: '4*Rational(1, 2)**2 + Rational(1, 2)**2', value: '5/4'}
+
+  - id: probstats.point-estimation.p08
+    difficulty: 2
+    statement: 'The packet loss probability $p$ of a link is estimated by $\hat p = X/n$, where $X$ is the number lost among $n$ independent packets. Show $\hat p$ is unbiased and consistent. If $p$ is believed to be about $0.02$, how many packets are needed for a standard error of at most $0.005$? With that $n$, 14 packets are lost: give $\hat p$.'
+    hints:
+      - >-
+        $X$ is binomial: $E[X] = np$ and $\operatorname{Var}(X) = np(1 - p)$.
+      - >-
+        $\operatorname{SE}(\hat p) = \sqrt{p(1 - p)/n} \le 0.005$; square both sides and solve for $n$.
+    steps:
+      - math: 'E[\hat p] = \frac{np}{n} = p,\qquad \operatorname{MSE}(\hat p) = \operatorname{Var}(\hat p) = \frac{p(1 - p)}{n} \to 0'
+        why: Binomial mean and variance. MSE going to 0 implies consistency.
+        check: {type: equal, lhs: 'n*p*(1 - p)/n**2', rhs: 'p*(1 - p)/n', vars: [n, p], domain: {n: [5, 100], p: [0.05, 0.95]}}
+      - math: 'n \ge \frac{p(1 - p)}{0.005^2} = \frac{0.02 \cdot 0.98}{0.000025} = 784'
+        why: Rearrange the standard-error condition.
+        check: {type: value, expr: '0.02*0.98/0.005**2', value: '784', tol: 0.0005}
+      - math: '\hat p = \frac{14}{784} \approx 0.0179'
+        why: The estimate for the observed count.
+        check: {type: value, expr: '14/784', value: '0.0179', tol: 0.00005}
+    answer: '$n = 784$ packets; $\hat p \approx 0.0179$'
+    commonMistakes:
+      - >-
+        Forgetting to square $0.005$ when solving for $n$, which gives about 4 packets.
+      - >-
+        Using $p = 0.5$ (the worst case) when a planning value of $p$ is known, which gives a needlessly large $n = 10000$.
+    verify:
+      type: multi
+      parts:
+        - {type: value, expr: '0.02*0.98/0.005**2', value: '784', tol: 0.0005}
+        - {type: value, expr: 'Rational(14, 784)', value: '0.0179', tol: 0.00005}
+
+  - id: probstats.point-estimation.p09
+    difficulty: 3
+    statement: 'Delays are uniform on $(0, \theta)$. Five delays ($\mu$s) are $2.1,\ 0.7,\ 3.8,\ 1.5,\ 2.9$. Let $M = \max X_i$. (a) Find $E[M]$ for $n = 5$ and the unbiased multiple $cM$. (b) Find $\operatorname{Var}(cM)$ and the efficiency of $cM$ relative to $2\bar X$ (which has variance $\theta^2/(3n)$). (c) Give both estimates of $\theta$.'
+    hints:
+      - >-
+        $P(M \le m) = (m/\theta)^5$, so $f_M(m) = 5m^4/\theta^5$ on $(0, \theta)$. Integrate $m f_M$ and $m^2 f_M$.
+      - >-
+        $E[M] = \tfrac56\theta$, so $c = \tfrac65$. Also $E[M^2] = \tfrac57\theta^2$.
+    steps:
+      - math: 'f_M(m) = \frac{d}{dm}\left(\frac{m}{\theta}\right)^5 = \frac{5m^4}{\theta^5},\quad 0 < m < \theta'
+        why: All five delays are at most $m$ exactly when the maximum is; independence multiplies the CDFs, and the density is the derivative.
+        check: {type: derivative, var: m, f: '(m/th)**5', answer: '5*m**4/th**5', domain: {m: [0.1, 1], th: [1, 3]}}
+      - math: 'E[M] = \int_0^\theta \frac{5m^5}{\theta^5}\,dm = \frac56\theta \;\Rightarrow\; c = \frac65'
+        why: Expectation from the density. $M$ is biased low because it can never exceed $\theta$.
+        check: {type: equal, lhs: 'Integral(m*5*m**4/th**5, (m, 0, th))', rhs: '5*th/6', vars: [th], domain: [0.5, 5]}
+      - math: 'E[M^2] = \frac57\theta^2,\quad \operatorname{Var}(M) = \frac57\theta^2 - \frac{25}{36}\theta^2 = \frac{5}{252}\theta^2'
+        why: Second moment by integration, then $E[M^2] - (EM)^2$.
+        check: {type: equal, lhs: 'Integral(m**2*5*m**4/th**5, (m, 0, th)) - (5*th/6)**2', rhs: '5*th**2/252', vars: [th], domain: [0.5, 5]}
+      - math: '\operatorname{Var}\left(\tfrac65 M\right) = \frac{36}{25}\cdot\frac{5}{252}\theta^2 = \frac{\theta^2}{35},\qquad \frac{\theta^2/15}{\theta^2/35} = \frac73'
+        why: Scale the variance by $c^2$, then compare with $\operatorname{Var}(2\bar X) = \theta^2/15$ for $n = 5$.
+        check: {type: value, expr: 'Rational(36, 25)*Rational(5, 252)', value: '1/35'}
+      - math: '\tfrac65 M = \tfrac65(3.8) = 4.56\ \mu\text{s},\qquad 2\bar x = 2 \cdot \tfrac{11.0}{5} = 4.40\ \mu\text{s}'
+        why: Evaluate both estimators on the data.
+        check: {type: value, expr: '6*3.8/5', value: '4.56', tol: 0.00005}
+    answer: '(a) $E[M] = \tfrac56\theta$, $c = \tfrac65$; (b) $\operatorname{Var} = \theta^2/35$, efficiency $\tfrac73$; (c) $4.56\ \mu$s and $4.40\ \mu$s'
+    commonMistakes:
+      - >-
+        Treating $M$ as unbiased; it is always below $\theta$, so $E[M] < \theta$.
+      - >-
+        Using $f_M(m) = 1/\theta$, the density of a single observation, for the maximum.
+    verify:
+      type: multi
+      parts:
+        - {type: equal, lhs: 'th/Integral(m*5*m**4/th**5, (m, 0, th))', rhs: '6/5', vars: [th], domain: [0.5, 5]}
+        - {type: value, expr: 'Rational(1, 15)/(Rational(36, 25)*(Rational(5, 7) - Rational(25, 36)))', value: '7/3'}
+        - {type: value, expr: '6*3.8/5', value: '4.56', tol: 0.00005}
+        - {type: value, expr: '2*(2.1 + 0.7 + 3.8 + 1.5 + 2.9)/5', value: '4.40', tol: 0.00005}
+
+  - id: probstats.point-estimation.p10
+    difficulty: 3
+    statement: 'For a normal sample, $\operatorname{Var}(S^2) = \dfrac{2\sigma^4}{n - 1}$. Find the MSE of $\hat\sigma^2 = \frac{n - 1}{n}S^2$ as a function of $n$ and $\sigma^4$, and show it is smaller than $\operatorname{MSE}(S^2)$. Evaluate both MSEs, as multiples of $\sigma^4$, for $n = 5$.'
+    hints:
+      - >-
+        $\hat\sigma^2$ is a constant times $S^2$: its variance is that constant squared times $\operatorname{Var}(S^2)$, and its bias is $-\sigma^2/n$.
+      - >-
+        $\operatorname{Var}(\hat\sigma^2) = \frac{(n - 1)^2}{n^2}\cdot\frac{2\sigma^4}{n - 1} = \frac{2(n - 1)\sigma^4}{n^2}$.
+    steps:
+      - math: '\operatorname{Var}(\hat\sigma^2) = \frac{(n - 1)^2}{n^2}\cdot\frac{2\sigma^4}{n - 1} = \frac{2(n - 1)\sigma^4}{n^2}'
+        why: A constant factor comes out of the variance squared.
+        check: {type: equal, lhs: '(n - 1)**2/n**2*2*s4/(n - 1)', rhs: '2*(n - 1)*s4/n**2', vars: [n, s4], domain: {n: [2, 40], s4: [0.5, 5]}}
+      - math: '\operatorname{MSE}(\hat\sigma^2) = \frac{2(n - 1)\sigma^4}{n^2} + \frac{\sigma^4}{n^2} = \frac{(2n - 1)\sigma^4}{n^2}'
+        why: Bias-variance decomposition with $\operatorname{bias}^2 = \sigma^4/n^2$.
+        check: {type: equal, lhs: '2*(n - 1)*s4/n**2 + s4/n**2', rhs: '(2*n - 1)*s4/n**2', vars: [n, s4], domain: {n: [2, 40], s4: [0.5, 5]}}
+      - math: '\frac{2}{n - 1} - \frac{2n - 1}{n^2} = \frac{2n^2 - (2n - 1)(n - 1)}{n^2(n - 1)} = \frac{3n - 1}{n^2(n - 1)} > 0'
+        why: Common denominator. The difference is positive for every $n \ge 2$, so the biased estimator always has the smaller MSE.
+        check: {type: equal, lhs: '2/(n - 1) - (2*n - 1)/n**2', rhs: '(3*n - 1)/(n**2*(n - 1))', vars: [n], domain: [2, 40]}
+      - math: 'n = 5:\quad \operatorname{MSE}(S^2) = \tfrac24\sigma^4 = 0.5\,\sigma^4,\qquad \operatorname{MSE}(\hat\sigma^2) = \tfrac{9}{25}\sigma^4 = 0.36\,\sigma^4'
+        why: Substitute. For small samples, the bias of $\hat\sigma^2$ costs far less than the variance it saves.
+        check: {type: value, expr: 'Rational(2*5 - 1, 25)', value: '0.36', tol: 0.00005}
+    answer: '$\operatorname{MSE}(\hat\sigma^2) = (2n - 1)\sigma^4/n^2$; for $n = 5$: $0.5\,\sigma^4$ for $S^2$ and $0.36\,\sigma^4$ for $\hat\sigma^2$'
+    commonMistakes:
+      - >-
+        Concluding that $S^2$ must have the smaller MSE because it is unbiased.
+      - >-
+        Scaling the variance by $(n - 1)/n$ instead of its square.
+    verify:
+      type: multi
+      parts:
+        - {type: equal, lhs: '((n - 1)/n)**2*2*s4/(n - 1) + (s4/n)**2/s4', rhs: '(2*n - 1)*s4/n**2', vars: [n, s4], domain: {n: [2, 40], s4: [0.5, 5]}}
+        - {type: value, expr: '2/(5 - 1)', value: '0.5', tol: 0.00005}
+        - {type: value, expr: 'Rational(2*5 - 1, 5**2)', value: '0.36', tol: 0.00005}
+
+  - id: probstats.point-estimation.p11
+    difficulty: 3
+    statement: 'Thermal noise samples $X_1, \dots, X_n$ are independent $N(0, \sigma^2)$, mean known to be zero. (a) Show $\hat\sigma_0^2 = \frac1n\sum X_i^2$ is unbiased. (b) Using $E[X^4]$ computed from the normal density, show $\operatorname{Var}(\hat\sigma_0^2) = 2\sigma^4/n$. (c) With $n = 20$ and $\sum x_i^2 = 50\ \mu\text{V}^2$, give the estimate and its estimated standard error, and the efficiency of $\hat\sigma_0^2$ relative to $S^2$.'
+    hints:
+      - >-
+        With $\mu = 0$, $E[X^2] = \sigma^2$. For (b), $\operatorname{Var}(X^2) = E[X^4] - \sigma^4$.
+      - >-
+        $\int_{-\infty}^{\infty} x^4 \frac{1}{\sigma\sqrt{2\pi}} e^{-x^2/(2\sigma^2)}\,dx = 3\sigma^4$; and $\operatorname{Var}(S^2) = 2\sigma^4/(n - 1)$.
+    steps:
+      - math: 'E[\hat\sigma_0^2] = \frac1n\sum E[X_i^2] = \frac1n \cdot n\sigma^2 = \sigma^2'
+        why: Linearity; with mean zero, $E[X^2] = \operatorname{Var}(X) = \sigma^2$.
+      - math: 'E[X^4] = \int_{-\infty}^{\infty} \frac{x^4}{\sigma\sqrt{2\pi}} e^{-x^2/(2\sigma^2)}\,dx = 3\sigma^4'
+        why: Fourth moment of the normal density (integrate by parts twice, or differentiate the MGF four times).
+        check: {type: equal, lhs: 'Integral(x**4*exp(-x**2/(2*sig**2))/(sig*sqrt(2*pi)), (x, -oo, oo))', rhs: '3*sig**4', vars: [sig], domain: [0.5, 3]}
+      - math: '\operatorname{Var}(\hat\sigma_0^2) = \frac{1}{n^2}\cdot n\,(3\sigma^4 - \sigma^4) = \frac{2\sigma^4}{n}'
+        why: Variance of an average of independent terms, each with $\operatorname{Var}(X^2) = E[X^4] - (E[X^2])^2$.
+        check: {type: equal, lhs: 'n*(3*sig**4 - sig**4)/n**2', rhs: '2*sig**4/n', vars: [n, sig], domain: {n: [1, 40], sig: [0.5, 3]}}
+      - math: '\hat\sigma_0^2 = \frac{50}{20} = 2.5\ \mu\text{V}^2,\qquad \widehat{\operatorname{SE}} = 2.5\sqrt{\tfrac{2}{20}} \approx 0.791\ \mu\text{V}^2'
+        why: Estimate, then plug it into $\operatorname{SE} = \sigma^2\sqrt{2/n}$.
+        check: {type: value, expr: '2.5*sqrt(2/20)', value: '0.791', tol: 0.0005}
+      - math: '\frac{\operatorname{Var}(S^2)}{\operatorname{Var}(\hat\sigma_0^2)} = \frac{2\sigma^4/19}{2\sigma^4/20} = \frac{20}{19}'
+        why: Relative efficiency of two unbiased estimators. Knowing the mean is worth one observation.
+        check: {type: value, expr: 'Rational(20, 19)', value: '1.0526', tol: 0.00005}
+    answer: '$\hat\sigma_0^2 = 2.5\ \mu\text{V}^2$, SE $\approx 0.791\ \mu\text{V}^2$, efficiency $20/19$'
+    commonMistakes:
+      - >-
+        Using $\operatorname{Var}(X^2) = \sigma^4$, which assumes $E[X^4] = 2\sigma^4$; the normal fourth moment is $3\sigma^4$.
+      - >-
+        Subtracting $\bar x$ when the mean is known to be zero, which throws away a degree of freedom for nothing.
+    verify:
+      type: multi
+      parts:
+        - {type: equal, lhs: 'n*(Integral(x**4*exp(-x**2/(2*sig**2))/(sig*sqrt(2*pi)), (x, -oo, oo)) - sig**4)/n**2', rhs: '2*sig**4/n', vars: [n, sig], domain: {n: [1, 40], sig: [0.5, 3]}}
+        - {type: value, expr: '50/20', value: '2.5', tol: 0.00005}
+        - {type: value, expr: '(50/20)*sqrt(2/20)', value: '0.791', tol: 0.0005}
+        - {type: value, expr: '(2/19)/(2/20)', value: '20/19', tol: 0.00001}
+
+  - id: probstats.point-estimation.p12
+    difficulty: 3
+    statement: 'Failure times $X_1, \dots, X_n$ are exponential with rate $\lambda$, and $T = \sum X_i$ has the gamma density $f_T(t) = \dfrac{\lambda^n t^{n - 1} e^{-\lambda t}}{(n - 1)!}$ for $t > 0$. (a) For $n = 5$, compute $E[1/T]$ by integration and find the bias of the natural estimator $\hat\lambda = 1/\bar X = n/T$. (b) Find the constant $c$ making $c/T$ unbiased. (c) Five units log a total of $2000$ h to failure: give $\hat\lambda$ and the unbiased estimate.'
+    hints:
+      - >-
+        $E[1/T] = \int_0^\infty \frac1t f_T(t)\,dt$; the $1/t$ lowers the power of $t$ by one, leaving a gamma integral.
+      - >-
+        For $n = 5$, $\int_0^\infty \lambda^5 t^3 e^{-\lambda t}/24\,dt = \lambda/4$.
+    steps:
+      - math: 'E\left[\frac1T\right] = \int_0^\infty \frac{\lambda^5 t^3 e^{-\lambda t}}{4!}\,dt = \frac{\lambda^5}{24}\cdot\frac{3!}{\lambda^4} = \frac{\lambda}{4}'
+        why: Expectation of a function of $T$ from its density; use $\int_0^\infty t^k e^{-\lambda t}\,dt = k!/\lambda^{k + 1}$.
+        check: {type: equal, lhs: 'Integral(lam**5*t**3*exp(-lam*t)/24, (t, 0, oo))', rhs: 'lam/4', vars: [lam], domain: [0.5, 3]}
+      - math: 'E[\hat\lambda] = 5 \cdot \frac\lambda4 = 1.25\lambda,\qquad \operatorname{bias}(\hat\lambda) = 0.25\lambda'
+        why: Linearity. In general $E[n/T] = \frac{n}{n - 1}\lambda$, so $1/\bar X$ overestimates the failure rate.
+        check: {type: value, expr: '5*Rational(1, 4)', value: '5/4'}
+      - math: 'E\left[\frac{4}{T}\right] = \lambda \;\Rightarrow\; c = n - 1 = 4'
+        why: Rescale to remove the bias.
+        check: {type: value, expr: '1/Rational(1, 4)', value: '4'}
+      - math: '\hat\lambda = \frac{5}{2000} = 0.0025,\qquad \tilde\lambda = \frac{4}{2000} = 0.0020\ \text{per hour}'
+        why: Evaluate both. The difference is large for $n = 5$ and vanishes as $n$ grows, so both are consistent.
+        check: {type: value, expr: '4/2000', value: '0.0020', tol: 0.000005}
+    answer: '(a) $E[1/T] = \lambda/4$, bias $0.25\lambda$; (b) $c = 4$; (c) $\hat\lambda = 0.0025$, $\tilde\lambda = 0.0020$ per hour'
+    commonMistakes:
+      - >-
+        Writing $E[1/T] = 1/E[T] = \lambda/5$; the expectation of a reciprocal is not the reciprocal of the expectation.
+      - >-
+        Thinking that, because $\bar X$ is unbiased for the MTTF, $1/\bar X$ must be unbiased for the rate.
+    verify:
+      type: multi
+      parts:
+        - {type: equal, lhs: '5*Integral(lam**5*t**3*exp(-lam*t)/24, (t, 0, oo)) - lam', rhs: 'lam/4', vars: [lam], domain: [0.5, 3]}
+        - {type: equal, lhs: '4*Integral(lam**5*t**3*exp(-lam*t)/24, (t, 0, oo))', rhs: 'lam', vars: [lam], domain: [0.5, 3]}
+        - {type: value, expr: '5/2000', value: '0.0025', tol: 0.000005}
+        - {type: value, expr: '4/2000', value: '0.0020', tol: 0.000005}

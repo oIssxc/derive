@@ -1,0 +1,369 @@
+topic: probstats.uniform-exponential
+problems:
+  - id: probstats.uniform-exponential.p01
+    difficulty: 1
+    statement: 'The propagation delay $X$ of a gate is uniform between $2$ and $6$ ns. Find (a) $P(X > 5)$ and (b) $\operatorname{Var}(X)$.'
+    hints:
+      - >-
+        For a uniform variable, probability is a length ratio, and $\operatorname{Var}(X) = (b - a)^2/12$.
+      - >-
+        The interval $(5, 6)$ has length 1 out of a total length 4.
+    steps:
+      - math: 'f(x) = \tfrac{1}{6 - 2} = \tfrac14\ \text{ns}^{-1},\quad 2 \le x \le 6'
+        why: A flat density with total area 1.
+      - math: 'P(X > 5) = \int_5^6 \tfrac14\,dx = \tfrac14'
+        why: Area of a rectangle of width 1 and height $1/4$.
+        part: 0
+        expr: 'Rational(1, 4)'
+      - math: '\operatorname{Var}(X) = \frac{(6 - 2)^2}{12} = \frac{16}{12} = \frac43\ \text{ns}^2'
+        why: Uniform variance formula.
+        part: 1
+        expr: 'Rational(16, 12)'
+    answer: '(a) $1/4$; (b) $4/3\ \text{ns}^2$'
+    commonMistakes:
+      - >-
+        Computing $(6 - 5)/6$, dividing by the upper end instead of the length of the support.
+      - >-
+        Using $(b - a)^2/2$ or $(b - a)/12$ for the variance.
+    verify:
+      type: multi
+      parts:
+        - {type: definite, var: x, integrand: '1/4', lower: 5, upper: 6, value: '1/4'}
+        - {type: value, expr: 'Integral(x**2/4, (x, 2, 6)) - 4**2', value: '4/3'}
+
+  - id: probstats.uniform-exponential.p02
+    difficulty: 1
+    statement: 'An LED driver has exponential lifetime with mean $40\,000$ h. Find the probability that it lasts more than $20\,000$ h.'
+    hints:
+      - >-
+        Convert the mean to a rate, then use the reliability $R(t) = e^{-\lambda t}$.
+      - >-
+        $\lambda = 1/40\,000$ per hour, so $\lambda t = 0.5$.
+    steps:
+      - math: '\lambda = \frac{1}{40\,000}\ \text{h}^{-1}'
+        why: For the exponential, the mean is $1/\lambda$.
+      - math: 'P(T > 20\,000) = e^{-20\,000/40\,000} = e^{-0.5} \approx 0.6065'
+        why: Exponential tail probability.
+        expr: 'exp(-0.5)'
+    answer: '$0.6065$'
+    commonMistakes:
+      - >-
+        Using $\lambda = 40\,000$, which gives an absurdly small probability.
+      - >-
+        Answering $0.5$ because $20\,000$ is half the mean; the exponential is not uniform.
+    verify:
+      type: value
+      expr: 'exp(-Rational(20000, 40000))'
+      value: '0.6065'
+      tol: 0.00005
+
+  - id: probstats.uniform-exponential.p03
+    difficulty: 1
+    statement: 'A 10-bit ADC has an input range of $0$ to $5$ V and rounds to the nearest code. Modeling the quantization error as uniform on $[-\Delta/2, \Delta/2]$, find the RMS quantization noise in mV.'
+    hints:
+      - >-
+        Find the step $\Delta = \text{range}/2^N$, then use $\sigma = \Delta/\sqrt{12}$.
+      - >-
+        $\Delta = 5/1024$ V.
+    steps:
+      - math: '\Delta = \frac{5}{2^{10}} = \frac{5}{1024}\ \text{V} \approx 4.883\ \text{mV}'
+        why: The range is split into $2^N$ equal codes.
+        check: {type: value, expr: '5000/1024', value: '4.883', tol: 0.0005}
+      - math: '\sigma_e = \frac{\Delta}{\sqrt{12}} = \frac{4.883}{3.464} \approx 1.410\ \text{mV}'
+        why: The variance of $U(-\Delta/2, \Delta/2)$ is $\Delta^2/12$; the RMS value of a zero-mean error is its standard deviation.
+        expr: '5000/1024/sqrt(12)'
+    answer: '$1.410$ mV (RMS)'
+    commonMistakes:
+      - >-
+        Using $\Delta/2$ (the maximum error) as the RMS error.
+      - >-
+        Dividing by $2^{10} - 1$ and by $12$ instead of $\sqrt{12}$.
+    verify:
+      type: value
+      expr: '5000/1024/sqrt(12)'
+      value: '1.410'
+      tol: 0.0005
+
+  - id: probstats.uniform-exponential.p04
+    difficulty: 2
+    statement: 'A server fan in its useful-life period has a constant failure rate of $0.002$ per hour. It has already run $300$ hours without failure. Find the probability that it runs at least another $500$ hours, and compare with the probability that a new fan lasts $800$ hours.'
+    hints:
+      - >-
+        Constant failure rate means exponential lifetime, which is memoryless.
+      - >-
+        $P(T > 800 \mid T > 300) = P(T > 500) = e^{-0.002 \cdot 500}$.
+    steps:
+      - math: 'P(T > 800 \mid T > 300) = \frac{P(T > 800)}{P(T > 300)} = \frac{e^{-1.6}}{e^{-0.6}}'
+        why: Definition of conditional probability; the event $T > 800$ is inside $T > 300$.
+      - math: '= e^{-1} \approx 0.3679'
+        why: Memorylessness, only the extra 500 h counts.
+        expr: 'exp(-1.6)/exp(-0.6)'
+      - math: 'P(T > 800) = e^{-1.6} \approx 0.2019'
+        why: The unconditional probability for a new fan is lower, because a new fan must also survive the first 300 h.
+        check: {type: value, expr: 'exp(-0.002*800)', value: '0.2019', tol: 0.00005}
+    answer: '$P(T > 800 \mid T > 300) = e^{-1} \approx 0.3679$ (versus $0.2019$ for a new fan to reach 800 h)'
+    commonMistakes:
+      - >-
+        Computing $e^{-0.002 \cdot 800}$ for the conditional probability, ignoring the information that the fan already survived 300 h.
+    verify:
+      type: value
+      expr: 'exp(-0.002*800)/exp(-0.002*300)'
+      value: '0.3679'
+      tol: 0.00005
+
+  - id: probstats.uniform-exponential.p05
+    difficulty: 2
+    statement: 'A radiation detector registers background counts as a Poisson process at $4$ per minute. (a) Find the probability that the wait from now until the next count exceeds $30$ s. (b) Find the mean wait in seconds.'
+    hints:
+      - >-
+        Waiting times in a Poisson process with rate $\lambda$ are $\text{Exp}(\lambda)$; put $\lambda$ and $t$ in the same units.
+      - >-
+        $\lambda = 4$ per minute and $t = 0.5$ minute, so $\lambda t = 2$.
+    steps:
+      - math: 'P(T > 0.5\ \text{min}) = P(N(0.5) = 0) = e^{-4(0.5)} = e^{-2} \approx 0.1353'
+        why: No count in the next half minute is the same event as waiting longer than half a minute; Poisson probability of zero.
+        part: 0
+        expr: 'poisspmf(0, 2)'
+      - math: 'E[T] = \frac{1}{\lambda} = \frac14\ \text{min} = 15\ \text{s}'
+        why: Exponential mean is the reciprocal of the rate.
+        part: 1
+        expr: '60/4'
+    answer: '(a) $e^{-2} \approx 0.1353$; (b) $15$ s'
+    commonMistakes:
+      - >-
+        Using $t = 30$ with $\lambda = 4$ per minute, mixing seconds and minutes.
+    verify:
+      type: multi
+      parts:
+        - {type: value, expr: 'exp(-4*Rational(1, 2))', value: '0.1353', tol: 0.00005}
+        - {type: value, expr: '60/4', value: '15'}
+
+  - id: probstats.uniform-exponential.p06
+    difficulty: 2
+    statement: 'A pump controller has exponential lifetime with MTTF $100\,000$ h. Find (a) the $B_{10}$ life, the time by which 10% of units have failed, and (b) the median life.'
+    hints:
+      - >-
+        Solve $1 - e^{-\lambda t_p} = p$ for $t_p$.
+      - >-
+        $t_p = -\ln(1 - p)/\lambda = -100\,000\ln(1 - p)$.
+    steps:
+      - math: 't_p = -\frac{\ln(1 - p)}{\lambda}'
+        why: Invert the exponential CDF.
+      - math: 't_{0.10} = -100\,000\ln 0.9 \approx 10\,536\ \text{h}'
+        why: Ten percent have failed when $F(t) = 0.1$.
+        part: 0
+        expr: '-100000*log(0.9)'
+      - math: 't_{0.5} = 100\,000\ln 2 \approx 69\,315\ \text{h}'
+        why: The median solves $F(m) = 0.5$; it is about 69% of the mean.
+        part: 1
+        expr: '100000*log(2)'
+    answer: '(a) $B_{10} \approx 10\,536$ h; (b) median $\approx 69\,315$ h'
+    commonMistakes:
+      - >-
+        Solving $e^{-\lambda t} = 0.1$, which gives the time by which 90% have failed.
+      - >-
+        Taking the median equal to the mean, $100\,000$ h.
+    verify:
+      type: multi
+      parts:
+        - {type: value, expr: '-100000*log(0.9)', value: '10536', tol: 0.5}
+        - {type: value, expr: '100000*log(2)', value: '69315', tol: 0.5}
+
+  - id: probstats.uniform-exponential.p07
+    difficulty: 2
+    statement: 'Let $X \sim U(a, b)$. By integration, find $E[X]$, $E[X^2]$ and show that $\operatorname{Var}(X) = \dfrac{(b - a)^2}{12}$.'
+    hints:
+      - >-
+        Integrate $x^n/(b - a)$ from $a$ to $b$; use $b^2 - a^2 = (b - a)(b + a)$ and $b^3 - a^3 = (b - a)(a^2 + ab + b^2)$.
+      - >-
+        $E[X^2] = \frac{a^2 + ab + b^2}{3}$; subtract $\left(\frac{a + b}{2}\right)^2$.
+    steps:
+      - math: 'E[X] = \frac{1}{b - a}\cdot\frac{b^2 - a^2}{2} = \frac{a + b}{2}'
+        why: Mean as an integral; the difference of squares cancels $b - a$. The midpoint, as symmetry predicts.
+        check: {type: equal, lhs: 'Integral(x/(b - a), (x, a, b))', rhs: '(a + b)/2', vars: [a, b]}
+      - math: 'E[X^2] = \frac{1}{b - a}\cdot\frac{b^3 - a^3}{3} = \frac{a^2 + ab + b^2}{3}'
+        why: LOTUS with $g(x) = x^2$; factor the difference of cubes.
+        part: 0
+        expr: '(a**2 + a*b + b**2)/3'
+      - math: '\operatorname{Var}(X) = \frac{4a^2 + 4ab + 4b^2 - 3a^2 - 6ab - 3b^2}{12} = \frac{(b - a)^2}{12}'
+        why: $E[X^2] - \mu^2$ over the common denominator 12; the numerator is $a^2 - 2ab + b^2$.
+        part: 1
+        expr: '(b - a)**2/12'
+    answer: '$E[X] = \dfrac{a + b}{2}$, $E[X^2] = \dfrac{a^2 + ab + b^2}{3}$, $\operatorname{Var}(X) = \dfrac{(b - a)^2}{12}$'
+    commonMistakes:
+      - >-
+        Forgetting the factor $1/(b - a)$ from the density.
+      - >-
+        Writing $E[X^2] = \left(\frac{a + b}{2}\right)^2$, which would make the variance zero.
+    verify:
+      type: multi
+      parts:
+        - {type: equal, lhs: 'Integral(x**2/(b - a), (x, a, b))', rhs: '(a**2 + a*b + b**2)/3', vars: [a, b]}
+        - {type: equal, lhs: 'Integral(x**2/(b - a), (x, a, b)) - ((a + b)/2)**2', rhs: '(b - a)**2/12', vars: [a, b]}
+
+  - id: probstats.uniform-exponential.p08
+    difficulty: 2
+    statement: 'A cheap ADC **truncates** instead of rounding, so the error $u = x - Q(x)$ is uniform on $[0, \Delta)$. Find (a) the mean error, (b) the mean-square error $E[u^2]$, and (c) how many times larger $E[u^2]$ is than the rounding value $\Delta^2/12$.'
+    hints:
+      - >-
+        The density is $1/\Delta$ on $[0, \Delta]$; integrate $u$ and $u^2$ against it.
+      - >-
+        $E[u^2] = \frac{1}{\Delta}\int_0^\Delta u^2\,du$.
+    steps:
+      - math: 'E[u] = \frac{1}{\Delta}\int_0^\Delta u\,du = \frac{\Delta}{2}'
+        why: Mean of a uniform is the midpoint; truncation adds a systematic offset.
+        part: 0
+        expr: 'D/2'
+      - math: 'E[u^2] = \frac{1}{\Delta}\cdot\frac{\Delta^3}{3} = \frac{\Delta^2}{3}'
+        why: LOTUS with $g(u) = u^2$. This is the total error power, offset included.
+        part: 1
+        expr: 'D**2/3'
+      - math: '\frac{\Delta^2/3}{\Delta^2/12} = 4'
+        why: The variance is still $\Delta^2/12$; the extra $(\Delta/2)^2 = \Delta^2/4$ is the DC error power, which is 3 times the noise power. Correcting the half-LSB offset recovers the rounding performance.
+        part: 2
+        expr: '(D**2/3)/(D**2/12)'
+    answer: '(a) $\Delta/2$; (b) $\Delta^2/3$; (c) 4 times larger (about 6 dB worse)'
+    commonMistakes:
+      - >-
+        Assuming the mean error is zero as for rounding.
+      - >-
+        Reporting only the variance $\Delta^2/12$ as the mean-square error and missing the offset contribution.
+    verify:
+      type: multi
+      parts:
+        - {type: equal, lhs: 'Integral(u/D, (u, 0, D))', rhs: 'D/2', vars: [D], domain: [0.1, 5]}
+        - {type: equal, lhs: 'Integral(u**2/D, (u, 0, D))', rhs: 'D**2/3', vars: [D], domain: [0.1, 5]}
+        - {type: equal, lhs: 'Integral(u**2/D, (u, 0, D))/(D**2/12)', rhs: '4', vars: [D], domain: [0.1, 5]}
+
+  - id: probstats.uniform-exponential.p09
+    difficulty: 3
+    statement: 'A sensor board fails when any of three independent parts fails. Their lifetimes are exponential with rates $\lambda_1 = 2\times10^{-6}$, $\lambda_2 = 5\times10^{-6}$ and $\lambda_3 = 3\times10^{-6}$ per hour. (a) Find the board''s MTTF. (b) Find the probability the board survives 5 years ($43\,800$ h). (c) Find the probability that part 2 is the one that causes the failure.'
+    hints:
+      - >-
+        The board lifetime is $Y = \min(T_1, T_2, T_3)$, and $P(Y > t) = P(T_1 > t)P(T_2 > t)P(T_3 > t)$.
+      - >-
+        For (c) integrate the density of $T_2$ times the probability that the other two outlast it: $\int_0^\infty \lambda_2 e^{-\lambda_2 t}e^{-(\lambda_1 + \lambda_3)t}\,dt$.
+    steps:
+      - math: 'P(Y > t) = e^{-\lambda_1 t}e^{-\lambda_2 t}e^{-\lambda_3 t} = e^{-(10^{-5})t}'
+        why: The minimum exceeds $t$ only if every part does; independence multiplies the reliabilities, so the rates add.
+        check: {type: value, expr: '2*10**(-6) + 5*10**(-6) + 3*10**(-6)', value: '1/100000'}
+      - math: '\text{MTTF} = \frac{1}{10^{-5}} = 100\,000\ \text{h}'
+        why: $Y$ is exponential with the summed rate.
+        part: 0
+        expr: '1/(10*10**(-6))'
+      - math: 'P(Y > 43\,800) = e^{-0.438} \approx 0.6453'
+        why: Exponential reliability of the board.
+        part: 1
+        expr: 'exp(-0.438)'
+      - math: 'P(T_2 < \min(T_1, T_3)) = \int_0^\infty \lambda_2 e^{-\lambda_2 t}e^{-(\lambda_1 + \lambda_3)t}\,dt = \frac{\lambda_2}{\lambda_1 + \lambda_2 + \lambda_3} = 0.5'
+        why: Condition on the failure time of part 2 and integrate (total probability with a density); the result is its share of the total rate.
+        part: 2
+        expr: 'Rational(5, 10)'
+    answer: '(a) $100\,000$ h; (b) $\approx 0.6453$; (c) $0.5$'
+    commonMistakes:
+      - >-
+        Adding the MTTFs instead of the rates; a series system is less reliable than its weakest part, not more.
+      - >-
+        Averaging the three rates instead of summing them.
+    verify:
+      type: multi
+      parts:
+        - {type: value, expr: '1/(2*10**(-6) + 5*10**(-6) + 3*10**(-6))', value: '100000'}
+        - {type: value, expr: 'exp(-(2*10**(-6) + 5*10**(-6) + 3*10**(-6))*43800)', value: '0.6453', tol: 0.00005}
+        - {type: improper, var: t, integrand: '5*exp(-5*t)*exp(-5*t)', lower: 0, upper: oo, value: '1/2'}
+
+  - id: probstats.uniform-exponential.p10
+    difficulty: 3
+    statement: 'A laser module has exponential lifetime with mean 4 years. The maker replaces any module that fails within the 1-year warranty, at a cost of 120 dollars each. (a) Find the expected warranty cost per module sold. (b) Marketing wants at most 5% of modules to fail under warranty. Find the longest warranty period allowed, in months.'
+    hints:
+      - >-
+        The warranty cost is $120$ times an indicator of failure before 1 year, so its mean is $120\,F(1)$. For (b) solve $F(w) = 0.05$.
+      - >-
+        $F(1) = 1 - e^{-1/4}$; $w = -4\ln 0.95$ years.
+    steps:
+      - math: 'P(T < 1) = 1 - e^{-1/4} \approx 0.2212'
+        why: Exponential CDF with $\lambda = 1/4$ per year.
+        check: {type: value, expr: '1 - exp(-Rational(1, 4))', value: '0.2212', tol: 0.00005}
+      - math: 'E[\text{cost}] = 120(0.2212) \approx 26.54\ \text{dollars}'
+        why: The expectation of $c$ times an indicator is $c$ times the probability of the event.
+        part: 0
+        expr: '120*(1 - exp(-Rational(1, 4)))'
+      - math: '1 - e^{-w/4} = 0.05 \;\Rightarrow\; w = -4\ln 0.95 \approx 0.2052\ \text{years}'
+        why: Set the CDF equal to the allowed fraction and invert.
+        check: {type: value, expr: '-4*log(0.95)', value: '0.2052', tol: 0.00005}
+      - math: 'w \approx 0.2052 \times 12 \approx 2.46\ \text{months}'
+        why: Convert years to months. A 5% target forces a very short warranty because early failures are the most likely for an exponential life.
+        part: 1
+        expr: '-48*log(0.95)'
+    answer: '(a) $\approx 26.54$ dollars; (b) $\approx 2.46$ months'
+    commonMistakes:
+      - >-
+        Using $P(T > 1)$ for the warranty claim probability.
+      - >-
+        Expecting the warranty to be about 5% of the mean life ($0.2$ years by proportion): that coincidence fails for larger percentages, always invert the CDF.
+    verify:
+      type: multi
+      parts:
+        - {type: value, expr: '120*(1 - exp(-Rational(1, 4)))', value: '26.54', tol: 0.005}
+        - {type: value, expr: '-48*log(0.95)', value: '2.46', tol: 0.005}
+
+  - id: probstats.uniform-exponential.p11
+    difficulty: 3
+    statement: 'Packets arrive at a link as a Poisson process with rate $0.3$ per ms. (a) Find the mean waiting time from $t = 0$ to the first packet. (b) Given that exactly one packet arrived in the window $[0, 10]$ ms, find the probability that it arrived in the first $2$ ms.'
+    hints:
+      - >-
+        (a) is an exponential mean. For (b), "first packet in $[0, 2]$ and exactly one in $[0, 10]$" means one in $[0, 2]$ and none in $(2, 10]$; use independent increments.
+      - >-
+        $P = \dfrac{P(N(0,2] = 1)\,P(N(2,10] = 0)}{P(N(0,10] = 1)}$ with Poisson means $0.6$, $2.4$ and $3$.
+    steps:
+      - math: 'E[T_1] = \frac{1}{0.3} \approx 3.333\ \text{ms}'
+        why: The first arrival time of a Poisson process is $\text{Exp}(\lambda)$, with mean $1/\lambda$.
+        part: 0
+        expr: '1/0.3'
+      - math: 'P(T_1 \le 2 \mid N(10) = 1) = \frac{0.6e^{-0.6}\cdot e^{-2.4}}{3e^{-3}}'
+        why: Definition of conditional probability, with independent Poisson counts in disjoint intervals.
+        check: {type: value, expr: 'poisspmf(1, 0.6)*poisspmf(0, 2.4)/poisspmf(1, 3)', value: '0.2', tol: 0.00005}
+      - math: '= \frac{0.6}{3} = 0.2 = \frac{2}{10}'
+        why: The exponentials cancel and $\lambda$ drops out; the single arrival time is uniform on the window.
+        part: 1
+        expr: 'Rational(2, 10)'
+    answer: '(a) $\approx 3.333$ ms; (b) $0.2$'
+    commonMistakes:
+      - >-
+        Answering (b) with $P(T_1 \le 2) = 1 - e^{-0.6} \approx 0.451$, which ignores the condition that only one packet arrived in 10 ms.
+    verify:
+      type: multi
+      parts:
+        - {type: value, expr: '1/0.3', value: '3.333', tol: 0.0005}
+        - {type: value, expr: 'poisspmf(1, 0.6)*poisspmf(0, 2.4)/poisspmf(1, 3)', value: '0.2', tol: 0.00005}
+
+  - id: probstats.uniform-exponential.p12
+    difficulty: 3
+    statement: 'A filter cartridge''s electronic sensor has exponential lifetime $T$ with mean $2000$ h, and the sensor is replaced on a schedule at $1000$ h whether or not it has failed. (a) Find the probability that the sensor fails before its scheduled replacement. (b) Find the expected service time $E[\min(T, 1000)]$.'
+    hints:
+      - >-
+        For (b), $\min(T, 1000)$ is nonnegative, so use the tail formula: its survival function is $e^{-t/2000}$ for $t < 1000$ and 0 after.
+      - >-
+        $E[\min(T, 1000)] = \int_0^{1000} e^{-t/2000}\,dt$.
+    steps:
+      - math: 'P(T < 1000) = 1 - e^{-1000/2000} = 1 - e^{-0.5} \approx 0.3935'
+        why: Exponential CDF with $\lambda = 1/2000$ per hour.
+        part: 0
+        expr: '1 - exp(-0.5)'
+      - math: 'P(\min(T, 1000) > t) = \begin{cases} e^{-t/2000}, & t < 1000 \\ 0, & t \ge 1000 \end{cases}'
+        why: The service time exceeds $t$ only if the sensor survives past $t$ and $t$ is before the replacement time.
+      - math: 'E[\min(T, 1000)] = \int_0^{1000} e^{-t/2000}\,dt = 2000\left(1 - e^{-0.5}\right) \approx 786.9\ \text{h}'
+        why: Tail formula $E[Y] = \int_0^\infty P(Y > t)\,dt$ for nonnegative $Y$.
+        part: 1
+        expr: '2000*(1 - exp(-0.5))'
+    answer: '(a) $\approx 0.3935$; (b) $\approx 786.9$ h'
+    commonMistakes:
+      - >-
+        Answering (b) with $1000$ h, ignoring the sensors that fail early.
+      - >-
+        Answering (b) with $\min(E[T], 1000) = 1000$; the expectation of a minimum is not the minimum of expectations.
+    verify:
+      type: multi
+      parts:
+        - {type: value, expr: '1 - exp(-0.5)', value: '0.3935', tol: 0.00005}
+        - {type: definite, var: t, integrand: 'exp(-t/2000)', lower: 0, upper: 1000, value: '786.9', tol: 0.05}

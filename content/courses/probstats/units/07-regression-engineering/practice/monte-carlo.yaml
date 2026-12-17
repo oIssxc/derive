@@ -1,0 +1,383 @@
+topic: probstats.monte-carlo
+problems:
+  - id: probstats.monte-carlo.p01
+    difficulty: 1
+    statement: 'A Monte Carlo study of an amplifier''s gain uses $N = 2500$ runs and reports a standard error of $0.012$ dB for the mean gain. How many runs are needed to bring the standard error down to $0.003$ dB?'
+    hints:
+      - >-
+        The standard error of a Monte Carlo average is $\sigma/\sqrt N$, so it scales like $1/\sqrt N$.
+      - >-
+        To divide the standard error by 4, multiply $N$ by $4^2$.
+    steps:
+      - math: '\frac{\operatorname{SE}_{\text{old}}}{\operatorname{SE}_{\text{new}}} = \frac{0.012}{0.003} = 4'
+        why: Find the factor by which the error must shrink.
+        check: {type: value, expr: '0.012/0.003', value: '4', tol: 0.000001}
+      - math: 'N_{\text{new}} = N_{\text{old}}\left(\frac{\operatorname{SE}_{\text{old}}}{\operatorname{SE}_{\text{new}}}\right)^2 = 2500 \times 16 = 40\,000'
+        why: Since $\operatorname{SE} \propto 1/\sqrt N$, the required $N$ grows with the square of the accuracy gain.
+        check: {type: value, expr: '2500*(Rational(12, 1000)/Rational(3, 1000))**2', value: '40000'}
+    answer: '$N = 40000$'
+    commonMistakes:
+      - >-
+        Multiplying $N$ by 4 (giving 10 000 runs), as if the error fell like $1/N$.
+    verify:
+      type: value
+      expr: '2500*(Rational(12, 1000)/Rational(3, 1000))**2'
+      value: '40000'
+
+  - id: probstats.monte-carlo.p02
+    difficulty: 1
+    statement: 'A SPICE Monte Carlo run of $5000$ virtual boards finds that $4700$ meet the output-offset specification. Estimate the yield and its standard error.'
+    hints:
+      - >-
+        Each board is a Bernoulli trial: pass or fail. The yield estimate is the sample proportion.
+      - >-
+        $\operatorname{SE}(\hat p) = \sqrt{\hat p(1 - \hat p)/N}$.
+    steps:
+      - math: '\hat p = \frac{4700}{5000} = 0.94'
+        why: The Monte Carlo estimate of a probability is the fraction of runs in which the event occurred.
+        check: {type: value, expr: 'Rational(4700, 5000)', value: '0.94'}
+      - math: '\operatorname{SE}(\hat p) = \sqrt{\frac{0.94 \times 0.06}{5000}} = 0.00336'
+        why: Binomial standard error of a proportion, with $\hat p$ in place of the unknown $p$.
+        check: {type: value, expr: 'sqrt(0.94*0.06/5000)', value: '0.00336', tol: 0.000005}
+    answer: '$\hat p = 0.94$, $\operatorname{SE} \approx 0.00336$ (about $0.34$ percentage points)'
+    commonMistakes:
+      - >-
+        Dividing by $N$ instead of $\sqrt N$, which gives a standard error 70 times too small.
+      - >-
+        Reporting the yield with no uncertainty at all.
+    verify:
+      type: multi
+      parts:
+        - {type: value, expr: 'Rational(4700, 5000)', value: '0.94'}
+        - {type: value, expr: 'sqrt(0.94*0.06/5000)', value: '0.00336', tol: 0.000005}
+
+  - id: probstats.monte-carlo.p03
+    difficulty: 1
+    statement: 'A $4.7\ \text{k}\Omega$ resistor has a $\pm5\%$ tolerance. For a Monte Carlo model you assume its value is uniformly distributed over the tolerance band. What standard deviation should the model use?'
+    hints:
+      - >-
+        A Uniform$(a, b)$ variable has variance $(b - a)^2/12$.
+      - >-
+        The band is $4700 \pm 235\ \Omega$, so its width is $470\ \Omega$ and $\sigma = 235/\sqrt3$.
+    steps:
+      - math: '\Delta R = 0.05 \times 4700 = 235\ \Omega'
+        why: The tolerance gives the half-width of the band.
+        check: {type: value, expr: '0.05*4700', value: '235', tol: 0.000001}
+      - math: '\sigma_R = \frac{b - a}{\sqrt{12}} = \frac{470}{\sqrt{12}} = \frac{235}{\sqrt3} = 135.7\ \Omega'
+        why: Uniform variance $(b - a)^2/12$; with half-width $h$ this is $h^2/3$.
+        check: {type: value, expr: '235/sqrt(3)', value: '135.7', tol: 0.05}
+    answer: '$\sigma_R \approx 135.7\ \Omega$'
+    commonMistakes:
+      - >-
+        Using $235\ \Omega$ itself as the SD, which overstates the spread by $\sqrt3$.
+      - >-
+        Using $235/3$, the rule for a normal part whose tolerance is a $3\sigma$ limit, when the model is uniform.
+    verify:
+      type: value
+      expr: '235/sqrt(3)'
+      value: '135.7'
+      tol: 0.05
+
+  - id: probstats.monte-carlo.p04
+    difficulty: 2
+    statement: 'You estimate $\theta = \displaystyle\int_0^2 x^3\,dx$ by Monte Carlo: draw $U_1, \dots, U_N \sim \text{Uniform}(0, 2)$ and average $g(U_i) = 2U_i^3$. (a) Show that $E[g(U)] = \theta$ and find $\theta$. (b) Find $\operatorname{Var}(g(U))$. (c) Find the standard error of the estimate for $N = 1000$.'
+    hints:
+      - >-
+        The density of $U$ is $1/2$ on $[0, 2]$, so $E[h(U)] = \frac12\int_0^2 h(x)\,dx$. Multiplying by the interval length $2$ turns the mean into the integral.
+      - >-
+        $E[g(U)^2] = \frac12\int_0^2 4x^6\,dx$; then subtract $\theta^2$.
+    steps:
+      - math: 'E[g(U)] = \int_0^2 2x^3 \cdot \tfrac12\,dx = \int_0^2 x^3\,dx = 4'
+        why: Expectation of a function of a continuous random variable, integrated against the uniform density $1/2$.
+        check: {type: definite, var: x, integrand: '2*x**3/2', lower: 0, upper: 2, value: '4'}
+      - math: 'E[g(U)^2] = \int_0^2 4x^6 \cdot \tfrac12\,dx = \frac{2 \cdot 2^7}{7} = \frac{256}{7}'
+        why: The second moment uses the same density, now with $g^2 = 4x^6$.
+        check: {type: definite, var: x, integrand: '(2*x**3)**2/2', lower: 0, upper: 2, value: '256/7'}
+      - math: '\operatorname{Var}(g(U)) = \frac{256}{7} - 4^2 = \frac{144}{7} \approx 20.57'
+        why: Shortcut formula $\operatorname{Var} = E[g^2] - (E[g])^2$.
+        check: {type: value, expr: 'Rational(256, 7) - 16', value: '144/7'}
+      - math: '\operatorname{SE} = \sqrt{\frac{144/7}{1000}} = 0.143'
+        why: The standard error of an average of $N$ independent copies is $\sigma_g/\sqrt N$.
+        check: {type: value, expr: 'sqrt(Rational(144, 7)/1000)', value: '0.143', tol: 0.0005}
+    answer: '(a) $\theta = 4$; (b) $144/7 \approx 20.57$; (c) $\operatorname{SE} \approx 0.143$'
+    commonMistakes:
+      - >-
+        Averaging $U_i^3$ without the factor $b - a = 2$, which estimates $\theta/2$.
+      - >-
+        Forgetting the density $1/2$ when computing $E[g(U)^2]$.
+    verify:
+      type: multi
+      parts:
+        - {type: definite, var: x, integrand: '2*x**3/2', lower: 0, upper: 2, value: '4'}
+        - {type: definite, var: x, integrand: '(2*x**3)**2/2 - 16/2', lower: 0, upper: 2, value: '144/7'}
+        - {type: value, expr: 'sqrt(Rational(144, 7)/1000)', value: '0.143', tol: 0.0005}
+
+  - id: probstats.monte-carlo.p05
+    difficulty: 2
+    statement: 'A divider has $V_{in} = 12$ V, $R_1 = 30\ \text{k}\Omega$ (top) and $R_2 = 10\ \text{k}\Omega$ (bottom), so $V_{out} = V_{in}R_2/(R_1 + R_2) = 3$ V nominally. Both resistors are $\pm1\%$ parts whose tolerance is a $3\sigma$ limit of a normal distribution, independent. Use linearized error propagation to find $\sigma_{V_{out}}$.'
+    hints:
+      - >-
+        Find the sensitivities $\partial V/\partial R_1$ and $\partial V/\partial R_2$ at the nominal values, then use $\sigma_V^2 \approx \sum (\partial V/\partial R_i)^2\sigma_i^2$.
+      - >-
+        $\sigma_1 = 300/3 = 100\ \Omega$ and $\sigma_2 = 100/3\ \Omega$; $\partial V/\partial R_1 = -V_{in}R_2/(R_1 + R_2)^2$.
+    steps:
+      - math: '\sigma_1 = \frac{0.01(30\,000)}{3} = 100\ \Omega,\qquad \sigma_2 = \frac{0.01(10\,000)}{3} = 33.3\ \Omega'
+        why: A $\pm t$ tolerance quoted as a $3\sigma$ limit gives $\sigma = t\,x_0/3$.
+        check: {type: value, expr: '0.01*10000/3', value: '33.3', tol: 0.05}
+      - math: '\frac{\partial V}{\partial R_1} = -\frac{V_{in}R_2}{(R_1 + R_2)^2} = -\frac{12(10^4)}{(4\times10^4)^2} = -7.5\times10^{-5}\ \text{V}/\Omega'
+        why: Quotient rule; increasing the top resistor lowers the output.
+        check: {type: derivative, var: R1, f: '12*10000/(R1 + 10000)', answer: '-7.5e-5', at: 30000}
+      - math: '\frac{\partial V}{\partial R_2} = \frac{V_{in}R_1}{(R_1 + R_2)^2} = \frac{12(3\times10^4)}{(4\times10^4)^2} = 2.25\times10^{-4}\ \text{V}/\Omega'
+        why: Quotient rule again; the bottom resistor is three times as influential per ohm here.
+        check: {type: derivative, var: R2, f: '12*R2/(30000 + R2)', answer: '2.25e-4', at: 10000}
+      - math: '\sigma_V = \sqrt{(7.5\times10^{-5} \cdot 100)^2 + (2.25\times10^{-4} \cdot 33.3)^2} = \sqrt{0.0075^2 + 0.0075^2} = 0.0106\ \text{V}'
+        why: Linearized propagation of error for independent inputs; the two contributions turn out equal.
+        check: {type: value, expr: 'sqrt((7.5e-5*100)**2 + (2.25e-4*100/3)**2)', value: '0.0106', tol: 0.00005}
+    answer: '$\sigma_{V_{out}} \approx 0.0106$ V $= 10.6$ mV'
+    commonMistakes:
+      - >-
+        Using the full tolerance ($300\ \Omega$, $100\ \Omega$) as the SD.
+      - >-
+        Adding the two contributions directly ($15$ mV) instead of in quadrature.
+    verify:
+      type: value
+      expr: 'sqrt((7.5e-5*100)**2 + (2.25e-4*100/3)**2)'
+      value: '0.0106'
+      tol: 0.00005
+
+  - id: probstats.monte-carlo.p06
+    difficulty: 2
+    statement: 'For the divider of the previous problem ($V_{in} = 12$ V, $R_1 = 30\ \text{k}\Omega$, $R_2 = 10\ \text{k}\Omega$, both $\pm1\%$), find (a) the exact worst-case maximum deviation of $V_{out}$ above $3$ V, and (b) the statistical $\pm3\sigma$ spread $3\sigma_V$ using $\sigma_V = 0.0075\sqrt2$ V. (c) By what factor does the worst-case bound exceed the statistical one?'
+    hints:
+      - >-
+        $V_{out}$ is largest when the bottom resistor is high and the top resistor is low.
+      - >-
+        Evaluate $12(10\,100)/(29\,700 + 10\,100)$ and subtract 3.
+    steps:
+      - math: 'V_{\max} = \frac{12(10\,100)}{29\,700 + 10\,100} = \frac{121\,200}{39\,800} = 3.0452\ \text{V}'
+        why: Worst case puts every part at the tolerance edge that pushes the output the same way.
+        check: {type: value, expr: '12*10100/(29700 + 10100)', value: '3.0452', tol: 0.00005}
+      - math: '\Delta V_{\text{wc}} = 0.0452\ \text{V}\quad(\text{linearized: } 7.5\times10^{-5}(300) + 2.25\times10^{-4}(100) = 0.045)'
+        why: The linearized worst case $\sum\lvert\partial f/\partial x_i\rvert\Delta x_i$ agrees closely because the tolerances are small.
+        check: {type: value, expr: '12*10100/(29700 + 10100) - 3', value: '0.0452', tol: 0.00005}
+      - math: '3\sigma_V = 3(0.0075\sqrt2) = 0.0318\ \text{V}'
+        why: Statistical (RSS) design budgets a $\pm3\sigma$ window, which covers 99.73% of boards if the output is normal.
+        check: {type: value, expr: '3*0.0075*sqrt(2)', value: '0.0318', tol: 0.00005}
+      - math: '\frac{0.0452}{0.0318} = 1.42'
+        why: With two equal contributions the worst case is $a + b$ while RSS is $\sqrt{a^2 + b^2}$, so the ratio is close to $\sqrt2$.
+        check: {type: value, expr: '(12*10100/(29700 + 10100) - 3)/(3*0.0075*sqrt(2))', value: '1.42', tol: 0.005}
+    answer: '(a) $0.0452$ V; (b) $0.0318$ V; (c) about $1.42$'
+    commonMistakes:
+      - >-
+        Raising both resistors together: that leaves the ratio almost unchanged and badly underestimates the worst case.
+      - >-
+        Treating the RSS $3\sigma$ figure as a guarantee; it covers most boards, not all.
+    verify:
+      type: multi
+      parts:
+        - {type: value, expr: '12*10100/(29700 + 10100) - 3', value: '0.0452', tol: 0.00005}
+        - {type: value, expr: '3*0.0075*sqrt(2)', value: '0.0318', tol: 0.00005}
+        - {type: value, expr: '(12*10100/(29700 + 10100) - 3)/(3*0.0075*sqrt(2))', value: '1.42', tol: 0.005}
+
+  - id: probstats.monte-carlo.p07
+    difficulty: 2
+    statement: 'In a dartboard simulation, $7860$ of $10\,000$ uniform points in the unit square fall inside the quarter circle $x^2 + y^2 \le 1$. Give the estimate $\hat\pi$, its standard error, and an approximate 95% confidence interval for $\pi$.'
+    hints:
+      - >-
+        The fraction inside estimates $p = \pi/4$, so $\hat\pi = 4\hat p$ and $\operatorname{SE}(\hat\pi) = 4\,\operatorname{SE}(\hat p)$.
+      - >-
+        $\operatorname{SE}(\hat p) = \sqrt{0.786(0.214)/10\,000}$; the 95% interval is $\hat\pi \pm 1.96\,\operatorname{SE}$.
+    steps:
+      - math: '\hat p = 0.786,\qquad \hat\pi = 4(0.786) = 3.144'
+        why: The area of the quarter circle is $\pi/4$, so the hit probability is $\pi/4$.
+        check: {type: value, expr: '4*Rational(7860, 10000)', value: '3.144'}
+      - math: '\operatorname{SE}(\hat\pi) = 4\sqrt{\frac{0.786 \times 0.214}{10\,000}} = 0.0164'
+        why: Scaling a random variable by 4 scales its SD by 4.
+        check: {type: value, expr: '4*sqrt(0.786*0.214/10000)', value: '0.0164', tol: 0.00005}
+      - math: '3.144 \pm 1.96(0.0164) = 3.144 \pm 0.032 = (3.112,\ 3.176)'
+        why: The CLT makes $\hat\pi$ approximately normal, so a 95% interval is the estimate plus or minus $1.96$ standard errors.
+        check: {type: value, expr: '3.144 - zinv(0.975)*4*sqrt(0.786*0.214/10000)', value: '3.112', tol: 0.0005}
+    answer: '$\hat\pi = 3.144$, $\operatorname{SE} \approx 0.0164$, 95% CI $\approx (3.112,\ 3.176)$'
+    commonMistakes:
+      - >-
+        Forgetting to multiply the standard error of $\hat p$ by 4.
+      - >-
+        Concluding the simulation is wrong because $3.144 \ne \pi$; the interval comfortably contains $\pi$.
+    verify:
+      type: multi
+      parts:
+        - {type: value, expr: '4*Rational(7860, 10000)', value: '3.144'}
+        - {type: value, expr: '4*sqrt(0.786*0.214/10000)', value: '0.0164', tol: 0.00005}
+        - {type: value, expr: '3.144 - zinv(0.975)*4*sqrt(0.786*0.214/10000)', value: '3.112', tol: 0.0005}
+        - {type: value, expr: '3.144 + zinv(0.975)*4*sqrt(0.786*0.214/10000)', value: '3.176', tol: 0.0005}
+
+  - id: probstats.monte-carlo.p08
+    difficulty: 2
+    statement: 'A power-supply design is expected to have a yield of about $90\%$. How many Monte Carlo runs are needed so that a 95% confidence interval for the yield has a margin of error of at most $\pm0.5$ percentage points?'
+    hints:
+      - >-
+        The margin of a proportion is $z_{0.025}\sqrt{p(1 - p)/N}$. Solve for $N$.
+      - >-
+        $N = z^2 p(1 - p)/E^2$ with $z = 1.960$, $p = 0.9$, $E = 0.005$; round up.
+    steps:
+      - math: 'E = z_{0.025}\sqrt{\frac{p(1 - p)}{N}} \;\Rightarrow\; N = \frac{z_{0.025}^2\,p(1 - p)}{E^2}'
+        why: Solve the margin-of-error formula for the sample size.
+      - math: 'N = \frac{1.960^2(0.9)(0.1)}{0.005^2} = \frac{3.8415 \times 0.09}{2.5\times10^{-5}} = 13\,829.3'
+        why: Substitute the planning value $p = 0.9$; the binomial variance $p(1 - p) = 0.09$ is smaller than the worst case $0.25$.
+        check: {type: value, expr: 'zinv(0.975)**2*0.09/0.005**2', value: '13829.3', tol: 0.5}
+      - math: 'N = 13\,830'
+        why: Round up, never down, so the margin is no larger than required.
+        check: {type: value, expr: 'ceiling(zinv(0.975)**2*0.09/0.005**2)', value: '13830'}
+    answer: '$N = 13830$'
+    commonMistakes:
+      - >-
+        Using $E = 0.5$ instead of $0.005$ (percentage points must be converted to a proportion).
+      - >-
+        Using $z = 1.645$, the one-sided value, for a two-sided 95% interval.
+    verify:
+      type: value
+      expr: 'ceiling(zinv(0.975)**2*0.09/0.005**2)'
+      value: '13830'
+
+  - id: probstats.monte-carlo.p09
+    difficulty: 3
+    statement: 'Two Monte Carlo estimators of $\theta = \int_0^1 x^2\,dx = 1/3$ use $U, V$ independent Uniform$(0, 1)$. **Sample mean**: average $g = U^2$. **Hit or miss**: average the indicator $H = 1$ if $V \le U^2$, else $0$. (a) Find $\operatorname{Var}(U^2)$. (b) Find $\operatorname{Var}(H)$. (c) For the same standard error, how many times as many runs does hit or miss need?'
+    hints:
+      - >-
+        Both estimators are unbiased. For $U^2$ compute $E[U^4] - (E[U^2])^2$ by integration. $H$ is Bernoulli with $p = P(V \le U^2) = 1/3$.
+      - >-
+        $E[U^4] = \int_0^1 x^4\,dx = 1/5$. A Bernoulli variance is $p(1 - p)$. The required $N$ is proportional to the per-run variance.
+    steps:
+      - math: 'E[U^4] = \int_0^1 x^4\,dx = \frac15'
+        why: Moment of a Uniform(0, 1) variable by integrating against density 1.
+        check: {type: definite, var: x, integrand: 'x**4', lower: 0, upper: 1, value: '1/5'}
+      - math: '\operatorname{Var}(U^2) = \frac15 - \left(\frac13\right)^2 = \frac{4}{45} \approx 0.0889'
+        why: Shortcut variance formula with $E[U^2] = 1/3$.
+        check: {type: value, expr: 'Rational(1, 5) - Rational(1, 9)', value: '4/45'}
+      - math: 'P(V \le U^2) = \int_0^1 x^2\,dx = \frac13,\qquad \operatorname{Var}(H) = \frac13\cdot\frac23 = \frac29 \approx 0.2222'
+        why: Conditioning on $U = x$, the hit probability is $x^2$; integrate over $x$. A Bernoulli($p$) variance is $p(1 - p)$.
+        check: {type: value, expr: 'Rational(1, 3)*Rational(2, 3)', value: '2/9'}
+      - math: '\frac{N_{\text{hit}}}{N_{\text{mean}}} = \frac{2/9}{4/45} = \frac{10}{4} = 2.5'
+        why: Equal standard errors $\sigma/\sqrt N$ require $N$ proportional to the variance.
+        check: {type: value, expr: 'Rational(2, 9)/Rational(4, 45)', value: '5/2'}
+    answer: '(a) $4/45$; (b) $2/9$; (c) $2.5$ times as many runs'
+    commonMistakes:
+      - >-
+        Thinking both methods are equally good because both are unbiased; unbiasedness says nothing about variance.
+      - >-
+        Using $E[U^2]^2 = 1/3$ instead of $1/9$.
+    verify:
+      type: multi
+      parts:
+        - {type: definite, var: x, integrand: 'x**4 - Rational(1, 9)', lower: 0, upper: 1, value: '4/45'}
+        - {type: value, expr: 'Rational(1, 3)*Rational(2, 3)', value: '2/9'}
+        - {type: value, expr: 'Rational(2, 9)/Rational(4, 45)', value: '5/2'}
+
+  - id: probstats.monte-carlo.p10
+    difficulty: 3
+    statement: 'A communications engineer estimates a bit error rate $p$ by simulating $N$ independent bits and counting errors, $\hat p = X/N$. (a) Show that the relative standard error $\operatorname{SE}(\hat p)/p$ equals $\sqrt{(1 - p)/(Np)}$, and solve for the $N$ that makes it equal to a target $r$. (b) Evaluate $N$ for $p = 10^{-4}$ and $r = 0.1$. (c) About how many errors will be observed in that run?'
+    hints:
+      - >-
+        $X \sim \text{Binomial}(N, p)$, so $\operatorname{Var}(\hat p) = p(1 - p)/N$. Divide the SD by $p$.
+      - >-
+        Setting $\sqrt{(1 - p)/(Np)} = r$ gives $N = (1 - p)/(p r^2)$; the expected count is $Np$.
+    steps:
+      - math: '\frac{\operatorname{SE}(\hat p)}{p} = \frac{\sqrt{p(1 - p)/N}}{p} = \sqrt{\frac{1 - p}{Np}}'
+        why: Binomial standard error of a proportion, divided by the quantity being estimated.
+        check: {type: equal, lhs: 'sqrt(p*(1 - p)/n)/p', rhs: 'sqrt((1 - p)/(n*p))', vars: [p, n], domain: [0.01, 0.9]}
+      - math: 'N = \frac{1 - p}{p\,r^2}'
+        why: Square both sides of $\sqrt{(1 - p)/(Np)} = r$ and solve for $N$.
+        check: {type: equal, lhs: 'sqrt((1 - p)/(((1 - p)/(p*r**2))*p))', rhs: 'r', vars: [p, r], domain: [0.01, 0.9]}
+      - math: 'N = \frac{1 - 10^{-4}}{10^{-4}(0.01)} = 999\,900 \approx 10^{6}'
+        why: Substitute; the factor $1 - p$ is essentially 1 for a small error rate.
+        check: {type: value, expr: '(1 - Rational(1, 10000))/(Rational(1, 10000)*Rational(1, 100))', value: '999900'}
+      - math: 'Np = 999\,900 \times 10^{-4} \approx 100\ \text{errors}'
+        why: For small $p$ the relative error is about $1/\sqrt{\text{number of errors}}$, so $\pm10\%$ needs about 100 observed errors.
+        check: {type: value, expr: '999900*Rational(1, 10000)', value: '99.99'}
+    answer: '(a) $N = (1 - p)/(p r^2)$; (b) $N = 999\,900$; (c) about $100$ errors'
+    commonMistakes:
+      - >-
+        Targeting an absolute standard error such as $0.001$, which is ten times larger than $p$ itself and says nothing useful.
+      - >-
+        Stopping a BER simulation after a fixed number of bits that shows only a handful of errors.
+    verify:
+      type: multi
+      parts:
+        - {type: equal, lhs: 'sqrt((1 - p)/(((1 - p)/(p*r**2))*p))', rhs: 'r', vars: [p, r], domain: [0.01, 0.9]}
+        - {type: value, expr: '(1 - Rational(1, 10000))/(Rational(1, 10000)*Rational(1, 100))', value: '999900'}
+        - {type: value, expr: '999900*Rational(1, 10000)', value: '99.99'}
+
+  - id: probstats.monte-carlo.p11
+    difficulty: 3
+    statement: 'A divider has $V_{in} = 5$ V and $R_1 = R_2 = 10\ \text{k}\Omega$, each uniformly distributed within $\pm2\%$, independent. The spec is $V_{out} = 2.5\ \text{V} \pm 1\%$ ($\pm25$ mV). To first order, $V_{out} - 2.5 = 1.25\times10^{-4}D$ with $D = \Delta R_2 - \Delta R_1$ in ohms. (a) Find the density of $D$ and the exact fraction of boards out of spec under this linear model. (b) Find the fraction a normal model with the linearized SD would predict. (c) Which would a Monte Carlo run of many boards agree with?'
+    hints:
+      - >-
+        $\Delta R_1$ and $\Delta R_2$ are Uniform$(-200, 200)$; the difference of two independent equal-width uniforms has a triangular density on $(-400, 400)$.
+      - >-
+        The spec edge is $25\text{ mV}/1.25\times10^{-4} = 200\ \Omega$. Integrate the triangle $f(d) = (400 - \lvert d\rvert)/400^2$ from 200 to 400 and double. For the normal model, $\sigma_D = \sqrt2 \cdot 200/\sqrt3$.
+    steps:
+      - math: 'f_D(d) = \frac{400 - \lvert d \rvert}{400^2},\quad \lvert d \rvert \le 400'
+        why: Convolution of two Uniform$(-200, 200)$ densities (height $1/400$ each) is a triangle of base 800 and peak $1/400$.
+        check: {type: definite, var: d, integrand: '(400 - d)/400**2', lower: 0, upper: 400, value: '1/2'}
+      - math: 'd_{\text{spec}} = \frac{0.025}{1.25\times10^{-4}} = 200\ \Omega'
+        why: Translate the voltage spec into the equivalent resistance difference using the sensitivity.
+        check: {type: value, expr: '0.025/1.25e-4', value: '200', tol: 0.000001}
+      - math: 'P(\lvert D \rvert > 200) = 2\int_{200}^{400}\frac{400 - d}{400^2}\,dd = 2 \cdot \frac{200^2/2}{160\,000} = 0.25'
+        why: Integrate the triangular density over both tails (symmetry doubles one tail).
+        check: {type: definite, var: d, integrand: '2*(400 - d)/400**2', lower: 200, upper: 400, value: '1/4'}
+      - math: '\sigma_D = \sqrt{2}\,\frac{200}{\sqrt3} = 163.3\ \Omega,\qquad 2\big(1 - \Phi(200/163.3)\big) = 2\big(1 - \Phi(1.225)\big) = 0.221'
+        why: Variances of independent inputs add; uniform half-width $h$ has SD $h/\sqrt3$. The normal model then gives a two-sided tail.
+        check: {type: value, expr: '2*(1 - zcdf(200/(sqrt(2)*200/sqrt(3))))', value: '0.221', tol: 0.0005}
+      - math: '\hat p_{\text{MC}} \approx 0.25'
+        why: Monte Carlo samples the true input distributions, so it reproduces the triangular shape and its fatter shoulders; the normal curve understates the failures by about 3 percentage points.
+        check: {type: value, expr: 'Rational(1, 4) - 2*(1 - zcdf(200/(sqrt(2)*200/sqrt(3))))', value: '0.029', tol: 0.0005}
+    answer: '(a) $0.25$ out of spec; (b) the normal model predicts $0.221$; (c) Monte Carlo agrees with $0.25$'
+    commonMistakes:
+      - >-
+        Assuming the output is normal because its SD was computed by the linear formula; with two uniform inputs the shape is triangular.
+      - >-
+        Using the $\pm2\%$ half-width as the SD of each resistor.
+    verify:
+      type: multi
+      parts:
+        - {type: definite, var: d, integrand: '2*(400 - d)/400**2', lower: 200, upper: 400, value: '1/4'}
+        - {type: value, expr: '2*(1 - zcdf(200/(sqrt(2)*200/sqrt(3))))', value: '0.221', tol: 0.0005}
+
+  - id: probstats.monte-carlo.p12
+    difficulty: 3
+    statement: 'An RC low-pass filter has $f_c = 1/(2\pi RC)$ with $R = 10\ \text{k}\Omega$ ($\pm1\%$) and $C = 10$ nF ($\pm10\%$), both normal with the tolerance as a $3\sigma$ limit, independent. (a) Find the nominal $f_c$ and its linearized SD. (b) Under a normal model, what fraction of filters fall outside $f_c \pm 100$ Hz? (c) How many Monte Carlo runs would estimate that fraction with a relative standard error of $10\%$?'
+    hints:
+      - >-
+        For a product of powers, the relative sensitivities are the exponents: $\partial \ln f_c/\partial \ln R = -1$ and likewise for $C$. So $(\sigma_f/f_c)^2 = (\sigma_R/R)^2 + (\sigma_C/C)^2$.
+      - >-
+        Relative SDs are $1\%/3$ and $10\%/3$. For (c) use $N = (1 - p)/(p r^2)$ with $r = 0.1$.
+    steps:
+      - math: 'f_c = \frac{1}{2\pi(10^4)(10^{-8})} = 1591.5\ \text{Hz}'
+        why: Evaluate the cutoff formula at the nominal values.
+        check: {type: value, expr: '1/(2*pi*1e4*1e-8)', value: '1591.5', tol: 0.05}
+      - math: '\frac{\partial f_c}{\partial R} = -\frac{f_c}{R} = -0.1592\ \text{Hz}/\Omega'
+        why: Differentiating $1/R$ gives $-1/R^2$, so the relative sensitivity is $-1$; the same holds for $C$.
+        check: {type: derivative, var: R, f: '1/(2*pi*R*1e-8)', answer: '-1/(2*pi)', at: 10000}
+      - math: '\frac{\sigma_f}{f_c} = \sqrt{\left(\tfrac{0.01}{3}\right)^2 + \left(\tfrac{0.10}{3}\right)^2} = 0.0335,\qquad \sigma_f = 53.3\ \text{Hz}'
+        why: Linearized propagation in relative form; the capacitor dominates, so a tighter resistor barely helps.
+        check: {type: value, expr: '(1/(2*pi*1e4*1e-8))*sqrt((0.01/3)**2 + (0.1/3)**2)', value: '53.3', tol: 0.05}
+      - math: 'p = 2\big(1 - \Phi(100/53.3)\big) = 2\big(1 - \Phi(1.876)\big) = 0.0607'
+        why: Two-sided normal tail beyond $\pm100$ Hz.
+        check: {type: value, expr: '2*(1 - zcdf(100/((1/(2*pi*1e4*1e-8))*sqrt((0.01/3)**2 + (0.1/3)**2))))', value: '0.0607', tol: 0.00005}
+      - math: 'N = \frac{1 - 0.0607}{0.0607(0.1)^2} = 1547.5 \;\Rightarrow\; N = 1548'
+        why: The relative standard error of a proportion is $\sqrt{(1 - p)/(Np)}$; round up.
+        check: {type: value, expr: 'ceiling((1 - 0.0607)/(0.0607*0.01))', value: '1548'}
+    answer: '(a) $f_c = 1591.5$ Hz, $\sigma_f \approx 53.3$ Hz; (b) $0.0607$; (c) about $1548$ runs'
+    commonMistakes:
+      - >-
+        Using $10\%$ as the SD of $C$ instead of $10\%/3$.
+      - >-
+        Adding the relative tolerances ($11\%$) instead of combining them in quadrature.
+      - >-
+        Computing only one tail of the out-of-spec region.
+    verify:
+      type: multi
+      parts:
+        - {type: value, expr: '(1/(2*pi*1e4*1e-8))*sqrt((0.01/3)**2 + (0.1/3)**2)', value: '53.3', tol: 0.05}
+        - {type: value, expr: '2*(1 - zcdf(100/((1/(2*pi*1e4*1e-8))*sqrt((0.01/3)**2 + (0.1/3)**2))))', value: '0.0607', tol: 0.00005}
+        - {type: value, expr: 'ceiling((1 - 0.0607)/(0.0607*0.01))', value: '1548'}

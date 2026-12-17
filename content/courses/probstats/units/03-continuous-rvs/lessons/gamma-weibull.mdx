@@ -1,8 +1,173 @@
 ---
 id: probstats.gamma-weibull
 title: Gamma and Weibull distributions and lifetime models
-status: planned
+status: ready
 prerequisites:
   - probstats.uniform-exponential
-estMinutes: 25
+estMinutes: 55
+description: Model the waiting time for the k-th event with the gamma (Erlang) distribution and component lifetimes with the Weibull, whose shape parameter decides whether the failure rate falls, stays flat or rises.
+flags: [important-ee]
+summary:
+  - label: Gamma function
+    tex: '\Gamma(k) = \int_0^\infty x^{k-1}e^{-x}\,dx,\quad \Gamma(k+1) = k\,\Gamma(k),\quad \Gamma(n) = (n-1)!,\quad \Gamma(\tfrac12) = \sqrt\pi'
+  - label: Gamma PDF (shape k, rate λ)
+    tex: 'f(x) = \frac{\lambda^k x^{k-1}e^{-\lambda x}}{\Gamma(k)},\ x > 0;\quad E[X] = \frac{k}{\lambda},\ \operatorname{Var}(X) = \frac{k}{\lambda^2}'
+  - label: Erlang CDF (integer k)
+    tex: 'P(X \le x) = 1 - \sum_{j=0}^{k-1} e^{-\lambda x}\frac{(\lambda x)^j}{j!}'
+  - label: Weibull CDF and reliability
+    tex: 'F(t) = 1 - e^{-(t/\eta)^k},\quad R(t) = e^{-(t/\eta)^k},\quad F(\eta) = 1 - e^{-1} \approx 0.632'
+  - label: Weibull hazard
+    tex: 'h(t) = \frac{f(t)}{R(t)} = \frac{k}{\eta}\left(\frac{t}{\eta}\right)^{k-1}'
+  - label: Weibull mean and variance
+    tex: 'E[T] = \eta\,\Gamma\!\left(1 + \tfrac1k\right),\quad \operatorname{Var}(T) = \eta^2\left[\Gamma\!\left(1 + \tfrac2k\right) - \Gamma\!\left(1 + \tfrac1k\right)^2\right]'
+  - label: Weibull percentile (B-life)
+    tex: 't_p = \eta\left[-\ln(1 - p)\right]^{1/k},\quad B_{10} = \eta(-\ln 0.9)^{1/k}'
 ---
+
+## The idea: two ways to stretch the exponential
+
+The exponential distribution answers "how long until the next event?" when events arrive at a constant rate and the past does not matter. Real engineering questions break that model in two different ways, and each break has its own distribution.
+
+**Wait for more than one event.** A system with two cold spares fails only when the third unit dies. A packet buffer overflows after the tenth arrival. The waiting time for the $k$-th event of a Poisson process is a sum of $k$ independent exponential gaps, and that sum has a **gamma** distribution (called **Erlang** when $k$ is a whole number, after the Danish telephone engineer who used it to size exchanges).
+
+<ContinuousDistribution family="gamma" />
+
+Set the shape to 1: you get the exponential. Raise it and the hump moves right and becomes more symmetric, because adding many independent gaps pushes the sum toward a normal shape. The widget uses the scale $\theta = 1/\lambda$, the mean length of one gap.
+
+**Let the failure rate change with age.** An exponential part never ages: a 10-year-old resistor is as good as new. Electrolytic capacitors dry out, LEDs dim, solder joints fatigue, so their risk of failing *rises* with age. Early in life, weak units with manufacturing defects fail first, so the risk *falls*. The **Weibull** distribution handles all three regimes with one shape parameter $k$.
+
+<ContinuousDistribution family="weibull" />
+
+Slide the shape: $k < 1$ piles probability near zero (infant mortality), $k = 1$ is the exponential, $k \approx 2$ to $4$ gives a hump that is typical of wear-out. The widget's scale slider is the characteristic life $\eta$ below.
+
+<Definition term="Gamma function">
+For $k > 0$, $\Gamma(k) = \int_0^\infty x^{k-1}e^{-x}\,dx$. Integration by parts gives $\Gamma(k + 1) = k\,\Gamma(k)$, and $\Gamma(1) = 1$, so $\Gamma(n) = (n - 1)!$ for whole numbers $n$. The substitution $x = u^2$ turns $\Gamma(\tfrac12)$ into the Gaussian integral, so $\Gamma(\tfrac12) = \sqrt\pi$.
+</Definition>
+
+The most useful consequence is the scaled integral (substitute $u = \lambda x$):
+$$\int_0^\infty x^{k-1}e^{-\lambda x}\,dx = \frac{\Gamma(k)}{\lambda^k}.$$
+It evaluates every gamma probability normalization and moment in one line.
+
+<Definition term="Gamma distribution">
+$X \sim \text{Gamma}(k, \lambda)$ with shape $k > 0$ and rate $\lambda > 0$ has PDF
+$$f(x) = \frac{\lambda^k x^{k-1} e^{-\lambda x}}{\Gamma(k)}, \qquad x > 0,$$
+with $E[X] = k/\lambda$, $\operatorname{Var}(X) = k/\lambda^2$ and MGF $M(t) = \left(\frac{\lambda}{\lambda - t}\right)^k$ for $t < \lambda$. With $k = 1$ it is the exponential; with $k = \nu/2$ and $\lambda = 1/2$ it is the chi-square with $\nu$ degrees of freedom.
+</Definition>
+
+<Theorem name="Sum of exponentials (Erlang)">
+If $X_1, \dots, X_k$ are independent $\text{Exp}(\lambda)$, then $T = X_1 + \cdots + X_k \sim \text{Gamma}(k, \lambda)$. Equivalently, $T$ is the time of the $k$-th event of a Poisson process with rate $\lambda$, and
+$$P(T > t) = P(\text{fewer than } k \text{ events in } [0, t]) = \sum_{j=0}^{k-1} e^{-\lambda t}\frac{(\lambda t)^j}{j!}.$$
+</Theorem>
+
+The MGF proof is one line: independent MGFs multiply, $\left(\frac{\lambda}{\lambda - t}\right)^k$. The counting proof is the one to remember, because it turns a gamma integral into a short Poisson sum. Differentiate that CDF and the terms telescope to the gamma PDF.
+
+<Definition term="Weibull distribution">
+A lifetime $T$ is Weibull with shape $k > 0$ and scale (characteristic life) $\eta > 0$ if
+$$R(t) = P(T > t) = e^{-(t/\eta)^k}, \qquad f(t) = \frac{k}{\eta}\left(\frac{t}{\eta}\right)^{k-1} e^{-(t/\eta)^k}, \qquad t \ge 0.$$
+Whatever $k$ is, $F(\eta) = 1 - e^{-1} \approx 0.632$: the characteristic life is the age by which 63.2% of the population has failed.
+</Definition>
+
+<Theorem name="Weibull hazard and the bathtub curve">
+The hazard rate (instantaneous failure rate of the survivors) is
+$$h(t) = \frac{f(t)}{R(t)} = \frac{k}{\eta}\left(\frac{t}{\eta}\right)^{k-1},$$
+which decreases for $k < 1$ (infant mortality), is constant for $k = 1$ (random failures, the exponential), and increases for $k > 1$ (wear-out). The **bathtub curve** of a product population is these three regimes in sequence: a falling early-failure segment, a flat useful-life floor, and a rising wear-out wall.
+</Theorem>
+
+<KeyIdea>Gamma adds up waiting times (the $k$-th event); Weibull bends the failure rate (shape $k$ below, at or above 1 means improving, memoryless or aging).</KeyIdea>
+
+## How to solve these
+
+1. **Identify the mechanism.** A sum of $k$ exponential stages or "time until the $k$-th event" means gamma. A single part's lifetime with an aging (or burn-in) failure rate means Weibull.
+2. **Fix the parametrization.** Write the rate $\lambda$ or scale $\theta = 1/\lambda$ for the gamma, and the shape $k$ and characteristic life $\eta$ for the Weibull. Tables, software and textbooks disagree here (Montgomery and Runger write the Weibull with $\beta$ and $\delta$); check that the mean comes out in the right units.
+3. **Probabilities.** Erlang: use the Poisson sum for $P(T > t)$. Weibull: $R(t) = e^{-(t/\eta)^k}$ directly; percentiles come from solving $F(t_p) = p$.
+4. **Moments.** Reduce every integral to $\int_0^\infty x^{a-1}e^{-\lambda x}dx = \Gamma(a)/\lambda^a$; for the Weibull, substitute $u = (t/\eta)^k$ first.
+5. **Conditional survival.** For a part that has already survived to age $s$: $P(T > s + t \mid T > s) = R(s + t)/R(s)$. Only the exponential gives $R(t)$ back.
+
+## Worked examples
+
+<WorkedExample title="A gamma integral without integration by parts (calculus)">
+Evaluate $\displaystyle\int_0^\infty x^3 e^{-2x}\,dx$, then use it to find $E[X^2]$ for $X \sim \text{Gamma}(2, 2)$.
+
+<Solution>
+With $a = 4$ and $\lambda = 2$ in $\int_0^\infty x^{a-1}e^{-\lambda x}dx = \Gamma(a)/\lambda^a$:
+$$\int_0^\infty x^3 e^{-2x}\,dx = \frac{\Gamma(4)}{2^4} = \frac{3!}{16} = \frac{3}{8} = 0.375.$$
+(Integration by parts three times gives the same, with much more writing.) The PDF of $\text{Gamma}(2, 2)$ is $f(x) = \frac{2^2 x e^{-2x}}{\Gamma(2)} = 4x e^{-2x}$, so
+$$E[X^2] = \int_0^\infty x^2 \cdot 4x e^{-2x}\,dx = 4 \cdot \frac38 = 1.5.$$
+Check with the formulas: $E[X] = k/\lambda = 1$, $\operatorname{Var}(X) = k/\lambda^2 = 0.5$, and $E[X^2] = 0.5 + 1^2 = 1.5$.
+</Solution>
+</WorkedExample>
+
+<WorkedExample title="Cold-standby power supplies (Erlang reliability)">
+A telecom shelf runs on one power supply with two cold spares; an ideal switch brings in a spare the instant the active unit fails, and spares do not age while idle. Each unit's lifetime is exponential with mean 2000 h. Find the mean system life and the probability the shelf is still powered at 5000 h.
+
+<Solution>
+The system life is the sum of three independent $\text{Exp}(\lambda)$ lifetimes with $\lambda = 1/2000$ per hour, so $T \sim \text{Gamma}(3, \lambda)$ and
+$$E[T] = \frac{3}{\lambda} = 6000 \text{ h}.$$
+The shelf survives to 5000 h exactly when fewer than 3 failures happen in 5000 h; the failure count is Poisson with mean $\lambda t = 2.5$:
+$$P(T > 5000) = e^{-2.5}\left(1 + 2.5 + \frac{2.5^2}{2}\right) = 6.625\,e^{-2.5} \approx 0.5438.$$
+A single supply would survive 5000 h with probability $e^{-2.5} \approx 0.082$. Note that $P(T > E[T])$ is not 0.5: the gamma is skewed right.
+</Solution>
+</WorkedExample>
+
+<WorkedExample title="Electrolytic capacitor wear-out (Weibull)">
+Field data for an electrolytic capacitor in a motor drive fit a Weibull lifetime with shape $k = 2.5$ and characteristic life $\eta = 12$ years. Find the probability that a capacitor lasts 5 years, the median and mean lifetimes, and compare the hazard at 5 and at 10 years.
+
+<Solution>
+$$R(5) = e^{-(5/12)^{2.5}} = e^{-0.1121} \approx 0.8940.$$
+Median: solve $R(t) = 0.5$, so $(t/12)^{2.5} = \ln 2$ and $t_{0.5} = 12(\ln 2)^{1/2.5} \approx 10.36$ years.
+
+Mean: $E[T] = 12\,\Gamma(1 + 1/2.5) = 12\,\Gamma(1.4) \approx 12(0.8873) \approx 10.65$ years.
+
+Hazard: $h(t) = \frac{2.5}{12}\left(\frac{t}{12}\right)^{1.5}$, so $h(5) \approx 0.056$ per year and $h(10) \approx 0.158$ per year. The ratio is $2^{1.5} \approx 2.83$: doubling the age nearly triples the failure rate. That is wear-out, and why drive makers schedule capacitor replacement instead of waiting for failures.
+</Solution>
+</WorkedExample>
+
+<WorkedExample title="The Weibull mean from the integral (calculus)">
+Show that a Weibull lifetime has $E[T] = \eta\,\Gamma(1 + 1/k)$.
+
+<Solution>
+$$E[T] = \int_0^\infty t \cdot \frac{k}{\eta}\left(\frac{t}{\eta}\right)^{k-1} e^{-(t/\eta)^k}\,dt.$$
+Substitute $u = (t/\eta)^k$, so $t = \eta u^{1/k}$ and $du = \frac{k}{\eta}\left(\frac{t}{\eta}\right)^{k-1}dt$. The whole density factor becomes $e^{-u}\,du$:
+$$E[T] = \int_0^\infty \eta\,u^{1/k} e^{-u}\,du = \eta\,\Gamma\!\left(1 + \frac1k\right).$$
+The same substitution gives $E[T^2] = \eta^2\Gamma(1 + 2/k)$, hence the variance in the summary. For $k = 1$ it gives $E[T] = \eta$ (exponential), and for $k = 2$ (the Rayleigh) $E[T] = \eta\sqrt\pi/2 \approx 0.886\,\eta$.
+</Solution>
+</WorkedExample>
+
+<WorkedExample title="B10 life of an LED luminaire">
+An LED driver board's lifetime is Weibull with $k = 1.8$ and $\eta = 60{,}000$ hours. Find the $B_{10}$ life, the age by which 10% of boards have failed.
+
+<Solution>
+Solve $F(t) = 0.1$: $e^{-(t/\eta)^k} = 0.9$, so $(t/\eta)^k = -\ln 0.9 = 0.10536$ and
+$$B_{10} = 60{,}000\,(0.10536)^{1/1.8} \approx 17{,}190 \text{ h}.$$
+Only about two years of continuous operation, even though the characteristic life is almost seven years. Warranties are set by low percentiles like $B_{10}$, not by the mean.
+</Solution>
+</WorkedExample>
+
+<Callout kind="ee" title="Where EE meets gamma and Weibull">
+- **Capacitors and LEDs.** Electrolytic capacitor and LED lumen-maintenance data are routinely fitted with Weibull models; datasheets quote $B_{10}$ or $B_{50}$ lives at rated temperature, and the rule of thumb that electrolytic life doubles for every 10 °C cooler is applied by rescaling $\eta$.
+- **Weibull plots.** Since $\ln[-\ln(1 - F)] = k\ln t - k\ln\eta$, failure data plotted on those axes fall on a line whose slope is the shape $k$. Reliability engineers read infant mortality ($k < 1$) versus wear-out ($k > 1$) straight off the slope, which decides between burn-in and preventive replacement.
+- **Dielectric breakdown.** Breakdown voltage of gate oxides and insulation is modelled as Weibull (a weakest-link chain of many small regions), which is why the Weibull appears in semiconductor qualification reports.
+- **Teletraffic and queues.** Erlang distributions model multi-stage service times and the time to fill a buffer, and they are the origin of the Erlang unit of telephone traffic.
+</Callout>
+
+<Callout kind="tip" title="Quick checks that catch most errors">
+- **63.2% at $\eta$.** For every Weibull, $F(\eta) = 0.632$. If your $\eta$ does not sit near the 63rd percentile of the data, the parametrization is mixed up.
+- **Mean is about $0.9\eta$.** For $1.5 \le k \le 4$, $\Gamma(1 + 1/k)$ stays between about 0.886 and 0.906, so the mean life is roughly $0.9\eta$. A computed mean far from that signals an error.
+- **Set $k = 1$.** Both distributions must collapse to the exponential: $\text{Gamma}(1, \lambda)$ and Weibull with $k = 1$, $\eta = 1/\lambda$.
+- **Erlang without integrating.** For whole-number $k$, never integrate the PDF to get a tail probability; write the Poisson sum of $k$ terms.
+</Callout>
+
+<Callout kind="warning">
+- Mixing up rate and scale: $\text{Gamma}(k, \lambda)$ has mean $k/\lambda$; with scale $\theta$ the mean is $k\theta$. Software (and the widget) often use $\theta$.
+- Writing $\Gamma(n) = n!$ instead of $(n - 1)!$.
+- Using $k$ terms up to $j = k$ in the Erlang sum; "fewer than $k$ events" stops at $j = k - 1$.
+- Treating the characteristic life $\eta$ as the mean or the median life. It is the 63.2th percentile.
+- Assuming a used part is "as good as new" when $k > 1$: conditional survival $R(s + t)/R(s)$ is smaller than $R(t)$ for a wear-out part.
+- Treating a sum of exponentials with *different* rates as gamma; the gamma needs equal rates.
+</Callout>
+
+## Further reading
+
+- NIST/SEMATECH e-Handbook of Statistical Methods, [8.1.6.2 Weibull](https://itl.nist.gov/div898/handbook/apr/section1/apr162.htm): the reliability form of the Weibull, its hazard, the special cases $k = 1$ and $k = 2$, and the notation variants used in industry.
+- Penn State STAT 414, [15.4 Gamma Distributions](https://online.stat.psu.edu/stat414/book/export/html/758): derivation of the gamma PDF as the waiting time for the $\alpha$-th Poisson event by differentiating the Poisson-sum CDF.
+- Penn State STAT 414, [Lesson 15: Exponential, Gamma and Chi-Square](https://online.stat.psu.edu/stat414/lesson/15): gamma properties, the MGF and the chi-square as a special case.

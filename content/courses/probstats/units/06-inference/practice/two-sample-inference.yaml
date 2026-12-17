@@ -1,0 +1,385 @@
+topic: probstats.two-sample-inference
+problems:
+  - id: probstats.two-sample-inference.p01
+    difficulty: 1
+    statement: 'Two heat-sink designs are compared by the case temperature of a regulator at full load. Design 1: $n_1 = 20$, $\bar x_1 = 62.4$ °C, known $\sigma_1 = 1.5$ °C. Design 2: $n_2 = 25$, $\bar x_2 = 60.9$ °C, known $\sigma_2 = 2.0$ °C. Find a 95% confidence interval for $\mu_1 - \mu_2$.'
+    hints:
+      - >-
+        Known standard deviations and independent samples: two-sample $z$ interval, $(\bar x_1 - \bar x_2) \pm z_{0.025}\sqrt{\sigma_1^2/n_1 + \sigma_2^2/n_2}$.
+      - >-
+        The variance pieces are $2.25/20 = 0.1125$ and $4/25 = 0.16$.
+    steps:
+      - math: '\bar x_1 - \bar x_2 = 62.4 - 60.9 = 1.5\ \text{°C}'
+        why: The point estimate of the difference.
+        check: {type: value, expr: '62.4 - 60.9', value: '1.5', tol: 0.0000001}
+      - math: 'SE = \sqrt{\frac{1.5^2}{20} + \frac{2.0^2}{25}} = \sqrt{0.2725} = 0.5220\ \text{°C}'
+        why: For independent samples the variances of the two means add.
+        check: {type: value, expr: 'sqrt(1.5**2/20 + 2.0**2/25)', value: '0.5220', tol: 0.00005}
+      - math: '1.5 \pm 1.960 \times 0.5220 = [0.477,\ 2.523]\ \text{°C}'
+        why: Margin is critical value times standard error. Zero is outside, so design 2 runs cooler.
+        check: {type: value, expr: '1.5 - zinv(0.975)*sqrt(1.5**2/20 + 2.0**2/25)', value: '0.477', tol: 0.0005}
+    answer: '$[0.477,\ 2.523]$ °C'
+    commonMistakes:
+      - >-
+        Adding the standard errors $1.5/\sqrt{20} + 2.0/\sqrt{25}$ instead of the variances.
+      - >-
+        Subtracting the variances because the means are subtracted.
+    verify:
+      type: multi
+      parts:
+        - {type: value, expr: '1.5 - zinv(0.975)*sqrt(1.5**2/20 + 2.0**2/25)', value: '0.477', tol: 0.0005}
+        - {type: value, expr: '1.5 + zinv(0.975)*sqrt(1.5**2/20 + 2.0**2/25)', value: '2.523', tol: 0.0005}
+
+  - id: probstats.two-sample-inference.p02
+    difficulty: 1
+    statement: 'Pull strengths of ball bonds from two wire suppliers: supplier X, $n_1 = 10$, $s_1 = 2.0$ g; supplier Y, $n_2 = 8$, $s_2 = 2.6$ g. Assuming equal population variances, compute the pooled variance $s_p^2$, the pooled standard deviation $s_p$, and the degrees of freedom.'
+    hints:
+      - >-
+        Weight each sample variance by its degrees of freedom $n_i - 1$.
+      - >-
+        $s_p^2 = \dfrac{9(4) + 7(6.76)}{16}$.
+    steps:
+      - math: 's_p^2 = \frac{(10 - 1)(2.0)^2 + (8 - 1)(2.6)^2}{10 + 8 - 2} = \frac{36 + 47.32}{16} = 5.2075'
+        why: The pooled variance is a degrees-of-freedom weighted average of the two sample variances.
+        check: {type: value, expr: '(9*2.0**2 + 7*2.6**2)/16', value: '5.2075', tol: 0.00005}
+      - math: 's_p = \sqrt{5.2075} = 2.282\ \text{g}'
+        why: Take the square root last; it lies between $s_1$ and $s_2$, as it must.
+        check: {type: value, expr: 'sqrt((9*2.0**2 + 7*2.6**2)/16)', value: '2.282', tol: 0.0005}
+      - math: '\nu = n_1 + n_2 - 2 = 16'
+        why: Two means were estimated from 18 observations.
+        check: {type: value, expr: '10 + 8 - 2', value: '16'}
+    answer: '$s_p^2 = 5.2075$, $s_p \approx 2.282$ g, $\nu = 16$'
+    commonMistakes:
+      - >-
+        Averaging the standard deviations, $(2.0 + 2.6)/2 = 2.3$, instead of pooling variances.
+      - >-
+        Weighting by $n_i$ instead of $n_i - 1$.
+    verify:
+      type: multi
+      parts:
+        - {type: value, expr: '(9*2.0**2 + 7*2.6**2)/16', value: '5.2075', tol: 0.00005}
+        - {type: value, expr: 'sqrt((9*2.0**2 + 7*2.6**2)/16)', value: '2.282', tol: 0.0005}
+        - {type: value, expr: '10 + 8 - 2', value: '16'}
+
+  - id: probstats.two-sample-inference.p03
+    difficulty: 1
+    statement: 'For the bond data of the previous problem ($n_1 = 10$, $s_1 = 2.0$; $n_2 = 8$, $s_2 = 2.6$), test $H_0: \sigma_1^2 = \sigma_2^2$ against a two-sided alternative at $\alpha = 0.05$. Put the larger variance in the numerator.'
+    hints:
+      - >-
+        $f_0 = s_Y^2/s_X^2$ with numerator degrees of freedom $8 - 1 = 7$ and denominator $10 - 1 = 9$.
+      - >-
+        With the larger variance on top, compare $f_0$ with the upper point $f_{0.025,\,7,\,9}$.
+    steps:
+      - math: 'f_0 = \frac{2.6^2}{2.0^2} = \frac{6.76}{4.00} = 1.690'
+        why: Ratio of sample variances; degrees of freedom follow the sample in the numerator (7) and the denominator (9).
+        check: {type: value, expr: '2.6**2/2.0**2', value: '1.690', tol: 0.0005}
+      - math: 'f_{0.025,\,7,\,9} = 4.197'
+        why: The upper critical value has lower-tail probability $0.975$ for a two-sided test.
+        check: {type: value, expr: 'finv(0.975, 7, 9)', value: '4.197', tol: 0.0005}
+      - math: '1.690 < 4.197 \;\Rightarrow\; \text{do not reject } H_0'
+        why: The observed ratio is well inside what equal variances produce with samples this small; pooling is defensible.
+    answer: '$f_0 = 1.690 < f_{0.025,7,9} = 4.197$: do not reject equal variances'
+    commonMistakes:
+      - >-
+        Swapping the degrees of freedom: $f_{0.025,\,9,\,7} = 4.823$ is a different number.
+      - >-
+        Using the ratio of standard deviations, $1.3$, as the $F$ statistic.
+    verify:
+      type: multi
+      parts:
+        - {type: value, expr: '2.6**2/2.0**2', value: '1.690', tol: 0.0005}
+        - {type: value, expr: 'finv(0.975, 7, 9)', value: '4.197', tol: 0.0005}
+
+  - id: probstats.two-sample-inference.p04
+    difficulty: 2
+    statement: 'The bond data have means $\bar x_1 = 24.6$ g (supplier X, $n_1 = 10$, $s_1 = 2.0$) and $\bar x_2 = 22.3$ g (supplier Y, $n_2 = 8$, $s_2 = 2.6$). Using the pooled $t$ test, test $H_0: \mu_1 = \mu_2$ against $H_1: \mu_1 \ne \mu_2$ at $\alpha = 0.05$. Give $t_0$ and the P-value.'
+    hints:
+      - >-
+        $s_p = 2.282$ g from before; the standard error is $s_p\sqrt{1/10 + 1/8}$.
+      - >-
+        Compare with $t_{0.025,\,16} = 2.120$.
+    steps:
+      - math: 'SE = 2.282\sqrt{\tfrac{1}{10} + \tfrac{1}{8}} = 2.282 \times 0.4743 = 1.0824\ \text{g}'
+        why: Under equal variances the standard error of $\bar X_1 - \bar X_2$ is $s_p\sqrt{1/n_1 + 1/n_2}$.
+        check: {type: value, expr: 'sqrt((9*4 + 7*6.76)/16)*sqrt(1/10 + 1/8)', value: '1.0824', tol: 0.00005}
+      - math: 't_0 = \frac{24.6 - 22.3}{1.0824} = 2.125'
+        why: Difference over its standard error; $\Delta_0 = 0$.
+        check: {type: value, expr: '2.3/(sqrt((9*4 + 7*6.76)/16)*sqrt(1/10 + 1/8))', value: '2.125', tol: 0.0005}
+      - math: 'p = 2\,P(T_{16} \ge 2.125) = 0.0495'
+        why: Two-sided P-value from the $t$ distribution with $n_1 + n_2 - 2 = 16$ degrees of freedom.
+        check: {type: value, expr: '2*(1 - tcdf(2.3/(sqrt((9*4 + 7*6.76)/16)*sqrt(1/10 + 1/8)), 16))', value: '0.0495', tol: 0.00005}
+    answer: '$t_0 \approx 2.125$, $p \approx 0.0495$ (just significant at 5%)'
+    commonMistakes:
+      - >-
+        Using $\sqrt{1/n_1 + 1/n_2}$ without the factor $s_p$, or $s_p^2$ in place of $s_p$.
+      - >-
+        Treating a P-value of $0.0495$ as strong evidence; it sits right on the boundary, and the effect size (about 2.3 g) is what matters for a supplier decision.
+    verify:
+      type: multi
+      parts:
+        - {type: value, expr: '2.3/(sqrt((9*4 + 7*6.76)/16)*sqrt(1/10 + 1/8))', value: '2.125', tol: 0.0005}
+        - {type: value, expr: '2*(1 - tcdf(2.3/(sqrt((9*4 + 7*6.76)/16)*sqrt(1/10 + 1/8)), 16))', value: '0.0495', tol: 0.00005}
+
+  - id: probstats.two-sample-inference.p05
+    difficulty: 2
+    statement: 'Settling time (µs) of two DAC buffer designs: design A, $n_1 = 15$, $\bar x_1 = 12.8$, $s_1 = 1.1$; design B, $n_2 = 9$, $\bar x_2 = 11.2$, $s_2 = 2.4$. Without assuming equal variances, find a 95% confidence interval for $\mu_A - \mu_B$.'
+    hints:
+      - >-
+        Welch: standard error $\sqrt{s_1^2/n_1 + s_2^2/n_2}$, degrees of freedom by Welch-Satterthwaite, rounded down.
+      - >-
+        The variance pieces are $1.21/15 = 0.08067$ and $5.76/9 = 0.6400$.
+    steps:
+      - math: 'SE = \sqrt{0.08067 + 0.6400} = 0.8489\ \mu\text{s}'
+        why: Unequal-variance standard error; each sample contributes its own variance.
+        check: {type: value, expr: 'sqrt(1.21/15 + 5.76/9)', value: '0.8489', tol: 0.00005}
+      - math: '\nu = \frac{(0.08067 + 0.6400)^2}{0.08067^2/14 + 0.6400^2/8} = 10.05 \;\to\; 10'
+        why: Welch-Satterthwaite; it is close to the smaller sample's $n - 1 = 8$ because sample B dominates the standard error.
+        check: {type: value, expr: '(1.21/15 + 5.76/9)**2/((1.21/15)**2/14 + (5.76/9)**2/8)', value: '10.05', tol: 0.005}
+      - math: 't_{0.025,\,10} = 2.228'
+        why: Two-sided 95% critical value with 10 degrees of freedom.
+        check: {type: value, expr: 'tinv(0.975, 10)', value: '2.228', tol: 0.0005}
+      - math: '1.6 \pm 2.228 \times 0.8489 = 1.6 \pm 1.892 = [-0.292,\ 3.492]\ \mu\text{s}'
+        why: The interval contains 0, so the data do not establish a difference in mean settling time.
+        check: {type: value, expr: '1.6 - tinv(0.975, 10)*sqrt(1.21/15 + 5.76/9)', value: '-0.292', tol: 0.0005}
+    answer: '$[-0.292,\ 3.492]\ \mu$s'
+    commonMistakes:
+      - >-
+        Using $n_1 + n_2 - 2 = 22$ degrees of freedom with the Welch standard error; that makes the interval too narrow.
+      - >-
+        Rounding $\nu$ up to 11 instead of down.
+    verify:
+      type: multi
+      parts:
+        - {type: value, expr: '1.6 - tinv(0.975, 10)*sqrt(1.21/15 + 5.76/9)', value: '-0.292', tol: 0.0005}
+        - {type: value, expr: '1.6 + tinv(0.975, 10)*sqrt(1.21/15 + 5.76/9)', value: '3.492', tol: 0.0005}
+
+  - id: probstats.two-sample-inference.p06
+    difficulty: 2
+    statement: 'Boot time (ms) of six boards before and after a bootloader update: before $412, 398, 430, 405, 421, 417$; after $401, 395, 418, 399, 409, 410$. Test whether the update reduces mean boot time at $\alpha = 0.05$.'
+    hints:
+      - >-
+        Same boards measured twice: paired $t$ on $d = \text{before} - \text{after}$, with $H_1: \mu_d > 0$.
+      - >-
+        The differences are $11, 3, 12, 6, 12, 7$.
+    steps:
+      - math: '\bar d = \frac{51}{6} = 8.5\ \text{ms}'
+        why: Mean of the paired differences.
+        check: {type: value, expr: '(11 + 3 + 12 + 6 + 12 + 7)/6', value: '8.5'}
+      - math: 's_d^2 = \frac{\sum (d_i - 8.5)^2}{5} = \frac{69.5}{5} = 13.9,\qquad s_d = 3.728\ \text{ms}'
+        why: Sample variance of the differences with $n - 1 = 5$ in the denominator.
+        check: {type: value, expr: 'sqrt(((11-8.5)**2 + (3-8.5)**2 + (12-8.5)**2 + (6-8.5)**2 + (12-8.5)**2 + (7-8.5)**2)/5)', value: '3.728', tol: 0.0005}
+      - math: 't_0 = \frac{8.5}{3.728/\sqrt 6} = 5.585'
+        why: One-sample $t$ on the differences.
+        check: {type: value, expr: '8.5/(sqrt(13.9)/sqrt(6))', value: '5.585', tol: 0.0005}
+      - math: 'p = P(T_5 \ge 5.585) = 0.0013 < 0.05'
+        why: Upper-tailed P-value with 5 degrees of freedom; reject $H_0$, the update shortens boot time.
+        check: {type: value, expr: '1 - tcdf(8.5/(sqrt(13.9)/sqrt(6)), 5)', value: '0.0013', tol: 0.00005}
+    answer: '$t_0 \approx 5.585$, $p \approx 0.0013$: the update reduces boot time'
+    commonMistakes:
+      - >-
+        Running a two-sample test on the two columns, which ignores the pairing and buries the effect under board-to-board spread.
+      - >-
+        Using $n_1 + n_2 - 2 = 10$ degrees of freedom; paired data have $n - 1 = 5$.
+    verify:
+      type: multi
+      parts:
+        - {type: value, expr: '8.5/(sqrt(13.9)/sqrt(6))', value: '5.585', tol: 0.0005}
+        - {type: value, expr: '1 - tcdf(8.5/(sqrt(13.9)/sqrt(6)), 5)', value: '0.0013', tol: 0.00005}
+
+  - id: probstats.two-sample-inference.p07
+    difficulty: 2
+    statement: 'Solder-joint inspection found 18 defective boards out of 300 on the day shift and 9 out of 320 on the night shift. Test $H_0: p_1 = p_2$ against a two-sided alternative at $\alpha = 0.05$.'
+    hints:
+      - >-
+        Under $H_0$ the two shifts share one defect rate; estimate it by pooling: $\hat p = (18 + 9)/(300 + 320)$.
+      - >-
+        $z_0 = (\hat p_1 - \hat p_2)/\sqrt{\hat p(1 - \hat p)(1/n_1 + 1/n_2)}$.
+    steps:
+      - math: '\hat p_1 = 0.0600,\quad \hat p_2 = 0.0281,\quad \hat p = \frac{27}{620} = 0.04355'
+        why: Sample proportions, and the pooled proportion used for the null standard error.
+        check: {type: value, expr: '27/620', value: '0.04355', tol: 0.000005}
+      - math: 'z_0 = \frac{0.0600 - 0.0281}{\sqrt{0.04355 \times 0.95645\,(1/300 + 1/320)}} = 1.943'
+        why: Two-proportion $z$ statistic with the pooled standard error.
+        check: {type: value, expr: '(18/300 - 9/320)/sqrt((27/620)*(1 - 27/620)*(1/300 + 1/320))', value: '1.943', tol: 0.0005}
+      - math: 'p = 2\,(1 - \Phi(1.943)) = 0.0520 > 0.05'
+        why: Two-sided P-value; do not reject at 5%, although the evidence is borderline.
+        check: {type: value, expr: '2*(1 - zcdf((18/300 - 9/320)/sqrt((27/620)*(1 - 27/620)*(1/300 + 1/320))))', value: '0.0520', tol: 0.00005}
+    answer: '$z_0 \approx 1.943$, $p \approx 0.0520$: not significant at 5%'
+    commonMistakes:
+      - >-
+        Using the unpooled standard error for the test; under $H_0$ there is one common $p$.
+      - >-
+        Concluding the shifts are equally good; failing to reject is not evidence of equality.
+    verify:
+      type: multi
+      parts:
+        - {type: value, expr: '(18/300 - 9/320)/sqrt((27/620)*(1 - 27/620)*(1/300 + 1/320))', value: '1.943', tol: 0.0005}
+        - {type: value, expr: '2*(1 - zcdf((18/300 - 9/320)/sqrt((27/620)*(1 - 27/620)*(1/300 + 1/320))))', value: '0.0520', tol: 0.00005}
+
+  - id: probstats.two-sample-inference.p08
+    difficulty: 2
+    statement: 'Over a test window router A dropped 46 of 1200 probe packets and router B dropped 28 of 1100. Find a 95% confidence interval for $p_A - p_B$.'
+    hints:
+      - >-
+        For an interval do not pool: $SE = \sqrt{\hat p_A(1 - \hat p_A)/n_A + \hat p_B(1 - \hat p_B)/n_B}$.
+      - >-
+        $\hat p_A = 0.03833$, $\hat p_B = 0.02545$.
+    steps:
+      - math: '\hat p_A - \hat p_B = 0.03833 - 0.02545 = 0.01288'
+        why: Point estimate of the difference in loss rates.
+        check: {type: value, expr: '46/1200 - 28/1100', value: '0.01288', tol: 0.000005}
+      - math: 'SE = \sqrt{\frac{0.03833(0.96167)}{1200} + \frac{0.02545(0.97455)}{1100}} = 0.007299'
+        why: Unpooled standard error, because an interval does not assume $p_A = p_B$.
+        check: {type: value, expr: 'sqrt((46/1200)*(1 - 46/1200)/1200 + (28/1100)*(1 - 28/1100)/1100)', value: '0.007299', tol: 0.0000005}
+      - math: '0.01288 \pm 1.960 \times 0.007299 = [-0.00143,\ 0.02718]'
+        why: The interval includes 0, so the data are consistent with equal loss rates, though A could be up to about 2.7 points worse.
+        check: {type: value, expr: '46/1200 - 28/1100 - zinv(0.975)*sqrt((46/1200)*(1 - 46/1200)/1200 + (28/1100)*(1 - 28/1100)/1100)', value: '-0.00143', tol: 0.000005}
+    answer: '$[-0.00143,\ 0.02718]$'
+    commonMistakes:
+      - >-
+        Using the pooled proportion in an interval.
+      - >-
+        Checking only that $n$ is large; check that each sample has at least about 10 losses and 10 deliveries (46 and 28 qualify).
+    verify:
+      type: multi
+      parts:
+        - {type: value, expr: '46/1200 - 28/1100 - zinv(0.975)*sqrt((46/1200)*(1 - 46/1200)/1200 + (28/1100)*(1 - 28/1100)/1100)', value: '-0.00143', tol: 0.000005}
+        - {type: value, expr: '46/1200 - 28/1100 + zinv(0.975)*sqrt((46/1200)*(1 - 46/1200)/1200 + (28/1100)*(1 - 28/1100)/1100)', value: '0.02718', tol: 0.000005}
+
+  - id: probstats.two-sample-inference.p09
+    difficulty: 3
+    statement: 'You have $N = 120$ current measurements to compare two power stages whose noise SDs are known: $\sigma_1 = 3$ mA and $\sigma_2 = 1$ mA. With $n_1 + n_2 = 120$, the variance of $\bar X_1 - \bar X_2$ is $V(n_1) = 9/n_1 + 1/(120 - n_1)$. (a) Find $V^{\prime}(n_1)$. (b) Find the allocation that minimizes $V$. (c) Compare $V$ there with an equal 60/60 split.'
+    hints:
+      - >-
+        Differentiate term by term, set $V^{\prime} = 0$ and take the root with $0 < n_1 < 120$.
+      - >-
+        $9/n_1^2 = 1/(120 - n_1)^2$ gives $3(120 - n_1) = n_1$.
+    steps:
+      - math: 'V^{\prime}(n_1) = -\frac{9}{n_1^2} + \frac{1}{(120 - n_1)^2}'
+        why: Power rule on both terms; the chain rule gives the $+$ sign on the second because $d(120 - n_1)/dn_1 = -1$.
+        check: {type: derivative, var: n1, f: '9/n1 + 1/(120 - n1)', answer: '-9/n1**2 + 1/(120 - n1)**2', domain: [10, 110]}
+      - math: '\frac{3}{n_1} = \frac{1}{120 - n_1} \;\Rightarrow\; n_1 = 90,\ n_2 = 30'
+        why: Take positive square roots (both sample sizes are positive); allocation is proportional to $\sigma$, here $3:1$.
+        check: {type: solve, var: n1, equation: '3*(120 - n1) = n1', solutions: [90]}
+      - math: 'V(90) = \frac{9}{90} + \frac{1}{30} = 0.1333'
+        why: Evaluate the minimized variance. $V^{\prime\prime} > 0$ confirms a minimum.
+        check: {type: value, expr: '9/90 + Rational(1, 30)', value: '0.1333', tol: 0.00005}
+      - math: 'V(60) = \frac{9}{60} + \frac{1}{60} = 0.1667'
+        why: The equal split wastes measurements on the quiet stage; optimal allocation cuts the variance by 20%.
+        check: {type: value, expr: 'Rational(10, 60)', value: '0.1667', tol: 0.00005}
+    answer: '(a) $V^{\prime} = -9/n_1^2 + 1/(120 - n_1)^2$, (b) $n_1 = 90$, $n_2 = 30$, (c) $0.1333$ vs $0.1667$'
+    commonMistakes:
+      - >-
+        Allocating in proportion to the variances ($9:1$, giving 108/12), which over-samples the noisy stage.
+      - >-
+        Missing the sign from the chain rule on $1/(120 - n_1)$.
+    verify:
+      type: multi
+      parts:
+        - {type: derivative, var: n1, f: '9/n1 + 1/(120 - n1)', answer: '-9/n1**2 + 1/(120 - n1)**2', domain: [10, 110]}
+        - {type: solve, var: n1, equation: '3*(120 - n1) = n1', solutions: [90]}
+        - {type: value, expr: '9/90 + Rational(1, 30)', value: '0.1333', tol: 0.00005}
+        - {type: value, expr: 'Rational(10, 60)', value: '0.1667', tol: 0.00005}
+
+  - id: probstats.two-sample-inference.p10
+    difficulty: 3
+    statement: 'Two readings $X_1, X_2$ are taken on each of $n$ sensors, before and after recalibration. Each reading has SD $\sigma$ and the two readings on the same sensor have correlation $\rho$. (a) Find $\operatorname{Var}(X_1 - X_2)$ in terms of $\sigma$ and $\rho$. (b) With $\sigma = 5$, $\rho = 0.9$, $n = 10$, compare the standard error of the mean difference for the paired design with that for two independent groups of 10 sensors each.'
+    hints:
+      - >-
+        $\operatorname{Var}(X_1 - X_2) = \operatorname{Var}X_1 + \operatorname{Var}X_2 - 2\operatorname{Cov}(X_1, X_2)$ and $\operatorname{Cov} = \rho\sigma^2$.
+      - >-
+        Paired: $SE = \sqrt{2\sigma^2(1 - \rho)/n}$. Independent: $SE = \sqrt{2\sigma^2/n}$.
+    steps:
+      - math: '\operatorname{Var}(X_1 - X_2) = \sigma^2 + \sigma^2 - 2\rho\sigma^2 = 2\sigma^2(1 - \rho)'
+        why: Variance of a difference includes minus twice the covariance.
+        check: {type: equal, lhs: 'sigma**2 + sigma**2 - 2*rho*sigma*sigma', rhs: '2*sigma**2*(1 - rho)', vars: [sigma, rho], domain: [0.1, 5]}
+      - math: 'SE_{\text{paired}} = \sqrt{\frac{2(25)(0.1)}{10}} = 0.7071'
+        why: The mean of $n$ independent differences has variance $\operatorname{Var}(D)/n$.
+        check: {type: value, expr: 'sqrt(2*25*0.1/10)', value: '0.7071', tol: 0.00005}
+      - math: 'SE_{\text{indep}} = \sqrt{\frac{25}{10} + \frac{25}{10}} = 2.236'
+        why: Independent groups have no covariance to subtract.
+        check: {type: value, expr: 'sqrt(25/10 + 25/10)', value: '2.236', tol: 0.0005}
+      - math: '\frac{2.236}{0.7071} = 3.162 = \frac{1}{\sqrt{1 - \rho}}'
+        why: Pairing shrinks the standard error by $\sqrt{1 - \rho}$; matching an unpaired design would need 10 times as many sensors per group.
+        check: {type: value, expr: '1/sqrt(1 - 0.9)', value: '3.162', tol: 0.0005}
+    answer: '(a) $2\sigma^2(1 - \rho)$, (b) $0.7071$ paired vs $2.236$ independent'
+    commonMistakes:
+      - >-
+        Writing $\operatorname{Var}(X_1 - X_2) = \operatorname{Var}X_1 - \operatorname{Var}X_2$.
+      - >-
+        Forgetting that the paired design uses half as many sensors (10 instead of 20) and is still more precise.
+    verify:
+      type: multi
+      parts:
+        - {type: equal, lhs: 'sigma**2 + sigma**2 - 2*rho*sigma*sigma', rhs: '2*sigma**2*(1 - rho)', vars: [sigma, rho], domain: [0.1, 5]}
+        - {type: value, expr: 'sqrt(2*25*0.1/10)', value: '0.7071', tol: 0.00005}
+        - {type: value, expr: 'sqrt(25/10 + 25/10)', value: '2.236', tol: 0.0005}
+
+  - id: probstats.two-sample-inference.p11
+    difficulty: 3
+    statement: 'Two crystal-oscillator suppliers are to be compared on mean frequency offset (ppm). Each population has $\sigma = 2$ ppm. Using a two-sided two-sample $z$ test at $\alpha = 0.05$ with equal group sizes, how many oscillators per supplier are needed for power $0.90$ against a true difference of $1$ ppm? Check your answer with Lehr''s rule.'
+    hints:
+      - >-
+        With $n$ per group the difference of means has variance $2\sigma^2/n$, so $n = (z_{\alpha/2} + z_\beta)^2 \cdot 2\sigma^2/\delta^2$.
+      - >-
+        $z_{0.025} = 1.960$, $z_{0.10} = 1.282$.
+    steps:
+      - math: 'n = \frac{(z_{0.025} + z_{0.10})^2 (\sigma_1^2 + \sigma_2^2)}{\delta^2} = \frac{(1.960 + 1.282)^2 \times 8}{1}'
+        why: The one-sample formula with the variance of a difference, $\sigma_1^2 + \sigma_2^2$, in place of $\sigma^2$.
+      - math: '= 10.51 \times 8 = 84.06'
+        why: Evaluate.
+        check: {type: value, expr: '(zinv(0.975) + zinv(0.90))**2*8', value: '84.06', tol: 0.005}
+      - math: 'n = 85\ \text{per supplier}'
+        why: Round up.
+        check: {type: value, expr: 'ceiling((zinv(0.975) + zinv(0.90))**2*8)', value: '85'}
+      - math: '\text{Lehr (80\% power): } 16/\Delta^2 = 16/0.5^2 = 64'
+        why: Lehr's rule is for 80% power; 90% power needs about $10.5/7.85 = 1.34$ times more, about 86. Consistent.
+        check: {type: value, expr: '16/0.5**2', value: '64'}
+    answer: '$n = 85$ per supplier'
+    commonMistakes:
+      - >-
+        Using $\sigma^2$ instead of $2\sigma^2$, which gives 43 per group and only about 63% power.
+      - >-
+        Computing a total of 85 and splitting it between the suppliers.
+    verify:
+      type: value
+      expr: 'ceiling((zinv(0.975) + zinv(0.90))**2*8)'
+      value: '85'
+
+  - id: probstats.two-sample-inference.p12
+    difficulty: 3
+    statement: 'Output ripple (mV) of a DC-DC module from two suppliers: A, $n_1 = 10$, $\bar x_1 = 31.5$, $s_1 = 4.2$; B, $n_2 = 12$, $\bar x_2 = 27.8$, $s_2 = 1.9$. (a) Test equal variances at $\alpha = 0.05$ and give the P-value. (b) Choose the appropriate test of equal means and give $t_0$, the degrees of freedom and the two-sided P-value.'
+    hints:
+      - >-
+        $f_0 = s_1^2/s_2^2$ with $(9, 11)$ degrees of freedom; the two-sided P-value is twice the upper tail.
+      - >-
+        If the variances differ, use Welch: pieces $17.64/10$ and $3.61/12$.
+    steps:
+      - math: 'f_0 = \frac{4.2^2}{1.9^2} = 4.886,\qquad f_{0.025,\,9,\,11} = 3.588'
+        why: $F$ statistic with the larger variance on top, compared with the upper 2.5% point.
+        check: {type: value, expr: '4.2**2/1.9**2', value: '4.886', tol: 0.0005}
+      - math: 'p = 2\,P(F_{9,11} \ge 4.886) = 0.0163'
+        why: Reject equal variances; the pooled $t$ is not appropriate.
+        check: {type: value, expr: '2*(1 - fcdf(4.2**2/1.9**2, 9, 11))', value: '0.0163', tol: 0.00005}
+      - math: 'SE = \sqrt{1.764 + 0.3008} = 1.4370,\qquad t_0 = \frac{3.7}{1.4370} = 2.575'
+        why: Welch standard error and statistic.
+        check: {type: value, expr: '3.7/sqrt(4.2**2/10 + 1.9**2/12)', value: '2.575', tol: 0.0005}
+      - math: '\nu = \frac{2.0648^2}{1.764^2/9 + 0.3008^2/11} = 12.04 \;\to\; 12'
+        why: Welch-Satterthwaite, rounded down; it is near $n_1 - 1 = 9$ because supplier A's noisy data dominate.
+        check: {type: value, expr: '(4.2**2/10 + 1.9**2/12)**2/((4.2**2/10)**2/9 + (1.9**2/12)**2/11)', value: '12.04', tol: 0.005}
+      - math: 'p = 2\,P(T_{12} \ge 2.575) = 0.0243'
+        why: Reject equal means at 5%; supplier A has both higher and more variable ripple.
+        check: {type: value, expr: '2*(1 - tcdf(3.7/sqrt(4.2**2/10 + 1.9**2/12), 12))', value: '0.0243', tol: 0.00005}
+    answer: '(a) $f_0 \approx 4.886$, $p \approx 0.0163$: variances differ; (b) Welch $t_0 \approx 2.575$, $\nu = 12$, $p \approx 0.0243$'
+    commonMistakes:
+      - >-
+        Pooling after the $F$ test has rejected equal variances.
+      - >-
+        Comparing $f_0$ with $f_{0.05,\,9,\,11}$ for a two-sided test; each tail gets $\alpha/2$.
+    verify:
+      type: multi
+      parts:
+        - {type: value, expr: '2*(1 - fcdf(4.2**2/1.9**2, 9, 11))', value: '0.0163', tol: 0.00005}
+        - {type: value, expr: '3.7/sqrt(4.2**2/10 + 1.9**2/12)', value: '2.575', tol: 0.0005}
+        - {type: value, expr: '(4.2**2/10 + 1.9**2/12)**2/((4.2**2/10)**2/9 + (1.9**2/12)**2/11)', value: '12.04', tol: 0.005}
+        - {type: value, expr: '2*(1 - tcdf(3.7/sqrt(4.2**2/10 + 1.9**2/12), 12))', value: '0.0243', tol: 0.00005}

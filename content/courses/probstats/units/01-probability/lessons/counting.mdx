@@ -1,8 +1,148 @@
 ---
 id: probstats.counting
 title: "Counting: permutations and combinations"
-status: planned
+status: ready
 prerequisites:
   - probstats.sample-spaces-events
-estMinutes: 25
+estMinutes: 45
+description: Count large sample spaces without listing them, using the multiplication rule, permutations, combinations and multinomial coefficients, with and without replacement.
+summary:
+  - label: Multiplication rule
+    tex: 'n_1 \cdot n_2 \cdots n_k \text{ ways for a } k\text{-step procedure}'
+  - label: Permutations (ordered, no repeats)
+    tex: 'P(n, k) = \frac{n!}{(n - k)!} = n(n-1)\cdots(n-k+1)'
+  - label: Combinations (unordered)
+    tex: '\binom{n}{k} = \frac{n!}{k!\,(n - k)!} = \frac{P(n,k)}{k!}'
+  - label: Multinomial coefficient
+    tex: '\binom{n}{n_1,\,n_2,\,\dots,\,n_r} = \frac{n!}{n_1!\,n_2!\cdots n_r!},\quad n_1 + \cdots + n_r = n'
+  - label: Ordered samples with replacement
+    tex: 'n^k'
+  - label: Sampling a lot without replacement
+    tex: 'P(x \text{ defective}) = \dfrac{\binom{D}{x}\binom{N - D}{k - x}}{\binom{N}{k}}'
 ---
+
+## The idea: count by building
+
+When every outcome is equally likely, a probability is a ratio of counts: favorable outcomes over total outcomes. The trouble is that real sample spaces are huge. There are about 14 million ways to fill a 6-of-49 lottery ticket and over two million ways to pull 5 chips from a tray of 50. Nobody lists those. Instead you count by imagining how an outcome is **built**, one decision at a time, and multiplying.
+
+<Theorem name="Multiplication rule">
+If a procedure has $k$ steps, step 1 can be done in $n_1$ ways, and for each of those step 2 can be done in $n_2$ ways, and so on, then the whole procedure can be done in $n_1 n_2 \cdots n_k$ ways.
+</Theorem>
+
+The choices at step 2 may depend on step 1 (which person is left, which chip is left); only the **number** of choices must not. Awarding gold, silver and bronze among 8 sensors in a benchmark: $8 \cdot 7 \cdot 6 = 336$ ways.
+
+<Definition term="Permutation">
+An ordered arrangement of $k$ distinct objects chosen from $n$. The number of them is
+$$P(n, k) = n(n-1)\cdots(n-k+1) = \frac{n!}{(n-k)!}.$$
+All $n$ objects in a row: $P(n, n) = n!$ (with $0! = 1$).
+</Definition>
+
+<Definition term="Combination">
+An unordered selection (a subset) of $k$ objects from $n$. Each subset can be ordered in $k!$ ways, so
+$$\binom{n}{k} = \frac{P(n, k)}{k!} = \frac{n!}{k!\,(n-k)!}.$$
+</Definition>
+
+<Theorem name="Multinomial coefficient">
+The number of ways to split $n$ distinct objects into labeled groups of sizes $n_1, \dots, n_r$ (with $n_1 + \cdots + n_r = n$), or equivalently the number of distinct arrangements of $n$ symbols with $n_1$ of type 1, ..., $n_r$ of type $r$, is
+$$\frac{n!}{n_1!\,n_2!\cdots n_r!}.$$
+With two groups this is $\binom{n}{k}$.
+</Theorem>
+
+<KeyIdea>Count ordered lists first with the multiplication rule, then divide by the number of orderings that describe the same outcome whenever order does not matter.</KeyIdea>
+
+## With and without replacement
+
+Drawing $k$ items from $n$:
+
+| | order matters | order does not matter |
+| --- | --- | --- |
+| without replacement | $P(n,k) = \frac{n!}{(n-k)!}$ | $\binom{n}{k}$ |
+| with replacement | $n^k$ | $\binom{n + k - 1}{k}$ |
+
+The last cell (multisets, "stars and bars") is rarely needed for probability, because unordered samples drawn with replacement are **not** equally likely. When you compute probabilities with replacement, count ordered samples, $n^k$.
+
+Inspecting a production lot is the classic engineering use. A lot has $N$ chips, $D$ of them defective, and you test $k$ without replacement. Choose which $x$ of the defectives appear and which $k - x$ good chips appear:
+$$P(x \text{ defective in the sample}) = \frac{\binom{D}{x}\binom{N - D}{k - x}}{\binom{N}{k}}.$$
+This is the **hypergeometric** probability, the basis of acceptance sampling.
+
+## How to solve these
+
+1. **Decide what one outcome is** and whether it is ordered (a list, a code, an assignment of jobs) or unordered (a hand, a sample, a committee).
+2. **Decide replacement**: can an item be chosen twice?
+3. **Build the outcome step by step** and multiply. For unordered outcomes, either divide by $k!$ or use $\binom{n}{k}$ directly.
+4. **For "at least" questions, count the complement** (at most one, none) and subtract.
+5. **Numerator and denominator must use the same model**: both ordered or both unordered.
+6. **Sanity check** on a tiny case you can list by hand.
+
+## Worked examples
+
+<WorkedExample title="Acceptance sampling a chip lot">
+A tray holds 40 chips, 5 of them defective. An inspector tests 4 chips chosen at random without replacement and rejects the tray if any tested chip is defective. Find the probability that the tray is accepted, and the probability that exactly one defective is found.
+
+<Solution>
+All $\binom{40}{4} = 91{,}390$ samples are equally likely.
+
+Accept means all 4 tested chips are good: $\binom{35}{4} = 52{,}360$ samples, so
+$$P(\text{accept}) = \frac{52{,}360}{91{,}390} \approx 0.573.$$
+Exactly one defective: choose it ($5$ ways) and three good chips ($\binom{35}{3} = 6545$ ways):
+$$P(X = 1) = \frac{5 \cdot 6545}{91{,}390} = \frac{32{,}725}{91{,}390} \approx 0.358.$$
+A plan that tests only 10% of the tray lets a tray with 12.5% defectives through more than half the time.
+</Solution>
+</WorkedExample>
+
+<WorkedExample title="A 6-of-45 lottery">
+A ticket picks 6 distinct numbers from 1 to 45, and 6 winning numbers are drawn. Find the probability of matching exactly 5.
+
+<Solution>
+There are $\binom{45}{6} = 8{,}145{,}060$ equally likely draws. To match exactly 5, the draw must contain 5 of your 6 numbers ($\binom65 = 6$ ways) and 1 of the 39 numbers you did not pick ($39$ ways):
+$$P = \frac{6 \cdot 39}{8{,}145{,}060} = \frac{234}{8{,}145{,}060} \approx 2.87 \times 10^{-5}.$$
+This is the same hypergeometric structure as the chip lot: "your numbers" play the role of the defectives.
+</Solution>
+</WorkedExample>
+
+<WorkedExample title="Multinomial: loading burn-in ovens">
+Fifteen distinct boards go into three burn-in ovens, A, B and C, with 5 boards each. How many loadings are there? If the 3 boards from one supplier are placed at random, what is the probability they all end up in oven A?
+
+<Solution>
+Choose oven A's five, then B's five from the rest; C gets the remainder:
+$$\binom{15}{5}\binom{10}{5} = 3003 \cdot 252 = 756{,}756 = \frac{15!}{5!\,5!\,5!}.$$
+For all three supplier boards in A, oven A needs those 3 plus 2 of the other 12, then B takes 5 of the remaining 10:
+$$\frac{\binom{12}{2}\binom{10}{5}}{756{,}756} = \frac{66 \cdot 252}{756{,}756} = \frac{16{,}632}{756{,}756} \approx 0.0220.$$
+Check by a sequential argument: $\frac{5}{15}\cdot\frac{4}{14}\cdot\frac{3}{13} = \frac{60}{2730} \approx 0.0220$.
+</Solution>
+</WorkedExample>
+
+<WorkedExample title="Counting meets calculus: arrival order">
+Three packets arrive at independent, uniformly random times in $[0, 1]$. Show that the probability they arrive in the order 1, 2, 3 is $\frac{1}{3!}$.
+
+<Solution>
+The sample space is the unit cube, volume 1. The event is $\{0 < x_1 < x_2 < x_3 < 1\}$:
+$$\int_0^1 \int_0^{x_3} \int_0^{x_2} dx_1\,dx_2\,dx_3 = \int_0^1 \int_0^{x_3} x_2\,dx_2\,dx_3 = \int_0^1 \frac{x_3^2}{2}\,dx_3 = \frac16.$$
+The counting argument agrees: the $3! = 6$ orderings are equally likely by symmetry, and they fill the cube (ties have zero volume). The same reasoning gives $\frac{1}{n!}$ for $n$ arrivals.
+</Solution>
+</WorkedExample>
+
+<Callout kind="ee" title="Counting in EE">
+- **Codes**: there are $2^n$ binary words of length $n$, and $\binom{n}{k}$ of them have weight $k$. A Hamming code corrects single errors because the $n + 1$ patterns "no error or one error" fit inside the $2^{n-k}$ syndromes.
+- **Acceptance sampling** (MIL-STD-105, ANSI Z1.4) chooses the sample size and acceptance number from hypergeometric and binomial counts like the one above.
+- **Collisions**: $k$ devices picking random channels out of $n$ collide with probability $1 - \frac{P(n,k)}{n^k}$, the birthday problem. It is also why hash and MAC-address collisions arrive much sooner than intuition suggests.
+- **Test coverage**: a block with 12 binary inputs has $2^{12} = 4096$ input patterns, which is why exhaustive testing quickly becomes impossible.
+</Callout>
+
+<Callout kind="tip" title="Ordered or unordered, but never both">
+Many counting problems can be done both ways. Count ordered draws in both the numerator and the denominator, or unordered in both, and you get the same probability. If the two methods disagree, one side mixes the models. In the oven example, the sequential product $\frac{5}{15}\cdot\frac4{14}\cdot\frac3{13}$ is the ordered version of the same answer. Also, $\binom{n}{k} = \binom{n}{n-k}$: pick whichever of "the ones you take" or "the ones you leave" is shorter to think about.
+</Callout>
+
+<Callout kind="warning">
+- Using $P(n, k)$ when order does not matter overcounts by a factor of $k!$.
+- Treating unordered samples with replacement (multisets) as equally likely; they are not. Use $n^k$ ordered samples instead.
+- Counting "at least one" directly by "choose one, then choose the rest freely" counts the same sample several times. Use the complement.
+- Mixing ordered counts in the numerator with unordered counts in the denominator.
+- Forgetting $0! = 1$, so $\binom{n}{0} = \binom{n}{n} = 1$.
+</Callout>
+
+## Further reading
+
+- J. Orloff and J. Bloom, [*Counting and Sets*, Class 1 reading](https://ocw.mit.edu/courses/18-05-introduction-to-probability-and-statistics-spring-2022/mit18_05_s22_class01-prep-b.pdf), MIT OCW 18.05: the rule of product, permutations versus combinations and the "guess first, then count" approach.
+- Penn State STAT 414, [Lesson 3: Counting Techniques](https://online.stat.psu.edu/stat414/Lesson03): the multiplication principle, permutations, combinations and distinguishable permutations, with sampling examples.
+- Penn State STAT 414, [Lesson 2: Properties of Probability](https://online.stat.psu.edu/stat414/Lesson02): where equally likely outcomes turn counts into probabilities.

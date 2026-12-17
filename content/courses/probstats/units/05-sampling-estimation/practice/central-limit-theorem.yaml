@@ -1,0 +1,361 @@
+topic: probstats.central-limit-theorem
+problems:
+  - id: probstats.central-limit-theorem.p01
+    difficulty: 1
+    statement: 'A pressure sensor''s readings have mean $50.0$ mV and standard deviation $12$ mV (the distribution of a single reading is not known). A logger averages $n = 36$ independent readings. Approximate the probability that the average exceeds $53$ mV.'
+    hints:
+      - >-
+        The question is about a sample mean, so its standard deviation is $\sigma/\sqrt n$, not $\sigma$.
+      - >-
+        $\sigma_{\bar X} = 12/\sqrt{36} = 2$ mV; standardize $53$.
+    steps:
+      - math: '\sigma_{\bar X} = \frac{\sigma}{\sqrt n} = \frac{12}{\sqrt{36}} = 2\ \text{mV}'
+        why: The standard error of a mean of $n$ independent readings; variance divides by $n$, so the SD divides by $\sqrt n$.
+        check: {type: value, expr: '12/sqrt(36)', value: '2'}
+      - math: 'z = \frac{53 - 50}{2} = 1.5'
+        why: Standardize with the CLT; the population shape does not matter because $n = 36$ is reasonably large.
+        check: {type: value, expr: '(53 - 50)/(12/sqrt(36))', value: '1.5'}
+      - math: 'P(\bar X > 53) \approx 1 - \Phi(1.5) = 0.0668'
+        why: Upper tail of the standard normal.
+        check: {type: value, expr: '1 - zcdf(1.5)', value: '0.0668', tol: 0.00005}
+    answer: '$P(\bar X > 53) \approx 0.0668$'
+    commonMistakes:
+      - >-
+        Using $\sigma = 12$ instead of $\sigma/\sqrt n = 2$, which gives $z = 0.25$ and a probability of about $0.40$.
+      - >-
+        Refusing to answer because the population is not normal; the CLT covers the mean of 36 readings.
+    verify: {type: value, expr: '1 - zcdf((53 - 50)/(12/sqrt(36)))', value: '0.0668', tol: 0.00005}
+
+  - id: probstats.central-limit-theorem.p02
+    difficulty: 1
+    statement: 'Packet sizes on a link are independent with mean $800$ bytes and standard deviation $300$ bytes. A buffer collects $50$ packets. Approximate the probability that the total exceeds $42\,000$ bytes.'
+    hints:
+      - >-
+        This is a sum, so its mean is $n\mu$ and its SD is $\sigma\sqrt n$.
+      - >-
+        Mean $40\,000$ bytes, SD $300\sqrt{50} \approx 2121$ bytes.
+    steps:
+      - math: 'E[S] = 50 \times 800 = 40\,000,\qquad \sigma_S = 300\sqrt{50} = 2121.3'
+        why: Means add; variances of independent terms add, so the SD of the sum grows like $\sqrt n$.
+        check: {type: value, expr: '300*sqrt(50)', value: '2121.3', tol: 0.05}
+      - math: 'z = \frac{42\,000 - 40\,000}{2121.3} = 0.943'
+        why: Standardize the boundary.
+        check: {type: value, expr: '2000/(300*sqrt(50))', value: '0.943', tol: 0.0005}
+      - math: 'P(S > 42\,000) \approx 1 - \Phi(0.943) = 0.173'
+        why: CLT for a sum of 50 iid terms.
+        check: {type: value, expr: '1 - zcdf(2000/(300*sqrt(50)))', value: '0.173', tol: 0.0005}
+    answer: '$P(S > 42\,000) \approx 0.173$'
+    commonMistakes:
+      - >-
+        Using $50 \times 300 = 15\,000$ as the SD of the total (adding standard deviations instead of variances).
+      - >-
+        Using $300/\sqrt{50}$, the SD of the mean, for a question about the total.
+    verify: {type: value, expr: '1 - zcdf(2000/(300*sqrt(50)))', value: '0.173', tol: 0.0005}
+
+  - id: probstats.central-limit-theorem.p03
+    difficulty: 1
+    statement: 'A fair six-sided die is rolled $60$ times. Use the CLT with a continuity correction to approximate the probability that the total of the faces is at least $225$.'
+    hints:
+      - >-
+        Find the mean and variance of one roll from its pmf, then scale up to 60 rolls.
+      - >-
+        One roll has $\mu = 3.5$ and $\sigma^2 = 35/12$. The total is an integer, so $S \ge 225$ becomes $S > 224.5$.
+    steps:
+      - math: '\sigma^2 = \frac{1^2 + \cdots + 6^2}{6} - 3.5^2 = \frac{91}{6} - \frac{49}{4} = \frac{35}{12}'
+        why: Variance from $E[X^2] - (E[X])^2$ for a discrete uniform on $1, \dots, 6$.
+        check: {type: value, expr: 'Rational(91, 6) - Rational(49, 4)', value: '35/12'}
+      - math: 'E[S] = 60(3.5) = 210,\qquad \sigma_S = \sqrt{60 \cdot \tfrac{35}{12}} = \sqrt{175} = 13.229'
+        why: Mean and variance of a sum of independent rolls.
+        check: {type: value, expr: 'sqrt(60*Rational(35, 12))', value: '13.229', tol: 0.0005}
+      - math: 'P(S \ge 225) = P(S > 224.5) \approx 1 - \Phi\!\left(\frac{14.5}{13.229}\right) = 1 - \Phi(1.096) = 0.137'
+        why: Continuity correction for an integer-valued sum, then the CLT.
+        check: {type: value, expr: '1 - zcdf(14.5/sqrt(175))', value: '0.137', tol: 0.0005}
+    answer: '$P(S \ge 225) \approx 0.137$'
+    commonMistakes:
+      - >-
+        Standardizing 225 without the continuity correction, which gives about $0.129$.
+      - >-
+        Taking the variance of one roll to be $3.5$ or $\tfrac{6^2 - 1}{12}$ applied to the wrong range; for faces $1$ to $6$ it is $35/12$.
+    verify: {type: value, expr: '1 - zcdf((224.5 - 210)/sqrt(60*Rational(35, 12)))', value: '0.137', tol: 0.0005}
+
+  - id: probstats.central-limit-theorem.p04
+    difficulty: 2
+    statement: 'The timing error of one clock edge (in ns) has the triangular density $f(x) = 1 - \lvert x\rvert$ for $-1 \le x \le 1$. Over $60$ independent edges the errors accumulate. Find the variance of one error by integration and approximate the probability that the accumulated error exceeds $5$ ns in magnitude.'
+    hints:
+      - >-
+        The density is symmetric, so the mean is 0 and the variance is $E[X^2] = 2\int_0^1 x^2(1 - x)\,dx$.
+      - >-
+        The variance is $1/6$, so the total of 60 errors has variance $10$.
+    steps:
+      - math: 'E[X] = 0,\qquad \sigma^2 = 2\int_0^1 x^2(1 - x)\,dx = 2\left(\tfrac13 - \tfrac14\right) = \tfrac16\ \text{ns}^2'
+        why: Variance as the integral of $x^2$ against the density; symmetry doubles the integral over $[0, 1]$.
+        check: {type: definite, var: x, integrand: '2*x**2*(1 - x)', lower: 0, upper: 1, value: '1/6'}
+      - math: '\operatorname{Var}(T) = 60 \cdot \tfrac16 = 10,\qquad \sigma_T = \sqrt{10} = 3.162\ \text{ns}'
+        why: Variances of independent errors add.
+        check: {type: value, expr: 'sqrt(60/6)', value: '3.162', tol: 0.0005}
+      - math: 'P(\lvert T\rvert > 5) \approx 2\left[1 - \Phi\!\left(\tfrac{5}{3.162}\right)\right] = 2\left[1 - \Phi(1.581)\right] = 0.114'
+        why: CLT plus symmetry of the normal curve; a symmetric bounded population converges quickly.
+        check: {type: value, expr: '2*(1 - zcdf(5/sqrt(10)))', value: '0.114', tol: 0.0005}
+    answer: '$\sigma^2 = 1/6$ ns$^2$; $P(\lvert T\rvert > 5) \approx 0.114$'
+    commonMistakes:
+      - >-
+        Integrating $x^2(1 - x)$ only over $[0, 1]$ and forgetting the left half of the triangle, which halves the variance.
+      - >-
+        Using the one-sided tail $1 - \Phi(1.581) = 0.057$ for a question about the magnitude.
+    verify:
+      type: multi
+      parts:
+        - {type: definite, var: x, integrand: '2*x**2*(1 - x)', lower: 0, upper: 1, value: '1/6'}
+        - {type: value, expr: '2*(1 - zcdf(5/sqrt(60*Integral(2*x**2*(1 - x), (x, 0, 1)))))', value: '0.114', tol: 0.0005}
+
+  - id: probstats.central-limit-theorem.p05
+    difficulty: 2
+    statement: 'A remote beacon runs on one lamp at a time; when a lamp fails it is replaced at once from a stock of $25$ lamps. Lamp lifetimes are independent exponential with MGF $M(t) = \dfrac{1}{1 - 200t}$ ($t$ in 1/hours). Use the MGF to find the mean and variance of one lifetime, then approximate the probability that the stock lasts more than $5500$ hours.'
+    hints:
+      - >-
+        $E[X] = M'(0)$ and $E[X^2] = M^{\prime\prime}(0)$; then the total of 25 lifetimes is approximately normal.
+      - >-
+        $M'(t) = 200(1 - 200t)^{-2}$ and $M^{\prime\prime}(t) = 80\,000(1 - 200t)^{-3}$.
+    steps:
+      - math: 'E[X] = M''(0) = 200\ \text{h}'
+        why: The first derivative of the MGF at 0 is the mean.
+        check: {type: derivative, var: t, f: '1/(1 - 200*t)', answer: '200', at: 0}
+      - math: 'E[X^2] = M^{\prime\prime}(0) = 80\,000,\qquad \sigma^2 = 80\,000 - 200^2 = 40\,000,\quad \sigma = 200\ \text{h}'
+        why: Second moment from the second derivative; variance is $E[X^2] - (E[X])^2$.
+        check: {type: derivative, var: t, f: '1/(1 - 200*t)', answer: '80000', at: 0, order: 2}
+      - math: 'E[S] = 25(200) = 5000,\qquad \sigma_S = 200\sqrt{25} = 1000\ \text{h}'
+        why: Total lifetime of the stock is the sum of 25 independent lifetimes.
+        check: {type: value, expr: 'sqrt(25*40000)', value: '1000'}
+      - math: 'P(S > 5500) \approx 1 - \Phi(0.5) = 0.309'
+        why: CLT; with $n = 25$ skewed terms this is a center-region probability, where the approximation is good.
+        check: {type: value, expr: '1 - zcdf(500/1000)', value: '0.309', tol: 0.0005}
+    answer: '$E[X] = 200$ h, $\sigma = 200$ h; $P(S > 5500) \approx 0.309$'
+    commonMistakes:
+      - >-
+        Taking $M^{\prime\prime}(0) = 80\,000$ as the variance; it is $E[X^2]$, and the squared mean must be subtracted.
+      - >-
+        Using $25 \times 200 = 5000$ h as the SD of the total.
+    verify:
+      type: multi
+      parts:
+        - {type: derivative, var: t, f: '1/(1 - 200*t)', answer: '200', at: 0}
+        - {type: value, expr: '1 - zcdf((5500 - 5000)/sqrt(25*(80000 - 200**2)))', value: '0.309', tol: 0.0005}
+
+  - id: probstats.central-limit-theorem.p06
+    difficulty: 2
+    statement: 'A wafer yields $400$ chips; each is defective independently with probability $0.05$. Approximate $P(\text{at most } 25 \text{ defective})$ with the normal approximation and a continuity correction, and compare with the exact binomial value $0.8935$.'
+    hints:
+      - >-
+        A binomial count is a sum of 400 Bernoulli indicators, so the CLT applies with $\mu = np$, $\sigma^2 = np(1 - p)$.
+      - >-
+        $np = 20$, $np(1 - p) = 19$; use the boundary $25.5$.
+    steps:
+      - math: 'np = 20,\quad np(1 - p) = 19 \ge 5\ \checkmark,\qquad \sigma = \sqrt{19} = 4.359'
+        why: Each indicator has mean $p$ and variance $p(1 - p)$; check $np \ge 5$ and $n(1 - p) \ge 5$.
+        check: {type: value, expr: 'sqrt(400*0.05*0.95)', value: '4.359', tol: 0.0005}
+      - math: 'P(X \le 25) = P(X < 25.5) \approx \Phi\!\left(\frac{25.5 - 20}{4.359}\right) = \Phi(1.262) = 0.896'
+        why: Continuity correction moves the boundary half a unit outward to include the bar at 25.
+        check: {type: value, expr: 'zcdf(5.5/sqrt(19))', value: '0.896', tol: 0.0005}
+      - math: '\text{exact: } \sum_{k=0}^{25}\binom{400}{k}0.05^k\,0.95^{400-k} = 0.8935'
+        why: The exact binomial CDF; the CLT value is off by about $0.003$ because the binomial with $p = 0.05$ is still a little right-skewed.
+        check: {type: value, expr: 'binomcdf(25, 400, 0.05)', value: '0.8935', tol: 0.00005}
+    answer: '$P(X \le 25) \approx 0.896$'
+    commonMistakes:
+      - >-
+        Standardizing 25 instead of 25.5, which gives $\Phi(1.147) \approx 0.874$, a much worse approximation.
+      - >-
+        Using $\sigma = \sqrt{np} = \sqrt{20}$ (the Poisson variance) instead of $\sqrt{np(1 - p)}$.
+    verify: {type: value, expr: 'zcdf((25.5 - 20)/sqrt(400*0.05*0.95))', value: '0.896', tol: 0.0005}
+
+  - id: probstats.central-limit-theorem.p07
+    difficulty: 2
+    statement: 'A DC voltage is measured with additive noise of standard deviation $2.4$ mV (not necessarily Gaussian). How many independent readings must be averaged so that the average is within $0.5$ mV of the true value with probability at least $0.95$?'
+    hints:
+      - >-
+        Require $z_{0.975}\,\sigma/\sqrt n \le 0.5$ and solve for $n$.
+      - >-
+        $n \ge (1.96 \times 2.4 / 0.5)^2$; round up.
+    steps:
+      - math: 'P\!\left(\lvert \bar X - \mu\rvert < 0.5\right) \approx 2\Phi\!\left(\frac{0.5\sqrt n}{2.4}\right) - 1 \ge 0.95 \iff \frac{0.5\sqrt n}{2.4} \ge z_{0.975} = 1.960'
+        why: CLT for the mean, then the two-sided 95% normal quantile.
+        check: {type: value, expr: 'zinv(0.975)', value: '1.960', tol: 0.0005}
+      - math: 'n \ge \left(\frac{1.960 \times 2.4}{0.5}\right)^2 = 88.5'
+        why: Square both sides; the needed $n$ grows with the square of the precision demanded.
+        check: {type: value, expr: '(zinv(0.975)*2.4/0.5)**2', value: '88.5', tol: 0.05}
+      - math: 'n = 89'
+        why: Round up, never down, so the requirement is still met.
+        check: {type: value, expr: 'ceiling((zinv(0.975)*2.4/0.5)**2)', value: '89'}
+    answer: '$n = 89$'
+    commonMistakes:
+      - >-
+        Rounding $88.5$ down to $88$, which falls just short of $0.95$.
+      - >-
+        Forgetting to square: $1.96 \times 2.4/0.5 = 9.4$ is $\sqrt n$, not $n$.
+    verify: {type: value, expr: 'ceiling((zinv(0.975)*2.4/0.5)**2)', value: '89'}
+
+  - id: probstats.central-limit-theorem.p08
+    difficulty: 2
+    statement: 'A packet crosses $n$ router hops; the queueing delay at each hop is independent and uniform on $[0, a]$ ms. Derive, by integrating the uniform density, the mean and variance of one delay, and find (as a formula in $n$ and $a$) the CLT latency budget $L$ that the total delay exceeds with probability only $0.025$.'
+    hints:
+      - >-
+        $E[D] = \int_0^a x\,\tfrac1a\,dx$ and $E[D^2] = \int_0^a x^2\,\tfrac1a\,dx$. Then $L = n\mu + z_{0.975}\,\sigma\sqrt n$.
+      - >-
+        $\mu = a/2$, $E[D^2] = a^2/3$, so $\sigma^2 = a^2/12$.
+    steps:
+      - math: '\mu = \int_0^a \frac{x}{a}\,dx = \frac a2'
+        why: Mean of a continuous variable is $\int x f(x)\,dx$ with $f = 1/a$ on $[0, a]$.
+        check: {type: equal, lhs: 'Integral(x/a, (x, 0, a))', rhs: 'a/2', vars: [a], domain: [0.5, 5]}
+      - math: '\sigma^2 = \int_0^a \frac{x^2}{a}\,dx - \left(\frac a2\right)^2 = \frac{a^2}{3} - \frac{a^2}{4} = \frac{a^2}{12}'
+        why: Shortcut formula $\operatorname{Var} = E[X^2] - \mu^2$.
+        check: {type: equal, lhs: 'Integral(x**2/a, (x, 0, a)) - (a/2)**2', rhs: 'a**2/12', vars: [a], domain: [0.5, 5]}
+      - math: 'T \approx N\!\left(\frac{na}{2},\ \frac{na^2}{12}\right)'
+        why: CLT for the sum of $n$ iid delays; uniform terms are symmetric, so even $n \approx 10$ hops is enough.
+        check: {type: equal, lhs: 'sqrt(n*(Integral(x**2/a, (x, 0, a)) - (a/2)**2))', rhs: 'a*sqrt(n/12)', vars: [n, a], domain: [1, 20]}
+      - math: 'L = \frac{na}{2} + 1.96\,a\sqrt{\frac{n}{12}}'
+        why: The 0.975 quantile of that normal is the mean plus $z_{0.975} = 1.96$ standard deviations.
+    answer: '$L = \dfrac{na}{2} + 1.96\,a\sqrt{n/12}$'
+    commonMistakes:
+      - >-
+        Using $na/2 + 1.96\,a\sqrt{n}/12$: the square root covers $n/12$, since the SD is $\sqrt{n a^2/12}$.
+      - >-
+        Budgeting the worst case $na$; with many hops the delays partly cancel and the budget grows only like $\sqrt n$ above the mean.
+    verify:
+      type: equal
+      lhs: 'n*Integral(x/a, (x, 0, a)) + 1.96*sqrt(n*(Integral(x**2/a, (x, 0, a)) - Integral(x/a, (x, 0, a))**2))'
+      rhs: 'n*a/2 + 1.96*a*sqrt(n/12)'
+      vars: [n, a]
+      domain: [1, 20]
+
+  - id: probstats.central-limit-theorem.p09
+    difficulty: 3
+    statement: 'Twenty-five $100\ \Omega$ resistors with $\pm 5\%$ tolerance are put in series; model each as independent and uniform on $[95, 105]\ \Omega$. (a) Approximate the probability that the total is within $\pm 30\ \Omega$ of $2500\ \Omega$. (b) To raise that probability to $0.99$, what tolerance $\pm t$ (in ohms, each resistor uniform on $[100 - t, 100 + t]$) is needed?'
+    hints:
+      - >-
+        A uniform on a width-$w$ interval has variance $w^2/12$. For (b), set the required SD of the total from $30 = z_{0.995}\,\sigma_S$ and work back to one resistor.
+      - >-
+        For (a), $\sigma_S = \sqrt{25 \cdot 100/12} = 14.43\ \Omega$. For (b), $\sigma_S = 30/2.576$, $\sigma = \sigma_S/5$, and $t = \sigma\sqrt 3$.
+    steps:
+      - math: '\sigma^2 = \frac{10^2}{12} = 8.333,\qquad \sigma_S = \sqrt{25 \times 8.333} = 14.43\ \Omega'
+        why: Variance of a uniform, then additivity of variances for independent resistors.
+        check: {type: value, expr: 'sqrt(25*100/12)', value: '14.43', tol: 0.005}
+      - math: 'P(\lvert S - 2500\rvert \le 30) \approx 2\Phi\!\left(\frac{30}{14.43}\right) - 1 = 2\Phi(2.078) - 1 = 0.962'
+        why: CLT; uniform terms are symmetric, so 25 terms is plenty.
+        check: {type: value, expr: '2*zcdf(30/sqrt(25*100/12)) - 1', value: '0.962', tol: 0.0005}
+      - math: '\sigma_S = \frac{30}{z_{0.995}} = \frac{30}{2.576} = 11.65\ \Omega'
+        why: For a central 99% band the half-width is $z_{0.995}$ standard deviations.
+        check: {type: value, expr: '30/zinv(0.995)', value: '11.65', tol: 0.005}
+      - math: '\sigma = \frac{11.65}{\sqrt{25}} = 2.329\ \Omega,\qquad t = \sigma\sqrt 3 = 4.03\ \Omega'
+        why: Undo the $\sqrt n$ scaling; a uniform on $[-t, t]$ has $\sigma = (2t)/\sqrt{12} = t/\sqrt3$.
+        check: {type: value, expr: '30/zinv(0.995)/5*sqrt(3)', value: '4.03', tol: 0.005}
+    answer: '(a) $0.962$; (b) $t \approx 4.03\ \Omega$, about $\pm 4\%$ parts'
+    commonMistakes:
+      - >-
+        Using the worst-case stack $25 \times 5 = 125\ \Omega$ and concluding that $\pm 30\ \Omega$ is hopeless.
+      - >-
+        Confusing $t$ with $\sigma$: for a uniform tolerance band the SD is $t/\sqrt3$, not $t$ or $t/3$.
+    verify:
+      type: multi
+      parts:
+        - {type: value, expr: '2*zcdf(30/sqrt(25*100/12)) - 1', value: '0.962', tol: 0.0005}
+        - {type: value, expr: '30/zinv(0.995)/sqrt(25)*sqrt(3)', value: '4.03', tol: 0.005}
+
+  - id: probstats.central-limit-theorem.p10
+    difficulty: 3
+    statement: 'An access link serves $300$ independent on/off users. In a given second each user is active with probability $0.2$, sending at $2$ Mb/s, and silent otherwise. (a) Find the mean and SD of one user''s rate and the capacity $C$ that the aggregate exceeds with probability $0.01$ (CLT, no continuity correction). (b) Writing the load as $2N$ with $N$ the number of active users, use a continuity correction to approximate $P(\text{load} > 150\ \text{Mb/s})$.'
+    hints:
+      - >-
+        One user is $2B$ with $B$ Bernoulli($0.2$): mean $2p$, variance $4p(1 - p)$. In (b), load $> 150$ means $N \ge 76$.
+      - >-
+        Per user $\mu = 0.4$, $\sigma = 0.8$; total mean $120$, SD $0.8\sqrt{300} = 13.86$. In (b), $N$ has mean 60 and SD $\sqrt{48}$; use $75.5$.
+    steps:
+      - math: '\mu = 2(0.2) = 0.4,\qquad \sigma^2 = 4(0.2)(0.8) = 0.64,\quad \sigma = 0.8\ \text{Mb/s}'
+        why: Scaling a Bernoulli by 2 multiplies the mean by 2 and the variance by 4.
+        check: {type: value, expr: 'sqrt(4*0.2*0.8)', value: '0.8', tol: 0.00001}
+      - math: 'E[L] = 120,\qquad \sigma_L = 0.8\sqrt{300} = 13.86\ \text{Mb/s}'
+        why: Sum of 300 independent users.
+        check: {type: value, expr: '0.8*sqrt(300)', value: '13.86', tol: 0.005}
+      - math: 'C = 120 + z_{0.99}(13.86) = 120 + 2.326(13.86) = 152.2\ \text{Mb/s}'
+        why: Upper 1% point of the approximating normal; compare with the 600 Mb/s sum of peaks (statistical multiplexing gain).
+        check: {type: value, expr: '120 + zinv(0.99)*0.8*sqrt(300)', value: '152.2', tol: 0.05}
+      - math: 'P(2N > 150) = P(N \ge 76) \approx 1 - \Phi\!\left(\frac{75.5 - 60}{\sqrt{48}}\right) = 1 - \Phi(2.237) = 0.0126'
+        why: $N$ is binomial(300, 0.2) with variance $np(1 - p) = 48$; continuity correction for an integer count.
+        check: {type: value, expr: '1 - zcdf((75.5 - 60)/sqrt(48))', value: '0.0126', tol: 0.00005}
+    answer: '(a) $\mu = 0.4$, $\sigma = 0.8$ Mb/s, $C \approx 152.2$ Mb/s; (b) $\approx 0.0126$'
+    commonMistakes:
+      - >-
+        Sizing the link for the sum of peaks, $600$ Mb/s, four times the statistical requirement.
+      - >-
+        Using $P(N > 75)$ with boundary $75$ instead of $75.5$; the exact binomial tail is $0.0144$, so far-tail CLT answers are only rough.
+    verify:
+      type: multi
+      parts:
+        - {type: value, expr: '120 + zinv(0.99)*sqrt(300*4*0.2*0.8)', value: '152.2', tol: 0.05}
+        - {type: value, expr: '1 - zcdf((75.5 - 300*0.2)/sqrt(300*0.2*0.8))', value: '0.0126', tol: 0.00005}
+
+  - id: probstats.central-limit-theorem.p11
+    difficulty: 3
+    statement: 'Five relays are used one after another, each with an exponential lifetime of mean $2$ years. The total $S$ then has the gamma density $f(s) = \dfrac{s^4 e^{-s/2}}{2^5\,4!}$ for $s > 0$. (a) Compute $P(S > 18)$ exactly by integrating the density. (b) Approximate it with the CLT. (c) By what factor does the CLT underestimate this tail?'
+    hints:
+      - >-
+        For (a), integrate from 18 to $\infty$ (repeated integration by parts, or the Poisson-process identity $P(S > s) = P(\text{Poisson}(s/2) \le 4)$).
+      - >-
+        For (b), $E[S] = 10$ and $\sigma_S = 2\sqrt5 = 4.472$.
+    steps:
+      - math: 'P(S > 18) = \int_{18}^\infty \frac{s^4 e^{-s/2}}{768}\,ds = e^{-9}\sum_{k=0}^{4}\frac{9^k}{k!} = 0.0550'
+        why: Integrating the gamma density by parts four times gives the Poisson sum; at least 5 failures by year 18 means at most 4 Poisson events in 18 years at rate $1/2$.
+        check: {type: improper, var: s, integrand: 's**4*exp(-s/2)/768', lower: 18, upper: oo, value: '0.0550', tol: 0.00005}
+      - math: 'E[S] = 5(2) = 10,\qquad \sigma_S = 2\sqrt5 = 4.472'
+        why: An exponential with mean 2 has SD 2; variances of the five lifetimes add.
+        check: {type: value, expr: '2*sqrt(5)', value: '4.472', tol: 0.0005}
+      - math: 'P(S > 18) \approx 1 - \Phi\!\left(\frac{8}{4.472}\right) = 1 - \Phi(1.789) = 0.0368'
+        why: CLT for a sum of 5 iid terms.
+        check: {type: value, expr: '1 - zcdf(8/(2*sqrt(5)))', value: '0.0368', tol: 0.00005}
+      - math: '\frac{0.0550}{0.0368} = 1.49'
+        why: With only 5 strongly skewed terms the sum is still right-skewed, so the normal curve underestimates the right tail by about a third.
+        check: {type: value, expr: 'poisscdf(4, 9)/(1 - zcdf(8/(2*sqrt(5))))', value: '1.49', tol: 0.005}
+    answer: '(a) $0.0550$; (b) $0.0368$; (c) the exact tail is about $1.49$ times the CLT value'
+    commonMistakes:
+      - >-
+        Using $\sigma_S = 2 \cdot 5 = 10$ or the variance $4$ instead of $20$.
+      - >-
+        Trusting the CLT in the far tail of a sum of a few exponentials; the skewness of one term is 2, so $n = 5$ is small.
+    verify:
+      type: multi
+      parts:
+        - {type: improper, var: s, integrand: 's**4*exp(-s/2)/768', lower: 18, upper: oo, value: '0.0550', tol: 0.00005}
+        - {type: value, expr: '1 - zcdf((18 - 10)/(2*sqrt(5)))', value: '0.0368', tol: 0.00005}
+        - {type: value, expr: 'poisscdf(4, 9)/(1 - zcdf(8/(2*sqrt(5))))', value: '1.49', tol: 0.005}
+
+  - id: probstats.central-limit-theorem.p12
+    difficulty: 3
+    statement: 'A divider string has twenty $1\ \text{k}\Omega$ resistors with $\pm 1\%$ tolerance and ten $2\ \text{k}\Omega$ resistors with $\pm 2\%$ tolerance in series, all independent and uniform over their tolerance bands. (a) Find the SD of the total resistance. (b) Approximate the probability that the total is within $\pm 100\ \Omega$ of nominal. (c) What fraction of the total variance comes from the $2\ \text{k}\Omega$ parts?'
+    hints:
+      - >-
+        The terms are independent but not identically distributed; the CLT (Lindeberg form) still applies because no single term dominates. Add the variances group by group.
+      - >-
+        A $1\ \text{k}\Omega$, $\pm1\%$ part is uniform on a width of $20\ \Omega$ (variance $400/12$); a $2\ \text{k}\Omega$, $\pm 2\%$ part is uniform on a width of $80\ \Omega$ (variance $6400/12$).
+    steps:
+      - math: '\operatorname{Var}_1 = 20 \cdot \frac{20^2}{12} = 666.7,\qquad \operatorname{Var}_2 = 10 \cdot \frac{80^2}{12} = 5333.3\ \Omega^2'
+        why: Uniform variance $w^2/12$ for each group, multiplied by the number of parts in it.
+        check: {type: value, expr: '10*80**2/12', value: '5333.3', tol: 0.05}
+      - math: '\sigma_S = \sqrt{666.7 + 5333.3} = \sqrt{6000} = 77.46\ \Omega'
+        why: Variances of independent terms add even when the terms are not identical.
+        check: {type: value, expr: 'sqrt(20*20**2/12 + 10*80**2/12)', value: '77.46', tol: 0.005}
+      - math: 'P(\lvert S - 40\,000\rvert \le 100) \approx 2\Phi\!\left(\frac{100}{77.46}\right) - 1 = 2\Phi(1.291) - 1 = 0.803'
+        why: CLT for independent, non-identical, symmetric terms.
+        check: {type: value, expr: '2*zcdf(100/sqrt(6000)) - 1', value: '0.803', tol: 0.0005}
+      - math: '\frac{5333.3}{6000} = 0.889'
+        why: The ten loose-tolerance parts contribute 89% of the variance; tightening them is the cheapest way to improve the string.
+        check: {type: value, expr: '(10*80**2/12)/(20*20**2/12 + 10*80**2/12)', value: '8/9'}
+    answer: '(a) $77.46\ \Omega$; (b) $0.803$; (c) $8/9 \approx 0.889$'
+    commonMistakes:
+      - >-
+        Treating all 30 parts as identical with an average tolerance; variances must be added group by group.
+      - >-
+        Concluding the $1\ \text{k}\Omega$ parts matter most because there are more of them; variance scales with the square of the band width.
+    verify:
+      type: multi
+      parts:
+        - {type: value, expr: 'sqrt(20*20**2/12 + 10*80**2/12)', value: '77.46', tol: 0.005}
+        - {type: value, expr: '2*zcdf(100/sqrt(20*20**2/12 + 10*80**2/12)) - 1', value: '0.803', tol: 0.0005}
+        - {type: value, expr: '(10*80**2/12)/(20*20**2/12 + 10*80**2/12)', value: '8/9'}

@@ -1,0 +1,355 @@
+topic: probstats.sums-of-rvs
+problems:
+  - id: probstats.sums-of-rvs.p01
+    difficulty: 1
+    statement: 'A gateway receives packets from two independent links in a 1 ms slot: Poisson with mean $1.5$ from link A and Poisson with mean $2.5$ from link B. Find the probability of exactly $3$ packets in the slot.'
+    hints:
+      - >-
+        Independent Poissons add to a Poisson whose mean is the sum of the means.
+      - >-
+        The total is Poisson($4$); use $P(Z = 3) = e^{-4}4^3/3!$.
+    steps:
+      - math: 'M_Z(t) = e^{1.5(e^t - 1)}e^{2.5(e^t - 1)} = e^{4(e^t - 1)}'
+        why: MGF of an independent sum is the product; by uniqueness $Z \sim$ Poisson($4$).
+        check: {type: value, expr: '1.5 + 2.5', value: '4'}
+      - math: 'P(Z = 3) = e^{-4}\frac{4^3}{3!} \approx 0.1954'
+        why: Poisson pmf with the combined mean.
+        check: {type: value, expr: 'exp(-4)*4**3/factorial(3)', value: '0.1954', tol: 0.00005}
+    answer: '$0.1954$'
+    commonMistakes:
+      - >-
+        Multiplying $P(X = 3)P(Y = 3)$, which is the probability of 3 on each link, not 3 in total.
+      - >-
+        Averaging the means instead of adding them.
+    verify:
+      type: value
+      expr: 'poisspmf(3, 4)'
+      value: '0.1954'
+      tol: 0.00005
+
+  - id: probstats.sums-of-rvs.p02
+    difficulty: 1
+    statement: 'The number of retransmissions $X$ on one hop has pmf $P(X = 0) = 0.5$, $P(X = 1) = 0.3$, $P(X = 2) = 0.2$. On an independent second hop, $Y$ has $P(Y = 0) = 0.6$, $P(Y = 1) = 0.4$. Find $P(X + Y = 1)$ and $P(X + Y = 2)$.'
+    hints:
+      - >-
+        Discrete convolution: list every pair $(x, y)$ with $x + y = z$ and add the products of probabilities.
+      - >-
+        $Z = 2$ comes from $(2, 0)$ or $(1, 1)$.
+    steps:
+      - math: 'P(Z = 1) = p_X(1)p_Y(0) + p_X(0)p_Y(1) = 0.3(0.6) + 0.5(0.4) = 0.38'
+        why: Convolution sum; independence lets each joint probability factor.
+        check: {type: value, expr: '0.3*0.6 + 0.5*0.4', value: '0.38'}
+      - math: 'P(Z = 2) = p_X(2)p_Y(0) + p_X(1)p_Y(1) = 0.2(0.6) + 0.3(0.4) = 0.24'
+        why: Same sum; the pair $(0, 2)$ is impossible since $Y \le 1$.
+        check: {type: value, expr: '0.2*0.6 + 0.3*0.4', value: '0.24'}
+    answer: '$P(Z = 1) = 0.38$, $P(Z = 2) = 0.24$'
+    commonMistakes:
+      - >-
+        Using only one of the pairs that sum to the target.
+    verify:
+      type: multi
+      parts:
+        - {type: value, expr: '0.3*0.6 + 0.5*0.4', value: '0.38'}
+        - {type: value, expr: '0.2*0.6 + 0.3*0.4', value: '0.24'}
+
+  - id: probstats.sums-of-rvs.p03
+    difficulty: 1
+    statement: 'Two independent zero-mean Gaussian noise voltages with SDs $2.0$ mV and $1.5$ mV add at a comparator input. Find the SD of the total noise and the probability that its magnitude exceeds $5$ mV.'
+    hints:
+      - >-
+        A sum of independent normals is normal; the variances add.
+      - >-
+        The total SD is $\sqrt{4 + 2.25} = 2.5$ mV, so $5$ mV is $2\sigma$.
+    steps:
+      - math: 'M(t) = e^{4t^2/2}e^{2.25t^2/2} = e^{6.25t^2/2} \;\Rightarrow\; N \sim N(0,\ 2.5^2)'
+        why: Product of normal MGFs, then uniqueness.
+        check: {type: value, expr: 'sqrt(2.0**2 + 1.5**2)', value: '2.5'}
+      - math: 'P(\lvert N \rvert > 5) = 2\big(1 - \Phi(2)\big) \approx 0.0455'
+        why: Two-sided tail of a normal at $z = 5/2.5$.
+        check: {type: value, expr: '2*(1 - zcdf(5/2.5))', value: '0.0455', tol: 0.00005}
+    answer: 'SD $= 2.5$ mV, $P \approx 0.0455$'
+    commonMistakes:
+      - >-
+        Adding the SDs to get $3.5$ mV.
+      - >-
+        Using a one-sided tail when the question asks about magnitude.
+    verify:
+      type: multi
+      parts:
+        - {type: value, expr: 'sqrt(2.0**2 + 1.5**2)', value: '2.5'}
+        - {type: value, expr: '2*(1 - zcdf(5/sqrt(2.0**2 + 1.5**2)))', value: '0.0455', tol: 0.00005}
+
+  - id: probstats.sums-of-rvs.p04
+    difficulty: 2
+    statement: 'Two packet processing stages each take an independent exponential time with rate $2$ per ms. Use the convolution integral to find the density of the total time $Z$, then find $P(Z < 1\text{ ms})$.'
+    hints:
+      - >-
+        For nonnegative variables, $f_Z(z) = \int_0^z f_X(x)f_Y(z - x)\,dx$.
+      - >-
+        The exponent is $-2x - 2(z - x) = -2z$, so the integrand does not depend on $x$.
+    steps:
+      - math: 'f_Z(z) = \int_0^z 2e^{-2x}\,2e^{-2(z - x)}\,dx = 4e^{-2z}\int_0^z dx = 4z\,e^{-2z},\quad z > 0'
+        why: Convolution with the limits where both densities are positive; this is Gamma($2, 2$).
+        check: {type: convolution, var: t, f: '2*exp(-2*t)', g: '2*exp(-2*t)', answer: '4*t*exp(-2*t)'}
+      - math: '\int 4z\,e^{-2z}\,dz = -(2z + 1)e^{-2z}'
+        why: Integration by parts.
+        check: {type: antiderivative, var: z, integrand: '4*z*exp(-2*z)', answer: '-(2*z + 1)*exp(-2*z)', domain: [0, 5]}
+      - math: 'P(Z < 1) = \Big[-(2z + 1)e^{-2z}\Big]_0^1 = 1 - 3e^{-2} \approx 0.594'
+        why: Evaluate the antiderivative between the limits.
+        check: {type: value, expr: '1 - 3*exp(-2)', value: '0.594', tol: 0.0005}
+    answer: '$f_Z(z) = 4z\,e^{-2z}$ for $z > 0$; $P(Z < 1) = 1 - 3e^{-2} \approx 0.594$'
+    commonMistakes:
+      - >-
+        Integrating $x$ from $0$ to $\infty$, which ignores that $f_Y(z - x) = 0$ for $x > z$.
+      - >-
+        Claiming the sum is exponential with rate $4$ (or $1$).
+    verify:
+      type: multi
+      parts:
+        - {type: convolution, var: t, f: '2*exp(-2*t)', g: '2*exp(-2*t)', answer: '4*t*exp(-2*t)'}
+        - {type: definite, var: z, integrand: '4*z*exp(-2*z)', lower: 0, upper: 1, value: '0.594', tol: 0.0005}
+
+  - id: probstats.sums-of-rvs.p05
+    difficulty: 2
+    statement: 'Two independent clock-skew contributions are each uniform on $(0, 1)$ ns. Find the density of the total skew $Z$ and $P(Z \le 1.5)$.'
+    hints:
+      - >-
+        Convolve: for $0 < z < 1$ the overlap is $0 < x < z$; for $1 < z < 2$ it is $z - 1 < x < 1$.
+      - >-
+        The result is a triangle peaking at $z = 1$. $P(Z > 1.5)$ is a small triangle of area $\tfrac18$.
+    steps:
+      - math: 'f_Z(z) = \int_0^z 1\,dx = z\quad (0 < z < 1)'
+        why: Convolution; both uniform densities are 1 where $0 < x < 1$ and $0 < z - x < 1$.
+        check: {type: equal, lhs: 'Integral(1, (x, 0, z))', rhs: 'z', vars: [z], domain: [0, 1]}
+      - math: 'f_Z(z) = \int_{z - 1}^{1} 1\,dx = 2 - z\quad (1 < z < 2)'
+        why: For $z > 1$ the lower limit is set by $z - x < 1$.
+        check: {type: equal, lhs: 'Integral(1, (x, z - 1, 1))', rhs: '2 - z', vars: [z], domain: [1, 2]}
+      - math: 'P(Z \le 1.5) = \int_0^1 z\,dz + \int_1^{1.5}(2 - z)\,dz = \tfrac12 + \tfrac38 = \tfrac78'
+        why: Integrate the piecewise density; check by $1 - \tfrac12(0.5)^2 = \tfrac78$.
+        check: {type: value, expr: 'Integral(z, (z, 0, 1)) + Integral(2 - z, (z, 1, Rational(3, 2)))', value: '7/8'}
+    answer: '$f_Z(z) = z$ on $(0, 1)$, $2 - z$ on $(1, 2)$; $P(Z \le 1.5) = 7/8$'
+    commonMistakes:
+      - >-
+        Assuming the sum is uniform on $(0, 2)$, which gives $0.75$.
+      - >-
+        Using the limits $0$ to $z$ for $z > 1$, which makes the density exceed 1 and integrate to more than 1.
+    verify:
+      type: multi
+      parts:
+        - {type: equal, lhs: 'Integral(1, (x, 0, z))', rhs: 'z', vars: [z], domain: [0, 1]}
+        - {type: equal, lhs: 'Integral(1, (x, z - 1, 1))', rhs: '2 - z', vars: [z], domain: [1, 2]}
+        - {type: value, expr: 'Integral(z, (z, 0, 1)) + Integral(2 - z, (z, 1, Rational(3, 2)))', value: '7/8'}
+
+  - id: probstats.sums-of-rvs.p06
+    difficulty: 2
+    statement: 'The time to repair a board (hours) has MGF $M(t) = (1 - 0.5t)^{-3}$ for $t < 2$. Use derivatives of the MGF to find the mean and variance of the repair time.'
+    hints:
+      - >-
+        $E[X] = M'(0)$ and $E[X^2] = M^{\prime\prime}(0)$.
+      - >-
+        $M'(t) = 1.5(1 - 0.5t)^{-4}$ and $M^{\prime\prime}(t) = 3(1 - 0.5t)^{-5}$.
+    steps:
+      - math: 'M''(t) = 3(0.5)(1 - 0.5t)^{-4} \;\Rightarrow\; E[X] = M''(0) = 1.5'
+        why: Chain rule; the first derivative at 0 is the mean.
+        check: {type: derivative, var: t, f: '(1 - t/2)**(-3)', answer: '3/2', at: 0}
+      - math: 'E[X^2] = M^{\prime\prime}(0) = 3(4)(0.25) = 3'
+        why: Second derivative at 0 is the second moment.
+        check: {type: derivative, var: t, f: '(1 - t/2)**(-3)', order: 2, answer: '3', at: 0}
+      - math: '\operatorname{Var}(X) = 3 - 1.5^2 = 0.75'
+        why: Variance shortcut. This is Gamma($3, 2$), the sum of three exponential stages of mean $0.5$ h, and indeed $3 \cdot 0.25 = 0.75$.
+        check: {type: value, expr: '3 - 1.5**2', value: '0.75'}
+    answer: '$E[X] = 1.5$ h, $\operatorname{Var}(X) = 0.75$ h²'
+    commonMistakes:
+      - >-
+        Reporting $M^{\prime\prime}(0) = 3$ as the variance, forgetting to subtract $(E[X])^2$.
+      - >-
+        Dropping the inner derivative $-0.5$ (and the sign) in the chain rule.
+    verify:
+      type: multi
+      parts:
+        - {type: derivative, var: t, f: '(1 - t/2)**(-3)', answer: '3/2', at: 0}
+        - {type: value, expr: '3 - 1.5**2', value: '0.75'}
+
+  - id: probstats.sums-of-rvs.p07
+    difficulty: 2
+    statement: 'Two frames of $10$ and $15$ bits cross a channel with independent bit errors, each bit flipped with probability $0.1$. Use MGFs to identify the distribution of the total number of bit errors $Z$, and find $P(Z \le 1)$.'
+    hints:
+      - >-
+        Each frame count is binomial; multiply the binomial MGFs.
+      - >-
+        $(0.9 + 0.1e^t)^{10}(0.9 + 0.1e^t)^{15} = (0.9 + 0.1e^t)^{25}$.
+    steps:
+      - math: 'M_Z(t) = (0.9 + 0.1e^t)^{10}(0.9 + 0.1e^t)^{15} = (0.9 + 0.1e^t)^{25}'
+        why: Product of MGFs for an independent sum; by uniqueness $Z \sim$ Binomial($25, 0.1$). This works because both use the same $p$.
+        check: {type: equal, lhs: '(Rational(9, 10) + exp(t)/10)**10*(Rational(9, 10) + exp(t)/10)**15', rhs: '(Rational(9, 10) + exp(t)/10)**25', vars: [t], domain: [-1, 1]}
+      - math: 'P(Z = 0) = 0.9^{25} \approx 0.0718,\qquad P(Z = 1) = 25(0.1)(0.9)^{24} \approx 0.1994'
+        why: Binomial pmf.
+        check: {type: value, expr: 'binompmf(1, 25, 0.1)', value: '0.1994', tol: 0.00005}
+      - math: 'P(Z \le 1) \approx 0.2712'
+        why: Add the two terms.
+        check: {type: value, expr: 'binomcdf(1, 25, 0.1)', value: '0.2712', tol: 0.00005}
+    answer: '$Z \sim \text{Binomial}(25, 0.1)$; $P(Z \le 1) \approx 0.2712$'
+    commonMistakes:
+      - >-
+        Adding the MGFs instead of multiplying them.
+      - >-
+        Using $p = 0.2$ by adding the bit error probabilities.
+    verify:
+      type: value
+      expr: 'binomcdf(1, 25, 0.1)'
+      value: '0.2712'
+      tol: 0.00005
+
+  - id: probstats.sums-of-rvs.p08
+    difficulty: 2
+    statement: 'A message passes through $n$ independent relay stages, each with an exponential delay of rate $\lambda$, so the total delay has MGF $M(t) = \left(\dfrac{\lambda}{\lambda - t}\right)^n$. Find $E[T]$ and $\operatorname{Var}(T)$ as formulas in $n$ and $\lambda$ by differentiating the MGF.'
+    hints:
+      - >-
+        Differentiate $\lambda^n(\lambda - t)^{-n}$ twice with the power and chain rules, then set $t = 0$.
+      - >-
+        $M'(t) = n\lambda^n(\lambda - t)^{-n-1}$ and $M^{\prime\prime}(t) = n(n + 1)\lambda^n(\lambda - t)^{-n-2}$.
+    steps:
+      - math: 'M''(t) = n\lambda^n(\lambda - t)^{-n-1}'
+        why: Power rule with the chain rule; the inner derivative of $\lambda - t$ is $-1$, cancelling the minus in the exponent.
+        check: {type: derivative, var: t, f: '(lam/(lam - t))**n', answer: 'n*lam**n*(lam - t)**(-n - 1)', domain: [0.1, 0.5]}
+      - math: 'E[T] = M''(0) = \frac{n}{\lambda}'
+        why: First moment at $t = 0$; also $n$ times the single-stage mean $1/\lambda$.
+        check: {type: equal, lhs: 'n*lam**n*lam**(-n - 1)', rhs: 'n/lam', vars: [n, lam], domain: [1, 4]}
+      - math: 'E[T^2] = M^{\prime\prime}(0) = \frac{n(n + 1)}{\lambda^2}'
+        why: Differentiate once more and set $t = 0$.
+        check: {type: derivative, var: t, f: 'n*lam**n*(lam - t)**(-n - 1)', answer: 'n*(n + 1)*lam**n*(lam - t)**(-n - 2)', domain: [0.1, 0.5]}
+      - math: '\operatorname{Var}(T) = \frac{n(n + 1)}{\lambda^2} - \frac{n^2}{\lambda^2} = \frac{n}{\lambda^2}'
+        why: Variance shortcut; matches $n$ independent variances of $1/\lambda^2$.
+        check: {type: equal, lhs: 'n*(n + 1)/lam**2 - (n/lam)**2', rhs: 'n/lam**2', vars: [n, lam], domain: [1, 4]}
+    answer: '$E[T] = n/\lambda$, $\operatorname{Var}(T) = n/\lambda^2$'
+    commonMistakes:
+      - >-
+        Writing $\operatorname{Var}(T) = n^2/\lambda^2$ by scaling one stage by $n$ instead of summing $n$ independent stages.
+    verify:
+      type: equal
+      lhs: 'n*(n + 1)/lam**2 - (n/lam)**2'
+      rhs: 'n/lam**2'
+      vars: [n, lam]
+      domain: [1, 4]
+
+  - id: probstats.sums-of-rvs.p09
+    difficulty: 3
+    statement: 'A remote station has a main battery and two cold spares, each lasting an independent exponential time with mean $2$ years. (a) Name the distribution of the total lifetime $T$ and give its mean and SD. (b) Find $P(T > 8\text{ years})$ by integrating its density.'
+    hints:
+      - >-
+        Three equal-rate exponentials add to Gamma($3, \lambda$) with $\lambda = 0.5$, density $\frac{\lambda^3t^2e^{-\lambda t}}{2!}$.
+      - >-
+        For (b), the Erlang tail is $P(T > t) = e^{-\lambda t}\left(1 + \lambda t + \frac{(\lambda t)^2}{2}\right)$; verify by integrating.
+    steps:
+      - math: 'M_T(t) = \left(\frac{0.5}{0.5 - t}\right)^3 \;\Rightarrow\; T \sim \text{Gamma}(3,\ 0.5),\quad f_T(t) = \frac{0.125}{2}t^2e^{-0.5t}'
+        why: Product of three identical exponential MGFs, then uniqueness.
+        check: {type: definite, var: t, integrand: '0.0625*t**2*exp(-0.5*t)', lower: 0, upper: oo, value: '1'}
+      - math: 'E[T] = \frac{3}{0.5} = 6,\qquad \sigma_T = \frac{\sqrt3}{0.5} \approx 3.464\ \text{years}'
+        why: Means add; variances add to $3/\lambda^2 = 12$.
+        check: {type: value, expr: 'sqrt(3/0.5**2)', value: '3.464', tol: 0.0005}
+      - math: 'P(T > 8) = \int_8^\infty 0.0625\,t^2e^{-0.5t}\,dt = e^{-4}(1 + 4 + 8) = 13e^{-4} \approx 0.2381'
+        why: Integrate the Erlang density (by parts twice); each by-parts step produces one term of the Poisson-style sum.
+        check: {type: improper, var: t, integrand: '0.0625*t**2*exp(-0.5*t)', lower: 8, upper: oo, value: '0.2381', tol: 0.00005}
+    answer: '(a) Gamma($3, 0.5$), mean $6$ years, SD $\approx 3.464$ years; (b) $13e^{-4} \approx 0.2381$'
+    commonMistakes:
+      - >-
+        Using $P(T > 8) = e^{-0.5 \cdot 8/3}$, treating the total as exponential with mean 6.
+      - >-
+        Forgetting the $1/(n - 1)! = 1/2$ in the Erlang density.
+    verify:
+      type: multi
+      parts:
+        - {type: value, expr: 'sqrt(3/0.5**2)', value: '3.464', tol: 0.0005}
+        - {type: improper, var: t, integrand: '0.0625*t**2*exp(-0.5*t)', lower: 8, upper: oo, value: '0.2381', tol: 0.00005}
+
+  - id: probstats.sums-of-rvs.p10
+    difficulty: 3
+    statement: 'A request is parsed (exponential, rate $1$ per ms) and then encrypted (exponential, rate $2$ per ms), independently. (a) Find the density of the total time $Z$ by convolution. (b) Find $P(Z > 2\text{ ms})$. (c) Check that $E[Z] = 1.5$ ms by integrating your density.'
+    hints:
+      - >-
+        $f_Z(z) = \int_0^z e^{-x}\cdot 2e^{-2(z - x)}\,dx = 2e^{-2z}\int_0^z e^{x}\,dx$.
+      - >-
+        The rates differ, so the result is a difference of exponentials, not a gamma.
+    steps:
+      - math: 'f_Z(z) = 2e^{-2z}\left(e^{z} - 1\right) = 2\left(e^{-z} - e^{-2z}\right),\quad z > 0'
+        why: Convolution of two exponential densities with different rates (a hypoexponential density).
+        check: {type: convolution, var: t, f: 'exp(-t)', g: '2*exp(-2*t)', answer: '2*(exp(-t) - exp(-2*t))'}
+      - math: 'P(Z > 2) = \int_2^\infty 2\left(e^{-z} - e^{-2z}\right)dz = 2e^{-2} - e^{-4} \approx 0.2524'
+        why: Integrate the tail of the density term by term.
+        check: {type: improper, var: z, integrand: '2*(exp(-z) - exp(-2*z))', lower: 2, upper: oo, value: '0.2524', tol: 0.00005}
+      - math: 'E[Z] = \int_0^\infty 2z\left(e^{-z} - e^{-2z}\right)dz = 2\left(1 - \tfrac14\right) = 1.5'
+        why: Using $\int_0^\infty z e^{-az}dz = 1/a^2$; matches $1 + 0.5$ from linearity.
+        check: {type: improper, var: z, integrand: '2*z*(exp(-z) - exp(-2*z))', lower: 0, upper: oo, value: '3/2'}
+    answer: '(a) $f_Z(z) = 2(e^{-z} - e^{-2z})$; (b) $2e^{-2} - e^{-4} \approx 0.2524$; (c) $1.5$ ms'
+    commonMistakes:
+      - >-
+        Calling the sum Gamma($2, \lambda$) with some averaged rate.
+      - >-
+        Losing the factor $e^{-2z}$ when pulling it out of the integral.
+    verify:
+      type: multi
+      parts:
+        - {type: convolution, var: t, f: 'exp(-t)', g: '2*exp(-2*t)', answer: '2*(exp(-t) - exp(-2*t))'}
+        - {type: improper, var: z, integrand: '2*(exp(-z) - exp(-2*z))', lower: 2, upper: oo, value: '0.2524', tol: 0.00005}
+        - {type: improper, var: z, integrand: '2*z*(exp(-z) - exp(-2*z))', lower: 0, upper: oo, value: '3/2'}
+
+  - id: probstats.sums-of-rvs.p11
+    difficulty: 3
+    statement: 'Resistors of $1$ kΩ and $4$ kΩ in series at $T = 300$ K each produce independent zero-mean Gaussian thermal noise with RMS value $\sqrt{4k_BTRB}$ over bandwidth $B = 10$ kHz. (a) Find the RMS of the total noise and show it equals the noise of a single $5$ kΩ resistor. (b) Find the probability that the instantaneous noise magnitude exceeds $2\ \mu\text{V}$.'
+    hints:
+      - >-
+        Independent Gaussians add to a Gaussian with the summed variance; each variance is $4k_BTRB$.
+      - >-
+        $\sigma^2 = 4k_BT(R_1 + R_2)B$, so $\sigma \approx 0.910\ \mu\text{V}$; then use $2(1 - \Phi(2/0.910))$.
+    steps:
+      - math: '\sigma^2 = 4k_BTR_1B + 4k_BTR_2B = 4k_BT(R_1 + R_2)B'
+        why: MGFs multiply to $e^{(\sigma_1^2 + \sigma_2^2)t^2/2}$, so the sum is Gaussian with variances added; this is exactly the noise of $R_1 + R_2$.
+        check: {type: equal, lhs: '4*k*T*r1*B + 4*k*T*r2*B', rhs: '4*k*T*(r1 + r2)*B', vars: [k, T, r1, r2, B]}
+      - math: '\sigma = \sqrt{4(1.381\times10^{-23})(300)(5000)(10^4)} \approx 0.910\ \mu\text{V}'
+        why: Plug in SI values; the root sum of squares of $0.407$ and $0.814\ \mu\text{V}$.
+        check: {type: value, expr: 'sqrt(4*1.380649e-23*300*5000*1e4)*1e6', value: '0.910', tol: 0.0005}
+      - math: 'P(\lvert V \rvert > 2\ \mu\text{V}) = 2\big(1 - \Phi(2/0.910)\big) = 2\big(1 - \Phi(2.197)\big) \approx 0.0280'
+        why: Two-sided normal tail.
+        check: {type: value, expr: '2*(1 - zcdf(2/(sqrt(4*1.380649e-23*300*5000*1e4)*1e6)))', value: '0.0280', tol: 0.00005}
+    answer: '(a) $\sigma \approx 0.910\ \mu$V, the same as one $5$ kΩ resistor; (b) $\approx 0.0280$'
+    commonMistakes:
+      - >-
+        Adding the RMS voltages $0.407 + 0.814 = 1.221\ \mu$V; uncorrelated noise adds in power.
+      - >-
+        Using a one-sided tail for a magnitude.
+    verify:
+      type: multi
+      parts:
+        - {type: value, expr: 'sqrt(4*1.380649e-23*300*5000*1e4)*1e6', value: '0.910', tol: 0.0005}
+        - {type: value, expr: '2*(1 - zcdf(2/(sqrt(4*1.380649e-23*300*5000*1e4)*1e6)))', value: '0.0280', tol: 0.00005}
+
+  - id: probstats.sums-of-rvs.p12
+    difficulty: 3
+    statement: 'A signal passes through two cascaded quantizers with the same step. In LSBs, each rounding error is uniform on $(-\tfrac12, \tfrac12)$, independent. (a) Find the density of the total error $Z$ on $0 < z < 1$ (it is symmetric). (b) Find $P(\lvert Z \rvert > 0.75)$. (c) Find $\operatorname{Var}(Z)$ by integrating $z^2 f_Z(z)$ and compare with $2 \times \tfrac{1}{12}$.'
+    hints:
+      - >-
+        For $0 < z < 1$, the overlap of $(-\tfrac12, \tfrac12)$ and $(z - \tfrac12, z + \tfrac12)$ is $(z - \tfrac12, \tfrac12)$.
+      - >-
+        The density is $1 - \lvert z \rvert$ on $(-1, 1)$; use symmetry and double the integral over $(0, 1)$.
+    steps:
+      - math: 'f_Z(z) = \int_{z - 1/2}^{1/2} 1\,dx = 1 - z,\quad 0 < z < 1'
+        why: Convolution of two unit-height boxes; the overlap length shrinks linearly as $z$ grows.
+        check: {type: equal, lhs: 'Integral(1, (x, z - Rational(1, 2), Rational(1, 2)))', rhs: '1 - z', vars: [z], domain: [0, 1]}
+      - math: 'P(\lvert Z \rvert > 0.75) = 2\int_{0.75}^{1}(1 - z)\,dz = 2 \cdot \tfrac{1}{32} = \tfrac{1}{16}'
+        why: By symmetry, twice the right tail; the tail is a triangle with legs $0.25$.
+        check: {type: definite, var: z, integrand: '2*(1 - z)', lower: '3/4', upper: 1, value: '1/16'}
+      - math: '\operatorname{Var}(Z) = 2\int_0^1 z^2(1 - z)\,dz = 2\left(\tfrac13 - \tfrac14\right) = \tfrac16'
+        why: Mean is 0 by symmetry, so the variance is $E[Z^2]$. It equals $\tfrac{1}{12} + \tfrac{1}{12}$, as the variance-of-a-sum rule requires.
+        check: {type: definite, var: z, integrand: '2*z**2*(1 - z)', lower: 0, upper: 1, value: '1/6'}
+    answer: '(a) $f_Z(z) = 1 - z$ on $(0, 1)$, so $1 - \lvert z \rvert$ on $(-1, 1)$; (b) $1/16$; (c) $1/6$'
+    commonMistakes:
+      - >-
+        Assuming the total error is uniform on $(-1, 1)$, which gives $P = 0.25$ and variance $\tfrac13$.
+      - >-
+        Integrating only over $(0, 1)$ and forgetting the factor 2 from symmetry.
+    verify:
+      type: multi
+      parts:
+        - {type: equal, lhs: 'Integral(1, (x, z - Rational(1, 2), Rational(1, 2)))', rhs: '1 - z', vars: [z], domain: [0, 1]}
+        - {type: definite, var: z, integrand: '2*(1 - z)', lower: '3/4', upper: 1, value: '1/16'}
+        - {type: definite, var: z, integrand: '2*z**2*(1 - z)', lower: 0, upper: 1, value: '1/6'}

@@ -1,8 +1,137 @@
 ---
 id: probstats.two-sample-inference
 title: Comparing two means and two proportions
-status: planned
+status: ready
 prerequisites:
   - probstats.tests-mean-proportion
-estMinutes: 25
+estMinutes: 55
+description: Compare two populations with the two-sample z and t procedures (pooled and Welch), the paired t test for before-and-after data, the two-proportion z test, and the F test for equal variances, and know which design and which formula fit the data.
+summary:
+  - label: Two-sample z (variances known)
+    tex: 'z_0 = \frac{\bar x_1 - \bar x_2 - \Delta_0}{\sqrt{\sigma_1^2/n_1 + \sigma_2^2/n_2}}'
+  - label: Pooled t (equal variances), df = n1 + n2 - 2
+    tex: 's_p^2 = \frac{(n_1 - 1)s_1^2 + (n_2 - 1)s_2^2}{n_1 + n_2 - 2},\quad t_0 = \frac{\bar x_1 - \bar x_2 - \Delta_0}{s_p\sqrt{1/n_1 + 1/n_2}}'
+  - label: Welch t (unequal variances)
+    tex: 't_0 = \frac{\bar x_1 - \bar x_2 - \Delta_0}{\sqrt{s_1^2/n_1 + s_2^2/n_2}},\quad \nu = \frac{(s_1^2/n_1 + s_2^2/n_2)^2}{\frac{(s_1^2/n_1)^2}{n_1 - 1} + \frac{(s_2^2/n_2)^2}{n_2 - 1}}'
+  - label: Paired t, df = n - 1
+    tex: 't_0 = \frac{\bar d - \Delta_0}{s_d/\sqrt n}'
+  - label: Two proportions (pooled under H0)
+    tex: 'z_0 = \frac{\hat p_1 - \hat p_2}{\sqrt{\hat p(1 - \hat p)(1/n_1 + 1/n_2)}},\quad \hat p = \frac{x_1 + x_2}{n_1 + n_2}'
+  - label: F test for equal variances
+    tex: 'f_0 = \frac{s_1^2}{s_2^2} \sim F_{n_1 - 1,\,n_2 - 1}\ \text{under } H_0: \sigma_1^2 = \sigma_2^2'
 ---
+
+## The idea: the difference is the parameter
+
+Most engineering questions are comparisons. Is supplier B's capacitor leakage higher than supplier A's? Did the new firmware lower the idle current? Does line 2 make more defects than line 1? In each case the single number of interest is a **difference**, $\mu_1 - \mu_2$ or $p_1 - p_2$, and all of inference reduces to the one-sample recipe applied to that difference:
+$$\text{statistic} = \frac{\text{estimate} - \text{hypothesized difference}}{\text{standard error of the estimate}}.$$
+
+The only real work is the standard error, and it depends on **how the data were collected**:
+
+- **Independent samples** (different parts from two suppliers): the variances add, $\operatorname{Var}(\bar X_1 - \bar X_2) = \sigma_1^2/n_1 + \sigma_2^2/n_2$. Then decide whether to assume equal variances (pooled $t$) or not (Welch $t$).
+- **Paired samples** (the same board measured before and after a firmware change): take the differences $d_i$ first and do a one-sample $t$ on them. Pairing cancels the board-to-board variation, the way a differential amplifier cancels common-mode noise.
+
+<Definition term="Independent and paired designs">
+Two samples are **independent** if the units in one sample have no connection to the units in the other. They are **paired** (or matched) if each observation in one sample is linked to exactly one in the other: the same unit measured twice, or two units matched on everything that matters. For paired data the analysis uses the $n$ differences $d_i = x_{1i} - x_{2i}$, never the two columns separately.
+</Definition>
+
+<Theorem name="Variance of a difference">
+For any two random variables, $\operatorname{Var}(X_1 - X_2) = \sigma_1^2 + \sigma_2^2 - 2\rho\,\sigma_1\sigma_2$. Independent samples have $\rho = 0$, so the variances **add**. Paired measurements on the same unit usually have $\rho$ close to 1, so the variance of the difference is far smaller than either variance alone.
+</Theorem>
+
+<Theorem name="Pooled and Welch t">
+If both populations are normal with **equal** variances, $T = \dfrac{\bar X_1 - \bar X_2 - (\mu_1 - \mu_2)}{S_p\sqrt{1/n_1 + 1/n_2}}$ has an exact $t$ distribution with $n_1 + n_2 - 2$ degrees of freedom. If the variances may differ, the Welch statistic with $\sqrt{s_1^2/n_1 + s_2^2/n_2}$ in the denominator is approximately $t$ with the Welch-Satterthwaite $\nu$ (round down for tables). Welch loses almost nothing when the variances happen to be equal, and protects you when they are not, so it is the safe default.
+</Theorem>
+
+<Theorem name="F test for two variances">
+If the two populations are normal, $F = \dfrac{S_1^2/\sigma_1^2}{S_2^2/\sigma_2^2}$ has an $F$ distribution with $n_1 - 1$ and $n_2 - 1$ degrees of freedom. Under $H_0: \sigma_1^2 = \sigma_2^2$ the statistic is $f_0 = s_1^2/s_2^2$; reject two-sided at level $\alpha$ if $f_0 > f_{\alpha/2,\,n_1-1,\,n_2-1}$ or $f_0 < f_{1-\alpha/2,\,n_1-1,\,n_2-1} = 1/f_{\alpha/2,\,n_2-1,\,n_1-1}$.
+</Theorem>
+
+<KeyIdea>Every two-sample procedure is (difference minus hypothesized difference) over its standard error; the design decides the standard error, and pairing wins whenever it removes large unit-to-unit variation.</KeyIdea>
+
+## How to solve these
+
+1. **Decide the design.** Same units measured twice, or natural matching? Paired. Separate groups? Independent.
+2. **Pick the procedure.** Means with known $\sigma$'s (or large samples): two-sample $z$. Means, $\sigma$'s unknown: Welch $t$ (or pooled $t$ if equal variances are well justified). Paired: one-sample $t$ on the differences. Counts of successes: two-proportion $z$. Spread: $F$.
+3. **Compute the estimate and its standard error.** For the two-proportion **test**, pool $\hat p$ under $H_0: p_1 = p_2$; for the **interval**, use the unpooled standard error.
+4. **Get the degrees of freedom** ($n_1 + n_2 - 2$ pooled, Welch $\nu$ rounded down, $n - 1$ paired) and the critical value or P-value.
+5. **Conclude in context**, with a confidence interval for the difference so the size of the effect is visible.
+
+## Worked examples
+
+<WorkedExample title="Leakage current from two capacitor suppliers (F test, then Welch)">
+Leakage current ($\mu$A) for 12 capacitors from supplier A: $\bar x_1 = 4.8$, $s_1 = 0.9$. For 10 from supplier B: $\bar x_2 = 5.9$, $s_2 = 1.6$. At $\alpha = 0.05$, do the variances differ? Do the means differ?
+
+<Solution>
+**Variances.** Put the larger variance on top: $f_0 = 1.6^2/0.9^2 = 3.160$ with $(9, 11)$ degrees of freedom. The upper critical value is $f_{0.025,\,9,\,11} = 3.588$; since $3.160 < 3.588$ we do not reject equal variances (two-sided $p \approx 0.076$). That is weak reassurance with samples this small, so use Welch anyway.
+
+**Means (Welch).** The two variance pieces are $s_1^2/n_1 = 0.0675$ and $s_2^2/n_2 = 0.2560$, so the standard error is $\sqrt{0.3235} = 0.5688$ and
+$$t_0 = \frac{4.8 - 5.9}{0.5688} = -1.934.$$
+$$\nu = \frac{0.3235^2}{0.0675^2/11 + 0.2560^2/9} = 13.6 \;\to\; 13.$$
+With $t_{0.025,\,13} = 2.160$, $\lvert t_0 \rvert < 2.160$, and the two-sided P-value is $0.075$. The data do not show a difference in mean leakage at the 5% level. The 95% interval $-1.1 \pm 2.160 \times 0.5688 = [-2.33,\ 0.13]\ \mu$A is wide: more parts are needed before choosing a supplier on leakage.
+</Solution>
+</WorkedExample>
+
+<WorkedExample title="Did the firmware update lower idle current? (paired t)">
+Idle current (mA) of 8 boards before and after a firmware update:
+
+| board | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| before | 41.2 | 38.7 | 44.1 | 39.5 | 42.8 | 40.3 | 43.6 | 37.9 |
+| after | 39.8 | 37.9 | 42.0 | 38.6 | 41.5 | 39.6 | 41.9 | 37.2 |
+
+<Solution>
+The same board is measured twice, so work with the differences $d = \text{before} - \text{after}$:
+$$1.4,\ 0.8,\ 2.1,\ 0.9,\ 1.3,\ 0.7,\ 1.7,\ 0.7.$$
+$\bar d = 1.200$ mA and $s_d = 0.5155$ mA. Then
+$$t_0 = \frac{1.200}{0.5155/\sqrt 8} = 6.58, \qquad \nu = 7.$$
+The P-value is far below 0.001: the update clearly lowers idle current. A 95% interval for the mean saving is $1.200 \pm 2.365 \times 0.1823 = [0.77,\ 1.63]$ mA.
+
+**Why pairing matters:** the boards themselves differ a lot ($s \approx 2.3$ and $1.9$ mA). Treating the columns as independent samples gives a pooled $t_0 \approx 1.15$, which is not significant. The board-to-board variation swamps a 1.2 mA effect unless the design cancels it.
+</Solution>
+</WorkedExample>
+
+<WorkedExample title="Defect rates on two lines (two-proportion z)">
+Line A produced 24 defective boards out of 400; line B produced 12 out of 400. Test $H_0: p_A = p_B$ against a two-sided alternative.
+
+<Solution>
+$\hat p_A = 0.060$, $\hat p_B = 0.030$, and under $H_0$ the pooled estimate is $\hat p = 36/800 = 0.045$.
+$$z_0 = \frac{0.060 - 0.030}{\sqrt{0.045 \times 0.955\,(1/400 + 1/400)}} = \frac{0.030}{0.01466} = 2.05.$$
+Two-sided $p = 2(1 - \Phi(2.05)) = 0.041$: reject at 5%. Line A's defect rate appears higher. All four counts (24, 376, 12, 388) exceed 10, so the normal approximation is fine.
+</Solution>
+</WorkedExample>
+
+<WorkedExample title="Splitting a test budget between two noisy groups (calculus)">
+You can afford $N$ measurements in total to estimate $\mu_1 - \mu_2$, and you know $\sigma_1$ and $\sigma_2$. How should you split $N = n_1 + n_2$ to make the standard error smallest? Apply it with $N = 120$, $\sigma_1 = 3$ mA, $\sigma_2 = 1$ mA.
+
+<Solution>
+Minimize $V(n_1) = \dfrac{\sigma_1^2}{n_1} + \dfrac{\sigma_2^2}{N - n_1}$ over $0 < n_1 < N$, treating $n_1$ as continuous:
+$$V^{\prime}(n_1) = -\frac{\sigma_1^2}{n_1^2} + \frac{\sigma_2^2}{(N - n_1)^2} = 0 \;\Rightarrow\; \frac{n_1}{N - n_1} = \frac{\sigma_1}{\sigma_2}.$$
+$V^{\prime\prime} = 2\sigma_1^2/n_1^3 + 2\sigma_2^2/(N - n_1)^3 > 0$, so this is a minimum. **Allocate in proportion to the standard deviations**, not the variances.
+
+With the numbers, $n_1 = 120 \times 3/4 = 90$ and $n_2 = 30$, giving $V = 9/90 + 1/30 = 0.1333$. An even 60/60 split gives $9/60 + 1/60 = 0.1667$: the optimal split cuts the variance by 20%, the same as 25% more measurements for free.
+</Solution>
+</WorkedExample>
+
+<Callout kind="ee" title="Paired designs are differential measurements">
+A differential amplifier subtracts two inputs so that noise common to both cancels. A paired test does the same with variation common to both measurements of a unit: process spread between boards, the particular meter, the ambient temperature that day. That is why before-and-after firmware tests, A/B comparisons of two test fixtures on the same DUTs, and gauge-correlation studies are run paired. Independent two-sample comparisons are the right tool for incoming inspection between suppliers or lots, where no natural pairing exists; there, Welch's test is the safe default because suppliers rarely share a variance.
+</Callout>
+
+<Callout kind="tip" title="Bracket the Welch degrees of freedom">
+The Welch $\nu$ always lies between $\min(n_1, n_2) - 1$ and $n_1 + n_2 - 2$. If your computed value falls outside that range, there is an arithmetic slip. When you cannot compute it (on an exam without a calculator), using $\min(n_1, n_2) - 1$ is a conservative shortcut: the critical value is a little larger, so the test never over-claims. And when $n_1 = n_2$, the pooled and Welch statistics are identical; only the degrees of freedom differ.
+</Callout>
+
+<Callout kind="warning">
+- Analyzing paired data as two independent samples (or the reverse). Ask: is each observation in one column tied to one in the other?
+- Adding standard deviations instead of variances: the standard error is $\sqrt{s_1^2/n_1 + s_2^2/n_2}$, not $s_1/\sqrt{n_1} + s_2/\sqrt{n_2}$.
+- Using the pooled $t$ when the variances and sample sizes are very different; the true $\alpha$ can be far from nominal.
+- Using the pooled $\hat p$ for a confidence interval, or the unpooled standard error for the test of $p_1 = p_2$.
+- Trusting the $F$ test on non-normal data: it is very sensitive to skew and heavy tails, much more than the $t$ test.
+- Mixing up which $F$ tail to use; with the larger variance on top only the upper critical value matters for a two-sided test at level $\alpha$ (compare with $f_{\alpha/2}$).
+</Callout>
+
+## Further reading
+
+- OpenStax *Introductory Statistics 2e*, [10.1 Two Population Means with Unknown Standard Deviations](https://openstax.org/books/introductory-statistics-2e/pages/10-1-two-population-means-with-unknown-standard-deviations): the Welch statistic and degrees of freedom with many worked exercises; later sections of the chapter cover two proportions and matched pairs.
+- NIST/SEMATECH e-Handbook, [1.3.5.3 Two-Sample t-Test for Equal Means](https://itl.nist.gov/div898/handbook/eda/section3/eda353.htm): pooled and unequal-variance forms on real engineering data, with the Satterthwaite degrees of freedom.
+- MIT OCW 18.05, [Reading 19: NHST III](https://dspace.mit.edu/bitstream/handle/1721.1/153490/18-05-spring-2014/contents/readings/MIT18_05S14_Reading19.pdf): two-sample $t$ tests with equal and unequal variances, the paired test, and the $F$ statistic.

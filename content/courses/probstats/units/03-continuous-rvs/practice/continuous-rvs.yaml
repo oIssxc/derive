@@ -1,0 +1,392 @@
+topic: probstats.continuous-rvs
+problems:
+  - id: probstats.continuous-rvs.p01
+    difficulty: 1
+    statement: 'A random variable $X$ has density $f(x) = kx^2$ for $0 \le x \le 2$ and $0$ elsewhere. (a) Find $k$. (b) Find $P(X > 1)$.'
+    hints:
+      - >-
+        A density must integrate to 1 over its support. Then a probability is an integral of $f$ over the interval asked for.
+      - >-
+        $\int_0^2 x^2\,dx = 8/3$, so $k \cdot 8/3 = 1$.
+    steps:
+      - math: '\int_0^2 x^2\,dx = \left[\tfrac{x^3}{3}\right]_0^2 = \tfrac{8}{3}'
+        why: Fundamental Theorem of Calculus on the support only; outside $[0, 2]$ the density is zero.
+        check: {type: definite, var: x, integrand: 'x**2', lower: 0, upper: 2, value: '8/3'}
+      - math: 'k = \tfrac{3}{8}'
+        why: Normalization, $\int f = 1$.
+        part: 0
+        expr: '1/Integral(x**2, (x, 0, 2))'
+      - math: 'P(X > 1) = \tfrac38\int_1^2 x^2\,dx = \tfrac38\cdot\tfrac73 = \tfrac78'
+        why: Probability is area under the density from 1 to the end of the support at 2.
+        part: 1
+        expr: 'Rational(3, 8)*Integral(x**2, (x, 1, 2))'
+    answer: '(a) $k = 3/8$; (b) $P(X > 1) = 7/8$'
+    commonMistakes:
+      - >-
+        Integrating from 1 to infinity; the density is zero beyond 2, so the upper limit is 2.
+      - >-
+        Setting $f(2) = 1$ to find $k$; it is the area, not the height, that must equal 1.
+    verify:
+      type: multi
+      parts:
+        - {type: value, expr: '1/Integral(x**2, (x, 0, 2))', value: '3/8'}
+        - {type: definite, var: x, integrand: '3*x**2/8', lower: 1, upper: 2, value: '7/8'}
+
+  - id: probstats.continuous-rvs.p02
+    difficulty: 1
+    statement: 'The normalized output $X$ of a sensor (fraction of full scale) has density $f(x) = 2x$ for $0 \le x \le 1$. Find $P(0.5 < X < 0.8)$.'
+    hints:
+      - >-
+        Integrate the density over the interval.
+      - >-
+        An antiderivative of $2x$ is $x^2$.
+    steps:
+      - math: 'P(0.5 < X < 0.8) = \int_{0.5}^{0.8} 2x\,dx'
+        why: Probability as area under the PDF.
+      - math: '= \left[x^2\right]_{0.5}^{0.8} = 0.64 - 0.25 = 0.39'
+        why: Evaluate the antiderivative at both limits. Equivalently $F(0.8) - F(0.5)$ with $F(x) = x^2$.
+        expr: '0.8**2 - 0.5**2'
+    answer: '$0.39$'
+    commonMistakes:
+      - >-
+        Computing $f(0.8) - f(0.5) = 0.6$; differences of the density are not probabilities, differences of the CDF are.
+    verify:
+      type: definite
+      var: x
+      integrand: '2*x'
+      lower: 0.5
+      upper: 0.8
+      value: '0.39'
+
+  - id: probstats.continuous-rvs.p03
+    difficulty: 1
+    statement: 'The peak amplitude $X$ of a received pulse, as a fraction of the ADC full scale, has CDF $F(x) = x^3$ for $0 \le x \le 1$ ($F = 0$ below 0 and $1$ above 1). (a) Find the density $f(x)$. (b) Find $P(X > 0.5)$.'
+    hints:
+      - >-
+        The density is the derivative of the CDF; a right tail is $1 - F$.
+      - >-
+        $F^{\prime}(x) = 3x^2$ and $F(0.5) = 0.125$.
+    steps:
+      - math: 'f(x) = F^{\prime}(x) = 3x^2,\quad 0 \le x \le 1'
+        why: The PDF is the derivative of the CDF (Fundamental Theorem of Calculus); it is $0$ outside $[0, 1]$.
+        part: 0
+        expr: '3*x**2'
+      - math: 'P(X > 0.5) = 1 - F(0.5) = 1 - 0.125 = 0.875'
+        why: Complement rule; for a continuous variable $>$ and $\ge$ give the same value.
+        part: 1
+        expr: '1 - 0.5**3'
+    answer: '(a) $f(x) = 3x^2$ on $[0, 1]$; (b) $0.875$'
+    commonMistakes:
+      - >-
+        Answering $F(0.5) = 0.125$, which is $P(X \le 0.5)$, not the upper tail.
+    verify:
+      type: multi
+      parts:
+        - {type: derivative, var: x, f: 'x**3', answer: '3*x**2'}
+        - {type: value, expr: '1 - 0.5**3', value: '0.875'}
+
+  - id: probstats.continuous-rvs.p04
+    difficulty: 2
+    statement: 'A batch of $1\ \text{k}\Omega$ resistors has actual value $R$ (ohms) with density $f(r) = k\left[1 - \frac{(r - 1000)^2}{100}\right]$ for $990 \le r \le 1010$, and $0$ elsewhere. (a) Find $k$. (b) Find the fraction of resistors that fall **outside** $\pm 0.5\%$ of nominal.'
+    hints:
+      - >-
+        Shift with $u = r - 1000$ so the support is $[-10, 10]$, normalize, then use the complement of the inner interval.
+      - >-
+        $\pm 0.5\%$ of $1000\ \Omega$ is $\pm 5\ \Omega$; compute $P(-5 \le u \le 5)$ first.
+    steps:
+      - math: '\int_{-10}^{10}\left(1 - \tfrac{u^2}{100}\right)du = 20 - \tfrac{2000}{300} = \tfrac{40}{3}'
+        why: Normalization integral after the shift $u = r - 1000$ (a substitution with $du = dr$).
+        check: {type: definite, var: u, integrand: '1 - u**2/100', lower: -10, upper: 10, value: '40/3'}
+      - math: 'k = \tfrac{3}{40}\ \Omega^{-1}'
+        why: The total area must be 1. The units of $k$ are per ohm, as a density should be.
+        part: 0
+        expr: '1/Integral(1 - (r - 1000)**2/100, (r, 990, 1010))'
+      - math: 'P(995 \le R \le 1005) = \tfrac{3}{40}\int_{-5}^{5}\left(1 - \tfrac{u^2}{100}\right)du = \tfrac{3}{40}\cdot\tfrac{55}{6} = \tfrac{11}{16}'
+        why: Probability as area over the in-tolerance interval.
+        check: {type: definite, var: u, integrand: 'Rational(3, 40)*(1 - u**2/100)', lower: -5, upper: 5, value: '11/16'}
+      - math: 'P(\text{outside}) = 1 - \tfrac{11}{16} = \tfrac{5}{16} = 0.3125'
+        why: Complement rule; two tails are easier as one complement than as two integrals.
+        part: 1
+        expr: '1 - Rational(11, 16)'
+    answer: '(a) $k = 3/40$; (b) $5/16 = 0.3125$'
+    commonMistakes:
+      - >-
+        Using $\pm 0.5\ \Omega$ instead of $\pm 0.5\%$ of $1000\ \Omega = \pm 5\ \Omega$.
+      - >-
+        Forgetting to multiply the inner integral by $k$.
+    verify:
+      type: multi
+      parts:
+        - {type: value, expr: '1/Integral(1 - (r - 1000)**2/100, (r, 990, 1010))', value: '3/40'}
+        - {type: value, expr: '1 - Rational(3, 40)*Integral(1 - (r - 1000)**2/100, (r, 995, 1005))', value: '5/16'}
+
+  - id: probstats.continuous-rvs.p05
+    difficulty: 2
+    statement: 'The fraction $X$ of a feeder''s rated capacity used at the daily peak has density $f(x) = 6x(1 - x)$ for $0 \le x \le 1$. (a) Find the CDF $F(x)$ on $[0, 1]$. (b) Find $P(X < 0.25)$. (c) Find $P(0.25 < X < 0.75)$.'
+    hints:
+      - >-
+        Integrate the density from the left end of the support (0) up to $x$. The density is symmetric about $1/2$.
+      - >-
+        $\int_0^x (6t - 6t^2)\,dt = 3x^2 - 2x^3$.
+    steps:
+      - math: 'F(x) = \int_0^x 6t(1 - t)\,dt = 3x^2 - 2x^3,\quad 0 \le x \le 1'
+        why: CDF as the running area under the PDF; use a dummy variable $t$ inside the integral. Check $F(0) = 0$ and $F(1) = 1$.
+        part: 0
+        expr: '3*x**2 - 2*x**3'
+      - math: 'P(X < 0.25) = F(0.25) = 3(0.0625) - 2(0.015625) = \tfrac{5}{32} = 0.15625'
+        why: Evaluate the CDF.
+        part: 1
+        expr: '3*Rational(1, 4)**2 - 2*Rational(1, 4)**3'
+      - math: 'P(0.25 < X < 0.75) = 1 - 2\cdot\tfrac{5}{32} = \tfrac{11}{16}'
+        why: By symmetry about $1/2$, the upper tail $P(X > 0.75)$ equals the lower tail $5/32$.
+        part: 2
+        expr: '1 - 2*Rational(5, 32)'
+    answer: '(a) $F(x) = 3x^2 - 2x^3$; (b) $5/32$; (c) $11/16$'
+    commonMistakes:
+      - >-
+        Forgetting that $F(x) = 0$ for $x < 0$ and $F(x) = 1$ for $x > 1$ when stating the full CDF.
+      - >-
+        Treating $f(0.25) = 1.125$ as a probability.
+    verify:
+      type: multi
+      parts:
+        - {type: antiderivative, var: x, integrand: '6*x*(1 - x)', answer: '3*x**2 - 2*x**3'}
+        - {type: definite, var: x, integrand: '6*x*(1 - x)', lower: 0, upper: 0.25, value: '5/32'}
+        - {type: definite, var: x, integrand: '6*x*(1 - x)', lower: 0.25, upper: 0.75, value: '11/16'}
+
+  - id: probstats.continuous-rvs.p06
+    difficulty: 2
+    statement: 'The time to failure $T$ of a cooling fan, in thousands of hours, has CDF $F(t) = 1 - e^{-(t/2)^2}$ for $t \ge 0$. (a) Find the density. (b) Find the median life. (c) Find the $B_{10}$ life, the time by which 10% of fans have failed.'
+    hints:
+      - >-
+        Differentiate for the density; for a percentile set $F(t_p) = p$ and solve.
+      - >-
+        $e^{-(t/2)^2} = 1 - p$ gives $t_p = 2\sqrt{-\ln(1 - p)}$.
+    steps:
+      - math: 'f(t) = F^{\prime}(t) = \frac{t}{2}e^{-t^2/4},\quad t \ge 0'
+        why: Chain rule on $-e^{-t^2/4}$; the derivative of $-t^2/4$ is $-t/2$.
+        part: 0
+        expr: 't/2*exp(-t**2/4)'
+      - math: 'e^{-m^2/4} = 0.5 \;\Rightarrow\; m = 2\sqrt{\ln 2} \approx 1.665'
+        why: The median solves $F(m) = 0.5$. That is about 1665 hours.
+        part: 1
+        expr: '2*sqrt(log(2))'
+      - math: 'e^{-t^2/4} = 0.9 \;\Rightarrow\; t_{0.10} = 2\sqrt{-\ln 0.9} \approx 0.6492'
+        why: The 10th percentile solves $F(t) = 0.1$; about 649 hours.
+        part: 2
+        expr: '2*sqrt(-log(0.9))'
+    answer: '(a) $f(t) = \tfrac{t}{2}e^{-t^2/4}$; (b) $m \approx 1.665$ (1665 h); (c) $B_{10} \approx 0.6492$ (649 h)'
+    commonMistakes:
+      - >-
+        Solving $F(t) = 0.9$ for the $B_{10}$ life; that is the time by which 90% have failed.
+      - >-
+        Dropping the factor $1/2$ from the chain rule in the density.
+    verify:
+      type: multi
+      parts:
+        - {type: derivative, var: t, f: '1 - exp(-(t/2)**2)', answer: 't/2*exp(-t**2/4)'}
+        - {type: value, expr: '2*sqrt(log(2))', value: '1.665', tol: 0.0005}
+        - {type: value, expr: '2*sqrt(-log(0.9))', value: '0.6492', tol: 0.00005}
+
+  - id: probstats.continuous-rvs.p07
+    difficulty: 2
+    statement: 'The sum of two independent dither signals gives a voltage $V$ (volts) with triangular density $f(v) = 1 - \lvert v \rvert$ for $-1 \le v \le 1$. Find $P(\lvert V \rvert > 0.5)$.'
+    hints:
+      - >-
+        The density is symmetric about 0, so compute one tail and double it.
+      - >-
+        $P(V > 0.5) = \int_{0.5}^{1}(1 - v)\,dv$.
+    steps:
+      - math: 'P(V > 0.5) = \int_{0.5}^{1}(1 - v)\,dv = \left[v - \tfrac{v^2}{2}\right]_{0.5}^{1} = 0.125'
+        why: On $v \ge 0$ the absolute value is just $v$; integrate over the right tail up to the end of the support.
+        check: {type: definite, var: v, integrand: '1 - v', lower: 0.5, upper: 1, value: '0.125'}
+      - math: 'P(\lvert V \rvert > 0.5) = 2(0.125) = 0.25'
+        why: Symmetry, $f(-v) = f(v)$, makes the left tail equal to the right tail.
+        expr: '2*Integral(1 - v, (v, 0.5, 1))'
+    answer: '$0.25$'
+    commonMistakes:
+      - >-
+        Computing only one tail.
+      - >-
+        Integrating $1 - v$ over the negative half as well, where the density is $1 + v$.
+    verify:
+      type: definite
+      var: v
+      integrand: '2*(1 - v)'
+      lower: 0.5
+      upper: 1
+      value: '0.25'
+
+  - id: probstats.continuous-rvs.p08
+    difficulty: 2
+    statement: 'Surge voltages above a threshold $x_m > 0$ on a line follow a Pareto density $f(x) = \dfrac{a\,x_m^{a}}{x^{a+1}}$ for $x \ge x_m$, with $a > 0$. (a) Show that $F(x) = 1 - (x_m/x)^{a}$ for $x \ge x_m$. (b) Find the $p$-th quantile $x_p$ in terms of $x_m$, $a$ and $p$. (c) With $a = 3$, find the probability that a surge exceeds twice the threshold.'
+    hints:
+      - >-
+        Integrate from $x_m$ to $x$ (or differentiate the claimed $F$ and compare), then solve $F(x_p) = p$.
+      - >-
+        $\int_{x_m}^{x} a x_m^{a} t^{-a-1}\,dt = \left[-x_m^{a}t^{-a}\right]_{x_m}^{x} = 1 - (x_m/x)^{a}$.
+    steps:
+      - math: 'F(x) = \int_{x_m}^{x} a x_m^{a} t^{-a-1}\,dt = 1 - \left(\frac{x_m}{x}\right)^{a}'
+        why: Power rule for $t^{-a-1}$; the lower limit gives exactly 1, so $F(x_m) = 0$ and $F \to 1$ as $x \to \infty$.
+        check: {type: derivative, var: x, f: '1 - (xm/x)**a', answer: 'a*xm**a/x**(a + 1)'}
+      - math: '\left(\frac{x_m}{x_p}\right)^{a} = 1 - p \;\Rightarrow\; x_p = x_m(1 - p)^{-1/a}'
+        why: Set $F(x_p) = p$ and take the $a$-th root.
+        check: {type: equal, lhs: '1 - (xm/(xm*(1 - p)**(-1/a)))**a', rhs: 'p', vars: [xm, p, a]}
+      - math: 'P(X > 2x_m) = \left(\tfrac12\right)^{3} = 0.125'
+        why: The tail is $1 - F = (x_m/x)^{a}$, independent of $x_m$ once $x$ is a multiple of it.
+        check: {type: value, expr: 'Rational(1, 2)**3', value: '0.125'}
+    answer: '(a) shown; (b) $x_p = x_m(1 - p)^{-1/a}$; (c) $0.125$'
+    commonMistakes:
+      - >-
+        Integrating from 0 instead of from $x_m$, where the density starts; the integral then diverges.
+      - >-
+        Solving $(x_m/x_p)^{a} = p$, which gives the $(1 - p)$ quantile.
+    verify:
+      type: multi
+      parts:
+        - {type: derivative, var: x, f: '1 - (xm/x)**a', answer: 'a*xm**a/x**(a + 1)'}
+        - {type: equal, lhs: '1 - (xm/(xm*(1 - p)**(-1/a)))**a', rhs: 'p', vars: [xm, p, a]}
+        - {type: value, expr: '1 - (1 - (Rational(1, 2))**3)', value: '0.125'}
+
+  - id: probstats.continuous-rvs.p09
+    difficulty: 3
+    statement: 'The network delay $D$ (ms) of a packet has the triangular density $f(d) = d/4$ for $0 \le d \le 2$, $f(d) = (4 - d)/4$ for $2 < d \le 4$, and $0$ elsewhere. (a) Find $P(1 < D < 3)$. (b) Find the 90th percentile of the delay.'
+    hints:
+      - >-
+        Build the CDF piece by piece. On $[2, 4]$ it is easier to write $F(d) = 1 - P(D > d)$ using the right-hand triangle.
+      - >-
+        $F(d) = d^2/8$ on $[0, 2]$ and $F(d) = 1 - (4 - d)^2/8$ on $[2, 4]$.
+    steps:
+      - math: 'F(d) = \int_0^d \tfrac{t}{4}\,dt = \tfrac{d^2}{8},\quad 0 \le d \le 2'
+        why: Running area of the left piece; $F(2) = 1/2$ as symmetry demands.
+        check: {type: antiderivative, var: d, integrand: 'd/4', answer: 'd**2/8'}
+      - math: 'F(d) = 1 - \int_d^4 \tfrac{4 - t}{4}\,dt = 1 - \tfrac{(4 - d)^2}{8},\quad 2 \le d \le 4'
+        why: The area to the right of $d$ is a triangle with base $4 - d$ and height $(4 - d)/4$.
+        check: {type: definite, var: t, integrand: '(4 - t)/4', lower: 3, upper: 4, value: '1/8'}
+      - math: 'P(1 < D < 3) = F(3) - F(1) = \tfrac78 - \tfrac18 = 0.75'
+        why: CDF difference across the two pieces.
+        part: 0
+        expr: 'Rational(7, 8) - Rational(1, 8)'
+      - math: '1 - \tfrac{(4 - d)^2}{8} = 0.9 \;\Rightarrow\; (4 - d)^2 = 0.8 \;\Rightarrow\; d_{0.9} = 4 - \sqrt{0.8} \approx 3.106'
+        why: Since $F(2) = 0.5 < 0.9$, the percentile lies on the right piece; take the root that stays inside $[2, 4]$.
+        part: 1
+        expr: '4 - sqrt(0.8)'
+    answer: '(a) $0.75$; (b) $d_{0.9} \approx 3.106$ ms'
+    commonMistakes:
+      - >-
+        Using the left-piece formula $d^2/8 = 0.9$, which gives $d \approx 2.68$ but the left formula only holds up to $d = 2$.
+      - >-
+        Taking the root $4 + \sqrt{0.8}$, which is outside the support.
+    verify:
+      type: multi
+      parts:
+        - {type: value, expr: 'Integral(d/4, (d, 1, 2)) + Integral((4 - d)/4, (d, 2, 3))', value: '0.75'}
+        - {type: value, expr: '4 - sqrt(0.8)', value: '3.106', tol: 0.0005}
+
+  - id: probstats.continuous-rvs.p10
+    difficulty: 3
+    statement: 'The calibration error $U$ (mV) of a voltmeter has the Laplace density $f(u) = e^{-2\lvert u \rvert}$ for all real $u$. (a) Verify that $f$ is a valid density. (b) Find $P(\lvert U \rvert < 1)$. (c) Find the 95th percentile of $U$.'
+    hints:
+      - >-
+        Use symmetry: each half carries probability $1/2$. For $u \ge 0$ the CDF is $1 - \tfrac12 e^{-2u}$.
+      - >-
+        $\int_0^\infty e^{-2u}\,du = 1/2$. For the percentile solve $1 - \tfrac12 e^{-2u} = 0.95$.
+    steps:
+      - math: '\int_{-\infty}^{\infty} e^{-2\lvert u \rvert}du = 2\int_0^{\infty} e^{-2u}\,du = 2\cdot\tfrac12 = 1'
+        why: An improper integral; the even function lets us double the right half.
+        check: {type: improper, var: u, integrand: 'exp(-2*u)', lower: 0, upper: oo, value: '1/2'}
+      - math: 'P(\lvert U \rvert < 1) = 2\int_0^{1} e^{-2u}\,du = 1 - e^{-2} \approx 0.8647'
+        why: Symmetric interval, so double the integral over $[0, 1]$.
+        part: 0
+        expr: '2*Integral(exp(-2*u), (u, 0, 1))'
+      - math: 'F(u) = \tfrac12 + \int_0^u e^{-2t}\,dt = 1 - \tfrac12 e^{-2u},\quad u \ge 0'
+        why: Half the probability lies below 0; add the area from 0 to $u$.
+        check: {type: antiderivative, var: u, integrand: 'exp(-2*u)', answer: '1 - exp(-2*u)/2'}
+      - math: '1 - \tfrac12 e^{-2u} = 0.95 \;\Rightarrow\; e^{-2u} = 0.1 \;\Rightarrow\; u_{0.95} = \tfrac{\ln 10}{2} \approx 1.151'
+        why: Set the CDF equal to $p$; the 95th percentile is positive, so the $u \ge 0$ formula applies.
+        part: 1
+        expr: 'log(10)/2'
+    answer: '(b) $1 - e^{-2} \approx 0.8647$; (c) $u_{0.95} \approx 1.151$ mV'
+    commonMistakes:
+      - >-
+        Writing the CDF for $u \ge 0$ as $1 - e^{-2u}$, which forgets that only half the mass lies on each side.
+      - >-
+        Computing the 95th percentile of $\lvert U \rvert$ ($\ln 20 / 2$) when the question asks about $U$.
+    verify:
+      type: multi
+      parts:
+        - {type: value, expr: '2*Integral(exp(-2*u), (u, 0, 1))', value: '0.8647', tol: 0.00005}
+        - {type: value, expr: 'log(10)/2', value: '1.151', tol: 0.0005}
+
+  - id: probstats.continuous-rvs.p11
+    difficulty: 3
+    statement: 'The time $T$ for a slow-blow fuse to open under a fixed overload has CDF $F(t) = 1 - \left(1 + \frac{t}{\theta}\right)e^{-t/\theta}$ for $t \ge 0$, where $\theta > 0$. (a) Find the density $f(t)$. (b) Find $P(T > 2\theta)$. (c) With $\theta = 100$ ms, find the median opening time to the nearest 0.1 ms.'
+    hints:
+      - >-
+        Product rule for (a). For (c) set $F(m) = 0.5$ and write $x = m/\theta$; the equation has no closed form, so solve it numerically.
+      - >-
+        $\frac{d}{dt}\left[(1 + t/\theta)e^{-t/\theta}\right] = \frac{1}{\theta}e^{-t/\theta} - \frac{1}{\theta}(1 + t/\theta)e^{-t/\theta}$. The median equation is $(1 + x)e^{-x} = 0.5$.
+    steps:
+      - math: 'f(t) = \frac{1}{\theta}\left(1 + \frac{t}{\theta}\right)e^{-t/\theta} - \frac{1}{\theta}e^{-t/\theta} = \frac{t}{\theta^2}e^{-t/\theta}'
+        why: Product rule and chain rule on $-(1 + t/\theta)e^{-t/\theta}$; the two $\frac1\theta e^{-t/\theta}$ terms cancel.
+        part: 0
+        expr: 't/th**2*exp(-t/th)'
+      - math: 'P(T > 2\theta) = (1 + 2)e^{-2} = 3e^{-2} \approx 0.4060'
+        why: The reliability $1 - F(t)$ at $t = 2\theta$; $\theta$ cancels.
+        part: 1
+        expr: '3*exp(-2)'
+      - math: '(1 + x)e^{-x} = 0.5,\quad x = m/\theta \;\Rightarrow\; x \approx 1.6783'
+        why: The median solves $F(m) = 0.5$. The left side falls from 0.736 at $x = 1$ to 0.406 at $x = 2$, so a root lies between; Newton's method or bisection finds it.
+        check: {type: root, var: x, f: '(1 + x)*exp(-x) - 0.5', a: 1, b: 2, value: 1.6783}
+      - math: 'm = 100(1.6783) \approx 167.8\ \text{ms}'
+        why: Undo the scaling $x = m/\theta$.
+        part: 2
+        expr: '100*1.67835'
+    answer: '(a) $f(t) = \dfrac{t}{\theta^2}e^{-t/\theta}$; (b) $3e^{-2} \approx 0.4060$; (c) $m \approx 167.8$ ms'
+    commonMistakes:
+      - >-
+        Differentiating only the exponential and keeping the factor $(1 + t/\theta)$, which misses the product rule.
+      - >-
+        Taking the median as the peak of the density ($t = \theta$); the mode and median differ for a skewed density.
+    verify:
+      type: multi
+      parts:
+        - {type: derivative, var: t, f: '1 - (1 + t/th)*exp(-t/th)', answer: 't/th**2*exp(-t/th)'}
+        - {type: value, expr: '3*exp(-2)', value: '0.4060', tol: 0.00005}
+        - {type: root, var: x, f: '(1 + x/100)*exp(-x/100) - 0.5', a: 100, b: 200, value: 167.8, tol: 0.05}
+
+  - id: probstats.continuous-rvs.p12
+    difficulty: 3
+    statement: 'A logic stage waits for the slowest of three independent input signals. Each input''s delay (ns) has CDF $F(t) = t^2$ for $0 \le t \le 1$. Let $Y$ be the largest of the three delays. (a) Find the CDF and density of $Y$. (b) Find $P(Y > 0.9)$. (c) Find the median of $Y$.'
+    hints:
+      - >-
+        $Y \le y$ happens exactly when all three delays are $\le y$; use independence.
+      - >-
+        $F_Y(y) = (y^2)^3 = y^6$ on $[0, 1]$; differentiate for the density.
+    steps:
+      - math: 'F_Y(y) = P(T_1 \le y,\ T_2 \le y,\ T_3 \le y) = (y^2)^3 = y^6'
+        why: The maximum is below $y$ only if every input is; independence turns the joint probability into a product.
+        check: {type: equal, lhs: '(y**2)**3', rhs: 'y**6', vars: [y]}
+      - math: 'f_Y(y) = F_Y^{\prime}(y) = 6y^5,\quad 0 \le y \le 1'
+        why: PDF from the CDF by differentiation.
+        check: {type: derivative, var: y, f: 'y**6', answer: '6*y**5'}
+      - math: 'P(Y > 0.9) = 1 - 0.9^6 \approx 0.4686'
+        why: Complement of the CDF. A single input exceeds 0.9 ns with probability only $0.19$, but three chances push it near one half.
+        part: 1
+        expr: '1 - 0.9**6'
+      - math: 'y^6 = 0.5 \;\Rightarrow\; m = 0.5^{1/6} \approx 0.8909\ \text{ns}'
+        why: Median from $F_Y(m) = 0.5$.
+        part: 2
+        expr: '0.5**(Rational(1, 6))'
+    answer: '(a) $F_Y(y) = y^6$, $f_Y(y) = 6y^5$; (b) $\approx 0.4686$; (c) $\approx 0.8909$ ns'
+    commonMistakes:
+      - >-
+        Cubing the density, $(2y)^3$, instead of the CDF; densities of independent variables do not multiply this way for a maximum.
+      - >-
+        Using $1 - (1 - F)^3$, which is the CDF of the minimum (the fastest input).
+    verify:
+      type: multi
+      parts:
+        - {type: derivative, var: y, f: 'y**6', answer: '6*y**5'}
+        - {type: value, expr: '1 - 0.9**6', value: '0.4686', tol: 0.00005}
+        - {type: value, expr: '0.5**(Rational(1, 6))', value: '0.8909', tol: 0.00005}

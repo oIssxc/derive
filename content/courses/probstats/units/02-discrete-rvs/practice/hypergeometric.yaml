@@ -1,0 +1,369 @@
+topic: probstats.hypergeometric
+problems:
+  - id: probstats.hypergeometric.p01
+    difficulty: 1
+    statement: 'A bin of 20 resistors contains 4 that are out of tolerance. Three resistors are drawn at random without replacement. Find the probability that exactly one of them is out of tolerance.'
+    hints:
+      - >-
+        Sampling without replacement from a finite lot: hypergeometric with $N = 20$, $K = 4$, $n = 3$.
+      - >-
+        Choose 1 of the 4 bad resistors and 2 of the 16 good ones, over all $\binom{20}{3}$ samples.
+    steps:
+      - math: '\binom{4}{1}\binom{16}{2} = 4 \cdot 120 = 480'
+        why: Samples with exactly one bad resistor; the multiplication rule combines the two independent choices.
+        check: {type: value, expr: 'binomial(4, 1)*binomial(16, 2)', value: '480'}
+      - math: '\binom{20}{3} = 1140'
+        why: All equally likely samples of size 3.
+        check: {type: value, expr: 'binomial(20, 3)', value: '1140'}
+      - math: 'P(X = 1) = \frac{480}{1140} = \frac{8}{19} \approx 0.4211'
+        why: Hypergeometric PMF, a ratio of favorable to total subsets.
+        expr: 'Rational(480, 1140)'
+    answer: '$\frac{8}{19} \approx 0.4211$'
+    commonMistakes:
+      - >-
+        Using the binomial $3(0.2)(0.8)^2 = 0.384$, which treats the draws as independent.
+      - >-
+        Choosing 2 good resistors from 20 instead of from the 16 good ones.
+    verify:
+      type: value
+      expr: 'binomial(4, 1)*binomial(16, 2)/binomial(20, 3)'
+      value: '8/19'
+
+  - id: probstats.hypergeometric.p02
+    difficulty: 1
+    statement: 'From the same bin of 20 resistors with 4 out of tolerance, a technician draws 5 at random without replacement. Find the mean and the variance of the number of out-of-tolerance resistors drawn.'
+    hints:
+      - >-
+        $E[X] = nK/N$ and $\operatorname{Var}(X) = np(1-p)\frac{N-n}{N-1}$ with $p = K/N$.
+      - >-
+        $p = 4/20 = 0.2$ and the finite population correction is $15/19$.
+    steps:
+      - math: 'E[X] = 5 \cdot \frac{4}{20} = 1'
+        why: Linearity; each draw is out of tolerance with probability $K/N$ when viewed on its own.
+        check: {type: value, expr: '5*Rational(4, 20)', value: '1'}
+      - math: '\frac{N - n}{N - 1} = \frac{15}{19}'
+        why: The finite population correction for sampling 5 of 20.
+        check: {type: value, expr: 'Rational(15, 19)', value: '15/19'}
+      - math: '\operatorname{Var}(X) = 5(0.2)(0.8)\cdot\frac{15}{19} = \frac{12}{19} \approx 0.6316'
+        why: Binomial-like variance shrunk by the FPC because the draws are negatively correlated.
+        check: {type: value, expr: '5*Rational(1, 5)*Rational(4, 5)*Rational(15, 19)', value: '12/19'}
+    answer: '$E[X] = 1$, $\operatorname{Var}(X) = \frac{12}{19} \approx 0.6316$'
+    commonMistakes:
+      - >-
+        Reporting the binomial variance $0.8$ and forgetting the finite population correction.
+      - >-
+        Writing the correction as $\frac{N-n}{N} = 0.75$ instead of $\frac{N-n}{N-1}$.
+    verify:
+      type: multi
+      parts:
+        - {type: value, expr: '5*Rational(4, 20)', value: '1'}
+        - {type: value, expr: '5*Rational(1, 5)*Rational(4, 5)*Rational(15, 19)', value: '12/19'}
+
+  - id: probstats.hypergeometric.p03
+    difficulty: 1
+    statement: 'A shipment of 50 power MOSFETs includes 5 counterfeits. Four are chosen at random for destructive testing. What is the probability that none of the four is counterfeit?'
+    hints:
+      - >-
+        All four must come from the 45 genuine parts.
+      - >-
+        $P(X = 0) = \binom{45}{4}/\binom{50}{4}$.
+    steps:
+      - math: 'P(X = 0) = \frac{\binom{5}{0}\binom{45}{4}}{\binom{50}{4}} = \frac{148995}{230300}'
+        why: Hypergeometric PMF at $k = 0$.
+        check: {type: value, expr: 'binomial(45, 4)', value: '148995'}
+      - math: '= \frac{45}{50}\cdot\frac{44}{49}\cdot\frac{43}{48}\cdot\frac{42}{47} \approx 0.6470'
+        why: The same number by the multiplication rule for sequential draws, a useful cross-check.
+        expr: 'Rational(45*44*43*42, 50*49*48*47)'
+    answer: '$\approx 0.6470$'
+    commonMistakes:
+      - >-
+        Using $0.9^4 \approx 0.6561$, the with-replacement answer.
+      - >-
+        Computing $\binom{5}{4}/\binom{50}{4}$, the probability that all four are counterfeit.
+    verify:
+      type: value
+      expr: 'binomial(45, 4)/binomial(50, 4)'
+      value: '0.6470'
+      tol: 0.00005
+
+  - id: probstats.hypergeometric.p04
+    difficulty: 2
+    statement: 'An acceptance sampling plan for lots of 40 sensor modules tests $n = 6$ modules and accepts the lot if at most 1 is defective. Find the probability that a lot containing 5 defective modules is accepted.'
+    hints:
+      - >-
+        $X \sim \text{Hyp}(40, 5, 6)$; you need $P(X = 0) + P(X = 1)$.
+      - >-
+        $P(X = 1) = \binom51\binom{35}{5}/\binom{40}{6}$.
+    steps:
+      - math: '\binom{40}{6} = 3838380'
+        why: The number of possible samples.
+        check: {type: value, expr: 'binomial(40, 6)', value: '3838380'}
+      - math: 'P(X = 0) = \frac{\binom{35}{6}}{\binom{40}{6}} = \frac{1623160}{3838380} \approx 0.4229'
+        why: Hypergeometric PMF at 0.
+        check: {type: value, expr: 'binomial(35, 6)/binomial(40, 6)', value: '0.4229', tol: 0.00005}
+      - math: 'P(X = 1) = \frac{5\binom{35}{5}}{\binom{40}{6}} = \frac{1623160}{3838380} \approx 0.4229'
+        why: Hypergeometric PMF at 1. The two terms happen to be equal here, since $5\binom{35}{5} = \binom{35}{6}$.
+        check: {type: value, expr: '5*binomial(35, 5)/binomial(40, 6)', value: '0.4229', tol: 0.00005}
+      - math: 'P(\text{accept}) \approx 0.8458'
+        why: Add the disjoint outcomes.
+        expr: '(binomial(35, 6) + 5*binomial(35, 5))/binomial(40, 6)'
+    answer: '$P(\text{accept}) \approx 0.8458$'
+    commonMistakes:
+      - >-
+        Using the binomial with $p = 0.125$, which gives about $0.8335$; the sample is 15% of the lot, too large for that approximation.
+      - >-
+        Computing only $P(X = 0)$ when the plan accepts on 0 or 1 defectives.
+    verify:
+      type: value
+      expr: '(binomial(35, 6) + 5*binomial(35, 5))/binomial(40, 6)'
+      value: '0.8458'
+      tol: 0.00005
+
+  - id: probstats.hypergeometric.p05
+    difficulty: 2
+    statement: 'A lot of $N = 100$ capacitors contains $K = 10$ defectives, and a sample of $n = 20$ is drawn without replacement. (a) Find the standard deviation of the number of defectives in the sample. (b) Find the binomial standard deviation for comparison. (c) Show that the finite population correction tends to 1 as $N \to \infty$ with $n$ fixed.'
+    hints:
+      - >-
+        $\sigma = \sqrt{np(1-p)\frac{N-n}{N-1}}$ with $p = 0.1$.
+      - >-
+        The FPC is $80/99$; for (c) take the limit of $\frac{N - n}{N - 1}$.
+    steps:
+      - math: 'np(1-p) = 20(0.1)(0.9) = 1.8'
+        why: The binomial variance with $p = K/N$.
+        check: {type: value, expr: '20*0.1*0.9', value: '1.8'}
+      - math: '\sigma_{\text{hyp}} = \sqrt{1.8 \cdot \tfrac{80}{99}} \approx 1.206'
+        why: Multiply by the finite population correction $\frac{N-n}{N-1}$, then take the square root.
+        check: {type: value, expr: 'sqrt(1.8*80/99)', value: '1.206', tol: 0.0005}
+      - math: '\sigma_{\text{bin}} = \sqrt{1.8} \approx 1.342'
+        why: Sampling with replacement has no correction.
+        check: {type: value, expr: 'sqrt(1.8)', value: '1.342', tol: 0.0005}
+      - math: '\lim_{N\to\infty}\frac{N - n}{N - 1} = 1'
+        why: Divide numerator and denominator by $N$; with a huge lot, removing a unit barely changes the mix.
+        check: {type: limit, var: M, expr: '(M - 20)/(M - 1)', to: oo, value: '1'}
+    answer: '(a) $\approx 1.206$; (b) $\approx 1.342$; (c) the limit is $1$'
+    commonMistakes:
+      - >-
+        Applying the correction to the standard deviation instead of the variance (or taking its square root twice).
+      - >-
+        Using $\frac{N - n}{N}$, which gives $0.8$ instead of $0.808$.
+    verify:
+      type: multi
+      parts:
+        - {type: value, expr: 'sqrt(20*0.1*0.9*80/99)', value: '1.206', tol: 0.0005}
+        - {type: value, expr: 'sqrt(20*0.1*0.9)', value: '1.342', tol: 0.0005}
+        - {type: limit, var: M, expr: '(M - 20)/(M - 1)', to: oo, value: '1'}
+
+  - id: probstats.hypergeometric.p06
+    difficulty: 2
+    statement: 'A reel of 1000 surface-mount LEDs contains 30 with a wrong bin code. A sample of 20 LEDs is checked. (a) Find the exact probability that the sample contains no wrong-bin LEDs. (b) Approximate it with the binomial. (c) By how much do they differ?'
+    hints:
+      - >-
+        Exact: $\binom{970}{20}/\binom{1000}{20}$, best evaluated as a product of 20 fractions or with software.
+      - >-
+        Binomial: $p = 30/1000 = 0.03$, so $P(X = 0) \approx 0.97^{20}$.
+    steps:
+      - math: 'P(X = 0) = \prod_{j=0}^{19}\frac{970 - j}{1000 - j} \approx 0.5406'
+        why: Hypergeometric PMF at 0, written as the chance that each successive draw is good.
+        check: {type: value, expr: 'binomial(970, 20)/binomial(1000, 20)', value: '0.5406', tol: 0.00005}
+      - math: '0.97^{20} \approx 0.5438'
+        why: Binomial approximation with $p = K/N$; the sample is only 2% of the reel.
+        check: {type: value, expr: '0.97**20', value: '0.5438', tol: 0.00005}
+      - math: '0.5438 - 0.5406 \approx 0.0032'
+        why: The binomial slightly overstates the chance of a clean sample, since each good LED drawn makes a bad one a little more likely later.
+        check: {type: value, expr: '0.97**20 - binomial(970, 20)/binomial(1000, 20)', value: '0.0032', tol: 0.00005}
+    answer: '(a) $\approx 0.5406$; (b) $\approx 0.5438$; (c) $\approx 0.0032$'
+    commonMistakes:
+      - >-
+        Using $p = 30/970$ in the binomial; the defect fraction of the lot is $K/N = 0.03$.
+      - >-
+        Expecting the two answers to be equal; the binomial is an approximation even when $n/N$ is small.
+    verify:
+      type: multi
+      parts:
+        - {type: value, expr: 'binomial(970, 20)/binomial(1000, 20)', value: '0.5406', tol: 0.00005}
+        - {type: value, expr: '0.97**20', value: '0.5438', tol: 0.00005}
+        - {type: value, expr: '0.97**20 - binomial(970, 20)/binomial(1000, 20)', value: '0.0032', tol: 0.00005}
+
+  - id: probstats.hypergeometric.p07
+    difficulty: 2
+    statement: 'A tray holds 12 microcontrollers, 3 of which carry a known silicon erratum. Four are picked at random for a firmware test. Find the probability that at least 2 of the four have the erratum.'
+    hints:
+      - >-
+        $X \sim \text{Hyp}(12, 3, 4)$; "at least 2" means $X = 2$ or $X = 3$.
+      - >-
+        $P(X = 2) = \binom32\binom92/\binom{12}4$ and $P(X = 3) = \binom33\binom91/\binom{12}4$.
+    steps:
+      - math: '\binom{12}{4} = 495'
+        why: Number of equally likely samples.
+        check: {type: value, expr: 'binomial(12, 4)', value: '495'}
+      - math: '\binom32\binom92 = 3(36) = 108,\qquad \binom33\binom91 = 9'
+        why: Favorable samples for $k = 2$ and $k = 3$; $k = 4$ is impossible since only 3 parts have the erratum.
+        check: {type: value, expr: 'binomial(3, 2)*binomial(9, 2) + binomial(9, 1)', value: '117'}
+      - math: 'P(X \ge 2) = \frac{117}{495} = \frac{13}{55} \approx 0.2364'
+        why: Add the disjoint cases and simplify.
+        expr: 'Rational(117, 495)'
+    answer: '$\frac{13}{55} \approx 0.2364$'
+    commonMistakes:
+      - >-
+        Including a $k = 4$ term with $\binom34 = 0$ is harmless, but using $1 - P(X \le 2)$ for "at least 2" drops the $k = 2$ term.
+      - >-
+        Using $\binom{12}{2}$ for the good parts instead of $\binom{9}{2}$.
+    verify:
+      type: value
+      expr: '(binomial(3, 2)*binomial(9, 2) + binomial(3, 3)*binomial(9, 1))/binomial(12, 4)'
+      value: '13/55'
+
+  - id: probstats.hypergeometric.p08
+    difficulty: 2
+    statement: 'A lot has $N$ units, $K$ of them defective. Two units are drawn without replacement. (a) Using the law of total probability, show that the second unit is defective with probability $K/N$. (b) Conclude that $E[X] = nK/N$ for a sample of size $n$.'
+    hints:
+      - >-
+        Condition on whether the first unit is defective.
+      - >-
+        $P(D_2) = \frac{K}{N}\cdot\frac{K-1}{N-1} + \frac{N-K}{N}\cdot\frac{K}{N-1}$.
+    steps:
+      - math: 'P(D_2) = \frac{K}{N}\cdot\frac{K-1}{N-1} + \frac{N-K}{N}\cdot\frac{K}{N-1}'
+        why: Law of total probability over the first draw; after a defective, $K - 1$ of $N - 1$ remain defective.
+      - math: '= \frac{K(K - 1) + K(N - K)}{N(N-1)} = \frac{K(N-1)}{N(N-1)} = \frac{K}{N}'
+        why: Common denominator; the numerator factors as $K(N-1)$.
+        check: {type: equal, lhs: 'K/M*(K - 1)/(M - 1) + (M - K)/M*K/(M - 1)', rhs: 'K/M', vars: [K, M], domain: [2, 50]}
+      - math: 'E[X] = \sum_{j=1}^{n} P(D_j) = n\frac{K}{N}'
+        why: By the same symmetry every draw is defective with probability $K/N$; linearity of expectation needs no independence.
+    answer: '$P(D_2) = \frac{K}{N}$, so $E[X] = \frac{nK}{N}$'
+    commonMistakes:
+      - >-
+        Thinking the second draw has probability $\frac{K-1}{N-1}$; that is the conditional probability given the first was defective.
+      - >-
+        Believing linearity of expectation requires independent draws.
+    verify:
+      type: equal
+      lhs: 'K/M*(K - 1)/(M - 1) + (M - K)/M*K/(M - 1)'
+      rhs: 'K/M'
+      vars: [K, M]
+      domain: [2, 50]
+
+  - id: probstats.hypergeometric.p09
+    difficulty: 3
+    statement: 'A buyer receives lots of 50 relays. The sampling plan tests $n$ relays and accepts the lot only if none is defective. Find the smallest sample size $n$ for which a lot with 5 defective relays (10%) is accepted with probability at most $0.10$.'
+    hints:
+      - >-
+        $P(\text{accept}) = \binom{45}{n}/\binom{50}{n}$, which decreases as $n$ grows.
+      - >-
+        Write it as $\frac{(50-n)(49-n)(48-n)(47-n)(46-n)}{50\cdot49\cdot48\cdot47\cdot46}$, then try values of $n$ near 18.
+    steps:
+      - math: '\frac{\binom{45}{n}}{\binom{50}{n}} = \frac{\binom{50-n}{5}}{\binom{50}{5}}'
+        why: Symmetry of the hypergeometric (swap the roles of $n$ and $K$); this form has only 5 factors.
+        check: {type: value, expr: 'binomial(45, 18)/binomial(50, 18) - binomial(32, 5)/binomial(50, 5)', value: '0'}
+      - math: 'n = 17:\ \frac{\binom{33}{5}}{\binom{50}{5}} = \frac{237336}{2118760} \approx 0.1120 > 0.10'
+        why: Too likely to accept the bad lot.
+        check: {type: value, expr: 'binomial(33, 5)/binomial(50, 5)', value: '0.1120', tol: 0.00005}
+      - math: 'n = 18:\ \frac{\binom{32}{5}}{\binom{50}{5}} = \frac{201376}{2118760} \approx 0.0950 \le 0.10'
+        why: The first sample size that meets the requirement.
+        check: {type: value, expr: 'binomial(32, 5)/binomial(50, 5)', value: '0.0950', tol: 0.00005}
+    answer: '$n = 18$'
+    commonMistakes:
+      - >-
+        Using the binomial $0.9^n \le 0.1$, which gives $n = 22$ and overestimates the sample needed for a small lot.
+      - >-
+        Stopping at the first $n$ where the probability is near $0.10$ without checking which side it is on.
+    verify:
+      type: multi
+      parts:
+        - {type: value, expr: 'binomial(45, 17)/binomial(50, 17)', value: '0.1120', tol: 0.00005}
+        - {type: value, expr: 'binomial(45, 18)/binomial(50, 18)', value: '0.0950', tol: 0.00005}
+
+  - id: probstats.hypergeometric.p10
+    difficulty: 3
+    statement: 'A kit contains 30 capacitors: 20 within spec, 6 marginal and 4 defective. Five are drawn at random without replacement. Find the probability that the sample has exactly 3 in-spec, 1 marginal and 1 defective capacitor.'
+    hints:
+      - >-
+        This is the multivariate hypergeometric: count the ways to choose from each group separately.
+      - >-
+        $\binom{20}{3}\binom{6}{1}\binom{4}{1}$ favorable samples out of $\binom{30}{5}$.
+    steps:
+      - math: '\binom{20}{3}\binom61\binom41 = 1140 \cdot 6 \cdot 4 = 27360'
+        why: Multiplication rule across three disjoint groups; the bottom indices add to the sample size 5.
+        check: {type: value, expr: 'binomial(20, 3)*6*4', value: '27360'}
+      - math: '\binom{30}{5} = 142506'
+        why: All equally likely samples of 5.
+        check: {type: value, expr: 'binomial(30, 5)', value: '142506'}
+      - math: 'P = \frac{27360}{142506} \approx 0.1920'
+        why: Ratio of favorable to total subsets.
+        expr: 'Rational(27360, 142506)'
+    answer: '$\frac{27360}{142506} \approx 0.1920$'
+    commonMistakes:
+      - >-
+        Multiplying by the number of orderings $\frac{5!}{3!1!1!}$; subsets already ignore order.
+      - >-
+        Using a multinomial with $p = (2/3, 1/5, 2/15)$, which treats the draws as independent.
+    verify:
+      type: value
+      expr: 'binomial(20, 3)*binomial(6, 1)*binomial(4, 1)/binomial(30, 5)'
+      value: '27360/142506'
+
+  - id: probstats.hypergeometric.p11
+    difficulty: 3
+    statement: 'A supplier sends lots of 20 boards. From past experience, 80% of lots contain exactly 1 defective board and 20% contain 4 defective boards. You sample 5 boards from a lot and find exactly 1 defective. What is the probability that the lot is one of the bad lots with 4 defectives?'
+    hints:
+      - >-
+        Use Bayes' rule, with hypergeometric likelihoods for each kind of lot.
+      - >-
+        $P(X = 1 \mid K = 1) = \binom11\binom{19}{4}/\binom{20}{5}$ and $P(X = 1 \mid K = 4) = \binom41\binom{16}{4}/\binom{20}{5}$.
+    steps:
+      - math: 'P(X = 1 \mid K = 1) = \frac{\binom{19}{4}}{\binom{20}{5}} = \frac{3876}{15504} = 0.25'
+        why: Hypergeometric PMF; with one defective in the lot, the chance it is sampled is just $n/N = 5/20$.
+        check: {type: value, expr: 'binomial(19, 4)/binomial(20, 5)', value: '1/4'}
+      - math: 'P(X = 1 \mid K = 4) = \frac{4\binom{16}{4}}{\binom{20}{5}} = \frac{7280}{15504} \approx 0.4696'
+        why: Hypergeometric PMF for the bad lot.
+        check: {type: value, expr: '4*binomial(16, 4)/binomial(20, 5)', value: '0.4696', tol: 0.00005}
+      - math: 'P(X = 1) = 0.8(0.25) + 0.2(0.4696) \approx 0.2939'
+        why: Law of total probability over the two kinds of lot.
+        check: {type: value, expr: '0.8*Rational(1, 4) + 0.2*4*binomial(16, 4)/binomial(20, 5)', value: '0.2939', tol: 0.00005}
+      - math: 'P(K = 4 \mid X = 1) = \frac{0.2(0.4696)}{0.2939} \approx 0.3195'
+        why: Bayes' rule; one defective in the sample raises the chance of a bad lot from 20% to about 32%.
+        expr: '0.2*4*binomial(16, 4)/binomial(20, 5)/(0.8*Rational(1, 4) + 0.2*4*binomial(16, 4)/binomial(20, 5))'
+    answer: '$\approx 0.3195$'
+    commonMistakes:
+      - >-
+        Reporting the likelihood $P(X = 1 \mid K = 4) \approx 0.47$ as the answer, which confuses $P(A \mid B)$ with $P(B \mid A)$.
+      - >-
+        Forgetting the prior weights 0.8 and 0.2 in the denominator.
+    verify:
+      type: value
+      expr: '0.2*4*binomial(16, 4)/binomial(20, 5)/(0.8*Rational(1, 4) + 0.2*4*binomial(16, 4)/binomial(20, 5))'
+      value: '0.3195'
+      tol: 0.00005
+
+  - id: probstats.hypergeometric.p12
+    difficulty: 3
+    statement: 'To estimate how many nodes $N$ are in a large sensor network, an engineer tags 50 nodes with a diagnostic flag. Later, 40 nodes are polled at random (without replacement) and 7 of them carry the flag. The likelihood is $L(N) = \binom{50}{7}\binom{N-50}{33}/\binom{N}{40}$. (a) Show that $\frac{L(N)}{L(N-1)} = \frac{(N-50)(N-40)}{N(N-83)}$. (b) Find the maximum likelihood estimate of $N$.'
+    hints:
+      - >-
+        Expand the binomial coefficients as factorials; most factors cancel.
+      - >-
+        $L(N)/L(N-1) \ge 1$ exactly when $(N-50)(N-40) \ge N(N-83)$, which simplifies to $N \le 2000/7$.
+    steps:
+      - math: '\frac{L(N)}{L(N-1)} = \frac{\binom{N-50}{33}}{\binom{N-51}{33}}\cdot\frac{\binom{N-1}{40}}{\binom{N}{40}} = \frac{N-50}{N-83}\cdot\frac{N-40}{N}'
+        why: Use $\binom{m}{r}/\binom{m-1}{r} = \frac{m}{m-r}$ twice.
+        check: {type: value, expr: '(binomial(235, 33)/binomial(285, 40))/(binomial(234, 33)/binomial(284, 40)) - (235*245)/(285*202)', value: '0'}
+      - math: '(N-50)(N-40) \ge N(N-83) \iff 2000 - 90N \ge -83N \iff N \le \frac{2000}{7} \approx 285.7'
+        why: The likelihood increases while the ratio is at least 1; expand and cancel $N^2$.
+        check: {type: value, expr: '2000/7', value: '285.7', tol: 0.05}
+      - math: '\frac{L(285)}{L(284)} = \frac{57575}{57570} > 1,\qquad \frac{L(286)}{L(285)} = \frac{58056}{58058} < 1'
+        why: So $L$ rises up to $N = 285$ and falls after it.
+        check: {type: value, expr: '(236*246)/(286*203)', value: '58056/58058'}
+      - math: '\hat N = \left\lfloor \frac{50 \cdot 40}{7} \right\rfloor = 285'
+        why: The MLE is the integer part of the capture-recapture (Lincoln-Petersen) ratio $Kn/x$.
+        check: {type: value, expr: 'floor(Rational(2000, 7))', value: '285'}
+    answer: '$\hat N = 285$'
+    commonMistakes:
+      - >-
+        Differentiating $L(N)$ as if $N$ were continuous; $N$ is an integer, so compare consecutive values with a ratio.
+      - >-
+        Rounding $285.7$ up to 286, where the likelihood has already started to fall.
+    verify:
+      type: multi
+      parts:
+        - {type: value, expr: '(binomial(235, 33)/binomial(285, 40))/(binomial(234, 33)/binomial(284, 40))', value: '57575/57570'}
+        - {type: value, expr: '(binomial(236, 33)/binomial(286, 40))/(binomial(235, 33)/binomial(285, 40))', value: '58056/58058'}
+        - {type: value, expr: 'floor(Rational(50*40, 7))', value: '285'}

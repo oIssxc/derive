@@ -1,0 +1,386 @@
+topic: probstats.functions-of-rvs
+problems:
+  - id: probstats.functions-of-rvs.p01
+    difficulty: 1
+    statement: 'A temperature sensor reads $X$ in degrees Celsius with mean $20$ and standard deviation $3$. The display converts to Fahrenheit, $Y = 1.8X + 32$. Find the mean and standard deviation of $Y$.'
+    hints:
+      - >-
+        For $Y = aX + b$: $E[Y] = aE[X] + b$ and $\sigma_Y = \lvert a\rvert\sigma_X$.
+      - >-
+        The offset 32 shifts the mean but not the spread.
+    steps:
+      - math: 'E[Y] = 1.8(20) + 32 = 68\ ^\circ\text{F}'
+        why: Linearity of expectation.
+        part: 0
+        expr: '1.8*20 + 32'
+      - math: '\operatorname{Var}(Y) = 1.8^2(3^2) = 29.16'
+        why: $\operatorname{Var}(aX + b) = a^2\operatorname{Var}(X)$; adding a constant does not change spread.
+        check: {type: value, expr: '1.8**2*3**2', value: '29.16'}
+      - math: '\sigma_Y = 1.8(3) = 5.4\ ^\circ\text{F}'
+        why: Square root of the variance; equivalently multiply the SD by $\lvert a\rvert$.
+        part: 1
+        expr: 'sqrt(29.16)'
+    answer: '$E[Y] = 68$ °F, $\sigma_Y = 5.4$ °F'
+    commonMistakes:
+      - >-
+        Converting the standard deviation with the full formula, $1.8(3) + 32 = 37.4$; a spread is a difference, so the offset cancels.
+    verify:
+      type: multi
+      parts:
+        - {type: value, expr: '1.8*20 + 32', value: '68'}
+        - {type: value, expr: 'sqrt(1.8**2*3**2)', value: '5.4'}
+
+  - id: probstats.functions-of-rvs.p02
+    difficulty: 1
+    statement: 'Let $X \sim \text{Uniform}(0, 1)$ and $Y = 3X + 2$. Find the density of $Y$ and $P(Y > 4)$.'
+    hints:
+      - >-
+        Use $f_Y(y) = \frac{1}{\lvert a\rvert}f_X\!\left(\frac{y - b}{a}\right)$ and map the support.
+      - >-
+        The support $(0, 1)$ maps to $(2, 5)$, and the density is $1/3$ there.
+    steps:
+      - math: 'x = \frac{y - 2}{3},\quad \left\lvert\frac{dx}{dy}\right\rvert = \frac13'
+        why: Invert the linear map and take the derivative of the inverse.
+        check: {type: derivative, var: y, f: '(y - 2)/3', answer: 'Rational(1, 3)'}
+      - math: 'f_Y(y) = 1 \cdot \tfrac13 = \tfrac13,\quad 2 < y < 5'
+        why: Change of variables; $f_X = 1$ on its support, and the support maps through $3x + 2$.
+        check: {type: definite, var: y, integrand: 'Rational(1, 3)', lower: 2, upper: 5, value: '1'}
+      - math: 'P(Y > 4) = \int_4^5 \tfrac13\,dy = \tfrac13'
+        why: Area under the new density.
+        expr: 'Integral(Rational(1, 3), (y, 4, 5))'
+    answer: '$f_Y(y) = 1/3$ on $(2, 5)$; $P(Y > 4) = 1/3$'
+    commonMistakes:
+      - >-
+        Keeping density 1 on the new interval, which has total area 3.
+    verify:
+      type: definite
+      var: y
+      integrand: 'Rational(1, 3)'
+      lower: 4
+      upper: 5
+      value: '1/3'
+
+  - id: probstats.functions-of-rvs.p03
+    difficulty: 1
+    statement: 'A reliability simulator generates exponential lifetimes with rate $\lambda = 0.002$ per hour by the inverse-CDF method. Write the generator and find the lifetime produced by the uniform draw $u = 0.75$.'
+    hints:
+      - >-
+        Solve $u = 1 - e^{-\lambda x}$ for $x$.
+      - >-
+        $x = -\ln(1 - u)/\lambda$.
+    steps:
+      - math: 'u = 1 - e^{-\lambda x} \;\Rightarrow\; x = -\frac{\ln(1 - u)}{\lambda}'
+        why: Inverse of the exponential CDF; take logs of $e^{-\lambda x} = 1 - u$.
+      - math: 'x = -\frac{\ln 0.25}{0.002} = \frac{1.3863}{0.002} \approx 693.1\ \text{h}'
+        why: Substitute $u = 0.75$. Sanity check, the 75th percentile is above the mean of 500 h, as expected for a right-skewed distribution.
+        expr: '-log(0.25)/0.002'
+    answer: '$693.1$ h'
+    commonMistakes:
+      - >-
+        Using $-\ln(u)/\lambda = 143.8$ h and calling it the same draw; it is a valid generator but maps $u = 0.75$ to the 25th percentile.
+    verify:
+      type: value
+      expr: '-log(1 - 0.75)/0.002'
+      value: '693.1'
+      tol: 0.05
+
+  - id: probstats.functions-of-rvs.p04
+    difficulty: 2
+    statement: 'Let $X \sim \text{Exp}(1)$ and $Y = \sqrt{X}$. (a) Find the CDF of $Y$. (b) Find the density of $Y$. (c) Find $P(Y > 1)$.'
+    hints:
+      - >-
+        CDF method: $P(\sqrt X \le y) = P(X \le y^2)$ for $y \ge 0$.
+      - >-
+        $F_X(x) = 1 - e^{-x}$; differentiate $1 - e^{-y^2}$ with the chain rule.
+    steps:
+      - math: 'F_Y(y) = P(X \le y^2) = 1 - e^{-y^2},\quad y \ge 0'
+        why: The square root is increasing on $[0, \infty)$, so the inequality keeps its direction.
+        check: {type: definite, var: x, integrand: 'exp(-x)', lower: 0, upper: '1.5**2', value: '1 - exp(-1.5**2)'}
+      - math: 'f_Y(y) = 2y\,e^{-y^2},\quad y > 0'
+        why: Differentiate the CDF; the chain rule gives the factor $2y$. This is a Weibull with $k = 2$ (Rayleigh).
+        part: 1
+        expr: '2*y*exp(-y**2)'
+      - math: 'P(Y > 1) = 1 - F_Y(1) = e^{-1} \approx 0.3679'
+        why: Complement of the CDF. Same as $P(X > 1)$, since $\sqrt X > 1$ exactly when $X > 1$.
+        part: 2
+        expr: 'exp(-1)'
+    answer: '(a) $F_Y(y) = 1 - e^{-y^2}$; (b) $f_Y(y) = 2ye^{-y^2}$, $y > 0$; (c) $e^{-1} \approx 0.3679$'
+    commonMistakes:
+      - >-
+        Substituting $y^2$ into $f_X$ and writing $f_Y(y) = e^{-y^2}$, missing the factor $2y$.
+    verify:
+      type: multi
+      parts:
+        - {type: equal, lhs: 'Integral(exp(-x), (x, 0, y**2))', rhs: '1 - exp(-y**2)', vars: [y], domain: [0.1, 3]}
+        - {type: derivative, var: y, f: '1 - exp(-y**2)', answer: '2*y*exp(-y**2)', domain: [0.1, 3]}
+        - {type: improper, var: y, integrand: '2*y*exp(-y**2)', lower: 1, upper: oo, value: 'exp(-1)'}
+
+  - id: probstats.functions-of-rvs.p05
+    difficulty: 2
+    statement: 'A voltage $V \sim \text{Uniform}(0, 10)$ V is applied across a $50\ \Omega$ resistor, dissipating $W = V^2/50$ watts. (a) Find the density of $W$. (b) Find $E[W]$ by integrating against that density, and compare with $(E[V])^2/50$.'
+    hints:
+      - >-
+        $W$ ranges over $(0, 2]$. For $0 < w \le 2$, $P(W \le w) = P(V \le \sqrt{50w})$.
+      - >-
+        $F_W(w) = \sqrt{50w}/10$; differentiate, then integrate $w\,f_W(w)$ from 0 to 2.
+    steps:
+      - math: 'F_W(w) = P(V \le \sqrt{50w}) = \frac{\sqrt{50w}}{10},\quad 0 < w \le 2'
+        why: CDF method; $v^2/50$ is increasing for $v > 0$ and the uniform CDF is $v/10$.
+      - math: 'f_W(w) = \frac{\sqrt{50}}{20\sqrt w} \approx \frac{0.3536}{\sqrt w},\quad 0 < w \le 2'
+        why: Differentiate $\sqrt{50}\,w^{1/2}/10$ with the power rule.
+        part: 0
+        expr: 'sqrt(50)/(20*sqrt(w))'
+      - math: 'E[W] = \int_0^2 w\cdot\frac{\sqrt{50}}{20\sqrt w}\,dw = \frac{\sqrt{50}}{20}\cdot\frac23\,2^{3/2} = \frac23\ \text{W}'
+        why: Definition of the mean. Check, $E[V^2]/50 = (100/3)/50 = 2/3$ by the law of the unconscious statistician.
+        part: 1
+        expr: 'Integral(w*sqrt(50)/(20*sqrt(w)), (w, 0, 2))'
+      - math: '\frac{(E[V])^2}{50} = \frac{25}{50} = 0.5\ \text{W} < \frac23\ \text{W}'
+        why: Power at the mean voltage underestimates the mean power, since $v^2$ is convex (Jensen).
+        check: {type: value, expr: '5**2/50', value: '0.5'}
+    answer: '(a) $f_W(w) = \dfrac{\sqrt{50}}{20\sqrt w}$ on $(0, 2]$; (b) $E[W] = 2/3$ W, versus $0.5$ W at the mean voltage'
+    commonMistakes:
+      - >-
+        Writing $f_W(w) = f_V(\sqrt{50w}) = 1/10$, forgetting the factor $\lvert dv/dw\rvert$.
+      - >-
+        Leaving the support as $(0, 10)$, the range of $V$, instead of $(0, 2]$.
+    verify:
+      type: multi
+      parts:
+        - {type: derivative, var: w, f: 'sqrt(50*w)/10', answer: 'sqrt(50)/(20*sqrt(w))', domain: [0.1, 2]}
+        - {type: definite, var: w, integrand: 'w*sqrt(50)/(20*sqrt(w))', lower: 0, upper: 2, value: '2/3'}
+
+  - id: probstats.functions-of-rvs.p06
+    difficulty: 2
+    statement: 'Electromigration lifetimes $T$ (hours) of a metal line are log-normal: $\ln T \sim N(9.5,\ 0.8^2)$. (a) Find the median lifetime. (b) Find $P(T > 20{,}000)$.'
+    hints:
+      - >-
+        For increasing $g$, percentiles transform directly: the median of $T$ is $e^{\text{median of } \ln T}$.
+      - >-
+        $P(T > 20{,}000) = P(\ln T > \ln 20{,}000)$; standardize.
+    steps:
+      - math: 't_{0.5} = e^{9.5} \approx 13{,}360\ \text{h}'
+        why: $\ln T$ has median $9.5$ (normal, symmetric), and $e^x$ is increasing, so it carries the median along.
+        part: 0
+        expr: 'exp(9.5)'
+      - math: 'z = \frac{\ln 20{,}000 - 9.5}{0.8} = \frac{9.9035 - 9.5}{0.8} \approx 0.504'
+        why: The event $T > 20{,}000$ is the event $\ln T > 9.9035$; standardize the normal variable.
+        check: {type: value, expr: '(log(20000) - 9.5)/0.8', value: '0.504', tol: 0.0005}
+      - math: 'P(T > 20{,}000) = 1 - \Phi(0.504) \approx 0.307'
+        why: Upper tail of the standard normal.
+        part: 1
+        expr: '1 - zcdf((log(20000) - 9.5)/0.8)'
+    answer: '(a) $\approx 13{,}360$ h; (b) $\approx 0.307$'
+    commonMistakes:
+      - >-
+        Standardizing $T$ itself with mean 9.5 and SD 0.8; those are parameters of $\ln T$.
+      - >-
+        Reporting $e^{9.5 + 0.32}$ (the mean) as the median.
+    verify:
+      type: multi
+      parts:
+        - {type: value, expr: 'exp(9.5)', value: '13360', tol: 0.5}
+        - {type: value, expr: '1 - zcdf((log(20000) - 9.5)/0.8)', value: '0.307', tol: 0.0005}
+
+  - id: probstats.functions-of-rvs.p07
+    difficulty: 2
+    statement: 'Let $U \sim \text{Uniform}(0, 1)$ and $Y = -\tfrac12\ln U$. Show that $Y$ is exponential with rate 2 by finding its CDF and density, then compute $E[Y]$ by integration.'
+    hints:
+      - >-
+        $g(u) = -\tfrac12\ln u$ is decreasing, so $\{Y \le y\} = \{U \ge e^{-2y}\}$.
+      - >-
+        $P(U \ge e^{-2y}) = 1 - e^{-2y}$ for $y \ge 0$.
+    steps:
+      - math: 'Y \le y \iff \ln U \ge -2y \iff U \ge e^{-2y}'
+        why: Multiplying by $-2$ flips the inequality; $e^x$ is increasing so it keeps it.
+      - math: 'F_Y(y) = 1 - e^{-2y},\quad y \ge 0'
+        why: For a uniform, $P(U \ge c) = 1 - c$ when $0 \le c \le 1$.
+      - math: 'f_Y(y) = 2e^{-2y}'
+        why: Differentiate the CDF; this is the $\text{Exp}(2)$ density. The change-of-variables formula gives the same, $1\cdot\lvert d(e^{-2y})/dy\rvert$.
+        part: 0
+        expr: '2*exp(-2*y)'
+      - math: 'E[Y] = \int_0^\infty 2y\,e^{-2y}\,dy = \frac12'
+        why: Gamma integral $\Gamma(2)/2^2 \cdot 2 = 1/2$, the exponential mean $1/\lambda$.
+        part: 1
+        expr: 'Integral(2*y*exp(-2*y), (y, 0, oo))'
+    answer: '$F_Y(y) = 1 - e^{-2y}$, $f_Y(y) = 2e^{-2y}$ for $y \ge 0$, so $Y \sim \text{Exp}(2)$; $E[Y] = 1/2$'
+    commonMistakes:
+      - >-
+        Not flipping the inequality and getting $F_Y(y) = e^{-2y}$, which decreases and cannot be a CDF.
+    verify:
+      type: multi
+      parts:
+        - {type: derivative, var: y, f: '1 - exp(-2*y)', answer: '2*exp(-2*y)', domain: [0, 3]}
+        - {type: improper, var: y, integrand: '2*y*exp(-2*y)', lower: 0, upper: oo, value: '1/2'}
+
+  - id: probstats.functions-of-rvs.p08
+    difficulty: 2
+    statement: 'A pressure sensor outputs $V \sim N(2.5,\ 0.1^2)$ volts. A conditioning amplifier produces $Y = 4V - 8$ volts. Find the distribution of $Y$ and $P(Y > 2.6)$.'
+    hints:
+      - >-
+        A linear function of a normal variable is normal; find its mean and SD.
+      - >-
+        $E[Y] = 4(2.5) - 8$, $\sigma_Y = 4(0.1)$.
+    steps:
+      - math: 'E[Y] = 4(2.5) - 8 = 2\ \text{V},\quad \sigma_Y = 4(0.1) = 0.4\ \text{V}'
+        why: Linear transform rules; the offset moves the mean, the gain scales the SD.
+        check: {type: value, expr: '4*2.5 - 8', value: '2'}
+      - math: 'Y \sim N(2,\ 0.4^2)'
+        why: The change-of-variables formula applied to a normal density gives a normal density with the new mean and SD.
+      - math: 'P(Y > 2.6) = 1 - \Phi\!\left(\frac{2.6 - 2}{0.4}\right) = 1 - \Phi(1.5) \approx 0.0668'
+        why: Standardize and take the upper tail. Same as $P(V > 2.65)$, since the map is increasing.
+        expr: '1 - zcdf(1.5)'
+    answer: '$Y \sim N(2,\ 0.4^2)$; $P(Y > 2.6) \approx 0.0668$'
+    commonMistakes:
+      - >-
+        Scaling the variance by 4 instead of 16 (SD 0.2 instead of 0.4).
+      - >-
+        Subtracting the offset from the SD as well.
+    verify:
+      type: value
+      expr: '1 - normcdf(2.6, 4*2.5 - 8, 4*0.1)'
+      value: '0.0668'
+      tol: 0.00005
+
+  - id: probstats.functions-of-rvs.p09
+    difficulty: 3
+    statement: 'Thermal noise across a $1\ \Omega$ load is $V \sim N(0, \sigma^2)$, and the instantaneous power is $W = V^2$. (a) Using the CDF method, derive the density of $W$ in terms of $\sigma$. (b) With $\sigma = 0.1$ V, find $P(W > 0.04)$. (c) With $\sigma = 0.1$, find $E[W]$ by integrating against the density from (a).'
+    hints:
+      - >-
+        $\{W \le w\} = \{-\sqrt w \le V \le \sqrt w\}$: two branches. Write $F_W(w) = 2\Phi(\sqrt w/\sigma) - 1$.
+      - >-
+        Differentiate with $\Phi'(z) = e^{-z^2/2}/\sqrt{2\pi}$ and the chain rule; for (b), $W > 0.04$ means $\lvert V\rvert > 0.2 = 2\sigma$.
+    steps:
+      - math: 'F_W(w) = \Phi\!\left(\tfrac{\sqrt w}{\sigma}\right) - \Phi\!\left(-\tfrac{\sqrt w}{\sigma}\right) = 2\Phi\!\left(\tfrac{\sqrt w}{\sigma}\right) - 1 = \operatorname{erf}\!\left(\tfrac{\sqrt w}{\sigma\sqrt2}\right)'
+        why: Both branches $\pm\sqrt w$ contribute; normal symmetry $\Phi(-z) = 1 - \Phi(z)$.
+      - math: 'f_W(w) = \frac{1}{\sigma\sqrt{2\pi w}}\,e^{-w/(2\sigma^2)},\quad w > 0'
+        why: Chain rule; the derivative of $\sqrt w/\sigma$ is $1/(2\sigma\sqrt w)$. This is $\text{Gamma}(\tfrac12, \tfrac{1}{2\sigma^2})$.
+        part: 0
+        expr: 'exp(-w/(2*s**2))/(s*sqrt(2*pi*w))'
+      - math: 'P(W > 0.04) = P(\lvert V\rvert > 0.2) = 2[1 - \Phi(2)] \approx 0.0455'
+        why: Translate back to an event about $V$; no new integral is needed.
+        part: 1
+        expr: '2*(1 - zcdf(2))'
+      - math: 'E[W] = \int_0^\infty w\cdot\frac{e^{-50w}}{0.1\sqrt{2\pi w}}\,dw = 0.01\ \text{W}'
+        why: With $\sigma = 0.1$ the exponent is $-w/0.02 = -50w$. The answer must equal $\sigma^2 = \operatorname{Var}(V)$, the gamma mean $k/\lambda = \tfrac12 \cdot 2\sigma^2$.
+        part: 2
+        expr: 'Integral(w*exp(-50*w)/(Rational(1, 10)*sqrt(2*pi*w)), (w, 0, oo))'
+    answer: '(a) $f_W(w) = \dfrac{e^{-w/(2\sigma^2)}}{\sigma\sqrt{2\pi w}}$, $w > 0$; (b) $\approx 0.0455$; (c) $E[W] = 0.01$ W'
+    commonMistakes:
+      - >-
+        Using the monotone formula with only $+\sqrt w$, which gives half the correct density.
+      - >-
+        Computing $P(V > 0.2)$ for part (b) and missing the negative tail.
+    verify:
+      type: multi
+      parts:
+        - {type: derivative, var: w, f: 'erf(sqrt(w)/(s*sqrt(2)))', answer: 'exp(-w/(2*s**2))/(s*sqrt(2*pi*w))', domain: {w: [0.1, 2], s: [0.5, 2]}}
+        - {type: value, expr: '2*(1 - zcdf(2))', value: '0.0455', tol: 0.00005}
+        - {type: improper, var: w, integrand: 'w*exp(-50*w)/(Rational(1, 10)*sqrt(2*pi*w))', lower: 0, upper: oo, value: '1/100'}
+
+  - id: probstats.functions-of-rvs.p10
+    difficulty: 3
+    statement: 'A Weibull lifetime has CDF $F(t) = 1 - e^{-(t/a)^k}$ for $t \ge 0$, with scale $a > 0$ and shape $k > 0$. (a) Derive the inverse-CDF generator $t = F^{-1}(u)$. (b) For a bearing with $a = 1000$ h and $k = 2$, find the lifetime produced by $u = 0.90$.'
+    hints:
+      - >-
+        Set $u = 1 - e^{-(t/a)^k}$, isolate the exponential, take $-\ln$, then the $k$-th root.
+      - >-
+        $(t/a)^k = -\ln(1 - u)$.
+    steps:
+      - math: 'e^{-(t/a)^k} = 1 - u \;\Rightarrow\; \left(\tfrac{t}{a}\right)^k = -\ln(1 - u)'
+        why: Isolate the exponential, then take logs of both sides (both sides are positive for $0 < u < 1$).
+      - math: 'F^{-1}(u) = a\left[-\ln(1 - u)\right]^{1/k}'
+        why: Take the $k$-th root and multiply by $a$. By the inverse-transform theorem, plugging in $U \sim \text{Uniform}(0, 1)$ gives a Weibull lifetime.
+        part: 0
+        expr: '1 - exp(-((a*(-log(1 - u))**(1/k))/a)**k)'
+      - math: 't = 1000\sqrt{-\ln 0.1} = 1000\sqrt{2.3026} \approx 1517.4\ \text{h}'
+        why: Substitute; $u = 0.90$ returns the 90th percentile of the lifetime.
+        part: 1
+        expr: '1000*sqrt(-log(0.1))'
+    answer: '(a) $F^{-1}(u) = a[-\ln(1 - u)]^{1/k}$; (b) $\approx 1517.4$ h'
+    commonMistakes:
+      - >-
+        Writing $a[-\ln u]^{1/k}$ and then evaluating at $u = 0.90$; that returns the 10th percentile ($324.6$ h) instead.
+      - >-
+        Taking the root before the logarithm, e.g. $a\sqrt{1 - u}$.
+    verify:
+      type: multi
+      parts:
+        - {type: equal, lhs: '1 - exp(-((a*(-log(1 - u))**(1/k))/a)**k)', rhs: 'u', vars: [u, a, k], domain: {u: [0.05, 0.95], a: [0.5, 5], k: [0.5, 4]}}
+        - {type: value, expr: '1000*sqrt(-log(0.1))', value: '1517.4', tol: 0.05}
+
+  - id: probstats.functions-of-rvs.p11
+    difficulty: 3
+    statement: 'In a shadow-fading channel the received power in dBm is $X \sim N(-70,\ 8^2)$, and the power in milliwatts is $P_{\text{mW}} = 10^{X/10}$. (a) Find the median received power in mW. (b) Find the mean received power in mW and express it in dBm. (c) Find the probability that the received power is below $-80$ dBm.'
+    hints:
+      - >-
+        Write $10^{X/10} = e^{cX}$ with $c = \ln 10/10$. Then $cX \sim N(c\mu, c^2\sigma^2)$ and $P_{\text{mW}}$ is log-normal.
+      - >-
+        Median $e^{c\mu}$, mean $e^{c\mu + c^2\sigma^2/2}$; for (c) work directly with $X$.
+    steps:
+      - math: 'c = \frac{\ln 10}{10} \approx 0.23026,\quad cX \sim N(-16.118,\ 1.842^2)'
+        why: Base change $10^{x/10} = e^{cx}$, and a linear transform of a normal is normal.
+        check: {type: value, expr: 'log(10)/10*8', value: '1.842', tol: 0.0005}
+      - math: '\text{median} = 10^{-70/10} = 1.0\times10^{-7}\ \text{mW}'
+        why: The median transforms through the increasing map $10^{x/10}$.
+        part: 0
+        expr: '10**(-7)'
+      - math: 'E[P_{\text{mW}}] = e^{c\mu + c^2\sigma^2/2} = 10^{-7}e^{1.6966} \approx 5.455\times10^{-7}\ \text{mW}'
+        why: Log-normal mean, from the normal MGF $E[e^{cX}] = e^{c\mu + c^2\sigma^2/2}$.
+        part: 1
+        expr: 'exp(log(10)/10*(-70) + (log(10)/10)**2*64/2)'
+      - math: '10\log_{10}(5.455\times10^{-7}) \approx -62.63\ \text{dBm}'
+        why: >-
+          Convert back. The mean power is about 7.4 dB above the median: averaging in milliwatts is dominated by rare strong fades upward.
+        part: 2
+        expr: '10*log(exp(log(10)/10*(-70) + (log(10)/10)**2*64/2), 10)'
+      - math: 'P(X < -80) = \Phi\!\left(\frac{-80 + 70}{8}\right) = \Phi(-1.25) \approx 0.1056'
+        why: The event is already about the normal variable $X$; no transformation needed.
+        part: 3
+        expr: 'zcdf(-1.25)'
+    answer: '(a) $10^{-7}$ mW ($-70$ dBm); (b) $\approx 5.455\times10^{-7}$ mW $\approx -62.63$ dBm; (c) $\approx 0.1056$'
+    commonMistakes:
+      - >-
+        Converting the mean dBm value and calling it the mean power; $10^{E[X]/10}$ is the median, not the mean.
+      - >-
+        Using $\sigma = 8$ directly in the log-normal formulas without the factor $c = \ln 10/10$.
+    verify:
+      type: multi
+      parts:
+        - {type: value, expr: '10**(-7)', value: '1/10**7'}
+        - {type: value, expr: 'exp(log(10)/10*(-70) + (log(10)/10)**2*64/2)', value: '5.455e-7', tol: 0.0005e-7}
+        - {type: value, expr: '10*log(exp(log(10)/10*(-70) + (log(10)/10)**2*64/2), 10)', value: '-62.63', tol: 0.005}
+        - {type: value, expr: 'zcdf(-1.25)', value: '0.1056', tol: 0.00005}
+
+  - id: probstats.functions-of-rvs.p12
+    difficulty: 3
+    statement: 'A $10$ V supply drives a resistor whose value $R$ is uniform on $(900, 1100)\ \Omega$. The current is $Y = 10/R$ amperes. (a) Find the density of $Y$. (b) Find $E[Y]$ and compare it with $10/E[R]$. (c) Find $P(Y > 0.0105\ \text{A})$.'
+    hints:
+      - >-
+        $y = 10/r$ is decreasing; the inverse is $r = 10/y$, with $\lvert dr/dy\rvert = 10/y^2$. The support becomes $(10/1100, 10/900)$.
+      - >-
+        $f_Y(y) = \frac{1}{200}\cdot\frac{10}{y^2} = \frac{1}{20y^2}$; integrate $y f_Y(y)$ over the support for the mean.
+    steps:
+      - math: 'r = \frac{10}{y},\quad \left\lvert\frac{dr}{dy}\right\rvert = \frac{10}{y^2}'
+        why: Invert the map and differentiate the inverse; the absolute value removes the minus sign from the decreasing map.
+      - math: 'f_Y(y) = \frac{1}{200}\cdot\frac{10}{y^2} = \frac{1}{20y^2},\quad \frac{1}{110} < y < \frac{1}{90}'
+        why: Change of variables with $f_R = 1/200$. The endpoints swap because the map is decreasing.
+        check: {type: definite, var: y, integrand: '1/(20*y**2)', lower: '1/110', upper: '1/90', value: '1'}
+      - math: 'E[Y] = \int_{1/110}^{1/90} \frac{y}{20y^2}\,dy = \frac{1}{20}\ln\frac{11}{9} \approx 0.010034\ \text{A}'
+        why: Definition of the mean; $\int dy/y = \ln y$. It exceeds $10/E[R] = 0.0100$ A because $1/r$ is convex (Jensen).
+        part: 0
+        expr: 'Integral(1/(20*y), (y, Rational(1, 110), Rational(1, 90)))'
+      - math: 'P(Y > 0.0105) = \int_{0.0105}^{1/90} \frac{dy}{20y^2} = \frac{1}{20}\left(\frac{1}{0.0105} - 90\right) \approx 0.2619'
+        why: Area under the new density. Check, $Y > 0.0105$ means $R < 952.38\ \Omega$, and $(952.38 - 900)/200 = 0.2619$.
+        part: 1
+        expr: '(1/0.0105 - 90)/20'
+    answer: '(a) $f_Y(y) = 1/(20y^2)$ on $(1/110, 1/90)$; (b) $E[Y] = \tfrac{1}{20}\ln\tfrac{11}{9} \approx 0.010034$ A, slightly above $10/E[R] = 0.01$ A; (c) $\approx 0.2619$'
+    commonMistakes:
+      - >-
+        Assuming $Y$ is uniform because $R$ is; a nonlinear map changes the shape of the distribution.
+      - >-
+        Leaving the derivative $-10/y^2$ negative, which gives a negative density.
+    verify:
+      type: multi
+      parts:
+        - {type: definite, var: y, integrand: '1/(20*y)', lower: '1/110', upper: '1/90', value: 'log(11/9)/20'}
+        - {type: definite, var: y, integrand: '1/(20*y**2)', lower: 0.0105, upper: '1/90', value: '0.2619', tol: 0.00005}

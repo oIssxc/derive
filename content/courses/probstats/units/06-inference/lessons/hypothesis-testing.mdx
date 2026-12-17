@@ -1,8 +1,144 @@
 ---
 id: probstats.hypothesis-testing
 title: "Hypothesis testing: the framework"
-status: planned
+status: ready
 prerequisites:
   - probstats.ci-mean
-estMinutes: 25
+estMinutes: 45
+description: Set up a null and an alternative hypothesis, choose a test statistic and a rejection region with a controlled false-alarm rate, and weigh the two kinds of error a decision from data can make.
+flags: [important-ee]
+summary:
+  - label: Significance level (type I error)
+    tex: '\alpha = P(\text{reject } H_0 \mid H_0 \text{ true})'
+  - label: Type II error and power
+    tex: '\beta(\mu_1) = P(\text{fail to reject } H_0 \mid \mu = \mu_1),\qquad \text{power} = 1 - \beta'
+  - label: z statistic for a mean
+    tex: 'Z_0 = \frac{\bar X - \mu_0}{\sigma/\sqrt n}'
+  - label: Rejection regions at level alpha
+    tex: 'H_1\!: \mu \ne \mu_0:\ \lvert z_0 \rvert > z_{\alpha/2};\quad \mu > \mu_0:\ z_0 > z_\alpha;\quad \mu < \mu_0:\ z_0 < -z_\alpha'
+  - label: Type II error, upper-tailed z test
+    tex: '\beta(\mu_1) = \Phi\!\left(z_\alpha - \frac{(\mu_1 - \mu_0)\sqrt n}{\sigma}\right)'
+  - label: Duality with intervals
+    tex: '\text{reject } H_0\!: \mu = \mu_0 \text{ at level } \alpha \iff \mu_0 \notin 100(1 - \alpha)\%\text{ CI}'
 ---
+
+## The idea: a trial with a presumption of innocence
+
+A test is a decision rule. Before looking at the data you write down a default claim, the **null hypothesis** $H_0$ ("the process mean is still 100 ohms", "the line is idle, only noise is present"), and the claim you would act on if the data argue against it, the **alternative** $H_1$.
+
+The courtroom analogy fits almost perfectly. The defendant is presumed innocent ($H_0$). The prosecution must produce evidence that would be **very unlikely if the defendant were innocent**. If it does, the verdict is "guilty" (reject $H_0$). If it does not, the verdict is "not guilty", which is not the same as "innocent": we **fail to reject** $H_0$, we do not prove it.
+
+Two mistakes are possible, and they are not symmetric:
+
+| | $H_0$ true (innocent) | $H_0$ false (guilty) |
+| --- | --- | --- |
+| Reject $H_0$ | **Type I error**, probability $\alpha$ | correct, probability $1 - \beta$ (power) |
+| Fail to reject | correct, probability $1 - \alpha$ | **Type II error**, probability $\beta$ |
+
+The procedure fixes $\alpha$, the rate of convicting the innocent, at a small value chosen in advance (0.05, 0.01). That is the one error we control by design. $\beta$ depends on how guilty the defendant actually is (how far the truth is from $H_0$) and on how much evidence we collect (the sample size).
+
+The machinery is the sampling distribution you used for confidence intervals. Under $H_0\!: \mu = \mu_0$ with $\sigma$ known, $Z_0 = (\bar X - \mu_0)/(\sigma/\sqrt n)$ is standard normal. Values of $z_0$ far out in the tails are improbable under $H_0$, so the **rejection region** is placed there, with total tail area $\alpha$.
+
+<Definition term="Hypotheses, test statistic, rejection region">
+The **null hypothesis** $H_0$ is a statement about a parameter, usually an equality such as $\mu = \mu_0$. The **alternative** $H_1$ is two-sided ($\mu \ne \mu_0$) or one-sided ($\mu > \mu_0$ or $\mu < \mu_0$), fixed by the question asked **before** the data are seen. A **test statistic** is a function of the data whose distribution is known when $H_0$ is true. The **rejection (critical) region** is the set of values of the statistic for which $H_0$ is rejected; its boundary points are the **critical values**.
+</Definition>
+
+<Definition term="Type I error, type II error, significance level, power">
+A **type I error** rejects a true $H_0$; its probability is the **significance level** $\alpha$. When $H_0$ is composite (such as $\mu \le \mu_0$), $\alpha$ is the largest type I error probability over the null values, which occurs at the boundary $\mu = \mu_0$. A **type II error** fails to reject a false $H_0$; its probability $\beta(\mu_1)$ depends on the true value $\mu_1$. The **power** is $1 - \beta(\mu_1)$, the probability of detecting the departure.
+</Definition>
+
+<Theorem name="Level-alpha z test for a mean (sigma known)">
+For a random sample from $N(\mu, \sigma^2)$ (or large $n$), with $z_0 = (\bar x - \mu_0)/(\sigma/\sqrt n)$, the tests
+
+- $H_1\!: \mu \ne \mu_0$: reject when $\lvert z_0 \rvert > z_{\alpha/2}$,
+- $H_1\!: \mu > \mu_0$: reject when $z_0 > z_\alpha$,
+- $H_1\!: \mu < \mu_0$: reject when $z_0 < -z_\alpha$
+
+each have type I error probability exactly $\alpha$ when $\mu = \mu_0$. For the upper-tailed test the type II error at $\mu_1 > \mu_0$ is $\beta(\mu_1) = \Phi\!\left(z_\alpha - (\mu_1 - \mu_0)\sqrt n/\sigma\right)$.
+</Theorem>
+
+<Theorem name="Tests and confidence intervals are the same object">
+The two-sided level-$\alpha$ test rejects $H_0\!: \mu = \mu_0$ exactly when $\mu_0$ lies outside the $100(1 - \alpha)\%$ two-sided confidence interval. Likewise a one-sided upper-tailed test at level $\alpha$ rejects exactly when $\mu_0$ is below the $100(1 - \alpha)\%$ lower confidence bound.
+</Theorem>
+
+<KeyIdea>A test fixes in advance a small false-alarm rate $\alpha$ and rejects $H_0$ only when the data land where they would rarely land if $H_0$ were true; failing to reject is a lack of evidence, never a proof.</KeyIdea>
+
+## How to set up a test
+
+1. **State the parameter and $H_0$** as an equality (the "status quo", the spec value, "no signal").
+2. **Choose $H_1$ from the question, not the data.** "Has the mean changed?" is two-sided; "is the defect rate above target?" is one-sided upper. Put the claim you want evidence **for** in $H_1$.
+3. **Pick $\alpha$** from the cost of a false alarm: scrapping a good lot, halting a line, a false radar alarm.
+4. **Choose the test statistic** and its null distribution ($z$ if $\sigma$ is known, $t$ if not, a count for discrete data).
+5. **Write the rejection region** with total tail area $\alpha$, in the tail(s) that $H_1$ points to. It often helps to translate it back to the original units: reject if $\bar x > c$.
+6. **Decide and state the conclusion in context**: "reject $H_0$; the data give evidence that ..." or "fail to reject; the data are consistent with ...".
+7. **If a miss is costly, compute $\beta$** at the smallest departure that matters.
+
+## Worked examples
+
+<WorkedExample title="Is a resistor reel on target? Rejection region, decision and a type II error">
+A reel is labelled $100\ \Omega$, and the process SD is known to be $\sigma = 2\ \Omega$. Sixteen resistors give $\bar x = 100.9\ \Omega$. (a) Test $H_0\!: \mu = 100$ against $H_1\!: \mu \ne 100$ at $\alpha = 0.05$. (b) If the true mean were $101.5\ \Omega$, what is the probability that this test misses it?
+
+<Solution>
+(a) The standard error is $\sigma/\sqrt n = 2/4 = 0.5\ \Omega$. Two-sided at 5% puts 0.025 in each tail: reject if $\lvert z_0 \rvert > 1.960$, or in ohms, if $\bar x$ is outside
+$$100 \pm 1.960 \times 0.5 = [99.02,\ 100.98]\ \Omega.$$
+Here $z_0 = (100.9 - 100)/0.5 = 1.80$, inside the acceptance region: **fail to reject**. The equivalent statement is that the 95% interval $100.9 \pm 0.98 = [99.92, 101.88]$ contains 100.
+
+(b) A type II error occurs when $\bar X$ lands in $[99.02, 100.98]$ although $\mu = 101.5$. Then $\bar X \sim N(101.5,\ 0.5^2)$ and
+$$\beta = \Phi\!\left(\frac{100.98 - 101.5}{0.5}\right) - \Phi\!\left(\frac{99.02 - 101.5}{0.5}\right) = \Phi(-1.04) - \Phi(-4.96) = 0.149.$$
+A shift of $1.5\ \Omega$ (three quarters of a process SD) is missed about 15% of the time with 16 parts.
+</Solution>
+</WorkedExample>
+
+<WorkedExample title="A one-unit life test (calculus with the exponential density)">
+A supplier claims a power module's lifetime is exponential with mean $\theta = 1000$ h. A customer will run one module and reject the claim in favour of $H_1\!: \theta < 1000$ if it fails before $c$ hours. (a) Find $c$ for $\alpha = 0.05$. (b) Find the probability of a type II error if the true mean life is $\theta = 200$ h.
+
+<Solution>
+(a) The density is $f(x) = \theta^{-1}e^{-x/\theta}$ for $x \ge 0$. Small lifetimes point to $H_1$, so the rejection region is $X < c$:
+$$\alpha = P(X < c \mid \theta = 1000) = \int_0^c \frac{1}{1000}e^{-x/1000}\,dx = 1 - e^{-c/1000} = 0.05,$$
+so $c = -1000\ln(0.95) = 51.3$ h.
+
+(b) Under $\theta = 200$ the test fails to reject when the module survives past $c$:
+$$\beta = \int_{51.3}^{\infty} \frac{1}{200}e^{-x/200}\,dx = e^{-51.3/200} = 0.774.$$
+Even a module five times worse than claimed escapes detection 77% of the time. A single observation gives very little power; real life tests run many units (the next practice set has a two-unit version) or use censored data.
+</Solution>
+</WorkedExample>
+
+<WorkedExample title="Signal detection: a threshold is a rejection region">
+A receiver samples a line voltage $Y = s + N$, where the noise $N \sim N(0,\ 1^2)$ V. Under $H_0$ nothing is sent ($s = 0$); under $H_1$ a pulse with $s = 2$ V is present. (a) Choose the threshold $\tau$ for a false-alarm probability of 5% and find the probability of a missed pulse. (b) Repeat when the receiver averages 4 independent samples of the pulse.
+
+<Solution>
+(a) Declaring "pulse" when $Y > \tau$ is an upper-tailed test. The false-alarm rate is the type I error:
+$$P(N > \tau) = 0.05 \Rightarrow \tau = z_{0.05} = 1.645 \text{ V}.$$
+A miss is a type II error: under $H_1$, $Y \sim N(2, 1)$, so
+$$\beta = P(Y \le 1.645 \mid s = 2) = \Phi(1.645 - 2) = \Phi(-0.355) = 0.361.$$
+The detection probability is only $0.639$.
+
+(b) The average of 4 samples has noise SD $1/\sqrt 4 = 0.5$ V. The threshold becomes $\tau = 1.645 \times 0.5 = 0.822$ V and
+$$\beta = \Phi\!\left(\frac{0.822 - 2}{0.5}\right) = \Phi(-2.355) = 0.0093.$$
+Same false-alarm rate, misses cut from 36% to under 1%: more data shrink $\beta$ without touching $\alpha$.
+</Solution>
+</WorkedExample>
+
+<Callout kind="ee" title="Radar, comms receivers and the ROC curve">
+Every detector in EE is a hypothesis test. A radar's constant-false-alarm-rate (CFAR) detector sets its threshold so that $P(\text{false alarm}) = \alpha$ stays fixed as the noise floor changes, exactly the Neyman–Pearson recipe: fix $\alpha$, then do the best you can on $\beta$. A binary receiver deciding between 0 and 1 is a test whose two error probabilities make up the bit error rate. Sweeping the threshold traces the **receiver operating characteristic** (detection probability $1 - \beta$ against false-alarm probability $\alpha$); raising the SNR, by averaging or a matched filter, pushes the whole curve toward the top-left corner. Production test is the same picture: a guard-banded limit trades false rejects (type I, scrapping good boards) against escapes (type II, shipping bad ones).
+</Callout>
+
+<Callout kind="tip" title="Translate the region into the original units, and check alpha at the boundary">
+Writing the rejection region as "reject if $\bar x > 50.82$" rather than "$z_0 > 1.645$" makes the $\beta$ calculation a single standardization under the alternative, and lets a technician apply the rule without a table. For a one-sided composite null such as $H_0\!: \mu \le 50$, compute the rejection probability at a few null values: it is largest at the boundary $\mu = 50$, where it equals $\alpha$, which is why the test is built at the boundary. And a quick sanity check on any $\beta$: it must approach $1 - \alpha$ as the alternative approaches $\mu_0$ and approach 0 as it moves far away.
+</Callout>
+
+<Callout kind="warning">
+- Saying "we accept $H_0$" or "the data prove the mean is 100". Failing to reject means the evidence was insufficient; with small samples that is the usual outcome even when $H_0$ is false.
+- Choosing a one-sided alternative after seeing which way the data point. That silently doubles the type I error rate.
+- Putting the claim you want to demonstrate in $H_0$. To show a lot **meets** a spec you must make "it does not meet the spec" the null.
+- Thinking $\alpha$ is the probability that $H_0$ is true given a rejection. $\alpha$ is conditional on $H_0$ being true; it says nothing on its own about how often rejections are wrong.
+- Computing $\beta$ with the null mean instead of the alternative mean, or forgetting that $\beta$ is a function of $\mu_1$ and not a single number.
+- Running many tests at $\alpha = 0.05$ each and treating every rejection as real: with 20 independent true nulls, at least one false alarm has probability $1 - 0.95^{20} \approx 0.64$.
+</Callout>
+
+## Further reading
+
+- J. Orloff and J. Bloom, [*Null Hypothesis Significance Testing I*, Reading 17b](https://dspace.mit.edu/bitstream/handle/1721.1/153490/18-05-spring-2014/contents/readings/MIT18_05S14_Reading17b.pdf), MIT OCW 18.05: the ingredients of a test, simple and composite hypotheses, rejection regions, significance and power, with coin and normal examples.
+- OpenStax *Introductory Statistics*, [9.2 Outcomes and the Type I and Type II Errors](https://openstax.org/books/introductory-statistics/pages/9-2-outcomes-and-the-type-i-and-type-ii-errors): the four outcomes table and many short exercises on naming the errors in context.
+- NIST/SEMATECH e-Handbook, [7.2.2 Are the data consistent with the assumed process mean?](https://itl.nist.gov/div898/handbook/prc/section2/prc22.htm): the three forms of null hypothesis and a worked test on wafer particle counts.
+- Penn State STAT 415, [Lesson 9: Tests About Proportions](https://online.stat.psu.edu/stat415/book/export/html/826): the critical-region approach to testing developed carefully, with the error probabilities computed.

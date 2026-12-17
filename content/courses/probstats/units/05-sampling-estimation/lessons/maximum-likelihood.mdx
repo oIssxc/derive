@@ -1,10 +1,174 @@
 ---
 id: probstats.maximum-likelihood
 title: Maximum likelihood and method of moments
-status: planned
+status: ready
 prerequisites:
   - probstats.point-estimation
   - calc1.optimization
   - calc1.log-differentiation
-estMinutes: 25
+estMinutes: 50
+description: Build estimators systematically, either by choosing the parameter that makes the observed data most probable (maximum likelihood, found with calculus on the log-likelihood) or by matching sample moments to population moments.
+flags: [important-ee]
+summary:
+  - label: Likelihood and log-likelihood
+    tex: 'L(\theta) = \prod_{i=1}^n f(x_i; \theta),\qquad \ell(\theta) = \ln L(\theta) = \sum_{i=1}^n \ln f(x_i; \theta)'
+  - label: Likelihood equation
+    tex: '\frac{d\ell}{d\theta}\Big|_{\hat\theta} = 0,\qquad \frac{d^2\ell}{d\theta^2}\Big|_{\hat\theta} < 0'
+  - label: Standard MLEs
+    tex: '\text{Bernoulli: } \hat p = \bar x,\quad \text{Poisson: } \hat\lambda = \bar x,\quad \text{exponential: } \hat\lambda = \frac{1}{\bar x}'
+  - label: Normal MLEs
+    tex: '\hat\mu = \bar x,\qquad \hat\sigma^2 = \frac1n\sum_{i=1}^n (x_i - \bar x)^2'
+  - label: Invariance
+    tex: '\widehat{g(\theta)} = g(\hat\theta)'
+  - label: Method of moments
+    tex: 'E[X^k] = \frac1n\sum_{i=1}^n x_i^k,\quad k = 1, 2, \dots \text{ (solve for the parameters)}'
+  - label: Exponential life test with censoring
+    tex: '\hat\lambda = \frac{r}{\sum_{\text{failed}} t_i + (n - r)T} = \frac{\text{failures}}{\text{total unit-hours}}'
 ---
+
+## The idea: which parameter makes the data least surprising?
+
+A link test sends 5 million bits and sees 12 errors. What is the bit error probability $p$? If $p$ were $10^{-3}$ you would expect about 5000 errors, and seeing only 12 would be astonishing. If $p$ were $10^{-8}$ you would expect 0.05 errors, and 12 would again be astonishing. Somewhere in between is the value of $p$ under which "12 errors in 5 million bits" is most probable. That value is the **maximum likelihood estimate**.
+
+The recipe turns this into calculus:
+
+- Write the probability (or density) of the data you actually saw as a function of the unknown parameter. That function is the **likelihood**.
+- Find the parameter value that maximizes it. Products are awkward to differentiate, so take the logarithm first: $\ln$ is increasing, so it moves the peak's height but not its location.
+
+The likelihood is not a probability distribution for $\theta$; it does not integrate to 1 over $\theta$. It is a score that ranks parameter values by how well they explain fixed data.
+
+A second, older recipe is the **method of moments**: the sample mean should be close to the population mean, so set them equal (and the same for higher moments) and solve for the parameters. It is quick, and for the most common models it gives the same answer as maximum likelihood.
+
+<Definition term="Likelihood and log-likelihood">
+For independent observations $x_1, \dots, x_n$ from a pmf or pdf $f(x; \theta)$, the **likelihood** is $L(\theta) = \prod_{i=1}^n f(x_i; \theta)$, viewed as a function of $\theta$ with the data fixed. The **log-likelihood** is $\ell(\theta) = \ln L(\theta) = \sum_{i=1}^n \ln f(x_i; \theta)$.
+</Definition>
+
+<Definition term="Maximum likelihood estimator (MLE)">
+The **maximum likelihood estimate** $\hat\theta$ is the value of $\theta$ in the parameter space that maximizes $L(\theta)$, equivalently $\ell(\theta)$. When $\ell$ is differentiable and the maximum is interior, $\hat\theta$ solves the likelihood equation $\ell'(\theta) = 0$. The same formula applied to the random sample $X_1, \dots, X_n$ is the maximum likelihood estimator.
+</Definition>
+
+<Definition term="Method of moments">
+The $k$th population moment is $\mu_k(\theta) = E[X^k]$ and the $k$th sample moment is $m_k = \frac1n\sum x_i^k$. With $q$ unknown parameters, the **method-of-moments estimator** solves the $q$ equations $\mu_k(\theta) = m_k$, $k = 1, \dots, q$.
+</Definition>
+
+<Theorem name="Invariance of the MLE">
+If $\hat\theta$ is the MLE of $\theta$, then for any function $g$ the MLE of $g(\theta)$ is $g(\hat\theta)$. So the MLE of a standard deviation is the square root of the MLE of the variance, and the MLE of a reliability $e^{-\lambda t}$ is $e^{-\hat\lambda t}$.
+</Theorem>
+
+<Theorem name="Large-sample behaviour of the MLE">
+Under regularity conditions (the support does not depend on $\theta$, $\ell$ is smooth), the MLE is consistent and approximately normal for large $n$, with
+$$\operatorname{Var}(\hat\theta) \approx \frac{1}{-\ell''(\hat\theta)},$$
+which is asymptotically the smallest variance any unbiased estimator can have. For small samples the MLE can be biased: the normal-variance MLE divides by $n$.
+</Theorem>
+
+<KeyIdea>Maximum likelihood picks the parameter under which the data you actually observed would have been most probable, and in practice that means setting the derivative of the log-likelihood to zero.</KeyIdea>
+
+## How to find an MLE
+
+1. **Write the likelihood** $L(\theta) = \prod f(x_i; \theta)$. Drop factors that do not contain $\theta$ (such as $1/x_i!$); they do not move the maximum.
+2. **Take logs**: $\ell(\theta) = \sum \ln f(x_i; \theta)$. Products become sums, powers become multipliers.
+3. **Differentiate and solve** $\ell'(\theta) = 0$. With two parameters, set both partial derivatives to zero.
+4. **Confirm a maximum**: $\ell''(\hat\theta) < 0$, or argue that $\ell'$ changes sign from $+$ to $-$. Check the boundaries of the parameter space.
+5. **Watch the support.** If the range of $x$ depends on $\theta$ (uniform on $(0, \theta)$), the likelihood is not smooth at the data and calculus fails: maximize by inspection instead.
+6. **Use invariance** for anything that is a function of the parameter: reliabilities, standard deviations, probabilities of zero events.
+
+## Worked examples
+
+<WorkedExample title="Bit error probability from a BER test (Bernoulli)">
+A serial link test sends $n = 5 \times 10^6$ bits and records $k = 12$ errors. Treat each bit as an independent Bernoulli trial with error probability $p$. Find the MLE of $p$, then the MLE of the probability that a 1500-byte packet (12 000 bits) arrives with no bit errors.
+
+<Solution>
+**Likelihood.** Each error contributes a factor $p$ and each correct bit a factor $1 - p$:
+$$L(p) = p^{k}(1 - p)^{n - k}, \qquad \ell(p) = k\ln p + (n - k)\ln(1 - p).$$
+**Differentiate and solve.**
+$$\ell'(p) = \frac{k}{p} - \frac{n - k}{1 - p} = 0 \;\Longrightarrow\; k(1 - p) = (n - k)p \;\Longrightarrow\; \hat p = \frac kn.$$
+**Maximum?** $\ell''(p) = -\dfrac{k}{p^2} - \dfrac{n - k}{(1 - p)^2} < 0$ for every $p$, so $\ell$ is concave and the critical point is the maximum.
+
+**Numbers.** $\hat p = 12/(5 \times 10^6) = 2.4 \times 10^{-6}$: the MLE is just the observed error fraction.
+
+**Invariance.** The packet is clean with probability $g(p) = (1 - p)^{12000}$, so its MLE is
+$$(1 - \hat p)^{12000} = (1 - 2.4\times10^{-6})^{12000} \approx e^{-0.0288} \approx 0.9716.$$
+About 2.8 percent of full-size packets would need a retransmission.
+</Solution>
+</WorkedExample>
+
+<WorkedExample title="Defects per wafer (Poisson) and the zero-defect probability">
+Particle defects on six wafers are $3, 1, 4, 0, 2, 2$. Assume a Poisson($\lambda$) count per wafer. Find the MLE of $\lambda$ and of the probability that a wafer is defect-free.
+
+<Solution>
+$$\ell(\lambda) = \sum_{i=1}^n \big(x_i\ln\lambda - \lambda - \ln x_i!\big) = \Big(\sum x_i\Big)\ln\lambda - n\lambda - \text{const}.$$
+$$\ell'(\lambda) = \frac{\sum x_i}{\lambda} - n = 0 \;\Longrightarrow\; \hat\lambda = \bar x = \frac{12}{6} = 2.$$
+$\ell''(\lambda) = -\sum x_i/\lambda^2 < 0$, so this is a maximum. By invariance the MLE of $P(X = 0) = e^{-\lambda}$ is $e^{-2} \approx 0.135$.
+
+The method of moments gives the same estimate here: $E[X] = \lambda$, so setting $\lambda = \bar x$ is immediate. This agreement holds for the Bernoulli, Poisson, exponential and normal models.
+</Solution>
+</WorkedExample>
+
+<WorkedExample title="Failure rate from a life test that ends before every unit fails">
+Ten power modules go on test for $T = 2000$ h. Three fail, at 450, 1200 and 1730 h; the other seven are still running when the test stops. Lifetimes are exponential with rate $\lambda$. Find the MLE of $\lambda$ and of the MTTF $1/\lambda$, and compare with the estimate you get by ignoring the survivors.
+
+<Solution>
+**Likelihood with censoring.** A failure at $t_i$ contributes the density $\lambda e^{-\lambda t_i}$. A survivor contributes the probability it outlasted the test, $P(X > T) = e^{-\lambda T}$. With $r = 3$ failures:
+$$L(\lambda) = \prod_{\text{failed}} \lambda e^{-\lambda t_i} \cdot \prod_{\text{survived}} e^{-\lambda T} = \lambda^{r} e^{-\lambda\,\tau}, \qquad \tau = \sum_{\text{failed}} t_i + (n - r)T.$$
+Here $\tau$ is the **total unit-hours** on test: $\tau = (450 + 1200 + 1730) + 7(2000) = 3380 + 14000 = 17380$ h.
+
+**Maximize.** $\ell(\lambda) = r\ln\lambda - \lambda\tau$, so
+$$\ell'(\lambda) = \frac{r}{\lambda} - \tau = 0 \;\Longrightarrow\; \hat\lambda = \frac{r}{\tau} = \frac{3}{17380} \approx 1.73 \times 10^{-4}\ \text{per hour},$$
+and $\ell''(\lambda) = -r/\lambda^2 < 0$. By invariance $\widehat{\text{MTTF}} = \tau/r \approx 5793$ h.
+
+**Ignoring the survivors** would give $3/3380 \approx 8.9 \times 10^{-4}$ per hour, five times too pessimistic: the seven modules that did not fail are evidence of reliability, and the likelihood counts them. With no censoring ($r = n$), the formula reduces to $\hat\lambda = n/\sum x_i = 1/\bar x$.
+</Solution>
+</WorkedExample>
+
+<WorkedExample title="Offset and noise of an ADC channel (normal, two parameters)">
+With its input grounded, an ADC channel returns $2.1, 1.7, 2.4, 1.9, 2.4$ LSB. Model the readings as $N(\mu, \sigma^2)$. Derive the MLEs of $\mu$ and $\sigma^2$ and evaluate them.
+
+<Solution>
+$$\ell(\mu, \sigma^2) = -\frac n2\ln(2\pi) - \frac n2\ln\sigma^2 - \frac{1}{2\sigma^2}\sum (x_i - \mu)^2.$$
+**Partial in $\mu$:** $\dfrac{\partial\ell}{\partial\mu} = \dfrac{1}{\sigma^2}\sum (x_i - \mu) = 0 \Rightarrow \hat\mu = \bar x$, whatever $\sigma^2$ is.
+
+**Partial in $\sigma^2$** (treat $v = \sigma^2$ as the variable): $\dfrac{\partial\ell}{\partial v} = -\dfrac{n}{2v} + \dfrac{1}{2v^2}\sum (x_i - \mu)^2 = 0 \Rightarrow \hat\sigma^2 = \dfrac1n\sum (x_i - \bar x)^2$.
+
+**Numbers.** $\bar x = 10.5/5 = 2.1$ LSB (the offset). The deviations $0, -0.4, 0.3, -0.2, 0.3$ have squares summing to $0.38$, so
+$$\hat\sigma^2 = \frac{0.38}{5} = 0.076\ \text{LSB}^2, \qquad \hat\sigma = \sqrt{0.076} \approx 0.276\ \text{LSB}$$
+(by invariance). Note the MLE divides by $n$: it is the biased estimator from the point-estimation lesson, and the unbiased $s^2 = 0.38/4 = 0.095$ is larger.
+</Solution>
+</WorkedExample>
+
+<WorkedExample title="When calculus fails: uniform jitter, MLE against method of moments">
+A timing delay is uniform on $(0, \theta)$. Six delays (ns) are $0.4, 1.9, 1.1, 2.6, 0.8, 1.4$. Find the method-of-moments and maximum likelihood estimates of $\theta$.
+
+<Solution>
+**Method of moments.** $E[X] = \theta/2$, so $\theta/2 = \bar x$ gives $\tilde\theta = 2\bar x = 2(8.2/6) \approx 2.73$ ns.
+
+**Maximum likelihood.** Each density value is $1/\theta$ if $x_i \le \theta$ and $0$ otherwise, so
+$$L(\theta) = \begin{cases} \theta^{-6}, & \theta \ge \max x_i = 2.6,\\ 0, & \theta < 2.6.\end{cases}$$
+$\ell'(\theta) = -6/\theta$ is never zero: the likelihood just decreases on its allowed range, so the maximum is at the left end, $\hat\theta = \max x_i = 2.6$ ns.
+
+The two estimates disagree, and the method of moments can even be impossible: for data $0.2, 0.3, 2.5$ it gives $2\bar x = 2.0$, smaller than an observed delay. The MLE never contradicts the data, though it is biased low (point-estimation lesson).
+</Solution>
+</WorkedExample>
+
+<Callout kind="ee" title="Maximum likelihood inside a receiver and a reliability report">
+A digital receiver that sees a noisy sample $r$ and decides which symbol was sent is doing maximum likelihood: with Gaussian noise, $f(r \mid s) \propto e^{-(r - s)^2/(2\sigma^2)}$ is largest for the symbol $s$ closest to $r$, so the ML detector is the minimum-distance (nearest constellation point) detector. On the test bench, a BER measurement reports the MLE $k/n$, and when $k = 0$ the MLE is 0, which is why BER specs are stated as an upper confidence bound instead (about $3/n$ at 95 percent). Reliability standards estimate failure rates exactly as in the censored example: failures divided by total device-hours, with surviving units counted in the hours.
+</Callout>
+
+<Callout kind="tip" title="The curvature of the log-likelihood is a free standard error">
+Once you have $\ell''$, you also have an approximate standard error: $\operatorname{SE}(\hat\theta) \approx 1/\sqrt{-\ell''(\hat\theta)}$. For the Bernoulli, $-\ell''(\hat p) = n/(\hat p(1 - \hat p))$, which reproduces $\sqrt{\hat p(1 - \hat p)/n}$; for the exponential, $-\ell''(\hat\lambda) = n/\hat\lambda^2$ gives $\hat\lambda/\sqrt n$. A sharply peaked log-likelihood means precise data. Second check: an MLE must always be a possible parameter value consistent with every observation; if your formula can produce $\hat p > 1$ or $\hat\theta < \max x_i$, something is wrong.
+</Callout>
+
+<Callout kind="warning">
+- Differentiating with respect to the data instead of the parameter; $x_i$ are fixed numbers in $L(\theta)$.
+- Dropping a term that contains $\theta$ when simplifying, such as the $-n\lambda$ in the Poisson log-likelihood. Only factors free of $\theta$ may go.
+- Setting $\ell'(\theta) = 0$ when the support depends on $\theta$ (uniform): the maximum is at a boundary, not at a critical point.
+- Mixing up rate and mean parameterizations of the exponential: $\hat\lambda = 1/\bar x$ but $\widehat{\text{MTTF}} = \bar x$.
+- Leaving survivors out of a censored life test, which overstates the failure rate.
+- Expecting the MLE to be unbiased: $\hat\sigma^2$ divides by $n$, and $1/\bar x$ overestimates a rate in small samples.
+- Reading the likelihood as the probability that the parameter equals a value; it is the probability of the data given that value.
+</Callout>
+
+## Further reading
+
+- MIT OCW 18.05, [Reading 10b: Maximum Likelihood Estimates](https://dspace.mit.edu/bitstream/handle/1721.1/153490/18-05-spring-2014/contents/readings/MIT18_05S14_Reading10b.pdf): likelihood versus probability, log-likelihood, exponential and normal MLEs, the uniform endpoint case and the invariance property.
+- NIST/SEMATECH e-Handbook, [8.4.1.2 Maximum likelihood estimation](https://itl.nist.gov/div898/handbook/apr/section4/apr412.htm): MLE for reliability data, the censored exponential estimate (failures over total unit test time) and when small samples make MLEs unreliable.
+- Penn State STAT 415, [Lesson 4: Maximum Likelihood Estimation](https://stats-web.quarto.pub/stat_415_q_dev/Lesson04.html): worked derivations for binomial, geometric, Poisson, gamma and normal models, and parameter-dependent supports.

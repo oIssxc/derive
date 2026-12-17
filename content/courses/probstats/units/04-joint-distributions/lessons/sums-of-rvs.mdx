@@ -1,9 +1,156 @@
 ---
 id: probstats.sums-of-rvs
 title: Sums of random variables, convolution and moment generating functions
-status: planned
+status: ready
 prerequisites:
   - probstats.independent-rvs
   - probstats.linear-combinations
-estMinutes: 25
+estMinutes: 55
+description: Find the full distribution of a sum of independent random variables by convolution, and use moment generating functions to get moments by differentiation and to recognize sums such as Erlang lifetimes and combined Gaussian noise.
+summary:
+  - label: Discrete convolution
+    tex: 'p_{X+Y}(z) = \sum_k p_X(k)\,p_Y(z - k)'
+  - label: Continuous convolution
+    tex: 'f_{X+Y}(z) = \int_{-\infty}^{\infty} f_X(x)\,f_Y(z - x)\,dx'
+  - label: Moment generating function
+    tex: 'M_X(t) = E\big[e^{tX}\big],\qquad E[X^k] = M_X^{(k)}(0)'
+  - label: MGF of an independent sum
+    tex: 'M_{X+Y}(t) = M_X(t)\,M_Y(t)'
+  - label: Sum of exponentials (Erlang)
+    tex: 'X_i \overset{\text{iid}}{\sim} \text{Exp}(\lambda) \Rightarrow \sum_{i=1}^n X_i \sim \text{Gamma}(n, \lambda),\quad f(z) = \frac{\lambda^n z^{n-1}e^{-\lambda z}}{(n-1)!}'
+  - label: Sum of independent normals
+    tex: 'N(\mu_1, \sigma_1^2) + N(\mu_2, \sigma_2^2) = N(\mu_1 + \mu_2,\ \sigma_1^2 + \sigma_2^2)'
+  - label: Sum of independent Poissons
+    tex: '\text{Poisson}(\lambda_1) + \text{Poisson}(\lambda_2) = \text{Poisson}(\lambda_1 + \lambda_2)'
 ---
+
+## The idea: slide, multiply, add up
+
+The last lesson gave the mean and variance of a sum. Often you need more: the probability that two cascaded delays exceed a deadline, or that combined noise crosses a detection threshold. That needs the whole **distribution** of $Z = X + Y$.
+
+For $Z$ to equal $z$, $X$ can take any value $x$ as long as $Y$ makes up the rest, $z - x$. For independent variables, add up (or integrate) the probabilities of all those ways:
+
+- **Discrete:** $P(Z = z) = \sum_k P(X = k)\,P(Y = z - k)$.
+- **Continuous:** $f_Z(z) = \int f_X(x)\,f_Y(z - x)\,dx$.
+
+This is **convolution**, the same operation as $y = x * h$ for an LTI system: flip one function, slide it by $z$, multiply, and integrate. Sum two independent uniforms and the flat densities convolve into a triangle; sum more and the shape keeps smoothing toward a bell, which is the central limit theorem at work.
+
+Convolution integrals get tedious fast. **Moment generating functions** turn convolution into multiplication, just as the Laplace transform does for signals: the MGF of an independent sum is the product of the MGFs. And because an MGF determines its distribution uniquely, recognizing the product tells you the distribution of the sum.
+
+<Theorem name="Convolution formulas">
+If $X$ and $Y$ are independent and $Z = X + Y$, then for integer-valued variables
+$$p_Z(z) = \sum_{k} p_X(k)\,p_Y(z - k),$$
+and for continuous variables
+$$f_Z(z) = \int_{-\infty}^{\infty} f_X(x)\,f_Y(z - x)\,dx.$$
+The limits of the sum or integral are where **both** factors are nonzero: for nonnegative variables, $0 \le x \le z$.
+</Theorem>
+
+<Definition term="Moment generating function">
+The MGF of $X$ is $M_X(t) = E\big[e^{tX}\big]$, defined for the $t$ near $0$ where the expectation is finite. Expanding $e^{tX} = 1 + tX + \frac{t^2X^2}{2!} + \cdots$ shows that
+$$M_X'(0) = E[X],\qquad M_X''(0) = E[X^2],\qquad M_X^{(k)}(0) = E[X^k].$$
+</Definition>
+
+For example, an exponential with rate $\lambda$ has $M(t) = \int_0^\infty e^{tx}\lambda e^{-\lambda x}\,dx = \frac{\lambda}{\lambda - t}$ for $t < \lambda$. Then $M'(t) = \lambda(\lambda - t)^{-2}$ and $M''(t) = 2\lambda(\lambda - t)^{-3}$, so $E[X] = 1/\lambda$, $E[X^2] = 2/\lambda^2$ and $\operatorname{Var}(X) = 1/\lambda^2$, all without an integration by parts.
+
+<Theorem name="MGFs of sums and uniqueness">
+1. If $X$ and $Y$ are independent, $M_{X+Y}(t) = E[e^{tX}e^{tY}] = M_X(t)\,M_Y(t)$.
+2. $M_{aX + b}(t) = e^{bt}M_X(at)$.
+3. **Uniqueness:** if $M_X(t) = M_Y(t)$ for all $t$ in an open interval around $0$, then $X$ and $Y$ have the same distribution.
+</Theorem>
+
+Common MGFs to recognize:
+
+| Distribution | $M(t)$ |
+| --- | --- |
+| Bernoulli($p$) | $1 - p + pe^t$ |
+| Binomial($n, p$) | $(1 - p + pe^t)^n$ |
+| Poisson($\lambda$) | $e^{\lambda(e^t - 1)}$ |
+| Exponential($\lambda$) | $\lambda/(\lambda - t),\ t < \lambda$ |
+| Gamma($n, \lambda$) | $\big(\lambda/(\lambda - t)\big)^n,\ t < \lambda$ |
+| Normal($\mu, \sigma^2$) | $e^{\mu t + \sigma^2t^2/2}$ |
+
+Multiplying entries gives the closure rules: Poissons add their rates, binomials with the same $p$ add their $n$, $n$ independent exponentials with the same rate make a Gamma($n, \lambda$) (the **Erlang** distribution), and independent normals add their means and their variances.
+
+<KeyIdea>The distribution of an independent sum is the convolution of the distributions, and the MGF turns that convolution into a product you can recognize.</KeyIdea>
+
+## How to solve these
+
+1. **Check independence.** Both convolution and the product rule for MGFs need it.
+2. **Look for a closure rule first** (Poisson, binomial with equal $p$, normal, exponential with equal rates). If one applies, write down the answer's parameters and skip the integral.
+3. **Otherwise convolve.** Sketch the supports; for each $z$, find the range of $x$ where $f_X(x)$ and $f_Y(z - x)$ are both positive. Piecewise supports (uniforms) give piecewise answers.
+4. **Check the result** integrates (or sums) to 1, and that its mean and variance match $\mu_X + \mu_Y$ and $\sigma_X^2 + \sigma_Y^2$.
+5. **For moments,** differentiate the MGF and set $t = 0$; for the distribution of a sum, multiply MGFs and match the table.
+
+## Worked examples
+
+<WorkedExample title="Discrete convolution: packets from two sources">
+A router port receives packets from two independent sources in a 1 ms slot, Poisson with means $2$ and $3$. Find the probability of exactly 2 packets in the slot, first by convolution and then by the closure rule.
+
+<Solution>
+By convolution, the ways to make 2 are $(0, 2)$, $(1, 1)$, $(2, 0)$:
+$$P(Z = 2) = e^{-2}e^{-3}\left[1 \cdot \frac{3^2}{2!} + \frac{2}{1!}\cdot\frac{3}{1!} + \frac{2^2}{2!}\cdot 1\right] = e^{-5}(4.5 + 6 + 2) = 12.5\,e^{-5} \approx 0.0842.$$
+By MGFs, $e^{2(e^t - 1)}e^{3(e^t - 1)} = e^{5(e^t - 1)}$, which is the Poisson(5) MGF, so
+$$P(Z = 2) = e^{-5}\frac{5^2}{2!} = 12.5\,e^{-5} \approx 0.0842.$$
+The bracket in the convolution is just the binomial expansion of $(2 + 3)^2/2!$.
+</Solution>
+</WorkedExample>
+
+<WorkedExample title="Calculus: two quantization errors make a triangle">
+A signal is digitized, processed, and re-quantized with the same step size. Measured in LSBs, each rounding error is uniform on $(-\tfrac12, \tfrac12)$, and the two errors are independent. Find the density of the total error $Z$, $P(\lvert Z \rvert > \tfrac12)$, and $\operatorname{Var}(Z)$.
+
+<Solution>
+$f_X(x) = 1$ on $(-\tfrac12, \tfrac12)$, and $f_Y(z - x) = 1$ when $z - \tfrac12 < x < z + \tfrac12$. For $-1 < z < 0$ the overlap is $-\tfrac12 < x < z + \tfrac12$, and for $0 < z < 1$ it is $z - \tfrac12 < x < \tfrac12$:
+$$f_Z(z) = \int_{-1/2}^{z + 1/2} 1\,dx = 1 + z \ \ (-1 < z < 0),\qquad f_Z(z) = \int_{z - 1/2}^{1/2} 1\,dx = 1 - z \ \ (0 < z < 1).$$
+So $f_Z(z) = 1 - \lvert z \rvert$ on $(-1, 1)$: a triangle. Then
+$$P(\lvert Z \rvert > \tfrac12) = 2\int_{1/2}^{1}(1 - z)\,dz = 2 \cdot \tfrac18 = \tfrac14,$$
+$$\operatorname{Var}(Z) = 2\int_0^1 z^2(1 - z)\,dz = 2\left(\tfrac13 - \tfrac14\right) = \tfrac16 = \tfrac{1}{12} + \tfrac{1}{12}.$$
+The variance agrees with adding the two $\Delta^2/12$ quantization variances, but only the convolution tells you that the error now exceeds half an LSB a quarter of the time.
+</Solution>
+</WorkedExample>
+
+<WorkedExample title="Calculus: a cold-standby power module">
+A controller has a main supply and an identical cold spare that switches in when the main one fails. Each lasts an exponential time with mean 2 years, independently. Find the density of the system lifetime $Z$ and $P(Z > 4\text{ years})$.
+
+<Solution>
+With $\lambda = 0.5$ per year, both densities are zero for negative arguments, so $0 < x < z$:
+$$f_Z(z) = \int_0^z \lambda e^{-\lambda x}\,\lambda e^{-\lambda(z - x)}\,dx = \lambda^2 e^{-\lambda z}\int_0^z dx = \lambda^2 z\,e^{-\lambda z} = 0.25\,z\,e^{-0.5z},\quad z > 0.$$
+The $x$ cancels in the exponent, which is the signature of equal rates. This is Gamma($2, 0.5$), as the MGF product $\big(\lambda/(\lambda - t)\big)^2$ predicts. By parts,
+$$P(Z > 4) = \int_4^\infty 0.25\,z\,e^{-0.5z}\,dz = \Big[-(0.5z + 1)e^{-0.5z}\Big]_4^\infty = 3e^{-2} \approx 0.406.$$
+A single module would survive 4 years with probability $e^{-2} \approx 0.135$; the spare triples it.
+</Solution>
+</WorkedExample>
+
+<WorkedExample title="Adding noise sources with MGFs">
+A sensor front end has two independent zero-mean Gaussian noise sources at its output: thermal noise with SD $3\ \mu\text{V}$ and amplifier noise with SD $4\ \mu\text{V}$. Show that the total is Gaussian and find the probability that the noise magnitude exceeds $10\ \mu\text{V}$.
+
+<Solution>
+Multiply the MGFs:
+$$M_{N_1 + N_2}(t) = e^{9t^2/2}\,e^{16t^2/2} = e^{25t^2/2},$$
+which is the MGF of $N(0, 25)$. By uniqueness the total noise is normal with SD $5\ \mu\text{V}$, the root sum of squares. Then
+$$P(\lvert N \rvert > 10) = 2\big(1 - \Phi(2)\big) \approx 0.0455.$$
+Means and variances alone would not justify using $\Phi$; the MGF argument is what guarantees the sum is still Gaussian.
+</Solution>
+</WorkedExample>
+
+<Callout kind="ee" title="Convolution everywhere">
+The density of a sum is the convolution of densities, exactly the operation of an LTI filter, and the MGF plays the role of the Laplace transform (replace $t$ by $-s$ and $M_X(-s)$ is the Laplace transform of $f_X$). That is why independent Gaussian noise sources (thermal noise of series resistors, shot noise, amplifier noise) combine into one Gaussian whose variance, the noise power, is the sum of the powers. Erlang sums model the time until the $n$th packet arrives, cold-standby redundancy, and the $k$th event in a Poisson stream. In digital systems, cascaded quantizers or dithered converters add uniform errors that convolve into triangular and then near-Gaussian shapes; triangular (TPDF) dither in audio converters is literally the sum of two uniform random values.
+</Callout>
+
+<Callout kind="tip" title="Shortcuts and checks">
+Before integrating, ask whether a closure rule applies: equal-rate exponentials, equal-$p$ binomials, Poissons and normals all have closed-form sums. After convolving, integrate your answer: a correct density integrates to 1, and its mean must be $\mu_X + \mu_Y$. A quick shape check: the support of $X + Y$ is the sum of the supports, so two variables on $(0, 1)$ give a density on $(0, 2)$, and a result that is nonzero outside that range has wrong limits. Finally, the MGF need not exist (Cauchy, lognormal, heavy-tailed delays); then use convolution or the characteristic function $E[e^{i\omega X}]$, which always exists.
+</Callout>
+
+<Callout kind="warning">
+- Integrating the convolution over all $x$ when the supports restrict it to $0 \le x \le z$ or a piecewise range.
+- Multiplying MGFs of dependent variables; the product rule needs independence.
+- Adding exponentials with different rates and calling the result gamma; that needs equal rates.
+- Concluding $X + X \sim$ Gamma(2, $\lambda$): $2X$ is a scaled exponential, not a sum of two independent copies.
+- Writing $M_{aX}(t) = aM_X(t)$ instead of $M_X(at)$.
+- Assuming a sum of two independent uniforms is uniform; it is triangular.
+</Callout>
+
+## Further reading
+
+- Penn State STAT 414, [Lesson 25: The moment-generating function technique](https://online.stat.psu.edu/stat414/lesson/25) and [25.1: Uniqueness property of M.G.F.s](https://online.stat.psu.edu/stat414/book/export/html/782): MGFs of linear combinations of independent variables and the uniqueness argument.
+- Penn State STAT 414, [26.1: Sums of independent normal random variables](https://online.stat.psu.edu/stat414/book/export/html/785): the MGF proof that independent normals add to a normal.
+- Penn State STAT 414, [Lesson 9: Moment generating functions](https://online.stat.psu.edu/stat414/lesson/9): finding moments by differentiating the MGF.

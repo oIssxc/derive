@@ -1,8 +1,128 @@
 ---
 id: probstats.law-large-numbers
 title: Chebyshev's inequality and the law of large numbers
-status: planned
+status: ready
 prerequisites:
   - probstats.sampling-distributions
-estMinutes: 25
+estMinutes: 45
+description: Bound tail probabilities using only a mean (Markov) or a mean and variance (Chebyshev), and use them to prove that sample averages converge to the true mean and to size how many measurements to average.
+summary:
+  - label: Markov's inequality (X nonnegative, a > 0)
+    tex: 'P(X \ge a) \le \frac{E[X]}{a}'
+  - label: Chebyshev's inequality
+    tex: 'P(\lvert X - \mu \rvert \ge k) \le \frac{\sigma^2}{k^2},\qquad P(\lvert X - \mu \rvert < c\sigma) \ge 1 - \frac{1}{c^2}'
+  - label: Chebyshev for the sample mean
+    tex: 'P(\lvert \bar{X}_n - \mu \rvert \ge \varepsilon) \le \frac{\sigma^2}{n\varepsilon^2}'
+  - label: Weak law of large numbers
+    tex: '\lim_{n \to \infty} P(\lvert \bar{X}_n - \mu \rvert \ge \varepsilon) = 0 \quad \text{for every } \varepsilon > 0'
+  - label: Measurements needed (distribution-free)
+    tex: 'n \ge \frac{\sigma^2}{\varepsilon^2 \delta} \;\Rightarrow\; P(\lvert \bar{X}_n - \mu \rvert \ge \varepsilon) \le \delta'
+  - label: Measurements needed for a proportion (worst case)
+    tex: 'n \ge \frac{1}{4\varepsilon^2 \delta}'
 ---
+
+## The idea: averages settle down
+
+Flip a fair coin ten times and the fraction of heads might be 0.3 or 0.7. Flip it ten thousand times and the fraction will be very close to 0.5. That is the **law of large numbers**: the average of many independent repetitions settles down to the true mean. It is why a long-run frequency can be called a probability, why averaging readings works, and why a Monte Carlo simulation converges.
+
+<LawOfLargeNumbers experiment="coin" />
+
+Run a few long sequences. Early on the running proportion swings wildly; after a few hundred flips it hugs 0.5, and the band it wanders in narrows like $1/\sqrt{n}$. Two things to notice: different runs take different paths, yet they all close in on 0.5; and the *number* of heads minus $n/2$ does not settle down at all (it typically grows like $\sqrt{n}$). The coin does not "catch up" after a run of tails; the early excess is simply swamped by later flips.
+
+To prove this we need a way to bound the probability of a large deviation using only a mean and a variance, without knowing the distribution. That is what Markov's and Chebyshev's inequalities do.
+
+<Theorem name="Markov's inequality">
+If $X \ge 0$ and $a > 0$, then
+$$P(X \ge a) \le \frac{E[X]}{a}.$$
+</Theorem>
+
+**Proof (continuous case; sums replace integrals for discrete $X$).** Since $X \ge 0$ its density lives on $[0, \infty)$, so
+$$E[X] = \int_0^\infty x f(x)\,dx \;\ge\; \int_a^\infty x f(x)\,dx \;\ge\; \int_a^\infty a f(x)\,dx = a\,P(X \ge a).$$
+The first step drops a nonnegative piece; the second uses $x \ge a$ on the region of integration. Divide by $a$. In words: a nonnegative quantity with mean 2 cannot exceed 10 more than 20% of the time, or the mean would be larger than 2.
+
+<Theorem name="Chebyshev's inequality">
+If $X$ has mean $\mu$ and finite variance $\sigma^2$, then for every $k > 0$
+$$P(\lvert X - \mu \rvert \ge k) \le \frac{\sigma^2}{k^2}.$$
+With $k = c\sigma$: at most $1/c^2$ of the probability lies $c$ or more standard deviations from the mean, so at least $1 - 1/c^2$ lies within (at least 75% within 2 SD, at least 88.9% within 3 SD), for **any** distribution.
+</Theorem>
+
+**Proof.** Apply Markov to the nonnegative variable $Y = (X - \mu)^2$, whose mean is $\sigma^2$, with $a = k^2$. The events $\lvert X - \mu \rvert \ge k$ and $(X - \mu)^2 \ge k^2$ are the same, so
+$$P(\lvert X - \mu \rvert \ge k) = P\big((X - \mu)^2 \ge k^2\big) \le \frac{E[(X - \mu)^2]}{k^2} = \frac{\sigma^2}{k^2}.$$
+
+<Theorem name="Weak law of large numbers">
+Let $X_1, X_2, \dots$ be independent with common mean $\mu$ and finite variance $\sigma^2$, and let $\bar{X}_n = \frac1n\sum_{i=1}^n X_i$. For every $\varepsilon > 0$,
+$$P(\lvert \bar{X}_n - \mu \rvert \ge \varepsilon) \le \frac{\sigma^2}{n\varepsilon^2} \;\longrightarrow\; 0 \quad \text{as } n \to \infty.$$
+</Theorem>
+
+**Proof.** From the previous lesson $E[\bar{X}_n] = \mu$ and $\operatorname{Var}(\bar{X}_n) = \sigma^2/n$. Chebyshev with $k = \varepsilon$ gives the bound, and it tends to 0 for any fixed $\varepsilon$. For a proportion, $X_i$ are 0 or 1 indicators with $\sigma^2 = p(1 - p) \le \tfrac14$, so the observed frequency of an event converges to its probability.
+
+<KeyIdea>Chebyshev turns a variance into a guaranteed tail bound for any distribution, and since the sample mean's variance is $\sigma^2/n$, that bound proves averages converge and tells you how many measurements guarantee a given accuracy.</KeyIdea>
+
+## How to size an average (distribution-free)
+
+1. **State the target**: you want $P(\lvert \bar{X}_n - \mu \rvert \ge \varepsilon) \le \delta$ (accuracy $\varepsilon$, risk $\delta$).
+2. **Get the variance of one reading**: $\sigma^2$ from a datasheet, a pilot run, or by integrating a density. For a proportion, use $p(1 - p)$, or $\tfrac14$ if $p$ is unknown.
+3. **Set the Chebyshev bound to $\delta$**: $\sigma^2/(n\varepsilon^2) \le \delta$, so $n \ge \sigma^2/(\varepsilon^2\delta)$.
+4. **Round up.** The result is guaranteed whatever the shape of the distribution.
+5. **Compare** with the normal-theory size $n \ge (z_{1 - \delta/2}\,\sigma/\varepsilon)^2$ when the readings are normal (or the CLT applies). Chebyshev is usually several times larger: that is the price of assuming nothing.
+
+## Worked examples
+
+<WorkedExample title="How good are the bounds? An exponential lifetime">
+A fan's lifetime $X$ is exponential with mean $100$ h ($f(x) = 0.01e^{-0.01x}$, $x > 0$). Bound $P(X \ge 300)$ with Markov and with Chebyshev, and compare with the exact value.
+
+<Solution>
+**Markov** ($X \ge 0$, $E[X] = 100$): $P(X \ge 300) \le 100/300 = 0.333$.
+
+**Chebyshev.** First the variance, by integration: $E[X^2] = \int_0^\infty x^2(0.01)e^{-0.01x}\,dx = 2/0.01^2 = 20000$, so $\sigma^2 = 20000 - 100^2 = 10^4$ and $\sigma = 100$ h. The event $X \ge 300$ is $X - 100 \ge 200$, which is contained in $\lvert X - 100 \rvert \ge 200$:
+$$P(X \ge 300) \le P(\lvert X - 100 \rvert \ge 200) \le \frac{10^4}{200^2} = 0.25.$$
+**Exact.** $P(X \ge 300) = \int_{300}^\infty 0.01e^{-0.01x}\,dx = e^{-3} = 0.0498.$
+
+Both bounds are true but loose, Markov by a factor of almost 7 and Chebyshev by 5, because they must hold for every distribution with the same mean (and variance). Use them when the distribution is unknown, or to prove things; use the actual distribution when you have it.
+</Solution>
+</WorkedExample>
+
+<WorkedExample title="How many readings to average for 1 mV accuracy">
+A DC voltage is measured with independent noise of standard deviation $\sigma = 5$ mV. How many readings must be averaged so that the average is within $1$ mV of the true value with probability at least 95%? Answer with no assumption on the noise distribution, then assuming the noise is Gaussian.
+
+<Solution>
+**Chebyshev** with $\varepsilon = 1$ mV, $\delta = 0.05$:
+$$n \ge \frac{\sigma^2}{\varepsilon^2\delta} = \frac{25}{1 \cdot 0.05} = 500.$$
+**Gaussian noise.** Then $\bar{X}_n \sim N(\mu, 25/n)$ exactly, and we need $1/(5/\sqrt{n}) \ge 1.96$:
+$$n \ge (1.96 \cdot 5)^2 = 96.04 \;\Rightarrow\; n = 97.$$
+The distribution-free answer is about five times larger. If you know nothing about the noise (it might have occasional large spikes), 500 is the safe number; if you have checked that the noise is Gaussian, 97 is enough.
+</Solution>
+</WorkedExample>
+
+<WorkedExample title="How many bits to send to estimate a bit error rate">
+A link's bit error rate $p$ is believed to be at most $10^{-3}$. How many bits must be sent so that the measured error fraction $\hat{P}$ is within $0.5 \times 10^{-3}$ of $p$ with probability at least 90%?
+
+<Solution>
+Each bit is an indicator with variance $p(1 - p)$, which increases with $p$ on $[0, \tfrac12]$, so the worst case allowed is $p = 10^{-3}$: $\sigma^2 \le 10^{-3}(0.999) = 9.99 \times 10^{-4}$. Chebyshev with $\varepsilon = 5 \times 10^{-4}$ and $\delta = 0.1$:
+$$n \ge \frac{9.99 \times 10^{-4}}{(5 \times 10^{-4})^2 (0.1)} = \frac{9.99 \times 10^{-4}}{2.5 \times 10^{-8}} = 39\,960 \text{ bits}.$$
+Using the generic worst case $p(1 - p) \le \tfrac14$ instead would demand $10^7$ bits: prior knowledge that $p$ is small saves a factor of 250. Note the relative accuracy is poor ($\pm 50\%$); measuring a small rate *relatively* accurately needs about $1/(p\,\varepsilon_{\text{rel}}^2\delta)$ bits, which is why BER testers run until they have counted a fixed number of errors.
+</Solution>
+</WorkedExample>
+
+<Callout kind="ee" title="Monte Carlo circuit analysis and BER testing">
+Monte Carlo tolerance analysis in SPICE draws thousands of random component sets, simulates each, and reports the fraction that meet spec. That fraction is a sample proportion, and the law of large numbers is the only reason it means anything: with $n$ runs its error shrinks like $\sqrt{p(1 - p)/n}$, and Chebyshev tells you how many runs guarantee a yield estimate within a given margin with no assumption about the circuit. Bit error rate testers rest on the same law: the measured error fraction converges to the true BER, and the run length needed is set by how many errors must be observed. Averaging modes on scopes and lock-in amplifiers are the law of large numbers applied to noise, with the caveat that it only works for noise that is independent from sample to sample.
+</Callout>
+
+<Callout kind="tip" title="One-sided events and the finite-variance condition">
+Chebyshev bounds a two-sided event. For a one-sided question like $P(X \ge \mu + k)$ you can use the two-sided bound as is (it is still valid, as in the fan example), or the sharper one-sided (Cantelli) bound $\sigma^2/(\sigma^2 + k^2)$. Also check that the variance exists: for heavy-tailed noise such as the Cauchy distribution, the average of $n$ readings is exactly as spread out as one reading, and the law of large numbers fails. A median of readings is the robust fallback when you suspect such spikes.
+</Callout>
+
+<Callout kind="warning">
+- Applying Markov to a variable that can be negative; it needs $X \ge 0$.
+- Using $\sigma$ instead of $\sigma^2$ in Chebyshev, or $k$ instead of $k^2$.
+- Forgetting that $\operatorname{Var}(\bar{X}_n) = \sigma^2/n$ when sizing a sample, which gives $n = 1$ answers.
+- Reading the law of large numbers as "the coin is due for heads": it says the proportion converges, not that the count of heads catches up.
+- Rounding a required sample size down.
+- Treating the Chebyshev number as the exact probability; it is only an upper bound, often a loose one.
+</Callout>
+
+## Further reading
+
+- J. Orloff and J. Bloom, MIT OCW 18.05, [Reading 6c: Central limit theorem and the law of large numbers](https://dspace.mit.edu/bitstream/handle/1721.1/153490/18-05-spring-2014/contents/readings/MIT18_05S14_Reading6c.pdf): the LLN for histograms and the Chebyshev proof in the appendix, with the finite-variance caveat.
+- UC Berkeley EECS 70, [Note 18: Chebyshev's inequality](https://www.fa17.eecs70.org/static/notes/n18.html): Markov and Chebyshev proofs, and the polling sample-size calculation $n \ge 1/(4\varepsilon^2\delta)$.
+- MIT OCW RES.6-012, [The Chebyshev inequality](https://www.ocw.mit.edu/courses/res-6-012-introduction-to-probability-spring-2018/resources/the-chebyshev-inequality): short lecture on the bound and its use in the weak law.

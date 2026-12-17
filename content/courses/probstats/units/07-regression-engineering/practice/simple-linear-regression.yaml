@@ -1,0 +1,386 @@
+topic: probstats.simple-linear-regression
+problems:
+  - id: probstats.simple-linear-regression.p01
+    difficulty: 1
+    statement: 'A load cell is calibrated with $n = 8$ known masses $x$ (kg) and its amplified output $y$ (mV) is recorded. The sums are $\sum x_i = 40$, $\sum y_i = 84.0$, $\sum x_i^2 = 260$ and $\sum x_i y_i = 520.0$. Find the least-squares line $\hat y = \hat\beta_0 + \hat\beta_1 x$.'
+    hints:
+      - >-
+        Compute $S_{xx} = \sum x_i^2 - n\bar x^2$ and $S_{xy} = \sum x_i y_i - n\bar x\bar y$, then $\hat\beta_1 = S_{xy}/S_{xx}$.
+      - >-
+        $\bar x = 5$ and $\bar y = 10.5$, so $S_{xx} = 260 - 8(25) = 60$.
+    steps:
+      - math: '\bar x = \frac{40}{8} = 5,\qquad \bar y = \frac{84.0}{8} = 10.5'
+        why: Sample means; the fitted line will pass through $(\bar x, \bar y)$.
+        check: {type: value, expr: '84/8', value: '10.5'}
+      - math: 'S_{xx} = 260 - 8(5)^2 = 60,\qquad S_{xy} = 520.0 - 8(5)(10.5) = 100'
+        why: Shortcut formulas for the corrected sums; the factor $n$ multiplies $\bar x^2$ and $\bar x\bar y$.
+        check: {type: value, expr: '520 - 8*5*Rational(21, 2)', value: '100'}
+      - math: '\hat\beta_1 = \frac{100}{60} = 1.667\ \text{mV/kg}'
+        why: Least-squares slope $S_{xy}/S_{xx}$.
+        check: {type: value, expr: 'Rational(100, 60)', value: '5/3'}
+      - math: '\hat\beta_0 = 10.5 - 1.667(5) = 2.167\ \text{mV}'
+        why: The intercept makes the line pass through the centroid.
+        check: {type: value, expr: 'Rational(21, 2) - Rational(5, 3)*5', value: '13/6'}
+    answer: '$\hat y = 2.167 + 1.667x$ (exactly $\tfrac{13}{6} + \tfrac{5}{3}x$)'
+    commonMistakes:
+      - >-
+        Using $\sum x_i^2 - \bar x^2 = 235$ instead of $\sum x_i^2 - n\bar x^2 = 60$.
+      - >-
+        Computing the intercept as $\bar y/\bar x$, which forces the line through the origin.
+    verify:
+      type: multi
+      parts:
+        - {type: value, expr: '(520 - 8*5*Rational(21, 2))/(260 - 8*5**2)', value: '5/3'}
+        - {type: value, expr: 'Rational(21, 2) - Rational(5, 3)*5', value: '13/6'}
+
+  - id: probstats.simple-linear-regression.p02
+    difficulty: 1
+    statement: 'A thermistor divider has calibration line $\hat y = 3.3804 - 0.0224x$, with $x$ in °C and $y$ in volts. (a) Predict the output at $x = 45$ °C. (b) A reading of $2.36$ V is logged at $45$ °C. Find its residual.'
+    hints:
+      - >-
+        Substitute $x = 45$ into the line, then residual = observed minus fitted.
+      - >-
+        $0.0224 \times 45 = 1.008$.
+    steps:
+      - math: '\hat y(45) = 3.3804 - 0.0224(45) = 2.3724\ \text{V}'
+        why: The fitted value is the line evaluated at the input.
+        check: {type: value, expr: '3.3804 - 0.0224*45', value: '2.3724', tol: 0.00005}
+      - math: 'e = y - \hat y = 2.36 - 2.3724 = -0.0124\ \text{V}'
+        why: A residual is observed minus fitted; negative means the point lies below the line.
+        check: {type: value, expr: '2.36 - (3.3804 - 0.0224*45)', value: '-0.0124', tol: 0.00005}
+    answer: '(a) $2.3724$ V, (b) $e = -0.0124$ V'
+    commonMistakes:
+      - >-
+        Computing fitted minus observed, which flips the sign of the residual.
+      - >-
+        Dropping the minus sign of the slope and getting $4.39$ V.
+    verify:
+      type: multi
+      parts:
+        - {type: value, expr: '3.3804 - 0.0224*45', value: '2.3724', tol: 0.00005}
+        - {type: value, expr: '2.36 - (3.3804 - 0.0224*45)', value: '-0.0124', tol: 0.00005}
+
+  - id: probstats.simple-linear-regression.p03
+    difficulty: 1
+    statement: 'A regression of battery terminal voltage on load current gives $SS_T = 250$ and $SS_E = 20$ (in mV$^2$), and the fitted slope is negative. Find $R^2$ and the sample correlation $r$.'
+    hints:
+      - >-
+        $R^2 = 1 - SS_E/SS_T$, and in simple regression $r = \pm\sqrt{R^2}$.
+      - >-
+        The sign of $r$ is the sign of the slope.
+    steps:
+      - math: 'R^2 = 1 - \frac{20}{250} = 0.92'
+        why: The fraction of the variation in $y$ explained by the line.
+        check: {type: value, expr: '1 - Rational(20, 250)', value: '0.92'}
+      - math: 'r = -\sqrt{0.92} = -0.9592'
+        why: $R^2 = r^2$ in simple regression, and $r$ takes the sign of $\hat\beta_1$.
+        check: {type: value, expr: '-sqrt(0.92)', value: '-0.9592', tol: 0.00005}
+    answer: '$R^2 = 0.92$, $r = -0.9592$'
+    commonMistakes:
+      - >-
+        Reporting $r = +0.9592$; voltage falls as current rises, so the correlation is negative.
+      - >-
+        Computing $SS_E/SS_T = 0.08$ and calling that $R^2$.
+    verify:
+      type: multi
+      parts:
+        - {type: value, expr: '1 - Rational(20, 250)', value: '0.92'}
+        - {type: value, expr: '-sqrt(0.92)', value: '-0.9592', tol: 0.00005}
+
+  - id: probstats.simple-linear-regression.p04
+    difficulty: 2
+    statement: 'A pressure transducer is checked at $x = 0, 1, 2, 3, 4$ bar and reads $y = 0.52,\ 1.01,\ 1.48,\ 2.03,\ 2.46$ V. Fit the least-squares line and list the residuals.'
+    hints:
+      - >-
+        The inputs are equally spaced about $\bar x = 2$, so center them: $x_i - \bar x = -2, -1, 0, 1, 2$.
+      - >-
+        $S_{xx} = 10$ and $S_{xy} = \sum (x_i - 2)y_i$.
+    steps:
+      - math: '\bar x = 2,\quad \bar y = \frac{7.50}{5} = 1.50,\quad S_{xx} = 4 + 1 + 0 + 1 + 4 = 10'
+        why: Centering makes the sums easy and numerically stable.
+        check: {type: value, expr: '(0.52 + 1.01 + 1.48 + 2.03 + 2.46)/5', value: '1.5', tol: 0.000001}
+      - math: 'S_{xy} = -2(0.52) - 1.01 + 0 + 2.03 + 2(2.46) = 4.90'
+        why: With centered $x$, $S_{xy} = \sum (x_i - \bar x)y_i$ because $\sum (x_i - \bar x) = 0$.
+        check: {type: value, expr: '-2*0.52 - 1.01 + 2.03 + 2*2.46', value: '4.90', tol: 0.000001}
+      - math: '\hat\beta_1 = \frac{4.90}{10} = 0.490\ \text{V/bar},\qquad \hat\beta_0 = 1.50 - 0.490(2) = 0.520\ \text{V}'
+        why: Least-squares slope, then the intercept through the centroid.
+        check: {type: value, expr: '1.5 - 0.49*2', value: '0.52', tol: 0.000001}
+      - math: '\hat y = 0.52,\ 1.01,\ 1.50,\ 1.99,\ 2.48;\qquad e = 0,\ 0,\ -0.02,\ 0.04,\ -0.02'
+        why: Residuals are observed minus fitted; they sum to zero, a check on the arithmetic.
+        check: {type: value, expr: '2.03 - (0.52 + 0.49*3)', value: '0.04', tol: 0.000001}
+    answer: '$\hat y = 0.520 + 0.490x$; residuals $0, 0, -0.02, 0.04, -0.02$ V'
+    commonMistakes:
+      - >-
+        Forgetting to center and then subtracting large rounded sums, which loses the third digit of the slope.
+      - >-
+        Residuals that do not sum to zero signal an arithmetic slip in the slope or intercept.
+    verify:
+      type: multi
+      parts:
+        - {type: value, expr: '(-2*0.52 - 1.01 + 2.03 + 2*2.46)/10', value: '0.49', tol: 0.000001}
+        - {type: value, expr: '(0.52 + 1.01 + 1.48 + 2.03 + 2.46)/5 - 0.49*2', value: '0.52', tol: 0.000001}
+        - {type: value, expr: '1.48 - (0.52 + 0.49*2)', value: '-0.02', tol: 0.000001}
+        - {type: value, expr: '2.46 - (0.52 + 0.49*4)', value: '-0.02', tol: 0.000001}
+
+  - id: probstats.simple-linear-regression.p05
+    difficulty: 2
+    statement: 'Currents $i = 2, 4, 6, 8$ mA are forced through a resistor and the voltages read $v = 0.95,\ 2.02,\ 2.98,\ 4.05$ V. Using the through-origin model $v = Ri$, write $L(R) = \sum (v_k - R\,i_k)^2$, find $L^{\prime}(R)$, and compute the least-squares $\hat R$ in kΩ.'
+    hints:
+      - >-
+        Differentiate the sum term by term with the chain rule and set the result to zero.
+      - >-
+        $\hat R = \sum i_k v_k/\sum i_k^2$, with $\sum i_k^2 = 120$.
+    steps:
+      - math: 'L^{\prime}(R) = -2\sum i_k(v_k - R\,i_k) = -2\left(\sum i_k v_k - R\sum i_k^2\right)'
+        why: Chain rule on each squared term; the inner derivative of $v_k - Ri_k$ is $-i_k$.
+        check: {type: derivative, var: R, f: '(0.95 - 2*R)**2 + (2.02 - 4*R)**2 + (2.98 - 6*R)**2 + (4.05 - 8*R)**2', answer: '-2*(60.26 - 120*R)', domain: [0, 2]}
+      - math: '\sum i_k v_k = 1.90 + 8.08 + 17.88 + 32.40 = 60.26,\qquad \sum i_k^2 = 4 + 16 + 36 + 64 = 120'
+        why: The two sums the estimator needs (units V·mA and mA$^2$).
+        check: {type: value, expr: '2*0.95 + 4*2.02 + 6*2.98 + 8*4.05', value: '60.26', tol: 0.000001}
+      - math: '\hat R = \frac{60.26}{120} = 0.5022\ \text{k}\Omega'
+        why: Set $L^{\prime}(R) = 0$; $L^{\prime\prime}(R) = 2\sum i_k^2 > 0$, so it is a minimum. V/mA is kΩ.
+        check: {type: value, expr: '60.26/120', value: '0.5022', tol: 0.00005}
+    answer: '$\hat R = 0.5022$ kΩ'
+    commonMistakes:
+      - >-
+        Using $\bar v/\bar i = 2.5/5 = 0.500$ kΩ, which is a different (not least-squares) estimator.
+      - >-
+        Fitting an intercept even though Ohm's law has none; that spends a parameter on an offset the physics rules out.
+    verify:
+      type: multi
+      parts:
+        - {type: derivative, var: R, f: '(0.95 - 2*R)**2 + (2.02 - 4*R)**2 + (2.98 - 6*R)**2 + (4.05 - 8*R)**2', answer: '-2*(60.26 - 120*R)', domain: [0, 2]}
+        - {type: value, expr: '(2*0.95 + 4*2.02 + 6*2.98 + 8*4.05)/(4 + 16 + 36 + 64)', value: '0.5022', tol: 0.00005}
+
+  - id: probstats.simple-linear-regression.p06
+    difficulty: 2
+    statement: 'An NTC thermistor obeys $R = R_0\,e^{B(1/T - 1/T_0)}$. It reads $27.2$ kΩ at $278.15$ K, $10.0$ kΩ at $298.15$ K and $4.1$ kΩ at $318.15$ K. Estimate $B$ by fitting a least-squares line to $(1/T,\ \ln R)$.'
+    hints:
+      - >-
+        $\ln R = \text{const} + B\,(1/T)$, so $B$ is the slope of $\ln R$ against $u = 1/T$.
+      - >-
+        Keep at least five significant figures in $u$: $S_{uu}$ is about $10^{-7}$.
+    steps:
+      - math: 'u = 0.0035952,\ 0.0033540,\ 0.0031432\ \text{K}^{-1},\qquad w = \ln R = 3.30322,\ 2.30259,\ 1.41099'
+        why: Transform both variables so the model is linear in its parameters.
+        check: {type: value, expr: 'log(27.2)', value: '3.30322', tol: 0.000005}
+      - math: 'S_{uu} = 1.0231\times10^{-7},\qquad S_{uw} = 4.2821\times10^{-4}'
+        why: Corrected sums of squares and cross-products about $\bar u$ and $\bar w$.
+        check: {type: value, expr: '(1/278.15 - (1/278.15 + 1/298.15 + 1/318.15)/3)**2 + (1/298.15 - (1/278.15 + 1/298.15 + 1/318.15)/3)**2 + (1/318.15 - (1/278.15 + 1/298.15 + 1/318.15)/3)**2', value: '1.0231e-7', tol: 0.00005e-7}
+      - math: '\hat B = \frac{S_{uw}}{S_{uu}} \approx 4185\ \text{K}'
+        why: Least-squares slope of the transformed data.
+        check: {type: value, expr: '((1/278.15 - (1/278.15 + 1/298.15 + 1/318.15)/3)*log(27.2) + (1/298.15 - (1/278.15 + 1/298.15 + 1/318.15)/3)*log(10.0) + (1/318.15 - (1/278.15 + 1/298.15 + 1/318.15)/3)*log(4.1))/((1/278.15 - (1/278.15 + 1/298.15 + 1/318.15)/3)**2 + (1/298.15 - (1/278.15 + 1/298.15 + 1/318.15)/3)**2 + (1/318.15 - (1/278.15 + 1/298.15 + 1/318.15)/3)**2)', value: '4185', tol: 1}
+    answer: '$\hat B \approx 4185$ K'
+    commonMistakes:
+      - >-
+        Using Celsius temperatures in $1/T$; the Beta model needs kelvin.
+      - >-
+        Fitting $R$ against $T$ directly: the relation is exponential, so a straight line in $T$ leaves a strongly curved residual pattern.
+    verify:
+      type: value
+      expr: '((1/278.15 - (1/278.15 + 1/298.15 + 1/318.15)/3)*log(27.2) + (1/298.15 - (1/278.15 + 1/298.15 + 1/318.15)/3)*log(10.0) + (1/318.15 - (1/278.15 + 1/298.15 + 1/318.15)/3)*log(4.1))/((1/278.15 - (1/278.15 + 1/298.15 + 1/318.15)/3)**2 + (1/298.15 - (1/278.15 + 1/298.15 + 1/318.15)/3)**2 + (1/318.15 - (1/278.15 + 1/298.15 + 1/318.15)/3)**2)'
+      value: '4185'
+      tol: 1
+
+  - id: probstats.simple-linear-regression.p07
+    difficulty: 2
+    statement: 'For a set of supply-voltage readings $x$ (V) and oscillator frequencies $y$ (kHz), $\bar x = 20$, $\bar y = 50$, $s_x = 4.0$, $s_y = 10.0$ and $r = 0.85$. Find (a) the least-squares line of $y$ on $x$, and (b) the slope of the regression of $x$ on $y$. (c) What is the product of the two slopes?'
+    hints:
+      - >-
+        $\hat\beta_1 = r\,s_y/s_x$ and the line passes through $(\bar x, \bar y)$.
+      - >-
+        For $x$ on $y$ the roles swap: slope $= r\,s_x/s_y$.
+    steps:
+      - math: '\hat\beta_1 = 0.85 \times \frac{10.0}{4.0} = 2.125\ \text{kHz/V}'
+        why: The slope is the correlation rescaled into units of $y$ per unit of $x$.
+        check: {type: value, expr: '0.85*10/4', value: '2.125', tol: 0.000001}
+      - math: '\hat\beta_0 = 50 - 2.125(20) = 7.5\ \text{kHz}'
+        why: The line passes through the centroid.
+        check: {type: value, expr: '50 - 2.125*20', value: '7.5', tol: 0.000001}
+      - math: '\hat\gamma_1 = 0.85 \times \frac{4.0}{10.0} = 0.34\ \text{V/kHz}'
+        why: Regressing $x$ on $y$ minimizes horizontal errors and gives a different line.
+        check: {type: value, expr: '0.85*4/10', value: '0.34', tol: 0.000001}
+      - math: '\hat\beta_1\hat\gamma_1 = 2.125 \times 0.34 = 0.7225 = r^2'
+        why: The two slopes are reciprocals only when $r^2 = 1$.
+        check: {type: value, expr: '2.125*0.34', value: '0.7225', tol: 0.000001}
+    answer: '(a) $\hat y = 7.5 + 2.125x$, (b) $0.34$ V/kHz, (c) $0.7225 = r^2$'
+    commonMistakes:
+      - >-
+        Taking the $x$-on-$y$ slope as $1/2.125 = 0.47$; that inverts the $y$-on-$x$ line, which is a different fit.
+      - >-
+        Using $r\,s_x/s_y$ for the $y$-on-$x$ slope.
+    verify:
+      type: multi
+      parts:
+        - {type: value, expr: '0.85*10/4', value: '2.125', tol: 0.000001}
+        - {type: value, expr: '50 - 0.85*10/4*20', value: '7.5', tol: 0.000001}
+        - {type: value, expr: '0.85*4/10', value: '0.34', tol: 0.000001}
+        - {type: value, expr: '(0.85*10/4)*(0.85*4/10)', value: '0.7225', tol: 0.000001}
+
+  - id: probstats.simple-linear-regression.p08
+    difficulty: 2
+    statement: 'A pressure sensor was calibrated by regressing its output $y$ (V) on reference pressure $x$ (kPa), giving $\hat y = 0.512 + 0.0405x$. (a) In the field the sensor reads $2.30$ V. Estimate the pressure. (b) The ADC resolves $1$ mV. What pressure change does one ADC step correspond to?'
+    hints:
+      - >-
+        Invert the calibration line: $\hat x = (y - \hat\beta_0)/\hat\beta_1$.
+      - >-
+        A voltage step $\Delta y$ maps to a pressure step $\Delta y/\hat\beta_1$.
+    steps:
+      - math: '\hat x = \frac{2.30 - 0.512}{0.0405} = \frac{1.788}{0.0405} = 44.15\ \text{kPa}'
+        why: Inverse prediction (calibration); the regression was of $y$ on the precisely known $x$, so we solve that line for $x$.
+        check: {type: value, expr: '(2.30 - 0.512)/0.0405', value: '44.15', tol: 0.005}
+      - math: '\Delta x = \frac{0.001\ \text{V}}{0.0405\ \text{V/kPa}} = 0.0247\ \text{kPa}'
+        why: The slope is the sensitivity; resolution in input units is output resolution divided by sensitivity.
+        check: {type: value, expr: '0.001/0.0405', value: '0.0247', tol: 0.00005}
+    answer: '(a) $44.15$ kPa, (b) $0.0247$ kPa per step'
+    commonMistakes:
+      - >-
+        Substituting $2.30$ for $x$ in the line, which predicts a voltage instead of a pressure.
+      - >-
+        Multiplying the ADC step by the slope instead of dividing.
+    verify:
+      type: multi
+      parts:
+        - {type: value, expr: '(2.30 - 0.512)/0.0405', value: '44.15', tol: 0.005}
+        - {type: value, expr: '0.001/0.0405', value: '0.0247', tol: 0.00005}
+
+  - id: probstats.simple-linear-regression.p09
+    difficulty: 3
+    statement: 'A sensor is tested at four equally spaced settings coded $x = -3, -1, 1, 3$, giving responses $y_1, y_2, y_3, y_4$. Starting from $L(\beta_0, \beta_1) = \sum (y_i - \beta_0 - \beta_1 x_i)^2$, find formulas for (a) $\hat\beta_1$ and (b) $\hat\beta_0$ in terms of the $y_i$, and (c) $\operatorname{Var}(\hat\beta_1)$ if the errors are independent with variance $\sigma^2$.'
+    hints:
+      - >-
+        The coded $x$ values sum to zero, so the two normal equations decouple.
+      - >-
+        $\sum x_i^2 = 9 + 1 + 1 + 9 = 20$, so $\hat\beta_1 = \sum x_i y_i/20$; write $\hat\beta_1$ as $\sum c_i y_i$ to get its variance.
+    steps:
+      - math: '\frac{\partial L}{\partial \beta_1} = -2\sum x_i(y_i - \beta_0 - \beta_1 x_i)'
+        why: Chain rule on each squared term. Shown here for one term with $x = 3$.
+        check: {type: derivative, var: b1, f: '(y4 - b0 - 3*b1)**2', answer: '-6*(y4 - b0 - 3*b1)'}
+      - math: '\sum x_i = 0 \;\Rightarrow\; n\beta_0 = \sum y_i,\qquad \beta_1\sum x_i^2 = \sum x_i y_i'
+        why: The cross terms $\beta_0\sum x_i$ vanish, so each normal equation contains one unknown.
+      - math: '\hat\beta_1 = \frac{-3y_1 - y_2 + y_3 + 3y_4}{20}'
+        why: Divide $\sum x_i y_i$ by $\sum x_i^2 = 20$.
+        check: {type: equal, lhs: '(-3*(y1 - (y1 + y2 + y3 + y4)/4) - (y2 - (y1 + y2 + y3 + y4)/4) + (y3 - (y1 + y2 + y3 + y4)/4) + 3*(y4 - (y1 + y2 + y3 + y4)/4))/20', rhs: '(-3*y1 - y2 + y3 + 3*y4)/20', vars: [y1, y2, y3, y4]}
+      - math: '\hat\beta_0 = \bar y = \frac{y_1 + y_2 + y_3 + y_4}{4}'
+        why: The intercept formula $\bar y - \hat\beta_1\bar x$ with $\bar x = 0$.
+      - math: '\operatorname{Var}(\hat\beta_1) = \sigma^2\,\frac{9 + 1 + 1 + 9}{20^2} = \frac{\sigma^2}{20}'
+        why: For independent $y_i$, $\operatorname{Var}(\sum c_i y_i) = \sigma^2\sum c_i^2$; this equals $\sigma^2/S_{xx}$.
+        check: {type: equal, lhs: 'sigma**2*((-3)**2 + 1 + 1 + 3**2)/20**2', rhs: 'sigma**2/20', vars: [sigma]}
+    answer: '(a) $\hat\beta_1 = (-3y_1 - y_2 + y_3 + 3y_4)/20$, (b) $\hat\beta_0 = \bar y$, (c) $\sigma^2/20$'
+    commonMistakes:
+      - >-
+        Dividing $\sum x_i y_i$ by $n = 4$ instead of by $\sum x_i^2 = 20$.
+      - >-
+        Writing $\operatorname{Var}(\hat\beta_1) = \sigma^2\sum c_i$ instead of $\sigma^2\sum c_i^2$.
+    verify:
+      type: multi
+      parts:
+        - {type: equal, lhs: '((-3)*(y1 - (y1 + y2 + y3 + y4)/4) + (-1)*(y2 - (y1 + y2 + y3 + y4)/4) + 1*(y3 - (y1 + y2 + y3 + y4)/4) + 3*(y4 - (y1 + y2 + y3 + y4)/4))/((-3)**2 + (-1)**2 + 1**2 + 3**2)', rhs: '(-3*y1 - y2 + y3 + 3*y4)/20', vars: [y1, y2, y3, y4]}
+        - {type: equal, lhs: '(y1 + y2 + y3 + y4)/4 - ((-3*y1 - y2 + y3 + 3*y4)/20)*0', rhs: '(y1 + y2 + y3 + y4)/4', vars: [y1, y2, y3, y4]}
+        - {type: equal, lhs: 'sigma**2*((Rational(-3, 20))**2 + (Rational(-1, 20))**2 + (Rational(1, 20))**2 + (Rational(3, 20))**2)', rhs: 'sigma**2/20', vars: [sigma]}
+
+  - id: probstats.simple-linear-regression.p10
+    difficulty: 3
+    statement: 'A square-law detector has normalized output $v = u^2$ over full scale $0 \le u \le 1$. Firmware will approximate it by a line $a + bu$ chosen to minimize the integrated squared error $F(a, b) = \int_0^1 (u^2 - a - bu)^2\,du$. (a) Find $a$ and $b$. (b) Find the largest absolute linearity error $\lvert u^2 - a - bu \rvert$ on $[0, 1]$. (c) Find the minimum value of $F$.'
+    hints:
+      - >-
+        Continuous least squares: set $\partial F/\partial a = 0$ and $\partial F/\partial b = 0$, which gives $\int_0^1 (u^2 - a - bu)\,du = 0$ and $\int_0^1 u(u^2 - a - bu)\,du = 0$.
+      - >-
+        Those integrals give $\tfrac13 - a - \tfrac b2 = 0$ and $\tfrac14 - \tfrac a2 - \tfrac b3 = 0$.
+    steps:
+      - math: '\frac{\partial F}{\partial a} = -2\int_0^1 (u^2 - a - bu)\,du = -2\left(\tfrac13 - a - \tfrac b2\right)'
+        why: Differentiate under the integral sign; the continuous version of the first normal equation.
+        check: {type: equal, lhs: 'Integral(-2*(u**2 - a - b*u), (u, 0, 1))', rhs: '-2*(Rational(1, 3) - a - b/2)', vars: [a, b]}
+      - math: '\frac{\partial F}{\partial b} = -2\int_0^1 u(u^2 - a - bu)\,du = -2\left(\tfrac14 - \tfrac a2 - \tfrac b3\right)'
+        why: The continuous version of the second normal equation.
+        check: {type: equal, lhs: 'Integral(-2*u*(u**2 - a - b*u), (u, 0, 1))', rhs: '-2*(Rational(1, 4) - a/2 - b/3)', vars: [a, b]}
+      - math: 'a = \tfrac13 - \tfrac b2 \;\Rightarrow\; \tfrac14 - \tfrac16 + \tfrac b4 - \tfrac b3 = 0 \;\Rightarrow\; b = 1,\ a = -\tfrac16'
+        why: Solve the two linear equations.
+        check: {type: definite, var: u, integrand: 'u*(u**2 + Rational(1, 6) - u)', lower: 0, upper: 1, value: '0'}
+      - math: 'e(u) = u^2 - u + \tfrac16:\quad e(0) = e(1) = \tfrac16,\quad e(\tfrac12) = -\tfrac1{12}'
+        why: The error is a parabola; check its vertex ($e^{\prime}(u) = 0$ at $u = \tfrac12$) and the endpoints. The largest magnitude is at the ends of the range.
+        check: {type: value, expr: '(Rational(1, 2))**2 - Rational(1, 2) + Rational(1, 6)', value: '-1/12'}
+      - math: 'F_{\min} = \int_0^1 \left(u^2 - u + \tfrac16\right)^2 du = \tfrac{1}{180}'
+        why: Integrate the squared error of the optimal line.
+        check: {type: definite, var: u, integrand: '(u**2 - u + Rational(1, 6))**2', lower: 0, upper: 1, value: '1/180'}
+    answer: '(a) $a = -\tfrac16$, $b = 1$; (b) $\tfrac16$ of full scale, at both ends; (c) $\tfrac{1}{180}$'
+    commonMistakes:
+      - >-
+        Using the endpoint line $v = u$ (a two-point trim), whose worst error is $\tfrac14$ at mid-scale instead of $\tfrac16$.
+      - >-
+        Checking only the vertex of the error parabola and missing the larger errors at the endpoints.
+    verify:
+      type: multi
+      parts:
+        - {type: definite, var: u, integrand: 'u**2 + Rational(1, 6) - u', lower: 0, upper: 1, value: '0'}
+        - {type: definite, var: u, integrand: 'u*(u**2 + Rational(1, 6) - u)', lower: 0, upper: 1, value: '0'}
+        - {type: value, expr: 'Max(Abs(0**2 - 0 + Rational(1, 6)), Abs(1 - 1 + Rational(1, 6)), Abs(Rational(1, 4) - Rational(1, 2) + Rational(1, 6)))', value: '1/6'}
+        - {type: definite, var: u, integrand: '(u**2 - u + Rational(1, 6))**2', lower: 0, upper: 1, value: '1/180'}
+
+  - id: probstats.simple-linear-regression.p11
+    difficulty: 3
+    statement: 'An ADC channel is driven with $x = 0.5, 1.0, 1.5, 2.0, 2.5, 3.0$ V and returns codes $y = 158, 312, 468, 619, 778, 931$. You are given $\sum x_i y_i = 7069.0$, $\sum x_i^2 = 22.75$, $\sum y_i = 3266$ and $S_{yy} = 418745.33$. Find (a) the least-squares gain $\hat\beta_1$ (codes/V) and offset $\hat\beta_0$, (b) $SS_E$ and $R^2$, and (c) the residual at $x = 2.0$ V, the largest in magnitude. Is it a concern if the ADC''s LSB noise is about 1 code?'
+    hints:
+      - >-
+        $\bar x = 1.75$, $\bar y = 544.33$. Then $S_{xx} = \sum x_i^2 - 6\bar x^2$ and $S_{xy} = \sum x_i y_i - 6\bar x\bar y$.
+      - >-
+        $SS_E = S_{yy} - \hat\beta_1 S_{xy}$, but this subtracts two numbers near $4\times10^5$: compute $\hat\beta_1$ to many digits.
+    steps:
+      - math: 'S_{xx} = 22.75 - 6(1.75)^2 = 4.375,\qquad S_{xy} = 7069.0 - 6(1.75)(544.333) = 1353.5'
+        why: Corrected sums from the raw sums; $6\bar x\bar y = 1.75\sum y_i = 5715.5$.
+        check: {type: value, expr: '7069 - 1.75*3266', value: '1353.5', tol: 0.000001}
+      - math: '\hat\beta_1 = \frac{1353.5}{4.375} = 309.371\ \text{codes/V},\qquad \hat\beta_0 = 544.333 - 309.371(1.75) = 2.93'
+        why: Least-squares slope, then intercept through the centroid.
+        check: {type: value, expr: '3266/6 - 1353.5/4.375*1.75', value: '2.933', tol: 0.0005}
+      - math: 'SS_E = 418745.33 - 309.371(1353.5) = 11.10,\qquad R^2 = 1 - \frac{11.10}{418745.33} = 0.99997'
+        why: $SS_R = \hat\beta_1 S_{xy}$ and $SS_T = SS_R + SS_E$.
+        check: {type: value, expr: '(158**2 + 312**2 + 468**2 + 619**2 + 778**2 + 931**2 - 3266**2/6) - 1353.5**2/4.375', value: '11.10', tol: 0.005}
+      - math: 'e(2.0) = 619 - (2.93 + 309.371 \times 2.0) = -2.68\ \text{codes}'
+        why: Observed minus fitted. The other residuals are within about $\pm 1.6$ codes.
+        check: {type: value, expr: '619 - (3266/6 - 1353.5/4.375*1.75 + 1353.5/4.375*2)', value: '-2.68', tol: 0.005}
+    answer: '(a) $\hat\beta_1 = 309.37$ codes/V, $\hat\beta_0 = 2.93$; (b) $SS_E = 11.10$, $R^2 = 0.99997$; (c) $-2.68$ codes, about 2.7 LSB, worth a closer look (a missing code or a differential nonlinearity near mid-scale)'
+    commonMistakes:
+      - >-
+        Rounding $\hat\beta_1$ to 309 before computing $SS_E$, which changes $SS_E$ completely because it is a small difference of large numbers.
+      - >-
+        Treating $R^2 = 0.99997$ as proof the ADC is perfect; the residuals, in LSB, are what matter for linearity specs.
+    verify:
+      type: multi
+      parts:
+        - {type: value, expr: '1353.5/4.375', value: '309.37', tol: 0.005}
+        - {type: value, expr: '3266/6 - 1353.5/4.375*1.75', value: '2.93', tol: 0.005}
+        - {type: value, expr: '(158**2 + 312**2 + 468**2 + 619**2 + 778**2 + 931**2 - 3266**2/6) - 1353.5**2/4.375', value: '11.10', tol: 0.005}
+        - {type: value, expr: '1 - ((158**2 + 312**2 + 468**2 + 619**2 + 778**2 + 931**2 - 3266**2/6) - 1353.5**2/4.375)/(158**2 + 312**2 + 468**2 + 619**2 + 778**2 + 931**2 - 3266**2/6)', value: '0.99997', tol: 0.000005}
+        - {type: value, expr: '619 - (3266/6 - 1353.5/4.375*1.75 + 1353.5/4.375*2)', value: '-2.68', tol: 0.005}
+
+  - id: probstats.simple-linear-regression.p12
+    difficulty: 3
+    statement: 'The thermistor calibration $\hat y = 3.3804 - 0.0224x$ has $x$ in °C, $y$ in V and $R^2 = 0.99965$. A colleague wants the same fit with temperature $F$ in °F and output $z$ in mV. Without refitting, find (a) the new slope, (b) the new intercept, and (c) the new $R^2$.'
+    hints:
+      - >-
+        Substitute $x = (F - 32)/1.8$ and $y = z/1000$ into the fitted line; least squares is equivariant under linear changes of units.
+      - >-
+        $R^2$ is a ratio of sums of squares in the same units, so it cannot change.
+    steps:
+      - math: 'z = 1000\left(3.3804 - 0.0224\,\frac{F - 32}{1.8}\right)'
+        why: Rescale each variable; minimizing squared residuals in mV is the same problem scaled by $10^6$, so the same line results.
+      - math: '\hat\beta_1^{\prime} = \frac{-0.0224 \times 1000}{1.8} = -12.444\ \text{mV/°F}'
+        why: Slope scales by (factor on $y$)/(factor on $x$).
+        check: {type: value, expr: '-0.0224*1000/1.8', value: '-12.444', tol: 0.0005}
+      - math: '\hat\beta_0^{\prime} = 3380.4 + 12.444 \times 32 = 3778.6\ \text{mV}'
+        why: The intercept absorbs the 32 °F offset; it is the predicted output at $0$ °F.
+        check: {type: value, expr: '3380.4 + 0.0224*1000/1.8*32', value: '3778.6', tol: 0.05}
+      - math: 'R^2 = 0.99965\ \text{(unchanged)}'
+        why: Both $SS_E$ and $SS_T$ scale by $1000^2$; their ratio is unit-free.
+    answer: '(a) $-12.444$ mV/°F, (b) $3778.6$ mV, (c) $0.99965$'
+    commonMistakes:
+      - >-
+        Multiplying the slope by 1.8 instead of dividing: one °F is a smaller step than one °C.
+      - >-
+        Keeping the old intercept; shifting the zero of temperature moves the intercept.
+    verify:
+      type: multi
+      parts:
+        - {type: value, expr: '-0.0224*1000/1.8', value: '-12.444', tol: 0.0005}
+        - {type: value, expr: '1000*(3.3804 - 0.0224*(0 - 32)/1.8)', value: '3778.6', tol: 0.05}
+        - {type: value, expr: '1 - (1000**2*0.0010622)/(1000**2*3.01162)', value: '0.99965', tol: 0.000005}

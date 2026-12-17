@@ -1,8 +1,164 @@
 ---
 id: probstats.discrete-rvs
 title: Discrete random variables, PMFs and CDFs
-status: planned
+status: ready
 prerequisites:
   - probstats.probability-axioms
-estMinutes: 25
+estMinutes: 40
+description: Turn random outcomes into numbers, and describe a discrete random variable completely with its probability mass function or its step-shaped cumulative distribution function.
+summary:
+  - label: PMF
+    tex: 'p(x) = P(X = x),\quad p(x) \ge 0,\quad \sum_x p(x) = 1'
+  - label: CDF
+    tex: 'F(x) = P(X \le x) = \sum_{t \le x} p(t)'
+  - label: Interval probability (integer values)
+    tex: 'P(a < X \le b) = F(b) - F(a)'
+  - label: PMF from CDF (jump size)
+    tex: 'p(x) = F(x) - F(x^-)'
+  - label: Upper tail
+    tex: 'P(X > x) = 1 - F(x)'
+  - label: Function of a random variable
+    tex: 'p_Y(y) = \sum_{x:\,g(x) = y} p_X(x)'
 ---
+
+## The idea: put a number on every outcome
+
+A sample space can be messy: sequences of packet acknowledgements, the pattern of solder faults on a board, which of 64 cells in a battery pack is weak. Most of the time we only care about one number computed from the outcome: **how many** packets were lost, **how many** defects the board has. A random variable is exactly that: a rule that assigns a number to each outcome.
+
+Once you have the number, you can forget the messy sample space. Everything you need is the list of values the variable can take and how much probability sits on each one. Think of probability as one unit of sand poured onto the number line: for a discrete variable it lands in separate piles.
+
+<Definition term="Random variable">
+A random variable $X$ is a function from the sample space $S$ to the real numbers. It is **discrete** if its set of possible values is finite or countably infinite (such as $0, 1, 2, \dots$).
+</Definition>
+
+Convention: capital $X$ is the random variable (the rule), lowercase $x$ is one of its values. "$X = 2$" is an **event**: the set of outcomes the rule sends to 2.
+
+<Definition term="Probability mass function (PMF)">
+The PMF of a discrete random variable is $p(x) = P(X = x)$. A function is a valid PMF exactly when
+$$p(x) \ge 0 \text{ for all } x \qquad \text{and} \qquad \sum_x p(x) = 1.$$
+</Definition>
+
+<Definition term="Cumulative distribution function (CDF)">
+The CDF is $F(x) = P(X \le x)$, defined for **every** real $x$, not just the possible values. For a discrete variable,
+$$F(x) = \sum_{t \le x} p(t).$$
+</Definition>
+
+<Theorem name="Properties of a CDF">
+Every CDF is non-decreasing, right-continuous, and satisfies $\lim_{x \to -\infty} F(x) = 0$ and $\lim_{x \to \infty} F(x) = 1$. For a discrete variable, $F$ is a **step function**: flat between possible values, with a jump of height $p(x)$ at each value $x$. So
+$$p(x) = F(x) - F(x^-),$$
+where $F(x^-)$ is the limit from the left. For integer-valued $X$ this is $p(k) = F(k) - F(k - 1)$.
+</Theorem>
+
+<KeyIdea>The PMF tells you how tall each pile of probability is; the CDF is the running total of the piles, a staircase whose step heights are the PMF.</KeyIdea>
+
+### Reading probabilities off a CDF
+
+For an integer-valued $X$, the endpoint matters, because a single value can carry probability:
+
+| Event | In terms of $F$ |
+| --- | --- |
+| $X \le b$ | $F(b)$ |
+| $X > b$ | $1 - F(b)$ |
+| $X < b$ | $F(b - 1)$ |
+| $a < X \le b$ | $F(b) - F(a)$ |
+| $a \le X \le b$ | $F(b) - F(a - 1)$ |
+
+## How to solve these
+
+1. **Name the variable** in words ("$X$ = number of defects on a randomly chosen board") and list its possible values.
+2. **Find the PMF**: from a table, a formula, or by adding up the probabilities of the outcomes that map to each value.
+3. **Check it**: nonnegative and summing to 1. An unknown constant is found from the sum.
+4. **For "at most" or interval questions, use the CDF**; for "at least" questions use the complement $1 - F$.
+5. **Watch the endpoints**: $<$ and $\le$ are different for discrete variables.
+
+## Worked examples
+
+<WorkedExample title="Defects per board: PMF and step CDF">
+Automated optical inspection records $X$, the number of solder defects on a board. Historical data give
+$p(0) = 0.60$, $p(1) = 0.25$, $p(2) = 0.10$, $p(3) = 0.05$. Write the CDF and find $P(1 \le X \le 2)$ and $P(X \ge 2)$.
+
+<Solution>
+The values sum to $0.60 + 0.25 + 0.10 + 0.05 = 1$, so this is a valid PMF. Accumulate:
+$$
+F(x) = \begin{cases}
+0, & x < 0 \\
+0.60, & 0 \le x < 1 \\
+0.85, & 1 \le x < 2 \\
+0.95, & 2 \le x < 3 \\
+1, & x \ge 3.
+\end{cases}
+$$
+The staircase jumps by $0.60, 0.25, 0.10, 0.05$ at $x = 0, 1, 2, 3$ and is flat in between, so for example $F(1.7) = 0.85$.
+
+$P(1 \le X \le 2) = F(2) - F(0) = 0.95 - 0.60 = 0.35$ (check: $p(1) + p(2) = 0.35$).
+
+$P(X \ge 2) = 1 - F(1) = 1 - 0.85 = 0.15$.
+</Solution>
+</WorkedExample>
+
+<WorkedExample title="Recovering the PMF from a CDF">
+The number of lost packets $X$ in a burst test has CDF
+$$
+F(x) = \begin{cases}
+0, & x < 0 \\
+0.2, & 0 \le x < 1 \\
+0.5, & 1 \le x < 2 \\
+0.85, & 2 \le x < 4 \\
+1, & x \ge 4.
+\end{cases}
+$$
+Find the PMF and $P(X > 1)$.
+
+<Solution>
+The jumps sit at $0, 1, 2, 4$, so those are the only possible values (no probability at 3, where $F$ is flat). Jump heights:
+$$p(0) = 0.2,\quad p(1) = 0.5 - 0.2 = 0.3,\quad p(2) = 0.85 - 0.5 = 0.35,\quad p(4) = 1 - 0.85 = 0.15.$$
+They sum to 1. Then $P(X > 1) = 1 - F(1) = 1 - 0.5 = 0.5 = p(2) + p(4)$.
+</Solution>
+</WorkedExample>
+
+<WorkedExample title="An infinite PMF: packets waiting in a router queue">
+A model for the number of packets $X$ in a router buffer is $p(k) = c\,(0.6)^k$ for $k = 0, 1, 2, \dots$. Find $c$, $P(X \ge 3)$ and the CDF at an integer $k$.
+
+<Solution>
+Normalize with the geometric series $\sum_{k \ge 0} r^k = \frac{1}{1 - r}$ for $\lvert r \rvert < 1$:
+$$\sum_{k=0}^{\infty} c\,(0.6)^k = \frac{c}{1 - 0.6} = 2.5c = 1 \quad\Rightarrow\quad c = 0.4.$$
+The upper tail is again a geometric series:
+$$P(X \ge 3) = \sum_{k=3}^{\infty} 0.4\,(0.6)^k = 0.4 \cdot \frac{0.6^3}{1 - 0.6} = 0.6^3 = 0.216.$$
+In general $P(X \ge k) = 0.6^k$, so $F(k) = P(X \le k) = 1 - 0.6^{k+1}$ for $k = 0, 1, 2, \dots$, a staircase that climbs toward 1 but never reaches it.
+</Solution>
+</WorkedExample>
+
+<WorkedExample title="A function of a random variable: quantization error power">
+An ADC's rounding error, in units of the least significant bit and after a dither scheme, takes the values $-2, -1, 0, 1, 2$ with probabilities $0.1, 0.2, 0.4, 0.2, 0.1$. Find the PMF of the squared error $Y = X^2$.
+
+<Solution>
+$Y$ takes the values $0, 1, 4$. Add the probability of every $x$ that maps to each $y$:
+$$p_Y(0) = p_X(0) = 0.4,\quad p_Y(1) = p_X(-1) + p_X(1) = 0.4,\quad p_Y(4) = p_X(-2) + p_X(2) = 0.2.$$
+Squaring merged piles; it never creates or destroys probability, so the result still sums to 1.
+</Solution>
+</WorkedExample>
+
+<Callout kind="ee" title="Where discrete random variables live in EE">
+- **Network links**: the number of lost or corrupted packets per second, and the number of transmissions a packet needs, are the inputs to throughput and latency budgets.
+- **Manufacturing**: defects per board or per wafer drive yield models. A board's test-escape rate is read straight off the upper tail $1 - F(k)$.
+- **Digital signals**: an $n$-bit ADC output is a discrete random variable with $2^n$ values; its PMF is the histogram you see on a logic analyzer.
+- **Reliability**: the number of working modules in a redundant system is discrete, and "the system works" is an event like $X \ge 2$.
+</Callout>
+
+<Callout kind="tip" title="Two quick checks on any CDF you write">
+First, the last step must reach exactly 1, and the heights of the steps must add up to the total: if they do not, a value is missing. Second, at a jump the CDF takes the **upper** value (it is right-continuous), so $F(2) = P(X \le 2)$ includes the pile at 2. When you sketch it, put the solid dot on the top of each step and the open dot on the bottom.
+</Callout>
+
+<Callout kind="warning">
+- Treating $P(X < 3)$ and $P(X \le 3)$ as equal for a discrete variable; they differ by $p(3)$.
+- Writing $P(X \ge 3) = 1 - F(3)$; the complement of $X \ge 3$ is $X \le 2$, so it is $1 - F(2)$.
+- Defining the CDF only at the possible values. $F(x)$ exists for every real $x$ and is flat between the jumps.
+- Forgetting to check that a PMF sums to 1, or solving for a normalizing constant from only some of the values.
+- For $Y = g(X)$, forgetting to add the probabilities of several $x$ values that give the same $y$.
+</Callout>
+
+## Further reading
+
+- J. Orloff and J. Bloom, [*Discrete Random Variables*, Class 4 reading](https://ocw.mit.edu/courses/18-05-introduction-to-probability-and-statistics-spring-2022/mit18_05_s22_class04-prep-a.pdf), MIT OCW 18.05: random variables as functions on the sample space, PMFs and the staircase CDF.
+- Penn State STAT 414, [Lesson 7: Discrete Random Variables](https://online.stat.psu.edu/stat414/Lesson07): the definitions, finding a normalizing constant, and reading probabilities from a CDF.
+- Penn State STAT 414, [7.3: The Cumulative Distribution Function](https://online.stat.psu.edu/stat414/book/export/html/935): step-function CDFs and the endpoint rules for discrete variables.

@@ -1,0 +1,395 @@
+topic: probstats.maximum-likelihood
+problems:
+  - id: probstats.maximum-likelihood.p01
+    difficulty: 1
+    statement: 'A bit error rate test sends $n$ bits and counts $k$ errors, each bit independently in error with probability $p$. Derive the MLE of $p$. Then evaluate it for a test with $7$ errors in $2 \times 10^6$ bits.'
+    hints:
+      - >-
+        Write $L(p) = p^k (1 - p)^{n - k}$, take logs, and differentiate with respect to $p$.
+      - >-
+        $\ell'(p) = \frac{k}{p} - \frac{n - k}{1 - p}$. Set it to zero and clear denominators.
+    steps:
+      - math: '\ell(p) = k\ln p + (n - k)\ln(1 - p)'
+        why: The log of a product of Bernoulli probabilities is a sum; each error contributes $\ln p$ and each good bit $\ln(1 - p)$.
+      - math: '\ell''(p) = \frac{k}{p} - \frac{n - k}{1 - p}'
+        why: Differentiate term by term; the chain rule gives the minus sign on the second term.
+        check: {type: derivative, var: p, f: 'k*log(p) + (n - k)*log(1 - p)', answer: 'k/p - (n - k)/(1 - p)', domain: {p: [0.1, 0.9], k: [1, 5], n: [6, 20]}}
+      - math: 'k(1 - p) = (n - k)p \;\Rightarrow\; \hat p = \frac kn'
+        why: Solve the likelihood equation. Since $\ell^{\prime\prime}(p) < 0$ everywhere, this critical point is the maximum.
+        check: {type: equal, lhs: 'k/(k/n) - (n - k)/(1 - k/n)', rhs: '0', vars: [k, n], domain: {k: [1, 5], n: [6, 20]}}
+      - math: '\hat p = \frac{7}{2 \times 10^6} = 3.5 \times 10^{-6}'
+        why: Substitute the counts. The MLE is the observed error fraction.
+        check: {type: value, expr: '7/(2*10**6)', value: '7/2000000'}
+    answer: '$\hat p = k/n = 3.5\times10^{-6}$'
+    commonMistakes:
+      - >-
+        Differentiating $(1 - p)^{n - k}$ without the chain rule and getting $+\frac{n - k}{1 - p}$, which has no solution in $(0, 1)$.
+      - >-
+        Reporting $n/k$ (bits per error) instead of the error probability $k/n$.
+    verify:
+      type: value
+      expr: '7/(2*10**6)'
+      value: '7/2000000'
+
+  - id: probstats.maximum-likelihood.p02
+    difficulty: 1
+    statement: 'A substation logs the number of unplanned outages in each of 10 months: $2, 0, 1, 3, 1, 0, 2, 1, 0, 2$. Assuming a Poisson($\lambda$) count per month, find the MLE of $\lambda$ and the MLE of the probability of an outage-free month.'
+    hints:
+      - >-
+        For Poisson data the likelihood equation gives $\hat\lambda = \bar x$.
+      - >-
+        By invariance, the MLE of $P(X = 0) = e^{-\lambda}$ is $e^{-\hat\lambda}$.
+    steps:
+      - math: '\ell(\lambda) = \Big(\sum x_i\Big)\ln\lambda - n\lambda - \sum \ln x_i!'
+        why: Log of the product of Poisson pmfs; the last sum does not contain $\lambda$.
+      - math: '\ell''(\lambda) = \frac{\sum x_i}{\lambda} - n = 0 \;\Rightarrow\; \hat\lambda = \bar x = \frac{12}{10} = 1.2'
+        why: Solve the likelihood equation. $\ell^{\prime\prime}(\lambda) = -\sum x_i/\lambda^2 < 0$, so it is a maximum.
+        check: {type: value, expr: '(2 + 0 + 1 + 3 + 1 + 0 + 2 + 1 + 0 + 2)/10', value: '1.2', tol: 0.00005}
+      - math: '\widehat{P(X = 0)} = e^{-1.2} \approx 0.301'
+        why: Invariance of the MLE lets you plug $\hat\lambda$ into any function of $\lambda$.
+        check: {type: value, expr: 'exp(-1.2)', value: '0.301', tol: 0.0005}
+    answer: '$\hat\lambda = 1.2$ outages per month; $e^{-1.2} \approx 0.301$'
+    commonMistakes:
+      - >-
+        Using the fraction of months with no outage, $3/10 = 0.3$; that is a valid estimate but not the MLE under the Poisson model.
+      - >-
+        Dropping the $-n\lambda$ term from the log-likelihood, which leaves no maximum.
+    verify:
+      type: multi
+      parts:
+        - {type: value, expr: 'Rational(12, 10)', value: '1.2', tol: 0.00005}
+        - {type: value, expr: 'exp(-Rational(12, 10))', value: '0.301', tol: 0.0005}
+
+  - id: probstats.maximum-likelihood.p03
+    difficulty: 1
+    statement: 'A clock-recovery delay is uniform on $(0, \theta)$ nanoseconds. Four measured delays are $0.9,\ 2.2,\ 1.6,\ 3.1$ ns. Find the method-of-moments estimate and the maximum likelihood estimate of $\theta$.'
+    hints:
+      - >-
+        Moments: $E[X] = \theta/2$. Likelihood: $L(\theta) = \theta^{-4}$ only when $\theta$ is at least every observation, and $0$ otherwise.
+      - >-
+        $\theta^{-4}$ decreases in $\theta$, so take $\theta$ as small as the data allow.
+    steps:
+      - math: '\frac{\tilde\theta}{2} = \bar x = \frac{7.8}{4} = 1.95 \;\Rightarrow\; \tilde\theta = 3.9\ \text{ns}'
+        why: Method of moments sets the population mean equal to the sample mean.
+        check: {type: value, expr: '2*(0.9 + 2.2 + 1.6 + 3.1)/4', value: '3.9', tol: 0.00005}
+      - math: 'L(\theta) = \theta^{-4}\ \text{for}\ \theta \ge 3.1,\qquad L(\theta) = 0\ \text{for}\ \theta < 3.1'
+        why: A density value is $1/\theta$ only if the observation lies in $(0, \theta)$; one observation outside makes the likelihood zero.
+      - math: '\hat\theta = \max x_i = 3.1\ \text{ns}'
+        why: The support depends on $\theta$, so $\ell^{\prime} = -4/\theta$ never vanishes; the maximum is at the boundary.
+        check: {type: value, expr: 'Max(0.9, 2.2, 1.6, 3.1)', value: '3.1', tol: 0.00005}
+    answer: 'Method of moments $3.9$ ns; MLE $3.1$ ns'
+    commonMistakes:
+      - >-
+        Setting $\ell^{\prime}(\theta) = -4/\theta = 0$ and concluding there is no MLE or that it is infinite.
+      - >-
+        Thinking the two methods must agree; they do for Poisson or normal data, not here.
+    verify:
+      type: multi
+      parts:
+        - {type: value, expr: '2*(0.9 + 2.2 + 1.6 + 3.1)/4', value: '3.9', tol: 0.00005}
+        - {type: value, expr: 'Max(0.9, 2.2, 1.6, 3.1)', value: '3.1', tol: 0.00005}
+
+  - id: probstats.maximum-likelihood.p04
+    difficulty: 2
+    statement: 'Lifetimes $x_1, \dots, x_n$ are exponential with density $\lambda e^{-\lambda x}$. (a) Derive the MLE of $\lambda$ in terms of $n$ and $T = \sum x_i$, and confirm it is a maximum. (b) Six capacitors fail at $1.2,\ 3.5,\ 0.8,\ 2.6,\ 4.1,\ 1.8$ thousand hours: find $\hat\lambda$, the MLE of the MTTF, and the MLE of the reliability $R(1000\ \text{h}) = e^{-\lambda \cdot 1}$ (time in thousands of hours).'
+    hints:
+      - >-
+        $\ell(\lambda) = n\ln\lambda - \lambda T$. Differentiate once to solve and twice to check.
+      - >-
+        $\hat\lambda = n/T$; then use invariance for the MTTF $1/\lambda$ and for $e^{-\lambda}$.
+    steps:
+      - math: '\ell(\lambda) = \sum (\ln\lambda - \lambda x_i) = n\ln\lambda - \lambda T'
+        why: Log of a product of exponential densities.
+      - math: '\ell''(\lambda) = \frac{n}{\lambda} - T = 0 \;\Rightarrow\; \hat\lambda = \frac nT = \frac{1}{\bar x}'
+        why: Likelihood equation.
+        check: {type: derivative, var: lam, f: 'n*log(lam) - lam*T', answer: 'n/lam - T', domain: {lam: [0.1, 2], n: [1, 10], T: [1, 20]}}
+      - math: '\ell^{\prime\prime}(\lambda) = -\frac{n}{\lambda^2} < 0'
+        why: Negative second derivative everywhere, so the critical point is the global maximum.
+        check: {type: derivative, var: lam, f: 'n*log(lam) - lam*T', order: 2, answer: '-n/lam**2', domain: {lam: [0.1, 2], n: [1, 10], T: [1, 20]}}
+      - math: 'T = 14.0,\quad \hat\lambda = \frac{6}{14.0} \approx 0.429\ \text{per thousand hours}'
+        why: Substitute the data.
+        check: {type: value, expr: '6/(1.2 + 3.5 + 0.8 + 2.6 + 4.1 + 1.8)', value: '0.429', tol: 0.0005}
+      - math: '\widehat{\text{MTTF}} = \bar x \approx 2.33\ \text{thousand h},\qquad \hat R = e^{-0.4286} \approx 0.651'
+        why: Invariance of the MLE for $1/\lambda$ and for $e^{-\lambda}$.
+        check: {type: value, expr: 'exp(-6/14)', value: '0.651', tol: 0.0005}
+    answer: '$\hat\lambda = n/T$; $\hat\lambda \approx 0.429$ per thousand h, MTTF $\approx 2.33$ thousand h, $\hat R \approx 0.651$'
+    commonMistakes:
+      - >-
+        Reporting $\bar x$ as the MLE of the rate; $\bar x$ estimates the mean life $1/\lambda$.
+      - >-
+        Computing $\hat R$ by averaging $e^{-x_i}$ over the data instead of using invariance.
+    verify:
+      type: multi
+      parts:
+        - {type: derivative, var: lam, f: 'n*log(lam) - lam*T', answer: 'n/lam - T', domain: {lam: [0.1, 2], n: [1, 10], T: [1, 20]}}
+        - {type: value, expr: '6/14', value: '0.429', tol: 0.0005}
+        - {type: value, expr: '14/6', value: '2.33', tol: 0.005}
+        - {type: value, expr: 'exp(-6/14)', value: '0.651', tol: 0.0005}
+
+  - id: probstats.maximum-likelihood.p05
+    difficulty: 2
+    statement: 'A temperature sensor in a $25\,^\circ$C reference bath reads $25.3,\ 24.8,\ 25.1,\ 25.4,\ 24.9,\ 25.1\,^\circ$C. Model the readings as $N(\mu, \sigma^2)$. Find the MLEs $\hat\mu$, $\hat\sigma^2$ and $\hat\sigma$, and the unbiased $s^2$ for comparison.'
+    hints:
+      - >-
+        Setting $\partial\ell/\partial\mu = 0$ gives $\hat\mu = \bar x$; setting $\partial\ell/\partial\sigma^2 = 0$ gives $\hat\sigma^2 = \frac1n\sum (x_i - \bar x)^2$.
+      - >-
+        $\bar x = 25.1$; the deviations are $0.2, -0.3, 0, 0.3, -0.2, 0$.
+    steps:
+      - math: '\frac{\partial\ell}{\partial v} = -\frac{n}{2v} + \frac{1}{2v^2}\sum (x_i - \mu)^2,\quad v = \sigma^2'
+        why: Differentiate the normal log-likelihood $-\frac n2\ln v - \frac{1}{2v}\sum (x_i - \mu)^2$ with respect to the variance.
+        check: {type: derivative, var: v, f: '-n/2*log(v) - Q/(2*v)', answer: '-n/(2*v) + Q/(2*v**2)', domain: {v: [0.1, 3], n: [2, 10], Q: [0.5, 5]}}
+      - math: '\hat\mu = \bar x = \frac{150.6}{6} = 25.1\,^\circ\text{C}'
+        why: The $\mu$ equation $\sum (x_i - \mu) = 0$ is solved by the sample mean.
+        check: {type: value, expr: '(25.3 + 24.8 + 25.1 + 25.4 + 24.9 + 25.1)/6', value: '25.1', tol: 0.00005}
+      - math: '\sum (x_i - \bar x)^2 = 0.04 + 0.09 + 0 + 0.09 + 0.04 + 0 = 0.26'
+        why: Squared deviations from the sample mean.
+        check: {type: value, expr: '0.2**2 + 0.3**2 + 0.3**2 + 0.2**2', value: '0.26', tol: 0.00005}
+      - math: '\hat\sigma^2 = \frac{0.26}{6} \approx 0.0433,\quad \hat\sigma \approx 0.208,\quad s^2 = \frac{0.26}{5} = 0.052'
+        why: The MLE divides by $n$; invariance gives $\hat\sigma = \sqrt{\hat\sigma^2}$; the unbiased estimator divides by $n - 1$.
+        check: {type: value, expr: 'sqrt(0.26/6)', value: '0.208', tol: 0.0005}
+    answer: '$\hat\mu = 25.1\,^\circ$C, $\hat\sigma^2 \approx 0.0433$, $\hat\sigma \approx 0.208\,^\circ$C, $s^2 = 0.052$'
+    commonMistakes:
+      - >-
+        Dividing by $n - 1$ and calling it the MLE; the likelihood equation gives the divisor $n$.
+      - >-
+        Differentiating with respect to $\sigma$ and then forgetting to square, or mixing the two parameterizations; both give the same $\hat\sigma^2$ if done consistently.
+    verify:
+      type: multi
+      parts:
+        - {type: value, expr: '(25.3 + 24.8 + 25.1 + 25.4 + 24.9 + 25.1)/6', value: '25.1', tol: 0.00005}
+        - {type: value, expr: '0.26/6', value: '0.0433', tol: 0.00005}
+        - {type: value, expr: 'sqrt(0.26/6)', value: '0.208', tol: 0.0005}
+        - {type: value, expr: '0.26/5', value: '0.052', tol: 0.00005}
+
+  - id: probstats.maximum-likelihood.p06
+    difficulty: 2
+    statement: 'In a stop-and-wait link, the number of transmissions $X$ needed to deliver a frame is geometric: $P(X = x) = (1 - p)^{x - 1}p$, $x = 1, 2, \dots$. (a) Derive the MLE of $p$ from $n$ frames with total transmissions $T = \sum x_i$. (b) Ten frames needed $1, 3, 2, 1, 5, 2, 1, 4, 3, 3$ transmissions. Find $\hat p$ and the MLE of the probability that a frame needs more than 3 transmissions.'
+    hints:
+      - >-
+        $\ell(p) = n\ln p + (T - n)\ln(1 - p)$.
+      - >-
+        Solve $\frac np = \frac{T - n}{1 - p}$. For (b), $P(X > 3) = (1 - p)^3$ (three failures in a row).
+    steps:
+      - math: '\ell(p) = n\ln p + (T - n)\ln(1 - p)'
+        why: Each frame contributes $\ln p + (x_i - 1)\ln(1 - p)$; summing gives $T - n$ failures in total.
+      - math: '\ell''(p) = \frac np - \frac{T - n}{1 - p} = 0 \;\Rightarrow\; \hat p = \frac nT = \frac{1}{\bar x}'
+        why: Likelihood equation; cross-multiply to get $n(1 - p) = (T - n)p$.
+        check: {type: derivative, var: p, f: 'n*log(p) + (T - n)*log(1 - p)', answer: 'n/p - (T - n)/(1 - p)', domain: {p: [0.1, 0.9], n: [1, 10], T: [11, 30]}}
+      - math: 'T = 25,\quad \hat p = \frac{10}{25} = 0.4'
+        why: Substitute the data.
+        check: {type: value, expr: '10/(1 + 3 + 2 + 1 + 5 + 2 + 1 + 4 + 3 + 3)', value: '0.4', tol: 0.00005}
+      - math: '\widehat{P(X > 3)} = (1 - 0.4)^3 = 0.216'
+        why: Invariance; $X > 3$ means the first three attempts all failed.
+        check: {type: value, expr: '0.6**3', value: '0.216', tol: 0.00005}
+    answer: '$\hat p = n/T = 0.4$; $\widehat{P(X > 3)} = 0.216$'
+    commonMistakes:
+      - >-
+        Using $\ln(1 - p)$ once per frame instead of $x_i - 1$ times.
+      - >-
+        Computing $P(X > 3)$ as $(1 - p)^4$; more than 3 attempts means exactly the first 3 failed.
+    verify:
+      type: multi
+      parts:
+        - {type: equal, lhs: 'n/(n/T) - (T - n)/(1 - n/T)', rhs: '0', vars: [n, T], domain: {n: [1, 10], T: [11, 30]}}
+        - {type: value, expr: 'Rational(10, 25)', value: '0.4', tol: 0.00005}
+        - {type: value, expr: '(1 - Rational(2, 5))**3', value: '0.216', tol: 0.00005}
+
+  - id: probstats.maximum-likelihood.p07
+    difficulty: 2
+    statement: 'Field repair times are modelled as gamma with shape $\alpha$ and scale $b$, density $f(x) = \dfrac{x^{\alpha - 1}e^{-x/b}}{\Gamma(\alpha)\,b^\alpha}$, mean $\alpha b$ and variance $\alpha b^2$. A sample of repairs has $\bar x = 6.0$ h and $\frac1n\sum (x_i - \bar x)^2 = 9.0\ \text{h}^2$. Find the method-of-moments estimates of $\alpha$ and $b$, and confirm the mean formula by integrating the density at those values.'
+    hints:
+      - >-
+        Match the first two moments: $\alpha b = 6.0$ and $\alpha b^2 = 9.0$.
+      - >-
+        Divide the second equation by the first to get $b$.
+    steps:
+      - math: '\frac{\alpha b^2}{\alpha b} = b = \frac{9.0}{6.0} = 1.5\ \text{h}'
+        why: The ratio of variance to mean eliminates $\alpha$.
+        check: {type: value, expr: '9.0/6.0', value: '1.5', tol: 0.00005}
+      - math: '\tilde\alpha = \frac{6.0}{1.5} = 4'
+        why: Back-substitute into the mean equation.
+        check: {type: value, expr: '6.0/1.5', value: '4', tol: 0.00005}
+      - math: '\int_0^\infty x \cdot \frac{x^{3}e^{-x/1.5}}{3!\,(1.5)^4}\,dx = \frac{4!\,(1.5)^5}{3!\,(1.5)^4} = 6.0'
+        why: Check the fitted mean with the integral $\int_0^\infty x^k e^{-x/b}\,dx = k!\,b^{k + 1}$.
+        check: {type: equal, lhs: 'Integral(x*x**3*exp(-x/bb)/(6*bb**4), (x, 0, oo))', rhs: '4*bb', vars: [bb], domain: [0.5, 3]}
+    answer: '$\tilde b = 1.5$ h, $\tilde\alpha = 4$'
+    commonMistakes:
+      - >-
+        Using the second raw moment $\frac1n\sum x_i^2$ in place of the variance without subtracting $\bar x^2$.
+      - >-
+        Dividing the mean by the variance and getting $b = 2/3$.
+    verify:
+      type: multi
+      parts:
+        - {type: value, expr: '6.0/(9.0/6.0)', value: '4', tol: 0.00005}
+        - {type: value, expr: '9.0/6.0', value: '1.5', tol: 0.00005}
+
+  - id: probstats.maximum-likelihood.p08
+    difficulty: 2
+    statement: 'Twelve LED drivers are tested for $T = 1000$ h. Four fail, at $220, 540, 610, 870$ h; eight survive the test. Lifetimes are exponential with rate $\lambda$. Write the likelihood including the survivors, find $\hat\lambda$ and the MLE of the MTTF, and compare with the rate you get by ignoring the survivors.'
+    hints:
+      - >-
+        Each failure contributes $\lambda e^{-\lambda t_i}$; each survivor contributes $P(X > T) = e^{-\lambda T}$.
+      - >-
+        $L(\lambda) = \lambda^4 e^{-\lambda\tau}$ with $\tau$ the total unit-hours.
+    steps:
+      - math: '\tau = (220 + 540 + 610 + 870) + 8(1000) = 2240 + 8000 = 10240\ \text{unit-h}'
+        why: Total time on test, counting every hour each unit ran, failed or not.
+        check: {type: value, expr: '220 + 540 + 610 + 870 + 8*1000', value: '10240'}
+      - math: '\ell(\lambda) = 4\ln\lambda - 10240\lambda,\qquad \ell''(\lambda) = \frac4\lambda - 10240'
+        why: Log of $\lambda^4 e^{-\lambda\tau}$, then differentiate.
+        check: {type: derivative, var: lam, f: '4*log(lam) - 10240*lam', answer: '4/lam - 10240', domain: [0.0001, 0.01]}
+      - math: '\hat\lambda = \frac{4}{10240} \approx 3.91\times10^{-4}\ \text{per h},\qquad \widehat{\text{MTTF}} = 2560\ \text{h}'
+        why: Solve the likelihood equation; invariance gives the MTTF as $\tau/r$.
+        check: {type: value, expr: '4/10240', value: '0.000391', tol: 0.0000005}
+      - math: '\text{survivors ignored: } \frac{4}{2240} \approx 1.79\times10^{-3}\ \text{per h}'
+        why: Leaving out the eight survivors treats them as if they never existed, which overstates the rate by a factor of about 4.6.
+        check: {type: value, expr: '4/2240', value: '0.00179', tol: 0.000005}
+    answer: '$\hat\lambda \approx 3.91\times10^{-4}$ per h, MTTF $2560$ h; ignoring survivors gives $1.79\times10^{-3}$ per h'
+    commonMistakes:
+      - >-
+        Dividing failures by the sum of failure times only, ignoring the hours accumulated by the survivors.
+      - >-
+        Using $r/n = 4/12$ as a rate; it is a fraction failed, not a rate per hour.
+    verify:
+      type: multi
+      parts:
+        - {type: value, expr: '4/(220 + 540 + 610 + 870 + 8*1000)', value: '0.000391', tol: 0.0000005}
+        - {type: value, expr: '(220 + 540 + 610 + 870 + 8*1000)/4', value: '2560'}
+        - {type: value, expr: '4/(220 + 540 + 610 + 870)', value: '0.00179', tol: 0.000005}
+
+  - id: probstats.maximum-likelihood.p09
+    difficulty: 3
+    statement: 'The envelope of narrowband Gaussian noise has the Rayleigh density $f(x; v) = \dfrac{x}{v}e^{-x^2/(2v)}$, $x > 0$, with $v = \sigma^2$. (a) Derive the MLE of $v$. (b) Show by integration that $E[X^2] = 2v$, and conclude whether $\hat v$ is unbiased. (c) Five envelope samples have $\sum x_i^2 = 12.5\ \text{mV}^2$: find $\hat v$ and the MLE of the mean envelope $E[X] = \sqrt{\pi v/2}$.'
+    hints:
+      - >-
+        $\ell(v) = \sum\ln x_i - n\ln v - \frac{1}{2v}\sum x_i^2$; differentiate in $v$.
+      - >-
+        For (b), substitute $u = x^2/(2v)$, or let the integral be computed directly. For (c), use invariance.
+    steps:
+      - math: '\ell''(v) = -\frac nv + \frac{\sum x_i^2}{2v^2} = 0 \;\Rightarrow\; \hat v = \frac{\sum x_i^2}{2n}'
+        why: Likelihood equation for the variance parameter; multiply through by $2v^2$.
+        check: {type: derivative, var: v, f: '-n*log(v) - Q/(2*v)', answer: '-n/v + Q/(2*v**2)', domain: {v: [0.2, 3], n: [1, 10], Q: [1, 20]}}
+      - math: 'E[X^2] = \int_0^\infty x^2 \cdot \frac{x}{v}e^{-x^2/(2v)}\,dx = 2v'
+        why: Expectation from the density. Hence $E[\hat v] = \frac{1}{2n}\cdot n \cdot 2v = v$, so this MLE is unbiased.
+        check: {type: equal, lhs: 'Integral(x**3/v*exp(-x**2/(2*v)), (x, 0, oo))', rhs: '2*v', vars: [v], domain: [0.2, 3]}
+      - math: '\hat v = \frac{12.5}{2 \cdot 5} = 1.25\ \text{mV}^2'
+        why: Substitute the data.
+        check: {type: value, expr: '12.5/(2*5)', value: '1.25', tol: 0.00005}
+      - math: '\widehat{E[X]} = \sqrt{\frac{\pi \cdot 1.25}{2}} \approx 1.401\ \text{mV}'
+        why: Invariance of the MLE applied to $g(v) = \sqrt{\pi v/2}$.
+        check: {type: value, expr: 'sqrt(pi*1.25/2)', value: '1.401', tol: 0.0005}
+    answer: '$\hat v = \sum x_i^2/(2n)$, unbiased; $\hat v = 1.25\ \text{mV}^2$, $\widehat{E[X]} \approx 1.401$ mV'
+    commonMistakes:
+      - >-
+        Dropping the factor $x/v$ incorrectly and losing the $-n\ln v$ term, which leads to $\hat v = \sum x_i^2/n$.
+      - >-
+        Estimating the mean envelope by $\sqrt{\hat v}$; the Rayleigh mean carries the factor $\sqrt{\pi/2}$.
+    verify:
+      type: multi
+      parts:
+        - {type: equal, lhs: 'Integral(x**3/v*exp(-x**2/(2*v)), (x, 0, oo))', rhs: '2*v', vars: [v], domain: [0.2, 3]}
+        - {type: value, expr: '12.5/10', value: '1.25', tol: 0.00005}
+        - {type: value, expr: 'sqrt(pi*12.5/10/2)', value: '1.401', tol: 0.0005}
+
+  - id: probstats.maximum-likelihood.p10
+    difficulty: 3
+    statement: 'The fraction of rated capacity a battery cell keeps after 500 cycles is modelled by $f(x; \theta) = \theta x^{\theta - 1}$ on $0 < x < 1$, $\theta > 0$. Four cells keep $0.6,\ 0.8,\ 0.9,\ 0.7$. (a) Derive the MLE of $\theta$ and evaluate it. (b) Find $E[X]$ by integration, derive the method-of-moments estimator, and evaluate it.'
+    hints:
+      - >-
+        $\ell(\theta) = n\ln\theta + (\theta - 1)\sum\ln x_i$. Note $\sum\ln x_i < 0$.
+      - >-
+        $E[X] = \int_0^1 \theta x^\theta\,dx = \frac{\theta}{\theta + 1}$; set it equal to $\bar x$ and solve.
+    steps:
+      - math: '\ell''(\theta) = \frac n\theta + \sum\ln x_i = 0 \;\Rightarrow\; \hat\theta = -\frac{n}{\sum\ln x_i}'
+        why: Likelihood equation; $\ell^{\prime\prime}(\theta) = -n/\theta^2 < 0$ confirms the maximum.
+        check: {type: derivative, var: th, f: 'n*log(th) + (th - 1)*Q', answer: 'n/th + Q', domain: {th: [0.5, 5], n: [1, 10], Q: [-5, -0.5]}}
+      - math: '\sum\ln x_i = \ln(0.6 \cdot 0.8 \cdot 0.9 \cdot 0.7) = \ln 0.3024 \approx -1.1960,\qquad \hat\theta \approx 3.344'
+        why: The sum of logs is the log of the product.
+        check: {type: value, expr: '-4/log(0.6*0.8*0.9*0.7)', value: '3.344', tol: 0.0005}
+      - math: 'E[X] = \int_0^1 x \cdot \theta x^{\theta - 1}\,dx = \frac{\theta}{\theta + 1}'
+        why: Mean from the density.
+        check: {type: equal, lhs: 'Integral(th*x**th, (x, 0, 1))', rhs: 'th/(th + 1)', vars: [th], domain: [0.5, 5]}
+      - math: '\frac{\tilde\theta}{\tilde\theta + 1} = \bar x \;\Rightarrow\; \tilde\theta = \frac{\bar x}{1 - \bar x} = \frac{0.75}{0.25} = 3'
+        why: Method of moments with $\bar x = 3.0/4 = 0.75$. The two methods give different estimates here.
+        check: {type: value, expr: '0.75/(1 - 0.75)', value: '3', tol: 0.00005}
+    answer: '$\hat\theta = -n/\sum\ln x_i \approx 3.344$; $\tilde\theta = \bar x/(1 - \bar x) = 3$'
+    commonMistakes:
+      - >-
+        Writing $\hat\theta = n/\sum\ln x_i$, which is negative and outside the parameter space.
+      - >-
+        Using $\ln \bar x$ in place of the average of $\ln x_i$.
+    verify:
+      type: multi
+      parts:
+        - {type: value, expr: '-4/(log(0.6) + log(0.8) + log(0.9) + log(0.7))', value: '3.344', tol: 0.0005}
+        - {type: value, expr: '0.75/(1 - 0.75)', value: '3', tol: 0.00005}
+
+  - id: probstats.maximum-likelihood.p11
+    difficulty: 3
+    statement: 'A batch of identical regulators is run to failure: $n = 20$ failures with total life $T = 50\,000$ h, exponential with rate $\lambda$. (a) Find $\hat\lambda$. (b) Use the curvature of the log-likelihood, $\operatorname{SE}(\hat\lambda) \approx 1/\sqrt{-\ell^{\prime\prime}(\hat\lambda)}$, to get an approximate standard error. (c) Give the large-sample 95 percent interval $\hat\lambda \pm z_{0.025}\,\operatorname{SE}$.'
+    hints:
+      - >-
+        $\ell(\lambda) = n\ln\lambda - \lambda T$, so $\ell^{\prime\prime}(\lambda) = -n/\lambda^2$.
+      - >-
+        $-\ell^{\prime\prime}(\hat\lambda) = n/\hat\lambda^2$ gives $\operatorname{SE} \approx \hat\lambda/\sqrt n$.
+    steps:
+      - math: '\hat\lambda = \frac{20}{50000} = 4.0\times10^{-4}\ \text{per h}'
+        why: Exponential MLE $n/T$.
+        check: {type: value, expr: '20/50000', value: '0.0004', tol: 0.00000005}
+      - math: '\ell^{\prime\prime}(\lambda) = -\frac{20}{\lambda^2}'
+        why: Second derivative of $20\ln\lambda - 50000\lambda$.
+        check: {type: derivative, var: lam, f: '20*log(lam) - 50000*lam', order: 2, answer: '-20/lam**2', domain: [0.0001, 0.001]}
+      - math: '\operatorname{SE} \approx \frac{\hat\lambda}{\sqrt{20}} = \frac{4.0\times10^{-4}}{4.472} \approx 8.94\times10^{-5}'
+        why: Observed information $-\ell^{\prime\prime}(\hat\lambda) = n/\hat\lambda^2$; the large-sample variance of the MLE is its reciprocal.
+        check: {type: value, expr: '1/sqrt(20/(0.0004)**2)', value: '0.0000894', tol: 0.00000005}
+      - math: '4.0\times10^{-4} \pm 1.960(8.94\times10^{-5}) = (2.25\times10^{-4},\ 5.75\times10^{-4})'
+        why: The MLE is approximately normal for large $n$; $z_{0.025} = 1.960$.
+        check: {type: value, expr: '0.0004 - zinv(0.975)*0.0004/sqrt(20)', value: '0.000225', tol: 0.0000005}
+    answer: '$\hat\lambda = 4.0\times10^{-4}$ per h, SE $\approx 8.94\times10^{-5}$, interval $(2.25\times10^{-4},\ 5.75\times10^{-4})$ per h'
+    commonMistakes:
+      - >-
+        Using $\hat\lambda^2/n$ (a variance) as the standard error.
+      - >-
+        Using $\sqrt{\hat\lambda/n}$ as for a Poisson count per unit; the exponential rate has SE about $\hat\lambda/\sqrt n$.
+    verify:
+      type: multi
+      parts:
+        - {type: value, expr: '20/50000', value: '0.0004', tol: 0.00000005}
+        - {type: value, expr: '(20/50000)/sqrt(20)', value: '0.0000894', tol: 0.00000005}
+        - {type: value, expr: '0.0004 - zinv(0.975)*0.0004/sqrt(20)', value: '0.000225', tol: 0.0000005}
+        - {type: value, expr: '0.0004 + zinv(0.975)*0.0004/sqrt(20)', value: '0.000575', tol: 0.0000005}
+
+  - id: probstats.maximum-likelihood.p12
+    difficulty: 3
+    statement: 'Defects on a wafer of area $a$ (cm$^2$) are Poisson with mean $\lambda a$, where $\lambda$ is the defect density. Three wafers with areas $2, 3, 5$ cm$^2$ show $3, 4, 8$ defects. (a) Derive the MLE of $\lambda$ in terms of the counts $x_i$ and areas $a_i$, and evaluate it. (b) Compare it with the average of the three per-wafer densities $x_i/a_i$. (c) Give the MLE of the yield (probability of zero defects) of a $0.5$ cm$^2$ die.'
+    hints:
+      - >-
+        $\ell(\lambda) = \sum \big(x_i\ln(\lambda a_i) - \lambda a_i\big) - \text{const}$.
+      - >-
+        $\ell^{\prime}(\lambda) = \frac{\sum x_i}{\lambda} - \sum a_i$; the yield is $e^{-0.5\lambda}$.
+    steps:
+      - math: '\ell''(\lambda) = \frac{\sum x_i}{\lambda} - \sum a_i = 0 \;\Rightarrow\; \hat\lambda = \frac{\sum x_i}{\sum a_i}'
+        why: Differentiate the Poisson log-likelihood; $\ln(\lambda a_i) = \ln\lambda + \ln a_i$ and only $\ln\lambda$ depends on the parameter. $\ell^{\prime\prime} = -\sum x_i/\lambda^2 < 0$.
+        check: {type: derivative, var: lam, f: '3*log(2*lam) - 2*lam + 4*log(3*lam) - 3*lam + 8*log(5*lam) - 5*lam', answer: '15/lam - 10', domain: [0.5, 3]}
+      - math: '\hat\lambda = \frac{15}{10} = 1.5\ \text{defects per cm}^2'
+        why: Total defects over total area.
+        check: {type: value, expr: 'Rational(3 + 4 + 8, 2 + 3 + 5)', value: '1.5', tol: 0.00005}
+      - math: '\tfrac13\left(\tfrac32 + \tfrac43 + \tfrac85\right) \approx 1.478'
+        why: The unweighted average treats a small wafer as being as informative as a large one; the MLE weights each wafer by its area.
+        check: {type: value, expr: '(Rational(3, 2) + Rational(4, 3) + Rational(8, 5))/3', value: '1.478', tol: 0.0005}
+      - math: '\widehat{Y} = e^{-0.5 \cdot 1.5} = e^{-0.75} \approx 0.472'
+        why: Invariance; the zero-defect probability for area $0.5$ is $e^{-0.5\lambda}$.
+        check: {type: value, expr: 'exp(-0.75)', value: '0.472', tol: 0.0005}
+    answer: '$\hat\lambda = \sum x_i/\sum a_i = 1.5$ per cm$^2$ (average of ratios $\approx 1.478$); yield $\approx 0.472$'
+    commonMistakes:
+      - >-
+        Averaging the per-wafer densities instead of pooling counts and areas.
+      - >-
+        Using $e^{-\hat\lambda}$ for the yield, which assumes a $1$ cm$^2$ die.
+    verify:
+      type: multi
+      parts:
+        - {type: value, expr: 'Rational(15, 10)', value: '1.5', tol: 0.00005}
+        - {type: value, expr: '(Rational(3, 2) + Rational(4, 3) + Rational(8, 5))/3', value: '1.478', tol: 0.0005}
+        - {type: value, expr: 'exp(-Rational(3, 4))', value: '0.472', tol: 0.0005}

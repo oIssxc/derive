@@ -1,8 +1,125 @@
 ---
 id: probstats.sample-spaces-events
 title: Sample spaces, events and set operations
-status: planned
+status: ready
 prerequisites:
   - precalc.binomial-theorem
-estMinutes: 25
+estMinutes: 35
+description: Describe every possible outcome of an experiment as a set, and build events from unions, intersections and complements, for both discrete and continuous outcomes.
+summary:
+  - label: Sample space and events
+    tex: 'S = \{\text{all outcomes}\},\qquad A \subseteq S'
+  - label: Union, intersection, complement
+    tex: 'A \cup B = \{A \text{ or } B\},\quad A \cap B = \{A \text{ and } B\},\quad A^{c} = S \setminus A'
+  - label: De Morgan laws
+    tex: '(A \cup B)^{c} = A^{c} \cap B^{c},\qquad (A \cap B)^{c} = A^{c} \cup B^{c}'
+  - label: Counting a union
+    tex: '\lvert A \cup B \rvert = \lvert A \rvert + \lvert B \rvert - \lvert A \cap B \rvert'
+  - label: Three-set union
+    tex: '\lvert A\cup B\cup C\rvert = \textstyle\sum \lvert A\rvert - \sum \lvert A\cap B\rvert + \lvert A\cap B\cap C\rvert'
+  - label: Distributive laws
+    tex: 'A \cap (B \cup C) = (A\cap B) \cup (A \cap C),\quad A \cup (B \cap C) = (A\cup B)\cap(A\cup C)'
 ---
+
+## The idea: write down everything that could happen
+
+Before you can say how likely something is, you need a precise list of what can happen. Test three chips and record pass (P) or fail (F) for each: the possible results are PPP, PPF, PFP, ..., FFF, eight in all. That list is the **sample space**. A question such as "did at least two chips pass?" picks out some of those results (PPP, PPF, PFP, FPP). That subset is an **event**.
+
+Once events are sets, "or", "and" and "not" become set operations, and you can draw them as overlapping regions in a **Venn diagram**: a rectangle for $S$ with circles for the events inside it.
+
+<Definition term="Sample space, outcome, event">
+A random **experiment** is a procedure whose result is not known in advance. Its **sample space** $S$ is the set of all possible outcomes. An **event** is a subset $A \subseteq S$; we say $A$ **occurs** when the outcome lands in $A$. The empty set $\varnothing$ is the impossible event and $S$ itself is the certain event.
+</Definition>
+
+<Definition term="Union, intersection, complement">
+- $A \cup B$ (union): the outcomes in $A$ or $B$ or both. "At least one of them happens."
+- $A \cap B$ (intersection, often written $AB$): the outcomes in both. "Both happen."
+- $A^c$ (complement, also $A'$): the outcomes of $S$ not in $A$. "$A$ does not happen."
+- $A$ and $B$ are **mutually exclusive** (disjoint) if $A \cap B = \varnothing$: they cannot both happen.
+</Definition>
+
+<Theorem name="De Morgan laws">
+For any events $A$ and $B$,
+$$(A \cup B)^c = A^c \cap B^c, \qquad (A \cap B)^c = A^c \cup B^c.$$
+In words: "not (A or B)" is "neither A nor B", and "not both" is "at least one fails". Both extend to any number of events: $\left(\bigcup_i A_i\right)^c = \bigcap_i A_i^c$.
+</Theorem>
+
+<KeyIdea>An event is a set of outcomes, so every "and / or / not" question about events is a question about sets, and you can always check it by listing outcomes or by shading a Venn diagram.</KeyIdea>
+
+## Discrete and continuous sample spaces
+
+The same experiment can be modeled with different sample spaces, and choosing the right one is half the work.
+
+- **Finite**: the eight pass/fail strings above; the $2^{16}$ possible 16-bit words on a bus.
+- **Countably infinite**: retransmit a packet until it gets through and record the number of attempts, $S = \{1, 2, 3, \dots\}$. There is no largest possible value, but you can still list the outcomes in order.
+- **Continuous**: measure a signal level with an ideal voltmeter and $S = [0, 5]$ V, an interval of real numbers. The lifetime of a capacitor is a point of $[0, \infty)$. Two arrival times form a point $(x, y)$ in a square.
+
+In a continuous sample space, events are intervals and regions, such as $\{V > 3.3\}$ for "logic high". When every point is equally likely (a **uniform** model), the probability of an event is its share of the length or area of $S$, and lengths and areas of curved regions are integrals. That is where calculus enters probability.
+
+## How to solve these
+
+1. **Define the experiment and $S$ first.** Say what one outcome looks like (a string, a number, a point in a square).
+2. **Translate the words.** "At least one" is a union, "both" or "all" is an intersection, "neither" or "none" is a complement of a union, "exactly one" is $(A \cap B^c) \cup (A^c \cap B)$.
+3. **Draw the Venn diagram** and fill it in from the inside out: the triple overlap first, then the pairwise-only regions, then the single-only regions, then the outside.
+4. **For continuous $S$**, sketch the interval or region and compute its length or area, integrating when the boundary is curved.
+
+## Worked examples
+
+<WorkedExample title="Three chips on a tester">
+Each of three chips is tested and marked P or F. Let $A$ = "chip 1 fails" and $B$ = "exactly one chip fails". List $A \cap B$, $A \cup B$ and $(A \cup B)^c$.
+
+<Solution>
+$S$ has $2^3 = 8$ outcomes. $A = \{FPP, FPF, FFP, FFF\}$ and $B = \{FPP, PFP, PPF\}$.
+
+- $A \cap B = \{FPP\}$: chip 1 is the only failure.
+- $A \cup B = \{FPP, FPF, FFP, FFF, PFP, PPF\}$, six outcomes.
+- $(A \cup B)^c = \{PPP, PFF\}$. Check it with De Morgan: $A^c$ is "chip 1 passes" $= \{PPP, PPF, PFP, PFF\}$, and $B^c$ removes the "exactly one failure" strings $PPF$ and $PFP$, leaving $\{PPP, PFF\}$. Same set.
+</Solution>
+</WorkedExample>
+
+<WorkedExample title="Three test stations, one Venn diagram">
+Of 200 circuit boards, 24 fail the power-on test ($A$), 18 fail the functional test ($B$) and 10 fail burn-in ($C$). 7 fail both $A$ and $B$, 4 fail $A$ and $C$, 3 fail $B$ and $C$, and 2 fail all three. How many boards pass everything, and how many fail exactly one test?
+
+<Solution>
+Fill in from the center. The triple region has 2. The "only $A$ and $B$" region has $7 - 2 = 5$, "only $A$ and $C$" has $4 - 2 = 2$, "only $B$ and $C$" has $3 - 2 = 1$.
+
+Then "only $A$" is $24 - 5 - 2 - 2 = 15$, "only $B$" is $18 - 5 - 1 - 2 = 10$ and "only $C$" is $10 - 2 - 1 - 2 = 5$.
+
+$$\lvert A \cup B \cup C \rvert = 24 + 18 + 10 - 7 - 4 - 3 + 2 = 40,$$
+which matches $15 + 10 + 5 + 5 + 2 + 1 + 2 = 40$. By De Morgan, the boards that pass all three are $(A \cup B \cup C)^c$: $200 - 40 = 160$. Exactly one failure: $15 + 10 + 5 = 30$.
+</Solution>
+</WorkedExample>
+
+<WorkedExample title="A continuous sample space: when do two packets collide?">
+Two packets start transmitting at independent, uniformly random times $X$ and $Y$ in a 1 ms window. Each transmission lasts $0.25$ ms, so they collide when $\lvert X - Y \rvert < 0.25$. What fraction of the sample space is the collision event?
+
+<Solution>
+The sample space is the unit square $S = [0,1]^2$ (in ms), with area 1. The collision event $C$ is the band between the lines $y = x - 0.25$ and $y = x + 0.25$. Its complement is two corner triangles. The lower one, $\{y < x - 0.25\}$, has area
+$$\int_{0.25}^{1} (x - 0.25)\,dx = \left[\tfrac12 (x - 0.25)^2\right]_{0.25}^{1} = \tfrac12(0.75)^2 = 0.28125,$$
+and the upper one is the same by symmetry. So the collision region has area
+$$1 - 2(0.28125) = 1 - 0.5625 = 0.4375.$$
+With a uniform model this is the collision probability: about $44\%$. This band-in-a-square picture is the starting point for analyzing random-access protocols such as ALOHA.
+</Solution>
+</WorkedExample>
+
+<Callout kind="ee" title="Events in digital logic">
+Set algebra and Boolean algebra are the same algebra. Union is OR, intersection is AND, complement is NOT, and De Morgan's laws are exactly the identities that let you build any gate from NAND or NOR alone: $\overline{A + B} = \bar A\,\bar B$. When you define the event "the received word has a parity error or a framing error", you are writing a logic expression over the sample space of received words. Analog sample spaces show up too: an input voltage between $V_{IL}$ and $V_{IH}$ is the "undefined" event that metastability analysis is about.
+</Callout>
+
+<Callout kind="tip" title="Check De Morgan with a truth table">
+To check an event identity, you don't need a picture. Each outcome is either in or out of each event, so list the $2^n$ in/out patterns for $n$ events (four rows for $A, B$; eight for $A, B, C$) and check both sides agree on every row, exactly as you would check a logic identity. Also, "exactly one of $A$, $B$" is the symmetric difference, which in logic is XOR.
+</Callout>
+
+<Callout kind="warning">
+- "Mutually exclusive" (cannot both happen) is not the same as "complementary" (exactly one happens). $A$ and $A^c$ are both; two disjoint events usually do not cover $S$.
+- $(A \cup B)^c \neq A^c \cup B^c$. The complement of "or" is "and" of the complements.
+- Adding $\lvert A \rvert + \lvert B \rvert$ counts the overlap twice; subtract $\lvert A \cap B\rvert$.
+- In a Venn diagram, the given "7 fail $A$ and $B$" includes the boards that fail all three. Fill in from the center outward.
+- A continuous sample space has uncountably many outcomes; don't try to list them. Describe events as intervals or regions.
+</Callout>
+
+## Further reading
+
+- J. Orloff and J. Bloom, [*Counting and Sets*, Class 1 reading](https://ocw.mit.edu/courses/18-05-introduction-to-probability-and-statistics-spring-2022/mit18_05_s22_class01-prep-b.pdf), MIT OCW 18.05: set notation, Venn diagrams, De Morgan checked on small sets, inclusion-exclusion.
+- OpenStax, [*Introductory Statistics*, 3.1 Terminology](https://openstax.org/books/introductory-statistics/pages/3-1-terminology): experiments, outcomes, sample spaces and the "and / or / complement" vocabulary with many short exercises.
+- Penn State STAT 414, [Lesson 2: Properties of Probability](https://online.stat.psu.edu/stat414/Lesson02): events as sets, mutually exclusive and exhaustive events, and how set operations feed into the axioms.

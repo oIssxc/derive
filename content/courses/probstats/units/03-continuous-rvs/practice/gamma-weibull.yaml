@@ -1,0 +1,413 @@
+topic: probstats.gamma-weibull
+problems:
+  - id: probstats.gamma-weibull.p01
+    difficulty: 1
+    statement: 'Evaluate (a) $\Gamma(5)$ and (b) $\Gamma(\tfrac72)$, exactly and to four significant figures.'
+    hints:
+      - >-
+        Use the recursion $\Gamma(k + 1) = k\,\Gamma(k)$ until you reach $\Gamma(1) = 1$ or $\Gamma(\tfrac12) = \sqrt\pi$.
+      - >-
+        $\Gamma(5) = 4!$, and $\Gamma(\tfrac72) = \tfrac52\cdot\tfrac32\cdot\tfrac12\,\Gamma(\tfrac12)$.
+    steps:
+      - math: '\Gamma(5) = 4\cdot3\cdot2\cdot1\cdot\Gamma(1) = 24'
+        why: For whole numbers $\Gamma(n) = (n - 1)!$, which comes from applying the recursion $n - 1$ times.
+        part: 0
+        expr: 'factorial(4)'
+      - math: '\Gamma(\tfrac72) = \tfrac52\cdot\tfrac32\cdot\tfrac12\,\Gamma(\tfrac12) = \tfrac{15}{8}\sqrt\pi'
+        why: The same recursion works for half-integers; it stops at $\Gamma(\tfrac12)$ instead of $\Gamma(1)$.
+        part: 1
+        expr: '15*sqrt(pi)/8'
+      - math: '\tfrac{15}{8}\sqrt\pi \approx 3.323'
+        why: >-
+          With $\sqrt\pi \approx 1.7725$. Sanity check: $\Gamma(3) = 2 < 3.323 < 6 = \Gamma(4)$, as it should be since $\Gamma$ increases for arguments above about 1.46.
+        check: {type: value, expr: 'gamma(Rational(7, 2))', value: '3.323', tol: 0.0005}
+    answer: '(a) $24$; (b) $\tfrac{15}{8}\sqrt\pi \approx 3.323$'
+    commonMistakes:
+      - >-
+        Writing $\Gamma(5) = 5! = 120$; the gamma function is shifted by one from the factorial.
+      - >-
+        Forgetting the factor $\Gamma(\tfrac12) = \sqrt\pi$ at the bottom of the half-integer recursion.
+    verify:
+      type: multi
+      parts:
+        - {type: value, expr: 'gamma(5)', value: '24'}
+        - {type: value, expr: 'gamma(Rational(7, 2))', value: '15*sqrt(pi)/8'}
+
+  - id: probstats.gamma-weibull.p02
+    difficulty: 1
+    statement: 'An LED driver''s lifetime is Weibull with shape $k = 2$ and characteristic life $\eta = 40{,}000$ hours. Find the probability that a driver is still working after $20{,}000$ hours.'
+    hints:
+      - >-
+        The Weibull reliability function is $R(t) = e^{-(t/\eta)^k}$.
+      - >-
+        $(20{,}000/40{,}000)^2 = 0.25$.
+    steps:
+      - math: '\left(\tfrac{t}{\eta}\right)^k = \left(\tfrac{20{,}000}{40{,}000}\right)^2 = 0.25'
+        why: Scale the age by the characteristic life first, then raise to the shape. The ratio is dimensionless, so hours cancel.
+        check: {type: value, expr: '(20000/40000)**2', value: '0.25'}
+      - math: 'R(20{,}000) = e^{-0.25} \approx 0.7788'
+        why: Weibull reliability $R(t) = e^{-(t/\eta)^k}$.
+        expr: 'exp(-Rational(1, 4))'
+    answer: '$R(20{,}000) = e^{-0.25} \approx 0.7788$'
+    commonMistakes:
+      - >-
+        Computing $e^{-0.5}$, forgetting to raise $t/\eta$ to the shape $k = 2$.
+      - >-
+        Reporting $F(t) = 1 - e^{-0.25} \approx 0.221$, the failure probability, instead of the survival probability.
+    verify:
+      type: value
+      expr: 'exp(-(20000/40000)**2)'
+      value: '0.7788'
+      tol: 0.00005
+
+  - id: probstats.gamma-weibull.p03
+    difficulty: 1
+    statement: 'Calls arrive at a help desk as a Poisson process with rate $\lambda = 0.5$ per minute. Let $T$ be the time until the 4th call. Find $E[T]$ and the standard deviation of $T$.'
+    hints:
+      - >-
+        The time of the 4th event of a Poisson process is $\text{Gamma}(4, \lambda)$ (Erlang).
+      - >-
+        Use $E[T] = k/\lambda$ and $\operatorname{Var}(T) = k/\lambda^2$.
+    steps:
+      - math: 'T \sim \text{Gamma}(k = 4,\ \lambda = 0.5\ \text{min}^{-1})'
+        why: The waiting time for the $k$-th event is a sum of $k$ independent exponential gaps.
+      - math: 'E[T] = \frac{4}{0.5} = 8\ \text{min}'
+        why: Each gap has mean $1/\lambda = 2$ min, and expectations add.
+        part: 0
+        expr: '4/0.5'
+      - math: '\operatorname{Var}(T) = \frac{4}{0.5^2} = 16\ \text{min}^2,\quad \sigma_T = 4\ \text{min}'
+        why: The gaps are independent, so their variances $1/\lambda^2 = 4$ add; then take the square root.
+        part: 1
+        expr: 'sqrt(4/0.5**2)'
+    answer: '$E[T] = 8$ min, $\sigma_T = 4$ min'
+    commonMistakes:
+      - >-
+        Using $k\lambda = 2$ for the mean, mixing up rate and scale.
+      - >-
+        Adding standard deviations ($4 \times 2 = 8$) instead of variances.
+    verify:
+      type: multi
+      parts:
+        - {type: value, expr: '4/0.5', value: '8'}
+        - {type: value, expr: 'sqrt(4/0.5**2)', value: '4'}
+
+  - id: probstats.gamma-weibull.p04
+    difficulty: 2
+    statement: 'A random variable has density $f(x) = c\,x^2 e^{-3x}$ for $x > 0$. (a) Find $c$. (b) Find $E[X]$ by integration.'
+    hints:
+      - >-
+        Use $\int_0^\infty x^{a-1}e^{-\lambda x}\,dx = \Gamma(a)/\lambda^a$ instead of integrating by parts.
+      - >-
+        Normalization needs $a = 3$, $\lambda = 3$; the mean needs $\int_0^\infty x^3 e^{-3x}\,dx$, so $a = 4$.
+    steps:
+      - math: '\int_0^\infty x^2 e^{-3x}\,dx = \frac{\Gamma(3)}{3^3} = \frac{2}{27}'
+        why: The scaled gamma integral with $a = 3$, $\lambda = 3$; $\Gamma(3) = 2! = 2$.
+        check: {type: improper, var: x, integrand: 'x**2*exp(-3*x)', lower: 0, upper: oo, value: '2/27'}
+      - math: 'c = \frac{27}{2} = 13.5'
+        why: The total area under a density must be 1. This is $\lambda^k/\Gamma(k)$ for $\text{Gamma}(3, 3)$.
+        part: 0
+        expr: 'Rational(27, 2)'
+      - math: 'E[X] = \frac{27}{2}\int_0^\infty x^3 e^{-3x}\,dx = \frac{27}{2}\cdot\frac{\Gamma(4)}{3^4} = \frac{27}{2}\cdot\frac{6}{81} = 1'
+        why: Definition of the mean, then the same gamma integral with $a = 4$.
+        part: 1
+        expr: 'Rational(27, 2)*Integral(x**3*exp(-3*x), (x, 0, oo))'
+      - math: 'E[X] = \frac{k}{\lambda} = \frac33 = 1'
+        why: Check against the gamma mean formula, since the density is $\text{Gamma}(3, 3)$.
+        check: {type: value, expr: '3/3', value: '1'}
+    answer: '(a) $c = 27/2$; (b) $E[X] = 1$'
+    commonMistakes:
+      - >-
+        Using $\Gamma(3) = 3! = 6$, which gives $c = 4.5$.
+      - >-
+        Integrating $x^2 e^{-3x}$ again for the mean instead of $x \cdot x^2 e^{-3x}$.
+    verify:
+      type: multi
+      parts:
+        - {type: value, expr: '1/Integral(x**2*exp(-3*x), (x, 0, oo))', value: '27/2'}
+        - {type: improper, var: x, integrand: 'Rational(27, 2)*x**3*exp(-3*x)', lower: 0, upper: oo, value: '1'}
+
+  - id: probstats.gamma-weibull.p05
+    difficulty: 2
+    statement: 'Packets arrive at a router port as a Poisson process with rate $4$ per millisecond. A small buffer raises a flag when the 3rd packet arrives. Find the probability that the flag has **not** been raised by $t = 1$ ms, (a) using the Poisson count and (b) by integrating the Erlang density.'
+    hints:
+      - >-
+        "Flag not raised by 1 ms" means fewer than 3 arrivals in the first millisecond.
+      - >-
+        The count in 1 ms is Poisson with mean 4; the Erlang density is $f(x) = \frac{4^3 x^2 e^{-4x}}{2!}$.
+    steps:
+      - math: 'P(T_3 > 1) = P(N(1) \le 2),\quad N(1) \sim \text{Poisson}(4)'
+        why: The 3rd arrival comes after 1 ms exactly when at most 2 packets arrive in $[0, 1]$.
+      - math: '= e^{-4}\left(1 + 4 + \frac{4^2}{2}\right) = 13e^{-4} \approx 0.2381'
+        why: Sum the Poisson PMF for 0, 1 and 2 events; the sum stops at $k - 1 = 2$.
+        check: {type: value, expr: 'poisscdf(2, 4)', value: '13*exp(-4)'}
+      - math: 'P(T_3 > 1) = \int_1^\infty 32x^2 e^{-4x}\,dx \approx 0.2381'
+        why: The time of the 3rd event is $\text{Gamma}(3, 4)$ with PDF $\lambda^3x^2e^{-\lambda x}/\Gamma(3) = 32x^2e^{-4x}$; integrating the tail gives the same number.
+        expr: 'Integral(32*x**2*exp(-4*x), (x, 1, oo))'
+    answer: '$13e^{-4} \approx 0.2381$'
+    commonMistakes:
+      - >-
+        Summing the Poisson terms up to $j = 3$, which computes $P(N \le 3)$ and gives about $0.4335$.
+      - >-
+        Forgetting $\Gamma(3) = 2$ in the Erlang density, which doubles the answer.
+    verify:
+      type: improper
+      var: x
+      integrand: '32*x**2*exp(-4*x)'
+      lower: 1
+      upper: oo
+      value: '13*exp(-4)'
+
+  - id: probstats.gamma-weibull.p06
+    difficulty: 2
+    statement: 'Bench data on a polymer capacitor fit a Weibull lifetime with shape $k = 3$ and a median life of 8 years. (a) Find the characteristic life $\eta$. (b) Find the probability that a capacitor survives 10 years.'
+    hints:
+      - >-
+        At the median, $R(t_{0.5}) = 0.5$, so $(t_{0.5}/\eta)^k = \ln 2$.
+      - >-
+        Solve for $\eta = t_{0.5}/(\ln 2)^{1/k}$, then use $R(10) = e^{-(10/\eta)^3}$.
+    steps:
+      - math: 'e^{-(8/\eta)^3} = 0.5 \;\Rightarrow\; \left(\tfrac{8}{\eta}\right)^3 = \ln 2'
+        why: Definition of the median, then take $-\ln$ of both sides.
+        check: {type: value, expr: '-log(Rational(1, 2))', value: 'log(2)'}
+      - math: '\eta = \frac{8}{(\ln 2)^{1/3}} \approx 9.040\ \text{years}'
+        why: Solve for $\eta$. It is larger than the median, as expected since $F(\eta) = 0.632 > 0.5$.
+        part: 0
+        expr: '8/log(2)**Rational(1, 3)'
+      - math: 'R(10) = e^{-(10/9.040)^3} = e^{-1.354} \approx 0.2583'
+        why: Weibull reliability at 10 years. Equivalently $R(10) = 2^{-(10/8)^3}$, which avoids $\eta$ entirely.
+        part: 1
+        expr: '2**(-(Rational(10, 8))**3)'
+    answer: '(a) $\eta \approx 9.040$ years; (b) $R(10) \approx 0.2583$'
+    commonMistakes:
+      - >-
+        Setting $\eta$ equal to the median (8 years); the characteristic life is the 63.2th percentile.
+      - >-
+        Using $\ln 0.5$ without the minus sign, which gives a negative quantity to take a cube root of.
+    verify:
+      type: multi
+      parts:
+        - {type: value, expr: '8/log(2)**Rational(1, 3)', value: '9.040', tol: 0.0005}
+        - {type: value, expr: 'exp(-(10/(8/log(2)**Rational(1, 3)))**3)', value: '0.2583', tol: 0.00005}
+
+  - id: probstats.gamma-weibull.p07
+    difficulty: 2
+    statement: 'A batch of power MOSFETs without burn-in has a Weibull lifetime with shape $k = 0.6$ and $\eta = 5000$ hours. (a) Derive the hazard $h(t) = -\frac{d}{dt}\ln R(t)$. (b) Evaluate $h(100)$ and $h(1000)$ and the ratio $h(1000)/h(100)$. What does it say about the batch?'
+    hints:
+      - >-
+        $\ln R(t) = -(t/5000)^{0.6}$, so the hazard is the derivative of $(t/5000)^{0.6}$.
+      - >-
+        Chain rule: $\frac{d}{dt}(t/\eta)^k = \frac{k}{\eta}(t/\eta)^{k-1}$.
+    steps:
+      - math: 'h(t) = \frac{d}{dt}\left(\frac{t}{5000}\right)^{0.6} = \frac{0.6}{5000}\left(\frac{t}{5000}\right)^{-0.4}'
+        why: The hazard is $f/R = -R'/R = -(\ln R)'$; differentiate with the power and chain rules.
+        part: 0
+        expr: '0.6/5000*(t/5000)**(-0.4)'
+      - math: 'h(100) \approx 5.74\times10^{-4}\ \text{h}^{-1}'
+        why: Substitute $t = 100$; $(0.02)^{-0.4} \approx 4.78$.
+        part: 1
+        expr: '0.6/5000*Rational(100, 5000)**(-0.4)'
+      - math: 'h(1000) \approx 2.28\times10^{-4}\ \text{h}^{-1}'
+        why: Substitute $t = 1000$.
+        part: 2
+        expr: '0.6/5000*Rational(1000, 5000)**(-0.4)'
+      - math: '\frac{h(1000)}{h(100)} = 10^{-0.4} \approx 0.398'
+        why: >-
+          The constants cancel, leaving $(1000/100)^{k-1}$. The hazard falls with age ($k < 1$): infant mortality, so burn-in would screen out the weak parts.
+        part: 3
+        expr: '10**(-0.4)'
+    answer: '(a) $h(t) = \frac{0.6}{5000}(t/5000)^{-0.4}$; (b) $h(100) \approx 5.74\times10^{-4}$, $h(1000) \approx 2.28\times10^{-4}$ per hour, ratio $\approx 0.398$ (decreasing hazard, infant mortality)'
+    commonMistakes:
+      - >-
+        Treating the hazard as the density $f(t)$; the hazard divides by the fraction still surviving.
+      - >-
+        Concluding the parts are wearing out; a hazard that falls with age means early failures dominate.
+    verify:
+      type: multi
+      parts:
+        - {type: derivative, var: t, f: '(t/5000)**0.6', answer: '0.6/5000*(t/5000)**(-0.4)', domain: [10, 10000]}
+        - {type: value, expr: '0.6/5000*Rational(100, 5000)**(-0.4)', value: '5.74e-4', tol: 0.000005}
+        - {type: value, expr: '0.6/5000*Rational(1000, 5000)**(-0.4)', value: '2.28e-4', tol: 0.000005}
+        - {type: value, expr: '10**(-0.4)', value: '0.398', tol: 0.0005}
+
+  - id: probstats.gamma-weibull.p08
+    difficulty: 2
+    statement: 'The time to failure of a cooling fan bearing is Weibull with shape $k = 2$ (a Rayleigh distribution) and $\eta = 1000$ hours. Find the mean and the standard deviation of the lifetime.'
+    hints:
+      - >-
+        $E[T] = \eta\,\Gamma(1 + 1/k)$ and $\operatorname{Var}(T) = \eta^2[\Gamma(1 + 2/k) - \Gamma(1 + 1/k)^2]$.
+      - >-
+        With $k = 2$: $\Gamma(1.5) = \tfrac12\sqrt\pi$ and $\Gamma(2) = 1$.
+    steps:
+      - math: 'E[T] = 1000\,\Gamma(1.5) = 1000\cdot\tfrac{\sqrt\pi}{2} \approx 886.2\ \text{h}'
+        why: Weibull mean; $\Gamma(\tfrac32) = \tfrac12\Gamma(\tfrac12) = \tfrac12\sqrt\pi$.
+        part: 0
+        expr: '1000*gamma(Rational(3, 2))'
+      - math: 'E[T^2] = 1000^2\,\Gamma(2) = 10^6\ \text{h}^2'
+        why: The substitution $u = (t/\eta)^k$ gives $E[T^2] = \eta^2\Gamma(1 + 2/k)$.
+        check: {type: improper, var: t, integrand: 't**2*(2/1000)*(t/1000)*exp(-(t/1000)**2)', lower: 0, upper: oo, value: '10**6'}
+      - math: '\operatorname{Var}(T) = 10^6\left(1 - \tfrac{\pi}{4}\right) \approx 214{,}602\ \text{h}^2'
+        why: $\operatorname{Var}(T) = E[T^2] - (E[T])^2$.
+        check: {type: value, expr: '10**6*(1 - pi/4)', value: '214602', tol: 0.5}
+      - math: '\sigma_T = 1000\sqrt{1 - \pi/4} \approx 463.3\ \text{h}'
+        why: Square root of the variance, in hours again.
+        part: 1
+        expr: '1000*sqrt(1 - pi/4)'
+    answer: '$E[T] \approx 886.2$ h, $\sigma_T \approx 463.3$ h'
+    commonMistakes:
+      - >-
+        Taking the mean to be $\eta = 1000$ h; that is only true for $k = 1$.
+      - >-
+        Using $\Gamma(1 + 2/k)$ as the variance without subtracting the squared mean term.
+    verify:
+      type: multi
+      parts:
+        - {type: improper, var: t, integrand: 't*(2/1000)*(t/1000)*exp(-(t/1000)**2)', lower: 0, upper: oo, value: '500*sqrt(pi)'}
+        - {type: value, expr: '1000*sqrt(1 - pi/4)', value: '463.3', tol: 0.05}
+
+  - id: probstats.gamma-weibull.p09
+    difficulty: 3
+    statement: 'Street-light LED modules have a Weibull lifetime with $k = 2.2$ and $\eta = 50{,}000$ h. A module has already run $20{,}000$ h. (a) Find the probability it runs another $10{,}000$ h. (b) Compare with the probability that a new module runs $10{,}000$ h, and explain the difference.'
+    hints:
+      - >-
+        Conditional survival: $P(T > s + t \mid T > s) = R(s + t)/R(s)$.
+      - >-
+        Compute $R(30{,}000)$ and $R(20{,}000)$ with $R(t) = e^{-(t/50{,}000)^{2.2}}$.
+    steps:
+      - math: 'P(T > 30{,}000 \mid T > 20{,}000) = \frac{P(T > 30{,}000)}{P(T > 20{,}000)}'
+        why: Definition of conditional probability; the event "survives to 30,000 h" is inside "survives to 20,000 h".
+      - math: 'R(20{,}000) = e^{-(0.4)^{2.2}} \approx 0.8753'
+        why: Weibull reliability at the current age.
+        check: {type: value, expr: 'exp(-(0.4)**2.2)', value: '0.8753', tol: 0.00005}
+      - math: 'R(30{,}000) = e^{-(0.6)^{2.2}} \approx 0.7225'
+        why: Weibull reliability at the target age.
+        check: {type: value, expr: 'exp(-(0.6)**2.2)', value: '0.7225', tol: 0.00005}
+      - math: 'P = \frac{0.7225}{0.8753} \approx 0.8254'
+        why: Divide.
+        part: 0
+        expr: 'exp(-(0.6)**2.2)/exp(-(0.4)**2.2)'
+      - math: 'R(10{,}000) = e^{-(0.2)^{2.2}} \approx 0.9714'
+        why: >-
+          A new module is much more likely to last the same 10,000 h. With $k > 1$ the hazard rises with age, so a used module is worse than new; only the exponential ($k = 1$) is memoryless.
+        part: 1
+        expr: 'exp(-(0.2)**2.2)'
+    answer: '(a) $\approx 0.8254$; (b) a new module: $\approx 0.9714$. The used module is less reliable because $k > 1$ (wear-out).'
+    commonMistakes:
+      - >-
+        Using the memoryless property and answering $R(10{,}000)$ for the used module.
+      - >-
+        Computing $R(30{,}000) - R(20{,}000)$ or $R(30{,}000)$ alone instead of the ratio.
+    verify:
+      type: multi
+      parts:
+        - {type: value, expr: 'exp(-(30000/50000)**2.2)/exp(-(20000/50000)**2.2)', value: '0.8254', tol: 0.00005}
+        - {type: value, expr: 'exp(-(10000/50000)**2.2)', value: '0.9714', tol: 0.00005}
+
+  - id: probstats.gamma-weibull.p10
+    difficulty: 3
+    statement: 'The gamma distribution with shape $k$ and rate $\lambda$ has MGF $M(t) = \left(\dfrac{\lambda}{\lambda - t}\right)^{k}$ for $t < \lambda$. Differentiate it to find $E[X]$, $E[X^2]$ and $\operatorname{Var}(X)$ in terms of $k$ and $\lambda$.'
+    hints:
+      - >-
+        $E[X^n] = M^{(n)}(0)$. Write $M(t) = \lambda^k(\lambda - t)^{-k}$ before differentiating.
+      - >-
+        $M'(t) = k\lambda^k(\lambda - t)^{-k-1}$; differentiate once more for $M^{\prime\prime}$.
+    steps:
+      - math: 'M''(t) = k\lambda^k(\lambda - t)^{-(k+1)}'
+        why: Power rule and chain rule; the inner derivative of $\lambda - t$ is $-1$, which cancels the minus sign from the exponent.
+        check: {type: derivative, var: t, f: '(lam/(lam - t))**k', answer: 'k*lam**k*(lam - t)**(-k - 1)', domain: {t: [0, 0.5], lam: [1, 3], k: [0.5, 4]}}
+      - math: 'E[X] = M''(0) = \frac{k}{\lambda}'
+        why: First moment from the first derivative at 0.
+        check: {type: equal, lhs: 'k*lam**k*lam**(-k - 1)', rhs: 'k/lam', vars: [k, lam], domain: {lam: [1, 3], k: [0.5, 4]}}
+      - math: 'M^{\prime\prime}(t) = k(k + 1)\lambda^k(\lambda - t)^{-(k+2)},\quad E[X^2] = M^{\prime\prime}(0) = \frac{k(k + 1)}{\lambda^2}'
+        why: Differentiate again with the same rule, then set $t = 0$.
+        check: {type: derivative, var: t, order: 2, f: '(lam/(lam - t))**k', answer: 'k*(k + 1)*lam**k*(lam - t)**(-k - 2)', domain: {t: [0, 0.5], lam: [1, 3], k: [0.5, 4]}}
+      - math: '\operatorname{Var}(X) = \frac{k(k + 1)}{\lambda^2} - \frac{k^2}{\lambda^2} = \frac{k}{\lambda^2}'
+        why: $\operatorname{Var}(X) = E[X^2] - (E[X])^2$; the $k^2$ terms cancel.
+        expr: 'k*(k + 1)/lam**2 - (k/lam)**2'
+    answer: '$E[X] = k/\lambda$, $E[X^2] = k(k+1)/\lambda^2$, $\operatorname{Var}(X) = k/\lambda^2$'
+    commonMistakes:
+      - >-
+        Losing the sign from the chain rule and getting $E[X] = -k/\lambda$.
+      - >-
+        Reporting $E[X^2]$ as the variance.
+    verify:
+      type: equal
+      lhs: 'k*(k + 1)/lam**2 - (k/lam)**2'
+      rhs: 'k/lam**2'
+      vars: [k, lam]
+      domain: {lam: [1, 3], k: [0.5, 4]}
+
+  - id: probstats.gamma-weibull.p11
+    difficulty: 3
+    statement: 'An LED floodlight driver has a Weibull lifetime with $k = 1.5$ and $\eta = 30{,}000$ h. (a) Find the $B_{10}$ life. (b) Find the probability that one driver fails within a $5000$ h warranty. (c) A contractor installs 200 drivers that fail independently. Find the probability that at most 15 warranty claims are filed.'
+    hints:
+      - >-
+        $B_{10}$ solves $F(t) = 0.10$. The warranty failure probability is $p = F(5000)$.
+      - >-
+        The number of claims is $\text{Bin}(200, p)$; use its CDF at 15.
+    steps:
+      - math: 'B_{10} = 30{,}000\,(-\ln 0.9)^{1/1.5} \approx 6692\ \text{h}'
+        why: Weibull percentile $t_p = \eta[-\ln(1 - p)]^{1/k}$, from solving $1 - e^{-(t/\eta)^k} = p$.
+        part: 0
+        expr: '30000*(-log(0.9))**(1/1.5)'
+      - math: 'p = 1 - e^{-(5000/30{,}000)^{1.5}} = 1 - e^{-0.06804} \approx 0.06578'
+        why: Weibull CDF at the warranty age. Since $5000 < B_{10}$, $p$ must be below 0.10.
+        part: 1
+        expr: '1 - exp(-(5000/30000)**1.5)'
+      - math: 'X \sim \text{Bin}(200,\ 0.06578),\quad E[X] = 200p \approx 13.16'
+        why: Independent drivers, each a Bernoulli trial "fails in warranty" with the same $p$.
+        check: {type: value, expr: '200*(1 - exp(-(5000/30000)**1.5))', value: '13.16', tol: 0.005}
+      - math: 'P(X \le 15) = \sum_{j=0}^{15}\binom{200}{j}p^j(1 - p)^{200-j} \approx 0.7555'
+        why: Binomial CDF; the lifetime model supplies $p$, the binomial counts the claims.
+        part: 2
+        expr: 'binomcdf(15, 200, 1 - exp(-(5000/30000)**1.5))'
+    answer: '(a) $B_{10} \approx 6692$ h; (b) $p \approx 0.06578$; (c) $P(X \le 15) \approx 0.7555$'
+    commonMistakes:
+      - >-
+        Using $\ln 0.1$ instead of $\ln 0.9$ for $B_{10}$; that gives the age at which 90% have failed.
+      - >-
+        Treating the 200 drivers as one lifetime, e.g. raising $R(5000)$ to the 200th power, which answers "no claims at all".
+    verify:
+      type: multi
+      parts:
+        - {type: value, expr: '30000*(-log(0.9))**(1/1.5)', value: '6692', tol: 0.5}
+        - {type: value, expr: '1 - exp(-(5000/30000)**1.5)', value: '0.06578', tol: 0.000005}
+        - {type: value, expr: 'binomcdf(15, 200, 1 - exp(-(5000/30000)**1.5))', value: '0.7555', tol: 0.00005}
+
+  - id: probstats.gamma-weibull.p12
+    difficulty: 3
+    statement: 'Two identical pumps, each with an exponential lifetime of mean $1000$ h, are arranged either (i) in cold standby (the spare starts only when the first fails, perfect switch) or (ii) in active parallel (both run, system works while at least one does). For each, find the reliability at $1000$ h and the mean system life $\int_0^\infty R(t)\,dt$.'
+    hints:
+      - >-
+        Standby: the system life is the sum of two exponentials, $\text{Gamma}(2, \lambda)$. Parallel: the system life is the maximum of two exponentials.
+      - >-
+        Standby $R(t) = e^{-\lambda t}(1 + \lambda t)$; parallel $R(t) = 1 - (1 - e^{-\lambda t})^2 = 2e^{-\lambda t} - e^{-2\lambda t}$.
+    steps:
+      - math: 'R_{\text{sb}}(1000) = e^{-1}(1 + 1) = 2e^{-1} \approx 0.7358'
+        why: Erlang survival with $k = 2$, $\lambda t = 1$; fewer than 2 failures in 1000 h.
+        part: 0
+        expr: '2*exp(-1)'
+      - math: 'E[T_{\text{sb}}] = \frac{2}{\lambda} = 2000\ \text{h}'
+        why: Mean of $\text{Gamma}(2, \lambda)$; the integral of $e^{-\lambda t}(1 + \lambda t)$ gives the same.
+        part: 1
+        expr: 'Integral(exp(-t/1000)*(1 + t/1000), (t, 0, oo))'
+      - math: 'R_{\text{par}}(1000) = 1 - (1 - e^{-1})^2 \approx 0.6004'
+        why: The parallel system fails only if both pumps are dead; independence multiplies the failure probabilities.
+        part: 2
+        expr: '1 - (1 - exp(-1))**2'
+      - math: 'E[T_{\text{par}}] = \int_0^\infty \left(2e^{-t/1000} - e^{-2t/1000}\right)dt = 2000 - 500 = 1500\ \text{h}'
+        why: Mean life as the integral of the reliability function; each exponential integrates to its mean.
+        part: 3
+        expr: 'Integral(2*exp(-t/1000) - exp(-2*t/1000), (t, 0, oo))'
+    answer: '(i) Standby: $R(1000) \approx 0.7358$, mean $2000$ h; (ii) parallel: $R(1000) \approx 0.6004$, mean $1500$ h'
+    commonMistakes:
+      - >-
+        Assuming parallel redundancy doubles the mean life; both pumps age together, so it only adds half a mean.
+      - >-
+        Using the Erlang sum to $j = 2$ for the standby case, which counts up to two failures and overstates reliability.
+    verify:
+      type: multi
+      parts:
+        - {type: value, expr: '2*exp(-1)', value: '0.7358', tol: 0.00005}
+        - {type: improper, var: t, integrand: 'exp(-t/1000)*(1 + t/1000)', lower: 0, upper: oo, value: '2000'}
+        - {type: value, expr: '1 - (1 - exp(-1))**2', value: '0.6004', tol: 0.00005}
+        - {type: improper, var: t, integrand: '2*exp(-t/1000) - exp(-2*t/1000)', lower: 0, upper: oo, value: '1500'}

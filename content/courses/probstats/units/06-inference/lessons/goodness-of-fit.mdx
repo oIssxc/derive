@@ -1,9 +1,181 @@
 ---
 id: probstats.goodness-of-fit
 title: Chi-square goodness of fit and contingency tables
-status: planned
+status: ready
 prerequisites:
   - probstats.hypothesis-testing
   - probstats.t-chi-square-f
-estMinutes: 25
+estMinutes: 45
+description: Test whether counts agree with a proposed model (uniform, Poisson, exponential, fixed proportions) and whether two categorical variables are independent, using Pearson's chi-square statistic with the right degrees of freedom and the expected-count rule.
+summary:
+  - label: Pearson's statistic
+    tex: '\chi^2_0 = \sum_{i=1}^{k} \frac{(O_i - E_i)^2}{E_i},\qquad E_i = n\,p_i'
+  - label: Goodness of fit, degrees of freedom
+    tex: '\nu = k - 1 - m\quad (m = \text{number of parameters estimated from the data})'
+  - label: Expected count in a contingency table
+    tex: 'E_{ij} = \frac{(\text{row } i \text{ total})(\text{column } j \text{ total})}{n}'
+  - label: Independence, degrees of freedom
+    tex: '\nu = (r - 1)(c - 1)'
+  - label: Decision (upper tail only)
+    tex: '\text{reject } H_0 \text{ if } \chi^2_0 > \chi^2_{\alpha,\nu},\qquad p = P(\chi^2_\nu \ge \chi^2_0)'
+  - label: Validity rule
+    tex: 'E_i \ge 5 \text{ in every cell; otherwise combine adjacent cells (and lower } k)'
 ---
+
+## The idea: compare what you counted with what the model predicts
+
+Many engineering questions are about **counts in categories**. Does a hardware random number generator put equally many values in each bin? Do defects per board follow a Poisson model, so that defects are independent random events? Does the mix of defect types depend on which assembly line built the board?
+
+Every one of these has the same shape. A model (the null hypothesis) tells you the probability $p_i$ of each category, so with $n$ observations you **expect** $E_i = n p_i$ in category $i$. You **observed** $O_i$. If the model is right, the gaps $O_i - E_i$ are just sampling noise, of typical size about $\sqrt{E_i}$ (a count behaves roughly like a Poisson variable, whose variance equals its mean). So scale each squared gap by $E_i$ and add:
+$$\chi^2_0 = \sum_{i=1}^{k} \frac{(O_i - E_i)^2}{E_i}.$$
+Each term is roughly the square of a standard normal, so the sum is roughly chi-square. Small values mean "the counts look like the model"; large values mean "the model misses". Only large values count against $H_0$, so the test is always **upper-tailed**.
+
+Why chi-square with $k - 1$ degrees of freedom rather than $k$? The counts must add up to $n$, so once $k - 1$ gaps are known the last one is forced. Every parameter you estimate from the same data (a Poisson mean, an exponential mean) lets the model bend toward the data and removes one more degree of freedom.
+
+<Definition term="Chi-square goodness-of-fit test">
+Let $n$ observations fall in $k$ categories with observed counts $O_1, \dots, O_k$. To test $H_0$: the category probabilities are $p_1, \dots, p_k$ (possibly depending on $m$ parameters estimated from the data), compute $E_i = n p_i$ and $\chi^2_0 = \sum (O_i - E_i)^2/E_i$. If every $E_i \ge 5$, then under $H_0$ the statistic is approximately $\chi^2$ with $\nu = k - 1 - m$ degrees of freedom. Reject $H_0$ at level $\alpha$ when $\chi^2_0 > \chi^2_{\alpha,\nu}$.
+</Definition>
+
+<Definition term="Contingency table test of independence">
+Classify $n$ items by two factors, one with $r$ levels (rows) and one with $c$ levels (columns), giving counts $O_{ij}$. Under $H_0$: the two factors are independent, $P(\text{row } i \text{ and column } j) = P(\text{row } i)P(\text{column } j)$, and estimating these marginal probabilities from the totals gives
+$$E_{ij} = \frac{R_i\,C_j}{n}.$$
+The statistic $\chi^2_0 = \sum_{i,j} (O_{ij} - E_{ij})^2/E_{ij}$ is approximately $\chi^2$ with $(r - 1)(c - 1)$ degrees of freedom.
+</Definition>
+
+The contingency-table degrees of freedom follow from the same counting rule: $rc$ cells, minus 1 for the fixed total, minus $(r - 1) + (c - 1)$ estimated marginal probabilities, leaves $rc - 1 - (r - 1) - (c - 1) = (r - 1)(c - 1)$.
+
+<Theorem name="Two categories: the chi-square test is the z test squared">
+With $k = 2$ categories, $O_1 = x$, $O_2 = n - x$ and $H_0: p = p_0$,
+$$\frac{(x - np_0)^2}{np_0} + \frac{(x - np_0)^2}{n(1 - p_0)} = \frac{(x - np_0)^2}{np_0(1 - p_0)} = z_0^2,$$
+where $z_0$ is the one-proportion $z$ statistic. Since $Z^2 \sim \chi^2_1$, the chi-square test with 1 degree of freedom is exactly the two-sided $z$ test. The same holds for a $2 \times 2$ table and the two-proportion $z$ test with a pooled $\hat p$.
+</Theorem>
+
+<KeyIdea>Chi-square tests measure the total scaled gap between observed and expected counts; the degrees of freedom are the number of cells minus one minus every parameter the data had to supply.</KeyIdea>
+
+## How to solve these
+
+1. **State $H_0$ as a model for the cell probabilities**: fixed proportions, a distribution (uniform, Poisson, binomial, exponential), or independence of two factors.
+2. **Estimate any parameters first**, from the data (sample mean for a Poisson or exponential mean, $\hat p$ for a binomial). Count them as $m$.
+3. **Compute every expected count** $E_i = n p_i$, or $E_{ij} = R_i C_j / n$. For a continuous model, $p_i$ is the integral of the PDF over the bin. Expected counts need not be whole numbers; do not round them.
+4. **Check $E_i \ge 5$.** If a cell falls short, merge it with a neighbour (usually the tail), and recount $k$.
+5. **Add up the contributions** $(O_i - E_i)^2/E_i$ and keep the list: the largest contributions show *where* the model fails.
+6. **Degrees of freedom** $\nu = k - 1 - m$ (after merging), or $(r - 1)(c - 1)$. Compare with $\chi^2_{\alpha,\nu}$ or compute $p = P(\chi^2_\nu \ge \chi^2_0)$.
+
+## Worked examples
+
+<WorkedExample title="Is the hardware RNG uniform?">
+A hardware random number generator built from amplified thermal noise is supposed to produce values uniform on $[0, 1)$. You split $[0, 1)$ into 10 equal bins and record 1000 outputs:
+
+| bin | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| count | 94 | 108 | 87 | 112 | 99 | 103 | 91 | 118 | 95 | 93 |
+
+Test uniformity at $\alpha = 0.05$.
+
+<Solution>
+Under $H_0$ every bin has probability $0.1$, so $E_i = 1000 \times 0.1 = 100$ in each, comfortably above 5. The squared gaps are $36, 64, 169, 144, 1, 9, 81, 324, 25, 49$, which sum to $902$, so
+$$\chi^2_0 = \frac{902}{100} = 9.02.$$
+No parameter was estimated, so $\nu = 10 - 1 = 9$ and $\chi^2_{0.05,9} = 16.919$. Since $9.02 < 16.919$ we do not reject uniformity; the P-value is $P(\chi^2_9 \ge 9.02) = 0.435$. Note that $9.02$ is close to $\nu = 9$, the mean of $\chi^2_9$: exactly what a well-behaved generator should give. A value near $0$ would be suspicious too (see the tip below).
+</Solution>
+</WorkedExample>
+
+<WorkedExample title="Are feeder outages Poisson? (one parameter estimated)">
+A utility counts outages per feeder over one year on 150 distribution feeders:
+
+| outages | 0 | 1 | 2 | 3 | 4 | 5 |
+| --- | --- | --- | --- | --- | --- | --- |
+| feeders | 42 | 46 | 35 | 17 | 7 | 3 |
+
+Test at $\alpha = 0.05$ whether outages per feeder follow a Poisson distribution.
+
+<Solution>
+The mean is not given, so estimate it (this is the Poisson MLE):
+$$\hat\lambda = \bar x = \frac{0(42) + 1(46) + 2(35) + 3(17) + 4(7) + 5(3)}{150} = \frac{210}{150} = 1.4.$$
+Poisson probabilities $p_x = e^{-1.4}1.4^x/x!$ give expected counts $150\,p_x$:
+
+| outages | 0 | 1 | 2 | 3 | 4 or more |
+| --- | --- | --- | --- | --- | --- |
+| $p_x$ | 0.2466 | 0.3452 | 0.2417 | 0.1128 | 0.0537 |
+| $E$ | 36.99 | 51.79 | 36.25 | 16.92 | 8.06 |
+| $O$ | 42 | 46 | 35 | 17 | 10 |
+
+A cell "5 or more" alone would have expected count $150\,P(X \ge 5) = 2.14 < 5$, so it is merged with "4" into "4 or more", whose probability is $1$ minus the others (the tail must carry *all* the remaining probability, not just $P(X = 4) + P(X = 5)$). Then
+$$\chi^2_0 = 0.679 + 0.646 + 0.043 + 0.000 + 0.468 = 1.836.$$
+With $k = 5$ cells and $m = 1$ estimated parameter, $\nu = 5 - 1 - 1 = 3$, and $\chi^2_{0.05,3} = 7.815$. Do not reject: the Poisson model, meaning outages strike feeders independently at a common rate, is consistent with the data ($p = 0.61$).
+</Solution>
+</WorkedExample>
+
+<WorkedExample title="Testing an exponential failure-time model (calculus)">
+Two hundred electrolytic capacitors are run in an accelerated life test; their mean life is $800$ h. Binned failure times:
+
+| hours | 0 to 200 | 200 to 500 | 500 to 1000 | 1000 to 2000 | over 2000 |
+| --- | --- | --- | --- | --- | --- |
+| failures | 52 | 51 | 40 | 38 | 19 |
+
+Is an exponential lifetime model (constant failure rate) plausible at $\alpha = 0.05$?
+
+<Solution>
+Use $\hat\theta = \bar t = 800$ h, the exponential MLE, so the fitted density is $f(t) = \frac{1}{800}e^{-t/800}$. The probability of a bin $[a, b)$ is an integral of the PDF:
+$$p_{[a,b)} = \int_a^b \frac{1}{800}e^{-t/800}\,dt = \Big[-e^{-t/800}\Big]_a^b = e^{-a/800} - e^{-b/800}.$$
+For example $p_{[500,1000)} = e^{-0.625} - e^{-1.25} = 0.2488$, and the last bin is $e^{-2.5} = 0.0821$. Multiplying each by $n = 200$:
+
+| bin | $p$ | $E$ | $O$ | $(O - E)^2/E$ |
+| --- | --- | --- | --- | --- |
+| 0 to 200 | 0.2212 | 44.24 | 52 | 1.361 |
+| 200 to 500 | 0.2435 | 48.71 | 51 | 0.108 |
+| 500 to 1000 | 0.2488 | 49.75 | 40 | 1.911 |
+| 1000 to 2000 | 0.2044 | 40.88 | 38 | 0.203 |
+| over 2000 | 0.0821 | 16.42 | 19 | 0.406 |
+
+So $\chi^2_0 = 3.990$ with $\nu = 5 - 1 - 1 = 3$ (one parameter, $\theta$, estimated). Since $3.990 < 7.815$ ($p = 0.263$), the constant-failure-rate model is not rejected. The largest contributions sit in the first and third bins: a few too many early failures, a hint of infant mortality worth watching with more data.
+</Solution>
+</WorkedExample>
+
+<WorkedExample title="Does defect type depend on the assembly line?">
+Final inspection classifies 220 defective boards from two lines by defect type:
+
+| | solder | placement | cosmetic | total |
+| --- | --- | --- | --- | --- |
+| Line 1 | 45 | 30 | 25 | 100 |
+| Line 2 | 30 | 45 | 45 | 120 |
+| total | 75 | 75 | 70 | 220 |
+
+Test at $\alpha = 0.05$ whether defect type is independent of line.
+
+<Solution>
+Expected counts are (row total)(column total)/220. For line 1, solder: $100 \times 75/220 = 34.09$. All six:
+
+| | solder | placement | cosmetic |
+| --- | --- | --- | --- |
+| Line 1 | 34.09 | 34.09 | 31.82 |
+| Line 2 | 40.91 | 40.91 | 38.18 |
+
+Each row of expected counts adds to its row total, a quick arithmetic check. The contributions are
+$$\chi^2_0 = 3.491 + 0.491 + 1.461 + 2.909 + 0.409 + 1.218 = 9.979,$$
+with $\nu = (2 - 1)(3 - 1) = 2$ and $\chi^2_{0.05,2} = 5.991$. Reject independence ($p = 0.0068$). The biggest contributions are in the solder column: line 1 makes proportionally more solder defects, which points the process engineer at line 1's reflow profile or stencil rather than at placement.
+</Solution>
+</WorkedExample>
+
+<Callout kind="ee" title="Testing random number generators and bit streams">
+Every cryptographic or Monte Carlo random source is screened with goodness-of-fit tests. The NIST SP 800-22 suite for random bit generators includes a frequency (monobit) test, which is the $k = 2$ chi-square test of $p = 1/2$, and block-frequency and serial tests, which are chi-square tests on counts of bit patterns. The same idea checks an ADC: drive it with a slow, full-scale triangle wave and every output code should be hit equally often, so a chi-square test on the code histogram flags missing codes and differential nonlinearity. In manufacturing, Poisson goodness of fit on defects per board decides whether a c-chart is the right control chart, and a contingency table of defect type by line or by shift is the standard first step of root-cause analysis.
+</Callout>
+
+<Callout kind="tip" title="A fit that is too good is also a red flag">
+The mean of $\chi^2_\nu$ is $\nu$ and its standard deviation is $\sqrt{2\nu}$, so a healthy statistic lands near $\nu$. A value far *below* $\nu$, with lower-tail probability $P(\chi^2_\nu \le \chi^2_0)$ under 1%, means the counts agree with the model better than chance allows: a sign of a broken RNG that cycles too regularly, data that were edited, or expected counts accidentally computed from the observed ones. Fisher famously applied this check to Mendel's pea data. Two other quick checks: $\sum E_i$ must equal $n$ (and each row of $E_{ij}$ must equal its row total), and the signed residuals $(O_i - E_i)/\sqrt{E_i}$ larger than about 2 in size show which cells drive a rejection.
+</Callout>
+
+<Callout kind="warning">
+- Forgetting to subtract the estimated parameters: a Poisson fit with $\hat\lambda = \bar x$ has $k - 2$ degrees of freedom, not $k - 1$.
+- Computing the degrees of freedom before merging small cells; count $k$ after merging.
+- Leaving a tail cell as $P(X = 4)$ instead of $P(X \ge 4)$, so the expected counts no longer add to $n$.
+- Running the test on percentages or measurements instead of counts: $(O - E)^2/E$ only makes sense for frequencies.
+- Rounding expected counts to integers, or dividing by $O_i$ instead of $E_i$.
+- Using a two-tailed critical value. The test rejects only for large $\chi^2_0$.
+- Reading "fail to reject" as proof the model is right. With few observations the test has little power; it only says the data do not contradict the model.
+</Callout>
+
+## Further reading
+
+- NIST/SEMATECH e-Handbook, [1.3.5.15 Chi-Square Goodness-of-Fit Test](https://itl.nist.gov/div898/handbook/eda/section3/eda35f.htm): the binned statistic for any distribution, the degrees-of-freedom rule with estimated parameters, and the warning that results depend on how the data are binned.
+- OpenStax *Introductory Statistics 2e*, [11.2 Goodness-of-Fit Test](https://openstax.org/books/introductory-statistics-2e/pages/11-2-goodness-of-fit-test): many short goodness-of-fit exercises with fixed proportions and the expected-count condition; section 11.3 covers the test of independence.
+- Penn State STAT 500, [Lesson 8: Chi-Square Test for Independence](https://online.stat.psu.edu/stat500/book/export/html/477): expected counts from row and column totals, $(r-1)(c-1)$ degrees of freedom, and how to judge tables with small expected counts.

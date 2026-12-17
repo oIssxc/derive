@@ -1,10 +1,147 @@
 ---
 id: probstats.simple-linear-regression
 title: Simple linear regression and least squares
-status: planned
+status: ready
 prerequisites:
   - probstats.covariance-correlation
   - probstats.descriptive-statistics
   - calc3.extrema
-estMinutes: 25
+estMinutes: 50
+description: Fit the straight line that minimizes the sum of squared vertical errors, derive its slope and intercept with partial derivatives, read residuals and R squared, and use the fit to calibrate and linearize sensors.
+flags: [important-ee]
+summary:
+  - label: Model
+    tex: 'Y_i = \beta_0 + \beta_1 x_i + \varepsilon_i,\qquad E[\varepsilon_i] = 0,\ \operatorname{Var}(\varepsilon_i) = \sigma^2'
+  - label: Sums of squares and cross-products
+    tex: 'S_{xx} = \sum (x_i - \bar x)^2 = \sum x_i^2 - n\bar x^2,\qquad S_{xy} = \sum (x_i - \bar x)(y_i - \bar y) = \sum x_i y_i - n\bar x\bar y'
+  - label: Least-squares slope and intercept
+    tex: '\hat\beta_1 = \frac{S_{xy}}{S_{xx}},\qquad \hat\beta_0 = \bar y - \hat\beta_1 \bar x'
+  - label: Residuals
+    tex: 'e_i = y_i - \hat y_i,\qquad \sum e_i = 0,\qquad \sum x_i e_i = 0'
+  - label: Variance decomposition and R squared
+    tex: 'SS_T = SS_R + SS_E,\qquad R^2 = 1 - \frac{SS_E}{SS_T} = r^2'
+  - label: Correlation and slope
+    tex: 'r = \frac{S_{xy}}{\sqrt{S_{xx}S_{yy}}} = \hat\beta_1\sqrt{\frac{S_{xx}}{S_{yy}}}'
+  - label: Line through the origin
+    tex: 'y = \beta x:\qquad \hat\beta = \frac{\sum x_i y_i}{\sum x_i^2}'
 ---
+
+## The idea: the line that makes the squared misses smallest
+
+Put a thermistor in a voltage divider, step a temperature chamber from 0 to 80 °C, and log the divider voltage. The points fall almost, but not exactly, on a straight line: the sensor is nearly linear over this range and the meter adds a little noise. You want **one** line to put in the firmware, $\hat y = \hat\beta_0 + \hat\beta_1 x$, so that a voltage can be turned back into a temperature.
+
+Which line? For each point the line misses by a vertical amount, the **residual** $e_i = y_i - \hat y_i$. Least squares picks the line that makes $\sum e_i^2$ as small as possible. Squaring makes misses above and below both count, punishes big misses much more than small ones, and (the real reason) turns the problem into minimizing a smooth quadratic, which calculus solves in closed form.
+
+<RegressionFit dataset="thermistor" />
+
+Drag a point and watch the line and the residual plot underneath. Points near the middle of the temperature range barely tilt the line; a point dragged at either end swings it like a lever. The residuals always balance: their sum is zero for every arrangement, because the line always passes through the centroid $(\bar x, \bar y)$. Switch to the random dataset to see a noisier fit with a lower $R^2$.
+
+<Definition term="Simple linear regression model">
+The response $Y$ at a fixed, known input $x$ is
+$$Y_i = \beta_0 + \beta_1 x_i + \varepsilon_i,\qquad i = 1, \dots, n,$$
+where the errors $\varepsilon_i$ have mean 0 and a common variance $\sigma^2$ and are uncorrelated (for inference, also normal). $\beta_0$ (intercept) and $\beta_1$ (slope) are unknown constants. The **fitted value** is $\hat y_i = \hat\beta_0 + \hat\beta_1 x_i$ and the **residual** is $e_i = y_i - \hat y_i$. All error is assumed to be in $y$; $x$ is set or measured precisely (the chamber's reference thermometer, the source's set current).
+</Definition>
+
+<Theorem name="Least-squares estimates">
+The values of $\beta_0, \beta_1$ that minimize $L(\beta_0, \beta_1) = \sum_{i=1}^{n} (y_i - \beta_0 - \beta_1 x_i)^2$ are
+$$\hat\beta_1 = \frac{S_{xy}}{S_{xx}},\qquad \hat\beta_0 = \bar y - \hat\beta_1\bar x,$$
+with $S_{xx} = \sum (x_i - \bar x)^2$ and $S_{xy} = \sum (x_i - \bar x)(y_i - \bar y)$, provided the $x_i$ are not all equal.
+
+**Derivation.** Set both partial derivatives to zero:
+$$\frac{\partial L}{\partial \beta_0} = -2\sum (y_i - \beta_0 - \beta_1 x_i) = 0,\qquad \frac{\partial L}{\partial \beta_1} = -2\sum x_i(y_i - \beta_0 - \beta_1 x_i) = 0.$$
+These are the **normal equations** $n\beta_0 + \beta_1\sum x_i = \sum y_i$ and $\beta_0\sum x_i + \beta_1\sum x_i^2 = \sum x_i y_i$. The first gives $\beta_0 = \bar y - \beta_1\bar x$; substituting into the second gives $\beta_1(\sum x_i^2 - n\bar x^2) = \sum x_i y_i - n\bar x\bar y$, that is $\beta_1 S_{xx} = S_{xy}$. The Hessian of $L$ is $\begin{pmatrix} 2n & 2\sum x_i \\ 2\sum x_i & 2\sum x_i^2 \end{pmatrix}$ with determinant $4nS_{xx} > 0$ and positive diagonal, so this critical point is the global minimum.
+</Theorem>
+
+The normal equations say exactly that $\sum e_i = 0$ and $\sum x_i e_i = 0$: the residuals have mean zero and are uncorrelated with $x$. Any trend left in a residual plot is therefore something a straight line **cannot** capture (curvature, a drifting variance), not a fitting error.
+
+<Theorem name="Variance decomposition, R squared and correlation">
+With $SS_T = \sum (y_i - \bar y)^2 = S_{yy}$, $SS_E = \sum e_i^2$ and $SS_R = \sum (\hat y_i - \bar y)^2 = \hat\beta_1 S_{xy}$,
+$$SS_T = SS_R + SS_E,\qquad R^2 = \frac{SS_R}{SS_T} = 1 - \frac{SS_E}{SS_T}.$$
+$R^2$ is the fraction of the variability in $y$ explained by the line. In simple regression $R^2 = r^2$, where $r = S_{xy}/\sqrt{S_{xx}S_{yy}}$ is the sample correlation, and $\hat\beta_1 = r\,s_y/s_x$: the slope is the correlation rescaled into the units of $y$ per unit of $x$.
+</Theorem>
+
+**Correlation versus regression.** Correlation is symmetric in $x$ and $y$, unitless, and only measures how tightly the points hug *some* line. Regression is directional: it predicts $y$ from $x$ and carries units (volts per degree). Regressing $x$ on $y$ gives slope $S_{xy}/S_{yy}$, which is **not** $1/\hat\beta_1$ unless $\lvert r \rvert = 1$. For calibration, regress the noisy reading on the precisely known reference, then invert the line.
+
+<KeyIdea>Least squares sets the derivative of the summed squared residuals to zero, which forces the line through $(\bar x, \bar y)$ with slope $S_{xy}/S_{xx}$, and leaves residuals that sum to zero and carry no linear trend.</KeyIdea>
+
+## How to solve these
+
+1. **Decide which variable is $x$.** The precisely set or known quantity (reference temperature, applied current) is $x$; the noisy reading is $y$.
+2. **Compute the five sums** $n, \sum x_i, \sum y_i, \sum x_i^2, \sum x_i y_i$ (and $\sum y_i^2$ if you need $R^2$ or $r$).
+3. **Form** $S_{xx} = \sum x_i^2 - n\bar x^2$ and $S_{xy} = \sum x_i y_i - n\bar x\bar y$. Keep extra digits: these are differences of large numbers.
+4. **Slope, then intercept**: $\hat\beta_1 = S_{xy}/S_{xx}$, $\hat\beta_0 = \bar y - \hat\beta_1\bar x$. Check units: slope is (units of $y$)/(units of $x$).
+5. **Residuals and fit quality**: $e_i = y_i - \hat y_i$, $SS_E = \sum e_i^2$ (or $S_{yy} - \hat\beta_1 S_{xy}$), $R^2 = 1 - SS_E/S_{yy}$. Look at the residual plot, not just $R^2$.
+6. **If the physics is nonlinear**, transform first (take logs, use $1/T$) so the model is linear in its parameters, fit, then transform back. If the physics forces the line through the origin, fit $y = \beta x$.
+
+## Worked examples
+
+<WorkedExample title="Calibrating a thermistor divider">
+A chamber is stepped through $x = 0, 10, \dots, 80$ °C and the divider output is
+$y = 3.38,\ 3.17,\ 2.92,\ 2.71,\ 2.47,\ 2.27,\ 2.03,\ 1.83,\ 1.58$ V. Fit the least-squares line, find $R^2$, and convert a field reading of $2.60$ V to a temperature.
+
+<Solution>
+Sums: $n = 9$, $\sum x_i = 360$, $\sum y_i = 22.36$, $\sum x_i^2 = 20400$, $\sum x_i y_i = 760.0$, so $\bar x = 40$ and $\bar y = 2.48444$.
+$$S_{xx} = 20400 - 9(40)^2 = 6000,\qquad S_{xy} = 760.0 - 9(40)(2.48444) = -134.4.$$
+$$\hat\beta_1 = \frac{-134.4}{6000} = -0.0224\ \text{V/°C},\qquad \hat\beta_0 = 2.48444 + 0.0224(40) = 3.3804\ \text{V}.$$
+The sensor loses 22.4 mV per degree. With $\sum y_i^2 = 58.5638$, $S_{yy} = 58.5638 - 9(2.48444)^2 = 3.01162$ and $SS_R = \hat\beta_1 S_{xy} = 3.01056$, so $SS_E = 0.00106$ and
+$$R^2 = 1 - \frac{0.00106}{3.01162} = 0.99965.$$
+The residuals ($-0.0004, 0.0136, -0.0124, \dots$) wander around zero with no pattern, so a line is adequate over 0 to 80 °C. Inverting the line for a reading of $2.60$ V:
+$$\hat x = \frac{2.60 - 3.3804}{-0.0224} = 34.8\ \text{°C}.$$
+</Solution>
+</WorkedExample>
+
+<WorkedExample title="Ohm's law: a fit forced through the origin (calculus)">
+A source sets currents $i = 1, 2, 3, 4, 5$ mA through a resistor and a meter reads $v = 0.98,\ 2.05,\ 2.96,\ 4.03,\ 5.01$ V. Physics says $v = Ri$ with no offset. Derive the least-squares estimate of $R$ for the model $v = Ri$ and compute it.
+
+<Solution>
+Minimize $L(R) = \sum (v_k - R\,i_k)^2$. One parameter, so one derivative:
+$$L'(R) = -2\sum i_k(v_k - R\,i_k) = 0 \;\Longrightarrow\; \hat R = \frac{\sum i_k v_k}{\sum i_k^2},$$
+and $L''(R) = 2\sum i_k^2 > 0$ confirms a minimum. Here $\sum i_k v_k = 0.98 + 4.10 + 8.88 + 16.12 + 25.05 = 55.13$ and $\sum i_k^2 = 55$, so
+$$\hat R = \frac{55.13\ \text{V·mA}}{55\ \text{mA}^2} = 1.0024\ \text{k}\Omega.$$
+Note this is **not** $\bar v/\bar i = 3.006/3 = 1.0020$ kΩ, and not the slope of the ordinary two-parameter fit ($S_{xy}/S_{xx} = 10.04/10 = 1.004$ kΩ, which also spends a parameter on an intercept of $-0.006$ V). When the physics pins the line through zero, use the one-parameter fit: it uses the constraint as information. In a through-origin fit the residuals no longer need to sum to zero; only $\sum i_k e_k = 0$ survives.
+</Solution>
+</WorkedExample>
+
+<WorkedExample title="Linearizing an NTC thermistor with a log transform">
+An NTC thermistor follows $R(T) = R_0\,e^{B(1/T - 1/T_0)}$ ($T$ in kelvin). Three calibration points give $R = 32.65$ kΩ at 273.15 K, $10.00$ kΩ at 298.15 K and $3.60$ kΩ at 323.15 K. Estimate $B$ by least squares on transformed data.
+
+<Solution>
+Take logs: $\ln R = (\ln R_0 - B/T_0) + B\,(1/T)$, a straight line in $u = 1/T$ with slope $B$. Transformed data (u in 1/K):
+$$u = 0.0036610,\ 0.0033540,\ 0.0030945,\qquad w = \ln R = 3.48584,\ 2.30259,\ 1.28093.$$
+With $\bar u = 0.0033698$ and $\bar w = 2.35645$: $S_{uu} = 1.6081\times10^{-7}$ and $S_{uw} = 6.2577\times10^{-4}$ (keep many digits: these are tiny differences; both $u$ and $\ln R$ fall as $T$ rises, so $S_{uw} > 0$). So
+$$\hat B = \frac{S_{uw}}{S_{uu}} \approx 3891\ \text{K},$$
+close to a typical datasheet "$B_{25/50}$" value. The fit is linear in the **parameters** $(\ln R_0 - B/T_0, B)$, which is all least squares needs. Least squares on $\ln R$ weights relative errors equally, which suits a resistance that spans a decade.
+</Solution>
+</WorkedExample>
+
+<WorkedExample title="Correlation is not the slope">
+For the thermistor data, find $r$ and the slope of the regression of temperature on voltage. Why is it not $1/\hat\beta_1$?
+
+<Solution>
+$$r = \frac{S_{xy}}{\sqrt{S_{xx}S_{yy}}} = \frac{-134.4}{\sqrt{6000 \times 3.01162}} = -0.99982,$$
+and $r^2 = 0.99965 = R^2$ as promised. Regressing $x$ on $y$ gives slope $S_{xy}/S_{yy} = -134.4/3.01162 = -44.627$ °C/V, while $1/\hat\beta_1 = -44.643$ °C/V. The ratio of the two is exactly $r^2$. With $r$ this close to $-1$ the difference is tiny, but for a noisy sensor ($r = -0.8$, say) the "x on y" slope would be 36% flatter. The two regressions minimize different errors (vertical versus horizontal), so they agree only for a perfect fit.
+</Solution>
+</WorkedExample>
+
+<Callout kind="ee" title="Calibration tables, two-point trims and linearization in firmware">
+Almost every analog sensor channel ends in a line: an ADC code becomes engineering units through $y = mx + b$, where $m$ and $b$ come from a least-squares fit at the factory. A cheap "two-point trim" uses only the endpoints; a least-squares fit through many points averages down noise and lets you see nonlinearity in the residuals. Thermistors, RTDs and thermocouples are nonlinear, so engineers either transform (fit $\ln R$ against $1/T$ for the Beta model, or the Steinhart-Hart cubic in $\ln R$) or add a series or parallel resistor to straighten the divider curve over the range of interest, then specify "linearity error" as the largest residual. Ohm's-law fits of $V$ against $I$ are how a four-wire meter, a curve tracer or a battery tester extracts a resistance from noisy points.
+</Callout>
+
+<Callout kind="tip" title="Three checks that catch most hand-computation errors">
+(1) The line must pass through $(\bar x, \bar y)$: plug $\bar x$ in and you must get $\bar y$. (2) The residuals must sum to zero (to rounding) and so must $x_i e_i$; if not, the slope or intercept is wrong. (3) Units: the slope has units of $y$ per unit of $x$, and $R^2$ and $r$ are unitless and unchanged if you convert °C to °F or volts to millivolts. Also, $\hat\beta_1$ and $r$ always have the same sign. To keep arithmetic stable, center the data (subtract $\bar x$) or code equally spaced inputs as $-2, -1, 0, 1, 2$; then $\sum x_i = 0$ and the slope is just $\sum x_i y_i/\sum x_i^2$.
+</Callout>
+
+<Callout kind="warning">
+- Minimizing horizontal or perpendicular distances, or swapping $x$ and $y$: the regression of $x$ on $y$ is a different line, and inverting it does not give the calibration line.
+- Computing $S_{xx}$ as $\sum x_i^2 - \bar x^2$ (missing the factor $n$), or rounding $\bar x$ and $\bar y$ before subtracting, which destroys the small differences in $S_{xy}$.
+- Reading a high $R^2$ as proof that a line is the right model. A curved sensor response over a wide range can give $R^2 = 0.99$ with a clear U-shaped residual pattern.
+- Extrapolating the calibration line beyond the calibrated range, where nonlinearity grows.
+- Reading correlation as causation, or $r = 0$ as "no relationship" (a perfect parabola can have $r = 0$).
+- Dropping the intercept without a physical reason; a through-origin fit with a real offset biases the slope.
+</Callout>
+
+## Further reading
+
+- J. Orloff and J. Bloom, [*Linear Regression*, Reading 25](https://dspace.mit.edu/bitstream/handle/1721.1/153490/18-05-spring-2014/contents/readings/MIT18_05S14_Reading25.pdf), MIT OCW 18.05: least squares by partial derivatives, fitting exponentials by logs, regression to the mean, and why a high $R^2$ can mislead.
+- NIST/SEMATECH e-Handbook, [4.5.2.1 Single-Use Calibration Intervals](https://itl.nist.gov/div898/handbook/pmd/section5/pmd521.htm): inverting a fitted calibration line to turn a new instrument reading into an estimate of the true value.
+- Penn State STAT 501, [Lesson 1: Simple Linear Regression](https://online.stat.psu.edu/stat501/Lesson01): the least-squares criterion, the LINE assumptions, and a list of cautions about $r$ and $R^2$ (curvature, single influential points, causation).

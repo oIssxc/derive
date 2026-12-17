@@ -1,9 +1,157 @@
 ---
 id: probstats.t-chi-square-f
 title: The t, chi-square and F distributions
-status: planned
+status: ready
 prerequisites:
   - probstats.central-limit-theorem
   - probstats.gamma-weibull
-estMinutes: 25
+estMinutes: 50
+description: The three sampling distributions built from normal samples, chi-square for a sample variance, Student t for a mean with unknown sigma and F for a ratio of two variances, and how to read their tables.
+summary:
+  - label: Chi-square with k degrees of freedom
+    tex: 'Q = Z_1^2 + \cdots + Z_k^2 \sim \chi^2_k,\qquad E[Q] = k,\quad \operatorname{Var}(Q) = 2k,\quad M_Q(t) = (1 - 2t)^{-k/2}'
+  - label: Sample variance of a normal sample
+    tex: '\frac{(n - 1)S^2}{\sigma^2} \sim \chi^2_{n-1},\qquad \bar X \text{ and } S^2 \text{ independent}'
+  - label: Student t
+    tex: 'T = \frac{Z}{\sqrt{V/\nu}} \sim t_\nu,\qquad \frac{\bar X - \mu}{S/\sqrt n} \sim t_{n-1}'
+  - label: F distribution
+    tex: 'F = \frac{U_1/d_1}{U_2/d_2} \sim F_{d_1, d_2},\qquad \frac{S_1^2/\sigma_1^2}{S_2^2/\sigma_2^2} \sim F_{n_1 - 1,\, n_2 - 1}'
+  - label: Lower F quantile from an upper table
+    tex: 'F_{p}(d_1, d_2) = \frac{1}{F_{1-p}(d_2, d_1)}\qquad(\text{lower-tail } p)'
+  - label: t and F link
+    tex: 'T \sim t_\nu \;\Rightarrow\; T^2 \sim F_{1, \nu}'
 ---
+
+## The idea: what changes when sigma is estimated
+
+The CLT says a sample mean is about normal with SD $\sigma/\sqrt n$. In practice you almost never know $\sigma$: you estimate it from the same data with the sample standard deviation $S$. That substitution has a price. $S$ itself is random, sometimes too small, sometimes too large, and the three distributions of this lesson describe exactly how statistics built from normal samples behave once that extra randomness is included.
+
+- **Chi-square** describes a sum of squared standard normals, and therefore the **sample variance**: it answers "how far can $S^2$ wander from $\sigma^2$?"
+- **Student t** is a standard normal divided by an independent, estimated SD: it is the distribution of $(\bar X - \mu)/(S/\sqrt n)$. It looks like $Z$ but with heavier tails, because a small $S$ occasionally inflates the ratio.
+- **F** is a ratio of two independent variance estimates: it answers "is one process noisier than another?"
+
+All three come with a **degrees of freedom** parameter: the number of independent squared deviations behind a variance estimate. A sample of $n$ has $n - 1$, because the deviations $X_i - \bar X$ must add to zero, so only $n - 1$ of them are free.
+
+<Definition term="Chi-square distribution">
+If $Z_1, \dots, Z_k$ are independent $N(0, 1)$, then $Q = Z_1^2 + \cdots + Z_k^2$ has the chi-square distribution with $k$ degrees of freedom, $\chi^2_k$. It is the gamma distribution with shape $k/2$ and scale $2$: density $f(q) = \dfrac{q^{k/2 - 1} e^{-q/2}}{2^{k/2}\,\Gamma(k/2)}$ for $q > 0$, mean $k$, variance $2k$. It is right-skewed, and it becomes more symmetric (and, by the CLT, approximately normal) as $k$ grows.
+</Definition>
+
+<Theorem name="Sampling distribution of the sample variance">
+If $X_1, \dots, X_n$ is a random sample from $N(\mu, \sigma^2)$ and $S^2 = \frac{1}{n - 1}\sum (X_i - \bar X)^2$, then
+$$\frac{(n - 1)S^2}{\sigma^2} \sim \chi^2_{n - 1},$$
+and $\bar X$ and $S^2$ are independent. One degree of freedom is spent estimating $\mu$ by $\bar X$. This result needs the population to be normal; it is not rescued by large $n$.
+</Theorem>
+
+<Definition term="Student t distribution">
+If $Z \sim N(0, 1)$ and $V \sim \chi^2_\nu$ are independent, then $T = Z/\sqrt{V/\nu}$ has the t distribution with $\nu$ degrees of freedom. It is symmetric about 0, has variance $\nu/(\nu - 2)$ for $\nu > 2$, and approaches $N(0, 1)$ as $\nu \to \infty$. For a normal sample, taking $Z = (\bar X - \mu)/(\sigma/\sqrt n)$ and $V = (n - 1)S^2/\sigma^2$ makes the unknown $\sigma$ cancel:
+$$T = \frac{\bar X - \mu}{S/\sqrt n} \sim t_{n - 1}.$$
+</Definition>
+
+<Definition term="F distribution">
+If $U_1 \sim \chi^2_{d_1}$ and $U_2 \sim \chi^2_{d_2}$ are independent, then $F = \dfrac{U_1/d_1}{U_2/d_2}$ has the F distribution with $d_1$ numerator and $d_2$ denominator degrees of freedom. For independent normal samples of sizes $n_1, n_2$,
+$$\frac{S_1^2/\sigma_1^2}{S_2^2/\sigma_2^2} \sim F_{n_1 - 1,\, n_2 - 1},$$
+so under $\sigma_1 = \sigma_2$ the plain ratio $S_1^2/S_2^2$ is $F_{n_1 - 1, n_2 - 1}$. Its mean is $d_2/(d_2 - 2)$, close to 1. Swapping the samples inverts the ratio: if $F \sim F_{d_1, d_2}$ then $1/F \sim F_{d_2, d_1}$.
+</Definition>
+
+<KeyIdea>Chi-square measures one variance estimate against the truth, t is a normal divided by an estimated SD, and F compares two variance estimates; each carries the degrees of freedom of the variances inside it.</KeyIdea>
+
+### Reading the tables
+
+Printed tables and software disagree on which tail a subscript means, so always translate to a picture first. In this course every quantile is **lower-tail**: $t_{0.975, 9}$ is the point with 97.5% of the $t_9$ area to its left (software: `tinv(0.975, 9)` = 2.262).
+
+| You need | Picture | Value |
+| --- | --- | --- |
+| two-sided 95% t critical value, $\nu = 9$ | 2.5% in each tail | $t_{0.975,9} = 2.262$ |
+| central 95% of $\chi^2_9$ | 2.5% in each tail, not symmetric | $\chi^2_{0.025,9} = 2.700$, $\chi^2_{0.975,9} = 19.02$ |
+| upper 5% of $F_{10,15}$ | 5% right tail | $F_{0.95}(10, 15) = 2.544$ |
+| lower 2.5% of $F_{10,15}$ | swap the df and invert | $1/F_{0.975}(15, 10) = 0.284$ |
+
+The chi-square and F tables need both tails looked up separately because those distributions are skewed; the t table needs only one because of symmetry. Many F tables list only upper-tail points, which is what the reciprocal rule is for.
+
+## How to solve these
+
+1. **Name the statistic.** One variance against a target: chi-square. A mean with $\sigma$ unknown: t. Two variances: F. A mean with $\sigma$ known: plain $Z$.
+2. **Count degrees of freedom.** $n - 1$ for one sample; $(n_1 - 1, n_2 - 1)$ for an F ratio, numerator first.
+3. **Write the statistic in standard form.** $(n - 1)S^2/\sigma^2$, $(\bar x - \mu)/(s/\sqrt n)$, or $s_1^2/s_2^2$.
+4. **Draw the tail.** Decide which tail (or both) the question is about, convert to a lower-tail probability, and read the table or call `chi2inv`, `tinv`, `finv`.
+5. **Check normality.** t procedures are robust for moderate $n$; chi-square and F procedures for variances are not, so check a normal probability plot.
+
+## Worked examples
+
+<WorkedExample title="Chi-square from squared normals: density, MGF and moments (calculus)">
+Let $Z \sim N(0, 1)$ and $Y = Z^2$. Find the density of $Y$, its MGF, and use the MGF to get the mean and variance of $\chi^2_k$.
+
+<Solution>
+**Density.** For $y > 0$, $F_Y(y) = P(-\sqrt y \le Z \le \sqrt y) = 2\Phi(\sqrt y) - 1$. Differentiate with the chain rule, using $\Phi' = \varphi$:
+$$f_Y(y) = 2\varphi(\sqrt y)\cdot\frac{1}{2\sqrt y} = \frac{1}{\sqrt{2\pi}}\,y^{-1/2}e^{-y/2},\qquad y > 0,$$
+which is the gamma density with shape $\tfrac12$ and scale $2$: that is $\chi^2_1$.
+
+**MGF.** For $t < \tfrac12$,
+$$M_Y(t) = E[e^{tZ^2}] = \int_{-\infty}^{\infty} \frac{1}{\sqrt{2\pi}}\,e^{-(1 - 2t)z^2/2}\,dz = \frac{1}{\sqrt{1 - 2t}},$$
+because the integrand is a normal density with variance $1/(1 - 2t)$ missing its factor $\sqrt{1 - 2t}$.
+
+**Sum of $k$.** MGFs of independent terms multiply, so $Q = Z_1^2 + \cdots + Z_k^2$ has $M_Q(t) = (1 - 2t)^{-k/2}$. Then
+$$M_Q'(t) = k(1 - 2t)^{-k/2 - 1},\quad M_Q^{\prime\prime}(t) = k(k + 2)(1 - 2t)^{-k/2 - 2},$$
+so $E[Q] = k$, $E[Q^2] = k^2 + 2k$ and $\operatorname{Var}(Q) = 2k$. A quick sanity check: $E[Z^2] = 1$, so $k$ terms average to $k$.
+</Solution>
+</WorkedExample>
+
+<WorkedExample title="Is the resistor lot too variable? (chi-square)">
+A resistor process is specified with $\sigma = 2\ \Omega$. Incoming inspection measures $n = 10$ parts and computes $s^2$. Assuming normal values, find $P(S^2 > 7.0\ \Omega^2)$ when the process is on spec, and the value of $s^2$ that is exceeded only 5% of the time (an upper control limit).
+
+<Solution>
+Under the spec, $(n - 1)S^2/\sigma^2 = 9S^2/4 \sim \chi^2_9$. The event $S^2 > 7$ is
+$$\frac{9 \times 7}{4} = 15.75,\qquad P(\chi^2_9 > 15.75) = 1 - \texttt{chi2cdf}(15.75, 9) \approx 0.072.$$
+So a sample variance 75% above the true variance happens about 7% of the time by chance alone: ten parts do not pin down a variance well.
+
+The control limit solves $9c/4 = \chi^2_{0.95, 9} = 16.92$, so $c = 4 \times 16.92/9 \approx 7.52\ \Omega^2$ (an $s$ of about $2.74\ \Omega$). A lot with $s^2 > 7.52$ is flagged.
+</Solution>
+</WorkedExample>
+
+<WorkedExample title="Calibrating a voltage reference (t)">
+Eight independent readings of a nominal $5.000$ V reference give $\bar x = 5.012$ V and $s = 0.015$ V. Is this strong evidence that the reference reads high? Give a 95% confidence interval for its true value.
+
+<Solution>
+$\sigma$ is unknown, so use $T = (\bar X - \mu)/(S/\sqrt n)$ with $\nu = 7$:
+$$t = \frac{5.012 - 5.000}{0.015/\sqrt 8} = \frac{0.012}{0.005303} = 2.263.$$
+The one-sided tail is $P(T_7 > 2.263) = 1 - \texttt{tcdf}(2.263, 7) \approx 0.029$: fairly strong evidence of a high reading. Had we wrongly used $Z$, we would report $1 - \Phi(2.263) \approx 0.012$, overstating the evidence by a factor of more than two.
+
+For the interval, $t_{0.975, 7} = 2.365$, so the half-width is $2.365 \times 0.005303 = 0.0125$ V and the 95% interval is $5.012 \pm 0.0125 = [4.9995, 5.0245]$ V. It just includes 5.000, consistent with the one-sided tail of 0.029 being above 0.025.
+</Solution>
+</WorkedExample>
+
+<WorkedExample title="Comparing jitter of two oscillator suppliers (F)">
+Supplier A: $n_1 = 11$ oscillators, sample jitter variance $s_1^2 = 4.8\ \text{ps}^2$. Supplier B: $n_2 = 16$, $s_2^2 = 2.0\ \text{ps}^2$. Assuming normal jitter, is A more variable than B?
+
+<Solution>
+Under $\sigma_1 = \sigma_2$, $F = S_1^2/S_2^2 \sim F_{10, 15}$. Observed $f = 4.8/2.0 = 2.40$.
+
+- One-sided test at 5%: the critical value is $F_{0.95}(10, 15) = 2.544$. Since $2.40 < 2.544$, the evidence is not quite enough; the tail is $P(F_{10,15} > 2.40) \approx 0.061$.
+- Two-sided bounds at 5%: upper $F_{0.975}(10, 15) = 3.060$, lower $1/F_{0.975}(15, 10) = 0.284$. The ratio $2.40$ lies between them.
+
+A variance ratio of 2.4 sounds large, but with 10 and 15 degrees of freedom variance estimates are noisy: F tests need large samples to detect modest differences.
+</Solution>
+</WorkedExample>
+
+<Callout kind="ee" title="Noise power, ADC calibration and jitter budgets">
+A noise power measurement is a chi-square statistic: averaging $k$ squared samples of zero-mean Gaussian noise gives $\sigma^2 \chi^2_k/k$, so the relative uncertainty of a power estimate is $\sqrt{2/k}$. That is why a spectrum analyzer needs about 200 averages to know a noise floor within 10%, and why radar and CFAR detectors set thresholds from chi-square quantiles. The t distribution sets the confidence interval for any calibration done with a handful of readings (offset of an ADC, a reference voltage), and F tests compare the jitter or noise variance of two suppliers or two board revisions before a component swap.
+</Callout>
+
+<Callout kind="tip" title="Which procedures survive non-normal data">
+The t procedure for a mean leans on the CLT, so it works for moderately non-normal data once $n$ is around 15 to 30. The chi-square and F procedures for variances do **not**: their validity depends on the fourth moment of the population, and with heavy-tailed data a nominal 5% test can reject far more often, however large $n$ is. Two fast table checks: $\chi^2_k/k$ should be near 1 (its mean), and $t_{0.975,\nu}$ should shrink toward 1.960 as $\nu$ grows (2.042 at $\nu = 30$, 1.980 at $\nu = 120$). If your looked-up value breaks either pattern, you read the wrong row or tail.
+</Callout>
+
+<Callout kind="warning">
+- Using $n$ instead of $n - 1$ degrees of freedom for a one-sample $S^2$ or t statistic.
+- Using $z_{0.975} = 1.96$ when $\sigma$ was estimated from a small sample; the t value is larger.
+- Treating the chi-square interval as symmetric: the two chi-square quantiles must be looked up separately.
+- Getting the F degrees of freedom backwards: numerator df first, and they swap when the ratio is inverted.
+- Reading an upper-tail table entry as a lower-tail probability (or the reverse).
+- Using chi-square or F tests on clearly non-normal data.
+</Callout>
+
+## Further reading
+
+- Penn State STAT 414, [Lesson 26: Random functions associated with normal distributions](https://online.stat.psu.edu/stat414/Lesson26.html): chi-square from squared normals, the distribution of $S^2$, the independence of $\bar X$ and $S^2$, and the t distribution with simulations.
+- NIST/SEMATECH e-Handbook, [Chi-square test for the variance](https://itl.nist.gov/div898/handbook/eda/section3/eda358.htm): the test statistic, one- and two-sided critical values, and an example on gear diameters.
+- NIST/SEMATECH e-Handbook, [F-test for equality of two variances](https://itl.nist.gov/div898/handbook/eda/section3/eda359.htm): the variance-ratio test, its tails, and a note on how its notation differs from other tables.

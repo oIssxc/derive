@@ -1,0 +1,356 @@
+topic: probstats.poisson-distribution
+problems:
+  - id: probstats.poisson-distribution.p01
+    difficulty: 1
+    statement: 'The number of particle defects on a wafer after a cleaning step is Poisson with mean $2.5$. Find the probability that a wafer comes out with no defects.'
+    hints:
+      - >-
+        Use the Poisson PMF at $k = 0$.
+      - >-
+        $P(X = 0) = e^{-\lambda}$.
+    steps:
+      - math: 'P(X = 0) = \frac{e^{-2.5}(2.5)^0}{0!} = e^{-2.5}'
+        why: Poisson PMF with $\lambda = 2.5$; $\lambda^0 = 1$ and $0! = 1$.
+      - math: 'e^{-2.5} \approx 0.0821'
+        why: Evaluate. Only about 8% of wafers are defect-free.
+        expr: 'exp(-2.5)'
+    answer: '$\approx 0.0821$'
+    commonMistakes:
+      - >-
+        Writing $P(X = 0) = 0$ because "the mean is 2.5"; the mean is an average, not a guarantee.
+      - >-
+        Computing $1 - e^{-2.5}$, which is the probability of at least one defect.
+    verify:
+      type: value
+      expr: 'poisspmf(0, 2.5)'
+      value: '0.0821'
+      tol: 0.00005
+
+  - id: probstats.poisson-distribution.p02
+    difficulty: 1
+    statement: 'Packets arrive at a network interface as a Poisson process with an average of 4 packets per millisecond. Find the probability that exactly 3 packets arrive in a given millisecond.'
+    hints:
+      - >-
+        The window is 1 ms, so $\lambda = 4$.
+      - >-
+        $P(X = 3) = e^{-4}4^3/3!$.
+    steps:
+      - math: '\frac{4^3}{3!} = \frac{64}{6} \approx 10.667'
+        why: The power and factorial parts of the Poisson PMF.
+        check: {type: value, expr: '4**3/factorial(3)', value: '32/3'}
+      - math: 'P(X = 3) = e^{-4}(10.667) \approx 0.1954'
+        why: Multiply by $e^{-4} \approx 0.01832$.
+        expr: 'poisspmf(3, 4)'
+    answer: '$\approx 0.1954$'
+    commonMistakes:
+      - >-
+        Leaving out the $3!$ in the denominator.
+      - >-
+        Thinking $P(X = 4)$ must be close to 1 because 4 is the mean; even the most likely value has probability under 0.2 here.
+    verify:
+      type: value
+      expr: 'poisspmf(3, 4)'
+      value: '0.1954'
+      tol: 0.00005
+
+  - id: probstats.poisson-distribution.p03
+    difficulty: 1
+    statement: 'A field-deployed inverter fleet has failures occurring as a Poisson process at a rate of 0.6 per 1000 operating hours. Over 5000 operating hours, find the mean and the standard deviation of the number of failures.'
+    hints:
+      - >-
+        Scale the rate to the exposure: $\lambda = \text{rate} \times \text{time}$.
+      - >-
+        For a Poisson count, mean = variance = $\lambda$.
+    steps:
+      - math: '\lambda = 0.6\ \tfrac{\text{failures}}{1000\ \text{h}} \times 5000\ \text{h} = 3'
+        why: In a Poisson process the expected count is proportional to the length of the interval; the hours cancel.
+        check: {type: value, expr: '0.6/1000*5000', value: '3'}
+      - math: '\sigma = \sqrt{3} \approx 1.732'
+        why: The Poisson variance equals the mean, so the standard deviation is its square root.
+        check: {type: value, expr: 'sqrt(3)', value: '1.732', tol: 0.0005}
+    answer: '$E[X] = 3$, $\sigma \approx 1.732$'
+    commonMistakes:
+      - >-
+        Giving $\sigma = 3$; the variance is 3.
+      - >-
+        Forgetting to scale the rate and using $\lambda = 0.6$.
+    verify:
+      type: multi
+      parts:
+        - {type: value, expr: '0.6/1000*5000', value: '3'}
+        - {type: value, expr: 'sqrt(0.6/1000*5000)', value: '1.732', tol: 0.0005}
+
+  - id: probstats.poisson-distribution.p04
+    difficulty: 2
+    statement: 'Single-event upsets in an FPGA''s configuration memory occur as a Poisson process at 0.4 upsets per day. A scrubbing routine runs every 3 days and can repair at most one upset; with two or more, the design may misbehave. Find the probability of at least 2 upsets in a 3-day interval.'
+    hints:
+      - >-
+        $\lambda = 0.4 \times 3 = 1.2$. Use the complement of $\{0, 1\}$.
+      - >-
+        $P(X \ge 2) = 1 - e^{-1.2}(1 + 1.2)$.
+    steps:
+      - math: '\lambda = 0.4 \times 3 = 1.2'
+        why: Rate times exposure.
+        check: {type: value, expr: '0.4*3', value: '1.2'}
+      - math: 'P(X \le 1) = e^{-1.2}(1 + 1.2) \approx 0.6626'
+        why: Poisson PMF at 0 and 1, added.
+        check: {type: value, expr: 'poisscdf(1, 1.2)', value: '0.6626', tol: 0.00005}
+      - math: 'P(X \ge 2) = 1 - 0.6626 = 0.3374'
+        why: Complement rule; fewer terms than summing the infinite upper tail.
+        expr: '1 - poisscdf(1, 1.2)'
+    answer: '$P(X \ge 2) \approx 0.3374$'
+    commonMistakes:
+      - >-
+        Computing $1 - P(X \le 2)$, which drops the $k = 2$ term.
+      - >-
+        Using $\lambda = 0.4$ for a 3-day interval.
+    verify:
+      type: value
+      expr: '1 - poisscdf(1, 1.2)'
+      value: '0.3374'
+      tol: 0.00005
+
+  - id: probstats.poisson-distribution.p05
+    difficulty: 2
+    statement: 'A link has bit error probability $2\times10^{-5}$, with independent errors. A $10^5$-bit block is accepted if it has at most 1 bit error. (a) Approximate $P(X \le 1)$ with the Poisson distribution. (b) Compute it with the exact binomial and compare.'
+    hints:
+      - >-
+        $\lambda = np$ for the Poisson approximation.
+      - >-
+        $P(X \le 1) = e^{-\lambda}(1 + \lambda)$ with $\lambda = 2$.
+    steps:
+      - math: '\lambda = 10^5 \times 2\times10^{-5} = 2'
+        why: Match the means; the Poisson is the limit of $\text{Bin}(n, \lambda/n)$.
+        check: {type: value, expr: '1.0e5*2.0e-5', value: '2'}
+      - math: 'P(X \le 1) \approx e^{-2}(1 + 2) = 3e^{-2} \approx 0.4060'
+        why: Poisson CDF at 1.
+        check: {type: value, expr: 'poisscdf(1, 2)', value: '0.4060', tol: 0.00005}
+      - math: '\text{binomcdf}(1, 10^5, 2\times10^{-5}) \approx 0.4060'
+        why: The exact binomial agrees to about $3\times10^{-6}$; with $p$ this small the approximation is essentially exact.
+        check: {type: value, expr: 'binomcdf(1, 100000, 0.00002)', value: '0.4060', tol: 0.00005}
+    answer: '(a) $\approx 0.4060$; (b) $\approx 0.4060$'
+    commonMistakes:
+      - >-
+        Using $\lambda = p$ or $\lambda = n$ instead of $np$.
+      - >-
+        Computing only $P(X = 1)$ and forgetting the error-free blocks.
+    verify:
+      type: multi
+      parts:
+        - {type: value, expr: 'poisscdf(1, 2)', value: '0.4060', tol: 0.00005}
+        - {type: value, expr: 'binomcdf(1, 100000, 0.00002)', value: '0.4060', tol: 0.00005}
+
+  - id: probstats.poisson-distribution.p06
+    difficulty: 2
+    statement: 'Killer defects land on a wafer at random with density $0.4$ defects/cm². A die works only if it has no killer defect. (a) Find the yield of a die of area $1.5$ cm². (b) What is the largest die area that still gives a yield of at least 80%?'
+    hints:
+      - >-
+        The defect count on a die is Poisson with $\lambda = DA$, and the yield is $P(X = 0) = e^{-DA}$.
+      - >-
+        For (b) solve $e^{-0.4A} \ge 0.8$ by taking logarithms.
+    steps:
+      - math: '\lambda = DA = 0.4 \times 1.5 = 0.6'
+        why: Rate per unit area times area; the cm² units cancel.
+        check: {type: value, expr: '0.4*1.5', value: '0.6'}
+      - math: 'Y = e^{-0.6} \approx 0.5488'
+        why: Poisson probability of zero defects.
+        check: {type: value, expr: 'poisspmf(0, 0.6)', value: '0.5488', tol: 0.00005}
+      - math: 'e^{-0.4A} \ge 0.8 \iff A \le \frac{-\ln 0.8}{0.4} \approx 0.5579\ \text{cm}^2'
+        why: Take natural logs; $-\ln 0.8 > 0$ and the inequality keeps its direction when dividing by $0.4$.
+        check: {type: value, expr: '-log(0.8)/0.4', value: '0.5579', tol: 0.00005}
+    answer: '(a) $\approx 0.5488$; (b) $A \le 0.5579$ cm²'
+    commonMistakes:
+      - >-
+        Using $Y = 1 - DA = 0.4$, a linear approximation that is only good when $DA$ is small.
+      - >-
+        Forgetting that yield depends on $DA$ together; doubling the area has the same effect as doubling the defect density.
+    verify:
+      type: multi
+      parts:
+        - {type: value, expr: 'exp(-0.4*1.5)', value: '0.5488', tol: 0.00005}
+        - {type: value, expr: '-log(0.8)/0.4', value: '0.5579', tol: 0.00005}
+
+  - id: probstats.poisson-distribution.p07
+    difficulty: 2
+    statement: 'A photon-counting detector records on average 25 photons per measurement interval, and the count is Poisson. (a) Find the standard deviation of the count and the signal-to-noise ratio $\mu/\sigma$. (b) Find the probability that an interval records 20 or fewer photons.'
+    hints:
+      - >-
+        Shot noise: the variance of a Poisson count equals its mean.
+      - >-
+        $P(X \le 20) = \text{poisscdf}(20, 25)$.
+    steps:
+      - math: '\sigma = \sqrt{25} = 5,\qquad \text{SNR} = \frac{25}{5} = 5'
+        why: Poisson variance equals the mean, so $\text{SNR} = \sqrt{\lambda}$; to double the SNR you need 4 times the light.
+        check: {type: value, expr: '25/sqrt(25)', value: '5'}
+      - math: 'P(X \le 20) = \sum_{k=0}^{20}\frac{e^{-25}25^k}{k!} \approx 0.1855'
+        why: Poisson CDF, best evaluated with software or a table.
+        check: {type: value, expr: 'poisscdf(20, 25)', value: '0.1855', tol: 0.00005}
+    answer: '(a) $\sigma = 5$, SNR $= 5$; (b) $\approx 0.1855$'
+    commonMistakes:
+      - >-
+        Using $\sigma = 25$, which mixes up the variance and the standard deviation.
+      - >-
+        Computing $P(X < 20)$, which leaves out $k = 20$.
+    verify:
+      type: multi
+      parts:
+        - {type: value, expr: 'sqrt(25)', value: '5'}
+        - {type: value, expr: 'poisscdf(20, 25)', value: '0.1855', tol: 0.00005}
+
+  - id: probstats.poisson-distribution.p08
+    difficulty: 2
+    statement: 'Let $X \sim \text{Poisson}(\lambda)$. Using the series $\sum_{j \ge 0} \lambda^j/j! = e^{\lambda}$, show that $E[X(X-1)] = \lambda^2$ and hence $\operatorname{Var}(X) = \lambda$. Check the first result numerically for $\lambda = 3$.'
+    hints:
+      - >-
+        The terms with $k = 0$ and $k = 1$ are zero, and $\frac{k(k-1)}{k!} = \frac{1}{(k-2)!}$.
+      - >-
+        Substitute $j = k - 2$ and pull out $\lambda^2 e^{-\lambda}$.
+    steps:
+      - math: 'E[X(X-1)] = e^{-\lambda}\sum_{k=2}^\infty \frac{\lambda^k}{(k-2)!} = \lambda^2 e^{-\lambda}\sum_{j=0}^\infty\frac{\lambda^j}{j!} = \lambda^2'
+        why: Cancel $k(k-1)$ against the factorial, reindex, and use the Maclaurin series of $e^{\lambda}$.
+      - math: '\lambda = 3:\quad \sum_{k\ge0}k(k-1)\frac{e^{-3}3^k}{k!} = 9'
+        why: Numerical check of the series identity.
+        check: {type: series-sum, term: 'k*(k - 1)*exp(-3)*3**k/factorial(k)', index: k, start: 0, value: '9'}
+      - math: '\operatorname{Var}(X) = E[X(X-1)] + E[X] - E[X]^2 = \lambda^2 + \lambda - \lambda^2 = \lambda'
+        why: $E[X^2] = E[X(X-1)] + E[X]$, and $E[X] = \lambda$.
+        check: {type: equal, lhs: 'lam**2 + lam - lam**2', rhs: 'lam', vars: [lam], domain: [0.5, 10]}
+    answer: '$E[X(X-1)] = \lambda^2$, $\operatorname{Var}(X) = \lambda$'
+    commonMistakes:
+      - >-
+        Computing $E[X^2]$ directly and then trying to cancel $k^2$ against $k!$, which does not reduce cleanly.
+      - >-
+        Forgetting to add back $E[X]$ when going from $E[X(X-1)]$ to $E[X^2]$.
+    verify:
+      type: multi
+      parts:
+        - {type: series-sum, term: 'k*(k - 1)*exp(-3)*3**k/factorial(k)', index: k, start: 0, value: '9'}
+        - {type: series-sum, term: 'k**2*exp(-3)*3**k/factorial(k)', index: k, start: 0, value: '12'}
+
+  - id: probstats.poisson-distribution.p09
+    difficulty: 3
+    statement: 'The moment generating function of $X \sim \text{Poisson}(\lambda)$ is $M(t) = e^{\lambda(e^t - 1)}$. (a) Find $M^{\prime}(t)$. (b) Find $M^{\prime\prime}(t)$. (c) Use them to show $E[X] = \lambda$ and $\operatorname{Var}(X) = \lambda$.'
+    hints:
+      - >-
+        Chain rule for (a); product rule for (b), since $M^{\prime}(t) = \lambda e^t M(t)$.
+      - >-
+        Set $t = 0$, where $M(0) = 1$.
+    steps:
+      - math: 'M^{\prime}(t) = \lambda e^t e^{\lambda(e^t - 1)}'
+        why: Chain rule; the derivative of the exponent $\lambda(e^t - 1)$ is $\lambda e^t$.
+        check: {type: derivative, var: t, f: 'exp(lam*(exp(t) - 1))', answer: 'lam*exp(t)*exp(lam*(exp(t) - 1))', domain: [-1, 1]}
+      - math: 'M^{\prime\prime}(t) = \left(\lambda e^t + \lambda^2 e^{2t}\right)e^{\lambda(e^t - 1)}'
+        why: Product rule on $\lambda e^t \cdot M(t)$.
+        check: {type: derivative, var: t, f: 'exp(lam*(exp(t) - 1))', order: 2, answer: '(lam*exp(t) + lam**2*exp(2*t))*exp(lam*(exp(t) - 1))', domain: [-1, 1]}
+      - math: 'E[X] = M^{\prime}(0) = \lambda,\qquad E[X^2] = M^{\prime\prime}(0) = \lambda + \lambda^2'
+        why: Moments are derivatives of the MGF at 0.
+        check: {type: equal, lhs: '(lam*exp(0) + lam**2*exp(0))*exp(lam*(exp(0) - 1))', rhs: 'lam + lam**2', vars: [lam], domain: [0.5, 10]}
+      - math: '\operatorname{Var}(X) = \lambda + \lambda^2 - \lambda^2 = \lambda'
+        why: $\operatorname{Var}(X) = E[X^2] - (E[X])^2$.
+        check: {type: equal, lhs: 'lam + lam**2 - lam**2', rhs: 'lam', vars: [lam], domain: [0.5, 10]}
+    answer: '$M^{\prime}(t) = \lambda e^t e^{\lambda(e^t-1)}$, $M^{\prime\prime}(t) = (\lambda e^t + \lambda^2 e^{2t})e^{\lambda(e^t-1)}$, $E[X] = \operatorname{Var}(X) = \lambda$'
+    commonMistakes:
+      - >-
+        Differentiating $e^{\lambda(e^t - 1)}$ as if the exponent were linear in $t$, giving $\lambda e^{\lambda(e^t - 1)}$.
+      - >-
+        Taking $M^{\prime\prime}(0) = \lambda + \lambda^2$ as the variance.
+    verify:
+      type: multi
+      parts:
+        - {type: derivative, var: t, f: 'exp(lam*(exp(t) - 1))', answer: 'lam*exp(t)*exp(lam*(exp(t) - 1))', domain: [-1, 1]}
+        - {type: derivative, var: t, f: 'exp(lam*(exp(t) - 1))', order: 2, answer: '(lam*exp(t) + lam**2*exp(2*t))*exp(lam*(exp(t) - 1))', domain: [-1, 1]}
+        - {type: equal, lhs: 'lam + lam**2 - lam**2', rhs: 'lam', vars: [lam], domain: [0.5, 10]}
+
+  - id: probstats.poisson-distribution.p10
+    difficulty: 3
+    statement: 'Let $X_n \sim \text{Bin}(n, \lambda/n)$. Show that $\displaystyle\lim_{n\to\infty} P(X_n = 2) = \frac{\lambda^2 e^{-\lambda}}{2}$, and evaluate the limit for $\lambda = 1.5$.'
+    hints:
+      - >-
+        Write $P(X_n = 2) = \frac{n(n-1)}{2}\cdot\frac{\lambda^2}{n^2}\cdot\left(1 - \frac{\lambda}{n}\right)^{n-2}$.
+      - >-
+        Use $\lim_{n\to\infty}(1 - \lambda/n)^n = e^{-\lambda}$ and handle $(1 - \lambda/n)^{-2}$ separately.
+    steps:
+      - math: '\frac{n(n-1)}{n^2} \to 1'
+        why: The leading powers of $n$ match; this is why only $\lambda = np$ survives.
+        check: {type: limit, var: n, expr: 'n*(n - 1)/n**2', to: oo, value: '1'}
+      - math: '\left(1 - \frac{\lambda}{n}\right)^{n} \to e^{-\lambda}'
+        why: The standard exponential limit, from $\ln(1 - x) \approx -x$ for small $x$.
+        check: {type: limit, var: n, expr: '(1 - lam/n)**n', to: oo, value: 'exp(-lam)'}
+      - math: 'P(X_n = 2) = \frac{n(n-1)}{n^2}\cdot\frac{\lambda^2}{2}\left(1 - \frac{\lambda}{n}\right)^{n}\left(1 - \frac{\lambda}{n}\right)^{-2} \to \frac{\lambda^2 e^{-\lambda}}{2}'
+        why: Limit of a product of factors that each converge; $(1 - \lambda/n)^{-2} \to 1$.
+        check: {type: limit, var: n, expr: 'binomial(n, 2)*(lam/n)**2*(1 - lam/n)**(n - 2)', to: oo, value: 'lam**2*exp(-lam)/2'}
+      - math: '\lambda = 1.5:\quad \frac{2.25\,e^{-1.5}}{2} \approx 0.2510'
+        why: The Poisson PMF at $k = 2$.
+        check: {type: value, expr: 'poisspmf(2, 1.5)', value: '0.2510', tol: 0.00005}
+    answer: '$\frac{\lambda^2 e^{-\lambda}}{2}$; for $\lambda = 1.5$, $\approx 0.2510$'
+    commonMistakes:
+      - >-
+        Claiming $(1 - \lambda/n)^{n} \to 1$ because the base tends to 1; this is a $1^\infty$ indeterminate form.
+      - >-
+        Keeping $n$ fixed while letting $p \to 0$, which sends every probability except $P(X = 0)$ to 0.
+    verify:
+      type: multi
+      parts:
+        - {type: limit, var: n, expr: 'binomial(n, 2)*(lam/n)**2*(1 - lam/n)**(n - 2)', to: oo, value: 'lam**2*exp(-lam)/2'}
+        - {type: value, expr: 'poisspmf(2, 1.5)', value: '0.2510', tol: 0.00005}
+
+  - id: probstats.poisson-distribution.p11
+    difficulty: 3
+    statement: 'Two sensor clusters send packets to a gateway as independent Poisson processes with rates 70 and 50 packets/s. The gateway drops packets in any 25 ms window that receives more than 5 packets. (a) Find the probability that a given window overflows. (b) Windows do not overlap, so their counts are independent. Find the probability that none of 10 consecutive windows overflows. (c) Find the expected number of overflowing windows per second.'
+    hints:
+      - >-
+        Independent Poisson streams merge into a Poisson stream whose rate is the sum of the rates.
+      - >-
+        $\lambda = 120 \times 0.025 = 3$ per window; overflow is $X > 5$.
+    steps:
+      - math: '\lambda = (70 + 50)\ \text{s}^{-1} \times 0.025\ \text{s} = 3'
+        why: Superposition of independent Poisson processes, then rate times window length.
+        check: {type: value, expr: '(70 + 50)*0.025', value: '3'}
+      - math: 'P(X > 5) = 1 - \text{poisscdf}(5, 3) \approx 1 - 0.9161 = 0.0839'
+        why: Complement of the Poisson CDF; "more than 5" excludes 5 itself.
+        check: {type: value, expr: '1 - poisscdf(5, 3)', value: '0.0839', tol: 0.00005}
+      - math: 'P(\text{no overflow in 10}) = 0.9161^{10} \approx 0.4162'
+        why: Independent increments of a Poisson process, so the window outcomes multiply.
+        check: {type: value, expr: 'poisscdf(5, 3)**10', value: '0.4162', tol: 0.00005}
+      - math: 'E[\text{overflows per s}] = 40 \times 0.0839 \approx 3.357'
+        why: There are $1/0.025 = 40$ windows per second; linearity of expectation over the 40 indicators.
+        check: {type: value, expr: '40*(1 - poisscdf(5, 3))', value: '3.357', tol: 0.0005}
+    answer: '(a) $\approx 0.0839$; (b) $\approx 0.4162$; (c) $\approx 3.357$'
+    commonMistakes:
+      - >-
+        Averaging the two rates instead of adding them.
+      - >-
+        Using $1 - \text{poisscdf}(6, 3)$ for "more than 5", an off-by-one error.
+    verify:
+      type: multi
+      parts:
+        - {type: value, expr: '1 - poisscdf(5, 3)', value: '0.0839', tol: 0.00005}
+        - {type: value, expr: 'poisscdf(5, 3)**10', value: '0.4162', tol: 0.00005}
+        - {type: value, expr: '40*(1 - poisscdf(5, 3))', value: '3.357', tol: 0.0005}
+
+  - id: probstats.poisson-distribution.p12
+    difficulty: 3
+    statement: 'Soft errors in a server''s memory occur as a Poisson process with rate $\lambda$ per hour. During a 2-hour test exactly 6 errors were logged. Show that, given this, the number of errors in the first 30 minutes is $\text{Bin}(6, 1/4)$ whatever $\lambda$ is, and find the probability that exactly 2 of the 6 errors fell in the first 30 minutes.'
+    hints:
+      - >-
+        Split the 2 hours into $[0, 0.5]$ and $(0.5, 2]$. The counts are independent Poissons with means $0.5\lambda$ and $1.5\lambda$.
+      - >-
+        $P(N_1 = 2 \mid N = 6) = P(N_1 = 2)P(N_2 = 4)/P(N = 6)$.
+    steps:
+      - math: 'P(N_1 = 2 \mid N = 6) = \frac{\frac{e^{-0.5\lambda}(0.5\lambda)^2}{2!}\cdot\frac{e^{-1.5\lambda}(1.5\lambda)^4}{4!}}{\frac{e^{-2\lambda}(2\lambda)^6}{6!}}'
+        why: Definition of conditional probability, with independent increments for the two disjoint intervals.
+      - math: '= \frac{6!}{2!\,4!}\left(\frac{0.5}{2}\right)^2\left(\frac{1.5}{2}\right)^4 = \binom62(0.25)^2(0.75)^4'
+        why: The exponentials and the powers of $\lambda$ cancel, so the answer does not depend on $\lambda$.
+        check: {type: equal, lhs: 'exp(-lam/2)*(lam/2)**2/2*exp(-3*lam/2)*(3*lam/2)**4/24/(exp(-2*lam)*(2*lam)**6/720)', rhs: 'binomial(6, 2)*Rational(1, 4)**2*Rational(3, 4)**4', vars: [lam], domain: [0.5, 5]}
+      - math: '= 15 \cdot \frac{1}{16}\cdot\frac{81}{256} = \frac{1215}{4096} \approx 0.2966'
+        why: Evaluate the binomial PMF. Given the total, each error falls in the first quarter of the test with probability $0.5/2$, independently of the others.
+        expr: 'binompmf(2, 6, Rational(1, 4))'
+    answer: '$\frac{1215}{4096} \approx 0.2966$'
+    commonMistakes:
+      - >-
+        Answering with a Poisson probability $P(N_1 = 2)$, which ignores the information that the total was 6.
+      - >-
+        Using $p = 0.5$ (30 minutes out of 1 hour) instead of $0.5/2 = 0.25$ of the 2-hour test.
+    verify:
+      type: value
+      expr: 'binomial(6, 2)*Rational(1, 4)**2*Rational(3, 4)**4'
+      value: '1215/4096'

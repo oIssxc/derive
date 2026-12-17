@@ -1,0 +1,369 @@
+topic: probstats.reliability-engineering
+problems:
+  - id: probstats.reliability-engineering.p01
+    difficulty: 1
+    statement: 'A power MOSFET in its useful-life period has a constant failure rate of 2000 FIT. Find (a) its failure rate per hour, (b) its MTTF, and (c) the probability that it survives 10 000 hours.'
+    hints:
+      - >-
+        1 FIT is one failure per $10^9$ device-hours; a constant failure rate means an exponential lifetime.
+      - >-
+        $\lambda = 2\times 10^{-6}\ \text{h}^{-1}$, $\text{MTTF} = 1/\lambda$, $R(t) = e^{-\lambda t}$.
+    steps:
+      - math: '\lambda = 2000 \times 10^{-9} = 2\times 10^{-6}\ \text{h}^{-1}'
+        why: Convert FIT to failures per hour.
+        check: {type: value, expr: '2000*10**(-9)', value: '2.0e-6'}
+      - math: '\text{MTTF} = \frac{1}{\lambda} = 500\,000\ \text{h}'
+        why: For an exponential lifetime, $\int_0^\infty e^{-\lambda t}\,dt = 1/\lambda$.
+        check: {type: value, expr: '1/(2000*10**(-9))', value: '500000'}
+      - math: 'R(10\,000) = e^{-2\times 10^{-6} \times 10^4} = e^{-0.02} = 0.9802'
+        why: Reliability function of the exponential.
+        check: {type: value, expr: 'exp(-2*10**(-6)*10**4)', value: '0.9802', tol: 0.00005}
+    answer: '(a) $2\times 10^{-6}\ \text{h}^{-1}$, (b) $500\,000$ h, (c) $0.9802$'
+    commonMistakes:
+      - >-
+        Using $10^{-6}$ instead of $10^{-9}$ for FIT, which makes the part a thousand times worse.
+      - >-
+        Computing $R = 1 - \lambda t$ and calling it exact; it is only the small-$\lambda t$ approximation (0.98 here).
+    verify:
+      type: multi
+      parts:
+        - {type: value, expr: '2000*10**(-9)', value: '2.0e-6'}
+        - {type: value, expr: '1/(2000*10**(-9))', value: '500000'}
+        - {type: value, expr: 'exp(-2*10**(-6)*10**4)', value: '0.9802', tol: 0.00005}
+
+  - id: probstats.reliability-engineering.p02
+    difficulty: 1
+    statement: 'Independent components have mission reliabilities $0.99$, $0.98$ and $0.95$. Find the system reliability if they are connected (a) in series and (b) in parallel.'
+    hints:
+      - >-
+        Series: all must work, so multiply reliabilities. Parallel: the system fails only if all fail, so multiply unreliabilities.
+      - >-
+        (b) $1 - (0.01)(0.02)(0.05)$.
+    steps:
+      - math: 'R_s = 0.99 \times 0.98 \times 0.95 = 0.92169'
+        why: Product rule for independent events, all of which must occur.
+        check: {type: value, expr: '0.99*0.98*0.95', value: '0.92169', tol: 0.000005}
+      - math: 'R_p = 1 - (0.01)(0.02)(0.05) = 1 - 0.00001 = 0.99999'
+        why: Complement of "all three fail".
+        check: {type: value, expr: '1 - 0.01*0.02*0.05', value: '0.99999', tol: 0.000005}
+    answer: '(a) $0.92169$, (b) $0.99999$'
+    commonMistakes:
+      - >-
+        Adding reliabilities for a parallel system, which can exceed 1.
+      - >-
+        Thinking a series system is as good as its weakest part; it is worse (0.922 < 0.95).
+    verify:
+      type: multi
+      parts:
+        - {type: value, expr: '0.99*0.98*0.95', value: '0.92169', tol: 0.000005}
+        - {type: value, expr: '1 - 0.01*0.02*0.05', value: '0.99999', tol: 0.000005}
+
+  - id: probstats.reliability-engineering.p03
+    difficulty: 1
+    statement: 'A sensor interface board contains 40 ICs at 5 FIT each, 200 passive parts at 0.5 FIT each and 10 connectors at 20 FIT each. Any part failure fails the board. Find the board failure rate in FIT and its MTTF in hours.'
+    hints:
+      - >-
+        Constant-rate parts in series: failure rates add.
+      - >-
+        Total FIT $= 40(5) + 200(0.5) + 10(20)$; then $\text{MTTF} = 10^9/\text{FIT}$ hours.
+    steps:
+      - math: '\lambda = 40(5) + 200(0.5) + 10(20) = 200 + 100 + 200 = 500\ \text{FIT}'
+        why: For a series system of exponential parts, $R_s = \prod e^{-\lambda_i t} = e^{-(\sum\lambda_i)t}$.
+        check: {type: value, expr: '40*5 + 200*0.5 + 10*20', value: '500'}
+      - math: '\text{MTTF} = \frac{1}{500\times 10^{-9}} = 2\times 10^{6}\ \text{h}'
+        why: Convert FIT to per hour, then take the reciprocal.
+        check: {type: value, expr: '1/(500*10**(-9))', value: '2000000'}
+    answer: '$500$ FIT, $\text{MTTF} = 2\times 10^{6}$ h'
+    commonMistakes:
+      - >-
+        Averaging the part MTTFs instead of adding the failure rates.
+      - >-
+        Forgetting that the 200 small passives together contribute as much as the 40 ICs; count matters.
+    verify:
+      type: multi
+      parts:
+        - {type: value, expr: '40*5 + 200*0.5 + 10*20', value: '500'}
+        - {type: value, expr: '1/(500*10**(-9))', value: '2000000'}
+
+  - id: probstats.reliability-engineering.p04
+    difficulty: 2
+    statement: 'Two identical units with constant failure rate $\lambda$ operate in active parallel. (a) Write $R_s(t)$. (b) Find the MTTF as $\int_0^\infty R_s(t)\,dt$ in terms of $\lambda$. (c) Evaluate it for $\lambda = 10^{-3}\ \text{h}^{-1}$.'
+    hints:
+      - >-
+        $R_s = 1 - (1 - e^{-\lambda t})^2$; expand before integrating.
+      - >-
+        $R_s = 2e^{-\lambda t} - e^{-2\lambda t}$, and $\int_0^\infty e^{-a t}\,dt = 1/a$.
+    steps:
+      - math: 'R_s(t) = 1 - (1 - e^{-\lambda t})^2 = 2e^{-\lambda t} - e^{-2\lambda t}'
+        why: Parallel formula, then expand the square.
+        check: {type: equal, lhs: '1 - (1 - exp(-lam*t))**2', rhs: '2*exp(-lam*t) - exp(-2*lam*t)', vars: [lam, t], domain: [0.1, 3]}
+      - math: '\text{MTTF} = \int_0^\infty \left(2e^{-\lambda t} - e^{-2\lambda t}\right)dt = \frac{2}{\lambda} - \frac{1}{2\lambda} = \frac{3}{2\lambda}'
+        why: MTTF is the area under the reliability curve; integrate each exponential.
+        check: {type: improper, var: t, integrand: '2*exp(-t/1000) - exp(-t/500)', lower: 0, upper: oo, value: '1500'}
+      - math: '\text{MTTF} = \frac{3}{2(10^{-3})} = 1500\ \text{h}'
+        why: Plug in $\lambda$. Redundancy gains only 50% in MTTF over one unit (1000 h).
+        check: {type: value, expr: '3/(2*10**(-3))', value: '1500'}
+    answer: '$\text{MTTF} = \dfrac{3}{2\lambda} = 1500$ h'
+    commonMistakes:
+      - >-
+        Assuming two units in parallel double the MTTF; they do only in cold standby.
+      - >-
+        Computing $1 - (1 - \text{MTTF})^2$: combine reliabilities, not MTTFs.
+    verify:
+      type: multi
+      parts:
+        - {type: equal, lhs: 'Integral(2*exp(-lam*t) - exp(-2*lam*t), (t, 0, oo))', rhs: '3/(2*lam)', vars: [lam], domain: [0.1, 3]}
+        - {type: improper, var: t, integrand: '2*exp(-t/1000) - exp(-t/500)', lower: 0, upper: oo, value: '1500'}
+
+  - id: probstats.reliability-engineering.p05
+    difficulty: 2
+    statement: 'A fan in a power supply has a Weibull lifetime with $R(t) = e^{-(t/\eta)^{\beta}}$, $\beta = 2$, $\eta = 40\,000$ h. (a) Derive the hazard rate $h(t) = -\frac{d}{dt}\ln R(t)$. (b) Evaluate $h$ and $R$ at $t = 20\,000$ h.'
+    hints:
+      - >-
+        $-\ln R(t) = (t/\eta)^2$, so differentiate that.
+      - >-
+        $h(t) = 2t/\eta^2$; at $t = \eta/2$ the cumulative hazard is $0.25$.
+    steps:
+      - math: '-\ln R(t) = \frac{t^2}{\eta^2} \;\Rightarrow\; h(t) = \frac{2t}{\eta^2}'
+        why: Hazard is the derivative of the cumulative hazard $H(t) = -\ln R(t)$.
+        check: {type: derivative, var: t, f: '(t/40000)**2', answer: '2*t/40000**2', domain: [100, 50000]}
+      - math: 'h(20\,000) = \frac{2(20\,000)}{(40\,000)^2} = 2.5\times 10^{-5}\ \text{h}^{-1}'
+        why: An increasing hazard (here 25 000 FIT and growing linearly) signals wear-out.
+        check: {type: value, expr: '2*20000/40000**2', value: '2.5e-5'}
+      - math: 'R(20\,000) = e^{-0.25} = 0.7788'
+        why: $(t/\eta)^2 = 0.5^2 = 0.25$.
+        check: {type: value, expr: 'exp(-(20000/40000)**2)', value: '0.7788', tol: 0.00005}
+    answer: '$h(t) = 2t/\eta^2$; $h(20\,000) = 2.5\times 10^{-5}\ \text{h}^{-1}$, $R(20\,000) = 0.7788$'
+    commonMistakes:
+      - >-
+        Using $h = f(t)$ instead of $f(t)/R(t)$.
+      - >-
+        Treating the Weibull fan as memoryless and quoting a single constant failure rate.
+    verify:
+      type: multi
+      parts:
+        - {type: derivative, var: t, f: '(t/40000)**2', answer: '2*t/40000**2', domain: [100, 50000]}
+        - {type: value, expr: '2*20000/40000**2', value: '2.5e-5'}
+        - {type: value, expr: 'exp(-(20000/40000)**2)', value: '0.7788', tol: 0.00005}
+
+  - id: probstats.reliability-engineering.p06
+    difficulty: 2
+    statement: 'A flight controller uses triple modular redundancy: three identical channels, each with mission reliability $R = 0.95$, and a perfect majority voter, so the system works if at least 2 of 3 channels work. Find the system reliability and compare it with a single channel. For which values of $R$ does TMR help?'
+    hints:
+      - >-
+        The number of working channels is binomial with $n = 3$; add $P(2) + P(3)$.
+      - >-
+        $R_{\text{TMR}} = 3R^2(1 - R) + R^3 = 3R^2 - 2R^3$; TMR helps when $3R^2 - 2R^3 > R$.
+    steps:
+      - math: 'R_{\text{TMR}} = \binom{3}{2}R^2(1 - R) + R^3 = 3R^2 - 2R^3'
+        why: k-out-of-n formula with $k = 2$, $n = 3$.
+        check: {type: equal, lhs: '3*r**2*(1 - r) + r**3', rhs: '3*r**2 - 2*r**3', vars: [r], domain: [0, 1]}
+      - math: '3(0.95)^2 - 2(0.95)^3 = 2.7075 - 1.71475 = 0.99275'
+        why: Plug in $R = 0.95$; unreliability drops from 0.05 to about 0.0073.
+        check: {type: value, expr: '3*0.95**2 - 2*0.95**3', value: '0.99275', tol: 0.000005}
+      - math: '3R^2 - 2R^3 - R = -R(2R - 1)(R - 1) > 0 \iff \tfrac12 < R < 1'
+        why: Factor the difference; TMR helps only when each channel is better than a coin flip.
+        check: {type: equal, lhs: '3*r**2 - 2*r**3 - r', rhs: '-r*(2*r - 1)*(r - 1)', vars: [r], domain: [0, 1]}
+    answer: '$R_{\text{TMR}} = 0.99275$ (vs $0.95$); TMR helps when $R > 0.5$'
+    commonMistakes:
+      - >-
+        Using the parallel formula $1 - (1 - R)^3$, which assumes one working channel is enough.
+      - >-
+        Forgetting the factor $\binom{3}{2} = 3$ for which pair of channels survives.
+    verify:
+      type: value
+      expr: '3*0.95**2 - 2*0.95**3'
+      value: '0.99275'
+      tol: 0.000005
+
+  - id: probstats.reliability-engineering.p07
+    difficulty: 2
+    statement: 'A unit has survived 5000 h. Find the probability it survives another 5000 h if its lifetime is (a) exponential with $\lambda = 10^{-5}\ \text{h}^{-1}$ and (b) Weibull with $\beta = 2$, $\eta = 20\,000$ h. Explain the difference.'
+    hints:
+      - >-
+        $P(T > t + s \mid T > t) = R(t + s)/R(t)$.
+      - >-
+        (b) $\exp\left(-(10\,000/20\,000)^2 + (5000/20\,000)^2\right)$.
+    steps:
+      - math: '\frac{R(10\,000)}{R(5000)} = \frac{e^{-0.1}}{e^{-0.05}} = e^{-0.05} = 0.9512'
+        why: Conditional probability; for the exponential this equals $R(5000)$, the memoryless property.
+        check: {type: value, expr: 'exp(-10**(-5)*10000)/exp(-10**(-5)*5000)', value: '0.9512', tol: 0.00005}
+      - math: '\frac{R(10\,000)}{R(5000)} = e^{-(0.25 - 0.0625)} = e^{-0.1875} = 0.8290'
+        why: Weibull with $\beta = 2$; the used unit is worse than a new one ($R(5000) = e^{-0.0625} = 0.9394$ for a new unit).
+        check: {type: value, expr: 'exp(-(10000/20000)**2)/exp(-(5000/20000)**2)', value: '0.8290', tol: 0.00005}
+    answer: '(a) $0.9512$, (b) $0.8290$; only the constant-hazard part is memoryless, the wear-out part ages'
+    commonMistakes:
+      - >-
+        Computing $R(5000)$ for the Weibull case, ignoring that the unit is already 5000 h old.
+      - >-
+        Computing the unconditional $R(10\,000)$ instead of dividing by $R(5000)$.
+    verify:
+      type: multi
+      parts:
+        - {type: value, expr: 'exp(-10**(-5)*10000)/exp(-10**(-5)*5000)', value: '0.9512', tol: 0.00005}
+        - {type: value, expr: 'exp(-(10000/20000)**2)/exp(-(5000/20000)**2)', value: '0.8290', tol: 0.00005}
+
+  - id: probstats.reliability-engineering.p08
+    difficulty: 2
+    statement: 'Two identical pump controllers have $\lambda = 10^{-4}\ \text{h}^{-1}$. Over a 5000 h mission, find the reliability of (a) active parallel redundancy and (b) cold standby with a perfect switch, using $R(t) = e^{-\lambda t}(1 + \lambda t)$. (c) What are the two MTTFs?'
+    hints:
+      - >-
+        $\lambda t = 0.5$. Active parallel: $2e^{-\lambda t} - e^{-2\lambda t}$.
+      - >-
+        Standby MTTF is the mean of a sum of two exponentials, $2/\lambda$; active parallel gives $3/(2\lambda)$.
+    steps:
+      - math: 'R_a = 2e^{-0.5} - e^{-1} = 0.8452'
+        why: Parallel formula $1 - (1 - e^{-\lambda t})^2$, expanded.
+        check: {type: value, expr: '2*exp(-0.5) - exp(-1)', value: '0.8452', tol: 0.00005}
+      - math: 'R_b = e^{-0.5}(1 + 0.5) = 0.9098'
+        why: Standby lifetime is Erlang with shape 2; survives if at most one failure occurs (Poisson count 0 or 1).
+        check: {type: value, expr: 'exp(-0.5)*(1 + 0.5)', value: '0.9098', tol: 0.00005}
+      - math: '\text{MTTF}_a = \frac{3}{2\lambda} = 15\,000\ \text{h},\qquad \text{MTTF}_b = \frac{2}{\lambda} = 20\,000\ \text{h}'
+        why: Areas under the two reliability curves.
+        check: {type: value, expr: '2/10**(-4)', value: '20000'}
+    answer: '(a) $0.8452$, (b) $0.9098$; (c) $15\,000$ h and $20\,000$ h'
+    commonMistakes:
+      - >-
+        Assuming the idle spare ages like an active one; in cold standby it does not, which is the whole gain.
+      - >-
+        Forgetting that a real switch has its own reliability, which multiplies the standby result.
+    verify:
+      type: multi
+      parts:
+        - {type: value, expr: '2*exp(-0.5) - exp(-1)', value: '0.8452', tol: 0.00005}
+        - {type: value, expr: 'exp(-0.5)*(1 + 0.5)', value: '0.9098', tol: 0.00005}
+        - {type: value, expr: '3/(2*10**(-4))', value: '15000'}
+        - {type: value, expr: '2/10**(-4)', value: '20000'}
+
+  - id: probstats.reliability-engineering.p09
+    difficulty: 3
+    statement: 'In cold standby with a perfect switch, the system lifetime is $T = T_1 + T_2$ with $T_1, T_2$ independent exponential($\lambda$), so $T$ has the gamma density $f(x) = \lambda^2 x e^{-\lambda x}$ for $x > 0$. (a) Derive $R(t) = \int_t^\infty f(x)\,dx$. (b) Evaluate it for $\lambda = 0.002\ \text{h}^{-1}$ and $t = 500$ h. (c) Find the hazard rate $h(t)$ and its limit as $t \to \infty$.'
+    hints:
+      - >-
+        Integrate $\lambda^2 x e^{-\lambda x}$ by parts with $u = x$, $dv = \lambda^2 e^{-\lambda x}dx$.
+      - >-
+        An antiderivative is $-(1 + \lambda x)e^{-\lambda x}$. For (c), $h = f/R$.
+    steps:
+      - math: '\int \lambda^2 x e^{-\lambda x}\,dx = -\lambda x e^{-\lambda x} - e^{-\lambda x} = -(1 + \lambda x)e^{-\lambda x}'
+        why: Integration by parts; check by differentiating.
+        check: {type: derivative, var: x, f: '-(1 + lam*x)*exp(-lam*x)', answer: 'lam**2*x*exp(-lam*x)'}
+      - math: 'R(t) = \Big[-(1 + \lambda x)e^{-\lambda x}\Big]_t^\infty = (1 + \lambda t)e^{-\lambda t}'
+        why: The upper limit gives 0 because the exponential beats the linear factor.
+        check: {type: equal, lhs: 'Integral(lam**2*x*exp(-lam*x), (x, t, oo))', rhs: '(1 + lam*t)*exp(-lam*t)', vars: [lam, t], domain: [0.1, 3]}
+      - math: 'R(500) = (1 + 1)e^{-1} = 0.7358'
+        why: $\lambda t = 0.002 \times 500 = 1$.
+        check: {type: improper, var: x, integrand: '0.002**2*x*exp(-0.002*x)', lower: 500, upper: oo, value: '2*exp(-1)'}
+      - math: 'h(t) = \frac{\lambda^2 t e^{-\lambda t}}{(1 + \lambda t)e^{-\lambda t}} = \frac{\lambda^2 t}{1 + \lambda t} \to \lambda'
+        why: The hazard starts at 0 (two failures are needed) and rises toward $\lambda$, once the spare is likely in use.
+        check: {type: limit, var: t, expr: 'lam**2*t/(1 + lam*t)', to: oo, value: 'lam'}
+    answer: '(a) $R(t) = (1 + \lambda t)e^{-\lambda t}$; (b) $0.7358$; (c) $h(t) = \dfrac{\lambda^2 t}{1 + \lambda t} \to \lambda$'
+    commonMistakes:
+      - >-
+        Using $e^{-2\lambda t}$ (that is a series system of two units, the opposite of standby).
+      - >-
+        Dropping the $e^{-\lambda x}$ term from the by-parts boundary, giving $R(t) = \lambda t e^{-\lambda t}$, which is 0 at $t = 0$.
+    verify:
+      type: multi
+      parts:
+        - {type: equal, lhs: 'Integral(lam**2*x*exp(-lam*x), (x, t, oo))', rhs: '(1 + lam*t)*exp(-lam*t)', vars: [lam, t], domain: [0.1, 3]}
+        - {type: value, expr: '(1 + 0.002*500)*exp(-0.002*500)', value: '0.7358', tol: 0.00005}
+        - {type: limit, var: t, expr: 'lam**2*t/(1 + lam*t)', to: oo, value: 'lam'}
+
+  - id: probstats.reliability-engineering.p10
+    difficulty: 3
+    statement: 'A telemetry node has, in series: a microcontroller with one-year reliability $0.99$; a power stage of two identical regulators in parallel, each $0.90$ reliable; a radio with reliability $0.99$; and a temperature measurement made by three sensors with 2-out-of-3 voting, each $0.90$ reliable. All failures are independent. Find the one-year node reliability, and identify which block to improve first.'
+    hints:
+      - >-
+        Reduce each redundant group to one equivalent block, then multiply the series chain.
+      - >-
+        Regulators: $1 - 0.1^2$. Sensors: $3(0.9)^2 - 2(0.9)^3$.
+    steps:
+      - math: 'R_{\text{reg}} = 1 - (1 - 0.90)^2 = 0.99'
+        why: Parallel pair.
+        check: {type: value, expr: '1 - (1 - 0.9)**2', value: '0.99', tol: 0.000001}
+      - math: 'R_{\text{sens}} = 3(0.9)^2 - 2(0.9)^3 = 0.972'
+        why: 2-out-of-3 (k-of-n) formula.
+        check: {type: value, expr: '3*0.9**2 - 2*0.9**3', value: '0.972', tol: 0.000001}
+      - math: 'R_{\text{node}} = 0.99 \times 0.99 \times 0.99 \times 0.972 = 0.9431'
+        why: Series chain of four independent blocks.
+        check: {type: value, expr: '0.99*(1 - 0.1**2)*0.99*(3*0.9**2 - 2*0.9**3)', value: '0.9431', tol: 0.00005}
+      - math: '1 - R_{\text{sens}} = 0.028 \text{ vs } 0.01 \text{ for each other block}'
+        why: The block with the largest unreliability dominates a series system; the sensor group contributes most, so improve the sensors first.
+        check: {type: value, expr: '1 - (3*0.9**2 - 2*0.9**3)', value: '0.028', tol: 0.000001}
+    answer: '$R_{\text{node}} \approx 0.9431$; the 2-of-3 sensor block (unreliability $0.028$) should be improved first'
+    commonMistakes:
+      - >-
+        Treating the 2-of-3 sensors as a parallel group, giving $1 - 0.1^3 = 0.999$.
+      - >-
+        Adding unreliabilities exactly instead of multiplying reliabilities (a fair approximation only when all are small).
+    verify:
+      type: value
+      expr: '0.99*(1 - 0.1**2)*0.99*(3*0.9**2 - 2*0.9**3)'
+      value: '0.9431'
+      tol: 0.00005
+
+  - id: probstats.reliability-engineering.p11
+    difficulty: 3
+    statement: 'A data-logger power module has $\lambda = 2\times 10^{-4}\ \text{h}^{-1}$. Identical modules are placed in active parallel. What is the smallest number of modules $n$ that gives system reliability at least $0.999$ over a 1000 h mission? Give the reliability achieved with that $n$.'
+    hints:
+      - >-
+        Require $1 - Q^n \ge 0.999$ with $Q = 1 - e^{-\lambda t}$, i.e. $Q^n \le 0.001$.
+      - >-
+        Take logs: $n \ge \ln(0.001)/\ln Q$; dividing by the negative $\ln Q$ flips the inequality.
+    steps:
+      - math: 'R = e^{-0.2} = 0.8187,\qquad Q = 1 - R = 0.1813'
+        why: Single-module reliability and unreliability at $\lambda t = 0.2$.
+        check: {type: value, expr: '1 - exp(-0.2)', value: '0.1813', tol: 0.00005}
+      - math: 'Q^n \le 0.001 \iff n \ge \frac{\ln 0.001}{\ln 0.1813} = 4.045'
+        why: Logs of numbers below 1 are negative, so the inequality reverses when dividing.
+        check: {type: value, expr: 'log(0.001)/log(1 - exp(-0.2))', value: '4.045', tol: 0.0005}
+      - math: 'n = 5'
+        why: Round up; check that $n = 4$ fails, $1 - 0.1813^4 = 0.99892 < 0.999$.
+        check: {type: value, expr: '1 - (1 - exp(-0.2))**4', value: '0.99892', tol: 0.000005}
+      - math: 'R_s = 1 - 0.1813^5 = 0.99980'
+        why: Reliability actually achieved with five modules.
+        check: {type: value, expr: '1 - (1 - exp(-0.2))**5', value: '0.99980', tol: 0.000005}
+    answer: '$n = 5$ modules, $R_s \approx 0.99980$'
+    commonMistakes:
+      - >-
+        Rounding 4.045 down to 4; four modules give only 0.99892.
+      - >-
+        Forgetting to flip the inequality when dividing by $\ln Q < 0$.
+    verify:
+      type: multi
+      parts:
+        - {type: value, expr: 'ceiling(log(0.001)/log(1 - exp(-0.2)))', value: '5'}
+        - {type: value, expr: '1 - (1 - exp(-0.2))**5', value: '0.99980', tol: 0.000005}
+
+  - id: probstats.reliability-engineering.p12
+    difficulty: 3
+    statement: 'A triple-modular-redundant (2-out-of-3) controller uses channels with constant failure rate $\lambda$. (a) Find the system MTTF as $\int_0^\infty R_s(t)\,dt$ and compare it with one channel. (b) For $\lambda = 10^{-4}\ \text{h}^{-1}$, evaluate both MTTFs. (c) Find the mission time $t^*$ at which TMR and a single channel are equally reliable.'
+    hints:
+      - >-
+        $R_s(t) = 3e^{-2\lambda t} - 2e^{-3\lambda t}$, from $3R^2 - 2R^3$ with $R = e^{-\lambda t}$.
+      - >-
+        (c) $3R^2 - 2R^3 = R$ with $0 < R < 1$ gives $R = 1/2$, so $\lambda t^* = \ln 2$.
+    steps:
+      - math: 'R_s(t) = 3e^{-2\lambda t} - 2e^{-3\lambda t}'
+        why: 2-of-3 formula with each channel exponential.
+      - math: '\text{MTTF}_{\text{TMR}} = \frac{3}{2\lambda} - \frac{2}{3\lambda} = \frac{5}{6\lambda}'
+        why: MTTF is the area under $R_s$; integrate each exponential term.
+        check: {type: equal, lhs: 'Integral(3*exp(-2*lam*t) - 2*exp(-3*lam*t), (t, 0, oo))', rhs: '5/(6*lam)', vars: [lam], domain: [0.1, 3]}
+      - math: '\frac{5}{6(10^{-4})} = 8333\ \text{h} \;<\; \frac{1}{10^{-4}} = 10\,000\ \text{h}'
+        why: TMR has a **shorter** MTTF than one channel, despite being more reliable early.
+        check: {type: improper, var: t, integrand: '3*exp(-2*t/10000) - 2*exp(-3*t/10000)', lower: 0, upper: oo, value: '25000/3'}
+      - math: 'e^{-\lambda t^*} = \tfrac12 \;\Rightarrow\; t^* = \frac{\ln 2}{\lambda} = 6931\ \text{h}'
+        why: Crossover where $R = 1/2$; for shorter missions TMR is better, for longer ones worse.
+        check: {type: value, expr: 'log(2)/10**(-4)', value: '6931', tol: 0.5}
+    answer: '(a) $\text{MTTF} = \dfrac{5}{6\lambda}$ (less than $1/\lambda$); (b) $8333$ h vs $10\,000$ h; (c) $t^* = \ln 2/\lambda \approx 6931$ h'
+    commonMistakes:
+      - >-
+        Assuming more reliable at every time means a longer MTTF; the TMR curve falls faster in the tail.
+      - >-
+        Integrating $3R^2 - 2R^3$ with $R$ treated as a constant instead of $e^{-\lambda t}$.
+    verify:
+      type: multi
+      parts:
+        - {type: equal, lhs: 'Integral(3*exp(-2*lam*t) - 2*exp(-3*lam*t), (t, 0, oo))', rhs: '5/(6*lam)', vars: [lam], domain: [0.1, 3]}
+        - {type: value, expr: '5/(6*10**(-4))', value: '8333', tol: 0.5}
+        - {type: value, expr: 'log(2)/10**(-4)', value: '6931', tol: 0.5}

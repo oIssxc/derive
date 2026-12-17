@@ -1,9 +1,158 @@
 ---
 id: probstats.sampling-distributions
 title: Random samples and sampling distributions
-status: planned
+status: ready
 prerequisites:
   - probstats.descriptive-statistics
   - probstats.linear-combinations
-estMinutes: 25
+estMinutes: 45
+description: Treat a statistic computed from a random sample as a random variable, and find the mean and standard error of the sample mean and of a sample proportion.
+flags: [important-ee]
+summary:
+  - label: Random sample
+    tex: 'X_1, \dots, X_n \text{ independent, each with mean } \mu \text{ and variance } \sigma^2'
+  - label: Mean and variance of the sample mean
+    tex: 'E[\bar{X}] = \mu,\qquad \operatorname{Var}(\bar{X}) = \frac{\sigma^2}{n}'
+  - label: Standard error of the mean
+    tex: '\sigma_{\bar{X}} = \frac{\sigma}{\sqrt{n}}'
+  - label: Normal population
+    tex: 'X_i \sim N(\mu, \sigma^2) \;\Rightarrow\; \bar{X} \sim N\!\left(\mu, \tfrac{\sigma^2}{n}\right)\ \text{exactly}'
+  - label: Sample proportion
+    tex: '\hat{P} = \frac{X}{n},\ X \sim \text{Bin}(n, p):\quad E[\hat{P}] = p,\qquad \sigma_{\hat{P}} = \sqrt{\frac{p(1 - p)}{n}}'
+  - label: Difference of independent sample means
+    tex: '\bar{X}_1 - \bar{X}_2:\quad \text{mean } \mu_1 - \mu_2,\quad \text{variance } \frac{\sigma_1^2}{n_1} + \frac{\sigma_2^2}{n_2}'
 ---
+
+## The idea: a statistic is a random variable
+
+Measure ten resistors from a reel and average them: you get one number, say $\bar{x} = 1002.3\ \Omega$. Grab another ten from the same reel and you get a different number. The sample mean is not a fixed property of the reel; it depends on which parts you happened to pick. Before you draw the sample, the mean you are going to get is a **random variable** $\bar{X}$, and like any random variable it has a distribution, a mean and a standard deviation.
+
+That distribution is the **sampling distribution** of the statistic. It answers the question every measurement raises: if I repeated this whole experiment many times, how much would my answer move around? Two facts carry most of the course from here on:
+
+- $\bar{X}$ is centred on the true mean $\mu$: averaging does not bias anything.
+- Its spread is $\sigma/\sqrt{n}$: averaging $n$ readings shrinks the scatter by a factor $\sqrt{n}$, so four times as many readings halve the error.
+
+<CltSimulator population="uniform" />
+
+Start with the flat (uniform) population and sample size $n = 1$: the histogram of "means" is just the population itself, flat. Raise $n$ to 4, then 16, then 64 and redraw. The histogram stays centred on the same value, and it narrows; each fourfold increase in $n$ halves its width. (It also turns bell-shaped, which is the subject of the next lesson but one, the central limit theorem.)
+
+<Definition term="Random sample and statistic">
+Random variables $X_1, \dots, X_n$ form a **random sample** of size $n$ from a population if they are independent and each has the population's distribution (mean $\mu$, variance $\sigma^2$). Sampling with replacement, or from a population much larger than $n$ (a rule of thumb is $n < 0.05N$), gives a random sample.
+
+A **statistic** is any function of the sample, such as $\bar{X} = \frac1n\sum X_i$, $S^2$, the median or $\max X_i$. Its probability distribution is its **sampling distribution**, and its standard deviation is its **standard error**.
+</Definition>
+
+Notice the capital letters. $\bar{X}$ is the random variable (before sampling); $\bar{x}$ is the number you computed from the data you actually got.
+
+<Theorem name="Mean and variance of the sample mean">
+If $X_1, \dots, X_n$ is a random sample from a population with mean $\mu$ and variance $\sigma^2$, then
+$$E[\bar{X}] = \mu,\qquad \operatorname{Var}(\bar{X}) = \frac{\sigma^2}{n},\qquad \sigma_{\bar{X}} = \frac{\sigma}{\sqrt{n}}.$$
+If the population is normal, $\bar{X}$ is exactly $N(\mu, \sigma^2/n)$ for every $n$.
+</Theorem>
+
+**Proof.** $\bar{X} = \sum \frac1n X_i$ is a linear combination with all weights $\frac1n$. By linearity of expectation, $E[\bar{X}] = \sum \frac1n \mu = \mu$. Because the $X_i$ are independent, variances add with squared weights:
+$$\operatorname{Var}(\bar{X}) = \sum_{i=1}^{n} \frac{1}{n^2}\sigma^2 = n \cdot \frac{\sigma^2}{n^2} = \frac{\sigma^2}{n}.$$
+A linear combination of independent normal variables is normal, which gives the last statement. Independence is used only in the variance step: with correlated readings (drift, a shared reference) the variance does not shrink like $1/n$.
+
+<Theorem name="Sampling distribution of a proportion">
+Let $X$ count the "successes" (defective parts, lost packets, bit errors) in a random sample of size $n$ when each item succeeds with probability $p$. Then $X \sim \text{Bin}(n, p)$, and the **sample proportion** $\hat{P} = X/n$ has
+$$P\!\left(\hat{P} = \tfrac{k}{n}\right) = \binom{n}{k}p^k(1 - p)^{n - k},\qquad E[\hat{P}] = p,\qquad \sigma_{\hat{P}} = \sqrt{\frac{p(1 - p)}{n}}.$$
+</Theorem>
+
+This is the sample-mean theorem again: $\hat{P}$ is the average of $n$ indicator (0 or 1) variables, each with mean $p$ and variance $p(1 - p)$.
+
+<KeyIdea>A statistic computed from a random sample is itself a random variable; the sample mean is centred on $\mu$ with standard error $\sigma/\sqrt{n}$, so precision improves only with the square root of the effort.</KeyIdea>
+
+## How to solve these
+
+1. **Name the population**: its mean $\mu$ and SD $\sigma$ (or $p$ for a yes/no attribute). If only a density is given, find $\mu$ and $\sigma^2$ by integration first.
+2. **Name the statistic** and its sample size: $\bar{X}$ with $n$, a total $T = \sum X_i$ (mean $n\mu$, variance $n\sigma^2$), or $\hat{P}$.
+3. **Write its mean and standard error**: $\mu$ and $\sigma/\sqrt{n}$, or $p$ and $\sqrt{p(1 - p)/n}$.
+4. **Find the shape**: exactly normal if the population is normal; exactly binomial (scaled) for $\hat{P}$.
+5. **Standardize with the standard error, not $\sigma$**: $z = (\bar{x} - \mu)/(\sigma/\sqrt{n})$.
+6. **For a target precision**, solve $\sigma/\sqrt{n} \le$ target for $n$ and round up.
+
+## Worked examples
+
+<WorkedExample title="A tiny population where you can list every sample">
+A population consists of three equally likely values $1, 2, 6$ (say, the number of retries a link needs). Draw a random sample of size $n = 2$ with replacement. List the sampling distribution of $\bar{X}$ and check the theorem.
+
+<Solution>
+**Population:** $\mu = (1 + 2 + 6)/3 = 3$ and $\sigma^2 = \frac{(1 - 3)^2 + (2 - 3)^2 + (6 - 3)^2}{3} = \frac{14}{3}$.
+
+**All 9 equally likely ordered samples** and their means:
+
+| Sample | (1,1) | (1,2) (2,1) | (2,2) | (1,6) (6,1) | (2,6) (6,2) | (6,6) |
+| --- | --- | --- | --- | --- | --- | --- |
+| $\bar{x}$ | 1 | 1.5 | 2 | 3.5 | 4 | 6 |
+| Probability | 1/9 | 2/9 | 1/9 | 2/9 | 2/9 | 1/9 |
+
+**Mean of $\bar{X}$:** $\frac{1 + 2(1.5) + 2 + 2(3.5) + 2(4) + 6}{9} = \frac{27}{9} = 3 = \mu$.
+
+**Variance of $\bar{X}$:** $E[\bar{X}^2] = \frac{1 + 2(2.25) + 4 + 2(12.25) + 2(16) + 36}{9} = \frac{102}{9}$, so $\operatorname{Var}(\bar{X}) = \frac{102}{9} - 9 = \frac{21}{9} = \frac73 = \frac{14/3}{2} = \frac{\sigma^2}{n}$.
+
+The theorem holds exactly, and the sampling distribution of $\bar{X}$ is already less spread out than the population: its values crowd toward the middle.
+</Solution>
+</WorkedExample>
+
+<WorkedExample title="Packet arrival times: a uniform population, by calculus">
+Within a 10 ms frame, a packet's arrival time $X$ is uniform on $[0, 10]$ ms, density $f(x) = \frac{1}{10}$. A monitor averages the arrival times of $n = 25$ independent packets. Find the mean and standard error of $\bar{X}$, and compare with a single packet.
+
+<Solution>
+**Population moments by integration.**
+$$\mu = \int_0^{10} x \cdot \tfrac{1}{10}\,dx = \frac{1}{10}\cdot\frac{100}{2} = 5\ \text{ms},\qquad E[X^2] = \int_0^{10} x^2 \cdot \tfrac{1}{10}\,dx = \frac{1000}{30} = \frac{100}{3},$$
+so $\sigma^2 = \frac{100}{3} - 25 = \frac{100}{12}$ and $\sigma = \frac{10}{\sqrt{12}} = 2.887$ ms. (This is the familiar $(b - a)^2/12$.)
+
+**Sample mean.** $E[\bar{X}] = 5$ ms and
+$$\sigma_{\bar{X}} = \frac{\sigma}{\sqrt{25}} = \frac{2.887}{5} = 0.577\ \text{ms}.$$
+One packet can land anywhere in the 10 ms frame with SD 2.9 ms; the average of 25 lands within about a millisecond of the centre. This is what the widget shows for the uniform population at $n = 25$.
+</Solution>
+</WorkedExample>
+
+<WorkedExample title="Resistor lot: one part versus the average of four">
+Resistors from a lot are normally distributed with $\mu = 1000\ \Omega$ and $\sigma = 10\ \Omega$. Find the probability that (a) one resistor exceeds $1010\ \Omega$; (b) the mean of a sample of four exceeds $1010\ \Omega$; (c) the sample size needed for a standard error of at most $2\ \Omega$.
+
+<Solution>
+**(a)** $z = (1010 - 1000)/10 = 1$, so $P(X > 1010) = 1 - \Phi(1) = 0.1587$.
+
+**(b)** With a normal population, $\bar{X} \sim N(1000, 10^2/4)$ exactly, so $\sigma_{\bar{X}} = 10/\sqrt4 = 5\ \Omega$ and
+$$P(\bar{X} > 1010) = 1 - \Phi\!\left(\frac{1010 - 1000}{5}\right) = 1 - \Phi(2) = 0.0228.$$
+A single high part is common (about 1 in 6); a high average of four is rare (about 1 in 44). If the four-part average does come out above $1010\ \Omega$, the lot mean has probably shifted.
+
+**(c)** $10/\sqrt{n} \le 2$ means $\sqrt{n} \ge 5$, so $n \ge 25$.
+</Solution>
+</WorkedExample>
+
+<WorkedExample title="Defect rate: the sampling distribution of a proportion">
+A process makes 5% defective chips. An inspector tests $n = 200$ chips and computes the sample proportion $\hat{P}$. Find $E[\hat{P}]$, the standard error, and the exact probability that the inspector sees $\hat{P} \ge 0.08$.
+
+<Solution>
+$E[\hat{P}] = p = 0.05$, and
+$$\sigma_{\hat{P}} = \sqrt{\frac{0.05(0.95)}{200}} = \sqrt{0.0002375} = 0.0154.$$
+The event $\hat{P} \ge 0.08$ is $X \ge 16$ defectives, where $X \sim \text{Bin}(200, 0.05)$:
+$$P(X \ge 16) = 1 - P(X \le 15) = 0.0444.$$
+So even with nothing wrong, about 4.4% of inspections show 8% or more defective, about two standard errors above the true rate. A sample proportion is noisy; judging a process on one sample needs this kind of calculation.
+</Solution>
+</WorkedExample>
+
+<Callout kind="ee" title="Averaging to beat noise, and where it stops working">
+Every digital oscilloscope has an averaging mode, and every precision ADC datasheet quotes noise that drops with oversampling. Both are this lesson: averaging $n$ independent noisy samples of a steady signal cuts the RMS noise by $\sqrt{n}$, so 16 averages buy a factor of 4 (12 dB) and about 2 extra effective bits. The catch is independence. Flicker ($1/f$) noise, slow thermal drift and interference locked to the sample clock are correlated from sample to sample, and they do not average down, which is why the improvement curve flattens after a few hundred averages on a real bench. Yield engineers use the proportion version: the standard error $\sqrt{p(1 - p)/n}$ says how many parts must be tested before a measured defect rate means anything.
+</Callout>
+
+<Callout kind="tip" title="The square-root law and the finite-population check">
+To halve a standard error you need four times the data, and to gain one more significant digit you need a hundred times. Use this to decide quickly whether a precision target is affordable. Also, $\sigma_{\hat{P}} = \sqrt{p(1 - p)/n}$ is largest at $p = \tfrac12$, so $\frac{1}{2\sqrt{n}}$ is a safe worst-case standard error for any proportion. If you sample without replacement more than about 5% of a finite lot of size $N$, multiply the variance by the finite population correction $\frac{N - n}{N - 1}$; testing every part ($n = N$) correctly gives zero sampling error.
+</Callout>
+
+<Callout kind="warning">
+- Standardizing a sample mean with $\sigma$ instead of $\sigma/\sqrt{n}$.
+- Writing $\operatorname{Var}(\bar{X}) = \sigma^2/\sqrt{n}$ or $\sigma/n$; the variance divides by $n$, the standard deviation by $\sqrt{n}$.
+- Confusing the population SD $\sigma$, the sample SD $s$ (spread of the data) and the standard error $\sigma/\sqrt{n}$ (spread of the statistic).
+- Assuming $\bar{X}$ is normal for a small sample from a skewed population; it is exact only for a normal population.
+- Forgetting that $1/n$ shrinkage needs independent readings; correlated noise does not average away.
+</Callout>
+
+## Further reading
+
+- Penn State STAT 500, [Lesson 4: Sampling Distributions](https://online.stat.psu.edu/stat500/Lesson04): small populations where every sample is listed, standard errors of the mean and of a proportion, and the conditions for normal approximations.
+- OpenStax, [Introductory Statistics 2e, Chapter 7: The Central Limit Theorem](https://openstax.org/books/introductory-statistics-2e/pages/7-introduction): the sampling distribution of the mean and of sums, with many applied exercises.
+- J. Orloff and J. Bloom, MIT OCW 18.05, [Reading 6c: Central limit theorem and the law of large numbers](https://dspace.mit.edu/bitstream/handle/1721.1/153490/18-05-spring-2014/contents/readings/MIT18_05S14_Reading6c.pdf): the sample mean as a random variable and why its variance is $\sigma^2/n$.

@@ -1,8 +1,117 @@
 ---
 id: probstats.hypergeometric
 title: The hypergeometric distribution and sampling without replacement
-status: planned
+status: ready
 prerequisites:
   - probstats.binomial-distribution
-estMinutes: 25
+estMinutes: 40
+description: Count defectives in a sample drawn without replacement from a finite lot, derive the mean and the variance with its finite population correction, and decide when the binomial is a good enough approximation.
+summary:
+  - label: Hypergeometric PMF
+    tex: 'P(X = k) = \frac{\binom{K}{k}\binom{N-K}{n-k}}{\binom{N}{n}},\quad \max(0, n-N+K) \le k \le \min(n, K)'
+  - label: Mean
+    tex: 'E[X] = n\frac{K}{N} = np,\qquad p = \frac{K}{N}'
+  - label: Variance
+    tex: '\operatorname{Var}(X) = np(1-p)\,\frac{N-n}{N-1}'
+  - label: Finite population correction
+    tex: '\text{FPC} = \frac{N-n}{N-1} \approx 1 - \frac{n}{N}'
+  - label: Binomial approximation
+    tex: '\text{Hyp}(N, K, n) \approx \text{Bin}(n, K/N)\ \text{ when } n/N \lesssim 0.1'
+  - label: Accept on zero defectives
+    tex: 'P(\text{accept}) = \frac{\binom{N-K}{n}}{\binom{N}{n}}'
 ---
+
+## The idea: drawing from a finite lot
+
+A reel of 25 boards comes in, and 3 of them are bad. You pull 5 boards to test. You test each board once and do not put it back. Because of that, every draw changes what is left: after one bad board comes out, only 2 bad ones remain among 24. The draws are **not independent**, and the probability of a defective changes from draw to draw. The binomial needs independent trials with a fixed $p$, so it does not fit exactly. The right model is the hypergeometric.
+
+You don't need sequences at all. Count subsets instead. All $\binom{N}{n}$ samples of size $n$ are equally likely. A sample with exactly $k$ defectives picks $k$ of the $K$ defectives and $n - k$ of the $N - K$ good units.
+
+<DiscreteDistribution family="hypergeometric" />
+
+Make the lot size $N$ in the widget large while holding $K/N$ and $n$ fixed, and the bars settle onto the binomial $\text{Bin}(n, K/N)$. Make $n$ a large fraction of $N$, and the hypergeometric becomes visibly narrower than the binomial: a sample that is most of the lot leaves less room for chance.
+
+<Definition term="Hypergeometric random variable">
+A lot has $N$ units, $K$ of which are "successes" (defective, say). A sample of $n$ units is drawn without replacement, every subset of size $n$ equally likely. The number of successes $X$ in the sample is hypergeometric, $X \sim \text{Hyp}(N, K, n)$:
+$$P(X = k) = \frac{\binom{K}{k}\binom{N-K}{n-k}}{\binom{N}{n}}, \qquad \max(0,\ n - N + K) \le k \le \min(n, K).$$
+</Definition>
+
+The range limits are common sense. You cannot draw more defectives than there are ($k \le K$) or than the sample holds ($k \le n$). If the sample is bigger than the number of good units, some defectives are forced in ($k \ge n - (N - K)$).
+
+<Theorem name="Mean and variance of the hypergeometric">
+With $p = K/N$,
+$$E[X] = np, \qquad \operatorname{Var}(X) = np(1-p)\,\frac{N - n}{N - 1}.$$
+</Theorem>
+
+**Why.** Write $X = I_1 + \cdots + I_n$, where $I_j = 1$ if draw $j$ is a success. Before any draw is seen, every unit is equally likely to land in position $j$, so $P(I_j = 1) = K/N$ for each $j$. That is true even for the last draw. By linearity, $E[X] = nK/N$, the same as the binomial: dependence does not change a mean. It does change the variance. For $i \ne j$,
+$$P(I_i = 1, I_j = 1) = \frac{K}{N}\cdot\frac{K-1}{N-1}, \qquad \operatorname{Cov}(I_i, I_j) = \frac{K(K-1)}{N(N-1)} - \frac{K^2}{N^2} = -\frac{p(1-p)}{N-1}.$$
+The covariance is negative: a defective on one draw makes a defective on another draw slightly less likely. Adding $n$ variances $p(1-p)$ and $n(n-1)$ covariances gives
+$$\operatorname{Var}(X) = np(1-p) - n(n-1)\frac{p(1-p)}{N-1} = np(1-p)\frac{N - n}{N - 1}.$$
+
+The factor $\frac{N-n}{N-1}$ is the **finite population correction** (FPC). It is 1 when $n = 1$ and 0 when $n = N$: if you test the whole lot, there is no randomness left. The same factor shows up in the standard error of a sample mean from a finite population.
+
+<KeyIdea>Sampling without replacement keeps the binomial's mean $np$ but shrinks its variance by $\frac{N-n}{N-1}$, so the binomial is a fine stand-in whenever the sample is a small fraction of the lot.</KeyIdea>
+
+## How to solve these
+
+1. **Name the four numbers.** Lot size $N$, successes in the lot $K$, sample size $n$, and the count $k$ you want. Decide what "success" means (defective or good) and stay consistent.
+2. **Check the sampling.** Without replacement from a finite lot points to the hypergeometric. With replacement, or from an ongoing process with a fixed rate, points to the binomial.
+3. **Write the PMF as a ratio of counts**: ways to choose the successes, times ways to choose the failures, over all samples. Check that the top indices add to $N$ and the bottom indices add to $n$.
+4. **"At least one" or "accept on zero"**: use the complement $1 - \binom{N-K}{n}/\binom{N}{n}$.
+5. **Large lot, small sample** ($n/N \lesssim 0.1$): the binomial $\text{Bin}(n, K/N)$ is accurate to a few thousandths and is easier to compute.
+
+## Worked examples
+
+<WorkedExample title="Acceptance sampling of a board lot">
+A lot of 25 control boards contains 3 defective boards. The receiving inspector tests 5 boards chosen at random and accepts the lot only if none of them is defective. Find the probability that this bad lot is accepted, and compare it with the binomial approximation.
+
+<Solution>
+$X \sim \text{Hyp}(N = 25, K = 3, n = 5)$, and the lot is accepted when $X = 0$:
+$$P(X = 0) = \frac{\binom{3}{0}\binom{22}{5}}{\binom{25}{5}} = \frac{26334}{53130} = \frac{57}{115} \approx 0.4957.$$
+The binomial with $p = 3/25 = 0.12$ gives $0.88^5 \approx 0.5277$. The sample is $5/25 = 20\%$ of the lot, too large for the approximation. It overstates the chance of accepting, because sampling without replacement "uses up" good boards and makes a defective more likely to show up. In either case, a lot with 12% defectives gets through about half the time, so a sample of 5 is a weak screen.
+</Solution>
+</WorkedExample>
+
+<WorkedExample title="Mean, variance and the finite population correction">
+A tray holds 50 voltage regulators, 10 of which come from an out-of-spec batch. A technician pulls 8 at random. Find the mean and standard deviation of the number of out-of-spec regulators in the sample, and compare them with the binomial values.
+
+<Solution>
+Here $p = 10/50 = 0.2$, so $E[X] = 8(0.2) = 1.6$, the same as the binomial.
+$$\text{FPC} = \frac{50 - 8}{50 - 1} = \frac{42}{49} \approx 0.857, \qquad \operatorname{Var}(X) = 8(0.2)(0.8)(0.857) \approx 1.097, \qquad \sigma \approx 1.047.$$
+The binomial variance would be $1.28$ ($\sigma \approx 1.131$). Taking 16% of the tray shrinks the variance by about 14%.
+</Solution>
+</WorkedExample>
+
+<WorkedExample title="When the binomial is good enough">
+A reel of 2000 resistors contains 100 that are out of tolerance. A sample of 10 is tested. Find $P(X \le 1)$ exactly and with the binomial approximation.
+
+<Solution>
+Exactly:
+$$P(X \le 1) = \frac{\binom{1900}{10} + \binom{100}{1}\binom{1900}{9}}{\binom{2000}{10}} \approx 0.9143.$$
+The binomial with $p = 100/2000 = 0.05$ gives
+$$0.95^{10} + 10(0.05)(0.95)^{9} \approx 0.5987 + 0.3151 = 0.9139.$$
+The sample is $0.5\%$ of the lot, the FPC is $1990/1999 \approx 0.995$, and the two answers agree to within $0.0004$.
+</Solution>
+</WorkedExample>
+
+<Callout kind="ee" title="Incoming inspection and component lots">
+Electronics manufacturers inspect incoming reels of parts and outgoing lots of boards with sampling plans: test $n$ units and accept the lot if at most $c$ are defective. For a lot of known size, the exact operating characteristic (OC) curve is the hypergeometric probability $P(X \le c)$, plotted against the number of defectives $K$ in the lot (a "type A" OC curve). Standards tables and the NIST handbook use the binomial instead. That is the large-lot approximation, and it is conservative for small lots. The same mathematics covers screening a batch of counterfeit-suspect ICs, sampling solder joints on one board for X-ray inspection, and audit sampling of test logs.
+</Callout>
+
+<Callout kind="tip" title="Two quick checks">
+**Symmetry:** $\text{Hyp}(N, K, n)$ and $\text{Hyp}(N, n, K)$ have the same PMF. Picking $n$ units and counting the marked ones is the same as marking $K$ units and counting how many were picked. Use whichever gives smaller binomial coefficients. **Index check:** in $\binom{K}{k}\binom{N-K}{n-k}/\binom{N}{n}$ the top numbers on the numerator add to $N$ and the bottom numbers add to $n$. If they don't, a count is wrong.
+</Callout>
+
+<Callout kind="warning">
+- Using the binomial for a small lot when the sample is more than about 10% of it. It gets the mean right but the variance and the tail probabilities wrong.
+- Mixing up $K$ (defectives in the lot) and $k$ (defectives in the sample), or $n$ and $N$.
+- Forgetting the FPC when computing a standard deviation, or writing it as $\frac{N-n}{N}$ instead of $\frac{N-n}{N-1}$.
+- Multiplying draw-by-draw probabilities but forgetting the $\binom{n}{k}$ orderings. The subset count in the PMF handles the orderings automatically.
+- Assuming draws without replacement are independent: $P(\text{2nd defective} \mid \text{1st defective}) = \frac{K-1}{N-1}$, not $\frac{K}{N}$.
+</Callout>
+
+## Further reading
+
+- Penn State STAT 414, [Lesson 7: Discrete Random Variables](https://online.stat.psu.edu/stat414/lesson/7): the conditions for the hypergeometric model and its PMF, worked through counting arguments.
+- OpenStax *Introductory Statistics*, adapted for Penn State STAT 200, [4.5 Hypergeometric Distribution](https://stats.libretexts.org/Courses/Penn_State_University_Greater_Allegheny/STAT_200%3A_Introductory_Statistics_(OpenStax)_GAYDOS/04%3A_Discrete_Random_Variables/4.05%3A_Hypergeometric_Distribution): the conditions in plain language, with examples of drawing from two groups.
+- NIST/SEMATECH e-Handbook of Statistical Methods, [6.2.2.2 Choosing a sampling plan with a given OC curve](https://itl.nist.gov/div898/handbook/pmc/section2/pmc222.htm): OC curves, average outgoing quality and the binomial large-lot approximation used in acceptance sampling.

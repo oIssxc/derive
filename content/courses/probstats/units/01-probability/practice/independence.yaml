@@ -1,0 +1,378 @@
+topic: probstats.independence
+problems:
+  - id: probstats.independence.p01
+    difficulty: 1
+    statement: 'Events $A$ and $B$ are independent with $P(A) = 0.3$ and $P(B) = 0.5$. Find $P(A \cup B)$.'
+    hints:
+      - >-
+        Use the addition rule; independence gives you the intersection.
+      - >-
+        $P(A \cap B) = P(A)P(B) = 0.15$.
+    steps:
+      - math: 'P(A \cap B) = 0.3 \times 0.5 = 0.15'
+        why: Definition of independence.
+        check: {type: value, expr: '0.3*0.5', value: '0.15'}
+      - math: 'P(A \cup B) = 0.3 + 0.5 - 0.15 = 0.65'
+        why: Addition rule; independence only supplied the intersection.
+        check: {type: value, expr: '0.3 + 0.5 - 0.15', value: '0.65'}
+      - math: 'P(A \cup B) = 1 - P(A^c)P(B^c) = 1 - (0.7)(0.5) = 0.65'
+        why: 'Check: complements of independent events are independent, and the union fails only if both complements happen.'
+        expr: '1 - 0.7*0.5'
+    answer: '$0.65$'
+    commonMistakes:
+      - >-
+        Adding to get $0.8$, which is only right for mutually exclusive events.
+    verify:
+      type: value
+      expr: '1 - (1 - 0.3)*(1 - 0.5)'
+      value: '0.65'
+
+  - id: probstats.independence.p02
+    difficulty: 1
+    statement: 'A serial link sends an 8-bit byte. Each bit is independently received in error with probability $0.01$. Find the probability that the byte arrives with no errors.'
+    hints:
+      - >-
+        "No errors" means bit 1 correct and bit 2 correct and so on.
+      - >-
+        Each bit is correct with probability $0.99$; multiply.
+    steps:
+      - math: 'P(\text{bit correct}) = 1 - 0.01 = 0.99'
+        why: Complement rule.
+        check: {type: value, expr: '1 - 0.01', value: '0.99'}
+      - math: 'P(\text{no errors}) = 0.99^8'
+        why: Mutual independence of the 8 bits lets you multiply all eight probabilities. Pairwise independence would not be enough.
+        check: {type: value, expr: '0.99**8', value: '0.9227', tol: 0.00005}
+      - math: '0.99^8 \approx 0.9227 \quad(\text{vs. } 1 - 8(0.01) = 0.92)'
+        why: 'Sanity check: for small error rates, $1 - (1 - q)^n \approx nq$; the exact value is slightly larger because the approximation double counts multi-bit errors.'
+        expr: '0.99**8'
+    answer: '$0.99^8 \approx 0.9227$'
+    commonMistakes:
+      - >-
+        Computing $1 - 8(0.01) = 0.92$, a first-order approximation, not the exact value.
+    verify:
+      type: value
+      expr: '0.99**8'
+      value: '0.9227'
+      tol: 0.00005
+
+  - id: probstats.independence.p03
+    difficulty: 1
+    statement: 'Two independent cooling fans are installed in parallel; the unit overheats only if both fail. Each fan works for the year with probability $0.9$. Find the probability that cooling works for the year.'
+    hints:
+      - >-
+        A parallel system fails only when every component fails.
+      - >-
+        $P(\text{both fail}) = 0.1 \times 0.1$.
+    steps:
+      - math: 'P(\text{both fail}) = (1 - 0.9)^2 = 0.01'
+        why: The two failures are independent, so multiply.
+        check: {type: value, expr: '(1 - 0.9)**2', value: '0.01'}
+      - math: 'R = 1 - 0.01 = 0.99'
+        why: Complement of "all fail".
+        check: {type: value, expr: '1 - 0.01', value: '0.99'}
+      - math: '1 - R = 0.01 = (0.1)^2'
+        why: 'Check: redundancy cut the failure probability from $0.1$ to $0.01$, a factor of 10, which is what independence promises for a parallel pair.'
+        expr: '1 - (1 - 0.9)**2'
+    answer: '$0.99$'
+    commonMistakes:
+      - >-
+        Multiplying the reliabilities, $0.81$, which is the series formula.
+    verify:
+      type: value
+      expr: '1 - (1 - 0.9)**2'
+      value: '0.99'
+
+  - id: probstats.independence.p04
+    difficulty: 2
+    statement: 'A sensor node needs both its radio and its battery-management IC. Their lifetimes (hours) are independent, with densities $f_1(t) = 0.002e^{-0.002t}$ and $f_2(t) = 0.003e^{-0.003t}$ for $t \ge 0$. (a) Find the node reliability at $t = 200$ h. (b) Find the node mean time to failure, $\int_0^\infty R(t)\,dt$.'
+    hints:
+      - >-
+        Integrate each density from $t$ to $\infty$ to get the component reliabilities. The node is a series system.
+      - >-
+        Independence lets you multiply: $R(t) = R_1(t)R_2(t)$.
+    steps:
+      - math: 'R_1(t) = \int_t^\infty 0.002e^{-0.002s}\,ds = e^{-0.002t},\quad R_2(t) = e^{-0.003t}'
+        why: A component's reliability is the upper tail of its lifetime density.
+        check: {type: improper, var: s, integrand: '0.002*exp(-0.002*s)', lower: '200', upper: 'oo', value: 'exp(-0.4)'}
+      - math: 'R(t) = R_1(t)R_2(t) = e^{-0.005t}'
+        why: Series rule with independent failures; the failure rates add.
+        check: {type: equal, lhs: 'exp(-0.002*t)*exp(-0.003*t)', rhs: 'exp(-0.005*t)', vars: [t], domain: [0, 1000]}
+      - math: 'R(200) = e^{-1} \approx 0.368'
+        why: Evaluate at $t = 200$.
+        part: 0
+        expr: 'exp(-0.005*200)'
+      - math: '\text{MTTF} = \int_0^\infty e^{-0.005t}\,dt = \frac{1}{0.005} = 200\ \text{h}'
+        why: Mean life is the integral of the reliability function. It is shorter than either part's own mean (500 h and 333 h).
+        part: 1
+        check: {type: improper, var: t, integrand: 'exp(-0.005*t)', lower: '0', upper: 'oo', value: '200'}
+    answer: '(a) $e^{-1} \approx 0.368$, (b) $200$ h'
+    commonMistakes:
+      - >-
+        Adding the mean lives, or averaging them, instead of adding the failure rates.
+      - >-
+        Using the parallel formula $1 - (1 - R_1)(1 - R_2)$ when both parts are needed.
+    verify:
+      type: multi
+      parts:
+        - {type: value, expr: 'Integral(0.002*exp(-0.002*s), (s, 200, oo))*Integral(0.003*exp(-0.003*s), (s, 200, oo))', value: 'exp(-1)', tol: 0.000001}
+        - {type: improper, var: t, integrand: 'exp(-0.002*t)*exp(-0.003*t)', lower: '0', upper: 'oo', value: '200'}
+
+  - id: probstats.independence.p05
+    difficulty: 2
+    statement: 'A signal chain consists of an input filter A (reliability $0.95$), then a pair of identical amplifiers B and C in parallel (each $0.8$), then an output driver D ($0.99$). All fail independently. Find the reliability of the chain.'
+    hints:
+      - >-
+        Collapse the parallel pair first, then multiply the series blocks.
+      - >-
+        The B–C block has reliability $1 - (0.2)^2$.
+    steps:
+      - math: 'R_{BC} = 1 - (1 - 0.8)^2 = 0.96'
+        why: Parallel rule, for the innermost group first.
+        check: {type: value, expr: '1 - (1 - 0.8)**2', value: '0.96'}
+      - math: 'R = 0.95 \times 0.96 \times 0.99 = 0.90288'
+        why: Series rule for A, the B–C block and D.
+        check: {type: value, expr: '0.95*0.96*0.99', value: '0.90288'}
+      - math: '1 - R \approx 0.05 + 0.04 + 0.01 = 0.10'
+        why: 'Check with the small-unreliability shortcut: series unreliabilities roughly add. The filter A is now the weakest block.'
+        expr: '0.90288'
+    answer: '$0.90288$'
+    commonMistakes:
+      - >-
+        Using $0.8 + 0.8$ for the parallel block, which can exceed 1.
+      - >-
+        Using $0.8 \times 0.8$ for the parallel block.
+    verify:
+      type: value
+      expr: '0.95*(1 - (1 - 0.8)**2)*0.99'
+      value: '0.90288'
+
+  - id: probstats.independence.p06
+    difficulty: 2
+    statement: 'Events $A$ and $B$ have $P(A) = 0.2$ and $P(B) = 0.3$. Find $P(A \cup B)$ if (a) $A$ and $B$ are mutually exclusive, and (b) $A$ and $B$ are independent.'
+    hints:
+      - >-
+        The difference between the two cases is the value of $P(A \cap B)$.
+      - >-
+        Mutually exclusive gives $P(A \cap B) = 0$; independent gives $0.2 \times 0.3$.
+    steps:
+      - math: 'P(A \cup B) = 0.2 + 0.3 - 0 = 0.5'
+        why: Disjoint events have empty intersection.
+        part: 0
+        expr: '0.2 + 0.3'
+      - math: 'P(A \cap B) = 0.06'
+        why: Independence.
+        check: {type: value, expr: '0.2*0.3', value: '0.06'}
+      - math: 'P(A \cup B) = 0.2 + 0.3 - 0.06 = 0.44'
+        why: Addition rule. Independent events overlap, so the union is smaller than in (a).
+        part: 1
+        expr: '0.2 + 0.3 - 0.06'
+    answer: '(a) $0.5$, (b) $0.44$'
+    commonMistakes:
+      - >-
+        Thinking the two conditions are the same; with positive probabilities they are incompatible.
+    verify:
+      type: multi
+      parts:
+        - {type: value, expr: '0.2 + 0.3', value: '0.5'}
+        - {type: value, expr: '0.2 + 0.3 - 0.2*0.3', value: '0.44'}
+
+  - id: probstats.independence.p07
+    difficulty: 2
+    statement: 'Two independent fair bits $X_1, X_2$ are sent with a parity bit $X_3 = X_1 \oplus X_2$. Let $A = \{X_1 = 1\}$, $B = \{X_2 = 1\}$, $C = \{X_3 = 1\}$. Find (a) $P(A \cap C)$, (b) $P(A \cap B \cap C)$, (c) $P(A)P(B)P(C)$. Are the three events mutually independent?'
+    hints:
+      - >-
+        $X_3 = 1$ exactly when the two data bits differ.
+      - >-
+        If $X_1 = 1$ and $X_2 = 1$, then $X_3 = 0$.
+    steps:
+      - math: 'A \cap C = \{X_1 = 1, X_2 = 0\},\quad P = \tfrac14 = P(A)P(C)'
+        why: The four bit pairs are equally likely; one of them is in $A \cap C$. Pairwise independence holds.
+        part: 0
+        expr: 'Rational(1, 4)'
+      - math: 'A \cap B \cap C = \varnothing,\quad P = 0'
+        why: Two 1s have even parity.
+        part: 1
+        expr: '0'
+      - math: 'P(A)P(B)P(C) = \tfrac18 \ne 0'
+        why: Each event has probability $\frac12$. The triple product rule fails, so the events are pairwise independent but not mutually independent.
+        part: 2
+        expr: 'Rational(1, 8)'
+    answer: '(a) $\dfrac14$, (b) $0$, (c) $\dfrac18$; not mutually independent'
+    commonMistakes:
+      - >-
+        Concluding mutual independence after checking only the three pairs.
+    verify:
+      type: multi
+      parts:
+        - {type: value, expr: 'Rational(1, 4)', value: '1/4'}
+        - {type: value, expr: '0', value: '0'}
+        - {type: value, expr: 'Rational(1, 2)**3', value: '1/8'}
+
+  - id: probstats.independence.p08
+    difficulty: 2
+    statement: 'Each of two disks independently fails within a year with probability $0.03$. Find the probability of losing data within the year for (a) RAID 0 (striping, data lost if either disk fails) and (b) RAID 1 (mirroring, data lost only if both fail, with no replacement during the year). (c) A newer disk model has an exponential lifetime with mean 40 years, $f(t) = \tfrac{1}{40}e^{-t/40}$. Find the one-year probability of data loss for a RAID 1 pair of these disks.'
+    hints:
+      - >-
+        RAID 0 is a series system; RAID 1 is a parallel system.
+      - >-
+        For (a) use the complement: both disks survive with probability $0.97^2$.
+    steps:
+      - math: 'P_0 = 1 - 0.97^2 = 0.0591'
+        why: Series system. Striping nearly doubles the risk compared with one disk.
+        part: 0
+        expr: '1 - 0.97**2'
+      - math: 'P_1 = 0.03^2 = 0.0009'
+        why: Parallel system; independence lets you multiply the two failure probabilities.
+        part: 1
+        expr: '0.03**2'
+      - math: 'q = \int_0^1 \tfrac{1}{40}e^{-t/40}\,dt = 1 - e^{-1/40} \approx 0.02469'
+        why: The one-year failure probability of one new disk is its lifetime CDF at 1 year.
+        check: {type: definite, var: t, integrand: 'exp(-t/40)/40', lower: '0', upper: '1', value: '1 - exp(-1/40)'}
+      - math: 'P_{1,\text{new}} = q^2 = \left(1 - e^{-1/40}\right)^2 \approx 0.000610'
+        why: Parallel system again; the mirror fails only if both independent disks fail within the year.
+        part: 2
+        expr: '(1 - exp(-Rational(1, 40)))**2'
+    answer: '(a) $0.0591$, (b) $0.0009$, (c) $0.000610$'
+    commonMistakes:
+      - >-
+        Using $0.03 + 0.03 = 0.06$ for (a), which double counts the case where both fail.
+      - >-
+        Treating disks from the same batch as independent without question; in practice they are positively correlated.
+    verify:
+      type: multi
+      parts:
+        - {type: value, expr: '1 - (1 - 0.03)**2', value: '0.0591'}
+        - {type: value, expr: '0.03**2', value: '0.0009'}
+        - {type: value, expr: 'Integral(exp(-t/40)/40, (t, 0, 1))**2', value: '0.000610', tol: 0.0000005}
+
+  - id: probstats.independence.p09
+    difficulty: 3
+    statement: 'Two identical, independent inverter modules run in parallel (the load is served if either works), with no repair. Each lifetime is exponential with rate $\lambda = 10^{-3}$ per hour. Find (a) the system reliability at $t = 1000$ h and (b) the system mean time to failure, $\int_0^\infty R(t)\,dt$.'
+    hints:
+      - >-
+        $R(t) = 1 - (1 - e^{-\lambda t})^2 = 2e^{-\lambda t} - e^{-2\lambda t}$.
+      - >-
+        Integrate each exponential separately: $\int_0^\infty e^{-at}\,dt = \frac1a$.
+    steps:
+      - math: 'R(t) = 1 - \left(1 - e^{-\lambda t}\right)^2 = 2e^{-\lambda t} - e^{-2\lambda t}'
+        why: Parallel rule with the time-dependent component reliability $e^{-\lambda t}$.
+        check: {type: equal, lhs: '1 - (1 - exp(-t/1000))**2', rhs: '2*exp(-t/1000) - exp(-t/500)', vars: [t], domain: [0, 5000]}
+      - math: 'R(1000) = 2e^{-1} - e^{-2} \approx 0.600'
+        why: At $t = 1/\lambda$ a single module survives with probability $e^{-1} \approx 0.368$; redundancy raises this to $0.600$.
+        part: 0
+        expr: '2*exp(-1) - exp(-2)'
+      - math: '\text{MTTF} = \int_0^\infty \left(2e^{-t/1000} - e^{-t/500}\right)dt = 2000 - 500 = 1500\ \text{h}'
+        why: For a nonnegative lifetime the mean equals the integral of the survival function.
+        part: 1
+        check: {type: improper, var: t, integrand: '2*exp(-t/1000) - exp(-t/500)', lower: '0', upper: 'oo', value: '1500'}
+    answer: '(a) $R(1000) \approx 0.600$, (b) $1500$ h'
+    commonMistakes:
+      - >-
+        Claiming two units double the MTTF to 2000 h; without repair the gain is only $50\%$.
+      - >-
+        Writing $R(t) = 1 - e^{-2\lambda t}$, which confuses the parallel and series formulas.
+    verify:
+      type: multi
+      parts:
+        - {type: value, expr: '1 - (1 - exp(-1))**2', value: '0.600', tol: 0.0005}
+        - {type: improper, var: t, integrand: '1 - (1 - exp(-t/1000))**2', lower: '0', upper: 'oo', value: '1500'}
+
+  - id: probstats.independence.p10
+    difficulty: 3
+    statement: 'A satellite transponder must work with probability at least $0.9999$. Each identical unit works with probability $0.85$, independently, and the transponder works if at least one unit works. What is the smallest number $n$ of units needed?'
+    hints:
+      - >-
+        Require $1 - 0.15^n \ge 0.9999$, that is $0.15^n \le 10^{-4}$.
+      - >-
+        Take logarithms. Dividing by $\ln 0.15 < 0$ flips the inequality.
+    steps:
+      - math: '0.15^n \le 10^{-4}'
+        why: Parallel rule; the system fails only if all $n$ units fail.
+      - math: 'n \ge \frac{\ln 10^{-4}}{\ln 0.15} \approx 4.85'
+        why: Logs of both sides, dividing by a negative number.
+        check: {type: value, expr: 'log(Rational(1, 10000))/log(Rational(15, 100))', value: '4.855', tol: 0.0005}
+      - math: 'n = 5:\ 0.15^5 \approx 7.6\times 10^{-5} \le 10^{-4};\quad n = 4:\ 0.15^4 \approx 5.1\times10^{-4}'
+        why: Check both neighbours; 4 units fall short and 5 meet the target.
+        check: {type: value, expr: '0.15**5', value: '0.0000759', tol: 0.0000001}
+      - math: 'n = 5'
+        why: Round up to the next whole unit.
+        expr: '5'
+    answer: '$n = 5$'
+    commonMistakes:
+      - >-
+        Rounding $4.85$ down to 4, or forgetting to flip the inequality when dividing by $\ln 0.15$.
+    verify:
+      type: value
+      expr: 'ceiling(log(Rational(1, 10000))/log(Rational(15, 100)))'
+      value: '5'
+
+  - id: probstats.independence.p11
+    difficulty: 3
+    statement: 'A server has two power supplies that each fail during a year with probability $0.02$, independently. Both are fed from the same AC circuit, which fails (killing both supplies) with probability $0.001$, independently of the supplies. Find (a) the naive probability of losing power if the common feed is ignored, and (b) the true probability of losing power.'
+    hints:
+      - >-
+        Draw the block diagram: the AC feed is in series with the parallel pair of supplies.
+      - >-
+        Power stays up only if the feed works and at least one supply works.
+    steps:
+      - math: 'P_{\text{naive}} = 0.02^2 = 0.0004'
+        why: Parallel pair alone.
+        part: 0
+        expr: '0.02**2'
+      - math: 'R = (1 - 0.001)(1 - 0.02^2) = 0.999 \times 0.9996 = 0.9986004'
+        why: Series rule for the feed and the redundant block.
+        check: {type: value, expr: '0.999*(1 - 0.02**2)', value: '0.9986004'}
+      - math: 'P_{\text{loss}} = 1 - 0.9986004 = 0.0013996 \approx 0.0014'
+        why: Complement. The single shared feed contributes about $0.001$ of the $0.0014$, more than twice the risk from the supplies themselves.
+        part: 1
+        expr: '1 - 0.9986004'
+    answer: '(a) $0.0004$, (b) $0.0013996$'
+    commonMistakes:
+      - >-
+        Treating the two supplies as independent when they share a cause, as in (a).
+      - >-
+        Adding $0.001 + 0.0004$ exactly; that is a very good approximation here but overcounts the overlap.
+    verify:
+      type: multi
+      parts:
+        - {type: value, expr: '0.02**2', value: '0.0004'}
+        - {type: value, expr: '1 - (1 - 0.001)*(1 - 0.02**2)', value: '0.0013996'}
+
+  - id: probstats.independence.p12
+    difficulty: 3
+    statement: 'Triple modular redundancy (TMR): three independent identical modules, each working with probability $p$, feed a perfect majority voter, which outputs correctly if at least 2 modules work. (a) Find the system reliability $R(p)$. (b) Find all $p$ in $[0, 1]$ where $R(p) = p$; between them, which is better, TMR or one module?'
+    hints:
+      - >-
+        At least 2 of 3: exactly 2 working (3 ways) or all 3 working.
+      - >-
+        Solve $3p^2 - 2p^3 = p$ by factoring out $p$.
+    steps:
+      - math: 'R = \binom32 p^2(1 - p) + p^3 = 3p^2 - 2p^3'
+        why: Add the disjoint cases; independence gives each pattern the probability $p^2(1-p)$ or $p^3$.
+        part: 0
+        expr: '3*p**2*(1 - p) + p**3'
+      - math: '3p^2 - 2p^3 - p = -p(2p - 1)(p - 1) = 0'
+        why: Factor the cubic.
+        check: {type: equal, lhs: '3*p**2 - 2*p**3 - p', rhs: '-p*(2*p - 1)*(p - 1)', vars: [p], domain: [0, 1]}
+      - math: 'p \in \{0, \tfrac12, 1\}'
+        why: Read off the roots. Testing $p = 0.9$ gives $R = 0.972 > 0.9$, so TMR wins for $\frac12 < p < 1$ and loses for $0 < p < \frac12$.
+        part: 1
+        expr: 'Rational(1, 2)'
+    answer: '(a) $R = 3p^2 - 2p^3$; (b) $p = 0, \tfrac12, 1$; TMR is better for $p > \tfrac12$'
+    commonMistakes:
+      - >-
+        Forgetting the factor $\binom32 = 3$ for the three ways exactly two modules can work.
+      - >-
+        Assuming redundancy always helps; with poor modules ($p < \frac12$) majority voting makes things worse.
+    verify:
+      type: multi
+      parts:
+        - type: equal
+          lhs: 'binomial(3, 2)*p**2*(1 - p) + p**3'
+          rhs: '3*p**2 - 2*p**3'
+          vars: [p]
+          domain: [0, 1]
+        - type: solve
+          var: p
+          equation: '3*p**2 - 2*p**3 = p'
+          solutions: ['0', '1/2', '1']

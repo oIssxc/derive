@@ -1,8 +1,135 @@
 ---
 id: probstats.normal-distribution
 title: The normal distribution
-status: planned
+status: ready
 prerequisites:
   - probstats.continuous-expectation
-estMinutes: 25
+estMinutes: 55
+description: The bell curve, how to standardize any normal to Z and read probabilities and percentiles from Φ, why its density integrates to 1, and how it models tolerances, thermal noise and Six Sigma defect rates.
+flags: [important-ee]
+summary:
+  - label: Normal PDF
+    tex: 'f(x) = \frac{1}{\sigma\sqrt{2\pi}}\, e^{-(x-\mu)^2/(2\sigma^2)},\quad X \sim N(\mu, \sigma^2)'
+  - label: Standardizing
+    tex: 'Z = \frac{X - \mu}{\sigma} \sim N(0, 1),\qquad P(X \le x) = \Phi\!\left(\frac{x - \mu}{\sigma}\right)'
+  - label: Symmetry of Φ
+    tex: '\Phi(-z) = 1 - \Phi(z),\qquad P(\lvert Z \rvert \le z) = 2\Phi(z) - 1'
+  - label: 68-95-99.7 rule
+    tex: 'P(\lvert X - \mu \rvert \le k\sigma) \approx 0.6827,\ 0.9545,\ 0.9973 \quad (k = 1, 2, 3)'
+  - label: Percentiles
+    tex: 'x_p = \mu + \sigma\, z_p,\qquad z_p = \Phi^{-1}(p);\quad z_{0.95} = 1.645,\ z_{0.975} = 1.960'
+  - label: Gaussian integral
+    tex: '\int_{-\infty}^{\infty} e^{-x^2/2}\,dx = \sqrt{2\pi}'
 ---
+
+## The idea: errors that are the sum of many small causes
+
+Measure a 1 kΩ resistor from a reel, the output of a voltage reference, or the noise voltage across a resistor at some instant. Each value is pushed around by many small, independent effects: film thickness, trimming, temperature, the random motion of billions of electrons. When a quantity is the sum of many small independent pushes, its histogram takes the same bell shape every time. That shape is the **normal** (Gaussian) distribution, and the central limit theorem (later in the course) is the reason it appears everywhere.
+
+A normal is fixed by two numbers: the center $\mu$ and the spread $\sigma$. Every normal is the same curve, shifted and stretched. So one table, for the **standard normal** $Z$ with $\mu = 0$ and $\sigma = 1$, answers every normal question once you convert to "how many standard deviations from the mean".
+
+<ContinuousDistribution family="normal" />
+
+Slide $\mu$ and $\sigma$ in the widget and set the interval at $\mu \pm \sigma$, $\mu \pm 2\sigma$, $\mu \pm 3\sigma$: the shaded area stays at about 68%, 95% and 99.7% whatever $\mu$ and $\sigma$ are. The inflection points of the curve sit exactly at $\mu \pm \sigma$, which is how you can read $\sigma$ off a sketch.
+
+<Definition term="Normal random variable">
+$X \sim N(\mu, \sigma^2)$ has density
+$$f(x) = \frac{1}{\sigma\sqrt{2\pi}}\, e^{-(x-\mu)^2/(2\sigma^2)}, \qquad -\infty < x < \infty,$$
+with $E[X] = \mu$ and $\operatorname{Var}(X) = \sigma^2$. The **standard normal** $Z \sim N(0, 1)$ has density $\varphi(z) = e^{-z^2/2}/\sqrt{2\pi}$ and CDF $\Phi(z) = \int_{-\infty}^{z} \varphi(t)\,dt$.
+</Definition>
+
+$\Phi$ has no formula in elementary functions, so it is tabulated (a $z$ table) or computed numerically. In the practice checks it is written `zcdf(z)`, and its inverse $\Phi^{-1}(p)$ is `zinv(p)`.
+
+<Theorem name="Standardization">
+If $X \sim N(\mu, \sigma^2)$ then $Z = (X - \mu)/\sigma \sim N(0, 1)$, and more generally $aX + b \sim N(a\mu + b,\ a^2\sigma^2)$. Hence
+$$P(a \le X \le b) = \Phi\!\left(\frac{b - \mu}{\sigma}\right) - \Phi\!\left(\frac{a - \mu}{\sigma}\right).$$
+</Theorem>
+
+**Why the density integrates to 1 (the calculus piece).** Let $I = \int_{-\infty}^{\infty} e^{-x^2/2}\,dx$. There is no antiderivative to use, so square the integral and turn it into a double integral over the plane:
+$$I^2 = \int_{-\infty}^{\infty}\!\int_{-\infty}^{\infty} e^{-(x^2 + y^2)/2}\,dx\,dy.$$
+The integrand depends only on $r^2 = x^2 + y^2$, so switch to polar coordinates, $dx\,dy = r\,dr\,d\theta$. The extra factor $r$ is exactly what makes the inner integral elementary:
+$$I^2 = \int_0^{2\pi}\!\int_0^{\infty} e^{-r^2/2}\, r\,dr\,d\theta = \int_0^{2\pi} \Big[-e^{-r^2/2}\Big]_0^{\infty} d\theta = \int_0^{2\pi} 1\,d\theta = 2\pi.$$
+So $I = \sqrt{2\pi}$, and $\varphi$ integrates to 1. Substituting $z = (x - \mu)/\sigma$ shows the general $f(x)$ does too. The same trick (an integral that is easy in two dimensions but impossible in one) gives $E[Z^2] = 1$ after one integration by parts: $\int z \cdot z\varphi(z)\,dz = \big[-z\varphi(z)\big] + \int \varphi(z)\,dz = 0 + 1$.
+
+<KeyIdea>Every normal question becomes a standard normal question once you measure distance from the mean in units of $\sigma$: $z = (x - \mu)/\sigma$.</KeyIdea>
+
+<Theorem name="The 68-95-99.7 rule">
+For any normal, $P(\lvert X - \mu \rvert \le \sigma) \approx 0.6827$, $P(\lvert X - \mu \rvert \le 2\sigma) \approx 0.9545$, and $P(\lvert X - \mu \rvert \le 3\sigma) \approx 0.9973$. Exactly, $P(\lvert Z \rvert \le k) = 2\Phi(k) - 1$.
+</Theorem>
+
+## How to solve these
+
+1. **Name the distribution**: write $X \sim N(\mu, \sigma^2)$ and check whether the problem gave you $\sigma$ or $\sigma^2$.
+2. **Sketch** the bell curve, mark $\mu$ and the cutoff(s), and shade the region asked for. The sketch tells you whether the answer is above or below 0.5.
+3. **Standardize** each cutoff: $z = (x - \mu)/\sigma$.
+4. **Look up** $\Phi(z)$; use $P(Z > z) = 1 - \Phi(z)$, $\Phi(-z) = 1 - \Phi(z)$ and $P(a < Z < b) = \Phi(b) - \Phi(a)$.
+5. **Backwards problems** (percentiles, required $\sigma$, required spec limits): find $z_p = \Phi^{-1}(p)$ first, then solve $x = \mu + z_p\sigma$ for the unknown.
+
+## Worked examples
+
+<WorkedExample title="Resistor tolerance">
+A thin-film process makes nominally $1000\ \Omega$ resistors with values $R \sim N(1000, 10^2)$ ohms. A part passes a $\pm 2\%$ test if $980 \le R \le 1020$. What fraction passes? How small must $\sigma$ be for 99.73% to pass?
+
+<Solution>
+Standardize both limits: $z = (1020 - 1000)/10 = 2$ and $z = (980 - 1000)/10 = -2$.
+$$P(980 \le R \le 1020) = \Phi(2) - \Phi(-2) = 2\Phi(2) - 1 = 2(0.97725) - 1 = 0.9545.$$
+About 4.55% of parts fail, split evenly between the two tails. For 99.73% to pass, the limits must sit at $\pm 3\sigma$: $3\sigma = 20$, so $\sigma = 6.67\ \Omega$. Halving the yield loss from 4.55% to 0.27% takes a one-third cut in the process spread.
+</Solution>
+</WorkedExample>
+
+<WorkedExample title="A percentile: worst-case regulator output">
+A batch of 3.3 V regulators has output $V \sim N(3.30, 0.04^2)$ volts. Below what voltage do the lowest 1% of parts fall?
+
+<Solution>
+This is a backwards problem: the probability is given, the cutoff is unknown. The 1st percentile of $Z$ is $z_{0.01} = \Phi^{-1}(0.01) = -2.326$ (by symmetry, minus the 99th percentile). Unstandardize:
+$$v_{0.01} = \mu + z_{0.01}\sigma = 3.30 + (-2.326)(0.04) = 3.30 - 0.0931 = 3.207\ \text{V}.$$
+A downstream chip with a 3.20 V minimum supply would see slightly less than 1% of boards in trouble.
+</Solution>
+</WorkedExample>
+
+<WorkedExample title="Thermal noise on a resistor">
+The open-circuit Johnson noise voltage of a resistor is Gaussian with mean 0 and RMS value $\sigma = \sqrt{4 k_B T R B}$. For $R = 10\ \text{k}\Omega$ at $T = 300$ K measured over a bandwidth $B = 1$ MHz, find $\sigma$ and the probability that an instantaneous sample exceeds $40\ \mu\text{V}$ in magnitude.
+
+<Solution>
+$$\sigma = \sqrt{4(1.381\times10^{-23})(300)(10^4)(10^6)} = \sqrt{1.657\times10^{-10}} = 12.87\ \mu\text{V}.$$
+The threshold is $z = 40/12.87 = 3.108$ standard deviations. Both tails count:
+$$P(\lvert V \rvert > 40\ \mu\text{V}) = 2\big(1 - \Phi(3.108)\big) = 2(0.000943) = 0.00189.$$
+About 1 sample in 530 crosses $\pm 40\ \mu\text{V}$, even though that is "three sigma". A comparator with that threshold, sampled a million times a second, false-triggers about 1900 times a second.
+</Solution>
+</WorkedExample>
+
+<WorkedExample title="Probability as an integral (calculus)">
+Show that $P(0 \le Z \le 1) = \int_0^1 \frac{1}{\sqrt{2\pi}} e^{-z^2/2}\,dz \approx 0.3413$ by expanding the integrand in a Taylor series, and compare with the table.
+
+<Solution>
+Use $e^{u} = \sum u^n/n!$ with $u = -z^2/2$ and integrate term by term from 0 to 1:
+$$\int_0^1 e^{-z^2/2}\,dz = \sum_{n=0}^{\infty} \frac{(-1)^n}{2^n n!\,(2n+1)} = 1 - \frac16 + \frac1{40} - \frac1{336} + \frac1{3456} - \cdots \approx 0.85562.$$
+Divide by $\sqrt{2\pi} = 2.50663$: $P(0 \le Z \le 1) \approx 0.34134$. The table gives $\Phi(1) - \Phi(0) = 0.84134 - 0.5 = 0.34134$. The alternating series converges fast for small $z$; this is one way calculators compute $\Phi$.
+</Solution>
+</WorkedExample>
+
+<Callout kind="ee" title="Tolerances, noise and Six Sigma">
+- **Thermal noise** is Gaussian because the voltage is the sum of the tiny contributions of an enormous number of electrons. Its variance $4k_BTRB$ grows with bandwidth, which is why a narrower filter lowers the noise floor.
+- **Tolerance stacking**: independent normal component errors add in variance, not in standard deviation, so a series string of $n$ equal resistors has relative spread $\sigma/\sqrt{n}$ of its total, not $\sigma$. Worst-case design (adding tolerances) is far more pessimistic than statistical (root-sum-square) design.
+- **Six Sigma** manufacturing places the spec limits $6\sigma$ from the process mean and allows the mean to drift by $1.5\sigma$. The nearer limit is then $4.5\sigma$ away, and $1 - \Phi(4.5) \approx 3.4$ defects per million, the famous figure. A centered $\pm 6\sigma$ process would give only about 0.002 per million.
+- **Bit errors**: with Gaussian noise of RMS $\sigma$ and signal levels $\pm A$, the bit error rate is $1 - \Phi(A/\sigma)$, the "Q function" of communications textbooks.
+</Callout>
+
+<Callout kind="tip" title="Read sigma from a sketch, and check the tails">
+The inflection points of the bell curve are at $\mu \pm \sigma$ (set $f^{\prime\prime}(x) = 0$), so on any plotted histogram the half-width where the curve stops bending downward is one $\sigma$. For quick mental tail estimates remember $\Phi(1.645) = 0.95$, $\Phi(1.96) = 0.975$, $\Phi(2.326) = 0.99$, $\Phi(2.576) = 0.995$, and that every extra standard deviation far in the tail shrinks the tail area by roughly a factor of 10 to 20 near $z = 3$ and more beyond. Before trusting a normal model for a quantity that must be positive (a resistance, a lifetime), check that $\mu$ is at least 3 or 4 standard deviations above 0.
+</Callout>
+
+<Callout kind="warning">
+- Using the variance where the standard deviation belongs: $N(5, 4)$ has $\sigma = 2$, and the standardization divides by 2, not 4.
+- Forgetting the second tail: "outside $\pm 20\ \Omega$" is $2(1 - \Phi(z))$, not $1 - \Phi(z)$.
+- Reading $\Phi(z)$ as $P(Z > z)$; most tables give the area to the left.
+- Using $z_{0.95} = 1.96$ for a one-sided 95% bound; one-sided needs $1.645$, two-sided needs $1.96$.
+- Adding standard deviations of independent parts instead of variances.
+- Treating $P(X = x)$ as the height $f(x)$: for a continuous variable every single value has probability 0.
+</Callout>
+
+## Further reading
+
+- J. Orloff and J. Bloom, [*Continuous Random Variables*, Class 5 reading c](https://ocw.mit.edu/courses/18-05-introduction-to-probability-and-statistics-spring-2022/mit18_05_s22_class05-prep-c.pdf), MIT OCW 18.05: the normal family, $\varphi$ and $\Phi$, and the 68-95-99.7 rule of thumb with symmetry tricks.
+- NIST/SEMATECH e-Handbook of Statistical Methods, [1.3.6.6.1 Normal Distribution](https://itl.nist.gov/div898/handbook/eda/section3/eda3661.htm): the PDF, CDF and percent-point function, moments, and why so many engineering methods assume normality.
+- OpenStax, *Introductory Statistics*, [6.1 The Standard Normal Distribution](https://openstax.org/books/introductory-statistics/pages/6-1-the-standard-normal-distribution): z-scores and the empirical rule, with many short drill exercises.
