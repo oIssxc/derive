@@ -1,0 +1,472 @@
+topic: signals.ct-convolution
+problems:
+  - id: signals.ct-convolution.p01
+    difficulty: 1
+    statement: 'Find $y(t) = e^{-t}u(t) * \delta(t - 3)$.'
+    hints:
+      - >-
+        Convolving with a shifted impulse does not reshape a signal; it only moves it.
+      - >-
+        Use the sifting property: $\int x(\tau)\,\delta(t - 3 - \tau)\,d\tau$ picks out the value at $\tau = t - 3$.
+    steps:
+      - math: 'y(t) = \int_{-\infty}^{\infty}e^{-\tau}u(\tau)\,\delta(t - \tau - 3)\,d\tau'
+        why: Write the convolution integral with the impulse as the flipped-and-slid signal. The impulse sits at $\tau = t - 3$.
+      - math: 'y(t) = e^{-(t - 3)}u(t - 3)'
+        why: Sifting replaces $\tau$ by $t - 3$ everywhere, including inside the step. The signal is delayed by $3$ seconds, not changed in shape.
+        expr: 'exp(-(t - 3))*Heaviside(t - 3)'
+      - math: 'Y(s) = \frac{1}{s + 1}\cdot e^{-3s}'
+        why: Check with Laplace. A delay of $3$ multiplies the transform by $e^{-3s}$, and the transform of $\delta(t - 3)$ is exactly $e^{-3s}$.
+        expr: 'exp(-3*s)/(s + 1)'
+    answer: '$y(t) = e^{-(t - 3)}u(t - 3)$'
+    commonMistakes:
+      - >-
+        Writing $e^{-(t - 3)}u(t)$: the step must be delayed too, or the answer is nonzero before the impulse arrives.
+      - >-
+        Shifting left to $e^{-(t + 3)}u(t + 3)$.
+    verify:
+      type: inverse-laplace
+      t: t
+      s: s
+      F: 'exp(-3*s)/(s + 1)'
+      f: 'exp(-(t - 3))*Heaviside(t - 3)'
+      tdomain: [3.2, 6]
+
+  - id: signals.ct-convolution.p02
+    difficulty: 1
+    statement: 'Compute $u(t) * u(t)$.'
+    hints:
+      - >-
+        Both signals are causal, so the integral runs from $0$ to $t$.
+      - >-
+        Inside that range both steps equal $1$.
+    steps:
+      - math: 'y(t) = \int_{-\infty}^{\infty}u(\tau)\,u(t - \tau)\,d\tau'
+        why: Definition of convolution. $u(\tau)$ needs $\tau \ge 0$ and $u(t - \tau)$ needs $\tau \le t$.
+      - math: 'y(t) = \int_{0}^{t}1\,d\tau = t\quad (t \ge 0)'
+        why: For $t < 0$ the two conditions cannot both hold, so $y = 0$; for $t \ge 0$ the integrand is $1$ on an interval of length $t$.
+        expr: 't'
+      - math: 'y(t) = t\,u(t) = r(t)'
+        why: Convolving with a step is a running integral, and the running integral of a step is the ramp.
+        expr: 't*Heaviside(t)'
+    answer: '$u(t) * u(t) = t\,u(t)$'
+    commonMistakes:
+      - >-
+        Answering $u(t)$: the product $u(\tau)u(t - \tau)$ is $1$, but its integral grows with $t$.
+      - >-
+        Dropping $u(t)$ and writing $y = t$ for all $t$.
+    verify:
+      type: convolution
+      var: t
+      f: 'Heaviside(t)'
+      g: 'Heaviside(t)'
+      answer: 't*Heaviside(t)'
+
+  - id: signals.ct-convolution.p03
+    difficulty: 1
+    statement: 'Find the step response of the LTI system with $h(t) = e^{-2t}u(t)$, that is, $s(t) = h(t) * u(t)$.'
+    hints:
+      - >-
+        Convolving with $u(t)$ integrates: $s(t) = \int_{-\infty}^{t}h(\sigma)\,d\sigma$.
+      - >-
+        Since $h$ is zero for negative time, integrate from $0$ to $t$.
+    steps:
+      - math: 's(t) = \int_{-\infty}^{\infty}h(\tau)\,u(t - \tau)\,d\tau = \int_{0}^{t}e^{-2\tau}\,d\tau'
+        why: The step $u(t - \tau)$ keeps $\tau \le t$, and $h$ keeps $\tau \ge 0$.
+        expr: 'Integral(exp(-2*tau), (tau, 0, t))'
+      - math: 's(t) = \tfrac12\left(1 - e^{-2t}\right)u(t)'
+        why: Antiderivative $-\tfrac12e^{-2\tau}$ evaluated from $0$ to $t$.
+        expr: '(1 - exp(-2*t))/2'
+      - math: 's(\infty) = \tfrac12 = \int_0^{\infty}h(t)\,dt'
+        why: The final value of a step response is the area of the impulse response, the DC gain.
+        check:
+          type: definite
+          var: t
+          integrand: 'exp(-2*t)'
+          lower: 0
+          upper: oo
+          value: '1/2'
+    answer: '$s(t) = \tfrac12\left(1 - e^{-2t}\right)u(t)$'
+    commonMistakes:
+      - >-
+        Forgetting the factor $\tfrac12$ from integrating $e^{-2\tau}$.
+      - >-
+        Writing $1 - e^{-2t}$, which would make the DC gain $1$ instead of the area of $h$.
+    verify:
+      type: convolution
+      var: t
+      f: 'exp(-2*t)'
+      g: '1'
+      answer: '(1 - exp(-2*t))/2'
+
+  - id: signals.ct-convolution.p04
+    difficulty: 2
+    statement: 'Compute $y(t) = e^{-2t}u(t) * e^{-5t}u(t)$.'
+    hints:
+      - >-
+        Causal times causal: integrate from $0$ to $t$ and pull out whatever does not depend on $\tau$.
+      - >-
+        $e^{-2\tau}e^{-5(t - \tau)} = e^{-5t}e^{3\tau}$.
+    steps:
+      - math: 'y(t) = \int_0^t e^{-2\tau}e^{-5(t - \tau)}\,d\tau = e^{-5t}\int_0^t e^{3\tau}\,d\tau'
+        why: Combine the exponents and factor $e^{-5t}$ out of the integral; it is constant in $\tau$.
+        expr: 'exp(-5*t)*Integral(exp(3*tau), (tau, 0, t))'
+      - math: 'y(t) = e^{-5t}\,\frac{e^{3t} - 1}{3}'
+        why: Integrate the exponential.
+        expr: 'exp(-5*t)*(exp(3*t) - 1)/3'
+      - math: 'y(t) = \tfrac13\left(e^{-2t} - e^{-5t}\right)u(t)'
+        why: Distribute. This matches the rule $\frac{e^{-at} - e^{-bt}}{b - a}u(t)$; area check $\tfrac13(\tfrac12 - \tfrac15) = \tfrac1{10} = \tfrac12\cdot\tfrac15$.
+        expr: '(exp(-2*t) - exp(-5*t))/3'
+    answer: '$y(t) = \tfrac13\left(e^{-2t} - e^{-5t}\right)u(t)$'
+    commonMistakes:
+      - >-
+        Dividing by $a - b$ instead of $b - a$, which gives a negative output from two positive signals.
+      - >-
+        Leaving $\tau$ in the answer after integrating.
+    verify:
+      type: convolution
+      var: t
+      f: 'exp(-2*t)'
+      g: 'exp(-5*t)'
+      answer: '(exp(-2*t) - exp(-5*t))/3'
+
+  - id: signals.ct-convolution.p05
+    difficulty: 2
+    statement: 'Compute $y(t) = e^{-2t}u(t) * t\,e^{-2t}u(t)$.'
+    hints:
+      - >-
+        Equal exponential rates: the exponentials combine into a single $e^{-2t}$ that leaves the integral.
+      - >-
+        What remains is $\int_0^t (t - \tau)\,d\tau$, or equivalently $\int_0^t \tau\,d\tau$.
+    steps:
+      - math: 'y(t) = \int_0^t \tau e^{-2\tau}\,e^{-2(t - \tau)}\,d\tau = e^{-2t}\int_0^t \tau\,d\tau'
+        why: Put the ramp-exponential in the unflipped slot (convolution commutes). The exponentials combine to $e^{-2t}$.
+        expr: 'exp(-2*t)*Integral(tau, (tau, 0, t))'
+      - math: 'y(t) = \tfrac12t^2e^{-2t}u(t)'
+        why: $\int_0^t\tau\,d\tau = \tfrac{t^2}{2}$.
+        expr: 't**2*exp(-2*t)/2'
+      - math: '\frac{1}{s + 2}\cdot\frac{1}{(s + 2)^2} = \frac{1}{(s + 2)^3}\ \longleftrightarrow\ \tfrac12t^2e^{-2t}u(t)'
+        why: Laplace check. Repeated poles at the same place build up powers of $t$, which is why equal-rate convolutions grow polynomial factors.
+        check:
+          type: inverse-laplace
+          t: t
+          s: s
+          F: '1/(s + 2)**3'
+          f: 't**2*exp(-2*t)/2'
+    answer: '$y(t) = \tfrac12t^{2}e^{-2t}u(t)$'
+    commonMistakes:
+      - >-
+        Using $\frac{e^{-at} - e^{-bt}}{b - a}$ with $a = b$, which divides by zero.
+      - >-
+        Getting $t^2e^{-2t}$ without the $\tfrac12$.
+    verify:
+      type: convolution
+      var: t
+      f: 'exp(-2*t)'
+      g: 't*exp(-2*t)'
+      answer: 't**2*exp(-2*t)/2'
+
+  - id: signals.ct-convolution.p06
+    difficulty: 2
+    statement: 'Let $p(t) = u(t) - u(t - 1)$. Compute $y(t) = p(t) * p(t)$ for all $t$.'
+    hints:
+      - >-
+        The output lives on $[0, 2]$ (edges add). Find the overlap length of the fixed pulse and the flipped, slid pulse.
+      - >-
+        The flipped pulse $p(t - \tau)$ is $1$ for $t - 1 < \tau < t$. Split into $0 \le t < 1$ and $1 \le t < 2$.
+    steps:
+      - math: 'y(t) = 0\ \ (t < 0 \text{ or } t \ge 2)'
+        why: Support of the output is $[0 + 0,\ 1 + 1]$. Outside it the pulses do not overlap.
+      - math: '0 \le t < 1:\ \ y(t) = \int_0^t 1\,d\tau = t'
+        why: The slid pulse has entered only partway; the overlap is $[0, t]$.
+        check:
+          type: convolution
+          var: t
+          f: 'Heaviside(t) - Heaviside(t - 1)'
+          g: 'Heaviside(t) - Heaviside(t - 1)'
+          answer: 't'
+          at: [0.2, 0.5, 0.9]
+      - math: '1 \le t < 2:\ \ y(t) = \int_{t - 1}^{1}1\,d\tau = 2 - t'
+        why: The slid pulse is leaving; the overlap is $[t - 1, 1]$. At $t = 1$ both pieces give $1$, so $y$ is continuous.
+      - math: 'y(t) = r(t) - 2r(t - 1) + r(t - 2)'
+        why: The triangle written with ramps, from expanding $(u - u_1) * (u - u_1)$ with $u * u = r$. Area check $\int y = 1 = 1\cdot1$.
+        expr: 't*Heaviside(t) - 2*(t - 1)*Heaviside(t - 1) + (t - 2)*Heaviside(t - 2)'
+    answer: '$y(t) = t$ for $0 \le t < 1$, $2 - t$ for $1 \le t < 2$, $0$ otherwise (a triangle of height $1$)'
+    commonMistakes:
+      - >-
+        Answering a rectangle: the product of the two pulses is a rectangle, but the area of the overlap varies with $t$.
+      - >-
+        Stopping the output at $t = 1$ instead of at $t = 2$.
+    verify:
+      type: convolution
+      var: t
+      f: 'Heaviside(t) - Heaviside(t - 1)'
+      g: 'Heaviside(t) - Heaviside(t - 1)'
+      answer: 'Piecewise((0, t < 0), (t, t < 1), (2 - t, t < 2), (0, True))'
+
+  - id: signals.ct-convolution.p07
+    difficulty: 2
+    statement: >-
+      An RC low-pass filter with $R = 2\ \text{k}\Omega$ and $C = 250\ \mu\text{F}$ has impulse response $h(t) = \frac{1}{RC}e^{-t/RC}u(t)$ (capacitor voltage, $t$ in seconds). At $t = 0$ a $5$ V battery is switched in: $x(t) = 5u(t)$. Use convolution to find the capacitor voltage $v_C(t)$.
+    hints:
+      - >-
+        Compute $RC$ first. Then $v_C = x * h$, and convolving with a constant times a step is a running integral of $h$.
+      - >-
+        $RC = 2000 \cdot 250\times10^{-6} = 0.5$ s, so $h(t) = 2e^{-2t}u(t)$.
+    steps:
+      - math: 'RC = (2\times10^{3})(2.5\times10^{-4}) = 0.5\ \text{s},\qquad h(t) = 2e^{-2t}u(t)'
+        why: The time constant sets the decay rate $1/RC = 2\ \text{s}^{-1}$; note that $h$ has area $1$ (unit DC gain), as a low-pass RC divider should.
+        check:
+          type: value
+          expr: '2000*250*10**(-6)'
+          value: '1/2'
+      - math: 'v_C(t) = \int_0^t 5\cdot 2e^{-2\tau}\,d\tau'
+        why: Flip the step instead of $h$; $u(t - \tau)$ just sets the upper limit to $t$.
+        expr: 'Integral(10*exp(-2*tau), (tau, 0, t))'
+      - math: 'v_C(t) = 5\left(1 - e^{-2t}\right)u(t)\ \text{V}'
+        why: Integrate. The capacitor charges toward $5$ V with time constant $0.5$ s, the standard RC charging curve.
+        expr: '5*(1 - exp(-2*t))'
+    answer: '$v_C(t) = 5\left(1 - e^{-2t}\right)u(t)$ V'
+    commonMistakes:
+      - >-
+        Using $h(t) = e^{-t/RC}u(t)$ without the factor $\frac{1}{RC}$, which gives a final voltage of $2.5$ V instead of $5$ V.
+      - >-
+        Converting $250\ \mu\text{F}$ to $250\times10^{-3}$ F.
+    verify:
+      type: convolution
+      var: t
+      f: '5'
+      g: '2*exp(-2*t)'
+      answer: '5*(1 - exp(-2*t))'
+
+  - id: signals.ct-convolution.p08
+    difficulty: 2
+    statement: 'Let $x(t) = u(t - 1) - u(t - 3)$ and $h(t) = e^{-t}u(t)$. Find $y = x * h$ for all $t$.'
+    hints:
+      - >-
+        Write $x$ as a difference of delayed steps and use linearity and time invariance with the step response $g = h * u$.
+      - >-
+        $g(t) = (1 - e^{-t})u(t)$, so $y(t) = g(t - 1) - g(t - 3)$.
+    steps:
+      - math: 'g(t) = u(t) * e^{-t}u(t) = \left(1 - e^{-t}\right)u(t)'
+        why: Running integral of $h$.
+        check:
+          type: convolution
+          var: t
+          f: '1'
+          g: 'exp(-t)'
+          answer: '1 - exp(-t)'
+      - math: 'y(t) = g(t - 1) - g(t - 3)'
+        why: A step delayed by $1$ gives the step response delayed by $1$; subtract the one delayed by $3$.
+        expr: '(1 - exp(-(t - 1)))*Heaviside(t - 1) - (1 - exp(-(t - 3)))*Heaviside(t - 3)'
+      - math: 'y(t) = \begin{cases} 0, & t < 1 \\ 1 - e^{-(t - 1)}, & 1 \le t < 3 \\ \left(e^{3} - e\right)e^{-t}, & t \ge 3 \end{cases}'
+        why: For $t \ge 3$, $-e^{-(t - 1)} + e^{-(t - 3)} = (e^{3} - e^{1})e^{-t}$. Both middle and last pieces give $1 - e^{-2}$ at $t = 3$.
+        expr: 'Piecewise((0, t < 1), (1 - exp(-(t - 1)), t < 3), ((exp(3) - E)*exp(-t), True))'
+    answer: '$y(t) = 0$ for $t < 1$; $1 - e^{-(t - 1)}$ for $1 \le t < 3$; $(e^{3} - e)e^{-t}$ for $t \ge 3$'
+    commonMistakes:
+      - >-
+        Starting the output at $t = 0$: a pulse that starts at $t = 1$ into a causal system gives nothing before $t = 1$.
+      - >-
+        Writing the last piece as $(1 - e^{-2})e^{-t}$, forgetting to shift the decay so it starts at $t = 3$.
+    verify:
+      type: convolution
+      var: t
+      f: 'Heaviside(t - 1) - Heaviside(t - 3)'
+      g: 'exp(-t)'
+      answer: 'Piecewise((0, t < 1), (1 - exp(-(t - 1)), t < 3), ((exp(3) - E)*exp(-t), True))'
+      at: [0.5, 1.6, 2.7, 3.4, 5]
+
+  - id: signals.ct-convolution.p09
+    difficulty: 3
+    statement: 'Let $x(t) = u(t) - u(t - 1)$ and $h(t) = t\,[u(t) - u(t - 1)]$ (a ramp pulse). Find $y = x * h$ for all $t$.'
+    hints:
+      - >-
+        Support of $y$ is $[0, 2]$. Flip the ramp pulse: $h(t - \tau) = t - \tau$ for $t - 1 < \tau < t$.
+      - >-
+        For $0 \le t < 1$ the overlap is $[0, t]$; for $1 \le t < 2$ it is $[t - 1, 1]$.
+    steps:
+      - math: '0 \le t < 1:\ \ y(t) = \int_0^t (t - \tau)\,d\tau = \tfrac12t^2'
+        why: Partial overlap while entering. Substituting $\sigma = t - \tau$ turns it into $\int_0^t\sigma\,d\sigma$.
+        check:
+          type: convolution
+          var: t
+          f: 'Heaviside(t) - Heaviside(t - 1)'
+          g: 't*(Heaviside(t) - Heaviside(t - 1))'
+          answer: 't**2/2'
+          at: [0.3, 0.6, 0.95]
+      - math: '1 \le t < 2:\ \ y(t) = \int_{t - 1}^{1}(t - \tau)\,d\tau = \int_{t - 1}^{1}\sigma\,d\sigma = \tfrac12\left[1 - (t - 1)^2\right]'
+        why: While leaving, $\tau$ runs from $t - 1$ (the end of the flipped pulse) to $1$ (the end of $x$); with $\sigma = t - \tau$ the limits become $t - 1$ to $1$.
+        check:
+          type: convolution
+          var: t
+          f: 'Heaviside(t) - Heaviside(t - 1)'
+          g: 't*(Heaviside(t) - Heaviside(t - 1))'
+          answer: '(1 - (t - 1)**2)/2'
+          at: [1.2, 1.5, 1.9]
+      - math: 'y(1^-) = \tfrac12 = y(1^+),\quad y(2) = 0,\quad \int_0^2 y\,dt = \tfrac16 + \tfrac13 = \tfrac12 = 1\cdot\tfrac12'
+        why: Continuity at the breakpoints and the area check. The output is smoother than either input (no jumps), but has a corner at $t = 1$ where $y^{\prime}$ jumps from $1$ to $0$.
+        check:
+          type: definite
+          var: t
+          integrand: 'Piecewise((t**2/2, t < 1), ((1 - (t - 1)**2)/2, True))'
+          lower: 0
+          upper: 2
+          value: '1/2'
+    answer: '$y(t) = \tfrac12t^2$ for $0 \le t < 1$; $\tfrac12[1 - (t - 1)^2]$ for $1 \le t < 2$; $0$ otherwise'
+    commonMistakes:
+      - >-
+        Writing the flipped ramp as $\tau$ instead of $t - \tau$.
+      - >-
+        Using limits $[t - 1, t]$ in the second case, which runs past the end of $x$ at $\tau = 1$.
+    verify:
+      type: convolution
+      var: t
+      f: 'Heaviside(t) - Heaviside(t - 1)'
+      g: 't*(Heaviside(t) - Heaviside(t - 1))'
+      answer: 'Piecewise((0, t < 0), (t**2/2, t < 1), ((1 - (t - 1)**2)/2, t < 2), (0, True))'
+
+  - id: signals.ct-convolution.p10
+    difficulty: 3
+    statement: >-
+      A data line behaves like an RC low-pass filter with time constant $1\ \mu\text{s}$, so with $t$ in microseconds its impulse response is $h(t) = e^{-t}u(t)$. A $10$ V pulse lasting $2\ \mu\text{s}$, $x(t) = 10[u(t) - u(t - 2)]$, is sent. Find the received voltage $y(t)$, and its value at the end of the pulse.
+    hints:
+      - >-
+        Flip $h$ and keep the pulse fixed. The integration range is where $0 \le \tau \le 2$ and $\tau \le t$.
+      - >-
+        Two nonzero cases: $0 \le t < 2$ (upper limit $t$) and $t \ge 2$ (upper limit $2$).
+    steps:
+      - math: '0 \le t < 2:\ \ y(t) = \int_0^t 10e^{-(t - \tau)}\,d\tau = 10\left(1 - e^{-t}\right)'
+        why: While the pulse is on, the line charges toward $10$ V.
+        check:
+          type: convolution
+          var: t
+          f: '10*(Heaviside(t) - Heaviside(t - 2))'
+          g: 'exp(-t)'
+          answer: '10*(1 - exp(-t))'
+          at: [0.4, 1.1, 1.8]
+      - math: 't \ge 2:\ \ y(t) = \int_0^2 10e^{-(t - \tau)}\,d\tau = 10\left(e^{2} - 1\right)e^{-t}'
+        why: After the pulse ends, the upper limit is frozen at $2$ and only the decaying factor $e^{-t}$ changes with time.
+        check:
+          type: convolution
+          var: t
+          f: '10*(Heaviside(t) - Heaviside(t - 2))'
+          g: 'exp(-t)'
+          answer: '10*(exp(2) - 1)*exp(-t)'
+          at: [2.3, 3.5, 5]
+      - math: 'y(2) = 10\left(1 - e^{-2}\right) \approx 8.65\ \text{V}'
+        why: Both formulas agree at $t = 2$. The receiver never sees the full $10$ V; after the pulse the voltage takes several microseconds to die away, which is the tail that causes intersymbol interference.
+        check:
+          type: value
+          expr: '10*(exp(2) - 1)*exp(-2)'
+          value: '10*(1 - exp(-2))'
+    answer: '$y(t) = 10(1 - e^{-t})$ for $0 \le t < 2$, $10(e^{2} - 1)e^{-t}$ for $t \ge 2$, $0$ for $t < 0$; $y(2) \approx 8.65$ V'
+    commonMistakes:
+      - >-
+        Keeping the upper limit at $t$ after the pulse has ended, which predicts the voltage keeps rising.
+      - >-
+        Writing the decay as $10e^{-(t - 2)}$, which ignores that the line had only reached $8.65$ V.
+    verify:
+      type: multi
+      parts:
+        - type: convolution
+          var: t
+          f: '10*(Heaviside(t) - Heaviside(t - 2))'
+          g: 'exp(-t)'
+          answer: 'Piecewise((0, t < 0), (10*(1 - exp(-t)), t < 2), (10*(exp(2) - 1)*exp(-t), True))'
+        - type: value
+          expr: '10*(1 - exp(-2))'
+          value: 8.6466
+          tol: 1.0e-4
+
+  - id: signals.ct-convolution.p11
+    difficulty: 3
+    statement: >-
+      A sensor reports the integral of its input over the last $2$ seconds, $y(t) = \int_{t - 2}^{t}x(\sigma)\,d\sigma$. Show that it is LTI with impulse response $h(t) = u(t) - u(t - 2)$, and find its output when the input is the decaying burst $x(t) = e^{-t}u(t)$.
+    hints:
+      - >-
+        Put $x = \delta$ into the definition to get $h$. For the output, it is easier to integrate $x$ directly over the window $[t - 2, t]$.
+      - >-
+        The window's lower end $t - 2$ is below $0$ when $t < 2$, where $x$ is still zero.
+    steps:
+      - math: 'h(t) = \int_{t - 2}^{t}\delta(\sigma)\,d\sigma = \begin{cases}1, & 0 < t < 2\\ 0, & \text{otherwise}\end{cases}'
+        why: The window contains the impulse exactly when $t - 2 < 0 < t$. A system that is an integral of shifted inputs with constant limits relative to $t$ is linear and time-invariant.
+      - math: '0 \le t < 2:\ \ y(t) = \int_0^t e^{-\sigma}\,d\sigma = 1 - e^{-t}'
+        why: Only the part of the window after $\sigma = 0$ contributes.
+        check:
+          type: convolution
+          var: t
+          f: 'exp(-t)'
+          g: 'Heaviside(t) - Heaviside(t - 2)'
+          answer: '1 - exp(-t)'
+          at: [0.3, 1, 1.7]
+      - math: 't \ge 2:\ \ y(t) = \int_{t - 2}^{t}e^{-\sigma}\,d\sigma = e^{-(t - 2)} - e^{-t} = \left(e^{2} - 1\right)e^{-t}'
+        why: Now the whole window lies in $\sigma \ge 0$.
+        check:
+          type: convolution
+          var: t
+          f: 'exp(-t)'
+          g: 'Heaviside(t) - Heaviside(t - 2)'
+          answer: '(exp(2) - 1)*exp(-t)'
+          at: [2.2, 3, 4.5]
+      - math: '\int_0^{\infty}y\,dt = 1\cdot 2 = 2'
+        why: Area check, areas multiply. The output has the same shape as the previous problem with the roles of $x$ and $h$ swapped, because convolution commutes.
+        check:
+          type: improper
+          var: t
+          integrand: 'Piecewise((1 - exp(-t), t < 2), ((exp(2) - 1)*exp(-t), True))'
+          lower: 0
+          upper: oo
+          value: 2
+    answer: '$y(t) = 1 - e^{-t}$ for $0 \le t < 2$, $(e^{2} - 1)e^{-t}$ for $t \ge 2$, $0$ for $t < 0$'
+    commonMistakes:
+      - >-
+        Integrating from $t - 2$ to $t$ when $t < 2$ without noting that $x = 0$ for negative arguments.
+      - >-
+        Giving $h(t) = u(t + 2) - u(t)$, a non-causal window that looks ahead in time.
+    verify:
+      type: convolution
+      var: t
+      f: 'exp(-t)'
+      g: 'Heaviside(t) - Heaviside(t - 2)'
+      answer: 'Piecewise((0, t < 0), (1 - exp(-t), t < 2), ((exp(2) - 1)*exp(-t), True))'
+
+  - id: signals.ct-convolution.p12
+    difficulty: 3
+    statement: >-
+      An RC filter with unit time constant, $h(t) = e^{-t}u(t)$, is driven by a sinusoid switched on at $t = 0$: $x(t) = \cos(t)\,u(t)$. Find $y = x * h$, and identify the transient and the steady-state parts.
+    hints:
+      - >-
+        Put the exponential in the flipped slot: $y(t) = \int_0^t \cos\tau\,e^{-(t - \tau)}\,d\tau = e^{-t}\int_0^t e^{\tau}\cos\tau\,d\tau$.
+      - >-
+        $\int e^{\tau}\cos\tau\,d\tau = \tfrac12e^{\tau}(\cos\tau + \sin\tau)$ (integrate by parts twice, or take the real part of $\int e^{(1 + j)\tau}d\tau$).
+    steps:
+      - math: 'y(t) = e^{-t}\int_0^t e^{\tau}\cos\tau\,d\tau'
+        why: Both signals are causal, and $e^{-(t - \tau)} = e^{-t}e^{\tau}$.
+        expr: 'exp(-t)*Integral(exp(tau)*cos(tau), (tau, 0, t))'
+      - math: '\int_0^t e^{\tau}\cos\tau\,d\tau = \tfrac12\left[e^{t}(\cos t + \sin t) - 1\right]'
+        why: Evaluate the antiderivative at $t$ and at $0$ (where it equals $\tfrac12$).
+        check:
+          type: antiderivative
+          var: tau
+          integrand: 'exp(tau)*cos(tau)'
+          answer: 'exp(tau)*(cos(tau) + sin(tau))/2'
+      - math: 'y(t) = \tfrac12\left(\cos t + \sin t\right) - \tfrac12e^{-t},\quad t \ge 0'
+        why: Multiply by $e^{-t}$. The term $-\tfrac12e^{-t}$ is the transient; it cancels the steady state at $t = 0$ so that $y(0) = 0$.
+        expr: '(cos(t) + sin(t))/2 - exp(-t)/2'
+      - math: 'y_{ss}(t) = \tfrac12(\cos t + \sin t) = \tfrac{1}{\sqrt2}\cos\left(t - \tfrac{\pi}{4}\right)'
+        why: The steady state is the input scaled by $\lvert H(j1)\rvert = \tfrac{1}{\lvert 1 + j\rvert} = \tfrac1{\sqrt2}$ and delayed in phase by $\tfrac{\pi}{4}$, exactly what the frequency response predicts.
+        check:
+          type: equal
+          lhs: '(cos(t) + sin(t))/2'
+          rhs: 'cos(t - pi/4)/sqrt(2)'
+    answer: '$y(t) = \left[\tfrac12(\cos t + \sin t) - \tfrac12e^{-t}\right]u(t)$; steady state $\tfrac{1}{\sqrt2}\cos(t - \tfrac{\pi}{4})$, transient $-\tfrac12e^{-t}$'
+    commonMistakes:
+      - >-
+        Integrating $e^{\tau}\cos\tau$ by parts once and stopping; the integral reappears and must be solved for.
+      - >-
+        Keeping only the steady state, which gives $y(0) = \tfrac12 \neq 0$ for a system that starts at rest.
+    verify:
+      type: convolution
+      var: t
+      f: 'cos(t)'
+      g: 'exp(-t)'
+      answer: '(cos(t) + sin(t))/2 - exp(-t)/2'

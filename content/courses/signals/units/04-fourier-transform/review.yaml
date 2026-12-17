@@ -1,0 +1,478 @@
+unit: signals.fourier-transform
+title: The Fourier transform · mixed exam review
+problems:
+  - id: signals.fourier-transform.review.r01
+    topic: signals.fourier-transform
+    difficulty: 1
+    statement: 'Find the Fourier transform of the one-sided pulse $x(t) = 1$ for $0 < t < 2$, $0$ otherwise. Write it as a linear-phase factor times a real function, and find the first zero of $\lvert X(\omega)\rvert$.'
+    hints:
+      - >-
+        $X(\omega) = \int_0^2 e^{-j\omega t}\,dt$.
+      - >-
+        Factor $e^{-j\omega}$ out of $1 - e^{-j2\omega}$ to make a sine appear.
+    steps:
+      - math: 'X(\omega) = \int_0^2 e^{-j\omega t}\,dt = \frac{1 - e^{-j2\omega}}{j\omega}'
+        why: Integrate the exponential over the support of the pulse.
+        expr: '(1 - exp(-2*I*w))/(I*w)'
+      - math: 'X(\omega) = e^{-j\omega}\,\frac{e^{j\omega} - e^{-j\omega}}{j\omega} = e^{-j\omega}\,\frac{2\sin\omega}{\omega}'
+        why: Pull out the half-way phase $e^{-j\omega}$; then $e^{j\omega} - e^{-j\omega} = 2j\sin\omega$. The factor $e^{-j\omega}$ is the time-shift by $1$ of a centred pulse.
+        check:
+          type: value
+          expr: '(1 - exp(-2*I*3/10))/(I*3/10)'
+          value: 'exp(-I*3/10)*2*sin(3/10)/(3/10)'
+      - math: 'X(0) = 2,\qquad \lvert X(\omega)\rvert = 0\ \text{first at}\ \omega = \pi'
+        why: $X(0)$ is the area of the pulse. The first zero is where $\sin\omega = 0$ with $\omega \ne 0$, at $\omega = 2\pi/(\text{width})$.
+    answer: '$X(\omega) = \dfrac{1 - e^{-j2\omega}}{j\omega} = e^{-j\omega}\dfrac{2\sin\omega}{\omega}$; first zero at $\omega = \pi$'
+    commonMistakes:
+      - >-
+        Using the centred-pulse answer $\frac{2\sin\omega}{\omega}$ and losing the phase $e^{-j\omega}$.
+      - >-
+        Putting the first zero at $\omega = \pi/2$ by confusing the width with the half-width.
+    verify:
+      type: fourier-transform
+      t: t
+      w: w
+      x: '1'
+      X: '(1 - exp(-2*I*w))/(I*w)'
+      lower: 0
+      upper: 2
+
+  - id: signals.fourier-transform.review.r02
+    topic: signals.bode-plots
+    difficulty: 1
+    statement: 'For the integrator $H(s) = \dfrac{10}{s}$, find the gain in dB at $\omega = 1$, $10$ and $100$ rad/s, the slope of the magnitude plot, the gain-crossover frequency, and the phase.'
+    hints:
+      - >-
+        $\lvert H(j\omega)\rvert = 10/\omega$, and the gain in dB is $20\log_{10}\lvert H\rvert$.
+      - >-
+        Each factor of $10$ in $\omega$ divides the gain by $10$, which is $-20$ dB.
+    steps:
+      - math: 'H(j\omega) = \frac{10}{j\omega} = -j\,\frac{10}{\omega}'
+        why: Substitute $s = j\omega$; dividing by $j$ is a rotation by $-90^\circ$.
+      - math: '20\log_{10}\frac{10}{1} = 20\ \text{dB},\quad 20\log_{10}\frac{10}{10} = 0\ \text{dB},\quad 20\log_{10}\frac{10}{100} = -20\ \text{dB}'
+        why: Evaluate at the three frequencies. The points lie on a straight line on log axes.
+        check:
+          type: value
+          expr: '20*log(10/100, 10)'
+          value: '-20'
+      - math: '\text{slope} = -20\ \text{dB/decade},\quad \omega_c = 10\ \text{rad/s},\quad \angle H = -90^\circ'
+        why: The line crosses $0$ dB where $10/\omega = 1$. An integrator has the same phase at every frequency.
+        check:
+          type: solve
+          var: w
+          equation: '10/w = 1'
+          solutions: ['10']
+    answer: '$20$, $0$, $-20$ dB; slope $-20$ dB/decade; crossover $\omega = 10$ rad/s; phase $-90^\circ$ at all frequencies'
+    commonMistakes:
+      - >-
+        Using $10\log_{10}$ for an amplitude ratio (that is for power ratios).
+      - >-
+        Giving a phase that changes with frequency; a pure $1/s$ has no corner.
+    verify:
+      type: multi
+      parts:
+        - type: value
+          expr: '20*log(10/1, 10)'
+          value: '20'
+        - type: value
+          expr: '20*log(10/10, 10)'
+          value: '0'
+        - type: value
+          expr: '20*log(10/100, 10)'
+          value: '-20'
+
+  - id: signals.fourier-transform.review.r03
+    topic: signals.frequency-response
+    difficulty: 1
+    statement: 'A series RLC circuit with $L = 1$ H, $R = 1\ \Omega$, $C = 0.25$ F has capacitor voltage obeying $v^{\prime\prime} + v^{\prime} + 4v = 4x(t)$. Find $H(j\omega)$ and the steady-state output for $x(t) = \cos 2t$ V.'
+    hints:
+      - >-
+        $H(j\omega) = \frac{4}{(j\omega)^2 + j\omega + 4}$.
+      - >-
+        At $\omega = 2$ the real part of the denominator vanishes: this is the natural frequency.
+    steps:
+      - math: 'H(j\omega) = \frac{4}{4 - \omega^2 + j\omega}'
+        why: Each derivative becomes a factor $j\omega$, and $(j\omega)^2 = -\omega^2$.
+      - math: 'H(j2) = \frac{4}{2j} = -2j = 2e^{-j\pi/2}'
+        why: At resonance the inductor and capacitor reactances cancel, leaving only the damping term. The gain is $Q = 2$.
+        check:
+          type: value
+          expr: '4/(4 - 2**2 + 2*I)'
+          value: '-2*I'
+      - math: 'v(t) = 2\cos\left(2t - \tfrac\pi2\right) = 2\sin 2t\ \text{V}'
+        why: Scale the amplitude by $\lvert H\rvert$ and shift the phase by $\angle H$. The capacitor voltage is twice the source amplitude.
+        expr: '2*sin(2*t)'
+    answer: '$H(j\omega) = \dfrac{4}{4 - \omega^2 + j\omega}$; $v(t) = 2\cos(2t - 90^\circ) = 2\sin 2t$ V'
+    commonMistakes:
+      - >-
+        Writing $4 + \omega^2$ in the denominator.
+      - >-
+        Dropping the $-90^\circ$ and answering $2\cos 2t$.
+    verify:
+      type: ode
+      var: t
+      func: v
+      ode: "v'' + v' + 4*v = 4*cos(2*t)"
+      solution: '2*sin(2*t)'
+
+  - id: signals.fourier-transform.review.r04
+    topic: signals.ft-properties
+    difficulty: 2
+    statement: 'Given $e^{-\lvert t\rvert} \leftrightarrow \dfrac{2}{1 + \omega^2}$, use linearity and the time-shift property to find the Fourier transform of $x(t) = e^{-\lvert t - 1\rvert} + e^{-\lvert t + 1\rvert}$. Why is the answer real?'
+    hints:
+      - >-
+        $x(t - t_0) \leftrightarrow e^{-j\omega t_0}X(\omega)$; here the shifts are $t_0 = 1$ and $t_0 = -1$.
+      - >-
+        $e^{-j\omega} + e^{j\omega} = 2\cos\omega$.
+    steps:
+      - math: 'e^{-\lvert t - 1\rvert} \leftrightarrow \frac{2e^{-j\omega}}{1 + \omega^2},\qquad e^{-\lvert t + 1\rvert} \leftrightarrow \frac{2e^{j\omega}}{1 + \omega^2}'
+        why: A delay by $1$ multiplies by $e^{-j\omega}$; an advance by $1$ multiplies by $e^{+j\omega}$.
+      - math: 'X(\omega) = \frac{2\left(e^{-j\omega} + e^{j\omega}\right)}{1 + \omega^2} = \frac{4\cos\omega}{1 + \omega^2}'
+        why: Add and use Euler. The phase factors combine into a cosine ripple on the original spectrum.
+        expr: '4*cos(w)/(1 + w**2)'
+      - math: 'X(0) = 4 = \int_{-\infty}^{\infty}x(t)\,dt'
+        why: Area check; each bump has area $2\int_0^\infty e^{-t}\,dt = 2$. The answer is real because $x$ is real and even (symmetric about $t = 0$).
+        check:
+          type: improper
+          var: t
+          integrand: '2*2*exp(-t)'
+          lower: 0
+          upper: oo
+          value: '4'
+    answer: '$X(\omega) = \dfrac{4\cos\omega}{1 + \omega^2}$; real because $x$ is real and even'
+    commonMistakes:
+      - >-
+        Using the same sign of phase for both shifts, which gives $\frac{4e^{-j\omega}}{1 + \omega^2}$.
+      - >-
+        Shifting the frequency variable instead, $\frac{2}{1 + (\omega - 1)^2}$.
+    verify:
+      type: fourier-transform
+      t: t
+      w: w
+      x: 'exp(-Abs(t - 1)) + exp(-Abs(t + 1))'
+      X: '4*cos(w)/(1 + w**2)'
+      tol: 1e-5
+
+  - id: signals.fourier-transform.review.r05
+    topic: signals.ft-properties
+    difficulty: 2
+    statement: 'The signal $x(t) = \dfrac{1}{1 + t^2}$ has $X(\omega) = \pi e^{-\lvert\omega\rvert}$ (by duality). Use Parseval''s theorem to find its energy, and confirm in the time domain.'
+    hints:
+      - >-
+        $E = \frac{1}{2\pi}\int_{-\infty}^{\infty}\lvert X(\omega)\rvert^2\,d\omega$.
+      - >-
+        $\lvert X\rvert^2 = \pi^2e^{-2\lvert\omega\rvert}$ is even, so integrate over $\omega > 0$ and double.
+    steps:
+      - math: 'E = \frac{1}{2\pi}\int_{-\infty}^{\infty}\pi^2e^{-2\lvert\omega\rvert}\,d\omega = \frac{\pi}{2}\cdot2\int_0^\infty e^{-2\omega}\,d\omega'
+        why: Parseval with the radian-frequency convention carries the factor $\frac{1}{2\pi}$.
+        check:
+          type: improper
+          var: w
+          integrand: 'pi**2*exp(-2*w)/pi'
+          lower: 0
+          upper: oo
+          value: 'pi/2'
+      - math: 'E = \frac{\pi}{2}'
+        why: $\int_0^\infty e^{-2\omega}\,d\omega = \tfrac12$. The frequency-domain integral is an easy exponential.
+        expr: 'pi/2'
+      - math: '\int_{-\infty}^{\infty}\frac{dt}{(1 + t^2)^2} = \frac{\pi}{2}'
+        why: In time this needs the substitution $t = \tan\theta$, giving $\int_{-\pi/2}^{\pi/2}\cos^2\theta\,d\theta$. Parseval traded it for a simpler integral.
+    answer: '$E = \dfrac{\pi}{2}$'
+    commonMistakes:
+      - >-
+        Forgetting the $\frac{1}{2\pi}$ and getting $\pi^2$.
+      - >-
+        Integrating $\lvert X\rvert$ instead of $\lvert X\rvert^2$.
+    verify:
+      type: improper
+      var: t
+      integrand: '1/(1 + t**2)**2'
+      lower: -oo
+      upper: oo
+      value: 'pi/2'
+
+  - id: signals.fourier-transform.review.r06
+    topic: signals.filters
+    difficulty: 2
+    statement: 'A $1$ kHz sensor signal is corrupted by $10$ kHz interference. A first-order RC low-pass filter, $\lvert H\rvert = 1/\sqrt{1 + (f/f_c)^2}$, must attenuate the interference by $20$ dB. Find $f_c$, the resistor needed with $C = 0.1\ \mu\text{F}$, and the gain left at $1$ kHz.'
+    hints:
+      - >-
+        $-20$ dB means $\lvert H\rvert = 0.1$, so $1 + (10^4/f_c)^2 = 100$.
+      - >-
+        $f_c = \frac{1}{2\pi RC}$.
+    steps:
+      - math: '1 + \left(\frac{10\,000}{f_c}\right)^2 = 100\ \Rightarrow\ f_c = \frac{10\,000}{\sqrt{99}} \approx 1005\ \text{Hz}'
+        why: Square $\lvert H\rvert = 0.1$ and solve for the corner. Far above the corner a first-order filter gives only $20$ dB per decade.
+        part: 0
+        expr: '10000/sqrt(99)'
+      - math: 'R = \frac{1}{2\pi f_cC} = \frac{1}{2\pi(1005)(10^{-7})} \approx 1.58\ \text{k}\Omega'
+        why: Solve the corner-frequency formula for $R$.
+        check:
+          type: value
+          expr: '1/(2*pi*(10000/sqrt(99))*1e-7)'
+          value: '1583.6'
+          tol: 0.5
+      - math: '\lvert H(1\ \text{kHz})\rvert = \frac{1}{\sqrt{1 + 0.99}} = \frac{1}{\sqrt{1.99}} \approx 0.709\ (-3.0\ \text{dB})'
+        why: >-
+          $(1000/f_c)^2 = 99/100$. The wanted signal is itself cut by about $3$ dB: the corner sits right on top of it. A first-order filter cannot separate frequencies only one decade apart; use a higher order.
+        part: 1
+        expr: '1/sqrt(199/100)'
+    answer: '$f_c \approx 1005$ Hz, $R \approx 1.58\ \text{k}\Omega$; the $1$ kHz signal keeps only $\approx 0.709$ of its amplitude ($-3$ dB)'
+    commonMistakes:
+      - >-
+        Setting $f_c = 1$ kHz by habit and not checking that the specification is met (it gives only $20.04$ dB, but the signal still loses $3$ dB).
+      - >-
+        Treating $-20$ dB as $\lvert H\rvert = 0.01$ (that is $-40$ dB).
+    verify:
+      type: multi
+      parts:
+        - type: value
+          expr: '10000/sqrt(100 - 1)'
+          value: '10000/sqrt(99)'
+        - type: value
+          expr: '1/sqrt(1 + (1000*sqrt(99)/10000)**2)'
+          value: '1/sqrt(199/100)'
+
+  - id: signals.fourier-transform.review.r07
+    topic: signals.modulation
+    difficulty: 2
+    statement: 'The message $m(t) = \dfrac{\sin t}{\pi t}$ has $M(\omega) = 1$ for $\lvert\omega\rvert < 1$ and $0$ otherwise. It is transmitted by DSB-SC as $s(t) = m(t)\cos 5t$. Find $S(\omega)$ and the transmission bandwidth.'
+    hints:
+      - >-
+        Modulation property: $m(t)\cos\omega_ct \leftrightarrow \tfrac12\left[M(\omega - \omega_c) + M(\omega + \omega_c)\right]$.
+      - >-
+        Each copy of $M$ keeps its width $2$ but is centred at $\pm5$.
+    steps:
+      - math: 'm(t)\cos 5t = \tfrac12m(t)e^{j5t} + \tfrac12m(t)e^{-j5t}'
+        why: Euler's formula. Multiplying by $e^{\pm j5t}$ shifts the spectrum by $\pm5$.
+      - math: 'S(\omega) = \tfrac12M(\omega - 5) + \tfrac12M(\omega + 5)'
+        why: The frequency-shift property applied to each term.
+      - math: 'S(\omega) = \tfrac12\ \text{for}\ 4 < \lvert\omega\rvert < 6,\quad 0\ \text{otherwise}'
+        why: Each shifted rectangle occupies $5 \pm 1$; the two copies do not overlap because $\omega_c = 5 > 1$.
+      - math: 'B_T = 6 - 4 = 2\ \text{rad/s} = 2B_m'
+        why: Each copy holds both the upper and lower sidebands, so DSB doubles the message bandwidth $B_m = 1$.
+        check:
+          type: value
+          expr: '(5 + 1) - (5 - 1)'
+          value: '2*1'
+    answer: '$S(\omega) = \tfrac12$ for $4 < \lvert\omega\rvert < 6$, $0$ otherwise; bandwidth $2$ rad/s'
+    commonMistakes:
+      - >-
+        Forgetting the factor $\tfrac12$ on each shifted copy.
+      - >-
+        Quoting the bandwidth as $1$ (the message bandwidth) or $6$ (the top frequency).
+    verify:
+      type: fourier-transform
+      t: t
+      w: w
+      x: 'sin(t)*cos(5*t)/(pi*t)'
+      X: 'Piecewise((1/2, Abs(w) > 4), (0, True))'
+      lower: -6
+      upper: 6
+      inverse: true
+
+  - id: signals.fourier-transform.review.r08
+    topic: signals.bode-plots
+    difficulty: 2
+    statement: 'For $H(s) = \dfrac{1}{(1 + s/10)^2}$ (a double real pole), find the exact gain in dB and the phase at $\omega = 10$ rad/s, and compare with the asymptotic Bode plot. Then give the exact gain at $\omega = 100$ rad/s.'
+    hints:
+      - >-
+        The asymptote is $0$ dB below $\omega = 10$ and falls at $-40$ dB/decade above it.
+      - >-
+        At $\omega = 10$, each factor is $1 + j$, with magnitude $\sqrt2$ and angle $45^\circ$.
+    steps:
+      - math: 'H(j10) = \frac{1}{(1 + j)^2} = \frac{1}{2j},\qquad \lvert H\rvert = \tfrac12'
+        why: $(1 + j)^2 = 2j$.
+      - math: '20\log_{10}\tfrac12 \approx -6.02\ \text{dB},\qquad \angle H = -90^\circ'
+        why: Each pole contributes $-3$ dB and $-45^\circ$ at its corner. The asymptote says $0$ dB, so the error is $6$ dB, twice the single-pole error.
+        part: 0
+        expr: '20*log(1/2, 10)'
+      - math: '\lvert H(j100)\rvert = \frac{1}{1 + 10^2} = \frac{1}{101},\quad 20\log_{10}\tfrac{1}{101} \approx -40.09\ \text{dB}'
+        why: $\lvert1 + j10\rvert^2 = 101$. One decade above the corner, the asymptote ($-40$ dB) is already within $0.1$ dB.
+        part: 1
+        expr: '20*log(1/101, 10)'
+    answer: 'At $\omega = 10$: $-6.02$ dB (asymptote $0$ dB) and $-90^\circ$; at $\omega = 100$: $-40.09$ dB'
+    commonMistakes:
+      - >-
+        Using the single-pole correction of $3$ dB for a double pole.
+      - >-
+        Computing $\lvert(1 + j)^2\rvert$ as $\sqrt2$ instead of $2$.
+    verify:
+      type: multi
+      parts:
+        - type: value
+          expr: '20*log(Abs(1/(1 + I)**2), 10)'
+          value: '20*log(1/2, 10)'
+        - type: value
+          expr: '20*log(Abs(1/(1 + 10*I)**2), 10)'
+          value: '20*log(1/101, 10)'
+
+  - id: signals.fourier-transform.review.r09
+    topic: signals.fourier-transform
+    difficulty: 3
+    statement: 'Find the Fourier transform of the parabolic pulse $x(t) = 1 - t^2$ for $\lvert t\rvert < 1$, $0$ otherwise. Check $X(0)$ and describe how fast $\lvert X\rvert$ decays.'
+    hints:
+      - >-
+        $x$ is even, so $X(\omega) = 2\int_0^1(1 - t^2)\cos\omega t\,dt$.
+      - >-
+        $\int_0^1\cos\omega t\,dt = \frac{\sin\omega}{\omega}$; for $\int_0^1 t^2\cos\omega t\,dt$ integrate by parts twice.
+    steps:
+      - math: 'X(\omega) = \int_{-1}^{1}(1 - t^2)e^{-j\omega t}\,dt = 2\int_0^1(1 - t^2)\cos\omega t\,dt'
+        why: The odd part $-j\sin\omega t$ integrates to zero against an even signal, so $X$ is real.
+      - math: '\int_0^1 t^2\cos\omega t\,dt = \frac{\sin\omega}{\omega} + \frac{2\cos\omega}{\omega^2} - \frac{2\sin\omega}{\omega^3}'
+        why: Two integrations by parts, each lowering the power of $t$.
+        check:
+          type: definite
+          var: t
+          integrand: 't**2*cos(3*t)'
+          lower: 0
+          upper: 1
+          value: 'sin(3)/3 + 2*cos(3)/9 - 2*sin(3)/27'
+      - math: 'X(\omega) = 2\left[\frac{\sin\omega}{\omega} - \frac{\sin\omega}{\omega} - \frac{2\cos\omega}{\omega^2} + \frac{2\sin\omega}{\omega^3}\right] = \frac{4(\sin\omega - \omega\cos\omega)}{\omega^3}'
+        why: The $\frac{\sin\omega}{\omega}$ terms cancel, which is the sign that $x$ has no jumps.
+        expr: '4*(sin(w) - w*cos(w))/w**3'
+      - math: 'X(0) = \lim_{\omega\to0}\frac{4(\sin\omega - \omega\cos\omega)}{\omega^3} = \frac43 = \int_{-1}^{1}(1 - t^2)\,dt'
+        why: >-
+          Taylor: $\sin\omega - \omega\cos\omega \approx \omega^3/3$. The pulse is continuous but has corners at $\pm1$, so $\lvert X\rvert$ decays like $1/\omega^2$ (faster than a rectangle, slower than a smooth Gaussian).
+        check:
+          type: limit
+          var: w
+          expr: '4*(sin(w) - w*cos(w))/w**3'
+          to: 0
+          value: '4/3'
+    answer: '$X(\omega) = \dfrac{4(\sin\omega - \omega\cos\omega)}{\omega^3}$, $X(0) = \tfrac43$; decays like $1/\omega^2$'
+    commonMistakes:
+      - >-
+        Sign errors in the second integration by parts, which leave a stray $\frac{\sin\omega}{\omega}$ term.
+      - >-
+        Concluding $1/\omega^3$ decay from the denominator; the $\omega\cos\omega$ term in the numerator makes it $1/\omega^2$.
+    verify:
+      type: fourier-transform
+      t: t
+      w: w
+      x: '1 - t**2'
+      X: '4*(sin(w) - w*cos(w))/w**3'
+      lower: -1
+      upper: 1
+
+  - id: signals.fourier-transform.review.r10
+    topic: signals.frequency-response
+    difficulty: 3
+    statement: 'A series RLC circuit with $L = 1$ H, $C = 1$ F, $R = 1\ \Omega$, with the output across $R$, has $H(s) = \dfrac{s}{s^2 + s + 1}$ (it obeys $y^{\prime\prime} + y^{\prime} + y = x^{\prime}$). Find the steady-state output for $x(t) = \cos t$, then the two half-power frequencies and the bandwidth.'
+    hints:
+      - >-
+        At $\omega = 1$ the denominator is $1 - 1 + j = j$.
+      - >-
+        Half power means $\lvert H\rvert^2 = \tfrac12$, i.e. $(1 - \omega^2)^2 = \omega^2$, so $1 - \omega^2 = \pm\omega$.
+    steps:
+      - math: 'H(j\omega) = \frac{j\omega}{1 - \omega^2 + j\omega},\qquad H(j1) = \frac{j}{j} = 1'
+        why: At the resonant frequency $\omega_0 = 1/\sqrt{LC} = 1$ the reactances cancel and the full source voltage appears across $R$.
+      - math: 'y(t) = \cos t'
+        why: Gain $1$, phase $0$; the band-pass passes its centre frequency untouched.
+        part: 0
+        expr: 'cos(t)'
+      - math: '\lvert H\rvert^2 = \frac{\omega^2}{(1 - \omega^2)^2 + \omega^2} = \frac12 \iff (1 - \omega^2)^2 = \omega^2'
+        why: Cross-multiply. The peak gain is $1$, so half power is $\lvert H\rvert^2 = \tfrac12$.
+      - math: '\omega^2 \pm \omega - 1 = 0\ \Rightarrow\ \omega_{1,2} = \frac{\sqrt5 \mp 1}{2} \approx 0.618,\ 1.618'
+        why: Keep the positive roots of the two quadratics. Note $\omega_1\omega_2 = 1 = \omega_0^2$ (geometric symmetry).
+        part: 1
+        check:
+          type: solve
+          var: w
+          equation: 'w**2 + w - 1 = 0'
+          solutions: ['(sqrt(5) - 1)/2', '(-sqrt(5) - 1)/2']
+      - math: 'B = \omega_2 - \omega_1 = 1 = \frac{R}{L}\ \text{rad/s}'
+        why: The bandwidth of a series RLC band-pass is $R/L$, and $Q = \omega_0/B = 1$.
+    answer: '$y(t) = \cos t$; half-power frequencies $\frac{\sqrt5 - 1}{2} \approx 0.618$ and $\frac{\sqrt5 + 1}{2} \approx 1.618$ rad/s; bandwidth $1$ rad/s'
+    commonMistakes:
+      - >-
+        Taking the half-power condition as $\lvert H\rvert = \tfrac12$ instead of $\lvert H\rvert^2 = \tfrac12$.
+      - >-
+        Assuming the half-power frequencies are symmetric about $\omega_0$ arithmetically ($1 \pm 0.5$); they are symmetric on a log scale.
+    verify:
+      type: multi
+      parts:
+        - type: ode
+          var: t
+          func: y
+          ode: "y'' + y' + y = -sin(t)"
+          solution: 'cos(t)'
+        - type: solve
+          var: w
+          equation: 'w**2 - (1 - w**2)**2 = 0'
+          solutions: ['(sqrt(5) - 1)/2', '(sqrt(5) + 1)/2', '-(sqrt(5) - 1)/2', '-(sqrt(5) + 1)/2']
+
+  - id: signals.fourier-transform.review.r11
+    topic: signals.filters
+    difficulty: 3
+    statement: 'A hum-removal notch filter $H(s) = \dfrac{s^2 + \omega_0^2}{s^2 + (\omega_0/Q)s + \omega_0^2}$ uses $\omega_0 = 2\pi\cdot60 \approx 377$ rad/s and $Q = 10$. Find its gain at DC, at $\omega_0$ and as $\omega \to \infty$, and show that its $-3$ dB rejection band has width $\omega_0/Q$. (Work with $\omega_0 = 1$, $Q = 10$, then rescale.)'
+    hints:
+      - >-
+        With $\omega_0 = 1$: $\lvert H\rvert^2 = \frac{(1 - \omega^2)^2}{(1 - \omega^2)^2 + (\omega/10)^2}$.
+      - >-
+        $\lvert H\rvert^2 = \tfrac12$ when $(1 - \omega^2)^2 = (\omega/10)^2$, i.e. $\omega^2 \pm \omega/10 - 1 = 0$.
+    steps:
+      - math: 'H(0) = 1,\qquad H(j\omega_0) = \frac{0}{j\omega_0^2/Q} = 0,\qquad H(j\infty) = 1'
+        why: The zeros on the $j\omega$ axis at $\pm j\omega_0$ kill the hum completely; far from $\omega_0$ the filter passes everything.
+      - math: '\lvert H\rvert^2 = \tfrac12 \iff (1 - \omega^2)^2 = \left(\frac{\omega}{10}\right)^2 \iff \omega^2 \pm \frac{\omega}{10} - 1 = 0'
+        why: Cross-multiply and take square roots, $1 - \omega^2 = \pm\omega/10$.
+      - math: '\omega_{\pm} = \frac{\sqrt{4.01} \pm 0.1}{2} \approx 1.0512,\ 0.9512'
+        why: The positive root of each quadratic.
+        check:
+          type: value
+          expr: '(1 - ((sqrt(401/100) + 1/10)/2)**2)**2/((1 - ((sqrt(401/100) + 1/10)/2)**2)**2 + (((sqrt(401/100) + 1/10)/2)/10)**2)'
+          value: '1/2'
+      - math: '\omega_+ - \omega_- = 0.1 = \frac{\omega_0}{Q}\ \Rightarrow\ \text{width} = \frac{377}{10} \approx 37.7\ \text{rad/s} \approx 6\ \text{Hz}'
+        why: The $\sqrt{4.01}$ terms cancel exactly. Rescaling frequency by $\omega_0$ multiplies the width by $\omega_0$. A larger $Q$ gives a narrower notch that removes less of the wanted signal.
+        expr: '(sqrt(401/100) + 1/10)/2 - (sqrt(401/100) - 1/10)/2'
+    answer: 'Gain $1$ at DC, $0$ at $60$ Hz, $1$ at high frequency; $-3$ dB rejection band $\omega_0/Q \approx 37.7$ rad/s ($\approx 6$ Hz) wide'
+    commonMistakes:
+      - >-
+        Confusing the notch with a band-pass and saying the gain at $\omega_0$ is $Q$.
+      - >-
+        Solving $\lvert H\rvert = \tfrac12$ instead of $\lvert H\rvert^2 = \tfrac12$.
+    verify:
+      type: value
+      expr: '(sqrt(401/100) + 1/10)/2 - (sqrt(401/100) - 1/10)/2'
+      value: '1/10'
+
+  - id: signals.fourier-transform.review.r12
+    topic: signals.modulation
+    difficulty: 3
+    statement: 'Single-sideband radio: a tone $m(t) = \cos\omega_mt$ is sent as $s(t) = \cos\omega_mt\cos\omega_ct - \sin\omega_mt\sin\omega_ct$. With $\omega_m = 1$ and $\omega_c = 10$, show that $s$ is a single tone and name its frequency. Then show that coherent demodulation (multiply by $2\cos\omega_ct$, then an ideal low-pass filter with cutoff $5$) recovers $m(t)$. Compare the bandwidth with DSB.'
+    hints:
+      - >-
+        $\cos A\cos B - \sin A\sin B = \cos(A + B)$.
+      - >-
+        $2\cos A\cos B = \cos(A - B) + \cos(A + B)$.
+    steps:
+      - math: 's(t) = \cos\left((\omega_c + \omega_m)t\right) = \cos 11t'
+        why: The cosine addition formula. Only the upper sideband at $\omega_c + \omega_m$ remains; the $\sin\omega_mt$ branch (the Hilbert transform of the message) cancelled the lower one.
+        check:
+          type: equal
+          lhs: 'cos(t)*cos(10*t) - sin(t)*sin(10*t)'
+          rhs: 'cos(11*t)'
+          vars: [t]
+      - math: '2\cos 11t\cos 10t = \cos t + \cos 21t'
+        why: Product-to-sum. Mixing with the carrier moves the line at $11$ to $11 - 10 = 1$ and $11 + 10 = 21$.
+        check:
+          type: equal
+          lhs: '2*cos(11*t)*cos(10*t)'
+          rhs: 'cos(t) + cos(21*t)'
+          vars: [t]
+      - math: 'y(t) = \cos t = m(t)'
+        why: The low-pass filter removes the component at $21$ rad/s and passes the one at $1$ rad/s with gain $1$.
+        expr: 'cos(t)'
+      - math: 'B_{\text{SSB}} = B_m,\qquad B_{\text{DSB}} = 2B_m'
+        why: For a general message every component lands only above $\omega_c$, so SSB uses half the spectrum of DSB. That is why it is used for crowded HF voice channels.
+    answer: '$s(t) = \cos 11t$ (upper sideband only); demodulation gives $\cos t + \cos 21t$, and the low-pass leaves $m(t) = \cos t$; SSB needs half the bandwidth of DSB'
+    commonMistakes:
+      - >-
+        Expecting two lines at $9$ and $11$; that is DSB, and the quadrature branch cancels the line at $9$.
+      - >-
+        Forgetting the factor $2$ in the local oscillator, which halves the recovered amplitude.
+    verify:
+      type: equal
+      lhs: '2*(cos(t)*cos(10*t) - sin(t)*sin(10*t))*cos(10*t) - cos(21*t)'
+      rhs: 'cos(t)'
+      vars: [t]

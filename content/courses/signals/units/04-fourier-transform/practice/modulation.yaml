@@ -1,0 +1,461 @@
+topic: signals.modulation
+problems:
+  - id: signals.modulation.p01
+    difficulty: 1
+    statement: 'Find the Fourier transform of $s(t) = e^{-t}u(t)\cos 5t$.'
+    hints:
+      - >-
+        Start from a known pair and apply the modulation property.
+      - >-
+        $e^{-t}u(t) \leftrightarrow \frac{1}{1 + j\omega}$, and multiplying by $\cos 5t$ gives $\frac12[X(\omega - 5) + X(\omega + 5)]$.
+    steps:
+      - math: 'x(t) = e^{-t}u(t) \;\leftrightarrow\; X(\omega) = \frac{1}{1 + j\omega}'
+        why: The basic one-sided exponential pair.
+        check:
+          type: fourier-transform
+          t: t
+          w: w
+          x: 'exp(-t)'
+          X: '1/(1 + I*w)'
+          lower: 0
+      - math: 'S(\omega) = \frac12\left[\frac{1}{1 + j(\omega - 5)} + \frac{1}{1 + j(\omega + 5)}\right]'
+        why: >-
+          Write $\cos 5t = \frac12(e^{j5t} + e^{-j5t})$; each exponential shifts the spectrum by $\pm5$. Replace $\omega$ by $\omega \mp 5$ everywhere in $X$.
+      - math: '= \frac{1 + j\omega}{(1 + j\omega)^2 + 25}'
+        why: Combine over a common denominator; $(1 + j\omega - 5j)(1 + j\omega + 5j) = (1 + j\omega)^2 + 25$.
+        check:
+          type: equal
+          lhs: '(1/(1 + I*(w - 5)) + 1/(1 + I*(w + 5)))/2'
+          rhs: '(1 + I*w)/((1 + I*w)**2 + 25)'
+          vars: [w]
+    answer: '$S(\omega) = \dfrac12\left[\dfrac{1}{1 + j(\omega - 5)} + \dfrac{1}{1 + j(\omega + 5)}\right] = \dfrac{1 + j\omega}{(1 + j\omega)^2 + 25}$'
+    commonMistakes:
+      - >-
+        Leaving out the factor $\frac12$.
+      - >-
+        Shifting in the wrong direction: $e^{j5t}x(t)$ moves the spectrum to $+5$, which means $X(\omega - 5)$.
+    verify:
+      type: fourier-transform
+      t: t
+      w: w
+      x: 'exp(-t)*cos(5*t)'
+      X: '(1 + I*w)/((1 + I*w)**2 + 25)'
+      lower: 0
+
+  - id: signals.modulation.p02
+    difficulty: 1
+    statement: 'A $100$ rad/s tone modulates a $1000$ rad/s carrier by DSB-SC: $s(t) = \cos(100t)\cos(1000t)$. Which frequencies are present, with what amplitudes? Is there a component at $1000$ rad/s?'
+    hints:
+      - >-
+        Product-to-sum: $\cos A\cos B = \frac12[\cos(A - B) + \cos(A + B)]$.
+      - >-
+        Here $A - B$ and $A + B$ correspond to $900t$ and $1100t$ (up to sign, which cosine ignores).
+    steps:
+      - math: '\cos(100t)\cos(1000t) = \tfrac12\cos(900t) + \tfrac12\cos(1100t)'
+        why: The product-to-sum identity; $\cos(-900t) = \cos 900t$.
+        expr: 'cos(900*t)/2 + cos(1100*t)/2'
+      - math: '\text{lines at } \omega_c \pm \omega_m = 900,\ 1100\ \text{rad/s, amplitude } \tfrac12 \text{ each; none at } 1000'
+        why: The tone has become a lower and an upper side frequency; suppressed carrier means no line at $\omega_c$.
+    answer: '$s(t) = \tfrac12\cos 900t + \tfrac12\cos 1100t$: components at $900$ and $1100$ rad/s of amplitude $\tfrac12$; nothing at $1000$ rad/s'
+    commonMistakes:
+      - >-
+        Expecting a carrier line at $1000$ rad/s; only conventional AM transmits one.
+      - >-
+        Giving amplitudes $1$: each side frequency gets half.
+    verify:
+      type: equal
+      lhs: 'cos(100*t)*cos(1000*t)'
+      rhs: 'cos(900*t)/2 + cos(1100*t)/2'
+      vars: [t]
+
+  - id: signals.modulation.p03
+    difficulty: 1
+    statement: 'An AM broadcast signal is $s(t) = \left[10 + 4\cos(2\pi\cdot1000\,t)\right]\cos(2\pi\cdot10^6\,t)$. Find the carrier amplitude $A$, the modulation index $\mu$, the envelope maximum and minimum, and the frequencies (in Hz) present.'
+    hints:
+      - >-
+        Write it as $A[1 + \mu\cos\omega_m t]\cos\omega_c t$ by factoring $10$ out of the bracket.
+      - >-
+        The envelope runs between $A(1 + \mu)$ and $A(1 - \mu)$. Expanding gives a carrier and two side tones at $f_c \pm f_m$.
+    steps:
+      - math: 's(t) = 10\left[1 + 0.4\cos(2\pi\cdot1000\,t)\right]\cos(2\pi\cdot10^6 t) \;\Rightarrow\; A = 10,\ \mu = 0.4'
+        why: Factor the carrier amplitude out of the envelope; the coefficient left on the tone is $\mu$.
+      - math: 'E_{\max} = 14,\quad E_{\min} = 6,\quad \frac{E_{\max} - E_{\min}}{E_{\max} + E_{\min}} = \frac{8}{20} = 0.4'
+        why: The oscilloscope method gives the same $\mu$, a useful check.
+        check:
+          type: value
+          expr: '(14 - 6)/(14 + 6)'
+          value: 0.4
+      - math: 'f_c = 1\ \text{MHz (amplitude } 10),\qquad f_c \pm f_m = 999\ \text{kHz},\ 1001\ \text{kHz (amplitude } 2 \text{ each)}'
+        why: The tone term is $4\cos\omega_m t\cos\omega_c t = 2\cos(\omega_c - \omega_m)t + 2\cos(\omega_c + \omega_m)t$.
+        check:
+          type: equal
+          lhs: '4*cos(a)*cos(b)'
+          rhs: '2*cos(b - a) + 2*cos(b + a)'
+          vars: [a, b]
+    answer: '$A = 10$, $\mu = 0.4$, envelope between $6$ and $14$; carrier at $1$ MHz (amplitude $10$) and side tones at $999$ and $1001$ kHz (amplitude $2$ each)'
+    commonMistakes:
+      - >-
+        Taking $\mu = 4$ (the raw tone amplitude) instead of $4/10$.
+      - >-
+        Placing the side tones at $f_c \pm 2\pi f_m$ by mixing hertz with rad/s.
+    verify:
+      type: multi
+      parts:
+        - type: value
+          expr: '(14 - 6)/(14 + 6)'
+          value: 0.4
+        - type: equal
+          lhs: '(10 + 4*cos(2*pi*1000*t))*cos(2*pi*10**6*t)'
+          rhs: '10*cos(2*pi*10**6*t) + 2*cos(2*pi*999000*t) + 2*cos(2*pi*1001000*t)'
+          vars: [t]
+
+  - id: signals.modulation.p04
+    difficulty: 2
+    statement: 'A radar transmits the RF burst $s(t) = p(t)\cos 10t$, where $p(t) = 1$ for $\lvert t\rvert < 1$ and $0$ otherwise (time in microseconds, frequency in rad/$\mu$s). Find $S(\omega)$ and the width of each main spectral lobe.'
+    hints:
+      - >-
+        First find $P(\omega)$ for the rectangle, then apply the modulation property.
+      - >-
+        $P(\omega) = \frac{2\sin\omega}{\omega}$. Shifted half-copies sit at $\omega = \pm10$.
+    steps:
+      - math: 'P(\omega) = \int_{-1}^{1}e^{-j\omega t}\,dt = \frac{2\sin\omega}{\omega}'
+        why: The transform of a unit-height rectangle of half-width $1$.
+        check:
+          type: fourier-transform
+          t: t
+          w: w
+          x: '1'
+          X: '2*sin(w)/w'
+          lower: -1
+          upper: 1
+      - math: 'S(\omega) = \frac12\left[P(\omega - 10) + P(\omega + 10)\right] = \frac{\sin(\omega - 10)}{\omega - 10} + \frac{\sin(\omega + 10)}{\omega + 10}'
+        why: Modulation by $\cos 10t$ makes two half-height copies centred at $\pm10$.
+      - math: '\text{main lobe at } +10:\ 10 - \pi < \omega < 10 + \pi,\ \text{width } 2\pi'
+        why: >-
+          The first zeros of $\frac{\sin(\omega - 10)}{\omega - 10}$ are at $\omega - 10 = \pm\pi$. The width $2\pi/T$ grows as the pulse gets shorter.
+        check:
+          type: value
+          expr: 'sin((10 + pi) - 10)/((10 + pi) - 10)'
+          value: 0
+    answer: '$S(\omega) = \dfrac{\sin(\omega - 10)}{\omega - 10} + \dfrac{\sin(\omega + 10)}{\omega + 10}$; each main lobe is $2\pi$ rad/$\mu$s wide (from $10 - \pi$ to $10 + \pi$)'
+    commonMistakes:
+      - >-
+        Keeping the factor $2$ from $P$ and forgetting the $\frac12$ from the cosine, giving double the true spectrum.
+      - >-
+        Reporting the main-lobe width as $\pi$ (half the distance between the first zeros).
+    verify:
+      type: fourier-transform
+      t: t
+      w: w
+      x: 'cos(10*t)'
+      X: 'sin(w - 10)/(w - 10) + sin(w + 10)/(w + 10)'
+      lower: -1
+      upper: 1
+
+  - id: signals.modulation.p05
+    difficulty: 2
+    statement: 'A DSB-SC signal $x(t)\cos\omega_c t$ is demodulated by multiplying by $2\cos(\omega_c t + \phi)$ and low-pass filtering. Find the output for a general phase error $\phi$, and the output for $\phi = 60^\circ$ and for $\phi = 90^\circ$.'
+    hints:
+      - >-
+        Use $2\cos A\cos B = \cos(A - B) + \cos(A + B)$ with $A = \omega_c t$ and $B = \omega_c t + \phi$.
+      - >-
+        One term is at DC (times $x$), the other near $2\omega_c$, which the filter removes.
+    steps:
+      - math: '2\cos(\omega_c t)\cos(\omega_c t + \phi) = \cos\phi + \cos(2\omega_c t + \phi)'
+        why: Product-to-sum. The first term no longer depends on $t$.
+        check:
+          type: equal
+          lhs: '2*cos(c*t)*cos(c*t + p)'
+          rhs: 'cos(p) + cos(2*c*t + p)'
+          vars: [c, t, p]
+      - math: 'x(t)\cdot\left[\cos\phi + \cos(2\omega_c t + \phi)\right] \xrightarrow{\text{LPF}} x(t)\cos\phi'
+        why: The second term is the message moved up to $2\omega_c$; it lies outside the filter passband.
+      - math: '\phi = 60^\circ:\ \tfrac12x(t)\ (-6\ \text{dB}),\qquad \phi = 90^\circ:\ 0'
+        why: A phase error scales the output by $\cos\phi$. At $90^\circ$ the receiver is listening to the orthogonal (sine) channel.
+        check:
+          type: value
+          expr: 'cos(pi/3)'
+          value: '1/2'
+    answer: '$y(t) = x(t)\cos\phi$; $\tfrac12x(t)$ for $\phi = 60^\circ$, and $0$ for $\phi = 90^\circ$'
+    commonMistakes:
+      - >-
+        Thinking a phase error just delays the output; it scales it, and can null it.
+      - >-
+        Forgetting that the factor $2$ in the local oscillator is what makes the output exactly $x$ when $\phi = 0$.
+    verify:
+      type: equal
+      lhs: '2*cos(c*t)*cos(c*t + p)'
+      rhs: 'cos(p) + cos(2*c*t + p)'
+      vars: [c, t, p]
+
+  - id: signals.modulation.p06
+    difficulty: 2
+    statement: 'An AM transmitter sends $s(t) = A[1 + \mu\cos\omega_m t]\cos\omega_c t$ with $\mu = 0.5$ into a $1\ \Omega$ load. (a) Find the fraction of the average power carried by the sidebands. (b) If the carrier power is $10$ kW, what is the total sideband power?'
+    hints:
+      - >-
+        Expand into the carrier and two side tones; a sinusoid of amplitude $a$ has average power $a^2/2$.
+      - >-
+        The side tones have amplitude $A\mu/2$ each, so the sidebands together carry $A^2\mu^2/4$, against $A^2/2$ in the carrier.
+    steps:
+      - math: 's(t) = A\cos\omega_c t + \frac{A\mu}{2}\cos(\omega_c + \omega_m)t + \frac{A\mu}{2}\cos(\omega_c - \omega_m)t'
+        why: Product-to-sum on the $\mu$ term. Distinct frequencies are orthogonal, so their powers add.
+      - math: 'P = \frac{A^2}{2} + 2\cdot\frac{(A\mu/2)^2}{2} = \frac{A^2}{2}\left(1 + \frac{\mu^2}{2}\right)'
+        why: >-
+          With $A = 1$, $\mu = 0.5$, $\omega_c = 10$, $\omega_m = 1$ the time average of $s^2$ over a common period is $0.5625 = \frac12(1 + \frac18)$, confirming the formula.
+        check:
+          type: definite
+          var: t
+          integrand: '((1 + cos(t)/2)*cos(10*t))**2/(2*pi)'
+          lower: 0
+          upper: '2*pi'
+          value: '9/16'
+      - math: '\eta = \frac{\mu^2/2}{1 + \mu^2/2} = \frac{\mu^2}{2 + \mu^2} = \frac{0.25}{2.25} = \frac19 \approx 11.1\%'
+        why: Divide sideband power by total power.
+        expr: 'Rational(1, 4)/(2 + Rational(1, 4))'
+      - math: 'P_{\text{SB}} = P_c\cdot\frac{\mu^2}{2} = 10\ \text{kW}\cdot0.125 = 1.25\ \text{kW}'
+        why: Relative to the carrier alone, the sidebands carry $\mu^2/2$ of its power.
+        check:
+          type: value
+          expr: '10*Rational(1, 4)/2'
+          value: 1.25
+    answer: '(a) $\eta = \dfrac{\mu^2}{2 + \mu^2} = \dfrac19 \approx 11\%$; (b) $1.25$ kW in the sidebands (total $11.25$ kW)'
+    commonMistakes:
+      - >-
+        Using $\mu^2/(1 + \mu^2)$ by forgetting that each side tone has amplitude $A\mu/2$.
+      - >-
+        Counting only one sideband's power.
+    verify:
+      type: value
+      expr: 'Rational(1, 4)/(2 + Rational(1, 4))'
+      value: '1/9'
+
+  - id: signals.modulation.p07
+    difficulty: 2
+    statement: 'A message $m(t) = 2\cos t + \cos 2t$ is sent by conventional AM as $s(t) = [A + m(t)]\cos\omega_c t$. Find the smallest $A$ for which an envelope detector recovers $m(t)$ without distortion.'
+    hints:
+      - >-
+        The envelope detector needs $A + m(t) \ge 0$ for all $t$, so $A \ge -\min m$.
+      - >-
+        Use $\cos 2t = 2\cos^2 t - 1$ and set $c = \cos t \in [-1, 1]$: minimise $2c^2 + 2c - 1$.
+    steps:
+      - math: 'm = 2c + 2c^2 - 1,\qquad c = \cos t \in [-1, 1]'
+        why: The double-angle identity turns $m$ into a quadratic in $c$.
+        check:
+          type: equal
+          lhs: '2*cos(t) + cos(2*t)'
+          rhs: '2*cos(t) + 2*cos(t)**2 - 1'
+          vars: [t]
+      - math: '\frac{d}{dc}(2c^2 + 2c - 1) = 4c + 2 = 0 \;\Rightarrow\; c = -\tfrac12'
+        why: The vertex of the parabola lies inside $[-1, 1]$, so it is the minimum (the endpoints give $-1$ and $3$).
+        check:
+          type: solve
+          var: c
+          equation: '4*c + 2 = 0'
+          solutions: ['-1/2']
+      - math: 'm_{\min} = 2\cdot\tfrac14 - 1 - 1 = -\tfrac32 \;\Rightarrow\; A \ge \tfrac32'
+        why: The envelope $A + m$ must never go negative. Note that $m_{\min}$ is not simply $-(2 + 1)$; the two cosines never reach $-1$ together.
+        expr: '-(2*(-Rational(1, 2)) + cos(2*acos(-Rational(1, 2))))'
+    answer: '$A_{\min} = \dfrac32$ (since $\min m = -\tfrac32$, at $\cos t = -\tfrac12$)'
+    commonMistakes:
+      - >-
+        Taking $A = 3$ by adding the peak amplitudes; that is safe but not minimal.
+      - >-
+        Checking only $t = \pi$ (where $m = -1$) and missing the deeper minimum at $\cos t = -\tfrac12$.
+    verify:
+      type: value
+      expr: '-(2*cos(2*pi/3) + cos(4*pi/3))'
+      value: '3/2'
+
+  - id: signals.modulation.p08
+    difficulty: 2
+    statement: 'A DSB-SC signal $\cos(100t)\cos(\omega_c t)$ is demodulated with a local oscillator $2\cos\left((\omega_c + 2)t\right)$ that is $2$ rad/s off frequency, followed by an ideal low-pass filter with cutoff $500$ rad/s ($\omega_c \gg 500$). Find the output and the frequencies it contains.'
+    hints:
+      - >-
+        Combine the two carriers first: $2\cos(\omega_c t)\cos((\omega_c + 2)t)$.
+      - >-
+        The low-pass filter keeps $\cos 2t$ from that product; then multiply by the message.
+    steps:
+      - math: '2\cos(\omega_c t)\cos\left((\omega_c + 2)t\right) = \cos 2t + \cos\left((2\omega_c + 2)t\right)'
+        why: Product-to-sum. The second term, times the message, sits near $2\omega_c$ and is removed.
+        check:
+          type: equal
+          lhs: '2*cos(c*t)*cos((c + 2)*t)'
+          rhs: 'cos(2*t) + cos((2*c + 2)*t)'
+          vars: [c, t]
+      - math: 'y(t) = \cos(100t)\cos(2t)'
+        why: >-
+          The message is multiplied by a slowly varying $\cos 2t$: it fades in and out every $\pi/2$ seconds.
+        expr: 'cos(100*t)*cos(2*t)'
+      - math: 'y(t) = \tfrac12\cos 98t + \tfrac12\cos 102t'
+        why: >-
+          In spectral terms, the tone has split into two lines $2$ rad/s either side of $100$. Both are under the $500$ rad/s cutoff, so the filter cannot fix this.
+        expr: 'cos(98*t)/2 + cos(102*t)/2'
+    answer: '$y(t) = \cos(100t)\cos(2t) = \tfrac12\cos 98t + \tfrac12\cos 102t$'
+    commonMistakes:
+      - >-
+        Assuming a small frequency error only gives a small constant gain loss; it produces a time-varying gain $\cos\Delta t$.
+      - >-
+        Keeping the term at $2\omega_c + 2$ after the low-pass filter.
+    verify:
+      type: equal
+      lhs: 'cos(100*t)*cos(2*t)'
+      rhs: 'cos(98*t)/2 + cos(102*t)/2'
+      vars: [t]
+
+  - id: signals.modulation.p09
+    difficulty: 3
+    statement: 'Find the Fourier transform of the damped sinusoid $x(t) = e^{-2t}\sin(3t)\,u(t)$ using the modulation property, and confirm by writing it as one rational function.'
+    hints:
+      - >-
+        $\sin 3t = \frac{1}{2j}(e^{j3t} - e^{-j3t})$, so $x(t)\sin 3t \leftrightarrow \frac{1}{2j}[X(\omega - 3) - X(\omega + 3)]$.
+      - >-
+        With $e^{-2t}u(t) \leftrightarrow \frac{1}{2 + j\omega}$, the difference of shifted copies simplifies to $\frac{3}{(2 + j\omega)^2 + 9}$.
+    steps:
+      - math: 'e^{-2t}u(t) \;\leftrightarrow\; \frac{1}{2 + j\omega}'
+        why: Basic pair, convergent because the decay rate $2$ is positive.
+      - math: 'X(\omega) = \frac{1}{2j}\left[\frac{1}{2 + j(\omega - 3)} - \frac{1}{2 + j(\omega + 3)}\right]'
+        why: The sine carrier gives a difference of shifted copies divided by $2j$ (versus a sum over $2$ for cosine).
+      - math: '= \frac{1}{2j}\cdot\frac{6j}{(2 + j\omega)^2 + 9} = \frac{3}{(2 + j\omega)^2 + 9}'
+        why: >-
+          Common denominator $(2 + j\omega - 3j)(2 + j\omega + 3j) = (2 + j\omega)^2 + 9$; the numerators differ by $6j$.
+        check:
+          type: equal
+          lhs: '(1/(2 + I*(w - 3)) - 1/(2 + I*(w + 3)))/(2*I)'
+          rhs: '3/((2 + I*w)**2 + 9)'
+          vars: [w]
+      - math: 'H(s) = \frac{3}{(s + 2)^2 + 9}\ \text{at } s = j\omega'
+        why: Consistent with the Laplace table entry $e^{-at}\sin bt \leftrightarrow \frac{b}{(s + a)^2 + b^2}$, valid on the $j\omega$ axis because the ROC contains it.
+        check:
+          type: laplace
+          t: t
+          s: s
+          f: 'exp(-2*t)*sin(3*t)'
+          F: '3/((s + 2)**2 + 9)'
+    answer: '$X(\omega) = \dfrac{3}{(2 + j\omega)^2 + 9}$'
+    commonMistakes:
+      - >-
+        Using $\frac12$ instead of $\frac{1}{2j}$ for the sine carrier, which gives a result off by a factor $j$ and with the wrong sign structure.
+      - >-
+        Getting $(2 + j\omega)^2 - 9$ by forgetting that $(3j)^2 = -9$ in the product $(a - 3j)(a + 3j) = a^2 + 9$.
+    verify:
+      type: fourier-transform
+      t: t
+      w: w
+      x: 'exp(-2*t)*sin(3*t)'
+      X: '3/((2 + I*w)**2 + 9)'
+      lower: 0
+
+  - id: signals.modulation.p10
+    difficulty: 3
+    statement: 'In quadrature amplitude modulation two messages share one carrier: $s(t) = x_1(t)\cos\omega_c t + x_2(t)\sin\omega_c t$, with both messages band-limited well below $\omega_c$. Show that multiplying by $2\sin\omega_c t$ and low-pass filtering recovers $x_2$, and that multiplying by $2\cos\omega_c t$ recovers $x_1$.'
+    hints:
+      - >-
+        Expand each product with $2\sin^2\theta = 1 - \cos2\theta$, $2\cos^2\theta = 1 + \cos2\theta$ and $2\sin\theta\cos\theta = \sin2\theta$.
+      - >-
+        Every term that keeps a $\cos 2\omega_c t$ or $\sin 2\omega_c t$ lies near $2\omega_c$ and is removed by the filter.
+    steps:
+      - math: '2s\sin\omega_c t = x_1\sin 2\omega_c t + x_2\left(1 - \cos 2\omega_c t\right)'
+        why: Double-angle identities, term by term.
+        check:
+          type: equal
+          lhs: '2*(a*cos(c*t) + b*sin(c*t))*sin(c*t)'
+          rhs: 'a*sin(2*c*t) + b*(1 - cos(2*c*t))'
+          vars: [a, b, c, t]
+      - math: '\xrightarrow{\text{LPF}}\ x_2(t)'
+        why: The only term at baseband is $x_2$; the others are messages shifted to $\pm2\omega_c$.
+      - math: '2s\cos\omega_c t = x_1\left(1 + \cos 2\omega_c t\right) + x_2\sin 2\omega_c t \xrightarrow{\text{LPF}} x_1(t)'
+        why: The same computation with the cosine reference. Orthogonality of $\sin$ and $\cos$ is what keeps the channels apart.
+        check:
+          type: equal
+          lhs: '2*(a*cos(c*t) + b*sin(c*t))*cos(c*t)'
+          rhs: 'a*(1 + cos(2*c*t)) + b*sin(2*c*t)'
+          vars: [a, b, c, t]
+    answer: '$2s\sin\omega_c t = x_2 + (\text{terms at } 2\omega_c) \to x_2$ and $2s\cos\omega_c t = x_1 + (\text{terms at } 2\omega_c) \to x_1$'
+    commonMistakes:
+      - >-
+        Thinking the two messages interfere because they occupy the same band; they are separated by phase, not frequency.
+      - >-
+        Forgetting that a phase error in the receiver leaks one channel into the other (crosstalk), so QAM needs accurate carrier recovery.
+    verify:
+      type: equal
+      lhs: '2*(a*cos(c*t) + b*sin(c*t))*sin(c*t)'
+      rhs: 'a*sin(2*c*t) + b*(1 - cos(2*c*t))'
+      vars: [a, b, c, t]
+
+  - id: signals.modulation.p11
+    difficulty: 3
+    statement: 'A superheterodyne AM receiver tunes a station at $f_s = 1000$ kHz by mixing it with a local oscillator at $f_{LO} = f_s + 455$ kHz and filtering at the intermediate frequency $f_{IF} = 455$ kHz. Which frequencies appear at the mixer output, and which other incoming frequency (the image) would also land at $455$ kHz?'
+    hints:
+      - >-
+        A mixer multiplies: $\cos(2\pi f_s t)\cos(2\pi f_{LO}t)$ contains $f_{LO} - f_s$ and $f_{LO} + f_s$.
+      - >-
+        Any input $f$ with $\lvert f - f_{LO}\rvert = 455$ kHz reaches the IF filter. Solve for $f$.
+    steps:
+      - math: 'f_{LO} = 1455\ \text{kHz}'
+        why: The oscillator is set $455$ kHz above the wanted station (high-side injection).
+      - math: '\cos(2\pi f_s t)\cos(2\pi f_{LO}t) = \tfrac12\cos(2\pi\cdot455\,t) + \tfrac12\cos(2\pi\cdot2455\,t)\quad(\text{kHz})'
+        why: Product-to-sum; the IF filter keeps the $455$ kHz difference term and rejects the sum at $2455$ kHz.
+        check:
+          type: equal
+          lhs: 'cos(2*pi*1000*t)*cos(2*pi*1455*t)'
+          rhs: 'cos(2*pi*455*t)/2 + cos(2*pi*2455*t)/2'
+          vars: [t]
+      - math: '\lvert f - 1455\rvert = 455 \;\Rightarrow\; f = 1000\ \text{or}\ f = 1910\ \text{kHz}'
+        why: >-
+          A station at $1910$ kHz, the same distance above the oscillator as the wanted one is below, also mixes down to $455$ kHz. The RF front-end filter must reject it before the mixer.
+        check:
+          type: solve
+          var: f
+          equation: 'Abs(f - 1455) = 455'
+          solutions: [1000, 1910]
+    answer: 'Mixer output at $455$ kHz (kept) and $2455$ kHz (rejected); image frequency $f_s + 2f_{IF} = 1910$ kHz'
+    commonMistakes:
+      - >-
+        Giving the image as $f_{LO} - f_{IF} = 1000$ kHz, which is the wanted station itself.
+      - >-
+        Forgetting the image must be removed before mixing; after the mixer it is indistinguishable from the wanted station.
+    verify:
+      type: solve
+      var: f
+      equation: 'Abs(f - 1455) = 455'
+      solutions: [1000, 1910]
+
+  - id: signals.modulation.p12
+    difficulty: 3
+    statement: 'An envelope detector follows the AM envelope $E(t) = A(1 + \mu\cos\omega_m t)$ by charging a capacitor through a diode and discharging it through $R$. To track the falling envelope, its discharge slope $E/(RC)$ must be at least as steep as $\lvert E^{\prime}(t)\rvert$ at every instant. Show that this requires $RC \le \dfrac{\sqrt{1 - \mu^2}}{\mu\,\omega_m}$, and evaluate it for $\mu = 0.5$ and $f_m = 5$ kHz.'
+    hints:
+      - >-
+        The condition is $RC \le \dfrac{1 + \mu\cos\theta}{\mu\omega_m\sin\theta}$ for every $\theta = \omega_m t$ with $\sin\theta > 0$. Find the minimum of the right side.
+      - >-
+        Set the derivative of $g(\theta) = \frac{1 + \mu\cos\theta}{\sin\theta}$ to zero; it gives $\cos\theta = -\mu$.
+    steps:
+      - math: 'E^{\prime}(t) = -A\mu\omega_m\sin\omega_m t,\qquad \frac{A(1 + \mu\cos\theta)}{RC} \ge A\mu\omega_m\sin\theta'
+        why: The envelope falls when $\sin\theta > 0$. Rearranging gives $RC \le \frac{g(\theta)}{\mu\omega_m}$.
+      - math: 'g^{\prime}(\theta) = \frac{-\mu\sin^2\theta - (1 + \mu\cos\theta)\cos\theta}{\sin^2\theta} = -\frac{\mu + \cos\theta}{\sin^2\theta} = 0 \;\Rightarrow\; \cos\theta = -\mu'
+        why: Quotient rule, then $\sin^2\theta + \cos^2\theta = 1$ collapses the numerator.
+        check:
+          type: derivative
+          var: x
+          f: '(1 + cos(x)/2)/sin(x)'
+          answer: '-(1/2 + cos(x))/sin(x)**2'
+          domain: [0.3, 2.8]
+      - math: 'g_{\min} = \frac{1 - \mu^2}{\sqrt{1 - \mu^2}} = \sqrt{1 - \mu^2} \;\Rightarrow\; RC \le \frac{\sqrt{1 - \mu^2}}{\mu\omega_m}'
+        why: At $\cos\theta = -\mu$, $\sin\theta = \sqrt{1 - \mu^2}$; the condition must hold at the worst instant.
+        check:
+          type: value
+          expr: '(1 + cos(acos(-Rational(1, 2)))/2)/sin(acos(-Rational(1, 2)))'
+          value: 'sqrt(3)/2'
+      - math: 'RC \le \frac{\sqrt{0.75}}{0.5\cdot2\pi\cdot5000} \approx 5.51\times10^{-5}\ \text{s} = 55\ \mu\text{s}'
+        why: >-
+          For example $R = 10\ \text{k}\Omega$ needs $C \le 5.5$ nF. The other limit, $RC \gg 1/\omega_c$, is easy to meet for a carrier near $1$ MHz ($1/\omega_c \approx 0.16\ \mu\text{s}$).
+        expr: 'sqrt(Rational(3, 4))/(Rational(1, 2)*2*pi*5000)'
+    answer: '$RC \le \dfrac{\sqrt{1 - \mu^2}}{\mu\omega_m}$; for $\mu = 0.5$, $f_m = 5$ kHz: $RC \le \dfrac{\sqrt{0.75}}{0.5\cdot2\pi\cdot5000} \approx 55\ \mu\text{s}$'
+    commonMistakes:
+      - >-
+        Using $f_m$ instead of $\omega_m = 2\pi f_m$, which makes the bound $2\pi$ times too large.
+      - >-
+        Testing only the steepest point of the envelope ($\theta = \pi/2$); the binding instant is where the envelope is both falling and low, at $\cos\theta = -\mu$.
+    verify:
+      type: value
+      expr: 'sqrt(Rational(3, 4))/(Rational(1, 2)*2*pi*5000)'
+      value: 'sqrt(3)/(10000*pi)'

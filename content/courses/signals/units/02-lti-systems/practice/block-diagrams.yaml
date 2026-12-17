@@ -1,0 +1,435 @@
+topic: signals.block-diagrams
+problems:
+  - id: signals.block-diagrams.p01
+    difficulty: 1
+    statement: 'Two LTI blocks $H_1(s) = \frac{1}{s + 1}$ and $H_2(s) = \frac{2}{s + 3}$ are connected in cascade. Find the overall transfer function and impulse response.'
+    hints:
+      - >-
+        In a cascade, transfer functions multiply.
+      - >-
+        Invert $\frac{2}{(s + 1)(s + 3)}$ with partial fractions.
+    steps:
+      - math: 'H(s) = H_1(s)H_2(s) = \frac{2}{(s + 1)(s + 3)}'
+        why: The output of the first block is the input of the second, so $Y = H_2(H_1X)$.
+      - math: '\frac{2}{(s + 1)(s + 3)} = \frac{1}{s + 1} - \frac{1}{s + 3}'
+        why: Cover-up gives $2/2 = 1$ at $s = -1$ and $2/(-2) = -1$ at $s = -3$.
+        check:
+          type: partial-fractions
+          var: s
+          expr: '2/((s + 1)*(s + 3))'
+          answer: '1/(s + 1) - 1/(s + 3)'
+      - math: 'h(t) = \left(e^{-t} - e^{-3t}\right)u(t)'
+        why: Invert term by term. This equals $e^{-t}u(t) * 2e^{-3t}u(t)$, the convolution of the two impulse responses.
+        expr: 'exp(-t) - exp(-3*t)'
+    answer: '$H(s) = \dfrac{2}{(s + 1)(s + 3)}$, $h(t) = (e^{-t} - e^{-3t})u(t)$'
+    commonMistakes:
+      - >-
+        Adding the transfer functions, which is the parallel connection.
+      - >-
+        Multiplying the impulse responses $e^{-t}\cdot2e^{-3t}$ in time.
+    verify:
+      type: inverse-laplace
+      t: t
+      s: s
+      F: '2/((s + 1)*(s + 3))'
+      f: 'exp(-t) - exp(-3*t)'
+
+  - id: signals.block-diagrams.p02
+    difficulty: 1
+    statement: 'Two LTI blocks $H_1(s) = \frac{1}{s + 1}$ and $H_2(s) = \frac{1}{s + 2}$ share an input and their outputs are added. Find the overall transfer function as one fraction and the impulse response.'
+    hints:
+      - >-
+        Parallel connections add.
+      - >-
+        Common denominator $(s + 1)(s + 2)$.
+    steps:
+      - math: 'H(s) = \frac{1}{s + 1} + \frac{1}{s + 2} = \frac{2s + 3}{(s + 1)(s + 2)}'
+        why: $Y = H_1X + H_2X = (H_1 + H_2)X$. Combining gives a zero at $s = -\tfrac32$ that neither block had alone.
+        check:
+          type: equal
+          lhs: '1/(s + 1) + 1/(s + 2)'
+          rhs: '(2*s + 3)/((s + 1)*(s + 2))'
+          vars: [s]
+      - math: 'h(t) = \left(e^{-t} + e^{-2t}\right)u(t)'
+        why: In time, parallel impulse responses add too.
+        expr: 'exp(-t) + exp(-2*t)'
+    answer: '$H(s) = \dfrac{2s + 3}{(s + 1)(s + 2)}$, $h(t) = (e^{-t} + e^{-2t})u(t)$'
+    commonMistakes:
+      - >-
+        Adding numerators and denominators separately to get $\frac{2}{2s + 3}$.
+      - >-
+        Multiplying the blocks as if in cascade.
+    verify:
+      type: inverse-laplace
+      t: t
+      s: s
+      F: '(2*s + 3)/((s + 1)*(s + 2))'
+      f: 'exp(-t) + exp(-2*t)'
+
+  - id: signals.block-diagrams.p03
+    difficulty: 1
+    statement: 'A plant $G(s) = \frac{10}{s + 1}$ is placed in a unity negative feedback loop. Find the closed-loop transfer function, its pole, and its DC gain.'
+    hints:
+      - >-
+        Black's formula with $H = 1$: $\frac{G}{1 + G}$.
+      - >-
+        Multiply numerator and denominator by $s + 1$.
+    steps:
+      - math: 'H_{\text{cl}} = \frac{G}{1 + G} = \frac{\frac{10}{s + 1}}{1 + \frac{10}{s + 1}}'
+        why: Forward path over one plus loop gain; here the loop gain is just $G$.
+      - math: 'H_{\text{cl}} = \frac{10}{s + 11}'
+        why: Clear the inner fraction. The pole moves from $-1$ to $-11$, so the loop responds $11$ times faster.
+        expr: '10/(s + 11)'
+      - math: 'H_{\text{cl}}(0) = \tfrac{10}{11}'
+        why: The DC gain dropped from $10$ to about $0.91$; that is the price of the speed-up.
+        check:
+          type: value
+          expr: '10/(0 + 11)'
+          value: '10/11'
+    answer: '$H_{\text{cl}}(s) = \dfrac{10}{s + 11}$; pole $-11$; DC gain $\tfrac{10}{11}$'
+    commonMistakes:
+      - >-
+        Using $\frac{G}{1 - G}$ (positive feedback), which gives a pole at $+9$.
+      - >-
+        Reporting the open-loop pole $-1$.
+    verify:
+      type: equal
+      lhs: '(10/(s + 1))/(1 + 10/(s + 1))'
+      rhs: '10/(s + 11)'
+      vars: [s]
+
+  - id: signals.block-diagrams.p04
+    difficulty: 1
+    statement: 'In a discrete-time diagram the output $y[n]$ passes through a unit delay and a gain $0.8$, and the result is added to the input $x[n]$ to form $y[n]$. Write the difference equation, the operator form of $Y/X$, and $h[n]$.'
+    hints:
+      - >-
+        Read the adder: $y[n] = x[n] + 0.8\,y[n - 1]$.
+      - >-
+        $Y = X + 0.8RY$; expand $\frac{1}{1 - 0.8R}$ as a geometric series.
+    steps:
+      - math: 'y[n] = x[n] + 0.8\,y[n - 1]'
+        why: The adder output is the output itself; its inputs are $x[n]$ and $0.8$ times the delayed output.
+      - math: '\frac{Y}{X} = \frac{1}{1 - 0.8R} = 1 + 0.8R + 0.64R^2 + \cdots'
+        why: Collect $Y$ terms. Each pass around the loop multiplies by $0.8$ and delays one step.
+      - math: 'h[n] = 0.8^nu[n]'
+        why: >-
+          The coefficient of $R^n$ is the sample $h[n]$. Since $0.8 < 1$ it decays: stable.
+    answer: '$y[n] = x[n] + 0.8y[n - 1]$, $\dfrac{Y}{X} = \dfrac{1}{1 - 0.8R}$, $h[n] = 0.8^n u[n]$'
+    commonMistakes:
+      - >-
+        Writing $y[n] = x[n] + 0.8x[n - 1]$: the delay is on the output, not the input.
+      - >-
+        Giving a finite-length $h$; a feedback loop recirculates forever.
+    verify:
+      type: z-transform
+      n: n
+      z: z
+      x: '(Rational(4, 5))**n'
+      X: '1/(1 - 4/(5*z))'
+      at: [2, 3, -2]
+
+  - id: signals.block-diagrams.p05
+    difficulty: 2
+    statement: 'An integrator $\frac1s$ is in the forward path and a gain $3$ is in the negative feedback path. Find the closed-loop transfer function and the unit step response.'
+    hints:
+      - >-
+        $\frac{1/s}{1 + 3/s}$.
+      - >-
+        For the step response invert $\frac{1}{s(s + 3)}$.
+    steps:
+      - math: 'H_{\text{cl}} = \frac{1/s}{1 + 3/s} = \frac{1}{s + 3}'
+        why: Black's formula. Feedback moves the integrator pole from $0$ to $-3$; the loop is $y^{\prime} = x - 3y$.
+        check:
+          type: equal
+          lhs: '(1/s)/(1 + 3/s)'
+          rhs: '1/(s + 3)'
+          vars: [s]
+      - math: 'S(s) = \frac{1}{s(s + 3)} = \frac{1/3}{s} - \frac{1/3}{s + 3}'
+        why: The step response transform is $H/s$; cover-up gives residues $\pm\tfrac13$.
+        check:
+          type: partial-fractions
+          var: s
+          expr: '1/(s*(s + 3))'
+          answer: '1/(3*s) - 1/(3*(s + 3))'
+      - math: 's(t) = \tfrac13\left(1 - e^{-3t}\right)u(t)'
+        why: >-
+          Invert. The output settles at $\tfrac13$: in steady state the integrator input $x - 3y$ must be zero.
+        expr: '(1 - exp(-3*t))/3'
+    answer: '$H_{\text{cl}} = \dfrac{1}{s + 3}$, $s(t) = \tfrac13(1 - e^{-3t})u(t)$'
+    commonMistakes:
+      - >-
+        Getting a final value of $1$; with feedback gain $3$ the DC gain is $1/3$.
+      - >-
+        Treating the integrator alone and answering $t\,u(t)$.
+    verify:
+      type: inverse-laplace
+      t: t
+      s: s
+      F: '1/(s*(s + 3))'
+      f: '(1 - exp(-3*t))/3'
+
+  - id: signals.block-diagrams.p06
+    difficulty: 2
+    statement: 'A non-inverting amplifier has op-amp gain $A = 2\times10^5$ and feedback fraction $\beta = 0.1$. (a) Find the closed-loop gain $A_{\text{cl}} = \frac{A}{1 + A\beta}$. (b) Find it again if $A$ drops to $10^5$. (c) Compare with the ideal value $1/\beta$.'
+    hints:
+      - >-
+        Substitute directly; the loop gain $A\beta$ is $2\times10^4$.
+      - >-
+        Write $A_{\text{cl}} = \frac{1}{\beta}\cdot\frac{1}{1 + 1/(A\beta)}$ to see how close to $10$ it is.
+    steps:
+      - math: 'A_{\text{cl}} = \frac{2\times10^5}{1 + 2\times10^4} = \frac{200000}{20001} \approx 9.99950'
+        why: Black's formula with forward gain $A$ and feedback $\beta$.
+        part: 0
+        expr: '200000/20001'
+      - math: 'A_{\text{cl}}^{\prime} = \frac{10^5}{1 + 10^4} = \frac{100000}{10001} \approx 9.99900'
+        why: Halving $A$ changes the closed-loop gain by about $0.005\%$, a desensitization by the factor $1 + A\beta \approx 2\times10^4$.
+        part: 1
+        expr: '100000/10001'
+      - math: '\frac{1}{\beta} = 10'
+        why: With large loop gain the closed loop is set by the resistor ratio. The error is about $1/(A\beta) = 0.005\%$.
+        part: 2
+        expr: '10'
+    answer: '(a) $\approx 9.99950$; (b) $\approx 9.99900$; (c) $1/\beta = 10$'
+    commonMistakes:
+      - >-
+        Computing $A\beta$ as the closed-loop gain.
+      - >-
+        Concluding that halving $A$ halves the amplifier gain; feedback makes it nearly insensitive.
+    verify:
+      type: multi
+      parts:
+        - type: value
+          expr: '2*10**5/(1 + 2*10**5/10)'
+          value: '200000/20001'
+        - type: value
+          expr: '10**5/(1 + 10**5/10)'
+          value: '100000/10001'
+        - type: value
+          expr: '1/Rational(1, 10)'
+          value: 10
+
+  - id: signals.block-diagrams.p07
+    difficulty: 2
+    statement: 'A plant $G(s) = \frac{1}{s - 2}$ (unstable) is placed in a negative feedback loop with gain $K$ in the feedback path. Find the closed-loop transfer function and the values of $K$ that make the closed loop BIBO stable.'
+    hints:
+      - >-
+        Black's formula: $\frac{G}{1 + KG}$.
+      - >-
+        The closed-loop pole is the root of $s - 2 + K = 0$; stability needs it in the left half-plane.
+    steps:
+      - math: 'H_{\text{cl}} = \frac{\frac{1}{s - 2}}{1 + \frac{K}{s - 2}} = \frac{1}{s - 2 + K}'
+        why: Clear the inner fraction by multiplying through by $s - 2$.
+        check:
+          type: equal
+          lhs: '(1/(s - 2))/(1 + K/(s - 2))'
+          rhs: '1/(s - 2 + K)'
+          vars: [s, K]
+      - math: 'p = 2 - K'
+        why: The only closed-loop pole.
+      - math: '2 - K < 0 \iff K > 2'
+        why: A causal first-order system is stable exactly when its pole is negative. Feedback stronger than the plant's growth rate stabilizes it.
+    answer: '$H_{\text{cl}} = \dfrac{1}{s - 2 + K}$; stable for $K > 2$'
+    commonMistakes:
+      - >-
+        Requiring $K > 0$ only; any $0 < K \le 2$ leaves the pole at or right of the origin.
+      - >-
+        Using positive feedback, which gives the pole $2 + K$.
+    verify:
+      type: inequality
+      var: K
+      lhs: '2 - K'
+      rel: '<'
+      rhs: '0'
+      answer: 'Interval.open(2, oo)'
+
+  - id: signals.block-diagrams.p08
+    difficulty: 2
+    statement: 'The filter $y[n] = \tfrac12y[n - 1] + x[n] + 2x[n - 1]$ is to be implemented. How many delays does direct form I use, and how many does direct form II use? Find the impulse response.'
+    hints:
+      - >-
+        Direct form I delays both $x$ and $y$; direct form II delays one internal signal $w$ with $w[n] = x[n] + \tfrac12w[n - 1]$.
+      - >-
+        Then $y[n] = w[n] + 2w[n - 1]$, and $w = (1/2)^nu[n]$ when $x = \delta$.
+    steps:
+      - math: '\text{DF I: } x[n - 1],\ y[n - 1] \;\Rightarrow\; 2 \text{ delays};\quad \text{DF II: } w[n - 1] \;\Rightarrow\; 1 \text{ delay}'
+        why: In direct form II the feedback section comes first, so the feedforward and feedback paths share one delay line. $\max(M, N) = 1$.
+      - math: 'w[n] = \left(\tfrac12\right)^nu[n],\quad h[n] = w[n] + 2w[n - 1]'
+        why: Feed $\delta$ through the feedback part, then apply the feedforward taps $1 + 2R$.
+      - math: 'h[0] = 1,\qquad h[n] = \left(\tfrac12\right)^n + 4\left(\tfrac12\right)^n = 5\left(\tfrac12\right)^n \text{ for } n \ge 1'
+        why: For $n \ge 1$, $2(1/2)^{n-1} = 4(1/2)^n$. Check $h[1] = \tfrac12 + 2 = \tfrac52$.
+        check:
+          type: value
+          expr: '5*Rational(1, 2)'
+          value: '5/2'
+    answer: 'DF I uses 2 delays, DF II uses 1; $h[0] = 1$, $h[n] = 5(1/2)^n$ for $n \ge 1$'
+    commonMistakes:
+      - >-
+        Writing $h[n] = 5(1/2)^n u[n]$, which gives $h[0] = 5$.
+      - >-
+        Thinking direct form II changes the transfer function; it only changes the structure.
+    verify:
+      type: z-transform
+      n: n
+      z: z
+      x: 'Piecewise((1, Eq(n, 0)), (5*Rational(1, 2)**n, True))'
+      X: '(1 + 2/z)/(1 - 1/(2*z))'
+      at: [2, 3, -3]
+
+  - id: signals.block-diagrams.p09
+    difficulty: 2
+    statement: 'A simulation diagram has two integrators in series, with output $y$. The input of the first integrator is $x - 3y^{\prime} - 2y$, where $y^{\prime}$ is the output of the first integrator. Reduce the diagram to a transfer function by treating it as nested feedback loops, and find $h(t)$.'
+    hints:
+      - >-
+        Inner loop: the first integrator with feedback gain $3$ around it. Outer loop: the cascade with feedback gain $2$.
+      - >-
+        Inner loop gives $\frac{1}{s + 3}$; cascade with $\frac1s$; then apply Black's formula with $H = 2$.
+    steps:
+      - math: '\frac{1/s}{1 + 3/s} = \frac{1}{s + 3}'
+        why: The $-3y^{\prime}$ path feeds the first integrator output back to its own input.
+        check:
+          type: equal
+          lhs: '(1/s)/(1 + 3/s)'
+          rhs: '1/(s + 3)'
+          vars: [s]
+      - math: 'H = \frac{\frac{1}{s(s + 3)}}{1 + \frac{2}{s(s + 3)}} = \frac{1}{s^2 + 3s + 2}'
+        why: Cascade with the second integrator, then close the outer loop with gain $2$. This is $y^{\prime\prime} + 3y^{\prime} + 2y = x$, as the adder says.
+        check:
+          type: equal
+          lhs: '(1/(s*(s + 3)))/(1 + 2/(s*(s + 3)))'
+          rhs: '1/(s**2 + 3*s + 2)'
+          vars: [s]
+      - math: 'h(t) = \left(e^{-t} - e^{-2t}\right)u(t)'
+        why: Partial fractions $\frac{1}{s + 1} - \frac{1}{s + 2}$.
+        expr: 'exp(-t) - exp(-2*t)'
+    answer: '$H(s) = \dfrac{1}{s^2 + 3s + 2}$, $h(t) = (e^{-t} - e^{-2t})u(t)$'
+    commonMistakes:
+      - >-
+        Closing the outer loop first, which double-counts the inner path.
+      - >-
+        Sign errors at the adder: both feedback paths subtract.
+    verify:
+      type: inverse-laplace
+      t: t
+      s: s
+      F: '1/(s**2 + 3*s + 2)'
+      f: 'exp(-t) - exp(-2*t)'
+
+  - id: signals.block-diagrams.p10
+    difficulty: 3
+    statement: 'A DC motor position plant $G(s) = \frac{1}{s(s + 2)}$ is controlled by a proportional gain $K$ in a unity negative feedback loop. (a) Find the closed-loop transfer function. (b) Find $K$ for critical damping. (c) Find $K$ for damping ratio $\zeta = 0.5$.'
+    hints:
+      - >-
+        $T(s) = \frac{KG}{1 + KG}$. Compare the denominator with $s^2 + 2\zeta\omega_ns + \omega_n^2$.
+      - >-
+        Here $\omega_n^2 = K$ and $2\zeta\omega_n = 2$. Critical damping is $\zeta = 1$ (repeated pole).
+    steps:
+      - math: 'T(s) = \frac{\frac{K}{s(s + 2)}}{1 + \frac{K}{s(s + 2)}} = \frac{K}{s^2 + 2s + K}'
+        why: The controller and plant are in cascade, then unity feedback. $T(0) = 1$, so the motor ends exactly at the commanded position.
+        check:
+          type: equal
+          lhs: '(K/(s*(s + 2)))/(1 + K/(s*(s + 2)))'
+          rhs: 'K/(s**2 + 2*s + K)'
+          vars: [s, K]
+      - math: '4 - 4K = 0 \;\Rightarrow\; K = 1'
+        why: Critical damping means a repeated root, so the discriminant of $s^2 + 2s + K$ vanishes.
+        part: 0
+        expr: '1'
+      - math: '\omega_n = \sqrt K,\quad 2\zeta\omega_n = \sqrt K = 2 \;\Rightarrow\; K = 4'
+        why: With $\zeta = 0.5$, $2\zeta\omega_n = \omega_n$, which must equal the fixed coefficient $2$. Poles $-1 \pm j\sqrt3$; overshoot about $16\%$.
+        part: 1
+        expr: '4'
+    answer: '(a) $T(s) = \dfrac{K}{s^2 + 2s + K}$; (b) $K = 1$; (c) $K = 4$'
+    commonMistakes:
+      - >-
+        Taking $\omega_n = K$ instead of $\sqrt K$.
+      - >-
+        Thinking more gain always helps; larger $K$ lowers $\zeta$ and increases overshoot.
+    verify:
+      type: multi
+      parts:
+        - type: solve
+          var: K
+          equation: '4 - 4*K = 0'
+          solutions: ['1']
+        - type: solve
+          var: K
+          equation: 'sqrt(K) = 2'
+          solutions: ['4']
+
+  - id: signals.block-diagrams.p11
+    difficulty: 3
+    statement: 'A simple digital reverb (feedback comb filter) is $y[n] = x[n] + \tfrac12y[n - 3]$. Find the operator form of $Y/X$, the impulse response, and decide whether it is stable.'
+    hints:
+      - >-
+        The loop contains three delays: $Y = X + \tfrac12R^3Y$.
+      - >-
+        Expand $\frac{1}{1 - \tfrac12R^3}$ as a geometric series in $R^3$.
+    steps:
+      - math: '\frac{Y}{X} = \frac{1}{1 - \tfrac12R^3} = 1 + \tfrac12R^3 + \tfrac14R^6 + \cdots'
+        why: Each trip around the loop delays by $3$ samples and halves the amplitude.
+      - math: 'h[n] = \begin{cases}\left(\tfrac12\right)^{n/3}, & n = 0, 3, 6, \dots\\ 0, & \text{otherwise}\end{cases}'
+        why: Only powers of $R^3$ appear, so the echoes arrive every third sample.
+      - math: '\sum_n\lvert h[n]\rvert = \sum_{k=0}^{\infty}\left(\tfrac12\right)^k = 2 \;\Rightarrow\; \text{stable}'
+        why: The echoes decay geometrically. Equivalently the poles satisfy $z^3 = \tfrac12$, all with $\lvert z\rvert = 2^{-1/3} < 1$.
+        check:
+          type: series-sum
+          term: 'Rational(1, 2)**k'
+          index: k
+          start: 0
+          value: 2
+    answer: '$\dfrac{Y}{X} = \dfrac{1}{1 - \tfrac12R^3}$; $h[3k] = (1/2)^k$, zero elsewhere; stable'
+    commonMistakes:
+      - >-
+        Writing $h[n] = (1/2)^n$, as if the loop had one delay.
+      - >-
+        Putting echoes at $n = 1, 2$; the loop delay is $3$ samples, so nothing returns before $n = 3$.
+    verify:
+      type: z-transform
+      n: n
+      z: z
+      x: '(1 + 2*cos(2*pi*n/3))/3*Rational(1, 2)**(n/3)'
+      X: '1/(1 - 1/(2*z**3))'
+      at: [2, 3, -2]
+      stop: 90
+
+  - id: signals.block-diagrams.p12
+    difficulty: 3
+    statement: 'The forward path is $G_1(s) = \frac{1}{s + 1}$ in cascade with an integrator $\frac1s$ that has its own negative feedback gain $2$. The whole system has unity negative feedback from output to input. Find the overall transfer function, its poles, and its impulse response.'
+    hints:
+      - >-
+        Reduce the inner loop first, then the cascade, then the outer loop.
+      - >-
+        You should reach $\frac{1}{s^2 + 3s + 3}$. Complete the square: $(s + \tfrac32)^2 + \tfrac34$.
+    steps:
+      - math: '\frac{1/s}{1 + 2/s} = \frac{1}{s + 2},\qquad G = \frac{1}{(s + 1)(s + 2)}'
+        why: Inner loop by Black's formula, then cascade with $G_1$.
+      - math: 'H = \frac{G}{1 + G} = \frac{1}{(s + 1)(s + 2) + 1} = \frac{1}{s^2 + 3s + 3}'
+        why: Outer unity feedback. Multiplying numerator and denominator by $(s + 1)(s + 2)$ clears the fractions.
+        check:
+          type: equal
+          lhs: '(1/((s + 1)*(s + 2)))/(1 + 1/((s + 1)*(s + 2)))'
+          rhs: '1/(s**2 + 3*s + 3)'
+          vars: [s]
+      - math: 's = -\tfrac32 \pm j\tfrac{\sqrt3}{2}'
+        why: Quadratic formula; discriminant $9 - 12 = -3$. Both poles are in the left half-plane, so the loop is stable.
+        check:
+          type: solve
+          var: s
+          equation: 's**2 + 3*s + 3 = 0'
+          solutions: ['-3/2 + sqrt(3)*I/2', '-3/2 - sqrt(3)*I/2']
+          domain: complex
+      - math: 'h(t) = \frac{2}{\sqrt3}e^{-3t/2}\sin\left(\frac{\sqrt3}{2}t\right)u(t)'
+        why: $H = \frac{1}{(s + 3/2)^2 + (\sqrt3/2)^2}$; the damped-sine pair needs the factor $1/\omega_d = 2/\sqrt3$.
+        expr: '2/sqrt(3)*exp(-3*t/2)*sin(sqrt(3)*t/2)'
+    answer: '$H(s) = \dfrac{1}{s^2 + 3s + 3}$; poles $-\tfrac32 \pm j\tfrac{\sqrt3}{2}$; $h(t) = \tfrac{2}{\sqrt3}e^{-3t/2}\sin\left(\tfrac{\sqrt3}{2}t\right)u(t)$'
+    commonMistakes:
+      - >-
+        Closing the outer loop around $G_1$ alone and ignoring the inner loop.
+      - >-
+        Forgetting the factor $2/\sqrt3$ in the damped sine.
+    verify:
+      type: inverse-laplace
+      t: t
+      s: s
+      F: '1/(s**2 + 3*s + 3)'
+      f: '2/sqrt(3)*exp(-3*t/2)*sin(sqrt(3)*t/2)'

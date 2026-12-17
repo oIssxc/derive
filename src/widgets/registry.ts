@@ -111,4 +111,6 @@ export const WIDGETS = {
   LeastSquaresFit: lazyWidget('LeastSquaresFit', () => import('./LeastSquaresFit')),
   SvdExplorer: lazyWidget('SvdExplorer', () => import('./SvdExplorer')),
   DynamicalSystem: lazyWidget('DynamicalSystem', () => import('./DynamicalSystem')),
+  ConvolutionSlider: lazyWidget('ConvolutionSlider', () => import('./ConvolutionSlider')),
+  BodeExplorer: lazyWidget('BodeExplorer', () => import('./BodeExplorer')),
 };

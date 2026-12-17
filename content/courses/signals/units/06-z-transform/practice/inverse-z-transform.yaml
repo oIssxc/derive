@@ -1,0 +1,520 @@
+topic: signals.inverse-z-transform
+problems:
+  - id: signals.inverse-z-transform.p01
+    difficulty: 1
+    statement: 'Find the sequence whose z-transform is $X(z) = 1 + 2z^{-1} - z^{-3}$, ROC $z \ne 0$.'
+    hints:
+      - >-
+        This is already a power series in $z^{-1}$: read the coefficients.
+      - >-
+        The coefficient of $z^{-k}$ is $x[k]$, because $\delta[n - k] \leftrightarrow z^{-k}$.
+    steps:
+      - math: 'X(z) = \sum_n x[n]z^{-n} = x[0] + x[1]z^{-1} + x[2]z^{-2} + x[3]z^{-3}'
+        why: Compare with the definition term by term; a finite polynomial in $z^{-1}$ is a finite causal sequence.
+      - math: 'x[0] = 1,\quad x[1] = 2,\quad x[2] = 0,\quad x[3] = -1'
+        why: Match coefficients. There is no $z^{-2}$ term, so $x[2] = 0$.
+        check:
+          type: z-transform
+          n: n
+          z: z
+          x: 'Piecewise((1, Eq(n, 0)), (2, Eq(n, 1)), (-1, Eq(n, 3)), (0, True))'
+          stop: 3
+          X: '1 + 2/z - 1/z**3'
+      - math: 'x[n] = \delta[n] + 2\delta[n - 1] - \delta[n - 3]'
+        why: Each $z^{-k}$ is a unit impulse delayed by $k$ samples.
+    answer: '$x[n] = \delta[n] + 2\delta[n - 1] - \delta[n - 3]$, i.e. $x = \{1, 2, 0, -1\}$ starting at $n = 0$'
+    commonMistakes:
+      - >-
+        Reading $z^{-3}$ as an advance, $\delta[n + 3]$; negative powers of $z$ are delays.
+      - >-
+        Skipping the missing $z^{-2}$ term and writing $x = \{1, 2, -1\}$.
+    verify:
+      type: z-transform
+      n: n
+      z: z
+      x: 'Piecewise((1, Eq(n, 0)), (2, Eq(n, 1)), (-1, Eq(n, 3)), (0, True))'
+      stop: 3
+      X: '1 + 2/z - 1/z**3'
+
+  - id: signals.inverse-z-transform.p02
+    difficulty: 1
+    statement: 'Find $x[n]$ if $X(z) = \dfrac{z}{z - 0.8}$ with ROC $\lvert z\rvert > 0.8$.'
+    hints:
+      - >-
+        This is a table entry; the ROC tells you which one.
+      - >-
+        Outside the pole circle means a right-sided sequence.
+    steps:
+      - math: '\frac{z}{z - a} \leftrightarrow a^nu[n],\qquad \lvert z\rvert > \lvert a\rvert'
+        why: The right-sided geometric pair. The ROC $\lvert z\rvert > 0.8$ matches it with $a = 0.8$.
+      - math: 'x[n] = (0.8)^nu[n]'
+        why: Read off $a = 0.8$.
+        check:
+          type: z-transform
+          n: n
+          z: z
+          x: '(4/5)**n'
+          X: 'z/(z - 4/5)'
+    answer: '$x[n] = (0.8)^nu[n]$'
+    commonMistakes:
+      - >-
+        Answering $-(0.8)^nu[-n - 1]$, which belongs to the ROC $\lvert z\rvert < 0.8$.
+      - >-
+        Writing $(0.8)^{n - 1}u[n - 1]$, the inverse of $\frac{1}{z - 0.8}$ (no $z$ on top).
+    verify:
+      type: z-transform
+      n: n
+      z: z
+      x: '(4/5)**n'
+      X: 'z/(z - 4/5)'
+
+  - id: signals.inverse-z-transform.p03
+    difficulty: 1
+    statement: 'Find $x[n]$ if $X(z) = \dfrac{3z}{z + 0.5} - \dfrac{z}{z - 1}$ with ROC $\lvert z\rvert > 1$.'
+    hints:
+      - >-
+        Invert each term separately (linearity).
+      - >-
+        $z + 0.5 = z - (-0.5)$: the pole is at $-0.5$, so the mode is $(-0.5)^n$.
+    steps:
+      - math: '\frac{3z}{z - (-0.5)} \leftrightarrow 3(-0.5)^nu[n]'
+        why: Geometric pair with $a = -0.5$. The ROC is outside $\lvert -0.5\rvert$, so the term is right-sided.
+        check:
+          type: z-transform
+          n: n
+          z: z
+          x: '3*(-1/2)**n'
+          X: '3*z/(z + 1/2)'
+      - math: '\frac{z}{z - 1} \leftrightarrow u[n]'
+        why: The unit step, $a = 1$.
+      - math: 'x[n] = \left[3(-0.5)^n - 1\right]u[n]'
+        why: Combine. The alternating mode comes from the pole on the negative real axis.
+        check:
+          type: z-transform
+          n: n
+          z: z
+          x: '3*(-1/2)**n - 1'
+          X: '3*z/(z + 1/2) - z/(z - 1)'
+    answer: '$x[n] = \left[3(-0.5)^n - 1\right]u[n]$'
+    commonMistakes:
+      - >-
+        Writing $3(0.5)^n$; the pole is at $-0.5$, so the samples alternate in sign.
+      - >-
+        Dropping the minus sign on the step term.
+    verify:
+      type: z-transform
+      n: n
+      z: z
+      x: '3*(-1/2)**n - 1'
+      X: '3*z/(z + 1/2) - z/(z - 1)'
+
+  - id: signals.inverse-z-transform.p04
+    difficulty: 1
+    statement: 'Find $x[n]$ if $X(z) = \dfrac{1}{z - 0.5}$, $\lvert z\rvert > 0.5$. (There is no $z$ in the numerator.)'
+    hints:
+      - >-
+        Write $\frac{1}{z - 0.5} = z^{-1}\cdot\frac{z}{z - 0.5}$.
+      - >-
+        Multiplying by $z^{-1}$ delays the sequence by one sample.
+    steps:
+      - math: 'X(z) = z^{-1}\cdot\frac{z}{z - 0.5}'
+        why: Factor out $z^{-1}$ so that what remains is a table entry.
+        check:
+          type: equal
+          lhs: '1/(z - 1/2)'
+          rhs: '(1/z)*z/(z - 1/2)'
+          vars: [z]
+          domain: [1, 4]
+      - math: '\frac{z}{z - 0.5} \leftrightarrow (0.5)^nu[n]'
+        why: The geometric pair, right-sided because the ROC is outside the pole.
+      - math: 'x[n] = (0.5)^{n - 1}u[n - 1]'
+        why: The time-shift property $x[n - 1] \leftrightarrow z^{-1}X(z)$ replaces $n$ by $n - 1$ everywhere, including in the step.
+        check:
+          type: z-transform
+          n: n
+          z: z
+          x: '(1/2)**(n - 1)'
+          start: 1
+          X: '1/(z - 1/2)'
+    answer: '$x[n] = (0.5)^{n - 1}u[n - 1]$ (so $x[0] = 0$, $x[1] = 1$, $x[2] = 0.5$, ...)'
+    commonMistakes:
+      - >-
+        Shifting the exponent but not the step: $(0.5)^{n - 1}u[n]$ wrongly gives $x[0] = 2$.
+      - >-
+        Answering $(0.5)^nu[n]$ and ignoring the missing factor of $z$.
+    verify:
+      type: z-transform
+      n: n
+      z: z
+      x: '(1/2)**(n - 1)'
+      start: 1
+      X: '1/(z - 1/2)'
+
+  - id: signals.inverse-z-transform.p05
+    difficulty: 2
+    statement: 'A saver deposits $50$ dollars at the start of every month into an account paying $1\%$ per month, starting from zero. The balance after the deposit in month $n$ has $B(z) = \dfrac{50z^2}{(z - 1)(z - 1.01)}$, $\lvert z\rvert > 1.01$. Find $b[n]$ by partial fractions.'
+    hints:
+      - >-
+        Expand $B(z)/z = \dfrac{50z}{(z - 1)(z - 1.01)}$, not $B(z)$.
+      - >-
+        Cover-up: the residue at $z = 1$ is $\dfrac{50\cdot1}{1 - 1.01}$.
+    steps:
+      - math: '\frac{B(z)}{z} = \frac{50z}{(z - 1)(z - 1.01)} = \frac{A_1}{z - 1} + \frac{A_2}{z - 1.01}'
+        why: Dividing by $z$ makes the expansion proper and leaves room to multiply the $z$ back in.
+      - math: 'A_1 = \frac{50}{1 - 1.01} = -5000,\qquad A_2 = \frac{50(1.01)}{1.01 - 1} = 5050'
+        why: Cover-up rule at each simple pole.
+        check:
+          type: partial-fractions
+          var: z
+          expr: '50*z/((z - 1)*(z - 101/100))'
+          answer: '-5000/(z - 1) + 5050/(z - 101/100)'
+      - math: 'B(z) = -\frac{5000z}{z - 1} + \frac{5050z}{z - 1.01}'
+        why: Multiply back by $z$; each term is now a table pair.
+      - math: 'b[n] = 5050(1.01)^n - 5000,\qquad n \ge 0'
+        why: Both terms are right-sided (ROC outside both poles). Check $b[0] = 50$ and $b[1] = 5100.5 - 5000 = 100.5 = 1.01\cdot50 + 50$.
+        check:
+          type: z-transform
+          n: n
+          z: z
+          x: '5050*(101/100)**n - 5000'
+          X: '50*z**2/((z - 1)*(z - 101/100))'
+    answer: '$b[n] = 5050(1.01)^n - 5000$ dollars for $n \ge 0$'
+    commonMistakes:
+      - >-
+        Expanding $B(z)$ directly and then reading $\frac{A}{z - p}$ as $Ap^nu[n]$; that term is the delayed sequence $Ap^{n - 1}u[n - 1]$.
+      - >-
+        Sign error in the residue at $z = 1$: $1 - 1.01 = -0.01$, so $A_1 = -5000$.
+    verify:
+      type: z-transform
+      n: n
+      z: z
+      x: '5050*(101/100)**n - 5000'
+      X: '50*z**2/((z - 1)*(z - 101/100))'
+
+  - id: signals.inverse-z-transform.p06
+    difficulty: 2
+    statement: 'For the causal sequence with $X(z) = \dfrac{1}{1 - 0.25z^{-2}}$, use long division to find $x[0]$ through $x[4]$, then find $x[n]$ in closed form.'
+    hints:
+      - >-
+        Divide $1$ by $1 - 0.25z^{-2}$ in increasing powers of $z^{-1}$; it is also the geometric series in $0.25z^{-2}$.
+      - >-
+        For the closed form, write $X(z) = \frac{z^2}{(z - 0.5)(z + 0.5)}$ and expand $X(z)/z$.
+    steps:
+      - math: 'X(z) = 1 + 0.25z^{-2} + 0.0625z^{-4} + \cdots'
+        why: Geometric series in $0.25z^{-2}$, convergent for $\lvert z\rvert > 0.5$. Only even powers appear.
+      - math: 'x[0..4] = 1,\ 0,\ 0.25,\ 0,\ 0.0625'
+        why: Coefficients of $z^{0}, z^{-1}, \dots, z^{-4}$.
+        check:
+          type: z-transform
+          n: n
+          z: z
+          x: '(1/4)**(n/2)*(1 + (-1)**n)/2'
+          stop: 300
+          X: '1/(1 - 1/(4*z**2))'
+      - math: '\frac{X(z)}{z} = \frac{z}{(z - 0.5)(z + 0.5)} = \frac{0.5}{z - 0.5} + \frac{0.5}{z + 0.5}'
+        why: Cover-up at $z = \pm0.5$; both residues are $\frac{\pm0.5}{\pm1} = 0.5$.
+        check:
+          type: partial-fractions
+          var: z
+          expr: 'z/((z - 1/2)*(z + 1/2))'
+          answer: '(1/2)/(z - 1/2) + (1/2)/(z + 1/2)'
+      - math: 'x[n] = \tfrac12\left[(0.5)^n + (-0.5)^n\right]u[n]'
+        why: Both terms are right-sided. Odd $n$ cancel to $0$; even $n$ give $(0.5)^n$, matching the division.
+        check:
+          type: z-transform
+          n: n
+          z: z
+          x: '((1/2)**n + (-1/2)**n)/2'
+          stop: 300
+          X: 'z**2/(z**2 - 1/4)'
+    answer: '$x[0..4] = 1, 0, 0.25, 0, 0.0625$; $x[n] = \tfrac12\left[(0.5)^n + (-0.5)^n\right]u[n]$'
+    commonMistakes:
+      - >-
+        Treating $0.25z^{-2}$ as $0.25z^{-1}$ and getting $(0.25)^n$.
+      - >-
+        Missing the pole at $-0.5$; $z^2 - 0.25$ has two roots.
+    verify:
+      type: z-transform
+      n: n
+      z: z
+      x: '((1/2)**n + (-1/2)**n)/2'
+      stop: 300
+      X: '1/(1 - 1/(4*z**2))'
+
+  - id: signals.inverse-z-transform.p07
+    difficulty: 2
+    statement: 'Find $x[n]$ if $X(z) = \dfrac{z}{(z - 0.5)^2}$, $\lvert z\rvert > 0.5$.'
+    hints:
+      - >-
+        A double pole means a factor $n$ in time. Use $na^nu[n] \leftrightarrow \frac{az}{(z - a)^2}$.
+      - >-
+        Write $\frac{z}{(z - 0.5)^2} = \frac{1}{0.5}\cdot\frac{0.5z}{(z - 0.5)^2}$.
+    steps:
+      - math: 'na^nu[n] \leftrightarrow \frac{az}{(z - a)^2},\qquad \lvert z\rvert > \lvert a\rvert'
+        why: The differentiation property applied to the geometric pair.
+        check:
+          type: z-transform
+          n: n
+          z: z
+          x: 'n*(1/2)**n'
+          X: '(1/2)*z/(z - 1/2)**2'
+      - math: 'X(z) = 2\cdot\frac{0.5z}{(z - 0.5)^2}'
+        why: Match the numerator constant $a = 0.5$.
+      - math: 'x[n] = 2n(0.5)^nu[n] = n(0.5)^{n - 1}u[n]'
+        why: Linearity. Sanity check by long division, $X(z) = z^{-1} + z^{-2} + 0.75z^{-3} + \cdots$, and the formula gives $x[1] = 1$, $x[2] = 1$, $x[3] = 0.75$.
+        check:
+          type: value
+          expr: '3*(1/2)**2'
+          value: '3/4'
+    answer: '$x[n] = 2n(0.5)^nu[n] = n(0.5)^{n - 1}u[n]$'
+    commonMistakes:
+      - >-
+        Answering $n(0.5)^nu[n]$ and forgetting to divide by $a = 0.5$.
+      - >-
+        Treating the double pole as two simple poles and writing $2(0.5)^n$.
+    verify:
+      type: z-transform
+      n: n
+      z: z
+      x: '2*n*(1/2)**n'
+      X: 'z/(z - 1/2)**2'
+
+  - id: signals.inverse-z-transform.p08
+    difficulty: 2
+    statement: 'Find $x[n]$ if $X(z) = \dfrac{2z}{z - 3}$ with ROC $\lvert z\rvert < 3$.'
+    hints:
+      - >-
+        The ROC is inside the pole circle: the sequence is left-sided.
+      - >-
+        Use $-a^nu[-n - 1] \leftrightarrow \frac{z}{z - a}$ for $\lvert z\rvert < \lvert a\rvert$.
+    steps:
+      - math: '\frac{z}{z - 3} \leftrightarrow -3^nu[-n - 1],\qquad \lvert z\rvert < 3'
+        why: Left-sided geometric pair. For $\lvert z\rvert < 3$, expand in powers of $z$, not $z^{-1}$.
+      - math: '\frac{2z}{z - 3} = -\frac{2z/3}{1 - z/3} = -2\left(\frac z3 + \frac{z^2}{9} + \cdots\right)'
+        why: Power series in $z/3$, convergent for $\lvert z\rvert < 3$. The coefficient of $z^{m} = z^{-n}$ with $n = -m$ is $x[n]$.
+      - math: 'x[n] = -2\cdot3^nu[-n - 1]'
+        why: So $x[-1] = -2/3$, $x[-2] = -2/9$, ... and $x[n] = 0$ for $n \ge 0$.
+        check:
+          type: z-transform
+          n: n
+          z: z
+          x: '-2*3**n'
+          start: -300
+          stop: -1
+          X: '2*z/(z - 3)'
+          at: [0.5, 1.2, -0.7]
+    answer: '$x[n] = -2\cdot3^nu[-n - 1]$'
+    commonMistakes:
+      - >-
+        Answering $2\cdot3^nu[n]$, which is the inverse for $\lvert z\rvert > 3$, an unbounded sequence.
+      - >-
+        Starting the left-sided sequence at $n = 0$ instead of $n = -1$.
+    verify:
+      type: z-transform
+      n: n
+      z: z
+      x: '-2*3**n'
+      start: -300
+      stop: -1
+      X: '2*z/(z - 3)'
+      at: [0.5, 1.2, -0.7]
+
+  - id: signals.inverse-z-transform.p09
+    difficulty: 2
+    statement: 'A temperature sensor is smoothed by the digital filter $y[n] = 0.5y[n - 1] + x[n]$. Its output for a step input $x[n] = 2u[n]$ (a 2 V step) has $Y(z) = \dfrac{2z^2}{(z - 1)(z - 0.5)}$, $\lvert z\rvert > 1$. Find $y[n]$ and the final value.'
+    hints:
+      - >-
+        Expand $Y(z)/z = \dfrac{2z}{(z - 1)(z - 0.5)}$.
+      - >-
+        The residue at the pole $z = 1$ is the steady-state value.
+    steps:
+      - math: '\frac{Y(z)}{z} = \frac{2z}{(z - 1)(z - 0.5)} = \frac{4}{z - 1} - \frac{2}{z - 0.5}'
+        why: >-
+          Cover-up: at $z = 1$, $\frac{2}{0.5} = 4$; at $z = 0.5$, $\frac{1}{-0.5} = -2$.
+        check:
+          type: partial-fractions
+          var: z
+          expr: '2*z/((z - 1)*(z - 1/2))'
+          answer: '4/(z - 1) - 2/(z - 1/2)'
+      - math: 'y[n] = \left[4 - 2(0.5)^n\right]u[n]'
+        why: Multiply back by $z$ and invert each right-sided term.
+        check:
+          type: z-transform
+          n: n
+          z: z
+          x: '4 - 2*(1/2)**n'
+          X: '2*z**2/((z - 1)*(z - 1/2))'
+      - math: 'y[0] = 2,\quad y[1] = 3,\quad y[n] \to 4'
+        why: Check against the recursion, $y[0] = 2$, $y[1] = 0.5\cdot2 + 2 = 3$. The filter has DC gain $\frac{1}{1 - 0.5} = 2$, so the 2 V step settles at 4.
+        check:
+          type: value
+          expr: 'Limit((z - 1)*2*z**2/((z - 1)*(z - 1/2)), z, 1)'
+          value: 4
+    answer: '$y[n] = \left[4 - 2(0.5)^n\right]u[n]$, final value $4$'
+    commonMistakes:
+      - >-
+        Assuming the output settles at the input level 2; this filter has DC gain 2.
+      - >-
+        Expanding $Y(z)$ itself and getting delayed terms.
+    verify:
+      type: z-transform
+      n: n
+      z: z
+      x: '4 - 2*(1/2)**n'
+      X: '2*z**2/((z - 1)*(z - 1/2))'
+
+  - id: signals.inverse-z-transform.p10
+    difficulty: 3
+    statement: 'Find $x[n]$ for $X(z) = \dfrac{z^2 + z}{(z - 0.5)(z + 2)}$ with ROC $0.5 < \lvert z\rvert < 2$. Does $x[n]$ have a DTFT?'
+    hints:
+      - >-
+        Expand $X(z)/z = \frac{z + 1}{(z - 0.5)(z + 2)}$.
+      - >-
+        The ROC is outside the pole at $0.5$ (right-sided term) and inside the pole at $-2$ (left-sided term).
+    steps:
+      - math: '\frac{X(z)}{z} = \frac{z + 1}{(z - 0.5)(z + 2)} = \frac{0.6}{z - 0.5} + \frac{0.4}{z + 2}'
+        why: Cover-up, $\frac{1.5}{2.5} = 0.6$ at $z = 0.5$ and $\frac{-1}{-2.5} = 0.4$ at $z = -2$.
+        check:
+          type: partial-fractions
+          var: z
+          expr: '(z + 1)/((z - 1/2)*(z + 2))'
+          answer: '(3/5)/(z - 1/2) + (2/5)/(z + 2)'
+      - math: '\frac{0.6z}{z - 0.5} \leftrightarrow 0.6(0.5)^nu[n]'
+        why: The ROC lies outside $\lvert z\rvert = 0.5$, so this mode is right-sided.
+      - math: '\frac{0.4z}{z + 2} \leftrightarrow -0.4(-2)^nu[-n - 1]'
+        why: The ROC lies inside $\lvert z\rvert = 2$, so this mode is left-sided (and decays as $n \to -\infty$).
+        check:
+          type: z-transform
+          n: n
+          z: z
+          x: '-(2/5)*(-2)**n'
+          start: -300
+          stop: -1
+          X: '(2/5)*z/(z + 2)'
+          at: [1, -1.5, 0.8]
+      - math: 'x[n] = 0.6(0.5)^nu[n] - 0.4(-2)^nu[-n - 1]'
+        why: Add. The unit circle $\lvert z\rvert = 1$ lies in the ROC, so the sequence is absolutely summable and has a DTFT.
+        check:
+          type: z-transform
+          n: n
+          z: z
+          x: 'Piecewise(((3/5)*(1/2)**n, n >= 0), (-(2/5)*(-2)**n, True))'
+          start: -300
+          X: '(z**2 + z)/((z - 1/2)*(z + 2))'
+          at: [1, -1.5, 0.8]
+    answer: '$x[n] = 0.6(0.5)^nu[n] - 0.4(-2)^nu[-n - 1]$; yes, the unit circle is in the ROC, so the DTFT exists'
+    commonMistakes:
+      - >-
+        Making both terms right-sided, which gives the unbounded $\left[0.6(0.5)^n + 0.4(-2)^n\right]u[n]$ (ROC $\lvert z\rvert > 2$).
+      - >-
+        Forgetting the minus sign in the left-sided pair.
+    verify:
+      type: z-transform
+      n: n
+      z: z
+      x: 'Piecewise(((3/5)*(1/2)**n, n >= 0), (-(2/5)*(-2)**n, True))'
+      start: -300
+      X: '(z**2 + z)/((z - 1/2)*(z + 2))'
+      at: [1, -1.5, 0.8]
+
+  - id: signals.inverse-z-transform.p11
+    difficulty: 3
+    statement: 'A digital resonator has transfer function $H(z) = \dfrac{z}{z^2 - 0.8z + 0.64}$ (causal). Find its impulse response $h[n]$ as a real damped sinusoid, and give the number of samples per cycle of oscillation.'
+    hints:
+      - >-
+        The poles are $p = 0.4 \pm 0.4\sqrt3\,j = 0.8e^{\pm j\pi/3}$.
+      - >-
+        Find one residue $A$ of $H(z)/z$ at $p$, then use $h[n] = 2\lvert A\rvert r^n\cos(\Omega_0n + \angle A)$.
+    steps:
+      - math: 'z^2 - 0.8z + 0.64 = 0 \Rightarrow p = 0.4 \pm 0.4\sqrt3\,j = 0.8e^{\pm j\pi/3}'
+        why: Quadratic formula; radius $\sqrt{0.64} = 0.8$, angle $\arccos(0.4/0.8) = \pi/3$.
+        check:
+          type: solve
+          var: z
+          equation: 'z**2 - 4*z/5 + 16/25 = 0'
+          domain: complex
+          solutions: ['2/5 + 2*sqrt(3)*I/5', '2/5 - 2*sqrt(3)*I/5']
+      - math: 'A = \left.\frac{1}{z - \bar p}\right\rvert_{z = p} = \frac{1}{p - \bar p} = \frac{1}{0.8\sqrt3\,j} = \frac{1}{0.8\sqrt3}e^{-j\pi/2}'
+        why: $H(z)/z = \frac{1}{(z - p)(z - \bar p)}$, and $p - \bar p = 2j\,\mathrm{Im}\,p$.
+        check:
+          type: value
+          expr: '1/(2*I*2*sqrt(3)/5)'
+          value: '-5*I/(4*sqrt(3))'
+      - math: 'h[n] = \frac{2}{0.8\sqrt3}(0.8)^n\cos\left(\frac{\pi n}{3} - \frac\pi2\right) = \frac{5}{2\sqrt3}(0.8)^n\sin\frac{\pi n}{3},\quad n \ge 0'
+        why: The conjugate pair adds to twice the real part. Check $h[1] = \frac{5}{2\sqrt3}(0.8)\frac{\sqrt3}{2} = 1$, which matches $H(z) = z^{-1} + \cdots$.
+        check:
+          type: z-transform
+          n: n
+          z: z
+          x: '5/(2*sqrt(3))*(4/5)**n*sin(pi*n/3)'
+          stop: 300
+          X: 'z/(z**2 - 4*z/5 + 16/25)'
+      - math: '\frac{2\pi}{\Omega_0} = \frac{2\pi}{\pi/3} = 6\ \text{samples per cycle}'
+        why: The pole angle is the oscillation frequency in radians per sample.
+    answer: '$h[n] = \dfrac{5}{2\sqrt3}(0.8)^n\sin\dfrac{\pi n}{3}\,u[n]$; 6 samples per cycle'
+    commonMistakes:
+      - >-
+        Using $\lvert A\rvert$ instead of $2\lvert A\rvert$ in front of the cosine.
+      - >-
+        Taking the pole radius as $0.64$; the constant term is $r^2$.
+    verify:
+      type: z-transform
+      n: n
+      z: z
+      x: '5/(2*sqrt(3))*(4/5)**n*sin(pi*n/3)'
+      stop: 300
+      X: 'z/(z**2 - 4*z/5 + 16/25)'
+
+  - id: signals.inverse-z-transform.p12
+    difficulty: 3
+    statement: 'Fibonacci''s rabbit model: the number of pairs obeys $f[n] = f[n - 1] + f[n - 2]$ with $f[0] = 0$, $f[1] = 1$, which gives $F(z) = \dfrac{z}{z^2 - z - 1}$ (causal). (a) Invert $F(z)$ to get a closed form for $f[n]$. (b) Use it to find $f[10]$.'
+    hints:
+      - >-
+        The poles are $\varphi = \frac{1 + \sqrt5}{2}$ and $\psi = \frac{1 - \sqrt5}{2}$, with $\varphi - \psi = \sqrt5$.
+      - >-
+        $F(z)/z = \frac{1}{(z - \varphi)(z - \psi)}$; the residues are $\pm\frac{1}{\sqrt5}$.
+    steps:
+      - math: 'z^2 - z - 1 = (z - \varphi)(z - \psi),\qquad \varphi, \psi = \frac{1 \pm \sqrt5}{2}'
+        why: Quadratic formula. The causal ROC is $\lvert z\rvert > \varphi \approx 1.618$, outside both poles.
+        check:
+          type: solve
+          var: z
+          equation: 'z**2 - z - 1 = 0'
+          solutions: ['(1 + sqrt(5))/2', '(1 - sqrt(5))/2']
+      - math: '\frac{F(z)}{z} = \frac{1/\sqrt5}{z - \varphi} - \frac{1/\sqrt5}{z - \psi}'
+        why: Cover-up, $\frac{1}{\varphi - \psi} = \frac{1}{\sqrt5}$ and $\frac{1}{\psi - \varphi} = -\frac{1}{\sqrt5}$.
+        check:
+          type: partial-fractions
+          var: z
+          expr: '1/(z**2 - z - 1)'
+          answer: '(1/sqrt(5))/(z - (1 + sqrt(5))/2) - (1/sqrt(5))/(z - (1 - sqrt(5))/2)'
+      - math: 'f[n] = \frac{\varphi^n - \psi^n}{\sqrt5},\qquad n \ge 0'
+        why: Both modes are right-sided. This is Binet's formula; the unstable pole $\varphi > 1$ is the exponential growth of the population.
+        part: 0
+        check:
+          type: z-transform
+          n: n
+          z: z
+          x: '(((1 + sqrt(5))/2)**n - ((1 - sqrt(5))/2)**n)/sqrt(5)'
+          X: 'z/(z**2 - z - 1)'
+      - math: 'f[10] = \frac{\varphi^{10} - \psi^{10}}{\sqrt5} = 55'
+        why: Since $\lvert\psi\rvert < 1$, $f[n]$ is the nearest integer to $\varphi^n/\sqrt5 \approx 55.004$.
+        part: 1
+        expr: '(((1 + sqrt(5))/2)**10 - ((1 - sqrt(5))/2)**10)/sqrt(5)'
+    answer: '(a) $f[n] = \dfrac{1}{\sqrt5}\left[\left(\dfrac{1 + \sqrt5}{2}\right)^n - \left(\dfrac{1 - \sqrt5}{2}\right)^n\right]$, $n \ge 0$; (b) $f[10] = 55$'
+    commonMistakes:
+      - >-
+        Getting the sign of the $\psi$ residue wrong, which makes $f[0] = 2/\sqrt5$ instead of $0$.
+      - >-
+        Choosing a ring ROC between the poles; the population is causal, so the ROC is outside both poles.
+    verify:
+      type: multi
+      parts:
+        - type: z-transform
+          n: n
+          z: z
+          x: '(((1 + sqrt(5))/2)**n - ((1 - sqrt(5))/2)**n)/sqrt(5)'
+          X: 'z/(z**2 - z - 1)'
+        - type: value
+          expr: '(((1 + sqrt(5))/2)**10 - ((1 - sqrt(5))/2)**10)/sqrt(5)'
+          value: 55

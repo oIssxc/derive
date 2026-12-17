@@ -1,9 +1,150 @@
 ---
 id: signals.bode-plots
 title: Bode plots
-status: planned
+status: ready
 prerequisites:
   - signals.frequency-response
   - precalc.log-properties
-estMinutes: 35
+estMinutes: 50
+description: Plot gain in decibels and phase against log frequency, sketch both from straight-line asymptotes of each pole and zero, and read corner frequencies, resonance and stability margins off the result.
+flags: [important-ee]
+summary:
+  - label: Decibels
+    tex: '\lvert H\rvert_{\text{dB}} = 20\log_{10}\lvert H\rvert,\qquad \times 10 = +20\ \text{dB},\ \times\sqrt2 \approx +3\ \text{dB}'
+  - label: Bode (time-constant) form
+    tex: 'H(j\omega) = K\,(j\omega)^{m}\,\frac{\prod (1 + j\omega/z_i)}{\prod (1 + j\omega/p_k)}'
+  - label: First-order pole
+    tex: '\frac{1}{1 + j\omega/p}:\ 0\ \text{dB then } -20\ \text{dB/dec};\ -3\ \text{dB and } -45^\circ\ \text{at } \omega = p'
+  - label: Second-order pole pair
+    tex: '\frac{\omega_n^2}{s^2 + 2\zeta\omega_n s + \omega_n^2}:\ -40\ \text{dB/dec},\ \lvert H(j\omega_n)\rvert = \frac{1}{2\zeta} = Q'
+  - label: Adding up
+    tex: '\lvert H_1H_2\rvert_{\text{dB}} = \lvert H_1\rvert_{\text{dB}} + \lvert H_2\rvert_{\text{dB}},\qquad \angle(H_1H_2) = \angle H_1 + \angle H_2'
 ---
+
+## Why logarithms
+
+A frequency response worth plotting usually spans several decades of frequency (an audio amplifier: 20 Hz to 20 kHz) and several decades of gain (a filter passes $1$ and rejects $0.001$). On linear axes almost everything happens in one corner of the plot. Hendrik Bode's fix, from his 1930s work on feedback amplifiers at Bell Labs, has two parts:
+
+1. Plot against $\log\omega$, so each decade gets the same width.
+2. Plot the gain in **decibels**, $\lvert H\rvert_{\text{dB}} = 20\log_{10}\lvert H\rvert$.
+
+The payoff is that **products become sums**. A transfer function is a product of simple factors, so its dB magnitude is a sum of simple dB curves, and its phase is a sum of simple phase curves. And on log-log axes, each simple factor is almost a pair of straight lines.
+
+| Gain $\lvert H\rvert$ | $100$ | $10$ | $2$ | $\sqrt2$ | $1$ | $1/\sqrt2$ | $1/2$ | $0.1$ | $0.001$ |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| dB | $40$ | $20$ | $6.0$ | $3.0$ | $0$ | $-3.0$ | $-6.0$ | $-20$ | $-60$ |
+
+A **decade** is a factor of $10$ in frequency; an **octave** is a factor of $2$. A slope of $-20$ dB/decade is the same as about $-6$ dB/octave.
+
+<BodeExplorer kind="lp2" wc={1} Q={2} />
+
+Play with the explorer: pick a section, drag $\omega_c$ and watch the whole picture slide sideways without changing shape (on a log axis, scaling frequency is a shift). For the second-order sections, raise $Q$ and watch the exact curve develop a peak that the asymptotes miss.
+
+## The building blocks
+
+Put the transfer function in **Bode form**: factor every pole and zero as $(1 + j\omega/p)$, so each factor is $1$ at low frequency, and collect the constants into $K$.
+
+<Theorem name="Asymptotes of the basic factors">
+For $\omega > 0$:
+- **Constant $K$:** $20\log_{10}\lvert K\rvert$ dB, flat; phase $0$ (or $\pm180^\circ$ if $K < 0$).
+- **Integrator $\frac{1}{j\omega}$:** a straight line of slope $-20$ dB/decade through $0$ dB at $\omega = 1$; phase $-90^\circ$. A differentiator $j\omega$ is the mirror image: $+20$ dB/decade, $+90^\circ$.
+- **Real pole $\frac{1}{1 + j\omega/p}$:** $0$ dB for $\omega \ll p$, $-20$ dB/decade for $\omega \gg p$; the asymptotes meet at the **corner** $\omega = p$, where the exact curve is $3$ dB below. Phase: $0$ up to about $p/10$, then $-45^\circ$ per decade through $-45^\circ$ at $p$, to $-90^\circ$ from about $10p$.
+- **Real zero $1 + j\omega/z$:** the same with every sign flipped: $+20$ dB/decade and $+90^\circ$.
+- **Complex pole pair $\frac{\omega_n^2}{s^2 + 2\zeta\omega_n s + \omega_n^2}$:** $0$ dB, then $-40$ dB/decade beyond $\omega_n$; phase $0 \to -180^\circ$, passing $-90^\circ$ at $\omega_n$. The exact gain at $\omega_n$ is $\frac{1}{2\zeta} = Q$, so for light damping the curve rises far above the asymptotes.
+</Theorem>
+
+The first-order errors are worth memorising: at the corner the true magnitude is $3$ dB off the asymptote; an octave either side it is $1$ dB off; the true phase is $5.7^\circ$ off the straight-line phase at $p/10$ and $10p$.
+
+<Theorem name="Second-order resonance">
+For $H = \frac{\omega_n^2}{s^2 + 2\zeta\omega_n s + \omega_n^2}$ with $\zeta < \frac{1}{\sqrt2}$, $\lvert H\rvert$ peaks at $\omega_r = \omega_n\sqrt{1 - 2\zeta^2}$ with
+$$
+\lvert H\rvert_{\max} = \frac{1}{2\zeta\sqrt{1 - \zeta^2}} .
+$$
+For $\zeta \ge \frac{1}{\sqrt2}$ there is no peak. The borderline $\zeta = \frac{1}{\sqrt2}$ ($Q = 0.707$) is the maximally flat (Butterworth) response, $-3$ dB at $\omega_n$.
+</Theorem>
+
+<KeyIdea>Factor into poles and zeros, draw each factor's straight lines, and add: slopes change by $\pm20$ dB/decade at every real corner and by $\pm40$ dB/decade at every resonant pair.</KeyIdea>
+
+## The sketching recipe
+
+1. Write $H$ in Bode form and list the corner frequencies in increasing order.
+2. Find the low-frequency asymptote: $K(j\omega)^m$, a line of slope $20m$ dB/decade (flat if $m = 0$).
+3. Sweep to the right. At each pole corner the slope drops by $20$ dB/decade (by $40$ for a complex pair); at each zero it rises by $20$.
+4. Phase: start at $m\cdot90^\circ$ (plus $180^\circ$ if $K < 0$); each pole subtracts $90^\circ$ spread over two decades centred on its corner, each zero adds $90^\circ$.
+5. Correct near the corners: $\pm3$ dB at isolated real corners, and $20\log_{10}Q$ at a resonant pair.
+
+## Worked examples
+
+<WorkedExample title="Bode form and the asymptotic sketch">
+Sketch the magnitude of $H(s) = \dfrac{1000(s + 10)}{(s + 100)(s + 1000)}$.
+
+<Solution>
+Factor out each corner:
+$$
+H(j\omega) = \frac{1000\cdot10\,(1 + j\omega/10)}{100\cdot1000\,(1 + j\omega/100)(1 + j\omega/1000)} = 0.1\,\frac{1 + j\omega/10}{(1 + j\omega/100)(1 + j\omega/1000)} .
+$$
+Low-frequency level: $20\log_{10}0.1 = -20$ dB. Then
+- up to $\omega = 10$: flat at $-20$ dB;
+- zero at $10$: slope $+20$ dB/dec, reaching $0$ dB at $\omega = 100$;
+- pole at $100$: slope back to $0$, flat at $0$ dB;
+- pole at $1000$: slope $-20$ dB/dec from there on.
+
+So it is a high-shelf (lead) shape: $-20$ dB at low frequency, $0$ dB in the mid-band, rolling off above $1000$ rad/s. Exact check at $\omega = 100$: the corners at $10$ and $1000$ each nudge the curve by less than $0.05$ dB, while the pole at $100$ itself takes $3$ dB off, so the true value is $-3.0$ dB, as computing $\lvert H(j100)\rvert = 0.707$ confirms.
+</Solution>
+</WorkedExample>
+
+<WorkedExample title="Exact versus asymptotic phase">
+For $H = \dfrac{1}{1 + j\omega/10}$, compare exact and straight-line phase at $\omega = 1, 10, 100$.
+
+<Solution>
+Exact: $\angle H = -\arctan(\omega/10)$, giving $-5.7^\circ$, $-45^\circ$, $-84.3^\circ$. The straight-line approximation gives $0^\circ$, $-45^\circ$, $-90^\circ$. The error is largest ($5.7^\circ$) right at the two bends and zero at the corner, which is why the straight-line sketch is good enough for most design work.
+</Solution>
+</WorkedExample>
+
+<WorkedExample title="A resonant mechanical mount (applied)">
+An instrument on a rubber mount has $H(s) = \dfrac{100}{s^2 + 2s + 100}$ (displacement out per displacement in). Find $\omega_n$, $\zeta$, $Q$, the gain at $\omega_n$ in dB, and the high-frequency slope.
+
+<Solution>
+Match $s^2 + 2\zeta\omega_n s + \omega_n^2$: $\omega_n = 10$ rad/s, $2\zeta\omega_n = 2$ so $\zeta = 0.1$ and $Q = \frac{1}{2\zeta} = 5$. At $\omega_n$:
+$$
+H(j10) = \frac{100}{-100 + 20j + 100} = \frac{100}{20j} = -5j,\qquad \lvert H\rvert = 5 \approx 14.0\ \text{dB}.
+$$
+Vibration at the mount's natural frequency is amplified five-fold; well above it the transmissibility falls at $-40$ dB/decade, so at $100$ rad/s it is about $-40$ dB (a factor of $100$ reduction). This is the whole story of vibration isolation: put $\omega_n$ well below the frequencies you want to block, and keep enough damping that the resonance does not hurt.
+</Solution>
+</WorkedExample>
+
+<WorkedExample title="Reading a transfer function off a Bode plot">
+An asymptotic magnitude plot is flat at $26$ dB, bends to $-20$ dB/decade at $\omega = 5$, and to $-40$ dB/decade at $\omega = 200$. The phase starts at $0^\circ$. Find $H(s)$.
+
+<Solution>
+$26$ dB means $K = 10^{26/20} \approx 20$. Each bend downward by $20$ dB/decade is a real pole, at $5$ and $200$. Phase starting at $0$ means $K > 0$ and no factor of $s$:
+$$
+H(s) = \frac{20}{(1 + s/5)(1 + s/200)} = \frac{20\,000}{(s + 5)(s + 200)} .
+$$
+</Solution>
+</WorkedExample>
+
+<Callout kind="ee" title="Why an EE cares">
+- Amplifier, filter and op-amp datasheets give Bode plots; the gain-bandwidth product of an op-amp is read off its $-20$ dB/decade line.
+- Feedback stability is judged on the Bode plot of the loop gain: the **phase margin** is $180^\circ + \angle L$ where $\lvert L\rvert = 0$ dB, and the **gain margin** is $-\lvert L\rvert_{\text{dB}}$ where $\angle L = -180^\circ$.
+- Audio equalisers, loudspeaker crossovers and anti-aliasing filters are all specified in dB against log frequency.
+</Callout>
+
+<Callout kind="warning">
+- Power ratios use $10\log_{10}$; amplitude (voltage, current, transfer function) ratios use $20\log_{10}$. A gain of $10$ is $20$ dB, not $10$ dB.
+- Put $H$ in Bode form before reading the low-frequency level. $\frac{100}{s + 10}$ has DC gain $10$ ($20$ dB), not $100$.
+- Decibels do not add for sums. $\lvert H_1 + H_2\rvert_{\text{dB}} \ne \lvert H_1\rvert_{\text{dB}} + \lvert H_2\rvert_{\text{dB}}$: only products become sums.
+- A lightly damped pole pair can sit $20$ dB or more above its asymptotes. Never trust the straight lines near a resonance with small $\zeta$.
+- A right-half-plane zero $(1 - s/z)$ has the same magnitude plot as $(1 + s/z)$ but its phase goes down, not up.
+</Callout>
+
+<Callout kind="tip" title="The phase is hiding in the magnitude slope">
+For a minimum-phase system (no right-half-plane poles or zeros, no delay), Bode's gain-phase relation says the phase is fixed by the magnitude: roughly, a magnitude slope of $-20n$ dB/decade held over a couple of decades means a phase near $-90n^\circ$. That is why loop designers want the loop gain to cross $0$ dB with a slope of about $-20$ dB/decade: the phase there is near $-90^\circ$, giving a comfortable phase margin. A crossing at $-40$ dB/decade means phase near $-180^\circ$ and an oscillation waiting to happen.
+</Callout>
+
+## Further reading
+
+- MIT OCW 6.003 (Fall 2011), [Lecture 11 notes: CT frequency response and Bode plots](https://ocw.mit.edu/courses/6-003-signals-and-systems-fall-2011/2fe2230fd119de2ffe4d4a132d7aa7e5_MIT6_003F11_lec11.pdf).
+- University of Washington, [Bode plots: phase lead and resonance](https://faculty.washington.edu/chx/teaching/fbintro/lec21-bode-phase-lead-resonance/) (lecture notes on resonance and asymptotes).
+- Oppenheim and Willsky, *Signals and Systems*, §6.2.3 and §6.5 (log-magnitude plots of first- and second-order systems).
+- Nilsson and Riedel, *Electric Circuits*, Appendix E (the "Bode diagram" appendix, with correction tables).

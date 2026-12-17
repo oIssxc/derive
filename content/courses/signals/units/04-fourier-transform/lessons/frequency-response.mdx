@@ -1,10 +1,175 @@
 ---
 id: signals.frequency-response
 title: Frequency response
-status: planned
+status: ready
 prerequisites:
   - signals.ft-properties
   - signals.impulse-response
+  - signals.lti-periodic-response
   - diffeq.transfer-functions
-estMinutes: 35
+estMinutes: 45
+description: Describe an LTI system by its frequency response H(jω), the Fourier transform of its impulse response, and use it to find sinusoidal steady states, output spectra, delays and distortion.
+flags: [important-ee]
+summary:
+  - label: Definition
+    tex: 'H(j\omega) = \int_{-\infty}^{\infty}h(t)\,e^{-j\omega t}\,dt = \frac{Y(\omega)}{X(\omega)}'
+  - label: Output spectrum
+    tex: 'y = x * h \;\Longleftrightarrow\; Y(\omega) = H(j\omega)\,X(\omega)'
+  - label: Sinusoid in, sinusoid out
+    tex: 'A\cos(\omega_0 t + \phi) \to A\lvert H(j\omega_0)\rvert\cos\left(\omega_0 t + \phi + \angle H(j\omega_0)\right)'
+  - label: From a differential equation
+    tex: '\sum a_k y^{(k)} = \sum b_k x^{(k)} \;\Rightarrow\; H(j\omega) = \frac{\sum b_k (j\omega)^k}{\sum a_k (j\omega)^k}'
+  - label: Group delay
+    tex: '\tau_g(\omega) = -\frac{d}{d\omega}\angle H(j\omega)'
+  - label: Distortionless system
+    tex: 'H(j\omega) = K e^{-j\omega t_0} \iff y(t) = K\,x(t - t_0)'
 ---
+
+## One function that says everything about an LTI system
+
+An LTI system is completely described by its impulse response $h(t)$: the output is $y = x * h$. The Fourier transform turns that convolution into a product, so the system is just as completely described by the transform of $h$. That transform has a special name.
+
+Conventions in this course: $j = \sqrt{-1}$, frequency $\omega$ is in rad/s, and $X(\omega) = \int x(t)e^{-j\omega t}\,dt$. We write the frequency response as $H(j\omega)$ (not $H(\omega)$) to stress that it is the transfer function $H(s)$ evaluated on the imaginary axis.
+
+<Definition term="Frequency response">
+The frequency response of an LTI system with impulse response $h(t)$ is
+$$
+H(j\omega) = \int_{-\infty}^{\infty}h(t)\,e^{-j\omega t}\,dt .
+$$
+It is a complex-valued function of the real variable $\omega$. Its magnitude $\lvert H(j\omega)\rvert$ is the **gain** and its angle $\angle H(j\omega)$ is the **phase shift** at frequency $\omega$.
+</Definition>
+
+There are three equivalent ways to read it, and good engineers switch between them freely.
+
+1. **Eigenvalue view.** Feed in $e^{j\omega t}$ for all time. The convolution integral gives $\int h(\tau)e^{j\omega(t - \tau)}d\tau = H(j\omega)\,e^{j\omega t}$. The exponential comes out unchanged except for a complex multiplier: $e^{j\omega t}$ is an eigenfunction and $H(j\omega)$ is its eigenvalue.
+2. **Spectrum view.** By the convolution property, $Y(\omega) = H(j\omega)X(\omega)$. The system reweights every frequency component of the input independently, and $H = Y/X$ wherever $X \neq 0$.
+3. **Measurement view.** Drive the system with $\cos\omega_0 t$, wait for transients to die, and measure the output amplitude ratio and phase shift. Sweeping $\omega_0$ traces out $\lvert H\rvert$ and $\angle H$. This is what a network analyser does.
+
+<Theorem name="Sinusoidal steady state">
+If $h$ is real and the system is stable, then
+$$
+A\cos(\omega_0 t + \phi) \;\longrightarrow\; A\,\lvert H(j\omega_0)\rvert\cos\left(\omega_0 t + \phi + \angle H(j\omega_0)\right).
+$$
+</Theorem>
+
+The proof is one line: $\cos$ is the average of $e^{j\omega_0 t}$ and $e^{-j\omega_0 t}$, and for real $h$, $H(-j\omega_0) = \overline{H(j\omega_0)}$, so the two outputs are conjugates and add to twice the real part.
+
+<KeyIdea>An LTI system cannot create new frequencies. It can only scale each frequency by $\lvert H(j\omega)\rvert$ and shift it by $\angle H(j\omega)$.</KeyIdea>
+
+## Getting $H(j\omega)$ in practice
+
+**From $h(t)$:** transform it. $h(t) = e^{-at}u(t)$ gives $H(j\omega) = \frac{1}{a + j\omega}$.
+
+**From a differential equation:** every derivative becomes a factor $j\omega$ (the differentiation property). For
+$$
+a_2 y^{\prime\prime} + a_1 y^{\prime} + a_0 y = b_1 x^{\prime} + b_0 x ,
+$$
+transforming both sides gives $\left(a_2(j\omega)^2 + a_1 j\omega + a_0\right)Y = (b_1 j\omega + b_0)X$, so
+$$
+H(j\omega) = \frac{b_1 j\omega + b_0}{a_0 - a_2\omega^2 + j a_1\omega}.
+$$
+
+**From a circuit:** use impedances $Z_R = R$, $Z_L = j\omega L$, $Z_C = \frac{1}{j\omega C}$ and ordinary voltage-divider or nodal analysis. The RC low-pass (output across $C$) gives
+$$
+H(j\omega) = \frac{1/(j\omega C)}{R + 1/(j\omega C)} = \frac{1}{1 + j\omega RC}.
+$$
+
+**From a transfer function:** if $H(s)$ has all its poles in the open left half-plane, $H(j\omega) = H(s)\big|_{s = j\omega}$. If some pole is on or right of the axis, the Fourier integral of $h$ does not converge and there is no steady state to measure.
+
+## Magnitude, phase and delay
+
+Write $H(j\omega) = \lvert H(j\omega)\rvert e^{j\angle H(j\omega)}$. For a real system the magnitude is even and the phase is odd in $\omega$, so plotting $\omega \ge 0$ is enough.
+
+A pure delay $y(t) = x(t - t_0)$ has $H(j\omega) = e^{-j\omega t_0}$: gain $1$, phase $-\omega t_0$, a straight line through the origin with slope $-t_0$. This motivates
+
+<Definition term="Group delay">
+$\tau_g(\omega) = -\dfrac{d}{d\omega}\angle H(j\omega)$, the delay experienced by a narrow-band packet of frequencies near $\omega$.
+</Definition>
+
+<Theorem name="Distortionless transmission">
+The output is an undistorted copy $y(t) = K\,x(t - t_0)$ of every input if and only if $H(j\omega) = K e^{-j\omega t_0}$: constant gain and linear phase. In practice it is enough for this to hold over the band the input occupies.
+</Theorem>
+
+Two kinds of distortion follow: **amplitude distortion** (gain not flat over the band) and **phase or delay distortion** (phase not linear, so different frequencies arrive at different times). Both are linear distortions; neither creates new frequencies.
+
+## Worked examples
+
+<WorkedExample title="From impulse response to gain and phase">
+A system has $h(t) = 4e^{-2t}u(t)$. Find $H(j\omega)$, its DC gain, and its gain and phase at $\omega = 2$.
+
+<Solution>
+$$
+H(j\omega) = 4\int_0^\infty e^{-2t}e^{-j\omega t}\,dt = \frac{4}{2 + j\omega}.
+$$
+DC gain: $H(0) = 2$ (also the area under $h$). At $\omega = 2$: $H(j2) = \frac{4}{2 + 2j}$, so
+$$
+\lvert H(j2)\rvert = \frac{4}{\sqrt{8}} = \sqrt2,\qquad \angle H(j2) = -\arctan\frac22 = -\frac{\pi}{4}.
+$$
+At $\omega = 2$ the gain is $1/\sqrt2$ of its DC value: this is the corner (half-power) frequency, $\omega_c = 2$ rad/s.
+</Solution>
+</WorkedExample>
+
+<WorkedExample title="RC filter driven by a sinusoid (applied)">
+An RC low-pass with $R = 10\ \text{k}\Omega$, $C = 0.1\ \mu\text{F}$ is driven by $v_{in}(t) = 3\cos(2000t)$ V. Find the steady-state capacitor voltage.
+
+<Solution>
+$RC = 10^4\cdot10^{-7} = 10^{-3}$ s, so $H(j\omega) = \frac{1}{1 + j\omega\cdot10^{-3}}$ and at $\omega = 2000$,
+$$
+H(j2000) = \frac{1}{1 + 2j},\qquad \lvert H\rvert = \frac{1}{\sqrt5},\qquad \angle H = -\arctan 2 \approx -1.107\ \text{rad}.
+$$
+Therefore
+$$
+v_C(t) = \frac{3}{\sqrt5}\cos(2000t - \arctan2) \approx 1.342\cos(2000t - 63.4^\circ)\ \text{V}.
+$$
+Check against the differential equation $RC\,v_C^{\prime} + v_C = v_{in}$: substituting gives a residual of zero, as it must.
+</Solution>
+</WorkedExample>
+
+<WorkedExample title="Output spectrum and output signal">
+The input $x(t) = e^{-t}u(t)$ drives the system $y^{\prime} + 3y = 2x$. Find $Y(\omega)$ and $y(t)$ (zero initial state).
+
+<Solution>
+From the equation, $H(j\omega) = \frac{2}{3 + j\omega}$, and $X(\omega) = \frac{1}{1 + j\omega}$. Multiply and use partial fractions in $j\omega$:
+$$
+Y(\omega) = \frac{2}{(1 + j\omega)(3 + j\omega)} = \frac{1}{1 + j\omega} - \frac{1}{3 + j\omega}.
+$$
+Each term is a known pair, so $y(t) = \left(e^{-t} - e^{-3t}\right)u(t)$. Treating $j\omega$ as a single variable during partial fractions is the trick; it is the same algebra as with $s$.
+</Solution>
+</WorkedExample>
+
+<WorkedExample title="Group delay of a first-order system">
+Find the group delay of $H(j\omega) = \frac{1}{1 + j\omega T}$ and its value at low frequency.
+
+<Solution>
+$\angle H = -\arctan(\omega T)$, so
+$$
+\tau_g(\omega) = \frac{d}{d\omega}\arctan(\omega T) = \frac{T}{1 + \omega^2T^2}.
+$$
+At low frequency $\tau_g \approx T$: slow signals come out delayed by one time constant. High frequencies are delayed less, so a sharp pulse comes out smeared. That is phase distortion on top of the obvious amplitude roll-off.
+</Solution>
+</WorkedExample>
+
+<Callout kind="ee" title="Why an EE cares">
+- Every amplifier, filter, sensor, cable and loudspeaker datasheet specifies a frequency response, because it is what you measure on the bench with a signal generator and a scope (or a network analyser).
+- Audio and data links care about flat gain **and** constant group delay over their band; a nonlinear phase smears pulses into neighbouring symbols (intersymbol interference).
+- Control engineers read stability margins straight from $\lvert H\rvert$ and $\angle H$ of the loop gain.
+- Impedance analysis ($R$, $j\omega L$, $1/j\omega C$) is just frequency response by another name.
+</Callout>
+
+<Callout kind="warning">
+- $H(j\omega) = H(s)\vert_{s = j\omega}$ only for stable systems. For $h(t) = e^{t}u(t)$, $H(s) = \frac{1}{s - 1}$ exists, but there is no frequency response and no steady state.
+- The phase of $\frac{1}{a + jb}$ is $-\arctan(b/a)$ only when $a > 0$. When the real part is negative (a second-order system above resonance), add or subtract $\pi$: use the quadrant, not the calculator's arctan.
+- The output of $\cos\omega_0 t$ uses $\lvert H\rvert$ at $\omega_0$ only. Do not multiply the input by $H$ as a function of $t$.
+- The sinusoidal formula gives the steady state; the full response to a sinusoid switched on at $t = 0$ also has a transient.
+</Callout>
+
+<Callout kind="tip" title="Read the frequency response from the step response">
+The DC gain $H(0)$ is the area under $h$, which is also the final value of the step response. And $\lvert H(j\omega)\rvert \le \int\lvert h(t)\rvert\,dt$ for every $\omega$: if $h \ge 0$, the gain can never exceed the DC gain. So a system whose step response rises monotonically (that is what $h \ge 0$ means) cannot have a resonant peak, and a peaking frequency response always shows up as a step response that dips or overshoots somewhere.
+</Callout>
+
+## Further reading
+
+- MIT OCW 6.003 (Fall 2011), [Lecture 11: CT frequency response and Bode plots](https://ocw.mit.edu/courses/6-003-signals-and-systems-fall-2011/resources/lecture-11-continuous-time-ct-frequency-response-and-bode-plot/).
+- Oppenheim and Willsky, *Signals and Systems*, §3.2 (eigenfunctions), §4.4 and §6.1–6.2 (magnitude, phase, group delay).
+- Ulaby and Yagle, *Signals and Systems: Theory and Applications*, Ch. 5 and 6 (free online at the Michigan Publishing site).
+- Jiří Lebl, *Notes on Diffy Qs*, [§2.6 Forced oscillations and resonance](https://www.jirka.org/diffyqs/html/forcedo_section.html).

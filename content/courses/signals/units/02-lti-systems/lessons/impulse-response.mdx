@@ -1,8 +1,152 @@
 ---
 id: signals.impulse-response
 title: The impulse response and LTI properties
-status: planned
+status: ready
 prerequisites:
   - signals.ct-convolution
-estMinutes: 35
+  - signals.system-properties
+estMinutes: 45
+description: Read memory, causality, stability and invertibility straight off the impulse response, move between impulse and step responses, and see why complex exponentials pass through LTI systems unchanged in shape.
+flags: [important-ee]
+summary:
+  - label: Step and impulse responses
+    tex: 's(t) = \int_{-\infty}^{t}h(\tau)\,d\tau,\quad h(t) = s^{\prime}(t);\qquad s[n] = \sum_{k \le n}h[k],\quad h[n] = s[n] - s[n - 1]'
+  - label: Causal
+    tex: 'h(t) = 0 \text{ for } t < 0\qquad (h[n] = 0 \text{ for } n < 0)'
+  - label: BIBO stable
+    tex: '\int_{-\infty}^{\infty}\lvert h(t)\rvert\,dt < \infty\qquad \Big(\sum_n \lvert h[n]\rvert < \infty\Big)'
+  - label: Memoryless and invertible
+    tex: 'h(t) = K\delta(t);\qquad h * h_{\text{inv}} = \delta'
+  - label: Cascade and parallel
+    tex: 'h_{\text{cascade}} = h_1 * h_2,\qquad h_{\text{parallel}} = h_1 + h_2'
+  - label: Eigenfunctions
+    tex: 'e^{st} \mapsto H(s)\,e^{st},\quad H(s) = \int_{-\infty}^{\infty}h(\tau)e^{-s\tau}\,d\tau'
 ---
+
+## One signal describes the whole system
+
+For an LTI system the convolution $y = x * h$ holds for **every** input, so the impulse response $h$ is a complete description: two LTI systems with the same $h$ are the same system. That means every property from the last unit (memory, causality, stability, invertibility) must be visible in $h$ alone. This lesson reads them off.
+
+Throughout, $j = \sqrt{-1}$, and the impulse response is measured with the system **initially at rest** (zero state). A nonzero initial state adds a zero-input response that convolution does not include.
+
+## Impulse response and step response
+
+An impulse is an idealization; in the lab you apply a step (flip a switch) and record the step response $s(t)$. Since $s = h * u$ is the running integral of $h$,
+$$
+s(t) = \int_{-\infty}^{t}h(\tau)\,d\tau \qquad\Longleftrightarrow\qquad h(t) = \frac{ds}{dt}.
+$$
+In discrete time the integral becomes a running sum and the derivative a first difference: $s[n] = \sum_{k \le n}h[k]$ and $h[n] = s[n] - s[n - 1]$. The final value $s(\infty) = \int h\,dt$ is the **DC gain**: the factor by which a constant input is multiplied once transients die out.
+
+The widget below convolves a $1$-second pulse with the first-order impulse response $e^{-at}u(t)$. While $t < 1$ the output climbs along the step response; once the pulse ends it decays, exactly $s(t) - s(t - 1)$. Slide $a$ to see that a faster-decaying $h$ (shorter memory) tracks the input edges more closely.
+
+<ConvolutionSlider x="rect" h="exp" a={0.5} t={1.5} />
+
+## Properties read off $h$
+
+<Theorem name="LTI properties in terms of the impulse response">
+Let a continuous-time LTI system have impulse response $h(t)$ (discrete-time: $h[n]$).
+
+1. **Memoryless** if and only if $h(t) = K\delta(t)$ for a constant $K$: then $y(t) = Kx(t)$.
+2. **Causal** if and only if $h(t) = 0$ for $t < 0$.
+3. **BIBO stable** if and only if $h$ is absolutely integrable: $\int_{-\infty}^{\infty}\lvert h(t)\rvert\,dt < \infty$ (discrete: $\sum_n\lvert h[n]\rvert < \infty$).
+4. **Invertible** if and only if there is an $h_{\text{inv}}$ with $h * h_{\text{inv}} = \delta$; the inverse system is then LTI with impulse response $h_{\text{inv}}$.
+</Theorem>
+
+Why each holds:
+
+- **Memory.** $y(t) = \int h(\tau)x(t - \tau)\,d\tau$ uses past and future inputs $x(t - \tau)$ wherever $h(\tau) \neq 0$. Using only $x(t)$ forces $h$ to live at $\tau = 0$.
+- **Causality.** The output at $t$ uses $x(t - \tau)$ for every $\tau$ where $h(\tau) \neq 0$. Future inputs ($t - \tau > t$) appear exactly when $h(\tau) \neq 0$ for some $\tau < 0$.
+- **Stability, sufficiency.** If $\lvert x\rvert \le B$, then $\lvert y(t)\rvert \le \int\lvert h(\tau)\rvert\,\lvert x(t - \tau)\rvert\,d\tau \le B\int\lvert h\rvert$.
+- **Stability, necessity.** If $\int\lvert h\rvert = \infty$, feed the bounded input $x(t) = \operatorname{sgn} h(-t)$. Then $y(0) = \int h(\tau)\operatorname{sgn}h(\tau)\,d\tau = \int\lvert h\rvert = \infty$.
+
+<Definition term="Eigenfunction of a system">
+A signal $\phi$ is an eigenfunction of a system if the output is a constant multiple of it: $\phi \mapsto \lambda\phi$. For LTI systems every complex exponential $e^{st}$ is an eigenfunction:
+$$
+y(t) = \int h(\tau)e^{s(t - \tau)}\,d\tau = \left[\int h(\tau)e^{-s\tau}\,d\tau\right]e^{st} = H(s)\,e^{st},
+$$
+whenever the integral converges. $H(s)$ is the (two-sided) Laplace transform of $h$, the **transfer function**; on the imaginary axis $H(j\omega)$ is the **frequency response**.
+</Definition>
+
+For real $h$ and a real sinusoid, take real parts: $\cos(\omega t) \mapsto \lvert H(j\omega)\rvert\cos\big(\omega t + \angle H(j\omega)\big)$. A sinusoid comes out a sinusoid of the same frequency, scaled and shifted. This is why Fourier analysis (breaking signals into sinusoids) and LTI systems fit together so well.
+
+<KeyIdea>The impulse response is the whole LTI system: its support says causal or not, its absolute area says stable or not, and its transform says how each frequency is scaled and shifted.</KeyIdea>
+
+## Worked examples
+
+<WorkedExample title="Classify four systems from their impulse responses">
+Decide whether each system is causal and whether it is BIBO stable: (a) $h(t) = e^{-2t}u(t)$; (b) $h(t) = e^{-2\lvert t\rvert}$; (c) $h(t) = u(t)$; (d) $h(t) = \delta(t - 3)$.
+
+<Solution>
+(a) Zero for $t < 0$: causal. $\int_0^\infty e^{-2t}\,dt = \tfrac12$: stable.
+
+(b) Nonzero for $t < 0$: **not causal** (it averages future inputs as well as past ones). $\int e^{-2\lvert t\rvert}\,dt = 2\cdot\tfrac12 = 1$: stable.
+
+(c) The integrator. Causal, but $\int_0^\infty 1\,dt = \infty$: **unstable**. Indeed the bounded input $u(t)$ produces the unbounded ramp $t\,u(t)$.
+
+(d) A pure delay of $3$: causal (it looks back, never ahead), stable ($\int\lvert h\rvert = 1$), with memory, and invertible (the inverse $\delta(t + 3)$ is a noncausal advance).
+</Solution>
+</WorkedExample>
+
+<WorkedExample title="From a measured step response to the impulse response">
+A step of $1$ V applied to an amplifier stage gives the output $s(t) = 4\left(1 - e^{-t/2}\right)u(t)$ V ($t$ in ms). Find $h(t)$, the DC gain, and the output when the input is a $1$ V pulse of length $1$ ms.
+
+<Solution>
+Differentiate: $h(t) = s^{\prime}(t) = 2e^{-t/2}u(t)$ (there is no impulse because $s$ does not jump at $0$). DC gain $s(\infty) = \int_0^\infty 2e^{-t/2}\,dt = 4$. The pulse is $u(t) - u(t - 1)$, so by linearity and time invariance the output is $s(t) - s(t - 1)$:
+$$
+y(t) = 4\left(1 - e^{-t/2}\right)u(t) - 4\left(1 - e^{-(t - 1)/2}\right)u(t - 1).
+$$
+No convolution integral was needed: with a measured step response, any input built from steps is handled by shifting and subtracting.
+</Solution>
+</WorkedExample>
+
+<WorkedExample title="Undoing an echo">
+A room adds one echo: $h(t) = \delta(t) + \tfrac12\delta(t - T)$. Find a stable inverse system.
+
+<Solution>
+Try $h_{\text{inv}}(t) = \sum_{k=0}^{\infty}c_k\,\delta(t - kT)$. Convolving impulses multiplies weights and adds delays, so
+$$
+h * h_{\text{inv}} = \sum_k c_k\delta(t - kT) + \tfrac12\sum_k c_k\delta(t - (k + 1)T).
+$$
+For this to equal $\delta(t)$ we need $c_0 = 1$ and $c_k + \tfrac12c_{k-1} = 0$, so $c_k = \left(-\tfrac12\right)^k$:
+$$
+h_{\text{inv}}(t) = \sum_{k=0}^{\infty}\left(-\tfrac12\right)^k\delta(t - kT).
+$$
+It is causal, and its absolute area $\sum(\tfrac12)^k = 2$ is finite, so it is stable. Had the echo been louder than the direct sound (coefficient $2$ instead of $\tfrac12$), the causal inverse would have weights $(-2)^k$, which blow up: invertible in principle, but not by any stable causal system.
+</Solution>
+</WorkedExample>
+
+<WorkedExample title="A sinusoid through a first-order system">
+For $h(t) = e^{-2t}u(t)$, find the output for the everlasting input $x(t) = \cos 2t$.
+
+<Solution>
+$H(s) = \int_0^\infty e^{-2\tau}e^{-s\tau}\,d\tau = \frac{1}{s + 2}$, so $H(j2) = \frac{1}{2 + 2j} = \frac{1}{2\sqrt2}e^{-j\pi/4}$. The output is
+$$
+y(t) = \frac{1}{2\sqrt2}\cos\left(2t - \frac{\pi}{4}\right).
+$$
+There is no transient because the input has been on forever. Compare the previous lesson's switched-on cosine: there a decaying term appears, and only the steady state matches this eigenfunction answer.
+</Solution>
+</WorkedExample>
+
+<Callout kind="ee" title="Why an EE cares">
+- **Characterizing hardware.** Oscilloscope step tests, network-analyzer frequency sweeps and room impulse measurements are all ways of measuring $h$ or its transform; everything else is computed from it.
+- **Stability margins.** A feedback amplifier whose closed-loop $h(t)$ is not absolutely integrable oscillates or saturates. Poles in the right half-plane make $h$ grow; that is the time-domain meaning of instability.
+- **Equalization.** Channel equalizers, room correction and deconvolution in imaging all try to build $h_{\text{inv}}$; the stability of that inverse decides what can be undone.
+</Callout>
+
+<Callout kind="warning">
+- Testing causality on the output for one input instead of on $h$. Use the support of $h$: any nonzero value at negative time means noncausal.
+- Using $\int h\,dt < \infty$ instead of $\int\lvert h\rvert\,dt < \infty$. An oscillating $h$ can have a finite signed area and still be unstable.
+- Calling a system unstable because $h$ is noncausal, or calling it stable because $h$ is bounded. The integrator $h = u(t)$ is bounded and causal, yet unstable.
+- Differentiating a step response that jumps at $t = 0$ and missing the impulse: if $s(0^+) = K \neq 0$, then $h$ contains $K\delta(t)$.
+- Applying the eigenfunction result to a switched-on input $\cos(\omega t)u(t)$. That gives the steady state only; the transient is extra.
+</Callout>
+
+<Callout kind="tip" title="The ideal low-pass filter is not BIBO stable">
+The ideal low-pass filter has $h(t) = \frac{\sin(\omega_c t)}{\pi t}$, whose absolute integral diverges like the harmonic series ($\int\lvert\sin t\rvert/t\,dt$ adds about $\frac{2}{\pi k}$ on the $k$th lobe). So there is a bounded input, the sign pattern of the flipped sinc, whose output grows without bound. The signed area is finite ($H(0) = 1$), which is why the filter looks harmless in the frequency domain. Real filters are causal, absolutely integrable approximations, and the trade-offs between sharpness and stability show up as ringing.
+</Callout>
+
+## Further reading
+
+- Alan V. Oppenheim and Alan S. Willsky, *Signals and Systems*, 2nd ed., §2.3 (properties of LTI systems) and §3.2 (eigenfunctions); lecture 5 of [MIT RES.6-007](https://ocw.mit.edu/courses/res-6-007-signals-and-systems-spring-2011/431b597316940ea786c72a16b8cd6371_MITRES_6_007S11_lec05.pdf).
+- Jeffrey Fessler, University of Michigan EECS 316, [summary of LTI system properties](https://web.eecs.umich.edu/~fessler/course/316/summary1.pdf).
+- UC Berkeley EE 120, [discussion notes on impulse responses and stability](https://inst.eecs.berkeley.edu/~ee120/fa14/handouts/D1.pdf).

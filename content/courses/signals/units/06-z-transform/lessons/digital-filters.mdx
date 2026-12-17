@@ -1,9 +1,147 @@
 ---
 id: signals.digital-filters
 title: FIR and IIR digital filters
-status: planned
+status: ready
 prerequisites:
   - signals.z-transfer-functions
   - signals.dtft
-estMinutes: 35
+estMinutes: 50
+description: Build FIR and IIR digital filters from their difference equations, read their frequency responses from poles and zeros, design moving averages, notches and resonators, and convert analog filters with the window method and the bilinear transform.
+flags: [important-ee]
+summary:
+  - label: FIR filter
+    tex: 'y[n] = \sum_{k=0}^{M}b_kx[n - k],\quad h[n] = b_n,\quad H(z) = \sum_{k=0}^{M}b_kz^{-k}\ (\text{always stable})'
+  - label: IIR filter
+    tex: 'y[n] = \sum_{k=0}^{M}b_kx[n - k] - \sum_{k=1}^{N}a_ky[n - k],\quad H(z) = \frac{\sum b_kz^{-k}}{1 + \sum a_kz^{-k}}'
+  - label: Linear phase
+    tex: 'h[n] = h[M - n] \Rightarrow H(e^{j\Omega}) = e^{-j\Omega M/2}A(\Omega),\ A \text{ real},\ \text{delay } M/2'
+  - label: Notch at Omega_0
+    tex: 'H(z) = K\frac{z^2 - 2\cos\Omega_0\,z + 1}{z^2 - 2r\cos\Omega_0\,z + r^2},\quad \text{bandwidth} \approx 2(1 - r)'
+  - label: Bilinear transform
+    tex: 's = \frac{2}{T}\,\frac{1 - z^{-1}}{1 + z^{-1}},\qquad \omega_a = \frac{2}{T}\tan\frac{\Omega}{2}'
 ---
+
+## Two ways to filter a list of numbers
+
+A digital filter is a difference equation running on samples. There are only two kinds of building block: taps on the **input** (delayed copies of $x$) and taps on the **output** (feedback of past $y$).
+
+- A **finite impulse response (FIR)** filter uses input taps only: $y[n] = b_0x[n] + b_1x[n - 1] + \cdots + b_Mx[n - M]$. Its impulse response is just the list of coefficients, $h[n] = b_n$, which ends after $M + 1$ samples. All its poles are at $z = 0$, so it is **always stable**.
+- An **infinite impulse response (IIR)** filter also feeds back past outputs. A single feedback tap $y[n] = ay[n - 1] + x[n]$ already gives $h[n] = a^nu[n]$, which never ends. Poles away from the origin make IIR filters sharp and cheap, and also able to go unstable.
+
+Conventions as in the rest of the course: $j = \sqrt{-1}$, $X(z) = \sum x[n]z^{-n}$, and $\Omega$ in radians per sample, with $\Omega = 2\pi f/f_s$ for a tone of $f$ hertz sampled at $f_s$. The frequency response is $H(e^{j\Omega})$, the transfer function on the unit circle; DC is $z = 1$ and the Nyquist frequency $f_s/2$ is $z = -1$.
+
+## FIR filters
+
+<Definition term="Moving average">
+The $M$-point moving average $y[n] = \frac1M\sum_{k=0}^{M - 1}x[n - k]$ has
+$$
+H(z) = \frac1M\sum_{k=0}^{M - 1}z^{-k} = \frac1M\,\frac{1 - z^{-M}}{1 - z^{-1}},\qquad
+\lvert H(e^{j\Omega})\rvert = \left\lvert\frac{\sin(M\Omega/2)}{M\sin(\Omega/2)}\right\rvert.
+$$
+Its zeros are the $M$-th roots of unity except $z = 1$: it passes DC with gain $1$ and blocks the frequencies $\Omega = 2\pi k/M$, $k = 1, \dots, M - 1$, completely.
+</Definition>
+
+This is why averaging over exactly one period of an interfering tone kills it: an average over $1/60$ s rejects $60$ Hz hum and all its harmonics.
+
+<Theorem name="Linear phase">
+If the FIR coefficients are symmetric, $h[n] = h[M - n]$, then
+$$
+H(e^{j\Omega}) = e^{-j\Omega M/2}A(\Omega)
+$$
+with $A(\Omega)$ real. Every frequency is delayed by the same $M/2$ samples (the **group delay**), so the waveform shape in the passband is preserved.
+</Theorem>
+
+Pair the terms $k$ and $M - k$: $h[k]\left(e^{-j\Omega k} + e^{-j\Omega(M - k)}\right) = 2h[k]e^{-j\Omega M/2}\cos\left(\Omega(M/2 - k)\right)$. Linear phase is the reason FIR filters dominate in audio, data communications and ECG processing, where pulse shapes matter. No causal IIR filter can have exactly linear phase.
+
+**Window method.** The ideal lowpass with cutoff $\Omega_c$ has $h_d[n] = \frac{\sin(\Omega_cn)}{\pi n}$, infinitely long and noncausal. Delay it by $M/2$, keep $n = 0, \dots, M$, and (optionally) multiply by a taper $w[n]$ such as the Hamming window:
+$$
+h[n] = w[n]\,\frac{\sin\left(\Omega_c(n - M/2)\right)}{\pi(n - M/2)},\qquad n = 0, \dots, M.
+$$
+The result is symmetric, so it is linear phase. A plain truncation (rectangular window) leaves about $9\%$ Gibbs ripple at the band edge however long the filter is; a taper trades a wider transition band for much smaller ripple, the same trade-off as windowing in spectral analysis.
+
+## IIR filters from poles and zeros
+
+On the unit circle, $\lvert H(e^{j\Omega})\rvert$ is the product of distances from $e^{j\Omega}$ to the zeros divided by the product of distances to the poles. That turns design into placement:
+
+- **Resonator** (bandpass): a pole pair $re^{\pm j\Omega_0}$ with $r$ close to $1$, denominator $1 - 2r\cos\Omega_0\,z^{-1} + r^2z^{-2}$. Its impulse response is $r^n\frac{\sin\left((n + 1)\Omega_0\right)}{\sin\Omega_0}$, a decaying oscillation at $\Omega_0$.
+- **Notch** (band-stop): zeros exactly on the circle at $e^{\pm j\Omega_0}$, and poles just inside at $re^{\pm j\Omega_0}$. Away from $\Omega_0$ the pole and zero distances nearly cancel, so the gain is close to flat; at $\Omega_0$ the zero wins. The $3$ dB width of the notch is about $2(1 - r)$ rad/sample.
+
+<ZPlaneExplorer r={0.95} theta={1.05} rz={1} thetaZ={1.05} />
+
+The explorer starts as a notch: zeros on the circle and poles at radius $0.95$, both at angle $1.05 \approx \pi/3$. Slide $r$ toward $0.99$ and the notch narrows; drop the zero radius below $1$ and the notch no longer reaches zero. Set the zero angle to $3.14$ and the same poles become a resonator.
+
+<KeyIdea>FIR = zeros only, always stable, can be exactly linear phase, needs many taps for a sharp edge. IIR = poles do the heavy lifting, sharp responses with a handful of coefficients, but nonlinear phase and a stability budget.</KeyIdea>
+
+## From analog prototypes: the bilinear transform
+
+Decades of analog design (Butterworth, Chebyshev, elliptic) can be reused by mapping $H_a(s)$ to $H(z)$ with
+$$
+s = \frac{2}{T}\,\frac{1 - z^{-1}}{1 + z^{-1}}.
+$$
+It maps the left half-plane onto the inside of the unit circle (stable stays stable) and the whole $j\omega$ axis onto the unit circle once, so there is **no aliasing**. The price is a nonlinear frequency warp, $\omega_a = \frac{2}{T}\tan\frac{\Omega}{2}$. To land an analog cutoff exactly at the digital frequency $\Omega_c$, **prewarp**: design the analog prototype with $\omega_a = \frac{2}{T}\tan\frac{\Omega_c}{2}$.
+
+## Worked examples
+
+<WorkedExample title="A three-point moving average">
+Find the frequency response of $y[n] = \frac13\left(x[n] + x[n - 1] + x[n - 2]\right)$. Which frequency does it block?
+
+<Solution>
+$H(z) = \frac13(1 + z^{-1} + z^{-2})$. Factor out the middle delay:
+$$
+H(e^{j\Omega}) = \tfrac13e^{-j\Omega}\left(e^{j\Omega} + 1 + e^{-j\Omega}\right) = e^{-j\Omega}\,\frac{1 + 2\cos\Omega}{3}.
+$$
+The coefficients are symmetric with $M = 2$, so the phase is $-\Omega$ (a one-sample delay), apart from a sign flip where $1 + 2\cos\Omega < 0$. The gain is $1$ at DC and vanishes when $\cos\Omega = -\frac12$, i.e. $\Omega = 2\pi/3$: the zeros of $1 + z^{-1} + z^{-2}$ are $e^{\pm j2\pi/3}$, two of the cube roots of unity.
+</Solution>
+</WorkedExample>
+
+<WorkedExample title="Removing 60 Hz hum from an ECG">
+An ECG is sampled at $f_s = 360$ Hz and picks up $60$ Hz power-line hum. Design a second-order IIR notch with pole radius $r = 0.95$ and unit DC gain, and write its difference equation.
+
+<Solution>
+The hum sits at $\Omega_0 = 2\pi\cdot60/360 = \pi/3$, and $2\cos(\pi/3) = 1$. Zeros on the circle at $e^{\pm j\pi/3}$ and poles at $0.95e^{\pm j\pi/3}$ give
+$$
+H(z) = K\frac{z^2 - z + 1}{z^2 - 0.95z + 0.9025}.
+$$
+At DC, $H(1) = K\frac{1}{0.9525}$, so $K = 0.9525$. Dividing by $z^2$,
+$$
+y[n] = 0.95y[n - 1] - 0.9025y[n - 2] + 0.9525\left(x[n] - x[n - 1] + x[n - 2]\right).
+$$
+The notch is about $2(1 - 0.95) = 0.1$ rad/sample wide, roughly $0.1\cdot\frac{360}{2\pi} \approx 5.7$ Hz, so the heart's low-frequency content (well below $40$ Hz) passes almost untouched. The poles have radius $0.95 < 1$: stable.
+</Solution>
+</WorkedExample>
+
+<WorkedExample title="Digitizing an RC lowpass with the bilinear transform">
+Convert the analog lowpass $H_a(s) = \dfrac{\omega_c}{s + \omega_c}$ with cutoff $f_c = 1$ kHz into a digital filter for $f_s = 8$ kHz, prewarped so the $3$ dB point stays at $1$ kHz.
+
+<Solution>
+The digital cutoff is $\Omega_c = 2\pi\cdot\frac18 = \frac\pi4$. Prewarp: $\omega_a = 2f_s\tan\frac{\pi}{8}$; write $\kappa = \tan\frac\pi8 \approx 0.4142$, so $\frac{\omega_a}{2f_s} = \kappa$. Substitute $s = 2f_s\frac{z - 1}{z + 1}$:
+$$
+H(z) = \frac{\kappa(z + 1)}{(z - 1) + \kappa(z + 1)} = \frac{\kappa}{1 + \kappa}\cdot\frac{1 + z^{-1}}{1 - \frac{1 - \kappa}{1 + \kappa}z^{-1}} \approx 0.2929\,\frac{1 + z^{-1}}{1 - 0.4142z^{-1}}.
+$$
+So $y[n] = 0.4142y[n - 1] + 0.2929\left(x[n] + x[n - 1]\right)$. Checks: $H(1) = \frac{0.5858}{0.5858} = 1$; $H(-1) = 0$ (the analog $\omega = \infty$ lands on Nyquist); and $\lvert H(e^{j\pi/4})\rvert = 0.2929\cdot\frac{2\cos(\pi/8)}{\lvert 1 - 0.4142e^{-j\pi/4}\rvert} \approx \frac{0.5412}{0.7654} \approx 0.7071$, the $3$ dB point exactly where it was asked for.
+</Solution>
+</WorkedExample>
+
+<Callout kind="ee" title="Why an EE cares">
+- Every sensor reading on a microcontroller goes through a digital filter: a moving average on an ADC, a one-pole smoother on a temperature input, a notch on a strain gauge near mains wiring.
+- Audio equalizers, crossovers and hearing aids are banks of biquads (second-order IIR sections); software radios and modems use long linear-phase FIR filters so that symbols keep their shape.
+- Fixed-point hardware quantizes coefficients. High-order IIR filters are implemented as cascades of biquads so that rounding cannot push a pole outside the unit circle.
+</Callout>
+
+<Callout kind="warning">
+- An FIR filter's length is $M + 1$ taps but its order is $M$; the symmetric delay is $M/2$, not $(M + 1)/2$.
+- Linear phase needs symmetric coefficients; an IIR filter designed by the bilinear transform has nonlinear phase even if its analog prototype was nearly linear.
+- Forgetting to prewarp moves the cutoff: without it the $1$ kHz example above lands at about $0.95$ kHz, and the error grows toward Nyquist.
+- A notch zero placed at radius $0.99$ instead of $1$ does not reach zero gain; put notch zeros exactly on the unit circle.
+</Callout>
+
+<Callout kind="tip" title="A moving average for the price of two adds">
+The $M$-point average can be run recursively: $y[n] = y[n - 1] + \frac1M\left(x[n] - x[n - M]\right)$. That is $H(z) = \frac1M\frac{1 - z^{-M}}{1 - z^{-1}}$ computed literally, with a pole at $z = 1$ cancelled by a zero. It costs one add and one subtract per sample regardless of $M$, which is why it is the workhorse of cheap embedded filtering (and, cascaded, of CIC decimators in radio chips). Use integer arithmetic so the cancellation is exact; in floating point, rounding errors accumulate on the marginal pole.
+</Callout>
+
+## Further reading
+
+- Steven W. Smith, [*The Scientist and Engineer's Guide to Digital Signal Processing*](https://www.dspguide.com/pdfbook.htm), ch. 15 (moving average filters), ch. 16 (windowed-sinc filters) and ch. 19 (recursive filters).
+- Julius O. Smith III, [*Introduction to Digital Filters with Audio Applications*](https://ccrma.stanford.edu/~jos/filters/) (CCRMA, Stanford), including the chapters on pole-zero analysis and the bilinear transform.
+- MIT OCW 2.161, [*Signal Processing: Continuous and Discrete*, problem set 7](https://ocw.mit.edu/courses/2-161-signal-processing-continuous-and-discrete-fall-2008/f156f77da86185c0fa16acbadebe7a4e_ps7.pdf) (FIR and IIR design exercises).
+- A. V. Oppenheim and R. W. Schafer, *Discrete-Time Signal Processing*, 3rd ed., ch. 5 to 7 (linear-phase systems, filter design by the bilinear transform and by windowing).

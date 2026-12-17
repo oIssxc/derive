@@ -1,0 +1,484 @@
+unit: signals.fourier-series
+title: Fourier series of periodic signals · mixed exam review
+problems:
+  - id: signals.fourier-series.review.r01
+    topic: signals.exponential-fourier-series
+    difficulty: 1
+    statement: 'Find the fundamental period, the fundamental frequency $\omega_0$ and all nonzero exponential Fourier coefficients of $x(t) = 4\cos^2 t$.'
+    hints:
+      - >-
+        Do not integrate: rewrite $\cos^2 t$ with the double-angle identity first.
+      - >-
+        Then use Euler, $\cos\theta = \tfrac12\left(e^{j\theta} + e^{-j\theta}\right)$, and read off the coefficients.
+    steps:
+      - math: '4\cos^2 t = 2 + 2\cos 2t'
+        why: $\cos^2 t = \tfrac12(1 + \cos 2t)$. Squaring doubled the frequency, so the period is $\pi$, not $2\pi$.
+        check:
+          type: equal
+          lhs: '4*cos(t)**2'
+          rhs: '2 + 2*cos(2*t)'
+          vars: [t]
+      - math: 'T = \pi,\qquad \omega_0 = \frac{2\pi}{T} = 2'
+        why: The lowest frequency present is $2$ rad/s; everything else must be a multiple of it.
+        check:
+          type: value
+          expr: '2*pi/pi'
+          value: '2'
+      - math: '2 + 2\cos 2t = 2 + e^{j2t} + e^{-j2t}'
+        why: Euler's formula splits the cosine into two counter-rotating phasors of half the amplitude.
+      - math: 'c_0 = 2,\qquad c_{1} = c_{-1} = 1'
+        why: With $\omega_0 = 2$, the term $e^{j2t}$ is the harmonic $n = 1$. All other $c_n$ are $0$.
+    answer: '$T = \pi$, $\omega_0 = 2$; $c_0 = 2$, $c_{\pm1} = 1$, all others $0$'
+    commonMistakes:
+      - >-
+        Keeping $\omega_0 = 1$ and calling $e^{j2t}$ the harmonic $n = 2$ (then the listed period is wrong).
+      - >-
+        Missing the DC term $2$; a squared signal is never zero-mean.
+    verify:
+      type: fourier-coeffs
+      t: t
+      x: '4*cos(t)**2'
+      T: pi
+      c0: 2
+      cn: 'Piecewise((1, Eq(Abs(n), 1)), (0, True))'
+
+  - id: signals.fourier-series.review.r02
+    topic: signals.power-spectrum-thd
+    difficulty: 1
+    statement: 'The voltage $v(t) = 3 + 4\cos(100t)$ V (a DC level plus ripple) is applied across a $2\ \Omega$ resistor. Find the RMS voltage and the average power dissipated.'
+    hints:
+      - >-
+        Parseval: the mean-square value is the sum of the powers of the components, $C_0^2 + A^2/2$.
+      - >-
+        Power in the resistor is $V_{\text{rms}}^2/R$.
+    steps:
+      - math: 'V_{\text{rms}}^2 = \frac{1}{T}\int_0^T v^2\,dt = 3^2 + \frac{4^2}{2} = 17\ \text{V}^2'
+        why: >-
+          In exponential form $c_0 = 3$ and $c_{\pm1} = 2$, so $\sum\lvert c_n\rvert^2 = 9 + 4 + 4 = 17$. The cross term $2\cdot3\cdot4\cos 100t$ averages to zero.
+        check:
+          type: definite
+          var: t
+          integrand: '(100/(2*pi))*(3 + 4*cos(100*t))**2'
+          lower: 0
+          upper: 'pi/50'
+          value: '17'
+      - math: 'V_{\text{rms}} = \sqrt{17} \approx 4.12\ \text{V}'
+        why: Take the square root. It is less than the sum of the parts, $3 + 4/\sqrt2 \approx 5.83$, because RMS values add in quadrature.
+      - math: 'P = \frac{V_{\text{rms}}^2}{R} = \frac{17}{2} = 8.5\ \text{W}'
+        why: The DC part delivers $4.5$ W and the ripple delivers $4$ W.
+        expr: '17/2'
+    answer: '$V_{\text{rms}} = \sqrt{17} \approx 4.12$ V; $P = 8.5$ W'
+    commonMistakes:
+      - >-
+        Adding RMS values linearly, $3 + 2.83 = 5.83$ V.
+      - >-
+        Using the peak $4^2$ instead of $4^2/2$ for the sinusoid.
+    verify:
+      type: value
+      expr: '(3**2 + 4**2/2)/2'
+      value: '17/2'
+
+  - id: signals.fourier-series.review.r03
+    topic: signals.fourier-series-properties
+    difficulty: 1
+    statement: 'The square wave $x(t) = \operatorname{sgn}(\sin t)$ (period $2\pi$, $+1$ on $0 < t < \pi$) has $c_n = \dfrac{2}{jn\pi}$ for odd $n$ and $0$ otherwise. Use the time-shift property to find the coefficients of $y(t) = x\left(t + \tfrac\pi2\right)$, and explain why they come out real.'
+    hints:
+      - >-
+        A shift $x(t - t_0)$ multiplies $c_n$ by $e^{-jn\omega_0t_0}$. Here $t_0 = -\tfrac\pi2$ and $\omega_0 = 1$.
+      - >-
+        Simplify $\frac{e^{jn\pi/2}}{j}$ for odd $n$.
+    steps:
+      - math: 'd_n = e^{jn\pi/2}c_n = \frac{2e^{jn\pi/2}}{jn\pi}'
+        why: Shifting left by $\tfrac\pi2$ gives the factor $e^{+jn\pi/2}$. Magnitudes do not change; only phases do.
+      - math: 'd_1 = \frac{2j}{j\pi} = \frac2\pi,\qquad d_3 = \frac{2(-j)}{3j\pi} = -\frac{2}{3\pi}'
+        why: $e^{j\pi/2} = j$ and $e^{j3\pi/2} = -j$, so the $j$ cancels. In general $d_n = \frac{2\sin(n\pi/2)}{n\pi}$.
+        check:
+          type: value
+          expr: '2*exp(3*I*pi/2)/(3*I*pi)'
+          value: '-2/(3*pi)'
+      - math: 'y(t) = \operatorname{sgn}(\cos t),\qquad d_n = \frac{2\sin(n\pi/2)}{n\pi}'
+        why: The shifted wave is $+1$ on $-\tfrac\pi2 < t < \tfrac\pi2$, an even real signal, and real even signals have real even coefficients.
+    answer: '$d_n = \dfrac{2\sin(n\pi/2)}{n\pi}$ (that is $\tfrac2\pi, -\tfrac{2}{3\pi}, \tfrac{2}{5\pi}, \ldots$ for $n = 1, 3, 5$), $d_0 = 0$; real because $y$ is even'
+    commonMistakes:
+      - >-
+        Using $e^{-jn\pi/2}$, which shifts the wave the wrong way and flips the signs of the $d_n$.
+      - >-
+        Thinking the shift changes the magnitudes $\lvert c_n\rvert$; a delay is a pure phase change.
+    verify:
+      type: fourier-coeffs
+      t: t
+      x: 'Piecewise((1, t < pi/2), (-1, True))'
+      T: 2*pi
+      start: '-pi/2'
+      c0: 0
+      cn: '2*sin(n*pi/2)/(n*pi)'
+
+  - id: signals.fourier-series.review.r04
+    topic: signals.lti-periodic-response
+    difficulty: 2
+    statement: 'A CR coupling network (high-pass, $RC = 1$ s) has $H(j\omega) = \dfrac{j\omega}{1 + j\omega}$ and obeys $y^{\prime} + y = x^{\prime}$. Its input is $x(t) = 1 + 2\cos t + \cos 2t$ V. Find the steady-state output.'
+    hints:
+      - >-
+        Treat each harmonic separately: $\cos\omega t \mapsto \lvert H(j\omega)\rvert\cos(\omega t + \angle H(j\omega))$.
+      - >-
+        Evaluate $H$ at $\omega = 0, 1, 2$.
+    steps:
+      - math: 'H(0) = 0'
+        why: The capacitor blocks DC, so the $1$ V offset disappears.
+      - math: 'H(j1) = \frac{j}{1 + j} = \frac{1}{\sqrt2}e^{j\pi/4}\ \Rightarrow\ 2\cos t \mapsto \sqrt2\cos\left(t + \tfrac\pi4\right) = \cos t - \sin t'
+        why: At the corner frequency the gain is $1/\sqrt2$ and the phase lead is $45^\circ$.
+        check:
+          type: equal
+          lhs: 'sqrt(2)*cos(t + pi/4)'
+          rhs: 'cos(t) - sin(t)'
+          vars: [t]
+      - math: 'H(j2) = \frac{2j}{1 + 2j} = \frac{4 + 2j}{5}\ \Rightarrow\ \cos 2t \mapsto \tfrac45\cos 2t - \tfrac25\sin 2t'
+        why: >-
+          Multiply by the conjugate. Then $\operatorname{Re}\{(a + jb)e^{j2t}\} = a\cos 2t - b\sin 2t$. The gain is $2/\sqrt5 \approx 0.894$.
+        check:
+          type: value
+          expr: '2*I/(1 + 2*I)'
+          value: '(4 + 2*I)/5'
+      - math: 'y(t) = \cos t - \sin t + \tfrac45\cos 2t - \tfrac25\sin 2t'
+        why: Superpose the outputs of the harmonics. The higher harmonic passes with more gain, as a high-pass should.
+        expr: 'cos(t) - sin(t) + 4*cos(2*t)/5 - 2*sin(2*t)/5'
+    answer: '$y(t) = \sqrt2\cos(t + 45^\circ) + \tfrac{2}{\sqrt5}\cos(2t + 26.6^\circ) = \cos t - \sin t + \tfrac45\cos 2t - \tfrac25\sin 2t$ V'
+    commonMistakes:
+      - >-
+        Passing the DC term through with gain $1$.
+      - >-
+        Using a phase lag instead of a lead; the zero at the origin adds $+90^\circ$.
+    verify:
+      type: ode
+      var: t
+      func: y
+      ode: "y' + y = -2*sin(t) - 2*sin(2*t)"
+      solution: 'cos(t) - sin(t) + 4*cos(2*t)/5 - 2*sin(2*t)/5'
+
+  - id: signals.fourier-series.review.r05
+    topic: signals.exponential-fourier-series
+    difficulty: 2
+    statement: 'Find the exponential Fourier coefficients of the parabolic wave $x(t) = t^2$ on $-\pi < t < \pi$, extended with period $2\pi$.'
+    hints:
+      - >-
+        $c_0$ is the average, $\frac{1}{2\pi}\int_{-\pi}^{\pi}t^2\,dt$. For $n \ne 0$, $x$ is even, so $c_n = \frac1\pi\int_0^\pi t^2\cos nt\,dt$.
+      - >-
+        Integrate by parts twice; $\sin n\pi = 0$ and $\cos n\pi = (-1)^n$.
+    steps:
+      - math: 'c_0 = \frac{1}{2\pi}\int_{-\pi}^{\pi}t^2\,dt = \frac{\pi^2}{3}'
+        why: The DC value is the mean of the parabola over one period.
+        check:
+          type: definite
+          var: t
+          integrand: 't**2/(2*pi)'
+          lower: '-pi'
+          upper: 'pi'
+          value: 'pi**2/3'
+      - math: 'c_n = \frac{1}{2\pi}\int_{-\pi}^{\pi}t^2e^{-jnt}\,dt = \frac{1}{\pi}\int_0^{\pi}t^2\cos nt\,dt'
+        why: The odd part $-j\sin nt$ integrates to zero against an even function, so the coefficients are real.
+      - math: '\int_0^\pi t^2\cos nt\,dt = \left[\frac{t^2\sin nt}{n}\right]_0^\pi - \frac2n\int_0^\pi t\sin nt\,dt = \frac{2\pi(-1)^n}{n^2}'
+        why: The first bracket vanishes. The remaining integral is $\int_0^\pi t\sin nt\,dt = -\pi(-1)^n/n$ (parts again).
+        check:
+          type: definite
+          var: t
+          integrand: 't**2*cos(3*t)'
+          lower: 0
+          upper: 'pi'
+          value: '2*pi*(-1)**3/9'
+      - math: 'c_n = \frac{2(-1)^n}{n^2},\quad n \ne 0'
+        why: Divide by $\pi$. The $1/n^2$ decay reflects a signal that is continuous but has corners at $t = \pm\pi$.
+        expr: '2*(-1)**n/n**2'
+    answer: '$c_0 = \dfrac{\pi^2}{3}$, $c_n = \dfrac{2(-1)^n}{n^2}$ for $n \ne 0$'
+    commonMistakes:
+      - >-
+        Using $\frac{1}{\pi}$ in front of the full-period integral for $c_n$ (that is the trigonometric $a_n$, twice $c_n$).
+      - >-
+        Losing the sign $(-1)^n$ from $\cos n\pi$.
+    verify:
+      type: fourier-coeffs
+      t: t
+      x: 't**2'
+      T: 2*pi
+      c0: 'pi**2/3'
+      cn: '2*(-1)**n/n**2'
+
+  - id: signals.fourier-series.review.r06
+    topic: signals.fourier-series-properties
+    difficulty: 2
+    statement: 'The ramp sawtooth $x(t) = t$ on $0 < t < 1$ (period $1$) has $c_0 = \tfrac12$ and $c_n = \dfrac{j}{2\pi n}$ for $n \ne 0$. Use Parseval''s relation to find $\displaystyle\sum_{n=1}^{\infty}\frac{1}{n^2}$.'
+    hints:
+      - >-
+        Parseval: $\frac1T\int_0^T\lvert x\rvert^2\,dt = \sum_n\lvert c_n\rvert^2$.
+      - >-
+        The left side is $\int_0^1 t^2\,dt$. On the right, $n$ and $-n$ contribute equally.
+    steps:
+      - math: '\frac11\int_0^1 t^2\,dt = \frac13'
+        why: The average power computed in time.
+        check:
+          type: definite
+          var: t
+          integrand: 't**2'
+          lower: 0
+          upper: 1
+          value: '1/3'
+      - math: '\sum_n\lvert c_n\rvert^2 = \frac14 + 2\sum_{n=1}^{\infty}\frac{1}{4\pi^2n^2}'
+        why: $\lvert c_0\rvert^2 = \tfrac14$, and $\lvert c_{\pm n}\rvert^2 = \frac{1}{4\pi^2n^2}$ for each $n \ge 1$.
+      - math: '\frac13 - \frac14 = \frac{1}{2\pi^2}\sum_{n=1}^{\infty}\frac1{n^2}\ \Rightarrow\ \sum_{n=1}^{\infty}\frac1{n^2} = \frac{2\pi^2}{12} = \frac{\pi^2}{6}'
+        why: Equate the two computations of the power and solve. This is Euler's Basel sum, found here from a sawtooth.
+        expr: 'pi**2/6'
+    answer: '$\displaystyle\sum_{n\ge1}\frac1{n^2} = \frac{\pi^2}{6}$'
+    commonMistakes:
+      - >-
+        Forgetting the DC term $\lvert c_0\rvert^2 = \tfrac14$.
+      - >-
+        Counting only $n > 0$ and missing the factor $2$ from the negative harmonics.
+    verify:
+      type: multi
+      parts:
+        - type: series-sum
+          term: '1/n**2'
+          index: n
+          start: 1
+          value: 'pi**2/6'
+        - type: fourier-coeffs
+          t: t
+          x: 't'
+          T: 1
+          start: 0
+          c0: '1/2'
+          cn: 'I/(2*pi*n)'
+
+  - id: signals.fourier-series.review.r07
+    topic: signals.power-spectrum-thd
+    difficulty: 2
+    statement: 'A low-cost inverter produces a $\pm V$ square wave instead of a sine. Its harmonics are $c_n = \dfrac{2V}{jn\pi}$ for odd $n$. Find the exact total harmonic distortion of this output.'
+    hints:
+      - >-
+        $\text{THD} = \sqrt{\frac{P_{\text{total}} - P_1}{P_1}}$ (there is no DC). The total power of a $\pm V$ square wave is easy in time.
+      - >-
+        $P_1 = 2\lvert c_1\rvert^2$.
+    steps:
+      - math: 'P_{\text{total}} = \frac1T\int_0^T V^2\,dt = V^2'
+        why: The square of a $\pm V$ wave is the constant $V^2$, so no infinite sum is needed.
+      - math: 'P_1 = 2\left(\frac{2V}{\pi}\right)^2 = \frac{8V^2}{\pi^2} \approx 0.811V^2'
+        why: The fundamental pair $c_{\pm1}$ carries about $81\%$ of the power. Its amplitude is $\frac{4V}{\pi}$, larger than the square wave itself.
+        check:
+          type: value
+          expr: '2*(2/pi)**2'
+          value: '8/pi**2'
+      - math: '\text{THD} = \sqrt{\frac{V^2 - 8V^2/\pi^2}{8V^2/\pi^2}} = \sqrt{\frac{\pi^2}{8} - 1} \approx 0.483'
+        why: The harmonic power is everything except the fundamental. $V$ cancels, so the answer holds for any amplitude.
+        expr: 'sqrt(pi**2/8 - 1)'
+    answer: '$\text{THD} = \sqrt{\pi^2/8 - 1} \approx 48.3\%$'
+    commonMistakes:
+      - >-
+        Dividing by the total RMS instead of the fundamental RMS, which gives about $43.5\%$ (the other THD convention).
+      - >-
+        Using $P_1 = \lvert c_1\rvert^2$ and forgetting $c_{-1}$.
+    verify:
+      type: value
+      expr: 'sqrt((1 - 8/pi**2)/(8/pi**2))'
+      value: 'sqrt(pi**2/8 - 1)'
+
+  - id: signals.fourier-series.review.r08
+    topic: signals.lti-periodic-response
+    difficulty: 2
+    statement: 'A frequency tripler feeds a sawtooth $x(t) = t$ V on $0 < t < 1$ (period $1$ ms, time in ms) into an ideal band-pass filter that passes only $\lvert\omega\rvert$ near $6\pi$ rad/ms (the 3rd harmonic) with gain $1$ and zero phase. Find the output.'
+    hints:
+      - >-
+        Here $\omega_0 = 2\pi$ rad/ms, so only $n = \pm3$ survive. Compute $c_3 = \int_0^1 t\,e^{-j6\pi t}\,dt$.
+      - >-
+        Integrate by parts; $e^{-j6\pi} = 1$.
+    steps:
+      - math: 'c_3 = \int_0^1 t\,e^{-j6\pi t}\,dt = \left[\frac{t\,e^{-j6\pi t}}{-j6\pi}\right]_0^1 + \frac{1}{j6\pi}\int_0^1 e^{-j6\pi t}\,dt'
+        why: Parts with $u = t$; the period is $1$, so $\frac1T = 1$.
+      - math: 'c_3 = \frac{1}{-j6\pi} + 0 = \frac{j}{6\pi}'
+        why: The leftover integral covers whole cycles of $e^{-j6\pi t}$ and vanishes. In general $c_n = \frac{j}{2\pi n}$.
+        check:
+          type: value
+          expr: 'Integral(t*exp(-6*pi*I*t), (t, 0, 1))'
+          value: 'I/(6*pi)'
+      - math: 'y(t) = c_3e^{j6\pi t} + c_{-3}e^{-j6\pi t} = 2\operatorname{Re}\left\{\frac{j}{6\pi}e^{j6\pi t}\right\}'
+        why: The filter keeps exactly this pair, and $c_{-3} = c_3^*$ because $x$ is real.
+      - math: 'y(t) = -\frac{1}{3\pi}\sin(6\pi t)\ \text{V}'
+        why: $\operatorname{Re}\{j e^{j\theta}\} = -\sin\theta$. The output is a $3$ kHz sine of amplitude $\frac{1}{3\pi} \approx 0.106$ V.
+        expr: '-sin(6*pi*t)/(3*pi)'
+    answer: '$y(t) = -\dfrac{1}{3\pi}\sin(6\pi t)$ V (amplitude $\approx 0.106$ V at $3$ kHz)'
+    commonMistakes:
+      - >-
+        Keeping only $c_3$ and getting a complex output; the negative-frequency partner doubles the real part.
+      - >-
+        Using $\omega_0 = 1$ instead of $2\pi$ rad/ms for a $1$ ms period.
+    verify:
+      type: equal
+      lhs: '(I/(6*pi))*exp(6*pi*I*t) + (-I/(6*pi))*exp(-6*pi*I*t)'
+      rhs: '-sin(6*pi*t)/(3*pi)'
+      vars: [t]
+
+  - id: signals.fourier-series.review.r09
+    topic: signals.fourier-series-properties
+    difficulty: 3
+    statement: 'Let $x(t) = t$ on $0 < t < 1$, period $1$ (a ramp that resets). Without integrating $x$, find its Fourier coefficients: differentiate, use the coefficients of the impulse train $\sum_k\delta(t - k)$, and apply the differentiation property.'
+    hints:
+      - >-
+        Between resets the slope is $1$; at each reset the signal drops by $1$, which differentiates to $-\delta(t - k)$.
+      - >-
+        The impulse train with period $1$ has $d_n = 1$ for every $n$. Differentiation multiplies $c_n$ by $jn\omega_0$.
+    steps:
+      - math: 'x^{\prime}(t) = 1 - \sum_k\delta(t - k)'
+        why: A slope of $1$ everywhere, plus a downward jump of size $1$ at each integer.
+      - math: 'd_n = \frac11\int_{-1/2}^{1/2}\delta(t)e^{-j2\pi nt}\,dt = 1'
+        why: One impulse per period, sifted at $t = 0$. So the coefficients of $x^{\prime}$ are $1 - 1 = 0$ at $n = 0$ and $-1$ for $n \ne 0$.
+      - math: 'jn\omega_0c_n = -1,\quad \omega_0 = 2\pi\ \Rightarrow\ c_n = \frac{-1}{j2\pi n} = \frac{j}{2\pi n}'
+        why: The differentiation property, solved for $c_n$. It cannot give $c_0$, because the derivative destroys the DC value.
+        expr: 'I/(2*pi*n)'
+      - math: 'c_0 = \frac11\int_0^1 t\,dt = \frac12'
+        why: Find the average separately. The result matches direct integration, with a lot less work.
+        check:
+          type: definite
+          var: t
+          integrand: 't'
+          lower: 0
+          upper: 1
+          value: '1/2'
+    answer: '$c_0 = \tfrac12$, $c_n = \dfrac{j}{2\pi n}$ for $n \ne 0$'
+    commonMistakes:
+      - >-
+        Forgetting the impulses at the resets, which makes every $c_n$ with $n \ne 0$ come out zero.
+      - >-
+        Using the differentiation property to get $c_0$ (division by $n = 0$).
+    verify:
+      type: fourier-coeffs
+      t: t
+      x: 't'
+      T: 1
+      start: 0
+      c0: '1/2'
+      cn: 'I/(2*pi*n)'
+
+  - id: signals.fourier-series.review.r10
+    topic: signals.lti-periodic-response
+    difficulty: 3
+    statement: 'A series RLC circuit with $L = 1$ H, $R = 2\ \Omega$, $C = 0.5$ F is driven by $v(t) = \cos t + \cos 2t$ V. The capacitor charge obeys $q^{\prime\prime} + 2q^{\prime} + 2q = v(t)$. Find the steady-state charge $q(t)$.'
+    hints:
+      - >-
+        $H(j\omega) = \frac{1}{2 - \omega^2 + 2j\omega}$; apply it to each harmonic.
+      - >-
+        Rationalise $H(j1)$ and $H(j2)$, then use $\operatorname{Re}\{(a + jb)e^{j\omega t}\} = a\cos\omega t - b\sin\omega t$.
+    steps:
+      - math: 'H(j\omega) = \frac{1}{(j\omega)^2 + 2j\omega + 2} = \frac{1}{2 - \omega^2 + 2j\omega}'
+        why: Substitute $q = Qe^{j\omega t}$ into the equation; each derivative becomes a factor $j\omega$.
+      - math: 'H(j1) = \frac{1}{1 + 2j} = \frac{1 - 2j}{5}\ \Rightarrow\ \cos t \mapsto \tfrac15\cos t + \tfrac25\sin t'
+        why: Multiply by the conjugate; $-b = +\tfrac25$ gives the sine term.
+        check:
+          type: value
+          expr: '1/(2 - 1 + 2*I)'
+          value: '(1 - 2*I)/5'
+      - math: 'H(j2) = \frac{1}{-2 + 4j} = \frac{-1 - 2j}{10}\ \Rightarrow\ \cos 2t \mapsto -\tfrac{1}{10}\cos 2t + \tfrac15\sin 2t'
+        why: At $\omega = 2$ we are above the natural frequency $\sqrt2$, so the response lags by more than $90^\circ$ and the cosine term turns negative.
+        check:
+          type: value
+          expr: '1/(2 - 4 + 4*I)'
+          value: '(-1 - 2*I)/10'
+      - math: 'q(t) = \tfrac15\cos t + \tfrac25\sin t - \tfrac1{10}\cos 2t + \tfrac15\sin 2t\ \text{C}'
+        why: >-
+          Superpose. Amplitudes $\frac{1}{\sqrt5} \approx 0.447$ and $\frac{1}{\sqrt{20}} \approx 0.224$: the circuit is a low-pass for the charge.
+        expr: 'cos(t)/5 + 2*sin(t)/5 - cos(2*t)/10 + sin(2*t)/5'
+    answer: '$q(t) = \tfrac15\cos t + \tfrac25\sin t - \tfrac1{10}\cos 2t + \tfrac15\sin 2t$ C'
+    commonMistakes:
+      - >-
+        Writing $H(j\omega) = \frac{1}{2 + \omega^2 + 2j\omega}$; $(j\omega)^2 = -\omega^2$.
+      - >-
+        Using one phasor for both terms; each frequency needs its own $H(j\omega)$.
+    verify:
+      type: ode
+      var: t
+      func: q
+      ode: "q'' + 2*q' + 2*q = cos(t) + cos(2*t)"
+      solution: 'cos(t)/5 + 2*sin(t)/5 - cos(2*t)/10 + sin(2*t)/5'
+
+  - id: signals.fourier-series.review.r11
+    topic: signals.power-spectrum-thd
+    difficulty: 3
+    statement: 'A full-wave rectifier (no filter capacitor) outputs $x(t) = V_m\lvert\sin t\rvert$, period $\pi$, with $c_0 = \frac{2V_m}{\pi}$ and $c_n = -\dfrac{2V_m}{\pi(4n^2 - 1)}$. Find the RMS of the ripple (the output minus its DC), the ripple factor $r = V_{\text{ripple,rms}}/V_{\text{dc}}$, and the fraction of the ripple power in the lowest ripple harmonic ($n = \pm1$).'
+    hints:
+      - >-
+        Total mean square is $\overline{x^2} = V_m^2/2$, the same as the unrectified sine. Ripple power is total minus DC power.
+      - >-
+        The lowest ripple harmonic has power $2\lvert c_1\rvert^2$ with $c_1 = -\frac{2V_m}{3\pi}$.
+    steps:
+      - math: 'V_{\text{ripple,rms}}^2 = \frac{V_m^2}{2} - \left(\frac{2V_m}{\pi}\right)^2 = V_m^2\left(\frac12 - \frac{4}{\pi^2}\right) \approx 0.0947V_m^2'
+        why: Parseval says the AC power is the sum over $n \ne 0$, which equals the total minus $c_0^2$; no infinite sum needed.
+        check:
+          type: value
+          expr: '(1/pi)*Integral(sin(t)**2, (t, 0, pi)) - (2/pi)**2'
+          value: '1/2 - 4/pi**2'
+      - math: 'V_{\text{ripple,rms}} \approx 0.308V_m'
+        why: Take the square root.
+      - math: 'r = \frac{\sqrt{1/2 - 4/\pi^2}}{2/\pi} = \sqrt{\frac{\pi^2}{8} - 1} \approx 0.483'
+        why: Divide by $V_{\text{dc}} = 2V_m/\pi$. The ripple is almost half the DC, which is why a real supply adds a reservoir capacitor.
+        part: 0
+        expr: 'sqrt(pi**2/8 - 1)'
+      - math: '\frac{2\lvert c_1\rvert^2}{V_{\text{ripple,rms}}^2} = \frac{8/(9\pi^2)}{1/2 - 4/\pi^2} \approx 0.951'
+        why: >-
+          With $V_m = 1$, $2\lvert c_1\rvert^2 = \frac{8}{9\pi^2} \approx 0.0901$. About $95\%$ of the ripple is at twice the line frequency ($120$ Hz from $60$ Hz mains), so the filter is designed for that frequency.
+        part: 1
+        expr: '(8/(9*pi**2))/(1/2 - 4/pi**2)'
+    answer: '$V_{\text{ripple,rms}} \approx 0.308V_m$; $r = \sqrt{\pi^2/8 - 1} \approx 0.483$; about $95.1\%$ of the ripple power is in the lowest ripple harmonic'
+    commonMistakes:
+      - >-
+        Taking the ripple RMS as the full RMS $V_m/\sqrt2$, forgetting to remove the DC.
+      - >-
+        Placing the lowest ripple at the line frequency; full-wave rectification doubles it.
+    verify:
+      type: multi
+      parts:
+        - type: value
+          expr: 'sqrt(1/2 - 4/pi**2)/(2/pi)'
+          value: 'sqrt(pi**2/8 - 1)'
+        - type: value
+          expr: '(2*(2/(3*pi))**2)/(1/2 - 4/pi**2)'
+          value: '(8/(9*pi**2))/(1/2 - 4/pi**2)'
+        - type: fourier-coeffs
+          t: t
+          x: 'Abs(sin(t))'
+          T: pi
+          c0: '2/pi'
+          cn: '-2/(pi*(4*n**2 - 1))'
+
+  - id: signals.fourier-series.review.r12
+    topic: signals.exponential-fourier-series
+    difficulty: 3
+    statement: 'Find the exponential Fourier coefficients of $x(t) = e^{t}$ on $-\pi < t < \pi$, extended with period $2\pi$. To what value does the series converge at $t = \pi$?'
+    hints:
+      - >-
+        $c_n = \frac{1}{2\pi}\int_{-\pi}^{\pi}e^{(1 - jn)t}\,dt$; the exponent is linear, so integrate directly.
+      - >-
+        $e^{\pm jn\pi} = (-1)^n$. At a jump the series converges to the midpoint of the one-sided limits.
+    steps:
+      - math: 'c_n = \frac{1}{2\pi}\cdot\frac{e^{(1 - jn)\pi} - e^{-(1 - jn)\pi}}{1 - jn}'
+        why: Antiderivative of $e^{at}$ with $a = 1 - jn \ne 0$.
+      - math: 'e^{(1 - jn)\pi} - e^{-(1 - jn)\pi} = (-1)^n\left(e^\pi - e^{-\pi}\right) = 2(-1)^n\sinh\pi'
+        why: Split $e^{\pm jn\pi} = (-1)^n$ off each exponential.
+      - math: 'c_n = \frac{(-1)^n\sinh\pi}{\pi(1 - jn)},\qquad c_0 = \frac{\sinh\pi}{\pi}'
+        why: Simplify. The coefficients decay like $1/n$, the signature of a jump (at $t = \pm\pi$, from $e^\pi$ down to $e^{-\pi}$).
+        expr: '(-1)**n*sinh(pi)/(pi*(1 - I*n))'
+      - math: 'x(\pi) \text{ series} = \frac{e^{\pi} + e^{-\pi}}{2} = \cosh\pi \approx 11.59'
+        why: Dirichlet's theorem gives the average of the left limit $e^\pi$ and the right limit $e^{-\pi}$ (the start of the next period).
+        check:
+          type: value
+          expr: '(exp(pi) + exp(-pi))/2'
+          value: 'cosh(pi)'
+    answer: '$c_n = \dfrac{(-1)^n\sinh\pi}{\pi(1 - jn)}$ (so $c_0 = \frac{\sinh\pi}{\pi}$); at $t = \pi$ the series converges to $\cosh\pi$'
+    commonMistakes:
+      - >-
+        Dropping the $(-1)^n$ factor by evaluating $e^{\pm jn\pi}$ as $1$.
+      - >-
+        Saying the series converges to $e^\pi$ at the jump.
+    verify:
+      type: fourier-coeffs
+      t: t
+      x: 'exp(t)'
+      T: 2*pi
+      c0: 'sinh(pi)/pi'
+      cn: '(-1)**n*sinh(pi)/(pi*(1 - I*n))'

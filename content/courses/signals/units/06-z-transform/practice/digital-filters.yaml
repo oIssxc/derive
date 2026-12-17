@@ -1,0 +1,546 @@
+topic: signals.digital-filters
+problems:
+  - id: signals.digital-filters.p01
+    difficulty: 1
+    statement: 'For the FIR filter $y[n] = 0.25x[n] + 0.5x[n - 1] + 0.25x[n - 2]$, give $h[n]$, $H(z)$, the DC gain and the gain at Nyquist.'
+    hints:
+      - >-
+        For an FIR filter the impulse response is the list of coefficients.
+      - >-
+        DC is $z = 1$; Nyquist is $z = -1$.
+    steps:
+      - math: 'h[n] = 0.25\delta[n] + 0.5\delta[n - 1] + 0.25\delta[n - 2]'
+        why: Feed $x[n] = \delta[n]$; each tap passes one coefficient out at its delay.
+      - math: 'H(z) = 0.25 + 0.5z^{-1} + 0.25z^{-2} = 0.25(1 + z^{-1})^2'
+        why: Each delay is a factor $z^{-1}$. The factored form shows a double zero at $z = -1$.
+        check:
+          type: z-transform
+          n: n
+          z: z
+          x: 'Piecewise((1/4, Eq(n, 0)), (1/2, Eq(n, 1)), (1/4, Eq(n, 2)), (0, True))'
+          stop: 2
+          X: '(1 + 1/z)**2/4'
+      - math: 'H(1) = 0.25 + 0.5 + 0.25 = 1,\qquad H(-1) = 0.25 - 0.5 + 0.25 = 0'
+        why: The DC gain of an FIR filter is the sum of its taps; the Nyquist gain is their alternating sum.
+        check:
+          type: value
+          expr: '1/4 - 1/2 + 1/4'
+          value: '0'
+    answer: '$h = \{0.25, 0.5, 0.25\}$, $H(z) = 0.25(1 + z^{-1})^2$; DC gain $1$, Nyquist gain $0$ (a lowpass)'
+    commonMistakes:
+      - >-
+        Computing the Nyquist gain with $z^{-1} = 1$; at $z = -1$ every odd power of $z^{-1}$ changes sign.
+      - >-
+        Calling this IIR because $H(z)$ has a denominator $z^2$ after clearing negative powers; poles only at $z = 0$ mean FIR.
+    verify:
+      type: multi
+      parts:
+        - type: z-transform
+          n: n
+          z: z
+          x: 'Piecewise((1/4, Eq(n, 0)), (1/2, Eq(n, 1)), (1/4, Eq(n, 2)), (0, True))'
+          stop: 2
+          X: '(1 + 1/z)**2/4'
+        - type: value
+          expr: '1/4 + 1/2 + 1/4'
+          value: '1'
+        - type: value
+          expr: '1/4 - 1/2 + 1/4'
+          value: '0'
+
+  - id: signals.digital-filters.p02
+    difficulty: 1
+    statement: 'The first-difference filter $y[n] = x[n] - x[n - 1]$ is applied to $x = \{2, 3, 5, 4\}$ (starting at $n = 0$, zero elsewhere). Find the output sequence.'
+    hints:
+      - >-
+        The output is the convolution of $x$ with $h = \{1, -1\}$; its length is $4 + 2 - 1 = 5$.
+      - >-
+        Or run the equation directly with $x[-1] = 0$ and $x[4] = 0$.
+    steps:
+      - math: 'h = \{1, -1\}'
+        why: The coefficients of an FIR filter are its impulse response.
+      - math: 'y[0] = 2,\ y[1] = 3 - 2 = 1,\ y[2] = 5 - 3 = 2,\ y[3] = 4 - 5 = -1,\ y[4] = 0 - 4 = -4'
+        why: Each output is the current sample minus the previous one. The last output appears when the final sample leaves the delay line.
+        check:
+          type: dt-convolution
+          x: ['2', '3', '5', '4']
+          h: ['1', '-1']
+          y: ['2', '1', '2', '-1', '-4']
+    answer: '$y = \{2, 1, 2, -1, -4\}$ for $n = 0, \dots, 4$'
+    commonMistakes:
+      - >-
+        Stopping at $n = 3$; an FIR filter of length 2 adds one sample to the output length.
+      - >-
+        Treating $x[-1]$ as $x[3]$ (circular wrap-around); linear filtering uses zeros outside the data.
+    verify:
+      type: dt-convolution
+      x: ['2', '3', '5', '4']
+      h: ['1', '-1']
+      y: ['2', '1', '2', '-1', '-4']
+
+  - id: signals.digital-filters.p03
+    difficulty: 1
+    statement: 'A data logger samples at $f_s = 200$ Hz and applies the 4-point moving average $y[n] = \frac14\left(x[n] + x[n - 1] + x[n - 2] + x[n - 3]\right)$. Find the zeros of $H(z)$ and the frequencies in hertz that are blocked completely.'
+    hints:
+      - >-
+        $H(z) = \frac{z^3 + z^2 + z + 1}{4z^3}$, and $z^3 + z^2 + z + 1 = \frac{z^4 - 1}{z - 1}$.
+      - >-
+        The zeros are the fourth roots of unity except $z = 1$; convert each angle $\Omega$ to hertz with $f = \Omega f_s/(2\pi)$.
+    steps:
+      - math: 'H(z) = \frac14\left(1 + z^{-1} + z^{-2} + z^{-3}\right) = \frac{z^3 + z^2 + z + 1}{4z^3}'
+        why: Multiply through by $z^3$ to work with ordinary polynomials.
+      - math: 'z^3 + z^2 + z + 1 = (z + 1)(z^2 + 1) = 0 \Rightarrow z = -1,\ \pm j'
+        why: Group the terms, $z^2(z + 1) + (z + 1)$. These are the fourth roots of unity with $z = 1$ removed (DC must pass).
+        check:
+          type: solve
+          var: z
+          equation: 'z**3 + z**2 + z + 1 = 0'
+          domain: complex
+          solutions: ['-1', 'I', '-I']
+      - math: '\Omega = \pm\frac\pi2 \to f = \frac{\pi/2}{2\pi}\cdot200 = 50\ \text{Hz},\qquad \Omega = \pi \to 100\ \text{Hz}'
+        why: All zeros lie on the unit circle, so the gain is exactly zero at their angles.
+        check:
+          type: value
+          expr: '(pi/2)/(2*pi)*200'
+          value: '50'
+    answer: 'Zeros at $z = -1, \pm j$; the filter blocks $50$ Hz and $100$ Hz (Nyquist) completely'
+    commonMistakes:
+      - >-
+        Including $z = 1$ as a zero; the moving average passes DC with gain 1.
+      - >-
+        Converting $\Omega = \pi/2$ to $100$ Hz by using $f = \Omega f_s/\pi$.
+    verify:
+      type: multi
+      parts:
+        - type: solve
+          var: z
+          equation: 'z**3 + z**2 + z + 1 = 0'
+          domain: complex
+          solutions: ['-1', 'I', '-I']
+        - type: value
+          expr: '(pi/2)/(2*pi)*200'
+          value: '50'
+        - type: value
+          expr: '(pi)/(2*pi)*200'
+          value: '100'
+
+  - id: signals.digital-filters.p04
+    difficulty: 2
+    statement: 'Show that the FIR filter $h = \{1, 2, 3, 2, 1\}$ ($n = 0, \dots, 4$) has linear phase: write $H(e^{j\Omega}) = e^{-j\Omega n_0}A(\Omega)$ with $A$ real, and give the group delay.'
+    hints:
+      - >-
+        The coefficients are symmetric about the middle sample $n = 2$; factor out $e^{-j2\Omega}$.
+      - >-
+        Pair $e^{j\Omega k} + e^{-j\Omega k} = 2\cos(k\Omega)$.
+    steps:
+      - math: 'H(e^{j\Omega}) = 1 + 2e^{-j\Omega} + 3e^{-j2\Omega} + 2e^{-j3\Omega} + e^{-j4\Omega}'
+        why: The DTFT of a finite sequence is a finite sum of its samples times $e^{-j\Omega n}$.
+      - math: '= e^{-j2\Omega}\left(e^{j2\Omega} + 2e^{j\Omega} + 3 + 2e^{-j\Omega} + e^{-j2\Omega}\right)'
+        why: Factor out the delay of the centre tap, $M/2 = 2$.
+      - math: '= e^{-j2\Omega}\left(3 + 4\cos\Omega + 2\cos2\Omega\right)'
+        why: Matching powers pair into cosines, so the bracket is real.
+        check:
+          type: dtft
+          n: n
+          w: w
+          x: 'Piecewise((1, Eq(n, 0)), (2, Eq(n, 1)), (3, Eq(n, 2)), (2, Eq(n, 3)), (1, Eq(n, 4)), (0, True))'
+          stop: 4
+          X: 'exp(-2*I*w)*(3 + 4*cos(w) + 2*cos(2*w))'
+      - math: '\tau_g = -\frac{d}{d\Omega}(-2\Omega) = 2\ \text{samples}'
+        why: The phase is $-2\Omega$ wherever $A > 0$ (here $A(\Omega) = (1 + 2\cos\Omega)^2 \ge 0$), so every frequency is delayed by 2 samples.
+        check:
+          type: equal
+          lhs: '3 + 4*cos(w) + 2*cos(2*w)'
+          rhs: '(1 + 2*cos(w))**2'
+          vars: [w]
+          domain: [0, 3]
+    answer: '$H(e^{j\Omega}) = e^{-j2\Omega}\left(3 + 4\cos\Omega + 2\cos2\Omega\right)$; group delay $2$ samples'
+    commonMistakes:
+      - >-
+        Taking the delay to be the length 5 or $(M + 1)/2 = 2.5$; it is $M/2$ with $M = 4$ the order.
+      - >-
+        Dropping the factor 2 when pairing exponentials into cosines.
+    verify:
+      type: dtft
+      n: n
+      w: w
+      x: 'Piecewise((1, Eq(n, 0)), (2, Eq(n, 1)), (3, Eq(n, 2)), (2, Eq(n, 3)), (1, Eq(n, 4)), (0, True))'
+      stop: 4
+      X: 'exp(-2*I*w)*(3 + 4*cos(w) + 2*cos(2*w))'
+
+  - id: signals.digital-filters.p05
+    difficulty: 2
+    statement: 'A pressure sensor sampled at $f_s = 1$ kHz is smoothed by $y[n] = 0.8y[n - 1] + 0.2x[n]$. Find $\lvert H(e^{j\Omega})\rvert^2$ and the $3$ dB cutoff, in rad/sample and in hertz.'
+    hints:
+      - >-
+        $H(e^{j\Omega}) = \frac{0.2}{1 - 0.8e^{-j\Omega}}$; use $\lvert 1 - ae^{-j\Omega}\rvert^2 = 1 - 2a\cos\Omega + a^2$.
+      - >-
+        The $3$ dB point is where $\lvert H\rvert^2 = \frac12\lvert H(1)\rvert^2 = \frac12$.
+    steps:
+      - math: '\lvert H(e^{j\Omega})\rvert^2 = \frac{0.04}{1.64 - 1.6\cos\Omega}'
+        why: Square the numerator, and expand $(1 - 0.8\cos\Omega)^2 + (0.8\sin\Omega)^2$. At $\Omega = 0$ this is $0.04/0.04 = 1$, unit DC gain.
+        check:
+          type: equal
+          lhs: 'Abs(1/(5*(1 - 4*exp(-I*w)/5)))**2'
+          rhs: '(1/25)/(41/25 - 8*cos(w)/5)'
+          vars: [w]
+          domain: [0, 3]
+      - math: '\frac{0.04}{1.64 - 1.6\cos\Omega_c} = \frac12 \Rightarrow \cos\Omega_c = \frac{1.56}{1.6} = 0.975'
+        why: Cross-multiply, $1.64 - 1.6\cos\Omega_c = 0.08$.
+      - math: '\Omega_c = \arccos 0.975 \approx 0.2241\ \text{rad/sample}'
+        why: Take the principal value in $[0, \pi]$.
+        check:
+          type: value
+          expr: 'acos(39/40)'
+          value: '0.224075'
+          tol: 0.0001
+      - math: 'f_c = \frac{\Omega_c}{2\pi}f_s \approx 35.7\ \text{Hz}'
+        why: Convert radians per sample to hertz with $f = \Omega f_s/(2\pi)$.
+        check:
+          type: value
+          expr: 'acos(39/40)/(2*pi)*1000'
+          value: '35.663'
+          tol: 0.01
+    answer: '$\lvert H\rvert^2 = \dfrac{0.04}{1.64 - 1.6\cos\Omega}$; $\Omega_c \approx 0.224$ rad/sample, $f_c \approx 35.7$ Hz'
+    commonMistakes:
+      - >-
+        Setting $\lvert H\rvert = \frac12$ instead of $\lvert H\rvert^2 = \frac12$; that is the 6 dB point.
+      - >-
+        Using the analog rule $\omega_c = (1 - a)/T$, which is only an approximation for $a$ near 1 (it gives 31.8 Hz here).
+    verify:
+      type: multi
+      parts:
+        - type: value
+          expr: 'acos(39/40)'
+          value: '0.224075'
+          tol: 0.0001
+        - type: value
+          expr: 'acos(39/40)/(2*pi)*1000'
+          value: '35.663'
+          tol: 0.01
+
+  - id: signals.digital-filters.p06
+    difficulty: 2
+    statement: 'Design the simplest FIR filter (two zeros) that completely removes the frequency $\Omega_0 = \pi/2$ and has DC gain $1$. Give $H(z)$ and the difference equation.'
+    hints:
+      - >-
+        Put a conjugate pair of zeros on the unit circle at $e^{\pm j\pi/2} = \pm j$.
+      - >-
+        $(z - j)(z + j) = z^2 + 1$; then choose the gain $K$ so that $H(1) = 1$.
+    steps:
+      - math: 'H(z) = K(1 - jz^{-1})(1 + jz^{-1}) = K(1 + z^{-2})'
+        why: Each zero $q$ contributes a factor $1 - qz^{-1}$; the conjugate pair gives real coefficients.
+        check:
+          type: equal
+          lhs: '(1 - I/z)*(1 + I/z)'
+          rhs: '1 + 1/z**2'
+          vars: [z]
+          domain: [1, 4]
+      - math: 'H(1) = 2K = 1 \Rightarrow K = \tfrac12'
+        why: Normalize at DC, $z = 1$.
+      - math: 'H(z) = \tfrac12(1 + z^{-2}),\qquad y[n] = \tfrac12\left(x[n] + x[n - 2]\right)'
+        why: Read the taps off $H(z)$. Check $H(j) = \frac12(1 + j^{-2}) = \frac12(1 - 1) = 0$.
+        check:
+          type: value
+          expr: '(1 + 1/I**2)/2'
+          value: '0'
+    answer: '$H(z) = \tfrac12(1 + z^{-2})$, i.e. $y[n] = \tfrac12\left(x[n] + x[n - 2]\right)$'
+    commonMistakes:
+      - >-
+        Using a single zero at $z = j$, which gives complex coefficients.
+      - >-
+        Forgetting to normalize, leaving a DC gain of 2.
+    verify:
+      type: multi
+      parts:
+        - type: value
+          expr: '(1 + 1/I**2)/2'
+          value: '0'
+        - type: value
+          expr: '(1 + 1)/2'
+          value: '1'
+
+  - id: signals.digital-filters.p07
+    difficulty: 2
+    statement: 'A digital resonator has poles at $0.9e^{\pm j\pi/3}$ and two zeros at the origin. Write its difference equation (unit leading coefficient) and its impulse response.'
+    hints:
+      - >-
+        The denominator is $(z - p)(z - \bar p) = z^2 - 2r\cos\theta\,z + r^2$.
+      - >-
+        Use the pair $\dfrac{1}{1 - 2r\cos\theta z^{-1} + r^2z^{-2}} \leftrightarrow r^n\dfrac{\sin\left((n + 1)\theta\right)}{\sin\theta}u[n]$.
+    steps:
+      - math: 'z^2 - 2(0.9)\cos\tfrac\pi3\,z + 0.81 = z^2 - 0.9z + 0.81'
+        why: With $\cos(\pi/3) = \frac12$, the middle coefficient is $-r$.
+        check:
+          type: solve
+          var: z
+          equation: 'z**2 - 9*z/10 + 81/100 = 0'
+          domain: complex
+          solutions: ['9/20 + 9*sqrt(3)*I/20', '9/20 - 9*sqrt(3)*I/20']
+      - math: 'H(z) = \frac{z^2}{z^2 - 0.9z + 0.81} \Rightarrow y[n] = 0.9y[n - 1] - 0.81y[n - 2] + x[n]'
+        why: Divide by $z^2$ to get negative powers, then move the feedback terms to the right with flipped signs.
+      - math: 'h[n] = \frac{(0.9)^n\sin\left((n + 1)\pi/3\right)}{\sin(\pi/3)}u[n]'
+        why: The standard pair. Check $h[0] = 1$ and $h[1] = 0.9\frac{\sin(2\pi/3)}{\sin(\pi/3)} = 0.9$, which the recursion also gives.
+        check:
+          type: z-transform
+          n: n
+          z: z
+          x: '(9/10)**n*sin((n + 1)*pi/3)/sin(pi/3)'
+          stop: 300
+          X: 'z**2/(z**2 - 9*z/10 + 81/100)'
+    answer: '$y[n] = 0.9y[n - 1] - 0.81y[n - 2] + x[n]$; $h[n] = \dfrac{(0.9)^n\sin\left((n + 1)\pi/3\right)}{\sin(\pi/3)}u[n]$'
+    commonMistakes:
+      - >-
+        Writing the middle coefficient as $-2r$ (forgetting $\cos\theta$) or as $-2r\cos\theta$ with the wrong sign in the recursion.
+      - >-
+        Using $\sin(n\theta)$ instead of $\sin\left((n + 1)\theta\right)$, which gives $h[0] = 0$.
+    verify:
+      type: z-transform
+      n: n
+      z: z
+      x: '(9/10)**n*sin((n + 1)*pi/3)/sin(pi/3)'
+      stop: 300
+      X: 'z**2/(z**2 - 9*z/10 + 81/100)'
+
+  - id: signals.digital-filters.p08
+    difficulty: 2
+    statement: 'The symmetric FIR filter $h = \tfrac{1}{18}\{1, 3, 5, 5, 3, 1\}$ has even length. Write $H(e^{j\Omega})$ in linear-phase form, give its group delay, and show that it cannot be used as a highpass filter.'
+    hints:
+      - >-
+        The centre of symmetry is between $n = 2$ and $n = 3$, at $M/2 = 5/2$.
+      - >-
+        Evaluate $H$ at $z = -1$ (that is, $\Omega = \pi$).
+    steps:
+      - math: 'H(e^{j\Omega}) = \tfrac{1}{18}e^{-j5\Omega/2}\left(10\cos\tfrac\Omega2 + 6\cos\tfrac{3\Omega}2 + 2\cos\tfrac{5\Omega}2\right)'
+        why: Pair the taps $k$ and $5 - k$; each pair gives $2h[k]\cos\left(\Omega(5/2 - k)\right)$ after factoring out $e^{-j5\Omega/2}$.
+        check:
+          type: dtft
+          n: n
+          w: w
+          x: 'Piecewise((1/18, Eq(n, 0)), (3/18, Eq(n, 1)), (5/18, Eq(n, 2)), (5/18, Eq(n, 3)), (3/18, Eq(n, 4)), (1/18, Eq(n, 5)), (0, True))'
+          stop: 5
+          X: 'exp(-5*I*w/2)*(10*cos(w/2) + 6*cos(3*w/2) + 2*cos(5*w/2))/18'
+      - math: '\tau_g = 2.5\ \text{samples}'
+        why: The phase is $-\frac52\Omega$, a half-sample delay that is impossible with odd length.
+      - math: 'H(-1) = \tfrac{1}{18}(1 - 3 + 5 - 5 + 3 - 1) = 0'
+        why: Every cosine $\cos\left(\frac{(2m + 1)\Omega}{2}\right)$ vanishes at $\Omega = \pi$. So every even-length symmetric filter has a zero at $z = -1$ and cannot pass the highest frequencies.
+        check:
+          type: value
+          expr: '(1 - 3 + 5 - 5 + 3 - 1)/18'
+          value: '0'
+    answer: '$H(e^{j\Omega}) = \tfrac{1}{18}e^{-j5\Omega/2}\left(10\cos\tfrac\Omega2 + 6\cos\tfrac{3\Omega}2 + 2\cos\tfrac{5\Omega}2\right)$; delay $2.5$ samples; $H(-1) = 0$ always, so no highpass'
+    commonMistakes:
+      - >-
+        Expecting an integer group delay; with even length the delay is a half-integer.
+      - >-
+        Concluding that the zero at $z = -1$ is a property of these particular numbers; it is forced by the symmetry.
+    verify:
+      type: multi
+      parts:
+        - type: dtft
+          n: n
+          w: w
+          x: 'Piecewise((1/18, Eq(n, 0)), (3/18, Eq(n, 1)), (5/18, Eq(n, 2)), (5/18, Eq(n, 3)), (3/18, Eq(n, 4)), (1/18, Eq(n, 5)), (0, True))'
+          stop: 5
+          X: 'exp(-5*I*w/2)*(10*cos(w/2) + 6*cos(3*w/2) + 2*cos(5*w/2))/18'
+        - type: value
+          expr: '(1 - 3 + 5 - 5 + 3 - 1)/18'
+          value: '0'
+
+  - id: signals.digital-filters.p09
+    difficulty: 3
+    statement: 'Use the window method with a rectangular window to design a length-5 linear-phase lowpass FIR filter with cutoff $\Omega_c = \pi/2$. Give the taps, $H(e^{j\Omega})$, and the DC gain. Why is the DC gain not exactly 1?'
+    hints:
+      - >-
+        Delay the ideal impulse response by $M/2 = 2$: $h[n] = \frac{\sin\left(\frac\pi2(n - 2)\right)}{\pi(n - 2)}$ for $n = 0, \dots, 4$, with $h[2] = \Omega_c/\pi$.
+      - >-
+        At $n - 2 = \pm2$ the sine is $\sin(\pm\pi) = 0$.
+    steps:
+      - math: 'h[2] = \frac{\Omega_c}{\pi} = \frac12,\qquad h[1] = h[3] = \frac{\sin(\pi/2)}{\pi} = \frac1\pi,\qquad h[0] = h[4] = 0'
+        why: The centre tap is the limit $\frac{\sin(\Omega_cm)}{\pi m} \to \frac{\Omega_c}{\pi}$ as $m \to 0$; the others come from the sinc formula.
+        check:
+          type: value
+          expr: 'sin(pi/2*(1 - 2))/(pi*(1 - 2))'
+          value: '1/pi'
+      - math: 'H(e^{j\Omega}) = e^{-j2\Omega}\left(\tfrac12 + \tfrac2\pi\cos\Omega\right)'
+        why: Symmetric taps about $n = 2$; pair $h[1]$ with $h[3]$.
+        check:
+          type: dtft
+          n: n
+          w: w
+          x: 'Piecewise((1/pi, Eq(n, 1)), (1/2, Eq(n, 2)), (1/pi, Eq(n, 3)), (0, True))'
+          stop: 4
+          X: 'exp(-2*I*w)*(1/2 + (2/pi)*cos(w))'
+      - math: 'H(1) = \tfrac12 + \tfrac2\pi \approx 1.137'
+        why: Truncating the ideal response discards the tails, whose sum is $1 - 1.137 = -0.137$. The resulting ripple (Gibbs phenomenon) does not vanish with a rectangular window; longer filters or a tapered window (Hamming) reduce it.
+        check:
+          type: value
+          expr: '1/2 + 2/pi'
+          value: '1.1366'
+          tol: 0.0001
+    answer: '$h = \{0, \tfrac1\pi, \tfrac12, \tfrac1\pi, 0\}$; $H(e^{j\Omega}) = e^{-j2\Omega}\left(\tfrac12 + \tfrac2\pi\cos\Omega\right)$; DC gain $\tfrac12 + \tfrac2\pi \approx 1.137$, off from 1 because truncation cuts the sinc tails'
+    commonMistakes:
+      - >-
+        Using $\frac{\sin(\Omega_cn)}{\pi n}$ without the delay by $M/2$, which gives a noncausal filter.
+      - >-
+        Setting the centre tap to $1$ instead of $\Omega_c/\pi$.
+    verify:
+      type: dtft
+      n: n
+      w: w
+      x: 'Piecewise((1/pi, Eq(n, 1)), (1/2, Eq(n, 2)), (1/pi, Eq(n, 3)), (0, True))'
+      stop: 4
+      X: 'exp(-2*I*w)*(1/2 + (2/pi)*cos(w))'
+
+  - id: signals.digital-filters.p10
+    difficulty: 3
+    statement: 'Digitize the analog lowpass $H_a(s) = \dfrac{\omega_c}{s + \omega_c}$ with $f_c = 1$ kHz for $f_s = 6$ kHz by the bilinear transform $s = 2f_s\dfrac{z - 1}{z + 1}$, prewarped so that the $3$ dB point stays at $1$ kHz. Give $H(z)$ and the difference equation.'
+    hints:
+      - >-
+        The target is $\Omega_c = 2\pi/6 = \pi/3$; prewarp with $\omega_a = 2f_s\tan(\Omega_c/2)$, so $\kappa = \omega_a/(2f_s) = \tan(\pi/6) = 1/\sqrt3$.
+      - >-
+        After substitution, $H(z) = \dfrac{\kappa(z + 1)}{(1 + \kappa)z - (1 - \kappa)}$; divide by $(1 + \kappa)z$.
+    steps:
+      - math: '\kappa = \tan\frac{\pi}{6} = \frac{1}{\sqrt3}'
+        why: Prewarping compensates for the bilinear frequency warp $\omega_a = \frac2T\tan\frac\Omega2$.
+      - math: 'H(z) = \frac{\kappa(z + 1)}{(z - 1) + \kappa(z + 1)}'
+        why: Substitute $s$ and multiply top and bottom by $\frac{z + 1}{2f_s}$.
+        check:
+          type: equal
+          lhs: '(12000*tan(pi/6))/(12000*(z - 1)/(z + 1) + 12000*tan(pi/6))'
+          rhs: '(z + 1)/(sqrt(3)*(z - 1) + (z + 1))'
+          vars: [z]
+          domain: [1.5, 4]
+      - math: 'H(z) = \frac{\sqrt3 - 1}{2}\cdot\frac{1 + z^{-1}}{1 - (2 - \sqrt3)z^{-1}} \approx 0.366\,\frac{1 + z^{-1}}{1 - 0.268z^{-1}}'
+        why: Divide by $(1 + \kappa)z$; then $\frac{\kappa}{1 + \kappa} = \frac{1}{\sqrt3 + 1} = \frac{\sqrt3 - 1}{2}$ and $\frac{1 - \kappa}{1 + \kappa} = \frac{\sqrt3 - 1}{\sqrt3 + 1} = 2 - \sqrt3$.
+        check:
+          type: equal
+          lhs: '((sqrt(3) - 1)/2)*(1 + 1/z)/(1 - (2 - sqrt(3))/z)'
+          rhs: '(z + 1)/(sqrt(3)*(z - 1) + (z + 1))'
+          vars: [z]
+          domain: [1.5, 4]
+      - math: 'y[n] = 0.268y[n - 1] + 0.366\left(x[n] + x[n - 1]\right);\quad \lvert H(e^{j\pi/3})\rvert = \tfrac{1}{\sqrt2},\ H(1) = 1'
+        why: Read off the recursion. The checks confirm unit DC gain and the 3 dB point exactly at $\Omega = \pi/3$ (1 kHz).
+        check:
+          type: value
+          expr: 'Abs(((sqrt(3) - 1)/2)*(1 + exp(-I*pi/3))/(1 - (2 - sqrt(3))*exp(-I*pi/3)))'
+          value: '1/sqrt(2)'
+    answer: '$H(z) = \dfrac{\sqrt3 - 1}{2}\cdot\dfrac{1 + z^{-1}}{1 - (2 - \sqrt3)z^{-1}}$, i.e. $y[n] = (2 - \sqrt3)y[n - 1] + \frac{\sqrt3 - 1}{2}\left(x[n] + x[n - 1]\right)$'
+    commonMistakes:
+      - >-
+        Skipping the prewarp ($\kappa = \pi/6 \approx 0.524$), which puts the cutoff near $0.92$ kHz.
+      - >-
+        Substituting $s = \frac{z - 1}{z + 1}$ without the factor $2f_s$.
+    verify:
+      type: multi
+      parts:
+        - type: value
+          expr: 'Abs(((sqrt(3) - 1)/2)*(1 + exp(-I*pi/3))/(1 - (2 - sqrt(3))*exp(-I*pi/3)))'
+          value: '1/sqrt(2)'
+        - type: value
+          expr: '((sqrt(3) - 1)/2)*2/(1 - (2 - sqrt(3)))'
+          value: '1'
+        - type: equal
+          lhs: '((sqrt(3) - 1)/2)*(1 + 1/z)/(1 - (2 - sqrt(3))/z)'
+          rhs: '(12000*tan(pi/6))/(12000*(z - 1)/(z + 1) + 12000*tan(pi/6))'
+          vars: [z]
+          domain: [1.5, 4]
+
+  - id: signals.digital-filters.p11
+    difficulty: 3
+    statement: 'A bioamplifier sampled at $f_s = 200$ Hz picks up $50$ Hz mains hum. Design a second-order IIR notch with zeros on the unit circle at the hum frequency and poles at radius $r = 0.9$, normalized to unit DC gain. Give $H(z)$, the difference equation, the gain at Nyquist, and the approximate notch width in hertz.'
+    hints:
+      - >-
+        $\Omega_0 = 2\pi\cdot50/200 = \pi/2$: zeros at $\pm j$, poles at $\pm0.9j$.
+      - >-
+        $H(z) = K\frac{z^2 + 1}{z^2 + 0.81}$; choose $K$ from $H(1) = 1$. The width is about $2(1 - r)$ rad/sample.
+    steps:
+      - math: 'H(z) = K\frac{(z - j)(z + j)}{(z - 0.9j)(z + 0.9j)} = K\frac{z^2 + 1}{z^2 + 0.81}'
+        why: Zeros on the circle at the hum angle; poles just inside at the same angle so the response is flat away from the notch.
+      - math: 'H(1) = K\frac{2}{1.81} = 1 \Rightarrow K = 0.905'
+        why: Normalize at DC.
+        check:
+          type: value
+          expr: '1.81/2'
+          value: '0.905'
+      - math: 'y[n] = -0.81y[n - 2] + 0.905\left(x[n] + x[n - 2]\right)'
+        why: >-
+          Divide by $z^2$: $H(z) = 0.905\frac{1 + z^{-2}}{1 + 0.81z^{-2}}$. The poles have radius $0.9 < 1$, so the filter is stable.
+      - math: 'H(-1) = 0.905\cdot\frac{2}{1.81} = 1,\qquad H(j) = 0'
+        why: The pole-zero pattern is symmetric about the imaginary axis, so the Nyquist gain equals the DC gain.
+        check:
+          type: value
+          expr: '0.905*((-1)**2 + 1)/((-1)**2 + 0.81)'
+          value: '1'
+      - math: '\Delta\Omega \approx 2(1 - 0.9) = 0.2\ \text{rad/sample} \Rightarrow \Delta f \approx 0.2\cdot\frac{200}{2\pi} \approx 6.4\ \text{Hz}'
+        why: For $r$ close to 1 the 3 dB width is about $2(1 - r)$. Moving $r$ to $0.98$ would narrow it to about $1.3$ Hz.
+        check:
+          type: value
+          expr: '2*(1 - 0.9)*200/(2*pi)'
+          value: '6.366'
+          tol: 0.001
+    answer: '$H(z) = 0.905\dfrac{1 + z^{-2}}{1 + 0.81z^{-2}}$, $y[n] = -0.81y[n - 2] + 0.905\left(x[n] + x[n - 2]\right)$; Nyquist gain $1$; notch about $6.4$ Hz wide'
+    commonMistakes:
+      - >-
+        Putting the zeros at $\pm0.9j$ and the poles at $\pm j$; poles on the circle make the filter marginally stable and give a peak, not a notch.
+      - >-
+        Converting $50$ Hz with $\Omega = 2\pi f$ instead of $\Omega = 2\pi f/f_s$.
+    verify:
+      type: multi
+      parts:
+        - type: value
+          expr: '0.905*(1**2 + 1)/(1**2 + 0.81)'
+          value: '1'
+        - type: value
+          expr: '0.905*(I**2 + 1)/(I**2 + 0.81)'
+          value: '0'
+        - type: value
+          expr: '0.905*((-1)**2 + 1)/((-1)**2 + 0.81)'
+          value: '1'
+        - type: value
+          expr: '2*(1 - 0.9)*200/(2*pi)'
+          value: '6.366'
+          tol: 0.001
+
+  - id: signals.digital-filters.p12
+    difficulty: 3
+    statement: 'A microcontroller averages the last 8 ADC readings with the recursion $y[n] = y[n - 1] + \tfrac18\left(x[n] - x[n - 8]\right)$, starting at rest. Show that this IIR-looking recursion is exactly the FIR 8-point moving average, find $h[n]$, and explain where the pole at $z = 1$ went.'
+    hints:
+      - >-
+        Transform: $Y(1 - z^{-1}) = \frac18(1 - z^{-8})X$.
+      - >-
+        $1 - z^{-8} = (1 - z^{-1})(1 + z^{-1} + \cdots + z^{-7})$ (geometric sum).
+    steps:
+      - math: 'H(z) = \frac18\cdot\frac{1 - z^{-8}}{1 - z^{-1}}'
+        why: The recursion has a pole at $z = 1$ (an accumulator) and eight zeros at the eighth roots of unity.
+      - math: '\frac{1 - z^{-8}}{1 - z^{-1}} = \sum_{k=0}^{7}z^{-k}'
+        why: >-
+          Finite geometric series. The zero of $1 - z^{-8}$ at $z = 1$ cancels the pole exactly, so the transfer function is a polynomial in $z^{-1}$: FIR.
+        check:
+          type: equal
+          lhs: '(1 - z**(-8))/(1 - 1/z)'
+          rhs: '1 + 1/z + 1/z**2 + 1/z**3 + 1/z**4 + 1/z**5 + 1/z**6 + 1/z**7'
+          vars: [z]
+          domain: [1.5, 4]
+      - math: 'h[n] = \tfrac18\ \text{for}\ n = 0, \dots, 7,\quad 0\ \text{otherwise}'
+        why: Read the coefficients. The recursion costs two additions per sample instead of seven; with integer arithmetic the cancellation is exact, but in floating point rounding errors accumulate on the marginal pole.
+        check:
+          type: z-transform
+          n: n
+          z: z
+          x: '1/8'
+          stop: 7
+          X: '(1 - z**(-8))/(8*(1 - 1/z))'
+    answer: '$H(z) = \frac18\frac{1 - z^{-8}}{1 - z^{-1}} = \frac18\sum_{k=0}^{7}z^{-k}$, so $h[n] = \frac18$ for $0 \le n \le 7$; the pole at $z = 1$ is cancelled by the zero of $1 - z^{-8}$ at $z = 1$'
+    commonMistakes:
+      - >-
+        Declaring the filter marginally unstable because of the feedback term; with exact cancellation the impulse response is finite.
+      - >-
+        Writing $h[n] = \frac18$ for $n = 0, \dots, 8$ (nine taps).
+    verify:
+      type: z-transform
+      n: n
+      z: z
+      x: '1/8'
+      stop: 7
+      X: '(1 - z**(-8))/(8*(1 - 1/z))'

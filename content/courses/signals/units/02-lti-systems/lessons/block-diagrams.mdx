@@ -1,9 +1,155 @@
 ---
 id: signals.block-diagrams
 title: Block diagrams and interconnections
-status: planned
+status: ready
 prerequisites:
   - signals.lti-differential-equations
   - diffeq.transfer-functions
-estMinutes: 35
+estMinutes: 50
+description: Combine LTI systems in cascade, parallel and feedback, reduce block diagrams with Black's formula, and realize differential and difference equations with integrators, delays, gains and adders.
+flags: [important-ee]
+summary:
+  - label: Cascade and parallel
+    tex: 'H_{\text{cascade}} = H_1H_2 \;(h_1 * h_2),\qquad H_{\text{parallel}} = H_1 + H_2 \;(h_1 + h_2)'
+  - label: "Negative feedback (Black's formula)"
+    tex: 'H_{\text{cl}} = \frac{G}{1 + GH}\qquad\Big(\text{positive feedback: } \frac{G}{1 - GH}\Big)'
+  - label: Loop gain large
+    tex: 'GH \gg 1 \;\Rightarrow\; H_{\text{cl}} \approx \frac{1}{H}'
+  - label: Integrator with feedback
+    tex: '\frac{1/s}{1 + a/s} = \frac{1}{s + a} \;\leftrightarrow\; e^{-at}u(t)'
+  - label: Delay with feedback
+    tex: '\frac{1}{1 - pR} = 1 + pR + p^2R^2 + \cdots \;\leftrightarrow\; h[n] = p^nu[n]'
 ---
+
+## Systems as boxes
+
+Large systems are built from small ones: an amplifier feeds a filter, a sensor feeds a controller that drives a motor whose speed goes back to the sensor. A **block diagram** draws each LTI piece as a box labeled with its transfer function (or impulse response), connected by arrows that carry signals, with **adders** (circles that sum their inputs with the signs shown) and **pick-off points** (a signal copied to two places).
+
+Only four primitives are needed to build any constant-coefficient system:
+
+| Primitive | Continuous time | Discrete time |
+| --- | --- | --- |
+| Gain | $y = Kx$, transfer $K$ | $y[n] = Kx[n]$ |
+| Adder | $y = x_1 \pm x_2$ | $y[n] = x_1[n] \pm x_2[n]$ |
+| Integrator | $y(t) = \int_{-\infty}^{t}x\,d\tau$, transfer $\frac1s$ | |
+| Unit delay | | $y[n] = x[n - 1]$, operator $R$ (transfer $z^{-1}$) |
+
+Throughout, $j = \sqrt{-1}$, systems are at initial rest, and transfer functions multiply input transforms: $Y = HX$.
+
+## The three interconnections
+
+<Theorem name="Cascade, parallel and feedback">
+For LTI blocks with transfer functions $G$ and $H$ (impulse responses $g$ and $h$):
+
+1. **Cascade** (output of one is input of the next): $H_{\text{total}} = GH$, impulse response $g * h$. The order does not matter.
+2. **Parallel** (same input, outputs added): $H_{\text{total}} = G + H$, impulse response $g + h$.
+3. **Negative feedback** (forward path $G$, feedback path $H$, error $e = x - Hy$):
+$$
+H_{\text{cl}} = \frac{G}{1 + GH}.
+$$
+With positive feedback ($e = x + Hy$) the sign in the denominator flips: $\frac{G}{1 - GH}$.
+</Theorem>
+
+The feedback rule (**Black's formula**, after Harold Black's 1927 feedback amplifier) takes two lines: $y = Ge$ and $e = x - Hy$, so $y = Gx - GHy$ and $y(1 + GH) = Gx$. The product $GH$ is the **loop gain**: the gain a signal sees going once around the loop. A useful memory aid is "forward over one plus loop".
+
+Feedback changes poles. A plant with $G = \frac{1}{s + 1}$ (pole at $-1$) inside a unity loop with gain $K$ becomes
+$$
+\frac{K/(s + 1)}{1 + K/(s + 1)} = \frac{K}{s + 1 + K},
+$$
+so the pole moves to $-(1 + K)$: faster response for larger $K$. The same algebra can also push poles into the right half-plane, which is why feedback can destabilize a system as easily as it can stabilize one.
+
+## Feedback in discrete time: the operator view
+
+MIT 6.003 treats a discrete block diagram as algebra in the delay operator $R$. The loop "add the input to $p$ times the delayed output" is $Y = X + pRY$, so
+$$
+\frac{Y}{X} = \frac{1}{1 - pR} = 1 + pR + p^2R^2 + p^3R^3 + \cdots
+$$
+Reading the series as a sum of delayed impulses gives $h[n] = p^n u[n]$. Each trip around the loop multiplies by $p$ and delays by one sample. This is a geometric mode: it decays if $\lvert p\rvert < 1$, alternates in sign if $p < 0$, and grows if $\lvert p\rvert > 1$. Replacing $R$ by $z^{-1}$ gives the system function of the $z$-transform unit.
+
+## Realizing an equation as a diagram
+
+Going the other way, any constant-coefficient equation can be built from the primitives.
+
+**Discrete time.** $y[n] = b_0x[n] + b_1x[n - 1] - a_1y[n - 1]$ is a chain of delays on the input (the feedforward part) and a chain of delays on the output (the feedback part). Drawn literally this is **direct form I** (two delays here). Because cascades commute, the feedback part can go first; then the two delay chains carry the same signal and can be merged, giving **direct form II** with only $\max(M, N)$ delays, the minimum. DSP chips implement filters in exactly these forms.
+
+**Continuous time.** Solve the equation for the highest derivative and integrate repeatedly. For $y^{\prime\prime} + a_1y^{\prime} + a_0y = x$:
+$$
+y^{\prime\prime} = x - a_1y^{\prime} - a_0y.
+$$
+Feed the adder output into an integrator to get $y^{\prime}$, then into a second integrator to get $y$, and feed $y^{\prime}$ and $y$ back through gains $-a_1$ and $-a_0$. This **simulation diagram** is how analog computers solved differential equations, and how state-space models are built.
+
+<KeyIdea>Cascades multiply, parallels add, and a feedback loop divides the forward gain by one plus the loop gain; with these three rules every block diagram collapses to a single transfer function.</KeyIdea>
+
+## Worked examples
+
+<WorkedExample title="Feedback turns an integrator into a low-pass filter">
+Put an integrator $\frac1s$ in the forward path and a gain $a > 0$ in a negative feedback path. Find the closed-loop transfer function and impulse response.
+
+<Solution>
+Black's formula with $G = \frac1s$, $H = a$:
+$$
+H_{\text{cl}} = \frac{1/s}{1 + a/s} = \frac{1}{s + a},\qquad h(t) = e^{-at}u(t).
+$$
+The integrator alone is unstable ($h = u(t)$, pole at $0$); feedback moves the pole to $-a$ and makes the loop the first-order system $y^{\prime} + ay = x$. Indeed the diagram says $y^{\prime} = x - ay$.
+</Solution>
+</WorkedExample>
+
+<WorkedExample title="Why feedback amplifiers are precise">
+An op-amp has open-loop gain $A = 10^5$, which varies by $\pm 50\%$ with temperature. A resistor divider feeds back $\beta = 0.01$ of the output. Find the closed-loop gain and how much it changes if $A$ falls to $5\times10^4$.
+
+<Solution>
+$$
+A_{\text{cl}} = \frac{A}{1 + A\beta} = \frac{10^5}{1 + 1000} \approx 99.90,\qquad \frac{5\times10^4}{1 + 500} \approx 99.80.
+$$
+A $50\%$ drop in $A$ changes the closed-loop gain by only about $0.1\%$. With large loop gain, $A_{\text{cl}} \approx 1/\beta = 100$ is set by the resistors, not the transistors. The sensitivity is reduced by the factor $1 + A\beta$; the price is that the gain dropped from $10^5$ to $100$.
+</Solution>
+</WorkedExample>
+
+<WorkedExample title="Reducing a diagram with an inner loop">
+The forward path is $G_1 = \frac{1}{s + 1}$ followed by an integrator $\frac1s$ that has its own negative feedback gain $2$. The whole thing has unity negative feedback from output to input. Find the overall transfer function.
+
+<Solution>
+Inner loop first: $\frac{1/s}{1 + 2/s} = \frac{1}{s + 2}$. Cascade with $G_1$: forward path $\frac{1}{(s + 1)(s + 2)}$. Outer loop:
+$$
+H = \frac{\frac{1}{(s + 1)(s + 2)}}{1 + \frac{1}{(s + 1)(s + 2)}} = \frac{1}{s^2 + 3s + 3}.
+$$
+The poles are $-\tfrac32 \pm j\tfrac{\sqrt3}{2}$: the outer loop turned two real poles into a lightly oscillatory pair. Always reduce from the innermost loop outward.
+</Solution>
+</WorkedExample>
+
+<WorkedExample title="Direct form II for a first-order filter">
+Realize $y[n] = \tfrac12y[n - 1] + x[n] + 2x[n - 1]$ with one delay and find its impulse response.
+
+<Solution>
+Let $w[n] = x[n] + \tfrac12w[n - 1]$ (the feedback part), then $y[n] = w[n] + 2w[n - 1]$ (the feedforward part). Both use the same delayed signal $w[n - 1]$, so one delay suffices. In operator form,
+$$
+\frac{Y}{X} = \frac{1 + 2R}{1 - \tfrac12R} = (1 + 2R)\left(1 + \tfrac12R + \tfrac14R^2 + \cdots\right),
+$$
+so $h[0] = 1$ and $h[n] = \left(\tfrac12\right)^n + 2\left(\tfrac12\right)^{n-1} = 5\left(\tfrac12\right)^n$ for $n \ge 1$.
+</Solution>
+</WorkedExample>
+
+<Callout kind="ee" title="Why an EE cares">
+- **Amplifier design.** Every op-amp circuit (non-inverting, inverting, integrator, active filter) is analyzed with Black's formula; negative feedback trades raw gain for precision, bandwidth and linearity.
+- **Control systems.** Motor speed, power-supply regulation and phase-locked loops are feedback loops whose closed-loop poles you place by choosing gains.
+- **DSP structures.** Direct form I and II, cascades of second-order sections, and parallel forms are different block diagrams for the same $H$; they differ in memory use and in sensitivity to coefficient rounding.
+</Callout>
+
+<Callout kind="warning">
+- Using $\frac{G}{1 - GH}$ for negative feedback: the sign at the summing junction decides the sign in the denominator.
+- Multiplying impulse responses in a cascade. In time it is $h_1 * h_2$; only transfer functions multiply.
+- Reducing an outer loop before the inner loop it contains.
+- Forgetting that feedback can destabilize: always check the closed-loop poles, not just the open-loop ones.
+- Assuming a nonlinear or time-varying block commutes in a cascade. Order is free only for LTI blocks.
+</Callout>
+
+<Callout kind="tip" title="Mason's rule for tangled diagrams">
+When loops overlap so that you cannot peel them off one at a time, Mason's gain formula gives the answer in one shot: $H = \frac{\sum_k P_k\Delta_k}{\Delta}$, where $\Delta = 1 - \sum(\text{loop gains}) + \sum(\text{products of non-touching pairs}) - \cdots$ and $\Delta_k$ is $\Delta$ with the loops touching forward path $P_k$ removed. For a single loop it reduces to Black's formula, with loop gain $-GH$ for negative feedback.
+</Callout>
+
+## Further reading
+
+- MIT OCW 6.003 Signals and Systems (Fall 2011), [chapter 3 notes on feedback, cyclic signal paths and modes](https://www.ocw.mit.edu/courses/6-003-signals-and-systems-fall-2011/237babee1df8de533301ee309158e022_MIT6_003F11_chap3.pdf).
+- MIT 6.01SC, [lecture 6 handout on feedback and system functions](https://www.ocw.mit.edu/courses/6-01sc-introduction-to-electrical-engineering-and-computer-science-i-spring-2011/45b4293fc23fa4731be9d0d59f4f212d_MIT6_01SCS11_lec06_handout.pdf).
+- Alan V. Oppenheim and Alan S. Willsky, *Signals and Systems*, 2nd ed., §2.4.3 (block diagram representations) and §9.8 (system function algebra and block diagrams).
+- Julius O. Smith III, *Introduction to Digital Filters*, [direct-form structures](https://ccrma.stanford.edu/~jos/filters/Direct_Form_II.html).

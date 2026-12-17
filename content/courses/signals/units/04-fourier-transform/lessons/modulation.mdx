@@ -1,9 +1,162 @@
 ---
 id: signals.modulation
 title: Amplitude modulation
-status: planned
+status: ready
 prerequisites:
   - signals.ft-properties
+  - signals.filters
   - precalc.product-to-sum
-estMinutes: 35
+estMinutes: 45
+description: Use the modulation property to move a message spectrum up to a carrier frequency and back, and analyse DSB-SC and conventional AM, synchronous and envelope detection, power efficiency and frequency-division multiplexing.
+flags: [important-ee]
+summary:
+  - label: Modulation property
+    tex: 'x(t)\cos\omega_c t \;\Longleftrightarrow\; \tfrac12\left[X(\omega - \omega_c) + X(\omega + \omega_c)\right]'
+  - label: DSB-SC and its demodulation
+    tex: 's = x\cos\omega_c t,\qquad 2s\cos\omega_c t = x + x\cos 2\omega_c t \xrightarrow{\text{LPF}} x'
+  - label: Conventional AM
+    tex: 's(t) = A\left[1 + \mu\,m(t)\right]\cos\omega_c t,\quad \lvert m\rvert \le 1,\quad 0 < \mu \le 1'
+  - label: Modulation index from the envelope
+    tex: '\mu = \frac{E_{\max} - E_{\min}}{E_{\max} + E_{\min}}'
+  - label: Tone AM power efficiency
+    tex: '\eta = \frac{P_{\text{sidebands}}}{P_{\text{total}}} = \frac{\mu^2}{2 + \mu^2} \le \frac13'
 ---
+
+## Why move a spectrum?
+
+Speech occupies roughly $300$ Hz to $3.4$ kHz, music up to $20$ kHz. Radiating those frequencies directly would need antennas kilometres long (an efficient antenna is a sizeable fraction of a wavelength, and $3$ kHz has a wavelength of $100$ km), and every station would sit on top of every other. **Modulation** fixes both: multiply the message by a high-frequency **carrier** and its spectrum moves up to the carrier frequency, where antennas are small and each station can have its own slot.
+
+All of it rests on one Fourier property.
+
+<Theorem name="Modulation (frequency shift) property">
+If $x(t) \leftrightarrow X(\omega)$, then
+$$
+x(t)e^{j\omega_c t} \leftrightarrow X(\omega - \omega_c), \qquad x(t)\cos\omega_c t \leftrightarrow \tfrac12\left[X(\omega - \omega_c) + X(\omega + \omega_c)\right],
+$$
+$$
+x(t)\sin\omega_c t \leftrightarrow \tfrac{1}{2j}\left[X(\omega - \omega_c) - X(\omega + \omega_c)\right].
+$$
+</Theorem>
+
+Proof of the first: $\int x(t)e^{j\omega_c t}e^{-j\omega t}\,dt = \int x(t)e^{-j(\omega - \omega_c)t}\,dt = X(\omega - \omega_c)$. The cosine version follows from $\cos\omega_c t = \frac12(e^{j\omega_c t} + e^{-j\omega_c t})$. It is the dual of the time-shift property: a shift in one domain is multiplication by a complex exponential in the other.
+
+So multiplying by a cosine makes **two half-height copies** of the message spectrum, centred at $\pm\omega_c$. If the message is band-limited to $\lvert\omega\rvert < W$ and $\omega_c > W$, the copies do not overlap, and the modulated signal occupies $\omega_c - W < \lvert\omega\rvert < \omega_c + W$: bandwidth $2W$. The part above $\omega_c$ is the **upper sideband**, the part below is the **lower sideband**.
+
+## Double-sideband suppressed-carrier (DSB-SC)
+
+<Definition term="DSB-SC modulation">
+The DSB-SC signal for message $x(t)$ and carrier frequency $\omega_c$ is $s(t) = x(t)\cos\omega_c t$. Its spectrum is $S(\omega) = \frac12\left[X(\omega - \omega_c) + X(\omega + \omega_c)\right]$; there is no impulse at $\pm\omega_c$, so no power is spent on a bare carrier.
+</Definition>
+
+To recover $x$, the receiver multiplies by the carrier again (**synchronous** or **coherent** detection):
+$$
+s(t)\cdot2\cos\omega_c t = 2x(t)\cos^2\omega_c t = x(t) + x(t)\cos 2\omega_c t .
+$$
+In the frequency domain, the second multiplication moves the copies at $\pm\omega_c$ to $0$ and $\pm2\omega_c$. A low-pass filter with cutoff between $W$ and $2\omega_c - W$ keeps $x(t)$ and discards the copy at $2\omega_c$.
+
+The catch is that the receiver's oscillator must match the transmitter's carrier. With a phase error $\phi$,
+$$
+2x\cos\omega_c t\cos(\omega_c t + \phi) = x\cos\phi + x\cos(2\omega_c t + \phi) \xrightarrow{\text{LPF}} x(t)\cos\phi ,
+$$
+so the output shrinks, and vanishes at $\phi = 90^\circ$. With a frequency error $\Delta$, the output becomes $x(t)\cos\Delta t$: the message beats slowly in and out. Real receivers lock their oscillator to the incoming signal with a phase-locked loop.
+
+## Conventional AM and the envelope detector
+
+Broadcast AM avoids the synchronisation problem by sending the carrier along with the sidebands.
+
+<Definition term="Conventional AM">
+With a message $m(t)$ normalised so $\lvert m\rvert \le 1$, the AM signal is
+$$
+s(t) = A\left[1 + \mu\,m(t)\right]\cos\omega_c t ,
+$$
+where $\mu$ is the **modulation index**. If $1 + \mu m(t) \ge 0$ (that is, $\mu \le 1$), the **envelope** of $s$ is exactly $A[1 + \mu m(t)]$, a shifted, scaled copy of the message.
+</Definition>
+
+An **envelope detector** (a diode followed by a parallel RC) follows the positive peaks of $s(t)$, so it recovers $A[1 + \mu m(t)]$ without any local oscillator; a series capacitor then removes the DC. Its time constant must be long compared with a carrier period and short compared with the message: $1/\omega_c \ll RC \ll 1/W$. If $\mu > 1$ (**overmodulation**), the envelope folds over at the zero crossings of $1 + \mu m$ and the detector output is distorted.
+
+For a single tone $m(t) = \cos\omega_m t$,
+$$
+s(t) = A\cos\omega_c t + \frac{A\mu}{2}\cos(\omega_c + \omega_m)t + \frac{A\mu}{2}\cos(\omega_c - \omega_m)t ,
+$$
+a carrier plus two side tones. Their powers are $\frac{A^2}{2}$ and $\frac{A^2\mu^2}{8}$ each, so only the fraction
+$$
+\eta = \frac{\mu^2/4}{1/2 + \mu^2/4} = \frac{\mu^2}{2 + \mu^2}
+$$
+of the transmitted power carries information: at most $\frac13$, at $\mu = 1$. Cheap receivers are bought with transmitter power.
+
+<KeyIdea>Multiplying by $\cos\omega_c t$ shifts a spectrum to $\pm\omega_c$. Multiplying by it again shifts it back to DC (and up to $\pm2\omega_c$), and a low-pass filter finishes the job. Every AM transmitter and receiver is a sequence of multiplications and filters.</KeyIdea>
+
+## Frequency-division multiplexing
+
+Because each modulated signal occupies only $\omega_c - W$ to $\omega_c + W$, many messages can share one medium by using different carriers spaced at least $2W$ apart (plus a guard band). A receiver picks one station with a band-pass filter, then demodulates. The AM broadcast band ($540$ to $1700$ kHz in the Americas) spaces carriers $10$ kHz apart, so each station's audio is limited to about $5$ kHz. **Single-sideband** (SSB) transmission sends only one sideband, halving the bandwidth to $W$, which is why it is used by amateur and long-distance HF radio.
+
+## Worked examples
+
+<WorkedExample title="Spectrum of a product of cosines">
+Find the frequencies and amplitudes present in $s(t) = \cos(100t)\cos(1000t)$, and sketch $S(\omega)$.
+
+<Solution>
+By the product-to-sum identity,
+$$
+s(t) = \tfrac12\cos 900t + \tfrac12\cos 1100t .
+$$
+The message line at $\omega = 100$ has moved to $1000 \pm 100$: a lower and an upper side frequency, and nothing at $1000$ itself (suppressed carrier). In the transform, $\cos 100t \leftrightarrow \pi[\delta(\omega - 100) + \delta(\omega + 100)]$, and the modulation property gives impulses of area $\frac\pi2$ at $\pm900$ and $\pm1100$.
+</Solution>
+</WorkedExample>
+
+<WorkedExample title="Transform of an RF pulse (applied)">
+A radar transmits the burst $s(t) = p(t)\cos\omega_c t$, where $p(t) = 1$ for $\lvert t\rvert < T$ and $0$ otherwise. Find $S(\omega)$ and the width of its main lobe.
+
+<Solution>
+The rectangle has $P(\omega) = \frac{2\sin\omega T}{\omega}$. Modulation shifts half-copies to $\pm\omega_c$:
+$$
+S(\omega) = \frac{\sin(\omega - \omega_c)T}{\omega - \omega_c} + \frac{\sin(\omega + \omega_c)T}{\omega + \omega_c} .
+$$
+Each main lobe runs between the first zeros $\omega_c \pm \pi/T$, a width of $2\pi/T$ rad/s. A shorter burst (better range resolution) needs proportionally more bandwidth.
+</Solution>
+</WorkedExample>
+
+<WorkedExample title="Phase error in a synchronous receiver">
+A DSB-SC signal $x(t)\cos\omega_c t$ is demodulated with $2\cos(\omega_c t + \phi)$ and a low-pass filter. For what phase error is the output $6$ dB below the correctly phased output?
+
+<Solution>
+The filtered output is $x(t)\cos\phi$. Six dB down is a factor of $\frac12$, so $\cos\phi = \frac12$ and $\phi = 60^\circ$. At $\phi = 90^\circ$ the output is zero: a sine carrier is orthogonal to a cosine carrier, which is exactly what quadrature modulation exploits (see the tip).
+</Solution>
+</WorkedExample>
+
+<WorkedExample title="Reading an AM signal on an oscilloscope (applied)">
+An AM signal's envelope swings between $E_{\max} = 15$ V and $E_{\min} = 5$ V for a single-tone message. Find $\mu$, the carrier amplitude, and the fraction of power in the sidebands.
+
+<Solution>
+The envelope is $A(1 + \mu\cos\omega_m t)$, so $E_{\max} = A(1 + \mu)$ and $E_{\min} = A(1 - \mu)$. Adding and subtracting:
+$$
+A = \frac{E_{\max} + E_{\min}}{2} = 10\ \text{V}, \qquad \mu = \frac{E_{\max} - E_{\min}}{E_{\max} + E_{\min}} = \frac{10}{20} = 0.5 .
+$$
+The efficiency is $\eta = \frac{0.25}{2.25} = \frac19 \approx 11\%$: almost nine-tenths of the power goes into the carrier.
+</Solution>
+</WorkedExample>
+
+<Callout kind="ee" title="Why an EE cares">
+- Radio, TV, Wi-Fi and cellular all modulate; AM is the simplest case and the template for the rest (QAM, OFDM).
+- The same mathematics appears inside instruments: lock-in amplifiers multiply by a reference and low-pass filter to pull a tiny signal out of noise.
+- Mixers in every superheterodyne receiver are multipliers; switching power converters and class-D amplifiers create modulation sidebands you must filter.
+</Callout>
+
+<Callout kind="warning">
+- Multiplying by $\cos\omega_c t$ halves each copy: the spectrum at $\pm\omega_c$ is $\frac12X$, not $X$. Forgetting the $\frac12$ is the most common error.
+- Modulation is not filtering: it is linear but **time-varying**, so it can create new frequencies, while an LTI system cannot.
+- An envelope detector only works for conventional AM with $\mu \le 1$. Applied to DSB-SC it returns $\lvert x(t)\rvert$, not $x(t)$.
+- The modulated bandwidth is $2W$ (both sidebands), not $W$.
+- Carrier and message frequencies in hertz and in rad/s differ by $2\pi$; keep one unit throughout.
+</Callout>
+
+<Callout kind="tip" title="Two messages in one band: quadrature carriers">
+Since $\cos\omega_c t$ and $\sin\omega_c t$ are orthogonal, you can send $s = x_1\cos\omega_c t + x_2\sin\omega_c t$ in the same band. Multiplying by $2\cos\omega_c t$ and low-pass filtering returns $x_1$; multiplying by $2\sin\omega_c t$ returns $x_2$. This is quadrature amplitude modulation (QAM), the basis of digital radio, cable modems and Wi-Fi, and it is also why a $90^\circ$ phase error in a DSB-SC receiver gives silence: it is listening to the other channel.
+</Callout>
+
+## Further reading
+
+- MIT OCW RES.6-007 *Signals and Systems* (Oppenheim), [Lecture 13: Continuous-time modulation](https://ocw.mit.edu/courses/res-6-007-signals-and-systems-spring-2011/resources/lecture-13-continuous-time-modulation/).
+- City University of Hong Kong, EE3008 [Lecture 3: amplitude modulation](https://www.ee.cityu.edu.hk/~lindai/3008_Lecture3_AM.pdf) (DSB-SC, AM, envelope detection, efficiency).
+- Ulaby and Yagle, *Signals and Systems: Theory and Applications*, Chapter 6, applications of the Fourier transform to communication systems (free online edition).
+- Oppenheim and Willsky, *Signals and Systems*, Chapter 8 (sinusoidal amplitude modulation, frequency-division multiplexing, single-sideband).

@@ -1,9 +1,157 @@
 ---
 id: signals.inverse-z-transform
 title: Inverse z-transforms
-status: planned
+status: ready
 prerequisites:
   - signals.z-transform
   - calc2.partial-fractions
-estMinutes: 35
+estMinutes: 40
+description: Recover a sequence from its z-transform and ROC by inspection, partial fractions of X(z)/z, long division and residues, including repeated and complex poles.
+flags: [important-ee]
+summary:
+  - label: Partial fractions of X(z)/z
+    tex: '\frac{X(z)}{z} = \sum_k\frac{A_k}{z - p_k}\ \Rightarrow\ X(z) = \sum_k\frac{A_kz}{z - p_k},\qquad A_k = \left[(z - p_k)\frac{X(z)}{z}\right]_{z = p_k}'
+  - label: Direction set by the ROC
+    tex: '\frac{z}{z - p} \leftrightarrow \begin{cases}p^nu[n], & \lvert z\rvert > \lvert p\rvert\\ -p^nu[-n - 1], & \lvert z\rvert < \lvert p\rvert\end{cases}'
+  - label: Repeated pole
+    tex: '\frac{pz}{(z - p)^2} \leftrightarrow np^nu[n],\qquad \frac{z^2}{(z - p)^2} \leftrightarrow (n + 1)p^nu[n]'
+  - label: Complex pair
+    tex: '\frac{Az}{z - p} + \frac{\bar Az}{z - \bar p} \leftrightarrow 2\lvert A\rvert r^n\cos(\Omega_0n + \angle A)u[n],\quad p = re^{j\Omega_0}'
+  - label: Inversion integral
+    tex: 'x[n] = \frac{1}{2\pi j}\oint_C X(z)z^{n - 1}\,dz = \sum_{\text{poles inside }C}\operatorname{Res}\left[X(z)z^{n - 1}\right]'
 ---
+
+## Reading a sequence off the z-plane
+
+The forward transform turned every geometric piece $p^n$ of a signal into a pole at $z = p$. Inverting is reading that dictionary backwards: **each pole is a mode** of the signal. Its radius says how fast the mode grows or decays ($\lvert p\rvert < 1$ decays), its angle says how fast it oscillates, and the ROC says whether the mode runs forward in time (right-sided) or backward (left-sided). The coefficient in front of each mode is a partial-fraction residue.
+
+Conventions in this course: $j = \sqrt{-1}$, $X(z) = \sum_n x[n]z^{-n}$, and on the unit circle $z = e^{j\Omega}$.
+
+Move the pole pair below and watch the impulse response $h[n]$ in the middle panel. (Set $\rho = 0$ to put both zeros at the origin, so $H(z) = Kz^2/\big((z - p)(z - \bar p)\big)$.) Radius near $1$: a long ring. Small radius: a quick decay. Angle $0$: no oscillation; angle near $\pi$: sign flips every sample.
+
+<ZPlaneExplorer r={0.85} theta={0.6} rz={0} thetaZ={0} />
+
+## The methods
+
+<Definition term="Inverse z-transform">
+Given $X(z)$ **and its ROC**, the inverse z-transform is the unique sequence $x[n]$ with $\sum_n x[n]z^{-n} = X(z)$ throughout the ROC. Formally,
+$$
+x[n] = \frac{1}{2\pi j}\oint_C X(z)z^{n - 1}\,dz,
+$$
+where $C$ is a counterclockwise circle inside the ROC.
+</Definition>
+
+In practice nobody evaluates the contour integral directly. There are four working methods:
+
+1. **Inspection.** Match the table: $\frac{z}{z - a} \to a^nu[n]$ (for $\lvert z\rvert > \lvert a\rvert$), $z^{-k} \to \delta[n - k]$, and use the shift property: $\frac{1}{z - a} = z^{-1}\frac{z}{z - a} \to a^{n - 1}u[n - 1]$.
+2. **Partial fractions on $X(z)/z$.** Every table entry has a factor $z$ on top. So expand $X(z)/z$ (not $X(z)$) in partial fractions, then multiply back by $z$: each term becomes $\frac{A_kz}{z - p_k}$, a pure table entry.
+3. **Power series (long division).** Expand $X(z)$ in powers of $z^{-1}$ (right-sided) or of $z$ (left-sided); the coefficients are the samples. Best for the first few samples or for checking.
+4. **Residues.** $x[n] = \sum \operatorname{Res}\left[X(z)z^{n - 1}\right]$ over the poles inside $C$ (for $n \ge 0$ and right-sided signals, all poles). It is the theory behind the other methods, and quick for a single high-order pole.
+
+<Theorem name="Partial-fraction inversion">
+Suppose $X(z)/z$ is a proper rational function with simple poles $p_1, \dots, p_N$ (one may be $0$), so
+$$
+\frac{X(z)}{z} = \sum_{k=1}^N\frac{A_k}{z - p_k},\qquad A_k = \left[(z - p_k)\frac{X(z)}{z}\right]_{z = p_k}.
+$$
+Then $X(z) = \sum_k A_k\frac{z}{z - p_k}$, and each term inverts to $A_kp_k^nu[n]$ if the ROC lies outside $\lvert p_k\rvert$, or to $-A_kp_k^nu[-n - 1]$ if it lies inside $\lvert p_k\rvert$. A pole at $p = 0$ gives $A\,\delta[n]$.
+</Theorem>
+
+**Repeated poles.** A double pole needs the terms $\frac{A}{z - p} + \frac{B}{(z - p)^2}$ in $X(z)/z$, and the table pair $\frac{pz}{(z - p)^2} \leftrightarrow np^nu[n]$, so $\frac{Bz}{(z - p)^2} \leftrightarrow \frac{B}{p}np^nu[n] = Bnp^{n - 1}u[n]$.
+
+**Complex poles.** For a real sequence the residues at $p$ and $\bar p$ are conjugates, $A$ and $\bar A$. The two modes add to a real damped sinusoid:
+$$
+Ap^n + \bar A\bar p^n = 2\operatorname{Re}\left(Ap^n\right) = 2\lvert A\rvert r^n\cos(\Omega_0n + \angle A),\qquad p = re^{j\Omega_0}.
+$$
+Compute one residue, then write down the cosine. No need to carry both.
+
+<KeyIdea>Poles give the shapes (which geometric modes); the residues give the amounts; the ROC gives the direction in time. All three are needed for a unique answer.</KeyIdea>
+
+## Worked examples
+
+<WorkedExample title="Two real poles, right-sided">
+Find $x[n]$ for $X(z) = \dfrac{z}{(z - 1)(z - 0.5)}$, $\lvert z\rvert > 1$.
+
+<Solution>
+Divide by $z$ and use the cover-up rule:
+$$
+\frac{X(z)}{z} = \frac{1}{(z - 1)(z - 0.5)} = \frac{A}{z - 1} + \frac{B}{z - 0.5},\quad A = \frac{1}{1 - 0.5} = 2,\quad B = \frac{1}{0.5 - 1} = -2.
+$$
+So $X(z) = \dfrac{2z}{z - 1} - \dfrac{2z}{z - 0.5}$. The ROC is outside both poles, so both terms are right-sided:
+$$
+x[n] = \left(2 - 2(0.5)^n\right)u[n].
+$$
+Check: $x[0] = 0$, and $X(z) \to 0$ as $z \to \infty$, as the initial-value theorem requires. Also, $X(z) = z^{-1}\cdot\frac{z^2}{(z - 1)(z - 0.5)}$ has a factor $z^{-1}$, a one-sample delay, which is why $x[0] = 0$.
+</Solution>
+</WorkedExample>
+
+<WorkedExample title="The savings account, solved">
+In the z-transform lesson, monthly deposits of $100$ dollars at $0.5\%$ per month gave $B(z) = \dfrac{100z^2}{(z - 1)(z - 1.005)}$, $\lvert z\rvert > 1.005$. Find the balance $b[n]$.
+
+<Solution>
+$$
+\frac{B(z)}{z} = \frac{100z}{(z - 1)(z - 1.005)},\qquad A_1 = \frac{100\cdot 1}{1 - 1.005} = -20000,\qquad A_2 = \frac{100\cdot1.005}{1.005 - 1} = 20100.
+$$
+So $b[n] = 20100(1.005)^n - 20000$ dollars for $n \ge 0$. Check: $b[0] = 100$ (the first deposit), $b[1] = 20200.5 - 20000 = 200.5 = 1.005\cdot100 + 100$. This is the textbook annuity formula, $b[n] = 100\,\dfrac{(1.005)^{n + 1} - 1}{0.005}$, derived without any algebra of sums: the pole at $1$ is the deposits, the pole at $1.005$ the compounding.
+</Solution>
+</WorkedExample>
+
+<WorkedExample title="Same poles, ring ROC">
+Find $x[n]$ for $X(z) = \dfrac{z}{(z - 0.5)(z - 2)}$ with ROC $0.5 < \lvert z\rvert < 2$.
+
+<Solution>
+$$
+\frac{X(z)}{z} = \frac{1}{(z - 0.5)(z - 2)} = \frac{-2/3}{z - 0.5} + \frac{2/3}{z - 2}.
+$$
+The ROC lies **outside** $0.5$, so that pole gives a right-sided term; it lies **inside** $2$, so that pole gives a left-sided term:
+$$
+x[n] = -\tfrac23(0.5)^nu[n] - \tfrac23\,2^nu[-n - 1].
+$$
+Both pieces decay away from $n = 0$, so the sequence is absolutely summable, consistent with the unit circle lying in the ROC. With ROC $\lvert z\rvert > 2$ the same $X(z)$ would give the unbounded $\tfrac23\left(2^n - (0.5)^n\right)u[n]$.
+</Solution>
+</WorkedExample>
+
+<WorkedExample title="Complex poles: a damped oscillation">
+Find $x[n]$ for $X(z) = \dfrac{z}{z^2 - z + 0.5}$, $\lvert z\rvert > 1/\sqrt2$.
+
+<Solution>
+The poles are $p, \bar p = 0.5 \pm 0.5j = \tfrac{1}{\sqrt2}e^{\pm j\pi/4}$. With $X(z)/z = \frac{1}{(z - p)(z - \bar p)}$, the residue at $p$ is
+$$
+A = \frac{1}{p - \bar p} = \frac{1}{j} = -j = e^{-j\pi/2}.
+$$
+Then $x[n] = 2\lvert A\rvert r^n\cos(\Omega_0n + \angle A) = 2\left(\tfrac{1}{\sqrt2}\right)^n\cos\left(\tfrac{\pi n}{4} - \tfrac\pi2\right) = 2\left(\tfrac{1}{\sqrt2}\right)^n\sin\tfrac{\pi n}{4}$ for $n \ge 0$.
+
+Check by long division: $X(z) = \dfrac{z^{-1}}{1 - z^{-1} + 0.5z^{-2}}$ means $x[n] = x[n - 1] - 0.5x[n - 2] + \delta[n - 1]$, so $x = 0, 1, 1, 0.5, 0, \dots$; the formula gives $0,\ 1,\ 1,\ 0.5,\ 0$. The pole angle $\pi/4$ is the oscillation: eight samples per cycle.
+</Solution>
+</WorkedExample>
+
+<WorkedExample title="Long division for the first samples">
+Find the first four samples of the causal $x[n]$ with $X(z) = \dfrac{1 + 2z^{-1}}{1 - 0.5z^{-1}}$.
+
+<Solution>
+Divide $1 + 2z^{-1}$ by $1 - 0.5z^{-1}$ in increasing powers of $z^{-1}$: the quotient is $1 + 2.5z^{-1} + 1.25z^{-2} + 0.625z^{-3} + \cdots$, so $x[0..3] = 1,\ 2.5,\ 1.25,\ 0.625$. In closed form, $\frac{1}{1 - 0.5z^{-1}} \to (0.5)^n$ and $\frac{2z^{-1}}{1 - 0.5z^{-1}} \to 2(0.5)^{n - 1}u[n - 1]$, so $x[n] = 5(0.5)^n - 4\delta[n]$. The $\delta$ appears because the numerator and denominator have equal degree in $z^{-1}$.
+</Solution>
+</WorkedExample>
+
+<Callout kind="ee" title="Why an EE cares">
+- The inverse transform is how you get a digital filter's **impulse response** and **step response** from its transfer function: ringing, overshoot and settling time are all read from the poles and residues.
+- A DSP or control engineer's rule of thumb for a pole $p = re^{j\Omega_0}$: the mode decays to $1/e$ in about $1/(1 - r)$ samples and oscillates with period $2\pi/\Omega_0$ samples. A pole at $r = 0.99$ rings for about $100$ samples.
+- Long division is exactly what a filter does in real time: running the difference equation sample by sample is a power-series expansion of $H(z)$.
+</Callout>
+
+<Callout kind="warning">
+- Expand $X(z)/z$, not $X(z)$. Expanding $X(z)$ directly gives terms $\frac{A}{z - p}$, which invert to **delayed** sequences $Ap^{n - 1}u[n - 1]$; correct but easy to botch.
+- Do not ignore the ROC. The same $X(z)$ with a different ROC is a different signal; a pole inside the ROC boundary gives a right-sided term, outside it a left-sided one.
+- If $X(z)/z$ is improper, divide first (or note that a constant term in $X(z)$ is a $\delta[n]$).
+- For complex poles, $2\lvert A\rvert$ (not $\lvert A\rvert$) multiplies the cosine: two conjugate terms add.
+</Callout>
+
+<Callout kind="tip" title="Count samples before you count poles">
+Before any algebra, find $x[0] = \lim_{z\to\infty}X(z)$ and, by one step of long division, $x[1]$. Two samples catch almost every sign error or misplaced residue in a partial-fraction answer, and they cost ten seconds. SciPy's `scipy.signal.residuez` does the expansion in powers of $z^{-1}$, which is the same as the $X(z)/z$ method.
+</Callout>
+
+## Further reading
+
+- MIT OCW RES.6-008, [*Digital Signal Processing*, lecture 7: the inverse z-transform](https://ocw.mit.edu/courses/res-6-008-digital-signal-processing-spring-2011/) (Oppenheim).
+- University of Utah ECE 3510, [Inverse z-transform examples](https://my.ece.utah.edu/~ece3510/Notes_inverse_z_transforms_ex_S23.pdf) (partial fractions of $X(z)/z$, worked in detail).
+- University of Victoria ELEC 310, [The inverse z-transform](https://ece.uvic.ca/~aalbu/elec310_2010/L20.%20The%20inverse%20Z-Transform.pdf) (inspection, partial fractions, power series).
+- A. V. Oppenheim and A. S. Willsky, *Signals and Systems*, 2nd ed., sec. 10.3.

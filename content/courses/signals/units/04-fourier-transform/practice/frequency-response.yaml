@@ -1,0 +1,467 @@
+topic: signals.frequency-response
+problems:
+  - id: signals.frequency-response.p01
+    difficulty: 1
+    statement: 'A system has impulse response $h(t) = 5e^{-3t}u(t)$. Find its frequency response $H(j\omega)$ and its DC gain.'
+    hints:
+      - >-
+        The frequency response is the Fourier transform of $h$.
+      - >-
+        $e^{-at}u(t) \leftrightarrow \frac{1}{a + j\omega}$; the DC gain is $H(j0)$.
+    steps:
+      - math: 'H(j\omega) = 5\int_0^\infty e^{-3t}e^{-j\omega t}\,dt = 5\left[\frac{-e^{-(3 + j\omega)t}}{3 + j\omega}\right]_0^\infty = \frac{5}{3 + j\omega}'
+        why: >-
+          Combine the exponents into $e^{-(3 + j\omega)t}$. The upper limit vanishes because $\operatorname{Re}(3 + j\omega) = 3 > 0$.
+        check:
+          type: fourier-transform
+          t: t
+          w: w
+          x: '5*exp(-3*t)'
+          X: '5/(3 + I*w)'
+          lower: 0
+      - math: 'H(j0) = \frac53'
+        why: The DC gain is the area under $h$, $\int_0^\infty 5e^{-3t}\,dt = \frac53$, as it must be.
+        check:
+          type: value
+          expr: 'Integral(5*exp(-3*t), (t, 0, oo))'
+          value: '5/3'
+    answer: '$H(j\omega) = \dfrac{5}{3 + j\omega}$, DC gain $\dfrac53$'
+    commonMistakes:
+      - >-
+        Writing $\frac{5}{3 - j\omega}$: the kernel is $e^{-j\omega t}$, so the sign of $j\omega$ in the denominator is $+$.
+      - >-
+        Taking the DC gain to be $5$ (the value of $h(0)$) instead of the area under $h$.
+    verify:
+      type: fourier-transform
+      t: t
+      w: w
+      x: '5*exp(-3*t)'
+      X: '5/(3 + I*w)'
+      lower: 0
+
+  - id: signals.frequency-response.p02
+    difficulty: 1
+    statement: 'Find the frequency response of the system described by $y^{\prime} + 4y = 2x^{\prime} + x$.'
+    hints:
+      - >-
+        Take the Fourier transform of both sides; each derivative becomes a factor $j\omega$.
+      - >-
+        $(j\omega + 4)Y = (2j\omega + 1)X$, then $H = Y/X$.
+    steps:
+      - math: 'j\omega Y + 4Y = 2j\omega X + X'
+        why: The differentiation property, $x^{\prime} \leftrightarrow j\omega X$, applied term by term.
+      - math: 'H(j\omega) = \frac{Y}{X} = \frac{1 + 2j\omega}{4 + j\omega}'
+        why: Factor and divide. Equivalently, $H(s) = \frac{2s + 1}{s + 4}$ with $s = j\omega$; the pole at $-4$ is stable, so this is legitimate.
+        check:
+          type: equal
+          lhs: '(2*(I*w) + 1)/((I*w) + 4)'
+          rhs: '(1 + 2*I*w)/(4 + I*w)'
+          vars: [w]
+      - math: 'H(j0) = \tfrac14,\qquad H(j\omega) \to 2\ \text{as}\ \omega \to \infty'
+        why: >-
+          Sanity check at the extremes. At DC only the undifferentiated terms survive ($4y = x$); at very high frequency the derivatives dominate ($y^{\prime} \approx 2x^{\prime}$).
+        check:
+          type: limit
+          var: w
+          expr: '(1 + 2*I*w)/(4 + I*w)'
+          to: oo
+          value: 2
+    answer: '$H(j\omega) = \dfrac{1 + 2j\omega}{4 + j\omega}$'
+    commonMistakes:
+      - >-
+        Turning $2x^{\prime}$ into $2\omega X$ and forgetting the $j$.
+      - >-
+        Inverting the ratio: $H$ is output over input, so the $y$ side goes in the denominator.
+    verify:
+      type: equal
+      lhs: '(2*(I*w) + 1)/((I*w) + 4)'
+      rhs: '(1 + 2*I*w)/(4 + I*w)'
+      vars: [w]
+
+  - id: signals.frequency-response.p03
+    difficulty: 1
+    statement: 'For $H(j\omega) = \dfrac{1}{1 + j\omega}$, find the gain $\lvert H\rvert$ and the phase $\angle H$ at $\omega = 2$ rad/s.'
+    hints:
+      - >-
+        The magnitude of a quotient is the quotient of magnitudes; the angle of a quotient is the difference of angles.
+      - >-
+        $\lvert 1 + 2j\rvert = \sqrt5$ and $\angle(1 + 2j) = \arctan 2$.
+    steps:
+      - math: 'H(j2) = \frac{1}{1 + 2j}'
+        why: Substitute $\omega = 2$.
+      - math: '\lvert H(j2)\rvert = \frac{1}{\sqrt{1 + 4}} = \frac{1}{\sqrt5} \approx 0.447'
+        why: The numerator has magnitude $1$.
+        check:
+          type: value
+          expr: 'Abs(1/(1 + 2*I))'
+          value: '1/sqrt(5)'
+      - math: '\angle H(j2) = 0 - \arctan 2 \approx -1.107\ \text{rad} \approx -63.4^\circ'
+        why: >-
+          The denominator lies in the first quadrant, so its angle is $\arctan 2$, and dividing subtracts it.
+        check:
+          type: value
+          expr: '-I*log((1/(1 + 2*I))/Abs(1/(1 + 2*I)))'
+          value: '-atan(2)'
+    answer: '$\lvert H(j2)\rvert = \dfrac{1}{\sqrt5}$, $\angle H(j2) = -\arctan 2 \approx -63.4^\circ$'
+    commonMistakes:
+      - >-
+        Computing $\frac{1}{1 + 2} = \frac13$ by adding real and imaginary parts.
+      - >-
+        Getting the sign of the phase wrong; a pole-type factor in the denominator always contributes negative phase for $\omega > 0$.
+    verify:
+      type: multi
+      parts:
+        - type: value
+          expr: 'Abs(1/(1 + 2*I))'
+          value: '1/sqrt(5)'
+        - type: value
+          expr: '-I*log((1/(1 + 2*I))/Abs(1/(1 + 2*I)))'
+          value: '-atan(2)'
+
+  - id: signals.frequency-response.p04
+    difficulty: 2
+    statement: 'Find the steady-state output of $y^{\prime} + 2y = x$ when $x(t) = \cos 2t$.'
+    hints:
+      - >-
+        Find $H(j\omega)$ from the equation, then evaluate it at $\omega = 2$.
+      - >-
+        $H(j\omega) = \frac{1}{2 + j\omega}$, so $H(j2) = \frac{1}{2 + 2j}$.
+    steps:
+      - math: 'H(j\omega) = \frac{1}{2 + j\omega}'
+        why: Transform both sides, $(j\omega + 2)Y = X$.
+      - math: 'H(j2) = \frac{1}{2 + 2j},\qquad \lvert H\rvert = \frac{1}{2\sqrt2},\qquad \angle H = -\frac{\pi}{4}'
+        why: $\lvert 2 + 2j\rvert = 2\sqrt2$ and its angle is $\arctan 1 = \frac\pi4$.
+        check:
+          type: value
+          expr: 'Abs(1/(2 + 2*I))'
+          value: '1/(2*sqrt(2))'
+      - math: 'y_{ss}(t) = \frac{1}{2\sqrt2}\cos\left(2t - \frac\pi4\right)'
+        why: Sinusoid in, sinusoid out, scaled by the gain and shifted by the phase at the driving frequency.
+        expr: 'cos(2*t - pi/4)/(2*sqrt(2))'
+    answer: '$y_{ss}(t) = \dfrac{1}{2\sqrt2}\cos\left(2t - \dfrac\pi4\right)$'
+    commonMistakes:
+      - >-
+        Using $H(j0) = \frac12$ (the DC gain) instead of the gain at $\omega = 2$.
+      - >-
+        Adding the phase as $+\frac\pi4$.
+    verify:
+      type: ode
+      var: t
+      func: y
+      ode: "y' + 2*y = cos(2*t)"
+      solution: 'cos(2*t - pi/4)/(2*sqrt(2))'
+
+  - id: signals.frequency-response.p05
+    difficulty: 2
+    statement: 'An RC low-pass filter ($R = 1\ \text{k}\Omega$, $C = 1\ \mu\text{F}$, output across $C$) is driven by $v_{in}(t) = 5\cos(1000t)$ V. Find the steady-state output voltage $v_o(t)$.'
+    hints:
+      - >-
+        Voltage divider with impedances: $H(j\omega) = \frac{1}{1 + j\omega RC}$.
+      - >-
+        $RC = 10^{-3}$ s, so at $\omega = 1000$ you are exactly at the corner, $H = \frac{1}{1 + j}$.
+    steps:
+      - math: 'H(j\omega) = \frac{1/(j\omega C)}{R + 1/(j\omega C)} = \frac{1}{1 + j\omega RC},\qquad RC = 10^{3}\cdot10^{-6} = 10^{-3}\ \text{s}'
+        why: Impedance voltage divider; multiply top and bottom by $j\omega C$.
+      - math: 'H(j1000) = \frac{1}{1 + j} = \frac{1}{\sqrt2}e^{-j\pi/4}'
+        why: $\omega RC = 1$. This is the half-power (3 dB) point.
+        check:
+          type: value
+          expr: '-I*log((1/(1 + I))/Abs(1/(1 + I)))'
+          value: '-pi/4'
+      - math: 'v_o(t) = \frac{5}{\sqrt2}\cos\left(1000t - \frac\pi4\right) \approx 3.54\cos(1000t - 45^\circ)\ \text{V}'
+        why: Scale the amplitude by $\frac{1}{\sqrt2}$ and lag by $45^\circ$.
+        expr: '5/sqrt(2)*cos(1000*t - pi/4)'
+    answer: '$v_o(t) = \dfrac{5}{\sqrt2}\cos\left(1000t - \dfrac\pi4\right)$ V'
+    commonMistakes:
+      - >-
+        Using $\omega = 1000$ in hertz: $\cos(1000t)$ already has $\omega = 1000$ rad/s.
+      - >-
+        Forgetting that the capacitor voltage lags the source.
+    verify:
+      type: ode
+      var: t
+      func: v
+      ode: "v' + 1000*v = 5000*cos(1000*t)"
+      solution: '5/sqrt(2)*cos(1000*t - pi/4)'
+
+  - id: signals.frequency-response.p06
+    difficulty: 2
+    statement: 'A system has $H(j\omega) = \dfrac{3 + j\omega}{(1 + j\omega)(2 + j\omega)}$. Find its impulse response $h(t)$.'
+    hints:
+      - >-
+        Treat $j\omega$ as one variable and use partial fractions.
+      - >-
+        $\frac{3 + v}{(1 + v)(2 + v)} = \frac{A}{1 + v} + \frac{B}{2 + v}$; cover up to get $A$ and $B$.
+    steps:
+      - math: 'A = \frac{3 - 1}{2 - 1} = 2,\qquad B = \frac{3 - 2}{1 - 2} = -1'
+        why: >-
+          Cover-up method with $v = j\omega$: set $v = -1$ for $A$ and $v = -2$ for $B$.
+        check:
+          type: partial-fractions
+          var: v
+          expr: '(3 + v)/((1 + v)*(2 + v))'
+          answer: '2/(1 + v) - 1/(2 + v)'
+      - math: 'H(j\omega) = \frac{2}{1 + j\omega} - \frac{1}{2 + j\omega}'
+        why: Each term is now the transform of a decaying exponential.
+      - math: 'h(t) = \left(2e^{-t} - e^{-2t}\right)u(t)'
+        why: Invert term by term with $e^{-at}u(t) \leftrightarrow \frac{1}{a + j\omega}$.
+        check:
+          type: fourier-transform
+          t: t
+          w: w
+          x: '2*exp(-t) - exp(-2*t)'
+          X: '(3 + I*w)/((1 + I*w)*(2 + I*w))'
+          lower: 0
+    answer: '$h(t) = \left(2e^{-t} - e^{-2t}\right)u(t)$'
+    commonMistakes:
+      - >-
+        Getting the sign of $B$ wrong: at $v = -2$ the factor $1 + v$ is $-1$.
+      - >-
+        Leaving out $u(t)$; without it the exponentials blow up for $t < 0$ and have no Fourier transform.
+    verify:
+      type: fourier-transform
+      t: t
+      w: w
+      x: '2*exp(-t) - exp(-2*t)'
+      X: '(3 + I*w)/((1 + I*w)*(2 + I*w))'
+      lower: 0
+
+  - id: signals.frequency-response.p07
+    difficulty: 2
+    statement: 'A room adds a single echo: $y(t) = x(t) + \tfrac12 x(t - 1)$ ($t$ in ms). Find $H(j\omega)$, show that $\lvert H(j\omega)\rvert^2 = \tfrac54 + \cos\omega$, and find the largest and smallest gains.'
+    hints:
+      - >-
+        Transform term by term with the time-shift property.
+      - >-
+        $H = 1 + \frac12 e^{-j\omega}$. Multiply $H$ by its conjugate.
+    steps:
+      - math: 'H(j\omega) = 1 + \tfrac12 e^{-j\omega}'
+        why: $x(t - 1) \leftrightarrow e^{-j\omega}X(\omega)$; equivalently $h(t) = \delta(t) + \frac12\delta(t - 1)$.
+      - math: '\lvert H\rvert^2 = \left(1 + \tfrac12 e^{-j\omega}\right)\left(1 + \tfrac12 e^{j\omega}\right) = 1 + \tfrac14 + \tfrac12\left(e^{j\omega} + e^{-j\omega}\right) = \tfrac54 + \cos\omega'
+        why: $\lvert z\rvert^2 = z\bar z$, and $e^{j\omega} + e^{-j\omega} = 2\cos\omega$.
+        check:
+          type: equal
+          lhs: 'Abs(1 + exp(-I*w)/2)**2'
+          rhs: '5/4 + cos(w)'
+          vars: [w]
+      - math: '\lvert H\rvert_{\max} = \sqrt{\tfrac94} = \tfrac32\ (\omega = 0, 2\pi, \dots),\qquad \lvert H\rvert_{\min} = \sqrt{\tfrac14} = \tfrac12\ (\omega = \pi, 3\pi, \dots)'
+        why: >-
+          $\cos\omega$ swings between $1$ and $-1$. The echo adds in phase at some frequencies and cancels at others: a comb filter.
+        check:
+          type: value
+          expr: 'Abs(1 + exp(-I*pi)/2)'
+          value: '1/2'
+    answer: '$H(j\omega) = 1 + \tfrac12 e^{-j\omega}$; $\lvert H\rvert$ ranges from $\tfrac12$ (at $\omega = \pi, 3\pi, \dots$ krad/s) to $\tfrac32$ (at $\omega = 0, 2\pi, \dots$)'
+    commonMistakes:
+      - >-
+        Writing $\lvert H\rvert = 1 + \frac12 = \frac32$ for all $\omega$: magnitudes of complex numbers do not add.
+      - >-
+        Using $e^{+j\omega}$ for a delay.
+    verify:
+      type: multi
+      parts:
+        - type: equal
+          lhs: 'Abs(1 + exp(-I*w)/2)**2'
+          rhs: '5/4 + cos(w)'
+          vars: [w]
+        - type: value
+          expr: 'Abs(1 + exp(-I*0)/2)'
+          value: '3/2'
+        - type: value
+          expr: 'Abs(1 + exp(-I*pi)/2)'
+          value: '1/2'
+
+  - id: signals.frequency-response.p08
+    difficulty: 2
+    statement: 'Find the group delay $\tau_g(\omega)$ of $H(j\omega) = \dfrac{1}{1 + j\omega/5}$ and evaluate it at $\omega = 0$ and $\omega = 5$.'
+    hints:
+      - >-
+        $\tau_g = -\frac{d}{d\omega}\angle H$.
+      - >-
+        $\angle H = -\arctan(\omega/5)$.
+    steps:
+      - math: '\angle H(j\omega) = -\arctan\frac{\omega}{5}'
+        why: The denominator $1 + j\omega/5$ has positive real part, so its angle is the plain arctangent.
+      - math: '\tau_g(\omega) = \frac{d}{d\omega}\arctan\frac\omega5 = \frac{1/5}{1 + \omega^2/25} = \frac{5}{25 + \omega^2}'
+        why: Chain rule on the arctangent.
+        expr: '5/(25 + w**2)'
+      - math: '\tau_g(0) = \tfrac15,\qquad \tau_g(5) = \tfrac{1}{10}'
+        why: >-
+          At low frequency the delay is the time constant $T = \frac15$; at the corner it has halved. Unequal delays across frequency are phase distortion.
+        check:
+          type: value
+          expr: '5/(25 + 25)'
+          value: '1/10'
+    answer: '$\tau_g(\omega) = \dfrac{5}{25 + \omega^2}$; $\tau_g(0) = \tfrac15$, $\tau_g(5) = \tfrac1{10}$'
+    commonMistakes:
+      - >-
+        Computing the phase delay $-\angle H/\omega$ instead of the derivative.
+      - >-
+        Dropping the inner factor $\frac15$ from the chain rule.
+    verify:
+      type: derivative
+      var: w
+      f: 'atan(w/5)'
+      answer: '5/(25 + w**2)'
+
+  - id: signals.frequency-response.p09
+    difficulty: 3
+    statement: 'A mass-spring-damper obeys $y^{\prime\prime} + 2y^{\prime} + 5y = f(t)$ with forcing $f(t) = 10\cos 2t$. Find the frequency response and the steady-state displacement.'
+    hints:
+      - >-
+        $H(j\omega) = \frac{1}{5 - \omega^2 + 2j\omega}$.
+      - >-
+        At $\omega = 2$: $H = \frac{1}{1 + 4j}$. Find its magnitude and angle.
+    steps:
+      - math: 'H(j\omega) = \frac{1}{(j\omega)^2 + 2j\omega + 5} = \frac{1}{5 - \omega^2 + 2j\omega}'
+        why: Transform both sides; $(j\omega)^2 = -\omega^2$.
+        check:
+          type: equal
+          lhs: '1/((I*w)**2 + 2*I*w + 5)'
+          rhs: '1/(5 - w**2 + 2*I*w)'
+          vars: [w]
+      - math: 'H(j2) = \frac{1}{1 + 4j},\qquad \lvert H\rvert = \frac{1}{\sqrt{17}},\qquad \angle H = -\arctan4'
+        why: The denominator $1 + 4j$ is in the first quadrant (we are below the natural frequency $\sqrt5$), so the plain arctangent is right.
+        check:
+          type: value
+          expr: '-I*log((1/(1 + 4*I))/Abs(1/(1 + 4*I)))'
+          value: '-atan(4)'
+      - math: 'y_{ss}(t) = \frac{10}{\sqrt{17}}\cos(2t - \arctan 4) \approx 2.43\cos(2t - 1.326)'
+        why: Scale the forcing amplitude $10$ by the gain and shift by the phase.
+        expr: '10/sqrt(17)*cos(2*t - atan(4))'
+    answer: '$y_{ss}(t) = \dfrac{10}{\sqrt{17}}\cos(2t - \arctan 4)$'
+    commonMistakes:
+      - >-
+        Writing $(j\omega)^2 = \omega^2$; it is $-\omega^2$.
+      - >-
+        Forgetting to multiply by the forcing amplitude $10$.
+    verify:
+      type: ode
+      var: t
+      func: y
+      ode: "y'' + 2*y' + 5*y = 10*cos(2*t)"
+      solution: '10/sqrt(17)*cos(2*t - atan(4))'
+
+  - id: signals.frequency-response.p10
+    difficulty: 3
+    statement: 'The input $x(t) = e^{-t}u(t)$ drives a system with $h(t) = e^{-2t}u(t)$. Find $Y(\omega)$ and use it to find $y(t)$. Confirm with the convolution integral.'
+    hints:
+      - >-
+        $Y = HX$ with $H = \frac{1}{2 + j\omega}$ and $X = \frac{1}{1 + j\omega}$.
+      - >-
+        Split $\frac{1}{(1 + j\omega)(2 + j\omega)}$ into partial fractions.
+    steps:
+      - math: 'Y(\omega) = \frac{1}{(1 + j\omega)(2 + j\omega)}'
+        why: Convolution in time is multiplication in frequency.
+      - math: 'Y(\omega) = \frac{1}{1 + j\omega} - \frac{1}{2 + j\omega}'
+        why: >-
+          Cover-up with $v = j\omega$: at $v = -1$ the coefficient is $1$, at $v = -2$ it is $-1$.
+        check:
+          type: partial-fractions
+          var: v
+          expr: '1/((1 + v)*(2 + v))'
+          answer: '1/(1 + v) - 1/(2 + v)'
+      - math: 'y(t) = \left(e^{-t} - e^{-2t}\right)u(t)'
+        why: Invert each term.
+        expr: 'exp(-t) - exp(-2*t)'
+      - math: '\int_0^t e^{-\tau}e^{-2(t - \tau)}\,d\tau = e^{-2t}\left(e^{t} - 1\right) = e^{-t} - e^{-2t}'
+        why: The time-domain check gives the same answer.
+        expr: 'exp(-2*t)*(exp(t) - 1)'
+    answer: '$Y(\omega) = \dfrac{1}{(1 + j\omega)(2 + j\omega)}$, $y(t) = \left(e^{-t} - e^{-2t}\right)u(t)$'
+    commonMistakes:
+      - >-
+        Multiplying in time ($x h = e^{-3t}u(t)$) instead of in frequency.
+      - >-
+        Leaving the answer as a product of transforms without inverting.
+    verify:
+      type: convolution
+      var: t
+      f: 'exp(-t)'
+      g: 'exp(-2*t)'
+      answer: 'exp(-t) - exp(-2*t)'
+
+  - id: signals.frequency-response.p11
+    difficulty: 3
+    statement: 'A series RLC circuit with $L = 1$ H, $C = 1$ F and $R = 0.5\ \Omega$ (output: the capacitor voltage $y$) obeys $y^{\prime\prime} + 0.5y^{\prime} + y = x$. It is driven at its natural frequency by $x(t) = \cos t$. Find the gain and phase at $\omega = 1$ and the steady-state output.'
+    hints:
+      - >-
+        $H(j\omega) = \frac{1}{1 - \omega^2 + 0.5j\omega}$; what happens to the real part at $\omega = 1$?
+      - >-
+        At $\omega = 1$ the denominator is purely imaginary: $H = \frac{1}{0.5j} = -2j$.
+    steps:
+      - math: 'H(j\omega) = \frac{1}{1 - \omega^2 + 0.5j\omega}'
+        why: >-
+          From the equation (or from the divider $\frac{1/(j\omega C)}{R + j\omega L + 1/(j\omega C)}$).
+      - math: 'H(j1) = \frac{1}{0.5j} = -2j = 2e^{-j\pi/2}'
+        why: At the natural frequency the inductor and capacitor reactances cancel, leaving only the damping term.
+        check:
+          type: value
+          expr: '1/(1 - 1 + I/2)'
+          value: '-2*I'
+      - math: 'y_{ss}(t) = 2\cos\left(t - \frac\pi2\right) = 2\sin t'
+        why: >-
+          Gain $2 = Q$, the quality factor $\frac1R\sqrt{L/C}$: the capacitor voltage is twice the source amplitude. The phase is exactly $-90^\circ$ at resonance, whatever the damping.
+        expr: '2*sin(t)'
+    answer: '$\lvert H(j1)\rvert = 2$, $\angle H(j1) = -\dfrac\pi2$, $y_{ss}(t) = 2\sin t$'
+    commonMistakes:
+      - >-
+        Expecting a gain of $1$ at resonance; for the capacitor voltage the gain at $\omega_n$ is $Q$, which can be large.
+      - >-
+        Using $\arctan$ of $\frac{0.5}{0}$ carelessly; the denominator is purely imaginary, so the angle is exactly $-\frac\pi2$.
+    verify:
+      type: ode
+      var: t
+      func: y
+      ode: "y'' + y'/2 + y = cos(t)"
+      solution: '2*sin(t)'
+
+  - id: signals.frequency-response.p12
+    difficulty: 3
+    statement: 'When the input $x(t) = e^{-t}u(t)$ is applied to an unknown LTI system, the output is $y(t) = \left(e^{-t} - e^{-2t}\right)u(t)$. Find $H(j\omega)$, the impulse response $h(t)$, and the differential equation relating $x$ and $y$.'
+    hints:
+      - >-
+        $H = Y/X$. Transform both signals first.
+      - >-
+        $Y = \frac{1}{1 + j\omega} - \frac{1}{2 + j\omega} = \frac{1}{(1 + j\omega)(2 + j\omega)}$.
+    steps:
+      - math: 'X(\omega) = \frac{1}{1 + j\omega},\qquad Y(\omega) = \frac{1}{1 + j\omega} - \frac{1}{2 + j\omega} = \frac{1}{(1 + j\omega)(2 + j\omega)}'
+        why: Transform each exponential and combine over a common denominator.
+        check:
+          type: fourier-transform
+          t: t
+          w: w
+          x: 'exp(-t) - exp(-2*t)'
+          X: '1/((1 + I*w)*(2 + I*w))'
+          lower: 0
+      - math: 'H(j\omega) = \frac{Y}{X} = \frac{1}{2 + j\omega}'
+        why: The factor $1 + j\omega$ cancels.
+      - math: 'h(t) = e^{-2t}u(t),\qquad y^{\prime} + 2y = x'
+        why: >-
+          Invert $H$. Cross-multiplying $(2 + j\omega)Y = X$ and reading $j\omega$ as $\frac{d}{dt}$ gives the equation.
+        check:
+          type: ode
+          var: t
+          func: y
+          ode: "y' + 2*y = exp(-t)"
+          solution: 'exp(-t) - exp(-2*t)'
+          ics: {"y(0)": 0}
+    answer: '$H(j\omega) = \dfrac{1}{2 + j\omega}$, $h(t) = e^{-2t}u(t)$, $y^{\prime} + 2y = x$'
+    commonMistakes:
+      - >-
+        Dividing in the time domain, $y/x$, which is not a property of the system.
+      - >-
+        Forgetting to cancel the common factor, which hides how simple the system is.
+    verify:
+      type: multi
+      parts:
+        - type: fourier-transform
+          t: t
+          w: w
+          x: 'exp(-2*t)'
+          X: '1/(2 + I*w)'
+          lower: 0
+        - type: convolution
+          var: t
+          f: 'exp(-t)'
+          g: 'exp(-2*t)'
+          answer: 'exp(-t) - exp(-2*t)'

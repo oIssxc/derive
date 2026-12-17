@@ -1,0 +1,486 @@
+unit: signals.lti-systems
+title: LTI systems and convolution · mixed exam review
+problems:
+  - id: signals.lti-systems.review.r01
+    topic: signals.dt-convolution
+    difficulty: 1
+    statement: 'Convolve $x = [2, 1, -1]$ with $h = [1, -1, 2]$, both starting at $n = 0$.'
+    hints:
+      - >-
+        The output has length $3 + 3 - 1 = 5$ and starts at $n = 0 + 0 = 0$.
+      - >-
+        Use $y[n] = \sum_k x[k]h[n - k]$, or write the products in a table and add along the anti-diagonals.
+    steps:
+      - math: 'y[0] = x[0]h[0] = 2,\qquad y[1] = x[0]h[1] + x[1]h[0] = -2 + 1 = -1'
+        why: Only pairs of indices that add up to $n$ contribute to $y[n]$.
+      - math: 'y[2] = x[0]h[2] + x[1]h[1] + x[2]h[0] = 4 - 1 - 1 = 2'
+        why: The middle sample is the one where all three samples of each sequence overlap.
+      - math: 'y[3] = x[1]h[2] + x[2]h[1] = 2 + 1 = 3,\qquad y[4] = x[2]h[2] = -2'
+        why: The overlap shrinks again as $h$ slides off the end of $x$.
+      - math: 'y = [2, -1, 2, 3, -2]'
+        why: >-
+          Sanity check with the sum rule: $\sum y = \left(\sum x\right)\left(\sum h\right) = 2 \cdot 2 = 4$, and $2 - 1 + 2 + 3 - 2 = 4$.
+        check:
+          type: value
+          expr: '(2 + 1 - 1)*(1 - 1 + 2)'
+          value: '2 - 1 + 2 + 3 - 2'
+    answer: '$y = [2, -1, 2, 3, -2]$ on $n = 0, \ldots, 4$'
+    commonMistakes:
+      - >-
+        Multiplying sample by sample ($[2, -1, -2]$) instead of convolving.
+      - >-
+        Dropping the last sample, so the output has only $4$ entries.
+    verify:
+      type: dt-convolution
+      x: [2, 1, -1]
+      h: [1, -1, 2]
+      y: [2, -1, 2, 3, -2]
+
+  - id: signals.lti-systems.review.r02
+    topic: signals.impulse-response
+    difficulty: 1
+    statement: 'An LTI system has impulse response $h(t) = e^{-2\lvert t\rvert}$. Is it causal? Is it BIBO stable? Compute $\int_{-\infty}^{\infty}\lvert h(t)\rvert\,dt$.'
+    hints:
+      - >-
+        Causal means $h(t) = 0$ for $t < 0$; BIBO stable means $\int\lvert h\rvert\,dt < \infty$.
+      - >-
+        $h$ is even, so the integral is twice the integral over $t \ge 0$.
+    steps:
+      - math: 'h(-1) = e^{-2} \neq 0'
+        why: The response starts before the impulse arrives, so the system is not causal. It is a smoothing filter that looks into the future (fine for offline data).
+      - math: '\int_{-\infty}^{\infty}e^{-2\lvert t\rvert}\,dt = 2\int_0^\infty e^{-2t}\,dt'
+        why: Even symmetry folds the left half onto the right half.
+        expr: '2*Integral(exp(-2*t), (t, 0, oo))'
+      - math: '2\cdot\tfrac12 = 1 < \infty'
+        why: The absolute integral is finite, so the system is BIBO stable. A bounded input with $\lvert x\rvert \le M$ gives $\lvert y\rvert \le M$.
+        expr: '1'
+    answer: 'Not causal; BIBO stable, with $\int\lvert h\rvert\,dt = 1$'
+    commonMistakes:
+      - >-
+        Integrating only over $t \ge 0$ and getting $\tfrac12$.
+      - >-
+        Thinking that a decaying response must be causal; causality is about where $h$ is nonzero, not how it decays.
+    verify:
+      type: improper
+      var: t
+      integrand: '2*exp(-2*t)'
+      lower: 0
+      upper: oo
+      value: '1'
+
+  - id: signals.lti-systems.review.r03
+    topic: signals.lti-differential-equations
+    difficulty: 1
+    statement: 'A microcontroller smooths a noisy temperature sensor with the exponential filter $y[n] = 0.9\,y[n - 1] + 0.1\,x[n]$ (initial rest). Find the impulse response $h[n]$, the step response $s[n]$, and the DC gain.'
+    hints:
+      - >-
+        Run the recursion with $x[n] = \delta[n]$: $h[0] = 0.1$, then each new sample is $0.9$ times the previous one.
+      - >-
+        The step response is the running sum of $h[n]$, a finite geometric series.
+    steps:
+      - math: 'h[0] = 0.1,\quad h[1] = 0.09,\quad h[2] = 0.081,\ \ldots\quad h[n] = 0.1(0.9)^nu[n]'
+        why: After the impulse has passed, $x = 0$ and the recursion is pure geometric decay with ratio $0.9$.
+      - math: 's[n] = \sum_{k=0}^{n}0.1(0.9)^k = 0.1\cdot\frac{1 - 0.9^{n+1}}{1 - 0.9} = 1 - 0.9^{n+1}'
+        why: The step response of an LTI system is $u * h$, the running sum of $h$. Use the finite geometric sum.
+        expr: '1 - (9/10)**(n + 1)'
+      - math: 's[\infty] = \sum_{n=0}^{\infty}0.1(0.9)^n = 1'
+        why: The DC gain is the total area of $h$. A gain of $1$ means a steady temperature passes through unchanged, which is what a smoother should do.
+        check:
+          type: series-sum
+          term: '(1/10)*(9/10)**n'
+          index: n
+          start: 0
+          value: '1'
+    answer: '$h[n] = 0.1(0.9)^nu[n]$, $s[n] = (1 - 0.9^{n+1})u[n]$, DC gain $1$'
+    commonMistakes:
+      - >-
+        Writing $s[n] = 1 - 0.9^n$, which gives $s[0] = 0$ instead of $0.1$.
+      - >-
+        Forgetting the input gain $0.1$, so the DC gain comes out as $10$.
+    verify:
+      type: dt-convolution
+      n: n
+      x: '1'
+      h: '(1/10)*(9/10)**n'
+      answer: '1 - (9/10)**(n + 1)'
+      upto: 10
+
+  - id: signals.lti-systems.review.r04
+    topic: signals.ct-convolution
+    difficulty: 2
+    statement: 'Two buffered RC low-pass stages with time constants $1$ s and $\tfrac13$ s have impulse responses $h_1(t) = e^{-t}u(t)$ and $h_2(t) = 3e^{-3t}u(t)$. Find the impulse response $h = h_1 * h_2$ of the cascade, and the time at which it peaks.'
+    hints:
+      - >-
+        For $t > 0$, $h(t) = \int_0^t e^{-\tau}\cdot3e^{-3(t - \tau)}\,d\tau$; pull $e^{-3t}$ out of the integral.
+      - >-
+        For the peak, set $h^{\prime}(t) = 0$.
+    steps:
+      - math: 'h(t) = 3e^{-3t}\int_0^t e^{2\tau}\,d\tau'
+        why: Both signals are causal, so the integrand is nonzero only for $0 < \tau < t$. Combine the exponentials, $e^{-\tau}e^{3\tau} = e^{2\tau}$.
+      - math: 'h(t) = \tfrac32e^{-3t}\left(e^{2t} - 1\right) = \tfrac32\left(e^{-t} - e^{-3t}\right)u(t)'
+        why: Integrate and distribute. Note $h(0) = 0$; a cascade of two first-order stages starts smoothly.
+        part: 0
+        expr: '3*(exp(-t) - exp(-3*t))/2'
+      - math: 'h^{\prime}(t) = \tfrac32\left(-e^{-t} + 3e^{-3t}\right) = 0 \iff e^{2t} = 3'
+        why: Divide by $e^{-3t}$ to get one exponential.
+      - math: 't_{\text{peak}} = \tfrac12\ln3 \approx 0.549\ \text{s}'
+        why: Solve for $t$. The peak sits between the two time constants.
+        part: 1
+        expr: 'log(3)/2'
+    answer: '$h(t) = \tfrac32(e^{-t} - e^{-3t})u(t)$; peak at $t = \tfrac12\ln3 \approx 0.549$ s'
+    commonMistakes:
+      - >-
+        Forgetting the factor $3$ in $h_2$, which changes the amplitude but not the peak time.
+      - >-
+        Integrating $\tau$ from $-\infty$ and getting a divergent integral; the unit steps cut the limits to $[0, t]$.
+    verify:
+      type: multi
+      parts:
+        - type: convolution
+          var: t
+          f: 'exp(-t)'
+          g: '3*exp(-3*t)'
+          answer: '3*(exp(-t) - exp(-3*t))/2'
+        - type: solve
+          var: t
+          equation: '-exp(-t) + 3*exp(-3*t) = 0'
+          solutions: ['log(3)/2']
+
+  - id: signals.lti-systems.review.r05
+    topic: signals.block-diagrams
+    difficulty: 2
+    statement: 'A PI controller $C(s) = 2 + \frac1s$ drives a plant $G(s) = \frac{1}{s + 4}$ in a unity negative feedback loop. Find the closed-loop transfer function $T(s)$ and its DC gain.'
+    hints:
+      - >-
+        The controller is a parallel connection (gain plus integrator); the controller and plant are in cascade; then apply $T = \frac{L}{1 + L}$ with $L = CG$.
+      - >-
+        Write $C(s) = \frac{2s + 1}{s}$ first.
+    steps:
+      - math: 'C(s) = 2 + \frac1s = \frac{2s + 1}{s}'
+        why: Parallel blocks add.
+        check:
+          type: equal
+          lhs: '2 + 1/s'
+          rhs: '(2*s + 1)/s'
+          vars: [s]
+      - math: 'L(s) = C(s)G(s) = \frac{2s + 1}{s(s + 4)}'
+        why: Cascaded blocks multiply. This is the loop gain.
+      - math: 'T(s) = \frac{L}{1 + L} = \frac{2s + 1}{s(s + 4) + 2s + 1} = \frac{2s + 1}{s^2 + 6s + 1}'
+        why: Black's formula; multiply top and bottom by $s(s + 4)$ to clear the inner fractions.
+        expr: '(2*s + 1)/(s**2 + 6*s + 1)'
+      - math: 'T(0) = \frac{1}{1} = 1'
+        why: The integrator makes the loop gain infinite at DC, so a constant setpoint is tracked with zero steady-state error. Both closed-loop poles, $-3 \pm 2\sqrt2$, are negative, so the loop is stable.
+        check:
+          type: value
+          expr: '(2*0 + 1)/(0**2 + 6*0 + 1)'
+          value: '1'
+    answer: '$T(s) = \dfrac{2s + 1}{s^2 + 6s + 1}$, DC gain $1$'
+    commonMistakes:
+      - >-
+        Using positive feedback, $\frac{L}{1 - L}$.
+      - >-
+        Multiplying the two controller branches instead of adding them.
+    verify:
+      type: equal
+      lhs: '((2 + 1/s)/(s + 4))/(1 + (2 + 1/s)/(s + 4))'
+      rhs: '(2*s + 1)/(s**2 + 6*s + 1)'
+      vars: [s]
+
+  - id: signals.lti-systems.review.r06
+    topic: signals.impulse-response
+    difficulty: 2
+    statement: 'A CR high-pass filter (output across the resistor) with $RC = 0.5$ s has $H(s) = \frac{s}{s + 2}$. Find its impulse response, including any impulse, and its step response.'
+    hints:
+      - >-
+        $H$ is not strictly proper: divide first, $\frac{s}{s + 2} = 1 - \frac{2}{s + 2}$.
+      - >-
+        The step response has transform $H(s)/s$.
+    steps:
+      - math: '\frac{s}{s + 2} = 1 - \frac{2}{s + 2}'
+        why: Long division (or add and subtract $2$ in the numerator). The constant term becomes an impulse in time.
+        check:
+          type: equal
+          lhs: 's/(s + 2)'
+          rhs: '1 - 2/(s + 2)'
+          vars: [s]
+      - math: 'h(t) = \delta(t) - 2e^{-2t}u(t)'
+        why: Invert term by term. The impulse is the instant feed-through of a sudden jump through the capacitor.
+      - math: 'S(s) = \frac{H(s)}{s} = \frac{1}{s + 2}\ \Rightarrow\ s(t) = e^{-2t}u(t)'
+        why: The step response is the running integral of $h$; in the $s$-domain, divide by $s$. The output jumps to $1$ V and then decays, because a capacitor blocks DC.
+        expr: 'exp(-2*t)'
+      - math: 's(0^+) = 1,\qquad s(\infty) = H(0) = 0'
+        why: Initial and final value checks; $H(\infty) = 1$ matches the jump, and $H(0) = 0$ matches the DC blocking.
+    answer: '$h(t) = \delta(t) - 2e^{-2t}u(t)$; step response $e^{-2t}u(t)$'
+    commonMistakes:
+      - >-
+        Missing the impulse and writing $h(t) = -2e^{-2t}u(t)$, whose step response would start at $0$ and go negative.
+      - >-
+        Giving the step response as $1 - e^{-2t}$, which is the low-pass answer.
+    verify:
+      type: inverse-laplace
+      t: t
+      s: s
+      F: '(s/(s + 2))/s'
+      f: 'exp(-2*t)'
+
+  - id: signals.lti-systems.review.r07
+    topic: signals.dt-convolution
+    difficulty: 2
+    statement: 'The ramp $x[n] = n\,u[n]$ is fed into the accumulator $h[n] = u[n]$. Find $y[n] = x[n] * h[n]$ in closed form.'
+    hints:
+      - >-
+        $y[n] = \sum_k x[k]h[n - k]$, and $h[n - k] = 1$ exactly when $k \le n$.
+      - >-
+        The sum is $0 + 1 + \cdots + n$.
+    steps:
+      - math: 'y[n] = \sum_{k=0}^{n}k\cdot1'
+        why: $x[k] = 0$ for $k < 0$ and $u[n - k] = 0$ for $k > n$, which sets the limits. For $n < 0$ the sum is empty and $y = 0$.
+      - math: 'y[n] = \frac{n(n + 1)}{2}u[n]'
+        why: Gauss's sum. An accumulator turns a ramp into a quadratic, just as an integrator turns $t$ into $t^2/2$.
+        expr: 'n*(n + 1)/2'
+      - math: 'y[0] = 0,\ y[1] = 1,\ y[2] = 3,\ y[3] = 6'
+        why: Spot check by direct running sums of $0, 1, 2, 3$.
+        check:
+          type: value
+          expr: '3*(3 + 1)/2'
+          value: '0 + 1 + 2 + 3'
+    answer: '$y[n] = \dfrac{n(n + 1)}{2}u[n]$'
+    commonMistakes:
+      - >-
+        Summing to $n - 1$ and getting $\frac{n(n - 1)}{2}$.
+      - >-
+        Answering $\frac{n^2}{2}$ by analogy with the continuous-time integral.
+    verify:
+      type: dt-convolution
+      n: n
+      x: 'n'
+      h: '1'
+      answer: 'n*(n + 1)/2'
+      upto: 10
+
+  - id: signals.lti-systems.review.r08
+    topic: signals.lti-differential-equations
+    difficulty: 2
+    statement: 'Find the unit step response of the causal LTI system $y^{\prime\prime} + 5y^{\prime} + 6y = x(t)$ (initial rest).'
+    hints:
+      - >-
+        With zero initial conditions, $Y(s) = H(s)X(s) = \frac{1}{(s + 2)(s + 3)}\cdot\frac1s$.
+      - >-
+        Split into partial fractions with the cover-up rule at $s = 0, -2, -3$.
+    steps:
+      - math: 'H(s) = \frac{1}{s^2 + 5s + 6} = \frac{1}{(s + 2)(s + 3)}'
+        why: Transform the equation at initial rest; the characteristic roots are $-2$ and $-3$.
+      - math: 'Y(s) = \frac{1}{s(s + 2)(s + 3)} = \frac{1/6}{s} - \frac{1/2}{s + 2} + \frac{1/3}{s + 3}'
+        why: Cover-up gives $\frac{1}{2\cdot3}$ at $0$, $\frac{1}{(-2)(1)}$ at $-2$, and $\frac{1}{(-3)(-1)}$ at $-3$.
+        check:
+          type: partial-fractions
+          var: s
+          expr: '1/(s*(s + 2)*(s + 3))'
+          answer: '(1/6)/s - (1/2)/(s + 2) + (1/3)/(s + 3)'
+      - math: 's(t) = \left(\tfrac16 - \tfrac12e^{-2t} + \tfrac13e^{-3t}\right)u(t)'
+        why: Invert term by term.
+        expr: '1/6 - exp(-2*t)/2 + exp(-3*t)/3'
+      - math: 's(0) = \tfrac16 - \tfrac12 + \tfrac13 = 0,\qquad s(\infty) = H(0) = \tfrac16'
+        why: Checks. A second-order system at rest starts at $0$ with zero slope, and settles at the DC gain.
+        check:
+          type: value
+          expr: '1/6 - 1/2 + 1/3'
+          value: '0'
+    answer: '$s(t) = \left(\tfrac16 - \tfrac12e^{-2t} + \tfrac13e^{-3t}\right)u(t)$'
+    commonMistakes:
+      - >-
+        Forgetting the $\frac1s$ of the step and computing the impulse response $e^{-2t} - e^{-3t}$ instead.
+      - >-
+        Getting a final value of $1$ instead of the DC gain $\tfrac16$.
+    verify:
+      type: ode
+      var: t
+      func: y
+      ode: "y'' + 5*y' + 6*y = 1"
+      solution: '1/6 - exp(-2*t)/2 + exp(-3*t)/3'
+      ics: {"y(0)": 0, "y'(0)": 0}
+
+  - id: signals.lti-systems.review.r09
+    topic: signals.ct-convolution
+    difficulty: 3
+    statement: 'Let $x(t) = u(t) - u(t - 1)$ and $h(t) = u(t) - u(t - 2)$, two pulses of different widths. Find $y = x * h$ for all $t$.'
+    hints:
+      - >-
+        Flip and slide the shorter pulse across the longer one. The overlap length is the output.
+      - >-
+        Or use linearity: $u * u = r(t) = t\,u(t)$, and shifts carry through, so $y = r(t) - r(t - 1) - r(t - 2) + r(t - 3)$.
+    steps:
+      - math: 'y(t) = r(t) - r(t - 1) - r(t - 2) + r(t - 3),\quad r(t) = t\,u(t)'
+        why: Expand both pulses into steps, convolve each pair with $u * u = r$, and shift by the sum of the delays.
+        expr: 't*Heaviside(t) - (t - 1)*Heaviside(t - 1) - (t - 2)*Heaviside(t - 2) + (t - 3)*Heaviside(t - 3)'
+      - math: '0 \le t < 1:\ y = t'
+        why: The short pulse is sliding in; the overlap grows linearly.
+      - math: '1 \le t < 2:\ y = 1'
+        why: The whole short pulse sits inside the long one, so the overlap is its full width $1$.
+      - math: '2 \le t < 3:\ y = 3 - t;\qquad y = 0\ \text{otherwise}'
+        why: The short pulse slides out. The output support is $[0, 3]$, and its area is $1 \cdot 2 = 2$ (product of the areas).
+        check:
+          type: value
+          expr: 'Rational(1, 2) + 1 + Rational(1, 2)'
+          value: '1*2'
+    answer: '$y = t$ on $[0, 1)$, $1$ on $[1, 2)$, $3 - t$ on $[2, 3)$, $0$ otherwise (a trapezoid)'
+    commonMistakes:
+      - >-
+        Expecting a triangle; only equal-width pulses give a triangle. Unequal widths give a flat top.
+      - >-
+        Ending the support at $t = 2$ instead of at $1 + 2 = 3$.
+    verify:
+      type: convolution
+      var: t
+      f: 'Heaviside(t) - Heaviside(t - 1)'
+      g: 'Heaviside(t) - Heaviside(t - 2)'
+      answer: 't*Heaviside(t) - (t - 1)*Heaviside(t - 1) - (t - 2)*Heaviside(t - 2) + (t - 3)*Heaviside(t - 3)'
+
+  - id: signals.lti-systems.review.r10
+    topic: signals.impulse-response
+    difficulty: 3
+    statement: 'A thermocouple behaves as a first-order LTI sensor. Its measured unit step response is $s(t) = (1 - e^{-2t})u(t)$ ($t$ in seconds). Find its impulse response, then its reading when the true temperature rises as a ramp $x(t) = t\,u(t)$ (degrees above ambient). How far behind the true temperature does the reading lag in steady state?'
+    hints:
+      - >-
+        $h(t) = s^{\prime}(t)$, and by linearity the ramp response is the integral of the step response.
+      - >-
+        For the lag, compare $y(t)$ with $x(t) = t$ for large $t$.
+    steps:
+      - math: 'h(t) = \frac{d}{dt}\left(1 - e^{-2t}\right) = 2e^{-2t}u(t)'
+        why: The impulse is the derivative of the step, so by time invariance and linearity the impulse response is the derivative of the step response. There is no impulse because $s$ does not jump at $0$.
+        check:
+          type: derivative
+          var: t
+          f: '1 - exp(-2*t)'
+          answer: '2*exp(-2*t)'
+      - math: 'y(t) = \int_0^t s(\sigma)\,d\sigma = \int_0^t\left(1 - e^{-2\sigma}\right)d\sigma'
+        why: The ramp is the integral of the step, so the ramp response is the integral of the step response. Equivalently $y = h * x$.
+      - math: 'y(t) = \left(t - \tfrac12 + \tfrac12e^{-2t}\right)u(t)'
+        why: Integrate; the constant $-\tfrac12$ comes from the lower limit of $\int e^{-2\sigma}$.
+        expr: 't - 1/2 + exp(-2*t)/2'
+      - math: 'x(t) - y(t) \to \tfrac12\ \text{degree},\ \text{a time lag of}\ \tau = 0.5\ \text{s}'
+        why: Once the transient dies, the reading is the true ramp delayed by one time constant. This is why a slow sensor under-reads a rising temperature.
+    answer: '$h(t) = 2e^{-2t}u(t)$; $y(t) = \left(t - \tfrac12 + \tfrac12e^{-2t}\right)u(t)$; steady lag $0.5$ s ($0.5$ degree)'
+    commonMistakes:
+      - >-
+        Using $h = s$, which gives $t - \tfrac12(1 - e^{-2t})$ as a ramp response of the wrong system.
+      - >-
+        Concluding the error decays to zero; for a ramp input a first-order sensor has a constant lag.
+    verify:
+      type: convolution
+      var: t
+      f: '2*exp(-2*t)'
+      g: 't'
+      answer: 't - 1/2 + exp(-2*t)/2'
+
+  - id: signals.lti-systems.review.r11
+    topic: signals.block-diagrams
+    difficulty: 3
+    statement: 'In a discrete-time block diagram the output $y[n]$ is delayed once and multiplied by $1$, delayed twice and multiplied by $-\tfrac14$, and both are added to the input $x[n]$ to form $y[n]$. Write the difference equation and $H(z)$, show that the system is a cascade of two identical first-order sections, and find $h[n]$. Is it stable?'
+    hints:
+      - >-
+        Reading the adder: $y[n] = x[n] + y[n - 1] - \tfrac14y[n - 2]$.
+      - >-
+        $1 - z^{-1} + \tfrac14z^{-2} = \left(1 - \tfrac12z^{-1}\right)^2$, so $h$ is $\left(\tfrac12\right)^nu[n]$ convolved with itself.
+    steps:
+      - math: 'y[n] - y[n - 1] + \tfrac14y[n - 2] = x[n]'
+        why: Collect the output terms on the left.
+      - math: 'H(z) = \frac{1}{1 - z^{-1} + \tfrac14z^{-2}} = \frac{1}{\left(1 - \tfrac12z^{-1}\right)^2}'
+        why: A delay is $z^{-1}$. The denominator is a perfect square, a double pole at $z = \tfrac12$.
+        check:
+          type: equal
+          lhs: '1/(1 - 1/z + 1/(4*z**2))'
+          rhs: '1/(1 - 1/(2*z))**2'
+          vars: [z]
+      - math: 'h[n] = \left(\tfrac12\right)^nu[n] * \left(\tfrac12\right)^nu[n] = \sum_{k=0}^{n}\left(\tfrac12\right)^k\left(\tfrac12\right)^{n-k}'
+        why: Cascaded blocks multiply in $z$ and convolve in time; each section has impulse response $\left(\tfrac12\right)^nu[n]$.
+      - math: 'h[n] = (n + 1)\left(\tfrac12\right)^nu[n]'
+        why: Every term of the sum equals $\left(\tfrac12\right)^n$, and there are $n + 1$ of them. The double pole shows up as the factor $n + 1$.
+        expr: '(n + 1)*(1/2)**n'
+      - math: '\sum_{n=0}^{\infty}(n + 1)\left(\tfrac12\right)^n = 4 < \infty'
+        why: Absolutely summable, so BIBO stable (both poles are inside the unit circle). The sum is also the DC gain $H(1) = 1/(1/2)^2 = 4$.
+        check:
+          type: series-sum
+          term: '(n + 1)*(1/2)**n'
+          index: n
+          start: 0
+          value: '4'
+    answer: '$y[n] = x[n] + y[n - 1] - \tfrac14y[n - 2]$, $H(z) = \dfrac{1}{(1 - \frac12z^{-1})^2}$, $h[n] = (n + 1)\left(\tfrac12\right)^nu[n]$; stable'
+    commonMistakes:
+      - >-
+        Answering $h[n] = 2\left(\tfrac12\right)^n$ by treating the double pole like two separate poles.
+      - >-
+        Sign errors when moving the feedback terms across: the $-\tfrac14$ in the diagram becomes $+\tfrac14$ on the left.
+    verify:
+      type: multi
+      parts:
+        - type: dt-convolution
+          n: n
+          x: '(1/2)**n'
+          h: '(1/2)**n'
+          answer: '(n + 1)*(1/2)**n'
+          upto: 10
+        - type: z-transform
+          n: n
+          z: z
+          x: '(n + 1)*(1/2)**n'
+          X: '1/(1 - 1/z + 1/(4*z**2))'
+
+  - id: signals.lti-systems.review.r12
+    topic: signals.lti-differential-equations
+    difficulty: 3
+    statement: 'In an RLC filter the capacitor voltage obeys $v^{\prime\prime} + 3v^{\prime} + 2v = 2x(t)$. The capacitor starts charged, $v(0) = 2$ V with $v^{\prime}(0) = 0$, and a $1$ V source is switched in at $t = 0$ ($x = 1$ for $t \ge 0$). Find the zero-input response, the zero-state response, and the total response.'
+    hints:
+      - >-
+        Zero-input: solve the homogeneous equation with the given initial conditions. Zero-state: solve with the input and zero initial conditions.
+      - >-
+        The characteristic roots are $-1$ and $-2$; the forced (DC) value of the zero-state response is $H(0) = 1$.
+    steps:
+      - math: 'v_{zi} = c_1e^{-t} + c_2e^{-2t},\quad c_1 + c_2 = 2,\quad -c_1 - 2c_2 = 0'
+        why: $r^2 + 3r + 2 = (r + 1)(r + 2)$. Impose $v(0) = 2$ and $v^{\prime}(0) = 0$.
+      - math: 'v_{zi}(t) = 4e^{-t} - 2e^{-2t}'
+        why: Solve the $2\times2$ system, $c_2 = -2$, $c_1 = 4$. This is what the stored charge does by itself.
+        part: 0
+        expr: '4*exp(-t) - 2*exp(-2*t)'
+      - math: 'V_{zs}(s) = \frac{2}{s(s + 1)(s + 2)} = \frac1s - \frac{2}{s + 1} + \frac{1}{s + 2}'
+        why: At initial rest, $V = H X$ with $H = \frac{2}{(s + 1)(s + 2)}$ and $X = \frac1s$; cover-up gives the residues.
+        check:
+          type: partial-fractions
+          var: s
+          expr: '2/(s*(s + 1)*(s + 2))'
+          answer: '1/s - 2/(s + 1) + 1/(s + 2)'
+      - math: 'v_{zs}(t) = 1 - 2e^{-t} + e^{-2t}'
+        why: Invert term by term. This part is linear in the input.
+        part: 1
+        expr: '1 - 2*exp(-t) + exp(-2*t)'
+      - math: 'v(t) = v_{zi} + v_{zs} = 1 + 2e^{-t} - e^{-2t}'
+        why: Superposition of the two responses. Check $v(0) = 1 + 2 - 1 = 2$ and $v^{\prime}(0) = -2 + 2 = 0$; the voltage relaxes from $2$ V to the source value $1$ V.
+        part: 2
+        expr: '1 + 2*exp(-t) - exp(-2*t)'
+    answer: '$v_{zi} = 4e^{-t} - 2e^{-2t}$, $v_{zs} = 1 - 2e^{-t} + e^{-2t}$, $v = 1 + 2e^{-t} - e^{-2t}$ (volts, $t \ge 0$)'
+    commonMistakes:
+      - >-
+        Putting the initial conditions into the zero-state part as well, which counts the stored charge twice.
+      - >-
+        Taking the final value as $2$ V (from the $2x$ on the right) instead of $H(0)\cdot1 = 1$ V.
+    verify:
+      type: multi
+      parts:
+        - type: ode
+          var: t
+          func: v
+          ode: "v'' + 3*v' + 2*v = 0"
+          solution: '4*exp(-t) - 2*exp(-2*t)'
+          ics: {"v(0)": 2, "v'(0)": 0}
+        - type: ode
+          var: t
+          func: v
+          ode: "v'' + 3*v' + 2*v = 2"
+          solution: '1 - 2*exp(-t) + exp(-2*t)'
+          ics: {"v(0)": 0, "v'(0)": 0}
+        - type: ode
+          var: t
+          func: v
+          ode: "v'' + 3*v' + 2*v = 2"
+          solution: '1 + 2*exp(-t) - exp(-2*t)'
+          ics: {"v(0)": 2, "v'(0)": 0}
