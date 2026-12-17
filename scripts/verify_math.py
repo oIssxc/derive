@@ -87,6 +87,7 @@ _FUNCS: dict[str, Any] = {
     "Eq": sp.Eq, "Matrix": sp.Matrix, "Rational": sp.Rational, "factorial": sp.factorial,
     "binomial": sp.binomial, "floor": sp.floor, "ceiling": sp.ceiling, "Max": sp.Max, "Min": sp.Min,
     "pi": sp.pi, "E": sp.E, "I": sp.I, "oo": sp.oo,
+    "re": sp.re, "im": sp.im, "arg": sp.arg, "conjugate": sp.conjugate,
     "Interval": sp.Interval, "atan2": sp.atan2, "Union": sp.Union, "FiniteSet": sp.FiniteSet, "EmptySet": sp.S.EmptySet,
 }
 

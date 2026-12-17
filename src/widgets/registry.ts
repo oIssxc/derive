@@ -113,4 +113,7 @@ export const WIDGETS = {
   DynamicalSystem: lazyWidget('DynamicalSystem', () => import('./DynamicalSystem')),
   ConvolutionSlider: lazyWidget('ConvolutionSlider', () => import('./ConvolutionSlider')),
   BodeExplorer: lazyWidget('BodeExplorer', () => import('./BodeExplorer')),
+  ComplexPlane: lazyWidget('ComplexPlane', () => import('./ComplexPlane')),
+  PhasorSum: lazyWidget('PhasorSum', () => import('./PhasorSum')),
+  PowerTriangle: lazyWidget('PowerTriangle', () => import('./PowerTriangle')),
 };

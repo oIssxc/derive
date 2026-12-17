@@ -314,6 +314,20 @@ case("z-transform two-sided (ROC an annulus)",
      {"type": "z-transform", "n": "n", "z": "z", "x": "(1/3)**Abs(n)", "start": -300, "X": "z/(z - 1/3) + z/(z - 3)", "at": [1.5, -2, 0.8]})
 
 
+# ---- Complex numbers and phasors
+case("complex product",
+     {"type": "value", "expr": "(3 + 4*I)*(1 - 2*I)", "value": "11 - 2*I"},
+     {"type": "value", "expr": "(3 + 4*I)*(1 - 2*I)", "value": "11 + 2*I"})
+case("phasor to sinusoid (re of a rotating phasor)",
+     {"type": "equal", "vars": ["t"], "lhs": "re(5*exp(I*pi/6)*exp(I*100*t))", "rhs": "5*cos(100*t + pi/6)", "domain": [0, 1]},
+     {"type": "equal", "vars": ["t"], "lhs": "re(5*exp(I*pi/6)*exp(I*100*t))", "rhs": "5*cos(100*t - pi/6)", "domain": [0, 1]})
+case("phase angle with arg",
+     {"type": "value", "expr": "arg(-1 + I)", "value": "3*pi/4"},
+     {"type": "value", "expr": "arg(-1 - I)", "value": "3*pi/4"})
+case("magnitude and conjugate",
+     {"type": "value", "expr": "(3 + 4*I)*conjugate(3 + 4*I)", "value": "25"},
+     {"type": "value", "expr": "Abs(3 + 4*I)", "value": "7"})
+
 # ---- Linear algebra: the `matrix` type (scripts/linalg_verify.py)
 M = lambda op, **kw: {"type": "matrix", "op": op, **kw}
 case("matrix equal (product with names)",
