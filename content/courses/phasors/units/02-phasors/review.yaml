@@ -1,0 +1,383 @@
+unit: phasors.phasors
+title: Sinusoids and phasors · mixed exam review
+problems:
+  - id: phasors.phasors.review.r01
+    topic: phasors.sinusoids
+    difficulty: 1
+    statement: 'A European supply voltage is $v(t) = 340\cos(100\pi t + 15^\circ)$ V. Find its frequency, period and rms value.'
+    hints:
+      - >-
+        $\omega = 100\pi$ rad/s, and $f = \omega/2\pi$.
+      - >-
+        For a sinusoid $V_{\text{rms}} = V_m/\sqrt 2$.
+    steps:
+      - math: 'f = \frac{100\pi}{2\pi} = 50\ \text{Hz},\qquad T = 20\ \text{ms}'
+        why: One cycle is $2\pi$ rad; the period is $1/f$.
+      - math: 'V_{\text{rms}} = \frac{340}{\sqrt 2} \approx 240.4\ \text{V}'
+        why: The phase does not affect the rms value.
+        expr: '340/sqrt(2)'
+    answer: '$f = 50$ Hz, $T = 20$ ms and $V_{\text{rms}} \approx 240.4$ V.'
+    commonMistakes:
+      - >-
+        Reporting $100\pi \approx 314$ Hz as the frequency; that is $\omega$ in rad/s.
+    verify:
+      type: multi
+      parts:
+        - type: value
+          expr: '340/sqrt(2)'
+          value: '240.4'
+          tol: '0.05'
+        - type: value
+          expr: '100*pi/(2*pi)'
+          value: '50'
+
+  - id: phasors.phasors.review.r02
+    topic: phasors.phasor-transform
+    difficulty: 1
+    statement: 'Find the phasor (cosine reference) of $i(t) = 8\sin(377t + 120^\circ)$ A in polar and rectangular form.'
+    hints:
+      - >-
+        $\sin\theta = \cos(\theta - 90^\circ)$.
+      - >-
+        $8\angle 30^\circ = 8\cos 30^\circ + j8\sin 30^\circ$.
+    steps:
+      - math: 'i(t) = 8\cos(377t + 30^\circ)\ \text{A}'
+        why: Subtract $90^\circ$ to turn the sine into a cosine.
+        check:
+          type: equal
+          lhs: '8*sin(377*t + 2*pi/3)'
+          rhs: '8*cos(377*t + pi/6)'
+          vars: [t]
+          domain: [0, 0.02]
+      - math: '\mathbf{I} = 8\angle 30^\circ \approx 6.928 + j4\ \text{A}'
+        why: Read off amplitude and phase, then convert.
+        expr: '8*exp(I*pi/6)'
+    answer: '$\mathbf{I} = 8\angle 30^\circ\ \text{A} \approx 6.928 + j4$ A'
+    commonMistakes:
+      - >-
+        Writing $8\angle 120^\circ$ by reading the sine phase directly.
+    verify:
+      type: value
+      expr: '8*exp(I*pi/6)'
+      value: '6.928 + 4*I'
+      tol: '0.001'
+
+  - id: phasors.phasors.review.r03
+    topic: phasors.adding-sinusoids
+    difficulty: 1
+    statement: 'Write $6\cos\omega t - 8\sin\omega t$ as a single cosine.'
+    hints:
+      - >-
+        $-8\sin\omega t$ has phasor $+j8$.
+      - >-
+        Convert $6 + j8$ to polar form.
+    steps:
+      - math: '6 + j8'
+        why: The negative sine leads the cosine by $90^\circ$.
+      - math: '6 + j8 = 10\angle 53.13^\circ'
+        why: A $6$-$8$-$10$ triangle in the first quadrant.
+        check:
+          type: value
+          expr: 'arg(6 + 8*I)*180/pi'
+          value: '53.13'
+          tol: '0.005'
+    answer: '$10\cos(\omega t + 53.13^\circ)$'
+    commonMistakes:
+      - >-
+        Using $-j8$ for the $-8\sin\omega t$ term and getting $10\cos(\omega t - 53.13^\circ)$.
+    verify:
+      type: equal
+      lhs: '6*cos(t) - 8*sin(t)'
+      rhs: '10*cos(t + atan(Rational(4, 3)))'
+      vars: [t]
+      domain: [0, 7]
+
+  - id: phasors.phasors.review.r04
+    topic: phasors.phasor-calculus
+    difficulty: 1
+    statement: 'Use phasors to find $\frac{d^2}{dt^2}\left[3\cos(10t + 20^\circ)\right]$ as a single cosine.'
+    hints:
+      - >-
+        Two derivatives multiply by $(j\omega)^2 = -\omega^2$.
+      - >-
+        Multiplying by $-1$ rotates by $180^\circ$.
+    steps:
+      - math: '(j10)^2 \times 3\angle 20^\circ = -100 \times 3\angle 20^\circ = 300\angle{-160^\circ}'
+        why: '$-1 = 1\angle{-180^\circ}$; choose the angle in range.'
+        check:
+          type: value
+          expr: '(10*I)**2*3*exp(I*pi/9)'
+          value: '300*exp(-I*8*pi/9)'
+      - math: '\frac{d^2}{dt^2}\left[3\cos(10t + 20^\circ)\right] = 300\cos(10t - 160^\circ)'
+        why: Transform back at $\omega = 10$.
+    answer: '$300\cos(10t - 160^\circ)$, which equals $-300\cos(10t + 20^\circ)$.'
+    commonMistakes:
+      - >-
+        Writing $(j\omega)^2 = +\omega^2$ and getting $300\cos(10t + 20^\circ)$.
+    verify:
+      type: equal
+      lhs: '-300*cos(10*t + pi/9)'
+      rhs: '300*cos(10*t - 8*pi/9)'
+      vars: [t]
+      domain: [0, 1]
+
+  - id: phasors.phasors.review.r05
+    topic: phasors.phasor-diagrams
+    difficulty: 2
+    statement: 'A series RLC circuit gives meter readings $V_R = 24$ V, $V_L = 10$ V and $V_C = 42$ V (rms). Find the source voltage, its angle relative to the current, and whether the circuit is inductive or capacitive.'
+    hints:
+      - >-
+        With $\mathbf{I}$ as reference, $\mathbf{V}_s = V_R + j(V_L - V_C)$.
+      - >-
+        A negative angle means the source lags the current.
+    steps:
+      - math: '\mathbf{V}_s = 24 + j(10 - 42) = 24 - j32\ \text{V}'
+        why: KVL as a vector sum; the capacitor voltage points down.
+      - math: '\lvert\mathbf{V}_s\rvert = 40\ \text{V},\qquad \theta = -53.13^\circ'
+        why: A $3$-$4$-$5$ triangle scaled by $8$, in the fourth quadrant.
+        check:
+          type: value
+          expr: 'arg(24 - 32*I)*180/pi'
+          value: '-53.13'
+          tol: '0.005'
+    answer: 'The source reads $40$ V rms and lags the current by $53.13^\circ$; the circuit is capacitive.'
+    commonMistakes:
+      - >-
+        Adding the readings to get $76$ V.
+      - >-
+        Calling it inductive because an inductor is present; the larger reactive voltage decides.
+    verify:
+      type: value
+      expr: 'Abs(24 + (10 - 42)*I)'
+      value: '40'
+
+  - id: phasors.phasors.review.r06
+    topic: phasors.sinusoids
+    difficulty: 2
+    statement: 'Aircraft electrical systems run at $400$ Hz. A scope shows the current crest $0.3$ ms after the voltage crest. Find the phase angle between them and say which lags.'
+    hints:
+      - >-
+        $T = 1/400$ s $= 2.5$ ms.
+      - >-
+        $\Delta\phi = 360^\circ\,\Delta t/T$.
+    steps:
+      - math: 'T = 2.5\ \text{ms}'
+        why: The period of a $400$ Hz wave.
+      - math: '\Delta\phi = 360^\circ \times \frac{0.3}{2.5} = 43.2^\circ'
+        why: The delay is $12\%$ of a cycle.
+        expr: '360*Rational(3, 10)/Rational(25, 10)'
+    answer: 'The current lags the voltage by $43.2^\circ$.'
+    commonMistakes:
+      - >-
+        Using a $60$ Hz period out of habit, which gives $6.5^\circ$.
+    verify:
+      type: value
+      expr: '360*Rational(3, 10000)*400'
+      value: '43.2'
+
+  - id: phasors.phasors.review.r07
+    topic: phasors.phasor-transform
+    difficulty: 2
+    statement: 'A network analyzer reports $\mathbf{V} = -20 + j20$ V (peak) at $1$ kHz. Write $v(t)$.'
+    hints:
+      - >-
+        The point $(-20, 20)$ is in the second quadrant.
+      - >-
+        $\omega = 2\pi \times 1000$ rad/s.
+    steps:
+      - math: '\lvert\mathbf{V}\rvert = 20\sqrt 2 \approx 28.28\ \text{V},\qquad \angle\mathbf{V} = 135^\circ'
+        why: The calculator gives $-45^\circ$; add $180^\circ$ for the second quadrant.
+        check:
+          type: value
+          expr: 'arg(-20 + 20*I)*180/pi'
+          value: '135'
+      - math: 'v(t) = 28.28\cos(2000\pi t + 135^\circ)\ \text{V}'
+        why: Put magnitude, frequency and phase into the cosine.
+    answer: '$v(t) \approx 28.28\cos(2000\pi t + 135^\circ)$ V'
+    commonMistakes:
+      - >-
+        Using the calculator angle $-45^\circ$, which describes $20 - j20$, the negative of the right phasor.
+    verify:
+      type: equal
+      lhs: 're((-20 + 20*I)*exp(I*2000*pi*t))'
+      rhs: '20*sqrt(2)*cos(2000*pi*t + 3*pi/4)'
+      vars: [t]
+      domain: [0, 0.002]
+
+  - id: phasors.phasors.review.r08
+    topic: phasors.phasor-calculus
+    difficulty: 2
+    statement: 'A current source $i_s = 0.1\cos 1000t$ A drives a $500\ \Omega$ resistor in parallel with a $4\ \mu$F capacitor. KCL gives $C\frac{dv}{dt} + \frac{v}{R} = i_s$. Find the steady-state voltage.'
+    hints:
+      - >-
+        $\frac{1}{R} = 0.002$ S and $\omega C = 0.004$ S.
+      - >-
+        $\mathbf{V} = \mathbf{I}_s/(1/R + j\omega C)$.
+    steps:
+      - math: '(0.002 + j0.004)\mathbf{V} = 0.1'
+        why: Transform; $d/dt \to j1000$.
+      - math: '\mathbf{V} = \frac{0.1}{0.004472\angle 63.43^\circ} = 22.36\angle{-63.43^\circ}\ \text{V}'
+        why: Divide in polar form.
+        check:
+          type: value
+          expr: '0.1/(0.002 + 0.004*I)'
+          value: '10 - 20*I'
+    answer: '$v(t) \approx 22.36\cos(1000t - 63.43^\circ)$ V'
+    commonMistakes:
+      - >-
+        Adding $R$ and $1/(\omega C)$ as if the elements were in series; in parallel the conductances add.
+    verify:
+      type: multi
+      parts:
+        - type: value
+          expr: 'Abs(0.1/(0.002 + 0.004*I))'
+          value: '22.36'
+          tol: '0.005'
+        - type: value
+          expr: 'arg(0.1/(0.002 + 0.004*I))*180/pi'
+          value: '-63.43'
+          tol: '0.005'
+
+  - id: phasors.phasors.review.r09
+    topic: phasors.adding-sinusoids
+    difficulty: 2
+    statement: 'An unbalanced three-phase wye load draws $\mathbf{I}_a = 10\angle 0^\circ$, $\mathbf{I}_b = 8\angle{-120^\circ}$ and $\mathbf{I}_c = 6\angle 120^\circ$ A rms. Find the neutral current $\mathbf{I}_n = \mathbf{I}_a + \mathbf{I}_b + \mathbf{I}_c$.'
+    hints:
+      - >-
+        $8\angle{-120^\circ} = -4 - j6.928$ and $6\angle 120^\circ = -3 + j5.196$.
+      - >-
+        Add real and imaginary parts.
+    steps:
+      - math: '\mathbf{I}_n = (10 - 4 - 3) + j(-6.928 + 5.196) = 3 - j1.732\ \text{A}'
+        why: KCL at the neutral point, in rectangular form.
+        check:
+          type: value
+          expr: '10 + 8*exp(-2*pi*I/3) + 6*exp(2*pi*I/3)'
+          value: '3 - sqrt(3)*I'
+      - math: '\mathbf{I}_n = 3.464\angle{-30^\circ}\ \text{A}'
+        why: '$\sqrt{9 + 3} = 2\sqrt 3$; fourth quadrant.'
+    answer: '$\mathbf{I}_n \approx 3.46\angle{-30^\circ}$ A rms'
+    commonMistakes:
+      - >-
+        Adding magnitudes ($24$ A) or assuming zero neutral current; it is zero only when the load is balanced.
+    verify:
+      type: multi
+      parts:
+        - type: value
+          expr: 'Abs(10 + 8*exp(-2*pi*I/3) + 6*exp(2*pi*I/3))'
+          value: '2*sqrt(3)'
+        - type: value
+          expr: 'arg(10 + 8*exp(-2*pi*I/3) + 6*exp(2*pi*I/3))*180/pi'
+          value: '-30'
+
+  - id: phasors.phasors.review.r10
+    topic: phasors.phasor-calculus
+    difficulty: 3
+    statement: 'Find the particular solution of $y^{\prime\prime} + 2y^{\prime} + 5y = 10\cos t$ with phasors. Give it both as $A\cos t + B\sin t$ and as a single cosine.'
+    hints:
+      - >-
+        At $\omega = 1$: $(5 - 1 + j2)\mathbf{Y} = 10$.
+      - >-
+        $A = \operatorname{Re}\mathbf{Y}$ and $B = -\operatorname{Im}\mathbf{Y}$.
+    steps:
+      - math: '\mathbf{Y} = \frac{10}{4 + j2} = \frac{10(4 - j2)}{20} = 2 - j1'
+        why: Transform the ODE and divide by multiplying by the conjugate.
+        check:
+          type: value
+          expr: '10/(I**2 + 2*I + 5)'
+          value: '2 - I'
+      - math: 'y_p = 2\cos t + \sin t = \sqrt 5\cos(t - 26.57^\circ)'
+        why: '$A = 2$, $B = 1$; $\lvert 2 - j\rvert = \sqrt 5 \approx 2.236$.'
+        check:
+          type: value
+          expr: 'arg(2 - I)*180/pi'
+          value: '-26.57'
+          tol: '0.005'
+    answer: '$y_p = 2\cos t + \sin t = \sqrt 5\cos(t - 26.57^\circ) \approx 2.236\cos(t - 26.57^\circ)$'
+    commonMistakes:
+      - >-
+        Taking $B = \operatorname{Im}\mathbf{Y} = -1$; the phasor of $A\cos + B\sin$ is $A - jB$.
+    verify:
+      type: equal
+      lhs: '-(2*cos(t) + sin(t)) + 2*(-2*sin(t) + cos(t)) + 5*(2*cos(t) + sin(t))'
+      rhs: '10*cos(t)'
+      vars: [t]
+      domain: [0, 7]
+
+  - id: phasors.phasors.review.r11
+    topic: phasors.phasor-diagrams
+    difficulty: 3
+    statement: 'A series RLC circuit is fed from $100$ V rms. The meters read $V_R = 60$ V and $V_L = 150$ V, and the circuit is known to be inductive. Find $V_C$ and the phase angle.'
+    hints:
+      - >-
+        The voltage triangle gives $(V_L - V_C)^2 = V_s^2 - V_R^2$.
+      - >-
+        Inductive means $V_L > V_C$, which picks one of the two roots.
+    steps:
+      - math: '(V_L - V_C)^2 = 100^2 - 60^2 = 6400 \quad\Rightarrow\quad V_L - V_C = \pm 80\ \text{V}'
+        why: Pythagoras on the KVL triangle.
+      - math: 'V_L - V_C = 80 \quad\Rightarrow\quad V_C = 70\ \text{V}'
+        why: The inductive case takes the positive root.
+        expr: '150 - sqrt(100**2 - 60**2)'
+      - math: '\theta = \tan^{-1}(80/60) = 53.13^\circ'
+        why: The source leads the current.
+        check:
+          type: value
+          expr: 'atan(Rational(80, 60))*180/pi'
+          value: '53.13'
+          tol: '0.005'
+    answer: '$V_C = 70$ V rms, and the source leads the current by $53.13^\circ$. (A capacitive circuit with the same readings would have $V_C = 230$ V.)'
+    commonMistakes:
+      - >-
+        Solving $100 = 60 + 150 - V_C$ as if the voltages were in phase, giving $V_C = 110$ V.
+      - >-
+        Taking the negative root, $V_C = 230$ V, which makes the circuit capacitive.
+    verify:
+      type: value
+      expr: '150 - sqrt(100**2 - 60**2)'
+      value: '70'
+
+  - id: phasors.phasors.review.r12
+    topic: phasors.adding-sinusoids
+    difficulty: 3
+    statement: 'Two $60$ Hz signals add: $v = 10\cos 377t + 10\cos(377t + 60^\circ)$ V. Find the sum as a single cosine, its rms value, and the first time after $t = 0$ that it peaks.'
+    hints:
+      - >-
+        $10 + 10\angle 60^\circ = 15 + j8.660$.
+      - >-
+        The sum peaks when $377t + 30^\circ = 360^\circ$.
+    steps:
+      - math: '15 + j8.660 = 17.32\angle 30^\circ\ \text{V}'
+        why: Add the phasors; $\lvert\cdot\rvert = 10\sqrt 3$.
+        check:
+          type: value
+          expr: 'Abs(10 + 10*exp(I*pi/3))'
+          value: '10*sqrt(3)'
+      - math: 'V_{\text{rms}} = \frac{17.32}{\sqrt 2} \approx 12.25\ \text{V}'
+        why: rms of a sinusoid.
+        check:
+          type: value
+          expr: '10*sqrt(3)/sqrt(2)'
+          value: '12.247'
+          tol: '0.001'
+      - math: 't = \frac{330^\circ}{360^\circ} \times 16.67\ \text{ms} \approx 15.28\ \text{ms}'
+        why: The phase is $+30^\circ$, so the crest at $377t = -30^\circ$ came before $t = 0$; the next one is $330^\circ$ later.
+        expr: '(11*pi/6)/(120*pi)*1000'
+    answer: '$v = 17.32\cos(377t + 30^\circ)$ V, about $12.25$ V rms, first peaking at $t \approx 15.28$ ms.'
+    commonMistakes:
+      - >-
+        Answering $t = -1.39$ ms; that crest is before $t = 0$.
+      - >-
+        Adding amplitudes to get $20$ V.
+    verify:
+      type: multi
+      parts:
+        - type: value
+          expr: '(11*pi/6)/(120*pi)*1000'
+          value: '15.28'
+          tol: '0.005'
+        - type: equal
+          lhs: '10*cos(120*pi*t) + 10*cos(120*pi*t + pi/3)'
+          rhs: '10*sqrt(3)*cos(120*pi*t + pi/6)'
+          vars: [t]
+          domain: [0, 0.02]

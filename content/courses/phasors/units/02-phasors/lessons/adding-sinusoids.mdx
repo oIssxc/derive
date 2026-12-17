@@ -1,8 +1,146 @@
 ---
 id: phasors.adding-sinusoids
 title: Adding sinusoids with phasors
-status: planned
+status: ready
 prerequisites:
   - phasors.phasor-transform
 estMinutes: 30
+description: Add and subtract same-frequency sinusoids by adding their phasors as complex numbers, and use this to apply KVL and KCL to AC circuits and three-phase systems.
+summary:
+  - label: Sum of sinusoids is a sum of phasors
+    tex: 'v_1(t) + v_2(t) \longleftrightarrow \mathbf{V}_1 + \mathbf{V}_2\quad(\text{same }\omega)'
+  - label: Cosine plus sine
+    tex: 'A\cos\omega t + B\sin\omega t = R\cos(\omega t + \phi),\quad R\angle\phi = A - jB'
+  - label: Amplitude of the sum
+    tex: '\lvert\mathbf{V}_1 + \mathbf{V}_2\rvert^2 = V_1^2 + V_2^2 + 2V_1V_2\cos(\phi_1 - \phi_2)'
+  - label: Three-phase line voltage
+    tex: '\mathbf{V}_{ab} = \mathbf{V}_{an} - \mathbf{V}_{bn} = \sqrt 3\,V_{\text{ph}}\angle(\theta + 30^\circ)'
 ---
+
+## The problem with adding waves directly
+
+KVL around a loop in an AC circuit says the element voltages add to the source voltage. Those voltages are sinusoids with different amplitudes and phases. Adding $60\cos 377t$ and $80\cos(377t + 90^\circ)$ with trig identities works, but it is slow and easy to get wrong. With three or four terms it becomes miserable.
+
+There is a much better way. Two same-frequency sinusoids always add to **one** sinusoid at that frequency. The only questions are its amplitude and phase, and phasors answer both with complex addition.
+
+## Why the phasor sum works
+
+Write each sinusoid as the real part of its rotating phasor:
+
+$$
+v_1(t) + v_2(t) = \operatorname{Re}\{\mathbf{V}_1 e^{j\omega t}\} + \operatorname{Re}\{\mathbf{V}_2 e^{j\omega t}\} = \operatorname{Re}\{(\mathbf{V}_1 + \mathbf{V}_2)e^{j\omega t}\}.
+$$
+
+The real part of a sum is the sum of real parts, and the common factor $e^{j\omega t}$ pulls out. So the sum is the sinusoid whose phasor is $\mathbf{V}_1 + \mathbf{V}_2$.
+
+Geometrically, the two arrows spin together like a rigid frame. Their tip-to-tail sum spins with them, and its shadow on the real axis is the sum of the two shadows.
+
+<KeyIdea>To add same-frequency sinusoids, add their phasors as vectors (tip to tail). The resulting arrow gives the amplitude and phase of the sum. The amplitude of the sum is **not** the sum of the amplitudes unless the waves are in phase.</KeyIdea>
+
+<PhasorSum A1={3} phi1={0} A2={4} phi2={-90} />
+
+The widget starts with $3\cos\omega t$ and $4\cos(\omega t - 90^\circ) = 4\sin\omega t$. The arrows are at right angles, so the sum has length $5$, not $7$. Drag the angles together and the length grows to $7$; set them $180^\circ$ apart and it shrinks to $1$.
+
+## The procedure
+
+<Theorem name="Adding sinusoids">
+To find $\sum_k A_k\cos(\omega t + \phi_k)$, all at the same $\omega$:
+
+1. Write each term as a cosine with positive amplitude and form its phasor $A_k\angle\phi_k$.
+2. Convert each phasor to rectangular form and add real parts and imaginary parts.
+3. Convert the total $R\angle\phi$ back to polar (check the quadrant).
+4. The sum is $R\cos(\omega t + \phi)$.
+</Theorem>
+
+A common special case is a cosine plus a sine. Since $B\sin\omega t$ has phasor $B\angle{-90^\circ} = -jB$,
+
+$$
+A\cos\omega t + B\sin\omega t \longleftrightarrow A - jB = R\angle\phi, \qquad R = \sqrt{A^2 + B^2}.
+$$
+
+Subtraction works the same way: $v_1 - v_2 \leftrightarrow \mathbf{V}_1 - \mathbf{V}_2$. A minus sign flips an arrow by $180^\circ$.
+
+The law of cosines gives the amplitude of a two-term sum without rectangular form:
+
+$$
+R^2 = A_1^2 + A_2^2 + 2A_1A_2\cos(\phi_1 - \phi_2).
+$$
+
+**Different frequencies do not combine.** $\cos 377t + \cos 754t$ is not a sinusoid at all, and the phasor method does not apply. The arrows spin at different rates, so their relative angle keeps changing. That case needs superposition, covered in a later unit.
+
+<Callout kind="tip" title="Habits for adding sinusoids">
+- Check that every term has the same $\omega$ before you start.
+- Convert sines and negative amplitudes first. $B\sin\omega t$ is $-jB$, not $+jB$.
+- Add in rectangular form; multiply and divide in polar form.
+- Sanity-check the size: the sum's amplitude lies between $\lvert A_1 - A_2\rvert$ and $A_1 + A_2$.
+</Callout>
+
+## Worked examples
+
+<WorkedExample title="Cosine plus sine">
+Write $x(t) = 3\cos\omega t + 4\sin\omega t$ as a single cosine.
+
+<Solution>
+The phasors are $3$ and $-j4$. Their sum is
+
+$$
+3 - j4 = 5\angle{-53.13^\circ}.
+$$
+
+So $x(t) = 5\cos(\omega t - 53.13^\circ)$. Check at $t = 0$: $5\cos(-53.13^\circ) = 3$, which matches $3\cos 0 + 4\sin 0$.
+</Solution>
+</WorkedExample>
+
+<WorkedExample title="KVL in a series RL circuit">
+In a series RL circuit at $60$ Hz, a scope shows $v_R(t) = 60\cos 377t$ V and $v_L(t) = 80\cos(377t + 90^\circ)$ V. Find the source voltage.
+
+<Solution>
+KVL says $v_s = v_R + v_L$. In phasors,
+
+$$
+\mathbf{V}_s = 60 + j80 = 100\angle 53.13^\circ\ \text{V}.
+$$
+
+So $v_s(t) = 100\cos(377t + 53.13^\circ)$ V. Two meters across $R$ and $L$ read $42.4$ V and $56.6$ V rms, yet the source reads $70.7$ V rms, not $99$ V. The voltages add as vectors.
+</Solution>
+</WorkedExample>
+
+<WorkedExample title="KCL at a node">
+Two branch currents enter a node: $i_1 = 10\cos(\omega t + 30^\circ)$ A and $i_2 = 6\cos(\omega t - 60^\circ)$ A. Find the current leaving through the third branch.
+
+<Solution>
+Convert and add:
+
+$$
+10\angle 30^\circ + 6\angle{-60^\circ} = (8.660 + j5) + (3 - j5.196) = 11.660 - j0.196\ \text{A}.
+$$
+
+In polar form this is $11.66\angle{-0.96^\circ}$ A, so $i_3(t) = 11.66\cos(\omega t - 0.96^\circ)$ A. The two currents are $90^\circ$ apart, so the magnitude is $\sqrt{10^2 + 6^2} = 11.66$ A, which confirms the result.
+</Solution>
+</WorkedExample>
+
+<WorkedExample title="Line voltage in a three-phase system">
+A wye-connected supply has phase voltages $\mathbf{V}_{an} = 120\angle 0^\circ$ V and $\mathbf{V}_{bn} = 120\angle{-120^\circ}$ V (rms). Find the line-to-line voltage $\mathbf{V}_{ab} = \mathbf{V}_{an} - \mathbf{V}_{bn}$.
+
+<Solution>
+$\mathbf{V}_{bn} = -60 - j103.92$ V, so
+
+$$
+\mathbf{V}_{ab} = 120 - (-60 - j103.92) = 180 + j103.92 = 207.8\angle 30^\circ\ \text{V}.
+$$
+
+That is $120\sqrt 3 \approx 208$ V rms, the familiar "208 V" of a commercial three-phase panel, leading the phase voltage by $30^\circ$.
+</Solution>
+</WorkedExample>
+
+<Callout kind="ee" title="Phasor sums in the field">
+- **Three-phase power.** Every $120/208$ V and $277/480$ V service relies on the $\sqrt 3$ factor from subtracting phasors $120^\circ$ apart. Neutral current in a balanced system is zero because the three phase currents sum to zero.
+- **Antenna arrays and beamforming.** Signals from several antennas at one carrier frequency add as phasors. Steering the phase of each element makes them add up in one direction and cancel in others.
+- **Audio interference.** Two speakers playing the same tone add as phasors at the listener. Where their path difference is half a wavelength, the arrows oppose and the sound nearly cancels.
+</Callout>
+
+## Further reading
+
+- OpenStax, [*University Physics Vol. 2*, §15.3 RLC Series Circuits with AC](https://openstax.org/books/university-physics-volume-2/pages/15-3-rlc-series-circuits-with-ac): adding element voltages with phasors.
+- OpenStax, [*College Algebra 2e*, §2.4 Complex Numbers](https://openstax.org/books/college-algebra-2e/pages/2-4-complex-numbers): adding complex numbers in rectangular form.
+- [MIT OCW 6.002 Circuits and Electronics](https://ocw.mit.edu/courses/6-002-circuits-and-electronics-spring-2007/): sinusoidal steady state and phasor analysis.

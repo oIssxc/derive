@@ -1,9 +1,156 @@
 ---
 id: phasors.phasor-transform
 title: The phasor transform
-status: planned
+status: ready
 prerequisites:
   - phasors.sinusoids
   - phasors.polar-exponential-form
 estMinutes: 30
+description: Turn a sinusoid into a single complex number (its phasor) using the cosine reference, convert sines and negative amplitudes correctly, and transform a phasor back into a time function.
+summary:
+  - label: Phasor transform (cosine reference)
+    tex: 'V_m\cos(\omega t + \phi)\ \longleftrightarrow\ \mathbf{V} = V_m\angle\phi = V_m e^{j\phi}'
+  - label: Back to time
+    tex: 'v(t) = \operatorname{Re}\{\mathbf{V}e^{j\omega t}\}'
+  - label: Sine to cosine
+    tex: 'V_m\sin(\omega t + \phi) \longleftrightarrow V_m\angle(\phi - 90^\circ)'
+  - label: Negative amplitude
+    tex: '-V_m\cos(\omega t + \phi) \longleftrightarrow V_m\angle(\phi \pm 180^\circ)'
+  - label: RMS phasor
+    tex: '\mathbf{V}_{\text{rms}} = \frac{V_m}{\sqrt 2}\angle\phi'
 ---
+
+## A spinning arrow and its shadow
+
+Picture an arrow of length $V_m$ pinned at the origin of the complex plane. At $t = 0$ it points at angle $\phi$. It spins counterclockwise at $\omega$ rad/s, so at time $t$ it is the complex number
+
+$$
+V_m e^{j(\omega t + \phi)} = V_m\cos(\omega t + \phi) + jV_m\sin(\omega t + \phi).
+$$
+
+Its shadow on the real axis is $V_m\cos(\omega t + \phi)$, which is exactly our sinusoid. So a sinusoid is the real part of a rotating complex number.
+
+Now split the rotating number into two factors:
+
+$$
+V_m e^{j(\omega t + \phi)} = \underbrace{V_m e^{j\phi}}_{\text{fixed}}\ \underbrace{e^{j\omega t}}_{\text{spinning}}.
+$$
+
+In a linear circuit driven at one frequency, every voltage and current spins at the same $\omega$. The factor $e^{j\omega t}$ is common to all of them and carries no new information. Drop it, and each signal is described by the fixed complex number in front. That number is the **phasor**.
+
+<Definition term="Phasor">
+The **phasor** of $v(t) = V_m\cos(\omega t + \phi)$ is the complex number $\mathbf{V} = V_m e^{j\phi} = V_m\angle\phi$. Its magnitude is the amplitude and its angle is the phase. The sinusoid is recovered by $v(t) = \operatorname{Re}\{\mathbf{V}e^{j\omega t}\}$.
+</Definition>
+
+Phasors are written in bold or with a bar ($\mathbf{V}$, $\bar V$), and in polar form with degrees, such as $170\angle{-30^\circ}$ V. The rectangular form is just as valid: $170\angle{-30^\circ} = 147.2 - j85$ V.
+
+<KeyIdea>A phasor keeps the two things that differ between signals in a single-frequency circuit, amplitude and phase, and drops the one thing they share, $e^{j\omega t}$. The frequency is not lost: you have to remember it separately to go back to the time domain.</KeyIdea>
+
+## The cosine reference
+
+The transform above uses **cosine** as the reference. A pure cosine with zero phase has phasor $V_m\angle 0^\circ$. Everything else must be written as a cosine with positive amplitude before you read off the angle. Two identities do the work:
+
+$$
+\sin\theta = \cos(\theta - 90^\circ), \qquad -\cos\theta = \cos(\theta + 180^\circ).
+$$
+
+So
+
+$$
+V_m\sin(\omega t + \phi) \ \longleftrightarrow\ V_m\angle(\phi - 90^\circ), \qquad
+-V_m\cos(\omega t + \phi) \ \longleftrightarrow\ V_m\angle(\phi + 180^\circ).
+$$
+
+In the complex plane these are clean rotations. Subtracting $90^\circ$ is multiplying by $-j$; a minus sign is multiplying by $-1$, a half turn. Adding or subtracting $180^\circ$ gives the same number, so pick whichever lands the angle between $-180^\circ$ and $180^\circ$.
+
+Some textbooks and simulators use a sine reference. Results differ by $90^\circ$ in every angle, but relative phases are the same. Pick one convention per problem and keep it.
+
+## Back to the time domain
+
+The inverse transform needs $\omega$, which the phasor does not store. Given $\mathbf{V} = a + jb$ and $\omega$:
+
+1. Convert to polar: $V_m = \sqrt{a^2 + b^2}$, $\phi = $ the angle of $(a, b)$, with the quadrant checked.
+2. Write $v(t) = V_m\cos(\omega t + \phi)$.
+
+<Theorem name="Phasors carry linear operations">
+If $\mathbf{V}_1 \leftrightarrow v_1(t)$ and $\mathbf{V}_2 \leftrightarrow v_2(t)$ at the same $\omega$, and $k_1$, $k_2$ are real, then $k_1\mathbf{V}_1 + k_2\mathbf{V}_2 \leftrightarrow k_1 v_1(t) + k_2 v_2(t)$. This holds because taking real parts is linear.
+</Theorem>
+
+This is what makes phasors useful: KVL and KCL sums of sinusoids become sums of complex numbers. The next lessons add derivatives and integrals to that list.
+
+<Callout kind="tip" title="Habits for the phasor transform">
+- Convert to a cosine with positive amplitude **before** reading the angle. Do the sine and the sign separately.
+- Check the quadrant when you go from rectangular to polar. $\tan^{-1}(4/{-3})$ gives $-53.1^\circ$, but $-3 + j4$ is at $126.9^\circ$.
+- Know whether a phasor is peak or rms. Power engineers write $120\angle 0^\circ$ V meaning rms; circuit texts usually mean peak. The angle is the same either way.
+- Never put $\omega$ or $t$ inside a phasor. $5\angle(377t + 30^\circ)$ is a rotating number, not a phasor.
+</Callout>
+
+## Worked examples
+
+<WorkedExample title="A mains voltage as a phasor">
+Find the phasor of $v(t) = 170\cos(377t - 30^\circ)$ V in polar and rectangular form.
+
+<Solution>
+It is already a cosine with positive amplitude, so
+
+$$
+\mathbf{V} = 170\angle{-30^\circ}\ \text{V} = 170\cos 30^\circ - j170\sin 30^\circ \approx 147.2 - j85.0\ \text{V}.
+$$
+
+The frequency, $377$ rad/s, is kept on the side.
+</Solution>
+</WorkedExample>
+
+<WorkedExample title="A sine with a negative amplitude">
+Find the phasor of $i(t) = -4\sin(1000t + 25^\circ)$ A.
+
+<Solution>
+First the sine: $-4\sin(1000t + 25^\circ) = -4\cos(1000t - 65^\circ)$. Then the sign: add $180^\circ$.
+
+$$
+i(t) = 4\cos(1000t + 115^\circ)\ \text{A} \quad\Longrightarrow\quad \mathbf{I} = 4\angle 115^\circ\ \text{A} \approx -1.69 + j3.63\ \text{A}.
+$$
+
+Shortcut: $-\sin\theta = \cos(\theta + 90^\circ)$, so the angle is $25^\circ + 90^\circ = 115^\circ$ in one step.
+</Solution>
+</WorkedExample>
+
+<WorkedExample title="From a phasor back to a waveform">
+A simulator reports a node voltage $\mathbf{V} = -3 + j4$ V (peak) on a $60$ Hz circuit. Write $v(t)$.
+
+<Solution>
+The magnitude is $\sqrt{9 + 16} = 5$ V. The point is in the second quadrant, so the angle is $180^\circ - 53.13^\circ = 126.87^\circ$. With $\omega = 2\pi(60) \approx 377$ rad/s,
+
+$$
+v(t) = 5\cos(377t + 126.9^\circ)\ \text{V}.
+$$
+
+Check: at $t = 0$, $5\cos 126.87^\circ = -3$, the real part of $\mathbf{V}$.
+</Solution>
+</WorkedExample>
+
+<WorkedExample title="An rms phasor on a power system">
+A utility one-line diagram labels a bus voltage $7.2\angle{-15^\circ}$ kV (rms) at $60$ Hz. Write the instantaneous voltage.
+
+<Solution>
+The peak is $7.2\sqrt 2 \approx 10.18$ kV, so
+
+$$
+v(t) \approx 10.18\cos(377t - 15^\circ)\ \text{kV}.
+$$
+
+The angle does not change between rms and peak phasors; only the length scales by $\sqrt 2$.
+</Solution>
+</WorkedExample>
+
+<Callout kind="ee" title="Where phasors appear">
+- **SPICE AC analysis.** An `.ac` sweep solves the circuit with phasors at each frequency and reports magnitude and phase, which is exactly $\lvert\mathbf{V}\rvert$ and $\angle\mathbf{V}$.
+- **Power-system measurement.** Phasor measurement units (PMUs) on the grid sample voltages and currents, compute their phasors many times a second, and time-stamp them with GPS so operators can compare angles across a whole region.
+- **Lock-in amplifiers and network analyzers.** These instruments measure a signal's in-phase and quadrature parts relative to a reference, which are the real and imaginary parts of its phasor.
+</Callout>
+
+## Further reading
+
+- OpenStax, [*University Physics Vol. 2*, §15.2 Simple AC Circuits](https://openstax.org/books/university-physics-volume-2/pages/15-2-simple-ac-circuits): phasor pictures for resistors, capacitors and inductors.
+- OpenStax, [*Precalculus 2e*, §8.5 Polar Form of Complex Numbers](https://openstax.org/books/precalculus-2e/pages/8-5-polar-form-of-complex-numbers): converting between rectangular and polar form.
+- [MIT OCW 6.002 Circuits and Electronics](https://ocw.mit.edu/courses/6-002-circuits-and-electronics-spring-2007/): the sinusoidal steady state lectures.

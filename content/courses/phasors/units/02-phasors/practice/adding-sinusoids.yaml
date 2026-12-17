@@ -1,0 +1,329 @@
+topic: phasors.adding-sinusoids
+problems:
+  - id: phasors.adding-sinusoids.p01
+    difficulty: 1
+    statement: 'Write $x(t) = 5\cos\omega t + 12\sin\omega t$ as a single cosine $R\cos(\omega t + \phi)$.'
+    hints:
+      - >-
+        $12\sin\omega t$ has phasor $12\angle{-90^\circ} = -j12$.
+      - >-
+        Add the phasors and convert $5 - j12$ to polar form.
+    steps:
+      - math: '\mathbf{X} = 5 + (-j12) = 5 - j12'
+        why: The cosine is the reference; the sine sits $90^\circ$ behind it.
+      - math: '5 - j12 = 13\angle{-67.38^\circ}'
+        why: '$\sqrt{25 + 144} = 13$, and the point is in the fourth quadrant.'
+        check:
+          type: value
+          expr: 'arg(5 - 12*I)*180/pi'
+          value: '-67.38'
+          tol: '0.005'
+    answer: '$x(t) = 13\cos(\omega t - 67.38^\circ)$'
+    commonMistakes:
+      - >-
+        Using $+j12$ for the sine term, which gives $13\cos(\omega t + 67.38^\circ)$.
+      - >-
+        Adding amplitudes to get $17$.
+    verify:
+      type: equal
+      lhs: '5*cos(t) + 12*sin(t)'
+      rhs: '13*cos(t - atan(Rational(12, 5)))'
+      vars: [t]
+      domain: [0, 7]
+
+  - id: phasors.adding-sinusoids.p02
+    difficulty: 1
+    statement: 'Simplify $4\cos(\omega t + 30^\circ) + 4\cos(\omega t - 30^\circ)$ using phasors.'
+    hints:
+      - >-
+        The two phasors are mirror images across the real axis.
+      - >-
+        Their imaginary parts cancel.
+    steps:
+      - math: '4\angle 30^\circ + 4\angle{-30^\circ} = 2(4\cos 30^\circ) = 4\sqrt 3 \approx 6.93'
+        why: Conjugates add to twice their real part.
+        check:
+          type: value
+          expr: '4*exp(I*pi/6) + 4*exp(-I*pi/6)'
+          value: '4*sqrt(3)'
+      - math: 'x(t) = 4\sqrt 3\cos\omega t \approx 6.93\cos\omega t'
+        why: The sum phasor is real and positive, so the phase is $0^\circ$.
+    answer: '$4\sqrt 3\cos\omega t \approx 6.93\cos\omega t$'
+    commonMistakes:
+      - >-
+        Getting $8\cos\omega t$ by adding amplitudes; the waves are $60^\circ$ apart, so they only partly reinforce.
+    verify:
+      type: equal
+      lhs: '4*cos(t + pi/6) + 4*cos(t - pi/6)'
+      rhs: '4*sqrt(3)*cos(t)'
+      vars: [t]
+      domain: [0, 7]
+
+  - id: phasors.adding-sinusoids.p03
+    difficulty: 1
+    statement: 'Two $10$ V-peak sinusoids at the same frequency are $120^\circ$ apart. What is the amplitude of their sum?'
+    hints:
+      - >-
+        $R^2 = A_1^2 + A_2^2 + 2A_1A_2\cos(\phi_1 - \phi_2)$.
+      - >-
+        $\cos 120^\circ = -\tfrac12$.
+    steps:
+      - math: 'R^2 = 100 + 100 + 2(10)(10)\left(-\tfrac12\right) = 100'
+        why: Law of cosines for the phasor sum.
+      - math: 'R = 10\ \text{V}'
+        why: Take the square root.
+        expr: '10'
+    answer: '$10$ V peak'
+    commonMistakes:
+      - >-
+        Using $-2A_1A_2\cos$ (the triangle form of the law of cosines), which gives $17.3$ V; for a vector sum the sign is plus.
+    verify:
+      type: value
+      expr: 'Abs(10 + 10*exp(2*pi*I/3))'
+      value: '10'
+
+  - id: phasors.adding-sinusoids.p04
+    difficulty: 2
+    statement: 'Write $v(t) = 10\cos(100t + 45^\circ) - 6\sin 100t$ V as a single cosine.'
+    hints:
+      - >-
+        $-6\sin 100t = 6\cos(100t + 90^\circ)$, phasor $+j6$.
+      - >-
+        $10\angle 45^\circ = 7.071 + j7.071$.
+    steps:
+      - math: '\mathbf{V} = (7.071 + j7.071) + j6 = 7.071 + j13.071\ \text{V}'
+        why: Add real and imaginary parts separately.
+        check:
+          type: value
+          expr: '10*exp(I*pi/4) + 6*I'
+          value: '7.071 + 13.071*I'
+          tol: '0.001'
+      - math: '\mathbf{V} = 14.86\angle 61.59^\circ\ \text{V}'
+        why: Convert to polar; first quadrant.
+        check:
+          type: value
+          expr: 'Abs(10*exp(I*pi/4) + 6*I)'
+          value: '14.861'
+          tol: '0.001'
+    answer: '$v(t) \approx 14.86\cos(100t + 61.59^\circ)$ V'
+    commonMistakes:
+      - >-
+        Treating $-6\sin 100t$ as $-j6$; a negative sine leads the cosine by $90^\circ$, so its phasor is $+j6$.
+    verify:
+      type: multi
+      parts:
+        - type: value
+          expr: 'Abs(10*exp(I*pi/4) + 6*I)'
+          value: '14.861'
+          tol: '0.001'
+        - type: value
+          expr: 'arg(10*exp(I*pi/4) + 6*I)*180/pi'
+          value: '61.59'
+          tol: '0.005'
+
+  - id: phasors.adding-sinusoids.p05
+    difficulty: 2
+    statement: 'In a series RC circuit, $v_R(t) = 30\cos 1000t$ V and $v_C(t) = 40\cos(1000t - 90^\circ)$ V. Use KVL to find the source voltage $v_s(t)$ and its rms value.'
+    hints:
+      - >-
+        $v_s = v_R + v_C$, so $\mathbf{V}_s = 30 + (-j40)$.
+      - >-
+        The rms value of a sinusoid is the amplitude over $\sqrt 2$.
+    steps:
+      - math: '\mathbf{V}_s = 30 - j40 = 50\angle{-53.13^\circ}\ \text{V}'
+        why: Add the phasors and convert to polar.
+        check:
+          type: value
+          expr: 'arg(30 - 40*I)*180/pi'
+          value: '-53.13'
+          tol: '0.005'
+      - math: 'V_{s,\text{rms}} = \frac{50}{\sqrt 2} \approx 35.36\ \text{V}'
+        why: Convert the amplitude to rms.
+        check:
+          type: value
+          expr: '50/sqrt(2)'
+          value: '35.36'
+          tol: '0.005'
+    answer: '$v_s(t) = 50\cos(1000t - 53.13^\circ)$ V, with an rms value of about $35.36$ V.'
+    commonMistakes:
+      - >-
+        Adding amplitudes to get $70$ V; the capacitor voltage is $90^\circ$ behind the resistor voltage.
+    verify:
+      type: equal
+      lhs: '30*cos(1000*t) + 40*cos(1000*t - pi/2)'
+      rhs: '50*cos(1000*t - atan(Rational(4, 3)))'
+      vars: [t]
+      domain: [0, 0.01]
+
+  - id: phasors.adding-sinusoids.p06
+    difficulty: 2
+    statement: 'A parallel load on a $60$ Hz line draws $i_R = 8\cos 377t$ A, $i_L = 6\cos(377t - 90^\circ)$ A and $i_C = 2\cos(377t + 90^\circ)$ A. Find the total line current.'
+    hints:
+      - >-
+        By KCL the line current is the phasor sum $8 - j6 + j2$.
+      - >-
+        The inductor and capacitor currents partly cancel.
+    steps:
+      - math: '\mathbf{I} = 8 - j6 + j2 = 8 - j4\ \text{A}'
+        why: Add the three branch phasors.
+      - math: '8 - j4 = 8.944\angle{-26.57^\circ}\ \text{A}'
+        why: '$\sqrt{64 + 16} \approx 8.944$, fourth quadrant.'
+        check:
+          type: value
+          expr: 'Abs(8 - 4*I)'
+          value: '8.944'
+          tol: '0.001'
+    answer: '$i(t) \approx 8.94\cos(377t - 26.57^\circ)$ A'
+    commonMistakes:
+      - >-
+        Adding the branch amplitudes to get $16$ A; the reactive currents are opposite and the resistive current is at right angles to them.
+    verify:
+      type: equal
+      lhs: '8*cos(377*t) + 6*cos(377*t - pi/2) + 2*cos(377*t + pi/2)'
+      rhs: 'sqrt(80)*cos(377*t - atan(Rational(1, 2)))'
+      vars: [t]
+      domain: [0, 0.02]
+
+  - id: phasors.adding-sinusoids.p07
+    difficulty: 2
+    statement: 'Two voltages in series add to $10\cos(\omega t + 60^\circ)$ V. One of them is $6\cos\omega t$ V. Find the other.'
+    hints:
+      - >-
+        $\mathbf{V}_2 = \mathbf{V}_{\text{total}} - \mathbf{V}_1$.
+      - >-
+        $10\angle 60^\circ = 5 + j8.660$.
+    steps:
+      - math: '\mathbf{V}_2 = (5 + j8.660) - 6 = -1 + j8.660\ \text{V}'
+        why: Subtract phasors in rectangular form.
+        check:
+          type: value
+          expr: '10*exp(I*pi/3) - 6'
+          value: '-1 + 8.660*I'
+          tol: '0.001'
+      - math: '\mathbf{V}_2 = 8.718\angle 96.59^\circ\ \text{V}'
+        why: Second quadrant, so the angle is $180^\circ - \tan^{-1}(8.660) = 96.59^\circ$.
+        check:
+          type: value
+          expr: 'arg(10*exp(I*pi/3) - 6)*180/pi'
+          value: '96.59'
+          tol: '0.005'
+    answer: '$v_2(t) \approx 8.72\cos(\omega t + 96.59^\circ)$ V'
+    commonMistakes:
+      - >-
+        Using the calculator angle $\tan^{-1}(8.660/{-1}) = -83.4^\circ$ without correcting the quadrant.
+      - >-
+        Subtracting amplitudes and angles separately, $4\angle 60^\circ$.
+    verify:
+      type: multi
+      parts:
+        - type: value
+          expr: 'Abs(10*exp(I*pi/3) - 6)'
+          value: '8.718'
+          tol: '0.001'
+        - type: value
+          expr: 'arg(10*exp(I*pi/3) - 6)*180/pi'
+          value: '96.59'
+          tol: '0.005'
+
+  - id: phasors.adding-sinusoids.p08
+    difficulty: 3
+    statement: 'A $277/480$ V wye service has phase voltages $\mathbf{V}_{an} = 277\angle 0^\circ$, $\mathbf{V}_{bn} = 277\angle{-120^\circ}$ and $\mathbf{V}_{cn} = 277\angle 120^\circ$ V rms. Find the line voltage $\mathbf{V}_{bc} = \mathbf{V}_{bn} - \mathbf{V}_{cn}$.'
+    hints:
+      - >-
+        $\mathbf{V}_{bn}$ and $\mathbf{V}_{cn}$ have the same real part, so it cancels.
+      - >-
+        $277\sin 120^\circ = 239.9$.
+    steps:
+      - math: '\mathbf{V}_{bn} = -138.5 - j239.9,\qquad \mathbf{V}_{cn} = -138.5 + j239.9\ \text{V}'
+        why: Convert both to rectangular form.
+        check:
+          type: value
+          expr: '277*exp(-2*pi*I/3)'
+          value: '-138.5 - 239.89*I'
+          tol: '0.01'
+      - math: '\mathbf{V}_{bc} = -j479.8 = 479.8\angle{-90^\circ}\ \text{V}'
+        why: 'The real parts cancel and the imaginary parts double; $479.8 = 277\sqrt 3$.'
+        check:
+          type: value
+          expr: 'Abs(277*exp(-2*pi*I/3) - 277*exp(2*pi*I/3))'
+          value: '277*sqrt(3)'
+    answer: '$\mathbf{V}_{bc} \approx 479.8\angle{-90^\circ}$ V rms, the nominal $480$ V line voltage.'
+    commonMistakes:
+      - >-
+        Subtracting magnitudes and getting $0$; the two phasors point in different directions.
+      - >-
+        Reporting $+90^\circ$ by computing $\mathbf{V}_{cn} - \mathbf{V}_{bn}$ instead.
+    verify:
+      type: value
+      expr: '277*exp(-2*pi*I/3) - 277*exp(2*pi*I/3)'
+      value: '-479.78*I'
+      tol: '0.01'
+
+  - id: phasors.adding-sinusoids.p09
+    difficulty: 3
+    statement: 'Two speakers play the same $500$ Hz tone. At a listener each alone produces a pressure amplitude of $2$ Pa. What phase difference between the two arrivals makes the combined amplitude also equal $2$ Pa? Give the answer between $0^\circ$ and $180^\circ$.'
+    hints:
+      - >-
+        $R^2 = A_1^2 + A_2^2 + 2A_1A_2\cos\Delta\phi$.
+      - >-
+        Set $R = 2$ and solve for $\cos\Delta\phi$.
+    steps:
+      - math: '4 = 4 + 4 + 8\cos\Delta\phi \quad\Rightarrow\quad \cos\Delta\phi = -\tfrac12'
+        why: Law of cosines for the phasor sum.
+      - math: '\Delta\phi = 120^\circ'
+        why: The arccosine of $-\tfrac12$ in the range $0^\circ$ to $180^\circ$.
+        expr: 'acos(-Rational(1, 2))*180/pi'
+    answer: '$\Delta\phi = 120^\circ$'
+    commonMistakes:
+      - >-
+        Answering $90^\circ$; at $90^\circ$ the sum is $2\sqrt 2 \approx 2.83$ Pa.
+      - >-
+        Answering $60^\circ$ by thinking of an equilateral triangle of arrows placed tail to tail rather than tip to tail.
+    verify:
+      type: multi
+      parts:
+        - type: value
+          expr: 'acos(-Rational(1, 2))*180/pi'
+          value: '120'
+        - type: value
+          expr: 'Abs(2 + 2*exp(2*pi*I/3))'
+          value: '2'
+
+  - id: phasors.adding-sinusoids.p10
+    difficulty: 3
+    statement: 'Write $x(t) = 5\cos\omega t + 5\cos(\omega t + 120^\circ) + 8\sin(\omega t + 30^\circ)$ as a single cosine.'
+    hints:
+      - >-
+        $8\sin(\omega t + 30^\circ) = 8\cos(\omega t - 60^\circ)$.
+      - >-
+        $5\angle 120^\circ = -2.5 + j4.330$ and $8\angle{-60^\circ} = 4 - j6.928$.
+    steps:
+      - math: '\mathbf{X} = 5 + (-2.5 + j4.330) + (4 - j6.928) = 6.5 - j2.598'
+        why: Add the three phasors in rectangular form.
+        check:
+          type: value
+          expr: '5 + 5*exp(2*pi*I/3) + 8*exp(-I*pi/3)'
+          value: '6.5 - 2.598*I'
+          tol: '0.001'
+      - math: '\mathbf{X} = 7\angle{-21.79^\circ}'
+        why: '$\sqrt{6.5^2 + 2.598^2} = \sqrt{49} = 7$; fourth quadrant.'
+        check:
+          type: value
+          expr: 'arg(5 + 5*exp(2*pi*I/3) + 8*exp(-I*pi/3))*180/pi'
+          value: '-21.79'
+          tol: '0.005'
+    answer: '$x(t) = 7\cos(\omega t - 21.79^\circ)$'
+    commonMistakes:
+      - >-
+        Converting the sine with $+90^\circ$, which gives $8\angle 120^\circ$ and a wrong total.
+    verify:
+      type: multi
+      parts:
+        - type: value
+          expr: 'Abs(5 + 5*exp(2*pi*I/3) + 8*exp(-I*pi/3))'
+          value: '7'
+        - type: equal
+          lhs: '5*cos(t) + 5*cos(t + 2*pi/3) + 8*sin(t + pi/6)'
+          rhs: '7*cos(t - atan(3*sqrt(3)/13))'
+          vars: [t]
+          domain: [0, 7]

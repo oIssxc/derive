@@ -1,8 +1,165 @@
 ---
 id: phasors.phasor-calculus
 title: Derivatives and integrals as jω
-status: planned
+status: ready
 prerequisites:
   - phasors.phasor-transform
 estMinutes: 30
+description: Replace d/dt by multiplication by jω and integration by division by jω, and use this to turn the differential equations of RL, RC and RLC circuits into algebra for their sinusoidal steady-state response.
+summary:
+  - label: Derivative
+    tex: '\frac{dv}{dt} \longleftrightarrow j\omega\mathbf{V} = \omega V_m\angle(\phi + 90^\circ)'
+  - label: Integral (steady state)
+    tex: '\int v\,dt \longleftrightarrow \frac{\mathbf{V}}{j\omega} = \frac{V_m}{\omega}\angle(\phi - 90^\circ)'
+  - label: ODE becomes algebra
+    tex: 'a y^{\prime\prime} + b y^{\prime} + c y = x(t)\ \Longrightarrow\ \mathbf{Y} = \frac{\mathbf{X}}{c - a\omega^2 + jb\omega}'
+  - label: Link to undetermined coefficients
+    tex: 'y_p = A\cos\omega t + B\sin\omega t \longleftrightarrow \mathbf{Y} = A - jB'
 ---
+
+## Differentiate the spinning arrow
+
+Circuit laws for inductors and capacitors involve derivatives: $v_L = L\,di/dt$ and $i_C = C\,dv/dt$. So a circuit with $L$ or $C$ is described by a differential equation. In Diff Eq you solved these by guessing $A\cos\omega t + B\sin\omega t$ and grinding out $A$ and $B$. Phasors do that grinding with one complex division.
+
+Start with $v(t) = \operatorname{Re}\{\mathbf{V}e^{j\omega t}\}$. The phasor $\mathbf{V}$ is a constant, and differentiating $e^{j\omega t}$ just multiplies it by $j\omega$. Taking the real part commutes with $d/dt$, so
+
+$$
+\frac{dv}{dt} = \operatorname{Re}\{j\omega\mathbf{V}e^{j\omega t}\}.
+$$
+
+The derivative of a sinusoid is the sinusoid whose phasor is $j\omega\mathbf{V}$.
+
+<Theorem name="Calculus in the phasor domain">
+For sinusoids at angular frequency $\omega$,
+
+$$
+\frac{d}{dt} \longleftrightarrow \times\, j\omega, \qquad \int dt \longleftrightarrow \div\, j\omega.
+$$
+
+The integral rule gives the sinusoidal antiderivative, the one with no constant term.
+</Theorem>
+
+## What jω does to the picture
+
+Since $j\omega = \omega\angle 90^\circ$, multiplying by it does two things: it **scales** the length by $\omega$ and **rotates** the arrow $90^\circ$ counterclockwise. So a derivative leads the original by $90^\circ$. Check with the time functions: $\frac{d}{dt}\cos\omega t = -\omega\sin\omega t = \omega\cos(\omega t + 90^\circ)$.
+
+Dividing by $j\omega$ does the opposite: $\frac{1}{j\omega} = -\frac{j}{\omega} = \frac{1}{\omega}\angle{-90^\circ}$. An integral lags by $90^\circ$ and shrinks by $\omega$.
+
+That is the whole story behind the circuit facts you may know. For an inductor, $\mathbf{V}_L = j\omega L\,\mathbf{I}$, so the voltage leads the current by $90^\circ$. For a capacitor, $\mathbf{I}_C = j\omega C\,\mathbf{V}$, so the current leads the voltage by $90^\circ$.
+
+<KeyIdea>In sinusoidal steady state, $d/dt$ is multiplication by $j\omega$: scale by $\omega$, rotate $+90^\circ$. Integration is division by $j\omega$: scale by $1/\omega$, rotate $-90^\circ$. A linear differential equation therefore becomes a linear algebraic equation in phasors.</KeyIdea>
+
+## Solving circuit ODEs in one line
+
+Take a constant-coefficient equation driven by a sinusoid:
+
+$$
+a\,y^{\prime\prime} + b\,y^{\prime} + c\,y = X_m\cos(\omega t + \theta).
+$$
+
+Replace each derivative by a factor of $j\omega$, so $y^{\prime\prime} \to (j\omega)^2\mathbf{Y} = -\omega^2\mathbf{Y}$:
+
+$$
+\left(c - a\omega^2 + jb\omega\right)\mathbf{Y} = \mathbf{X}
+\quad\Longrightarrow\quad
+\mathbf{Y} = \frac{\mathbf{X}}{c - a\omega^2 + jb\omega}.
+$$
+
+Divide in polar form, then convert $\mathbf{Y}$ back to a cosine. That is the **steady-state** (particular) solution.
+
+<Definition term="Sinusoidal steady state">
+The response of a stable linear circuit after its natural (transient) response has died out. Every voltage and current is then a sinusoid at the source frequency $\omega$. Phasors find this part only; the transient part, set by initial conditions, needs the methods of the previous unit or Laplace transforms.
+</Definition>
+
+**Connection to undetermined coefficients.** In Diff Eq you guessed $y_p = A\cos\omega t + B\sin\omega t$ and matched coefficients, which gives two real equations in $A$ and $B$. The phasor of that guess is $\mathbf{Y} = A - jB$. The single complex equation above is exactly those two real equations packed together: its real part is the cosine equation and its imaginary part the sine equation. So $A = \operatorname{Re}\mathbf{Y}$ and $B = -\operatorname{Im}\mathbf{Y}$.
+
+<Callout kind="tip" title="Habits for phasor calculus">
+- $(j\omega)^2 = -\omega^2$. The second derivative flips the sign; do not write $+\omega^2$.
+- $1/(j\omega) = -j/\omega$. Dividing by $j$ is multiplying by $-j$.
+- Phasors give only the steady state. Do not try to satisfy initial conditions with them.
+- Write the ODE with the source on the right side and the unknown on the left before you transform, so signs stay clean.
+</Callout>
+
+## Worked examples
+
+<WorkedExample title="The voltage across an inductor">
+A $50$ mH inductor carries $i(t) = 2\cos 1000t$ A. Find $v_L(t) = L\,di/dt$.
+
+<Solution>
+In phasors, $\mathbf{V}_L = L(j\omega)\mathbf{I} = 0.05 \times j1000 \times 2 = j100$ V. So
+
+$$
+v_L(t) = 100\cos(1000t + 90^\circ) = -100\sin 1000t\ \text{V}.
+$$
+
+Direct check: $0.05\,\frac{d}{dt}(2\cos 1000t) = -100\sin 1000t$. The voltage leads the current by $90^\circ$.
+</Solution>
+</WorkedExample>
+
+<WorkedExample title="Steady-state current in an RL circuit">
+A series RL circuit with $R = 30\ \Omega$ and $L = 40$ mH is driven by $v_s = 100\cos 1000t$ V. KVL gives $L\,\frac{di}{dt} + Ri = v_s$. Find the steady-state current.
+
+<Solution>
+Transform: $(R + j\omega L)\mathbf{I} = \mathbf{V}_s$, with $\omega L = 1000 \times 0.04 = 40\ \Omega$.
+
+$$
+\mathbf{I} = \frac{100\angle 0^\circ}{30 + j40} = \frac{100\angle 0^\circ}{50\angle 53.13^\circ} = 2\angle{-53.13^\circ}\ \text{A}.
+$$
+
+So $i(t) = 2\cos(1000t - 53.13^\circ)$ A. The current lags the source, as expected for an inductive circuit.
+</Solution>
+</WorkedExample>
+
+<WorkedExample title="An RC low-pass filter">
+An RC filter with $R = 1\ \text{k}\Omega$ and $C = 1\ \mu$F obeys $RC\,\frac{dv}{dt} + v = v_s$ for the capacitor voltage. Find $v(t)$ in steady state when $v_s = 10\cos 2000t$ V.
+
+<Solution>
+$\omega RC = 2000 \times 10^{-3} = 2$. Transform: $(1 + j2)\mathbf{V} = 10$, so
+
+$$
+\mathbf{V} = \frac{10}{1 + j2} = \frac{10}{2.236\angle 63.43^\circ} = 4.472\angle{-63.43^\circ}\ \text{V}.
+$$
+
+So $v(t) = 4.47\cos(2000t - 63.43^\circ)$ V. Above the corner frequency $1/(RC) = 1000$ rad/s, the output is smaller than the input and lags it.
+</Solution>
+</WorkedExample>
+
+<WorkedExample title="Undetermined coefficients, the fast way">
+Find the particular solution of $y^{\prime\prime} + 3y^{\prime} + 2y = 10\cos 2t$, and compare with undetermined coefficients.
+
+<Solution>
+With $\omega = 2$: $(2 - 4 + j6)\mathbf{Y} = 10$, so
+
+$$
+\mathbf{Y} = \frac{10}{-2 + j6} = \frac{10(-2 - j6)}{40} = -0.5 - j1.5.
+$$
+
+Then $A = \operatorname{Re}\mathbf{Y} = -0.5$ and $B = -\operatorname{Im}\mathbf{Y} = 1.5$, so $y_p = -0.5\cos 2t + 1.5\sin 2t$. In polar form $\mathbf{Y} = 1.581\angle{-108.43^\circ}$, so $y_p = 1.581\cos(2t - 108.43^\circ)$. Undetermined coefficients gives the same two equations, $-2A + 6B = 10$ and $-6A - 2B = 0$, with the same solution.
+</Solution>
+</WorkedExample>
+
+<WorkedExample title="A series RLC circuit with an integral">
+A series RLC circuit has $R = 10\ \Omega$, $L = 0.1$ H and $C = 100\ \mu$F, driven by $v_s = 50\cos 200t$ V. KVL reads $L\frac{di}{dt} + Ri + \frac{1}{C}\int i\,dt = v_s$. Find the steady-state current.
+
+<Solution>
+Transform each term: $j\omega L = j20\ \Omega$ and $\frac{1}{j\omega C} = \frac{1}{j(200)(10^{-4})} = -j50\ \Omega$. So
+
+$$
+(10 + j20 - j50)\mathbf{I} = 50 \quad\Longrightarrow\quad \mathbf{I} = \frac{50}{10 - j30} = 0.5 + j1.5 = 1.581\angle 71.57^\circ\ \text{A}.
+$$
+
+So $i(t) = 1.58\cos(200t + 71.57^\circ)$ A. Here the capacitor term dominates, so the current leads the source.
+</Solution>
+</WorkedExample>
+
+<Callout kind="ee" title="Why engineers reach for jω">
+- **Impedance.** The factors $R$, $j\omega L$ and $1/(j\omega C)$ that appeared above are the impedances of the next unit. Every AC circuit problem is this lesson, organized.
+- **Sensors and MEMS.** An accelerometer or a geophone is a mass-spring-damper, $m\ddot x + b\dot x + kx = F$. Its response to a vibration at $\omega$ is $\mathbf{X} = \mathbf{F}/(k - m\omega^2 + jb\omega)$, which is how datasheet frequency-response curves are computed.
+- **Integrators and differentiators.** Op-amp integrators in analog computers and PID controllers have gain $1/(j\omega RC)$: a $-90^\circ$ phase and a gain that falls $20$ dB per decade.
+</Callout>
+
+## Further reading
+
+- OpenStax, [*University Physics Vol. 2*, §15.2 Simple AC Circuits](https://openstax.org/books/university-physics-volume-2/pages/15-2-simple-ac-circuits): inductors and capacitors driven by sinusoids, with the $90^\circ$ phase shifts.
+- OpenStax, [*University Physics Vol. 2*, §15.3 RLC Series Circuits with AC](https://openstax.org/books/university-physics-volume-2/pages/15-3-rlc-series-circuits-with-ac): the steady-state current of a driven RLC circuit.
+- [MIT OCW 6.002 Circuits and Electronics](https://ocw.mit.edu/courses/6-002-circuits-and-electronics-spring-2007/): the lectures on sinusoidal steady state and the "impedance model".
