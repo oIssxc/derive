@@ -1,0 +1,320 @@
+topic: phasors.impedance-admittance
+problems:
+  - id: phasors.impedance-admittance.p01
+    difficulty: 1
+    statement: 'Find the impedance of a $25$ mH inductor at $60$ Hz.'
+    hints:
+      - >-
+        $Z_L = j\omega L$ with $\omega = 2\pi f$.
+      - >-
+        $\omega = 2\pi(60) \approx 377$ rad/s.
+    steps:
+      - math: '\omega = 2\pi(60) = 376.99\ \text{rad/s}'
+        why: Reactance formulas need angular frequency, not hertz.
+      - math: 'Z_L = j(376.99)(0.025) = j9.425\ \Omega'
+        why: An inductor's impedance is purely positive imaginary.
+        check:
+          type: value
+          expr: '2*pi*60*Rational(25, 1000)'
+          value: '9.425'
+          tol: '0.001'
+    answer: '$Z_L \approx j9.42\ \Omega$ (reactance $X_L \approx 9.42\ \Omega$).'
+    commonMistakes:
+      - >-
+        Using $f = 60$ in place of $\omega$, which gives $1.5\ \Omega$, too small by $2\pi$.
+      - >-
+        Writing the impedance as a real $9.42\ \Omega$ and losing the $j$ that marks the $90^\circ$ lead.
+    verify:
+      type: value
+      expr: 'im(I*2*pi*60*Rational(25, 1000))'
+      value: '9.425'
+      tol: '0.001'
+
+  - id: phasors.impedance-admittance.p02
+    difficulty: 1
+    statement: 'Find the impedance of a $0.47\ \mu$F capacitor at $5$ kHz in rectangular form.'
+    hints:
+      - >-
+        $Z_C = 1/(j\omega C) = -j/(\omega C)$.
+      - >-
+        $\omega = 2\pi(5000) = 31{,}416$ rad/s.
+    steps:
+      - math: '\omega C = 2\pi(5000)(0.47 \times 10^{-6}) = 0.014765\ \text{S}'
+        why: Compute the capacitor's susceptance first.
+      - math: 'Z_C = \frac{-j}{0.014765} = -j67.73\ \Omega'
+        why: Dividing by $j$ is multiplying by $-j$.
+        check:
+          type: value
+          expr: '1/(I*2*pi*5000*Rational(47, 100)*10**(-6))'
+          value: '-67.73*I'
+          tol: '0.01'
+    answer: '$Z_C \approx -j67.7\ \Omega$'
+    commonMistakes:
+      - >-
+        Giving $+j67.7\ \Omega$; a capacitor's reactance is negative.
+      - >-
+        Dropping the $10^{-6}$ for microfarads.
+    verify:
+      type: value
+      expr: 'im(1/(I*2*pi*5000*Rational(47, 100)*10**(-6)))'
+      value: '-67.73'
+      tol: '0.01'
+
+  - id: phasors.impedance-admittance.p03
+    difficulty: 1
+    statement: 'A load has impedance $\mathbf{Z} = 6 + j8\ \Omega$. Find its admittance, conductance and susceptance.'
+    hints:
+      - >-
+        Multiply $1/(6 + j8)$ by the conjugate over itself.
+      - >-
+        $6^2 + 8^2 = 100$.
+    steps:
+      - math: '\mathbf{Y} = \frac{6 - j8}{6^2 + 8^2} = \frac{6 - j8}{100}'
+        why: Rationalize with the conjugate.
+      - math: '\mathbf{Y} = 0.06 - j0.08\ \text{S}'
+        why: Split into real and imaginary parts.
+        check:
+          type: value
+          expr: '1/(6 + 8*I)'
+          value: '0.06 - 0.08*I'
+    answer: '$\mathbf{Y} = 0.06 - j0.08$ S, so $G = 60$ mS and $B = -80$ mS.'
+    commonMistakes:
+      - >-
+        Inverting part by part to get $G = 1/6$ S and $B = 1/8$ S. The whole complex number must be inverted.
+      - >-
+        Getting the sign of $B$ wrong; an inductive load has negative susceptance.
+    verify:
+      type: value
+      expr: '1/(6 + 8*I)'
+      value: 'Rational(6, 100) - Rational(8, 100)*I'
+
+  - id: phasors.impedance-admittance.p04
+    difficulty: 2
+    statement: 'A series circuit has $R = 30\ \Omega$, $L = 80$ mH and $C = 100\ \mu$F, driven at $\omega = 500$ rad/s. Find $\mathbf{Z}$ in rectangular and polar form. Is the circuit inductive or capacitive?'
+    hints:
+      - >-
+        $X_L = \omega L$ and $X_C = -1/(\omega C)$; series impedances add.
+      - >-
+        The sign of the total reactance decides inductive or capacitive.
+    steps:
+      - math: 'X_L = 500(0.08) = 40\ \Omega,\qquad X_C = -\frac{1}{500(10^{-4})} = -20\ \Omega'
+        why: Find each reactance at the given frequency.
+      - math: '\mathbf{Z} = 30 + j40 - j20 = 30 + j20\ \Omega'
+        why: Add the series impedances.
+        check:
+          type: value
+          expr: '30 + I*500*Rational(8, 100) + 1/(I*500*10**(-4))'
+          value: '30 + 20*I'
+      - math: '\mathbf{Z} = 36.06\angle 33.69^\circ\ \Omega'
+        why: Magnitude $\sqrt{30^2 + 20^2}$, angle $\arctan(20/30)$.
+        check:
+          type: value
+          expr: 'arg(30 + 20*I)*180/pi'
+          value: '33.69'
+          tol: '0.005'
+    answer: '$\mathbf{Z} = 30 + j20\ \Omega = 36.06\angle 33.69^\circ\ \Omega$; inductive, since $X > 0$.'
+    commonMistakes:
+      - >-
+        Adding $X_C$ as $+20\ \Omega$, which gives $30 + j60\ \Omega$.
+      - >-
+        Adding magnitudes $30 + 40 + 20$ as if all were resistors.
+    verify:
+      type: multi
+      parts:
+        - type: value
+          expr: 'Abs(30 + I*500*Rational(8, 100) + 1/(I*500*10**(-4)))'
+          value: '36.06'
+          tol: '0.005'
+        - type: value
+          expr: 'arg(30 + I*500*Rational(8, 100) + 1/(I*500*10**(-4)))*180/pi'
+          value: '33.69'
+          tol: '0.005'
+
+  - id: phasors.impedance-admittance.p05
+    difficulty: 2
+    statement: 'In an audio crossover, a designer wants a capacitor whose reactance has the same magnitude at $1$ kHz as a $15$ mH inductor. Find $C$.'
+    hints:
+      - >-
+        Set $\omega L = 1/(\omega C)$ and solve for $C$.
+      - >-
+        $C = 1/(\omega^2 L)$ with $\omega = 2\pi(1000)$.
+    steps:
+      - math: '\lvert X_L\rvert = 2\pi(1000)(0.015) = 94.25\ \Omega'
+        why: The target reactance magnitude.
+        check:
+          type: value
+          expr: '2*pi*1000*Rational(15, 1000)'
+          value: '94.25'
+          tol: '0.005'
+      - math: 'C = \frac{1}{\omega^2 L} = \frac{1}{(6283.2)^2(0.015)} = 1.689\ \mu\text{F}'
+        why: Solve $\omega L = 1/(\omega C)$ for $C$.
+    answer: '$C \approx 1.69\ \mu$F; at $1$ kHz its reactance is $-j94.2\ \Omega$ against the inductor''s $+j94.2\ \Omega$.'
+    commonMistakes:
+      - >-
+        Using $f$ instead of $\omega$ and getting $C$ larger by a factor $(2\pi)^2 \approx 39$.
+      - >-
+        Setting $\omega L = \omega C$, mixing up a reactance with a susceptance.
+    verify:
+      type: value
+      expr: '10**6/((2*pi*1000)**2*Rational(15, 1000))'
+      value: '1.689'
+      tol: '0.001'
+
+  - id: phasors.impedance-admittance.p06
+    difficulty: 2
+    statement: 'To model a relay coil as $R$ in series with $L$, a technician applies $12$ V DC and reads $1.5$ A, then applies $120$ V rms at $60$ Hz and reads $6$ A rms. Find $R$ and $L$.'
+    hints:
+      - >-
+        At DC the inductor is a short, so the DC test gives $R$ alone.
+      - >-
+        The AC test gives $\lvert\mathbf{Z}\rvert$; then $X_L = \sqrt{\lvert\mathbf{Z}\rvert^2 - R^2}$.
+    steps:
+      - math: 'R = \frac{12}{1.5} = 8\ \Omega'
+        why: '$Z_L = 0$ at $\omega = 0$.'
+      - math: '\lvert\mathbf{Z}\rvert = \frac{120}{6} = 20\ \Omega,\qquad X_L = \sqrt{20^2 - 8^2} = 18.33\ \Omega'
+        why: rms over rms gives the impedance magnitude; $R$ and $X_L$ are the legs of a right triangle.
+        check:
+          type: value
+          expr: 'sqrt(400 - 64)'
+          value: '18.33'
+          tol: '0.005'
+      - math: 'L = \frac{18.33}{2\pi(60)} = 48.6\ \text{mH}'
+        why: Divide reactance by $\omega$.
+    answer: '$R = 8\ \Omega$ and $L \approx 48.6$ mH.'
+    commonMistakes:
+      - >-
+        Computing $X_L = 20 - 8 = 12\ \Omega$; resistance and reactance add as perpendicular phasors, not as numbers.
+      - >-
+        Taking $R = 120/6 = 20\ \Omega$ from the AC test, which ignores the reactance.
+    verify:
+      type: value
+      expr: '1000*sqrt(400 - 64)/(2*pi*60)'
+      value: '48.62'
+      tol: '0.01'
+
+  - id: phasors.impedance-admittance.p07
+    difficulty: 2
+    statement: 'A network has admittance $\mathbf{Y} = 0.02 - j0.04$ S. Find its impedance. Is it inductive or capacitive?'
+    hints:
+      - >-
+        $\mathbf{Z} = 1/\mathbf{Y}$; multiply by the conjugate.
+      - >-
+        $0.02^2 + 0.04^2 = 0.002$.
+    steps:
+      - math: '\mathbf{Z} = \frac{0.02 + j0.04}{0.02^2 + 0.04^2} = \frac{0.02 + j0.04}{0.002}'
+        why: Rationalize with the conjugate.
+      - math: '\mathbf{Z} = 10 + j20\ \Omega'
+        why: Divide each part.
+        check:
+          type: value
+          expr: '1/(Rational(2, 100) - Rational(4, 100)*I)'
+          value: '10 + 20*I'
+    answer: '$\mathbf{Z} = 10 + j20\ \Omega$; inductive (negative susceptance, positive reactance).'
+    commonMistakes:
+      - >-
+        Writing $\mathbf{Z} = 1/0.02 + j/(-0.04) = 50 - j25\ \Omega$ by inverting the parts.
+    verify:
+      type: value
+      expr: '1/(Rational(2, 100) - Rational(4, 100)*I)'
+      value: '10 + 20*I'
+
+  - id: phasors.impedance-admittance.p08
+    difficulty: 3
+    statement: 'An inductive proximity sensor coil behaves as $R = 100\ \Omega$ in series with $L = 50$ mH. At what frequency $f$ does its impedance magnitude reach $200\ \Omega$?'
+    hints:
+      - >-
+        $\lvert\mathbf{Z}\rvert^2 = R^2 + (\omega L)^2$.
+      - >-
+        Solve for $\omega L$, then $\omega$, then $f = \omega/2\pi$.
+    steps:
+      - math: '\omega L = \sqrt{200^2 - 100^2} = 173.2\ \Omega'
+        why: The reactance needed for the given magnitude.
+        check:
+          type: value
+          expr: 'sqrt(200**2 - 100**2)'
+          value: '173.2'
+          tol: '0.05'
+      - math: '\omega = \frac{173.2}{0.05} = 3464\ \text{rad/s},\qquad f = \frac{3464}{2\pi} = 551.3\ \text{Hz}'
+        why: Divide by $L$, then by $2\pi$.
+    answer: '$f \approx 551$ Hz ($\omega \approx 3464$ rad/s).'
+    commonMistakes:
+      - >-
+        Setting $\omega L = 200\ \Omega$ and ignoring the resistance.
+      - >-
+        Stopping at $\omega$ and reporting $3464$ Hz.
+    verify:
+      type: value
+      expr: 'sqrt(200**2 - 100**2)/(Rational(5, 100)*2*pi)'
+      value: '551.33'
+      tol: '0.01'
+
+  - id: phasors.impedance-admittance.p09
+    difficulty: 3
+    statement: 'A $60$ Hz load has $\mathbf{Z} = 10\angle 30^\circ\ \Omega$. Find the equivalent parallel model: a resistor $R_p$ in parallel with an inductor $L_p$ that has the same admittance.'
+    hints:
+      - >-
+        $\mathbf{Y} = 1/\mathbf{Z} = 0.1\angle{-30^\circ}$ S; split into $G + jB$.
+      - >-
+        In parallel, $G = 1/R_p$ and $B = -1/(\omega L_p)$.
+    steps:
+      - math: '\mathbf{Y} = 0.1\angle{-30^\circ} = 0.0866 - j0.05\ \text{S}'
+        why: Invert the magnitude and negate the angle.
+        check:
+          type: value
+          expr: '1/(10*exp(I*pi/6))'
+          value: '0.0866 - 0.05*I'
+          tol: '0.0001'
+      - math: 'R_p = \frac{1}{0.0866} = 11.55\ \Omega'
+        why: The conductance is the parallel resistor's reciprocal.
+        check:
+          type: value
+          expr: '1/re(1/(10*exp(I*pi/6)))'
+          value: '11.547'
+          tol: '0.001'
+      - math: 'L_p = \frac{1}{\omega(0.05)} = \frac{1}{376.99 \times 0.05} = 53.05\ \text{mH}'
+        why: The susceptance $-0.05$ S belongs to an inductor with $1/(\omega L_p) = 0.05$.
+    answer: '$R_p \approx 11.55\ \Omega$ in parallel with $L_p \approx 53.1$ mH. (The series model is $8.66\ \Omega$ with $13.3$ mH.)'
+    commonMistakes:
+      - >-
+        Taking $R_p$ equal to the series resistance $8.66\ \Omega$; series and parallel models have different element values.
+    verify:
+      type: multi
+      parts:
+        - type: value
+          expr: '1/re(1/(10*exp(I*pi/6)))'
+          value: '11.547'
+          tol: '0.001'
+        - type: value
+          expr: '-1000/(2*pi*60*im(1/(10*exp(I*pi/6))))'
+          value: '53.05'
+          tol: '0.01'
+
+  - id: phasors.impedance-admittance.p10
+    difficulty: 3
+    statement: 'A series circuit has $R = 10\ \Omega$, $L = 10$ mH and $C = 100\ \mu$F. Find the angular frequency at which the impedance angle is $+45^\circ$.'
+    hints:
+      - >-
+        An angle of $+45^\circ$ means $X = R$, so $\omega L - \frac{1}{\omega C} = 10$.
+      - >-
+        Multiply through by $\omega$ to get a quadratic; keep the positive root.
+    steps:
+      - math: '0.01\omega - \frac{10^4}{\omega} = 10 \;\Rightarrow\; \omega^2 - 1000\omega - 10^6 = 0'
+        why: Set the net reactance equal to the resistance, then clear the fraction.
+        check:
+          type: solve
+          var: w
+          equation: 'w**2 - 1000*w - 10**6 = 0'
+          solutions: ['500 + 500*sqrt(5)', '500 - 500*sqrt(5)']
+      - math: '\omega = 500 + 500\sqrt 5 \approx 1618\ \text{rad/s}'
+        why: The negative root is not a physical frequency.
+    answer: '$\omega = 500(1 + \sqrt 5) \approx 1618$ rad/s ($f \approx 257.5$ Hz).'
+    commonMistakes:
+      - >-
+        Setting $X = 0$, which finds resonance ($1000$ rad/s), where the angle is $0^\circ$.
+      - >-
+        Using $X_C$ with a plus sign, which gives a quadratic with no positive root that makes sense.
+    verify:
+      type: value
+      expr: 'arg(10 + I*(500 + 500*sqrt(5))*Rational(1, 100) + 1/(I*(500 + 500*sqrt(5))*10**(-4)))*180/pi'
+      value: '45'
+      tol: '0.000001'

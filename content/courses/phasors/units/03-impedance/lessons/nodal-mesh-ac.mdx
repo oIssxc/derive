@@ -1,8 +1,133 @@
 ---
 id: phasors.nodal-mesh-ac
 title: Nodal and mesh analysis with phasors
-status: planned
+status: ready
 prerequisites:
   - phasors.series-parallel-ac
 estMinutes: 30
+description: Write KCL at nodes or KVL around meshes with complex impedances, and solve the resulting complex linear system for every voltage and current in an AC circuit.
+summary:
+  - label: Nodal equations
+    tex: '\mathbf{Y}\,\mathbf{v} = \mathbf{i}_s,\qquad Y_{kk} = \sum \text{admittances at node } k,\quad Y_{kn} = -\text{(admittance between } k, n)'
+  - label: Mesh equations
+    tex: '\mathbf{Z}\,\mathbf{i} = \mathbf{v}_s,\qquad Z_{kk} = \sum \text{impedances in mesh } k,\quad Z_{kn} = -\text{(shared impedance)}'
+  - label: Cramer for 2 by 2
+    tex: 'x_1 = \frac{b_1 a_{22} - a_{12} b_2}{a_{11}a_{22} - a_{12}a_{21}}'
+  - label: Millman (one node)
+    tex: '\mathbf{V} = \frac{\sum \mathbf{E}_k/\mathbf{Z}_k}{\sum 1/\mathbf{Z}_k}'
 ---
+
+## When reduction runs out
+
+Series-parallel reduction handles ladders. It fails as soon as a circuit has two sources in different branches, or a bridge that does not collapse. For those you need a systematic method. The good news: you already know it. Nodal and mesh analysis from DC work unchanged with phasors, because KCL, KVL and $\mathbf{V} = \mathbf{Z}\mathbf{I}$ all hold for phasors at a single frequency.
+
+The steps are the same as in DC. Transform every source to a phasor and every element to an impedance. Pick unknowns. Write one equation per unknown. Solve. Only the last step changes: the coefficients are complex, so you solve a complex linear system.
+
+## Nodal analysis
+
+Pick a reference node (ground). Label the other node voltages $\mathbf{V}_1, \mathbf{V}_2, \dots$. At each node, the currents leaving through the elements add to zero. A current through an impedance $\mathbf{Z}$ from node $k$ to node $n$ is $(\mathbf{V}_k - \mathbf{V}_n)/\mathbf{Z} = \mathbf{Y}(\mathbf{V}_k - \mathbf{V}_n)$, so admittances are the natural coefficients.
+
+<Definition term="Nodal admittance matrix">
+For a circuit with independent current sources (or voltage sources converted to their Norton form), the node voltages satisfy $\mathbf{Y}\,\mathbf{v} = \mathbf{i}_s$. The diagonal entry $Y_{kk}$ is the sum of all admittances touching node $k$. The off-diagonal entry $Y_{kn}$ is minus the admittance connecting nodes $k$ and $n$. The right side $i_{s,k}$ is the source current pushed into node $k$.
+</Definition>
+
+Without dependent sources, $\mathbf{Y}$ is symmetric. It is complex but not Hermitian: a capacitor contributes $+j\omega C$ and an inductor $-j/(\omega L)$, with no conjugates anywhere. Solve it exactly the way you solved real systems in linear algebra: elimination, Cramer's rule or a matrix inverse. Every operation is complex arithmetic.
+
+## Mesh analysis
+
+For a planar circuit, assign a clockwise current $\mathbf{I}_1, \mathbf{I}_2, \dots$ to each window (mesh). KVL around mesh $k$ says the source voltages equal the drops. An impedance shared by meshes $k$ and $n$ carries $\mathbf{I}_k - \mathbf{I}_n$.
+
+The result is $\mathbf{Z}\,\mathbf{i} = \mathbf{v}_s$, the mirror image of the nodal system. $Z_{kk}$ is the total impedance around mesh $k$, $Z_{kn}$ is minus the impedance shared by meshes $k$ and $n$, and $v_{s,k}$ is the net source voltage driving mesh $k$ clockwise.
+
+<KeyIdea>Nodal and mesh analysis in AC are the DC methods with complex coefficients. Build the admittance matrix by inspection (sum on the diagonal, minus the shared element off the diagonal), solve the complex linear system, then convert the phasor answers back to sinusoids if needed.</KeyIdea>
+
+Which one to use? Count unknowns. Nodal needs one equation per non-reference node; mesh needs one per window. Current sources favor nodal; voltage sources in series with impedances favor mesh, or convert them to Norton form and use nodal anyway. Circuit simulators like SPICE use nodal analysis for everything.
+
+## Solving 2 by 2 complex systems by hand
+
+For two unknowns, Cramer's rule is the fastest by hand:
+
+$$
+x_1 = \frac{b_1 a_{22} - a_{12} b_2}{\Delta}, \qquad x_2 = \frac{a_{11} b_2 - a_{21} b_1}{\Delta}, \qquad \Delta = a_{11}a_{22} - a_{12}a_{21}.
+$$
+
+Do the products in rectangular form (FOIL with $j^2 = -1$), then the final division in polar form. Many calculators solve complex systems directly; it is worth learning how yours does it.
+
+<Callout kind="tip" title="Habits for AC nodal and mesh">
+- Convert all sources to the same reference (all cosine, all rms or all peak) before you write a single equation.
+- Off-diagonal entries are **minus** the shared admittance or impedance. A wrong sign there is the most common error.
+- An inductor's admittance is $1/(j\omega L) = -j/(\omega L)$: negative imaginary. A capacitor's is $+j\omega C$. They are the opposite signs of their impedances.
+- Check the answer: substitute back into one KCL or KVL equation, or confirm one branch current two ways.
+</Callout>
+
+## Worked examples
+
+<WorkedExample title="A two-node circuit by nodal analysis">
+A source $\mathbf{V}_s = 10\angle 0^\circ$ V drives a $2\ \Omega$ resistor into node 1. From node 1, a capacitor $-j2\ \Omega$ goes to ground and an inductor $j2\ \Omega$ goes to node 2. From node 2 a $2\ \Omega$ resistor goes to ground. Find $\mathbf{V}_1$ and $\mathbf{V}_2$.
+
+<Solution>
+Convert the source and its $2\ \Omega$ resistor to a Norton source: $10/2 = 5$ A into node 1, with $0.5$ S in parallel. Admittances: capacitor $1/(-j2) = j0.5$ S, inductor $1/(j2) = -j0.5$ S, load $0.5$ S.
+
+$$
+\begin{bmatrix} 0.5 + j0.5 - j0.5 & j0.5 \\ j0.5 & -j0.5 + 0.5 \end{bmatrix}
+\begin{bmatrix} \mathbf{V}_1 \\ \mathbf{V}_2 \end{bmatrix}
+= \begin{bmatrix} 5 \\ 0 \end{bmatrix}.
+$$
+
+The off-diagonal entries are $-(-j0.5) = j0.5$. Determinant: $\Delta = 0.5(0.5 - j0.5) - (j0.5)^2 = 0.25 - j0.25 + 0.25 = 0.5 - j0.25$. Cramer:
+
+$$
+\mathbf{V}_1 = \frac{5(0.5 - j0.5)}{0.5 - j0.25} = 6 - j2\ \text{V}, \qquad \mathbf{V}_2 = \frac{-j0.5 \cdot 5}{0.5 - j0.25} = 2 - j4\ \text{V}.
+$$
+
+In polar form, $\mathbf{V}_1 = 6.32\angle{-18.43^\circ}$ V and $\mathbf{V}_2 = 4.47\angle{-63.43^\circ}$ V. Check KCL at node 2: the inductor current $(\mathbf{V}_1 - \mathbf{V}_2)/(j2) = (4 + j2)/(j2) = 1 - j2$ A equals the resistor current $\mathbf{V}_2/2 = 1 - j2$ A.
+</Solution>
+</WorkedExample>
+
+<WorkedExample title="Two meshes with a shared inductor">
+Mesh 1 contains a source $20\angle 0^\circ$ V, a $4\ \Omega$ resistor and an inductor $j4\ \Omega$ shared with mesh 2. Mesh 2 contains that inductor, a capacitor $-j2\ \Omega$ and a $2\ \Omega$ resistor. Find the mesh currents and the inductor current.
+
+<Solution>
+By inspection:
+
+$$
+\begin{bmatrix} 4 + j4 & -j4 \\ -j4 & 2 + j2 \end{bmatrix}
+\begin{bmatrix} \mathbf{I}_1 \\ \mathbf{I}_2 \end{bmatrix}
+= \begin{bmatrix} 20 \\ 0 \end{bmatrix}.
+$$
+
+Here $Z_{22} = j4 - j2 + 2 = 2 + j2$. The determinant is $(4 + j4)(2 + j2) - (-j4)^2 = j16 + 16 = 16 + j16$. Then
+
+$$
+\mathbf{I}_1 = \frac{20(2 + j2)}{16 + j16} = 2.5\ \text{A}, \qquad \mathbf{I}_2 = \frac{j4 \cdot 20}{16 + j16} = 2.5 + j2.5 = 3.54\angle 45^\circ\ \text{A}.
+$$
+
+The inductor carries $\mathbf{I}_1 - \mathbf{I}_2 = -j2.5$ A, so $2.5\angle{-90^\circ}$ A. Notice that the source current is in phase with the source: the network looks resistive ($8\ \Omega$) from the source at this frequency.
+</Solution>
+</WorkedExample>
+
+<WorkedExample title="Two generators sharing a load">
+Two 60 Hz generators feed a common bus through identical lines of impedance $1 + j2\ \Omega$. Generator 1 is $120\angle 0^\circ$ V rms and generator 2 is $118\angle{-5^\circ}$ V rms. The bus load is $8 + j6\ \Omega$. Find the bus voltage and each generator current.
+
+<Solution>
+There is one unknown node, so the nodal equation is a single complex equation (Millman's formula):
+
+$$
+\mathbf{V} = \frac{\mathbf{E}_1/\mathbf{Z}_1 + \mathbf{E}_2/\mathbf{Z}_2}{1/\mathbf{Z}_1 + 1/\mathbf{Z}_2 + 1/\mathbf{Z}_L} = 107.97\angle{-5.08^\circ}\ \text{V rms}.
+$$
+
+Then $\mathbf{I}_1 = (\mathbf{E}_1 - \mathbf{V})/\mathbf{Z}_1 = 7.02\angle{-25.92^\circ}$ A and $\mathbf{I}_2 = (\mathbf{E}_2 - \mathbf{V})/\mathbf{Z}_2 = 4.49\angle{-67.56^\circ}$ A. The load takes $\mathbf{V}/\mathbf{Z}_L = 10.80\angle{-41.95^\circ}$ A, which is their phasor sum. Although the two generators differ by only $2$ V in magnitude, the $5^\circ$ phase difference makes them share the load very unequally. Power engineers control real-power sharing mostly through phase angle.
+</Solution>
+</WorkedExample>
+
+<Callout kind="ee" title="Where AC nodal analysis runs">
+- **Circuit simulators.** SPICE's AC analysis builds the complex nodal matrix (modified nodal analysis, which adds rows for voltage sources) and solves it at every frequency of a sweep.
+- **Power-flow studies.** Utilities model a grid by its bus admittance matrix $\mathbf{Y}_{\text{bus}}$, built exactly by the inspection rule above, with thousands of buses.
+- **Filter design.** Active-filter transfer functions come from nodal equations at the op-amp inputs, kept symbolic in $j\omega$.
+</Callout>
+
+## Further reading
+
+- [MIT OCW 6.002 Circuits and Electronics](https://ocw.mit.edu/courses/6-002-circuits-and-electronics-spring-2007/): the node method and its use with impedances.
+- [Interactive Linear Algebra, complex numbers appendix](https://textbooks.math.gatech.edu/ila/complex-numbers.html): complex arithmetic for solving the linear systems.
+- OpenStax, [*University Physics Vol. 2*, §15.3 RLC Series Circuits with AC](https://openstax.org/books/university-physics-volume-2/pages/15-3-rlc-series-circuits-with-ac): impedance and phase in the simplest single-loop case.

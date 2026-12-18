@@ -1,8 +1,154 @@
 ---
 id: phasors.series-parallel-ac
 title: Series, parallel and dividers in AC
-status: planned
+status: ready
 prerequisites:
   - phasors.impedance-admittance
 estMinutes: 30
+description: Combine impedances in series and parallel, split voltages and currents with complex divider rules, and convert between delta and wye networks.
+summary:
+  - label: Series
+    tex: '\mathbf{Z}_{\text{eq}} = \mathbf{Z}_1 + \mathbf{Z}_2 + \cdots + \mathbf{Z}_n'
+  - label: Parallel
+    tex: '\mathbf{Y}_{\text{eq}} = \mathbf{Y}_1 + \cdots + \mathbf{Y}_n,\qquad \mathbf{Z}_1 \parallel \mathbf{Z}_2 = \frac{\mathbf{Z}_1\mathbf{Z}_2}{\mathbf{Z}_1 + \mathbf{Z}_2}'
+  - label: Voltage divider
+    tex: '\mathbf{V}_1 = \frac{\mathbf{Z}_1}{\mathbf{Z}_1 + \mathbf{Z}_2}\,\mathbf{V}_s'
+  - label: Current divider
+    tex: '\mathbf{I}_1 = \frac{\mathbf{Z}_2}{\mathbf{Z}_1 + \mathbf{Z}_2}\,\mathbf{I}_s'
+  - label: Balanced delta to wye
+    tex: '\mathbf{Z}_Y = \frac{\mathbf{Z}_\Delta}{3}'
 ---
+
+## Same rules, complex numbers
+
+KVL and KCL hold for phasors, because a sum of sinusoids at one frequency is zero exactly when the sum of their phasors is zero. And each element obeys $\mathbf{V} = \mathbf{Z}\mathbf{I}$. Those are the same two ingredients that gave the DC series and parallel rules, so the rules survive unchanged. The only difference is that the arithmetic is complex.
+
+Picture a series string. The same current $\mathbf{I}$ flows through every element, and KVL adds the drops: $\mathbf{V} = \mathbf{Z}_1\mathbf{I} + \mathbf{Z}_2\mathbf{I} + \cdots$. In parallel the same voltage sits across every branch, and KCL adds the currents: $\mathbf{I} = \mathbf{Y}_1\mathbf{V} + \mathbf{Y}_2\mathbf{V} + \cdots$.
+
+<Theorem name="Series and parallel impedance">
+Impedances in series add: $\mathbf{Z}_{\text{eq}} = \sum \mathbf{Z}_k$. Admittances in parallel add: $\mathbf{Y}_{\text{eq}} = \sum \mathbf{Y}_k$. For two branches in parallel,
+
+$$
+\mathbf{Z}_1 \parallel \mathbf{Z}_2 = \frac{\mathbf{Z}_1\mathbf{Z}_2}{\mathbf{Z}_1 + \mathbf{Z}_2}.
+$$
+
+</Theorem>
+
+A rule of thumb: add rectangular forms (for sums), multiply and divide in polar form (for products and quotients). The product-over-sum formula uses both, so convert as you go.
+
+## What is new: magnitudes do not add
+
+In DC, a series string's voltage is always bigger than each drop, and a parallel combination is always smaller than each branch. With reactance, neither is true. An inductor and a capacitor in series have reactances of opposite sign, so they partly cancel. Each drop can exceed the source voltage. In parallel, the inductor and capacitor currents point in opposite directions, so the branch currents can each be larger than the total current.
+
+This is not a paradox. KVL adds phasors, not magnitudes. Two long arrows pointing in nearly opposite directions add to a short one.
+
+<KeyIdea>Every DC reduction rule works with impedances in place of resistances, as long as you add phasors and impedances as complex numbers. Because reactances can cancel, a part of an AC circuit can carry more voltage or current than the source supplies.</KeyIdea>
+
+## Dividers
+
+Two impedances in series share the source voltage in proportion to their impedances; two in parallel share the source current in inverse proportion.
+
+$$
+\mathbf{V}_1 = \frac{\mathbf{Z}_1}{\mathbf{Z}_1 + \mathbf{Z}_2}\,\mathbf{V}_s, \qquad \mathbf{I}_1 = \frac{\mathbf{Z}_2}{\mathbf{Z}_1 + \mathbf{Z}_2}\,\mathbf{I}_s = \frac{\mathbf{Y}_1}{\mathbf{Y}_1 + \mathbf{Y}_2}\,\mathbf{I}_s.
+$$
+
+The divider ratio is complex, so it changes both the size **and** the phase. That is how an RC network becomes a filter: its ratio depends on $\omega$. For the RC low-pass with output across $C$,
+
+$$
+\frac{\mathbf{V}_{\text{out}}}{\mathbf{V}_{\text{in}}} = \frac{1/(j\omega C)}{R + 1/(j\omega C)} = \frac{1}{1 + j\omega RC}.
+$$
+
+<Definition term="Delta-wye conversion">
+Three impedances connected in a triangle (delta, $\Delta$) between nodes $a$, $b$, $c$ can be replaced by three impedances from those nodes to a new center node (wye, Y). The wye impedance at node $a$ is the product of the two delta impedances touching $a$ divided by the sum of all three:
+
+$$
+\mathbf{Z}_a = \frac{\mathbf{Z}_{ab}\mathbf{Z}_{ca}}{\mathbf{Z}_{ab} + \mathbf{Z}_{bc} + \mathbf{Z}_{ca}}.
+$$
+
+When all three are equal (a balanced load), $\mathbf{Z}_Y = \mathbf{Z}_\Delta/3$.
+</Definition>
+
+You need delta-wye for bridge circuits that do not reduce by series and parallel, and constantly in three-phase power, where loads come in both connections.
+
+<Callout kind="tip" title="Habits for AC reduction">
+- Add in rectangular form, multiply and divide in polar form. Do not add magnitudes.
+- In the current divider, the **other** branch's impedance goes on top. Check: the branch with the smaller impedance should get more current.
+- Keep three or four significant figures through intermediate steps; rounding angles early compounds quickly.
+- After solving, check KCL or KVL with the phasors you found. It catches most sign errors in reactance.
+</Callout>
+
+## Worked examples
+
+<WorkedExample title="A series-parallel network and its branch currents">
+A source $\mathbf{V}_s = 100\angle 0^\circ$ V rms feeds $10\ \Omega$ in series with a parallel pair: an inductor of impedance $j20\ \Omega$ and a branch $20 - j20\ \Omega$. Find the source current and both branch currents.
+
+<Solution>
+Parallel pair:
+
+$$
+\frac{(j20)(20 - j20)}{j20 + 20 - j20} = \frac{400 + j400}{20} = 20 + j20\ \Omega.
+$$
+
+Total: $\mathbf{Z} = 10 + 20 + j20 = 30 + j20 = 36.06\angle 33.69^\circ\ \Omega$. So
+
+$$
+\mathbf{I} = \frac{100\angle 0^\circ}{36.06\angle 33.69^\circ} = 2.774\angle{-33.69^\circ}\ \text{A rms}.
+$$
+
+Current divider, other branch on top (the denominator is $j20 + 20 - j20 = 20$):
+
+$$
+\mathbf{I}_L = \frac{20 - j20}{20}\,\mathbf{I} = 3.922\angle{-78.69^\circ}\ \text{A}, \qquad \mathbf{I}_2 = \frac{j20}{20}\,\mathbf{I} = 2.774\angle 56.31^\circ\ \text{A}.
+$$
+
+The inductor carries more current than the source. Check KCL: $\mathbf{I}_L + \mathbf{I}_2 = \mathbf{I}\,(1 - j + j) = \mathbf{I}$.
+</Solution>
+</WorkedExample>
+
+<WorkedExample title="An RC low-pass filter as a divider">
+An RC filter has $R = 1\ \text{k}\Omega$ and $C = 0.1\ \mu$F, with the output across $C$. The input is $5$ V peak at $2$ kHz. Find the output phasor.
+
+<Solution>
+$\omega RC = 2\pi(2000)(10^3)(10^{-7}) = 1.2566$. The divider gives
+
+$$
+\frac{\mathbf{V}_{\text{out}}}{\mathbf{V}_{\text{in}}} = \frac{1}{1 + j1.2566} = 0.6227\angle{-51.49^\circ}.
+$$
+
+So $\mathbf{V}_{\text{out}} = 3.11\angle{-51.5^\circ}$ V peak. The filter passes about $62\%$ of the amplitude and delays the phase by $51.5^\circ$. The corner, where the ratio is $0.707\angle{-45^\circ}$, is at $f_c = 1/(2\pi RC) = 1.59$ kHz.
+</Solution>
+</WorkedExample>
+
+<WorkedExample title="A capacitor that cancels a motor's reactance">
+A 60 Hz motor load has $\mathbf{Z} = 8 + j6\ \Omega$. What capacitor in parallel makes the combination purely resistive, and what is the resulting impedance?
+
+<Solution>
+Work in admittances, since the elements are in parallel:
+
+$$
+\mathbf{Y}_{\text{load}} = \frac{1}{8 + j6} = \frac{8 - j6}{100} = 0.08 - j0.06\ \text{S}.
+$$
+
+The capacitor must add $+j0.06$ S, so $\omega C = 0.06$ and $C = 0.06/377 = 159.2\ \mu$F. Then $\mathbf{Y} = 0.08$ S and $\mathbf{Z} = 12.5\ \Omega$, purely resistive. The source current drops from $V/10$ to $V/12.5$, a preview of power-factor correction.
+</Solution>
+</WorkedExample>
+
+<WorkedExample title="A balanced delta load as a wye">
+A three-phase motor's windings are connected in delta, each with $\mathbf{Z}_\Delta = 30 + j15\ \Omega$. Find the equivalent wye impedance.
+
+<Solution>
+For a balanced load, $\mathbf{Z}_Y = \mathbf{Z}_\Delta/3 = 10 + j5\ \Omega$. Check with the general formula: $\frac{\mathbf{Z}_\Delta^2}{3\mathbf{Z}_\Delta} = \frac{\mathbf{Z}_\Delta}{3}$. The angle is unchanged, $26.57^\circ$, so the load's power factor is the same in either connection.
+</Solution>
+</WorkedExample>
+
+<Callout kind="ee" title="Dividers and combinations in practice">
+- **Passive filters and crossovers.** A speaker crossover is a set of LC voltage dividers whose ratios favor low frequencies toward the woofer and high frequencies toward the tweeter.
+- **Probe compensation.** A $10\times$ scope probe is a voltage divider of $9\ \text{M}\Omega \parallel C_1$ over $1\ \text{M}\Omega \parallel C_2$; adjusting $C_1$ makes the ratio the same at every frequency.
+- **Three-phase systems.** Delta-wye conversion lets you analyze any balanced load as one equivalent wye phase.
+</Callout>
+
+## Further reading
+
+- OpenStax, [*University Physics Vol. 2*, §15.3 RLC Series Circuits with AC](https://openstax.org/books/university-physics-volume-2/pages/15-3-rlc-series-circuits-with-ac): series impedance and the phasor diagram of the drops.
+- [MIT OCW 6.002 Circuits and Electronics](https://ocw.mit.edu/courses/6-002-circuits-and-electronics-spring-2007/): impedance-based dividers and filters.
+- [Interactive Linear Algebra, complex numbers appendix](https://textbooks.math.gatech.edu/ila/complex-numbers.html): a refresher on complex multiplication and division.

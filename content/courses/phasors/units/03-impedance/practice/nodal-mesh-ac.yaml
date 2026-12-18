@@ -1,0 +1,363 @@
+topic: phasors.nodal-mesh-ac
+problems:
+  - id: phasors.nodal-mesh-ac.p01
+    difficulty: 1
+    statement: 'A current source $\mathbf{I}_s = 2\angle 0^\circ$ A drives a node to which a $5\ \Omega$ resistor and an inductor of impedance $j5\ \Omega$ are connected, both to ground. Write the KCL equation and find the node voltage $\mathbf{V}$.'
+    hints:
+      - >-
+        KCL: the source current equals the sum of the currents leaving through the two elements, $\mathbf{V}/5 + \mathbf{V}/(j5)$.
+      - >-
+        $1/(j5) = -j0.2$ S.
+    steps:
+      - math: '\left(\frac{1}{5} + \frac{1}{j5}\right)\mathbf{V} = 2 \;\Rightarrow\; (0.2 - j0.2)\mathbf{V} = 2'
+        why: The node admittance is the sum of the admittances touching the node.
+      - math: '\mathbf{V} = \frac{2}{0.2 - j0.2} = \frac{2(0.2 + j0.2)}{0.08} = 5 + j5\ \text{V}'
+        why: Divide by the complex admittance.
+        check:
+          type: value
+          expr: '2/(Rational(1, 5) + 1/(5*I))'
+          value: '5 + 5*I'
+    answer: '$\mathbf{V} = 5 + j5$ V $= 7.07\angle 45^\circ$ V'
+    commonMistakes:
+      - >-
+        Writing the inductor admittance as $+j0.2$ S. Its impedance is $+j$, so its admittance is $-j$.
+      - >-
+        Adding impedances, $5 + j5$, as if the elements were in series, and multiplying by $2$ A.
+    verify:
+      type: value
+      expr: '2/(Rational(1, 5) + 1/(5*I))'
+      value: '5 + 5*I'
+
+  - id: phasors.nodal-mesh-ac.p02
+    difficulty: 1
+    statement: 'A circuit has two non-reference nodes. A $2\ \Omega$ resistor joins node 1 to ground, a capacitor of impedance $-j4\ \Omega$ joins node 1 to node 2, and an inductor of impedance $j2\ \Omega$ joins node 2 to ground. Write the nodal admittance matrix $\mathbf{Y}$ by inspection.'
+    hints:
+      - >-
+        Convert each element to an admittance first: $1/2$, $1/(-j4)$ and $1/(j2)$.
+      - >-
+        Diagonal: the sum of admittances at the node. Off-diagonal: minus the admittance between the two nodes.
+    steps:
+      - math: 'Y_R = 0.5,\quad Y_C = \frac{1}{-j4} = j0.25,\quad Y_L = \frac{1}{j2} = -j0.5\ \text{S}'
+        why: Admittances are the coefficients in nodal equations.
+      - math: '\mathbf{Y} = \begin{bmatrix} 0.5 + j0.25 & -j0.25 \\ -j0.25 & j0.25 - j0.5 \end{bmatrix} = \begin{bmatrix} 0.5 + j0.25 & -j0.25 \\ -j0.25 & -j0.25 \end{bmatrix}\ \text{S}'
+        why: Node 1 touches the resistor and the capacitor; node 2 touches the capacitor and the inductor; the capacitor links them.
+        check:
+          type: matrix
+          op: equal
+          mats:
+            A: [['1/2 + 1/(-4*I)', '-1/(-4*I)'], ['-1/(-4*I)', '1/(-4*I) + 1/(2*I)']]
+          expr: 'A'
+          answer: [['1/2 + I/4', '-I/4'], ['-I/4', '-I/4']]
+    answer: '$\mathbf{Y} = \begin{bmatrix} 0.5 + j0.25 & -j0.25 \\ -j0.25 & -j0.25 \end{bmatrix}$ S'
+    commonMistakes:
+      - >-
+        Using impedances in the matrix. The nodal matrix holds admittances.
+      - >-
+        Giving the off-diagonal entry as $+j0.25$; it is minus the capacitor admittance.
+    verify:
+      type: matrix
+      op: equal
+      mats:
+        A: [['1/2 + 1/(-4*I)', '-1/(-4*I)'], ['-1/(-4*I)', '1/(-4*I) + 1/(2*I)']]
+      expr: 'A'
+      answer: [['1/2 + I/4', '-I/4'], ['-I/4', '-I/4']]
+
+  - id: phasors.nodal-mesh-ac.p03
+    difficulty: 1
+    statement: 'Solve the nodal system $(1 + j)\mathbf{V}_1 - \mathbf{V}_2 = 2$, $-\mathbf{V}_1 + (1 - j)\mathbf{V}_2 = 0$.'
+    hints:
+      - >-
+        Compute the determinant $\Delta = (1 + j)(1 - j) - (-1)(-1)$.
+      - >-
+        Then use Cramer's rule, or substitute $\mathbf{V}_1 = (1 - j)\mathbf{V}_2$ from the second equation.
+    steps:
+      - math: '\Delta = (1 + j)(1 - j) - 1 = 2 - 1 = 1'
+        why: A product of conjugates is real.
+      - math: '\mathbf{V}_1 = \frac{2(1 - j) - (-1)(0)}{1} = 2 - j2,\quad \mathbf{V}_2 = \frac{(1 + j)(0) - (-1)(2)}{1} = 2'
+        why: Cramer's rule, replacing one column at a time with the right side.
+        check:
+          type: matrix
+          op: solve
+          A: [['1 + I', '-1'], ['-1', '1 - I']]
+          b: ['2', '0']
+          answer: ['2 - 2*I', '2']
+    answer: '$\mathbf{V}_1 = 2 - j2$ V $= 2.83\angle{-45^\circ}$ V and $\mathbf{V}_2 = 2\angle 0^\circ$ V.'
+    commonMistakes:
+      - >-
+        Computing $(1 + j)(1 - j)$ as $1 - j^2 = 0$; since $j^2 = -1$ it is $1 + 1 = 2$.
+      - >-
+        Swapping the numerators in Cramer's rule, so the two answers trade places.
+    verify:
+      type: matrix
+      op: solve
+      A: [['1 + I', '-1'], ['-1', '1 - I']]
+      b: ['2', '0']
+      answer: ['2 - 2*I', '2']
+
+  - id: phasors.nodal-mesh-ac.p04
+    difficulty: 2
+    statement: 'Mesh 1 contains a source $10\angle 0^\circ$ V, a $2\ \Omega$ resistor and an inductor of impedance $j2\ \Omega$ shared with mesh 2. Mesh 2 contains that inductor, a capacitor of impedance $-j4\ \Omega$ and a $2\ \Omega$ resistor. Find both clockwise mesh currents and the inductor current $\mathbf{I}_1 - \mathbf{I}_2$.'
+    hints:
+      - >-
+        $Z_{11} = 2 + j2$, $Z_{22} = j2 - j4 + 2 = 2 - j2$, $Z_{12} = Z_{21} = -j2$.
+      - >-
+        The determinant is $(2 + j2)(2 - j2) - (-j2)^2 = 8 + 4 = 12$.
+    steps:
+      - math: '\begin{bmatrix} 2 + j2 & -j2 \\ -j2 & 2 - j2 \end{bmatrix}\begin{bmatrix} \mathbf{I}_1 \\ \mathbf{I}_2 \end{bmatrix} = \begin{bmatrix} 10 \\ 0 \end{bmatrix}'
+        why: Mesh matrix by inspection; the shared inductor appears with a minus sign off the diagonal.
+      - math: '\mathbf{I}_1 = \frac{10(2 - j2)}{12} = 1.667 - j1.667,\quad \mathbf{I}_2 = \frac{j2 \cdot 10}{12} = j1.667\ \text{A}'
+        why: Cramer's rule with $\Delta = 12$.
+        check:
+          type: matrix
+          op: solve
+          A: [['2 + 2*I', '-2*I'], ['-2*I', '2 - 2*I']]
+          b: ['10', '0']
+          answer: ['5/3 - 5*I/3', '5*I/3']
+      - math: '\mathbf{I}_1 - \mathbf{I}_2 = 1.667 - j3.333 = 3.727\angle{-63.43^\circ}\ \text{A}'
+        why: The shared branch carries the difference of the two mesh currents.
+        check:
+          type: value
+          expr: 'Abs(Rational(5, 3) - 10*I/3)'
+          value: '3.727'
+          tol: '0.0005'
+    answer: '$\mathbf{I}_1 \approx 2.36\angle{-45^\circ}$ A, $\mathbf{I}_2 \approx 1.67\angle 90^\circ$ A, inductor current $\approx 3.73\angle{-63.4^\circ}$ A.'
+    commonMistakes:
+      - >-
+        Forgetting the shared inductor in $Z_{22}$, which gives $2 - j4$ instead of $2 - j2$.
+      - >-
+        Using $+j2$ off the diagonal. With both mesh currents clockwise, the shared term is negative.
+    verify:
+      type: matrix
+      op: solve
+      A: [['2 + 2*I', '-2*I'], ['-2*I', '2 - 2*I']]
+      b: ['10', '0']
+      answer: ['5/3 - 5*I/3', '5*I/3']
+
+  - id: phasors.nodal-mesh-ac.p05
+    difficulty: 2
+    statement: 'A current source $2\angle 0^\circ$ A feeds node 1. A $4\ \Omega$ resistor joins node 1 to ground, a capacitor of impedance $-j4\ \Omega$ joins nodes 1 and 2, and node 2 connects to ground through both an inductor of impedance $j4\ \Omega$ and a $4\ \Omega$ resistor. Find $\mathbf{V}_1$ and $\mathbf{V}_2$.'
+    hints:
+      - >-
+        Admittances: resistors $0.25$ S, capacitor $j0.25$ S, inductor $-j0.25$ S.
+      - >-
+        At node 2 the capacitor and inductor admittances cancel, so $Y_{22} = 0.25$.
+    steps:
+      - math: '\begin{bmatrix} 0.25 + j0.25 & -j0.25 \\ -j0.25 & 0.25 \end{bmatrix}\begin{bmatrix} \mathbf{V}_1 \\ \mathbf{V}_2 \end{bmatrix} = \begin{bmatrix} 2 \\ 0 \end{bmatrix}'
+        why: Nodal matrix by inspection.
+      - math: '\Delta = (0.25 + j0.25)(0.25) - (-j0.25)^2 = 0.125 + j0.0625'
+        why: Determinant for Cramer's rule.
+      - math: '\mathbf{V}_1 = \frac{0.5}{\Delta} = 3.2 - j1.6\ \text{V},\quad \mathbf{V}_2 = \frac{j0.5}{\Delta} = 1.6 + j3.2\ \text{V}'
+        why: Cramer's rule; then $\mathbf{V}_2 = j\mathbf{V}_1$, a $90^\circ$ lead.
+        check:
+          type: matrix
+          op: solve
+          A: [['1/4 + I/4', '-I/4'], ['-I/4', '1/4']]
+          b: ['2', '0']
+          answer: ['16/5 - 8*I/5', '8/5 + 16*I/5']
+    answer: '$\mathbf{V}_1 = 3.2 - j1.6$ V $\approx 3.58\angle{-26.57^\circ}$ V and $\mathbf{V}_2 = 1.6 + j3.2$ V $\approx 3.58\angle 63.43^\circ$ V.'
+    commonMistakes:
+      - >-
+        Leaving the capacitor out of $Y_{22}$. Every element touching node 2 belongs on its diagonal, including the one shared with node 1.
+      - >-
+        Writing the capacitor admittance as $-j0.25$; it is $1/(-j4) = +j0.25$.
+    verify:
+      type: matrix
+      op: solve
+      A: [['1/4 + I/4', '-I/4'], ['-I/4', '1/4']]
+      b: ['2', '0']
+      answer: ['16/5 - 8*I/5', '8/5 + 16*I/5']
+
+  - id: phasors.nodal-mesh-ac.p06
+    difficulty: 2
+    statement: 'A $240\angle 0^\circ$ V rms substation feeds a $10\ \Omega$ resistive load through two line sections, each of impedance $j2\ \Omega$. At the junction of the sections (node 1) a shunt capacitor bank of impedance $-j20\ \Omega$ is connected to ground. The load is node 2. Find $\mathbf{V}_1$ and the load voltage $\mathbf{V}_2$.'
+    hints:
+      - >-
+        Convert the source and the first line section to a Norton source: $240/(j2) = -j120$ A into node 1, with $-j0.5$ S to ground.
+      - >-
+        $Y_{11} = -j0.5 + j0.05 - j0.5 = -j0.95$, $Y_{12} = j0.5$, $Y_{22} = 0.1 - j0.5$.
+    steps:
+      - math: '\begin{bmatrix} -j0.95 & j0.5 \\ j0.5 & 0.1 - j0.5 \end{bmatrix}\begin{bmatrix} \mathbf{V}_1 \\ \mathbf{V}_2 \end{bmatrix} = \begin{bmatrix} -j120 \\ 0 \end{bmatrix}'
+        why: Nodal equations with the source in Norton form.
+      - math: '\mathbf{V}_1 \approx 245.43 - j50.29\ \text{V},\quad \mathbf{V}_2 \approx 226.32 - j95.56\ \text{V}'
+        why: Solve the complex system (Cramer's rule or a calculator).
+        check:
+          type: matrix
+          op: solve
+          A: [['-19*I/20', 'I/2'], ['I/2', '1/10 - I/2']]
+          b: ['-120*I', '0']
+          answer: ['292800/1193 - 60000*I/1193', '270000/1193 - 114000*I/1193']
+      - math: '\lvert \mathbf{V}_2 \rvert = \sqrt{226.32^2 + 95.56^2} \approx 245.7\ \text{V},\quad \angle\mathbf{V}_2 \approx -22.89^\circ'
+        why: Convert the load voltage to polar form.
+        check:
+          type: value
+          expr: 'Abs(Rational(270000, 1193) - 114000*I/1193)'
+          value: '245.67'
+          tol: '0.005'
+    answer: '$\mathbf{V}_1 \approx 250.5\angle{-11.58^\circ}$ V rms and $\mathbf{V}_2 \approx 245.7\angle{-22.89^\circ}$ V rms. The capacitor bank lifts the load voltage slightly above the substation magnitude.'
+    commonMistakes:
+      - >-
+        Forgetting the Norton conductance of the first line section in $Y_{11}$, which counts only one $-j0.5$.
+      - >-
+        Treating the load voltage magnitude as necessarily below $240$ V. With shunt capacitance, the voltage along a line can rise.
+    verify:
+      type: matrix
+      op: solve
+      A: [['-19*I/20', 'I/2'], ['I/2', '1/10 - I/2']]
+      b: ['-120*I', '0']
+      answer: ['292800/1193 - 60000*I/1193', '270000/1193 - 114000*I/1193']
+
+  - id: phasors.nodal-mesh-ac.p07
+    difficulty: 2
+    statement: 'Two meshes share a capacitor of impedance $-j5\ \Omega$. Mesh 1 has a source $10\angle 0^\circ$ V driving clockwise and a $5\ \Omega$ resistor. Mesh 2 has a $5\ \Omega$ resistor and a source $10\angle 90^\circ$ V that drives counterclockwise. With both mesh currents clockwise, find $\mathbf{I}_1$, $\mathbf{I}_2$ and the capacitor current $\mathbf{I}_1 - \mathbf{I}_2$.'
+    hints:
+      - >-
+        A source driving against the clockwise direction enters the right side with a minus sign: $-j10$.
+      - >-
+        $\mathbf{Z} = \begin{bmatrix} 5 - j5 & j5 \\ j5 & 5 - j5 \end{bmatrix}$; the off-diagonal is $-(-j5) = +j5$.
+    steps:
+      - math: '\begin{bmatrix} 5 - j5 & j5 \\ j5 & 5 - j5 \end{bmatrix}\begin{bmatrix} \mathbf{I}_1 \\ \mathbf{I}_2 \end{bmatrix} = \begin{bmatrix} 10 \\ -j10 \end{bmatrix}'
+        why: Mesh equations by inspection.
+      - math: '\Delta = (5 - j5)^2 - (j5)^2 = -j50 + 25 = 25 - j50'
+        why: Determinant for Cramer's rule.
+      - math: '\mathbf{I}_1 = 0.8 - j0.4\ \text{A},\quad \mathbf{I}_2 = 1.2 - j1.6\ \text{A}'
+        why: Cramer's rule.
+        check:
+          type: matrix
+          op: solve
+          A: [['5 - 5*I', '5*I'], ['5*I', '5 - 5*I']]
+          b: ['10', '-10*I']
+          answer: ['4/5 - 2*I/5', '6/5 - 8*I/5']
+      - math: '\mathbf{I}_1 - \mathbf{I}_2 = -0.4 + j1.2 = 1.265\angle 108.43^\circ\ \text{A}'
+        why: The capacitor carries the difference of the mesh currents.
+        check:
+          type: value
+          expr: 'arg(-Rational(2, 5) + 6*I/5)*180/pi'
+          value: '108.43'
+          tol: '0.005'
+    answer: '$\mathbf{I}_1 \approx 0.894\angle{-26.57^\circ}$ A, $\mathbf{I}_2 = 2\angle{-53.13^\circ}$ A, capacitor current $\approx 1.26\angle 108.4^\circ$ A.'
+    commonMistakes:
+      - >-
+        Entering the second source as $+j10$; it opposes the assumed clockwise current.
+      - >-
+        Treating the off-diagonal entry as $-j5$ by copying the capacitor impedance without the minus sign.
+    verify:
+      type: matrix
+      op: solve
+      A: [['5 - 5*I', '5*I'], ['5*I', '5 - 5*I']]
+      b: ['10', '-10*I']
+      answer: ['4/5 - 2*I/5', '6/5 - 8*I/5']
+
+  - id: phasors.nodal-mesh-ac.p08
+    difficulty: 3
+    statement: 'A three-phase source with phase voltages $\mathbf{V}_a = 120\angle 0^\circ$, $\mathbf{V}_b = 120\angle{-120^\circ}$, $\mathbf{V}_c = 120\angle 120^\circ$ V rms feeds a wye load whose neutral is not connected to the source neutral. The phase loads are $\mathbf{Z}_a = 10\ \Omega$, $\mathbf{Z}_b = 10\ \Omega$ and $\mathbf{Z}_c = j10\ \Omega$. Find the load neutral voltage $\mathbf{V}_N$ and the magnitude of the voltage across $\mathbf{Z}_b$.'
+    hints:
+      - >-
+        The load neutral is a single unknown node: KCL gives $\sum (\mathbf{V}_k - \mathbf{V}_N)/\mathbf{Z}_k = 0$.
+      - >-
+        So $\mathbf{V}_N = \dfrac{\sum \mathbf{V}_k/\mathbf{Z}_k}{\sum 1/\mathbf{Z}_k}$ (Millman), with $\sum 1/\mathbf{Z}_k = 0.2 - j0.1$ S.
+    steps:
+      - math: '\sum \frac{\mathbf{V}_k}{\mathbf{Z}_k} = 12\angle 0^\circ + 12\angle{-120^\circ} + 12\angle 30^\circ = 16.39 + j(-10.39 + 6) = 16.39 - j4.392'
+        why: Dividing $120\angle 120^\circ$ by $j10 = 10\angle 90^\circ$ gives $12\angle 30^\circ$.
+        check:
+          type: value
+          expr: '120/10 + 120*exp(-2*pi*I/3)/10 + 120*exp(2*pi*I/3)/(10*I)'
+          value: '16.392 - 4.392*I'
+          tol: '0.001'
+      - math: '\mathbf{V}_N = \frac{16.39 - j4.392}{0.2 - j0.1} = \frac{16.97\angle{-15^\circ}}{0.2236\angle{-26.57^\circ}} = 75.89\angle 11.57^\circ\ \text{V}'
+        why: Divide in polar form.
+        check:
+          type: value
+          expr: 'Abs((120/10 + 120*exp(-2*pi*I/3)/10 + 120*exp(2*pi*I/3)/(10*I))/(Rational(1, 10) + Rational(1, 10) + 1/(10*I)))'
+          value: '75.89'
+          tol: '0.005'
+      - math: '\lvert \mathbf{V}_b - \mathbf{V}_N \rvert \approx 179.6\ \text{V}'
+        why: The load on phase b sees the source phase voltage minus the shifted neutral.
+    answer: '$\mathbf{V}_N \approx 75.9\angle 11.57^\circ$ V rms, and $\mathbf{Z}_b$ sees about $179.6$ V rms instead of $120$ V. A floating neutral with an unbalanced load can overvolt a phase badly.'
+    commonMistakes:
+      - >-
+        Assuming $\mathbf{V}_N = 0$ because the source is balanced. That holds only for a balanced load or a solid neutral connection.
+      - >-
+        Dividing $120\angle 120^\circ$ by $j10$ and getting $12\angle 210^\circ$; dividing by $j$ subtracts $90^\circ$.
+    verify:
+      type: multi
+      parts:
+        - type: value
+          expr: 'Abs((120/10 + 120*exp(-2*pi*I/3)/10 + 120*exp(2*pi*I/3)/(10*I))/(Rational(1, 10) + Rational(1, 10) + 1/(10*I)))'
+          value: '75.89'
+          tol: '0.005'
+        - type: value
+          expr: 'arg((120/10 + 120*exp(-2*pi*I/3)/10 + 120*exp(2*pi*I/3)/(10*I))/(Rational(1, 10) + Rational(1, 10) + 1/(10*I)))*180/pi'
+          value: '11.57'
+          tol: '0.01'
+        - type: value
+          expr: 'Abs(120*exp(-2*pi*I/3) - (120/10 + 120*exp(-2*pi*I/3)/10 + 120*exp(2*pi*I/3)/(10*I))/(Rational(1, 10) + Rational(1, 10) + 1/(10*I)))'
+          value: '179.57'
+          tol: '0.01'
+
+  - id: phasors.nodal-mesh-ac.p09
+    difficulty: 3
+    statement: 'A Maxwell bridge measures a coil modeled as $\mathbf{Z}_x = R_x + j\omega L_x$. The arm opposite the coil is $R_1 = 10\ \text{k}\Omega$ in parallel with $C_1 = 0.1\ \mu$F; the other two arms are $R_2 = 1\ \text{k}\Omega$ and $R_3 = 500\ \Omega$. At balance the detector between the two midpoints reads zero, which requires $\mathbf{Z}_1\mathbf{Z}_x = R_2 R_3$. Find $R_x$ and $L_x$.'
+    hints:
+      - >-
+        Solve for $\mathbf{Z}_x = R_2 R_3/\mathbf{Z}_1 = R_2 R_3\,\mathbf{Y}_1$, where $\mathbf{Y}_1 = 1/R_1 + j\omega C_1$.
+      - >-
+        Match real parts and imaginary parts separately.
+    steps:
+      - math: '\mathbf{Z}_x = R_2 R_3\left(\frac{1}{R_1} + j\omega C_1\right) = \frac{R_2 R_3}{R_1} + j\omega R_2 R_3 C_1'
+        why: Dividing by a parallel combination is multiplying by its admittance.
+      - math: 'R_x = \frac{(1000)(500)}{10^4} = 50\ \Omega,\quad L_x = (1000)(500)(10^{-7}) = 0.05\ \text{H}'
+        why: Equate real parts and the coefficients of $j\omega$. The frequency cancels, so the balance holds at any $\omega$.
+        check:
+          type: value
+          expr: '(1/(Rational(1, 10000) + I*2*pi*1000*Rational(1, 10**7)))*(50 + I*2*pi*1000*Rational(5, 100)) - 1000*500'
+          value: '0'
+          tol: '0.000001'
+    answer: '$R_x = 50\ \Omega$ and $L_x = 50$ mH.'
+    commonMistakes:
+      - >-
+        Multiplying by $\mathbf{Z}_1$ instead of dividing, which would make the unknown look capacitive.
+      - >-
+        Adding $R_1$ and $1/(\omega C_1)$ as if they were in series; the arm is a parallel combination, so its admittances add.
+    verify:
+      type: multi
+      parts:
+        - type: value
+          expr: 're(1000*500*(Rational(1, 10000) + I*2*pi*1000*Rational(1, 10**7)))'
+          value: '50'
+        - type: value
+          expr: 'im(1000*500*(Rational(1, 10000) + I*2*pi*1000*Rational(1, 10**7)))/(2*pi*1000)'
+          value: '0.05'
+
+  - id: phasors.nodal-mesh-ac.p10
+    difficulty: 3
+    statement: 'A $1\angle 0^\circ$ A source feeds node 1 of a ladder (all impedances in ohms). Node 1 has $1\ \Omega$ to ground and an inductor $j1$ to node 2. Node 2 has a capacitor $-j1$ to ground and a $1\ \Omega$ resistor to node 3. Node 3 has an inductor $j1$ to ground. Write the $3 \times 3$ nodal system and solve for all three node voltages.'
+    hints:
+      - >-
+        Admittances: inductors $-j$, capacitor $+j$, resistors $1$ (in siemens).
+      - >-
+        $Y_{22} = -j + j + 1 = 1$: the inductor and capacitor at node 2 cancel.
+    steps:
+      - math: '\begin{bmatrix} 1 - j & j & 0 \\ j & 1 & -1 \\ 0 & -1 & 1 - j \end{bmatrix}\begin{bmatrix} \mathbf{V}_1 \\ \mathbf{V}_2 \\ \mathbf{V}_3 \end{bmatrix} = \begin{bmatrix} 1 \\ 0 \\ 0 \end{bmatrix}'
+        why: Diagonal sums of admittances, off-diagonal minus the linking admittance ($-(-j) = j$ and $-1$).
+      - math: '\text{Row 3: } \mathbf{V}_2 = (1 - j)\mathbf{V}_3;\quad \text{Row 2: } j\mathbf{V}_1 = \mathbf{V}_3 - \mathbf{V}_2 = j\mathbf{V}_3 \Rightarrow \mathbf{V}_1 = \mathbf{V}_3'
+        why: Eliminate from the bottom up.
+      - math: '\text{Row 1: } (1 - j)\mathbf{V}_3 + j(1 - j)\mathbf{V}_3 = 2\mathbf{V}_3 = 1 \Rightarrow \mathbf{V}_3 = 0.5'
+        why: Substitute into the first equation; $(1 - j)(1 + j) = 2$.
+        check:
+          type: matrix
+          op: solve
+          A: [['1 - I', 'I', '0'], ['I', '1', '-1'], ['0', '-1', '1 - I']]
+          b: ['1', '0', '0']
+          answer: ['1/2', '1/2 - I/2', '1/2']
+    answer: '$\mathbf{V}_1 = 0.5\angle 0^\circ$ V, $\mathbf{V}_2 = 0.5 - j0.5 \approx 0.707\angle{-45^\circ}$ V, $\mathbf{V}_3 = 0.5\angle 0^\circ$ V.'
+    commonMistakes:
+      - >-
+        Leaving the zero out of the $(1,3)$ position: nodes 1 and 3 are not directly connected, so $Y_{13} = 0$.
+      - >-
+        Using $+j$ for the inductor admittances, which reverses every reactive term.
+    verify:
+      type: matrix
+      op: solve
+      A: [['1 - I', 'I', '0'], ['I', '1', '-1'], ['0', '-1', '1 - I']]
+      b: ['1', '0', '0']
+      answer: ['1/2', '1/2 - I/2', '1/2']

@@ -1,8 +1,122 @@
 ---
 id: phasors.superposition-frequencies
 title: Superposition with several frequencies
-status: planned
+status: ready
 prerequisites:
   - phasors.thevenin-norton-ac
 estMinutes: 30
+description: Analyze circuits driven by DC and AC sources at different frequencies by solving one phasor circuit per frequency and adding the results in the time domain.
+summary:
+  - label: Method
+    tex: 'x(t) = X_0 + \sum_k \lvert \mathbf{X}_k \rvert \cos(\omega_k t + \theta_k),\quad \mathbf{X}_k \text{ from the circuit at } \omega_k'
+  - label: DC limits
+    tex: '\omega = 0:\ \mathbf{Z}_L = 0\ (\text{short}),\quad \mathbf{Z}_C \to \infty\ (\text{open})'
+  - label: RMS of a multi-frequency signal
+    tex: 'X_{\text{rms}} = \sqrt{X_0^2 + X_{1,\text{rms}}^2 + X_{2,\text{rms}}^2 + \cdots}'
+  - label: Average power adds by frequency
+    tex: 'P = V_0 I_0 + \sum_k V_{k,\text{rms}} I_{k,\text{rms}} \cos(\theta_{v,k} - \theta_{i,k})'
 ---
+
+## A phasor belongs to one frequency
+
+A phasor $\mathbf{V} = V_m\angle\theta$ is shorthand for $\operatorname{Re}\{\mathbf{V}e^{j\omega t}\}$. The factor $e^{j\omega t}$ is dropped because every quantity in the circuit shares it. That is the whole trick, and it only works when there is one $\omega$.
+
+Suppose a circuit has a $100$ Hz source and a $300$ Hz source. Their phasors rotate at different speeds. Freeze them at $t = 0$ and add them, and you get a single fixed arrow, which would describe one sinusoid of constant amplitude. The real sum is not a sinusoid at all: its shape repeats, but the two parts slide in and out of step. Adding the phasors throws away that information. Impedances also differ: an inductor is $j\omega L$, so it has one impedance at $100$ Hz and three times that at $300$ Hz. There is no single impedance to divide by.
+
+<KeyIdea>Phasors at different frequencies can never be added, because each one stands for a different rotating factor $e^{j\omega t}$. Solve the circuit once per frequency, convert each answer to a time function, and add the time functions.</KeyIdea>
+
+## Superposition, one frequency at a time
+
+The circuit is linear, so its response to several sources is the sum of its responses to each source alone. Group the sources by frequency:
+
+1. Keep the sources at one frequency $\omega_k$. Turn off all the others: voltage sources become shorts, current sources become opens.
+2. Compute every impedance at $\omega_k$ and solve the phasor circuit with any method (dividers, nodal, mesh, Thevenin).
+3. Convert the result to $\lvert \mathbf{X}_k \rvert \cos(\omega_k t + \theta_k)$.
+4. Repeat for each frequency, including DC, then add in the time domain.
+
+<Definition term="DC as zero frequency">
+A DC source is the case $\omega = 0$. Then $\mathbf{Z}_L = j\omega L = 0$, so an inductor is a short, and $\mathbf{Z}_C = 1/(j\omega C) \to \infty$, so a capacitor is an open. The DC solution is an ordinary resistive circuit.
+</Definition>
+
+Sources that share a frequency can be solved together in one phasor circuit; only different frequencies must be separated. A periodic non-sinusoidal source (a square wave, the current of a rectifier) is a sum of harmonics by its Fourier series, and this method handles it term by term.
+
+## RMS and power across frequencies
+
+Sinusoids of different frequencies are orthogonal: the average of $\cos(\omega_1 t)\cos(\omega_2 t)$ over a long time is zero when $\omega_1 \ne \omega_2$. Two useful facts follow. The rms value of a multi-frequency signal combines in quadrature,
+
+$$
+X_{\text{rms}} = \sqrt{X_0^2 + X_{1,\text{rms}}^2 + X_{2,\text{rms}}^2 + \cdots},
+$$
+
+and average power is the sum of the powers at each frequency. A voltage at one frequency and a current at another deliver no average power together.
+
+<Callout kind="tip" title="Habits for multi-frequency circuits">
+- Recompute every reactance at each frequency. Writing $j5\ \Omega$ for an inductor at $100$ rad/s means $j15\ \Omega$ at $300$ rad/s.
+- Never add phasors or rms magnitudes across frequencies. Add time functions, and combine rms values in quadrature.
+- At DC, short the inductors and open the capacitors before you start.
+- Keep each term's frequency in the final answer: $3 + 1.77\cos(400t - 45^\circ)$, not $3 + 1.77\angle{-45^\circ}$.
+</Callout>
+
+## Worked examples
+
+<WorkedExample title="DC plus AC in an RL circuit">
+A source $v(t) = 12 + 10\cos(400t)$ V drives $R = 4\ \Omega$ in series with $L = 10$ mH. Find $i(t)$.
+
+<Solution>
+DC ($\omega = 0$): the inductor is a short, so $I_0 = 12/4 = 3$ A.
+
+AC ($\omega = 400$ rad/s): $\omega L = 4\ \Omega$, so $\mathbf{Z} = 4 + j4 = 5.657\angle 45^\circ\ \Omega$ and
+
+$$
+\mathbf{I}_1 = \frac{10\angle 0^\circ}{5.657\angle 45^\circ} = 1.768\angle{-45^\circ}\ \text{A}.
+$$
+
+Add in the time domain: $i(t) = 3 + 1.768\cos(400t - 45^\circ)$ A. Its rms value is $\sqrt{3^2 + 1.768^2/2} = \sqrt{10.56} = 3.25$ A.
+</Solution>
+</WorkedExample>
+
+<WorkedExample title="A low-pass filter with signal and interference">
+An RC low-pass filter has $R = 1\ \text{k}\Omega$ and $C = 1\ \mu$F (corner $1000$ rad/s), output across $C$. The input is a signal plus interference, $v_{\text{in}} = 2\cos(100t) + \cos(10{,}000t)$ V. Find $v_{\text{out}}(t)$.
+
+<Solution>
+The divider ratio is $\mathbf{H}(\omega) = 1/(1 + j\omega RC)$ with $RC = 10^{-3}$ s. Evaluate it at each frequency:
+
+$$
+\mathbf{H}(100) = \frac{1}{1 + j0.1} = 0.9950\angle{-5.71^\circ}, \qquad \mathbf{H}(10{,}000) = \frac{1}{1 + j10} = 0.0995\angle{-84.29^\circ}.
+$$
+
+Multiply each input phasor by its own ratio, then add the time functions:
+
+$$
+v_{\text{out}}(t) = 1.990\cos(100t - 5.71^\circ) + 0.0995\cos(10{,}000t - 84.29^\circ)\ \text{V}.
+$$
+
+The signal passes almost untouched while the interference shrinks by a factor of about $10$. One ratio cannot describe this: the filter treats the two frequencies differently, which is exactly why it is useful.
+</Solution>
+</WorkedExample>
+
+<WorkedExample title="Harmonic current in a feeder">
+A rectifier load on a 60 Hz feeder draws $10$ A rms at the fundamental and $3$ A rms at the third harmonic (180 Hz). The feeder impedance at 60 Hz is $0.1 + j0.5\ \Omega$. Find the rms voltage drop along the feeder and the total rms current.
+
+<Solution>
+The resistance is the same at both frequencies, but the reactance triples at 180 Hz: $0.1 + j1.5\ \Omega$. Drop at each frequency:
+
+$$
+V_1 = 10\lvert 0.1 + j0.5 \rvert = 5.099\ \text{V}, \qquad V_3 = 3\lvert 0.1 + j1.5 \rvert = 4.510\ \text{V}.
+$$
+
+These are at different frequencies, so they combine in quadrature: $V_{\text{rms}} = \sqrt{5.099^2 + 4.510^2} = 6.81$ V. The current is $\sqrt{10^2 + 3^2} = 10.44$ A rms. The small third-harmonic current causes almost as much voltage drop as the fundamental, because the feeder's reactance is three times larger at 180 Hz. This is how harmonics distort the voltage seen by other customers.
+</Solution>
+</WorkedExample>
+
+<Callout kind="ee" title="Multi-frequency analysis in practice">
+- **Amplifier biasing.** A transistor stage has a DC bias point and a small AC signal on top. Engineers solve the DC circuit (capacitors open) and the AC small-signal circuit (DC supplies shorted) separately and add them.
+- **Power-supply ripple.** A rectifier's output is DC plus ripple at $120$ Hz and its harmonics; the filter is designed by checking its ratio at each ripple frequency.
+- **Power quality.** Utilities measure total harmonic distortion by finding each harmonic's rms value and combining them in quadrature.
+</Callout>
+
+## Further reading
+
+- [MIT OCW 6.002 Circuits and Electronics](https://ocw.mit.edu/courses/6-002-circuits-and-electronics-spring-2007/): superposition and the separation of DC bias and small-signal analysis.
+- OpenStax, [*University Physics Vol. 2*, §15.2 Simple AC Circuits](https://openstax.org/books/university-physics-volume-2/pages/15-2-simple-ac-circuits): how reactance depends on frequency.
+- OpenStax, [*University Physics Vol. 2*, §15.4 Power in an AC Circuit](https://openstax.org/books/university-physics-volume-2/pages/15-4-power-in-an-ac-circuit): rms values and average power.

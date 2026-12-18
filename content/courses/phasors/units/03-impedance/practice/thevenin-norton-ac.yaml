@@ -1,0 +1,344 @@
+topic: phasors.thevenin-norton-ac
+problems:
+  - id: phasors.thevenin-norton-ac.p01
+    difficulty: 1
+    statement: 'A source $20\angle 0^\circ$ V drives an inductor of impedance $j4\ \Omega$; the output terminals are across a $4\ \Omega$ resistor that follows it. Find $\mathbf{V}_{\text{th}}$ and $\mathbf{Z}_{\text{th}}$ at the terminals.'
+    hints:
+      - >-
+        Open circuit: the output is a voltage divider across the $4\ \Omega$ resistor.
+      - >-
+        With the source shorted, the inductor and the resistor are in parallel as seen from the terminals.
+    steps:
+      - math: '\mathbf{V}_{\text{th}} = \frac{4}{4 + j4}(20) = \frac{20}{1 + j} = 10 - j10\ \text{V}'
+        why: With no load, the terminal voltage is the divider output.
+        check:
+          type: value
+          expr: '20*4/(4 + 4*I)'
+          value: '10 - 10*I'
+      - math: '\mathbf{Z}_{\text{th}} = \frac{(j4)(4)}{4 + j4} = 2 + j2\ \Omega'
+        why: Shorting the source puts the two elements in parallel across the terminals.
+        check:
+          type: value
+          expr: '4*4*I/(4 + 4*I)'
+          value: '2 + 2*I'
+    answer: '$\mathbf{V}_{\text{th}} = 10 - j10$ V $= 14.1\angle{-45^\circ}$ V and $\mathbf{Z}_{\text{th}} = 2 + j2\ \Omega$.'
+    commonMistakes:
+      - >-
+        Taking $\mathbf{Z}_{\text{th}} = 4 + j4\ \Omega$ (series); with the source shorted, the two elements both connect across the terminals.
+      - >-
+        Using the magnitude ratio $4/8$ in the divider instead of the complex ratio $4/(4 + j4)$.
+    verify:
+      type: multi
+      parts:
+        - type: value
+          expr: '20*4/(4 + 4*I)'
+          value: '10 - 10*I'
+        - type: value
+          expr: '4*4*I/(4 + 4*I)'
+          value: '2 + 2*I'
+
+  - id: phasors.thevenin-norton-ac.p02
+    difficulty: 1
+    statement: 'A Thevenin equivalent has $\mathbf{V}_{\text{th}} = 12\angle 30^\circ$ V and $\mathbf{Z}_{\text{th}} = 3 + j4\ \Omega$. Find the Norton equivalent.'
+    hints:
+      - >-
+        $\mathbf{I}_N = \mathbf{V}_{\text{th}}/\mathbf{Z}_{\text{th}}$, and the impedance stays the same (now in parallel).
+      - >-
+        $3 + j4 = 5\angle 53.13^\circ$.
+    steps:
+      - math: '\mathbf{I}_N = \frac{12\angle 30^\circ}{5\angle 53.13^\circ} = 2.4\angle{-23.13^\circ}\ \text{A}'
+        why: Divide magnitudes and subtract angles.
+        check:
+          type: value
+          expr: 'arg(12*exp(I*pi/6)/(3 + 4*I))*180/pi'
+          value: '-23.13'
+          tol: '0.005'
+      - math: '\mathbf{Z}_N = \mathbf{Z}_{\text{th}} = 3 + j4\ \Omega\ \text{in parallel with the source}'
+        why: Source transformation keeps the impedance and moves it from series to parallel.
+    answer: '$\mathbf{I}_N = 2.4\angle{-23.13^\circ}$ A in parallel with $3 + j4\ \Omega$.'
+    commonMistakes:
+      - >-
+        Adding the angles, $30^\circ + 53.13^\circ$; division subtracts them.
+      - >-
+        Converting $\mathbf{Z}$ to an admittance for the Norton impedance and then also dividing; the impedance value itself is unchanged.
+    verify:
+      type: multi
+      parts:
+        - type: value
+          expr: 'Abs(12*exp(I*pi/6)/(3 + 4*I))'
+          value: '2.4'
+        - type: value
+          expr: 'arg(12*exp(I*pi/6)/(3 + 4*I))*180/pi'
+          value: '-23.13'
+          tol: '0.005'
+
+  - id: phasors.thevenin-norton-ac.p03
+    difficulty: 1
+    statement: 'An RF amplifier output has $\mathbf{Z}_{\text{th}} = 50 + j30\ \Omega$ and an open-circuit voltage of $10$ V rms. What load impedance draws maximum power, and what is that power?'
+    hints:
+      - >-
+        Maximum power transfer: $\mathbf{Z}_L = \mathbf{Z}_{\text{th}}^{*}$.
+      - >-
+        $P_{\max} = \lvert \mathbf{V}_{\text{th}} \rvert^2/(4R_{\text{th}})$ with rms voltage.
+    steps:
+      - math: '\mathbf{Z}_L = 50 - j30\ \Omega'
+        why: The load reactance cancels the source reactance and the resistances match.
+      - math: 'P_{\max} = \frac{10^2}{4(50)} = 0.5\ \text{W}'
+        why: With the reactances cancelled, the current is $10/100 = 0.1$ A and $P = (0.1)^2(50)$.
+        check:
+          type: value
+          expr: '(10/Abs(50 + 30*I + 50 - 30*I))**2*50'
+          value: '0.5'
+    answer: '$\mathbf{Z}_L = 50 - j30\ \Omega$, delivering $P_{\max} = 0.5$ W.'
+    commonMistakes:
+      - >-
+        Choosing $\mathbf{Z}_L = 50 + j30\ \Omega$ (equal, not conjugate); the reactances then add and reduce the current.
+      - >-
+        Using $\lvert \mathbf{V} \rvert^2/R$ without the factor $4$; half the voltage drops inside the source.
+    verify:
+      type: value
+      expr: '(10/Abs(50 + 30*I + 50 - 30*I))**2*50'
+      value: '0.5'
+
+  - id: phasors.thevenin-norton-ac.p04
+    difficulty: 2
+    statement: 'A source $50\angle 0^\circ$ V rms drives a $5\ \Omega$ resistor, then a shunt inductor of $j5\ \Omega$; the output terminals follow a series capacitor of $-j2.5\ \Omega$. Find the Thevenin equivalent and the load current into a $2.5\ \Omega$ resistor.'
+    hints:
+      - >-
+        Open circuit: no current in the series capacitor, so $\mathbf{V}_{\text{th}}$ is the inductor voltage.
+      - >-
+        $\mathbf{Z}_{\text{th}} = -j2.5 + (5 \parallel j5)$.
+    steps:
+      - math: '\mathbf{V}_{\text{th}} = \frac{j5}{5 + j5}(50) = 25 + j25 = 35.36\angle 45^\circ\ \text{V}'
+        why: Voltage divider between the resistor and the inductor.
+        check:
+          type: value
+          expr: '50*5*I/(5 + 5*I)'
+          value: '25 + 25*I'
+      - math: '\mathbf{Z}_{\text{th}} = -j2.5 + (2.5 + j2.5) = 2.5\ \Omega'
+        why: $5 \parallel j5 = 2.5 + j2.5$; the series capacitor cancels its reactance.
+        check:
+          type: value
+          expr: '-5*I/2 + 5*5*I/(5 + 5*I)'
+          value: '5/2'
+      - math: '\mathbf{I}_L = \frac{35.36\angle 45^\circ}{2.5 + 2.5} = 7.07\angle 45^\circ\ \text{A}'
+        why: The load sees the Thevenin source in series with $\mathbf{Z}_{\text{th}}$.
+    answer: '$\mathbf{V}_{\text{th}} \approx 35.4\angle 45^\circ$ V rms, $\mathbf{Z}_{\text{th}} = 2.5\ \Omega$, and $\mathbf{I}_L \approx 7.07\angle 45^\circ$ A rms.'
+    commonMistakes:
+      - >-
+        Including a drop across the series capacitor in the open-circuit voltage. With the terminals open it carries no current.
+      - >-
+        Shorting the inductor along with the source when finding $\mathbf{Z}_{\text{th}}$; only the source is replaced by a short.
+    verify:
+      type: value
+      expr: '50*5*I/(5 + 5*I)/(-5*I/2 + 5*5*I/(5 + 5*I) + Rational(5, 2))'
+      value: '5 + 5*I'
+
+  - id: phasors.thevenin-norton-ac.p05
+    difficulty: 2
+    statement: 'Two sources feed terminal $a$: $\mathbf{V}_1 = 10\angle 0^\circ$ V through $2\ \Omega$, and $\mathbf{V}_2 = 10\angle 90^\circ$ V through an inductor of $j2\ \Omega$. Both sources return to the reference terminal $b$. Find the Norton and Thevenin equivalents at $a$-$b$.'
+    hints:
+      - >-
+        Short $a$ to $b$: each source then drives its own impedance, and the short carries the sum of both currents.
+      - >-
+        $\mathbf{Z}_{\text{th}} = 2 \parallel j2$.
+    steps:
+      - math: '\mathbf{I}_N = \frac{10}{2} + \frac{j10}{j2} = 5 + 5 = 10\angle 0^\circ\ \text{A}'
+        why: With $a$ shorted to $b$, the branch currents just add in the short.
+        check:
+          type: value
+          expr: '10/2 + 10*I/(2*I)'
+          value: '10'
+      - math: '\mathbf{Z}_{\text{th}} = \frac{(2)(j2)}{2 + j2} = 1 + j1\ \Omega,\quad \mathbf{V}_{\text{th}} = \mathbf{I}_N\mathbf{Z}_{\text{th}} = 10 + j10\ \text{V}'
+        why: With both sources off, the two impedances are in parallel; then convert.
+        check:
+          type: value
+          expr: '10*(2*2*I/(2 + 2*I))'
+          value: '10 + 10*I'
+    answer: '$\mathbf{I}_N = 10\angle 0^\circ$ A with $\mathbf{Z} = 1 + j1\ \Omega$; equivalently $\mathbf{V}_{\text{th}} = 10 + j10$ V $\approx 14.1\angle 45^\circ$ V.'
+    commonMistakes:
+      - >-
+        Adding the source magnitudes, $10 + 10 = 20$ V; the sources are $90^\circ$ apart and drive through different impedances.
+      - >-
+        Dividing $j10$ by $j2$ and keeping a $j$ in the answer; $j10/j2 = 5$ exactly.
+    verify:
+      type: multi
+      parts:
+        - type: value
+          expr: '10/2 + 10*I/(2*I)'
+          value: '10'
+        - type: value
+          expr: '(10/2 + 10*I/(2*I))*(2*2*I/(2 + 2*I))'
+          value: '10 + 10*I'
+
+  - id: phasors.thevenin-norton-ac.p06
+    difficulty: 2
+    statement: 'At a building service entrance the utility is modeled as $\mathbf{V}_{\text{th}} = 240\angle 0^\circ$ V rms behind $\mathbf{Z}_{\text{th}} = 0.05 + j0.2\ \Omega$. A large motor load of $\mathbf{Z}_L = 2 + j1\ \Omega$ is switched on. Find the load voltage.'
+    hints:
+      - >-
+        The load and the Thevenin impedance form a voltage divider.
+      - >-
+        $\mathbf{Z}_{\text{th}} + \mathbf{Z}_L = 2.05 + j1.2\ \Omega$.
+    steps:
+      - math: '\mathbf{I} = \frac{240}{2.05 + j1.2} = 101.0\angle{-30.34^\circ}\ \text{A}'
+        why: Series circuit of the Thevenin source and the load.
+        check:
+          type: value
+          expr: 'Abs(240/(Rational(205, 100) + Rational(12, 10)*I))'
+          value: '101.04'
+          tol: '0.005'
+      - math: '\mathbf{V}_L = \mathbf{I}\mathbf{Z}_L = (101.0\angle{-30.34^\circ})(2.236\angle 26.57^\circ) = 225.9\angle{-3.78^\circ}\ \text{V}'
+        why: Multiply in polar form.
+    answer: '$\mathbf{V}_L \approx 225.9\angle{-3.78^\circ}$ V rms, a dip of about $5.9\%$ while the motor runs.'
+    commonMistakes:
+      - >-
+        Subtracting $\lvert \mathbf{I} \rvert \lvert \mathbf{Z}_{\text{th}} \rvert = 20.8$ V from $240$ V; the drop is a phasor and not in phase with the source.
+      - >-
+        Ignoring the small line resistance and reactance entirely; at $100$ A they matter.
+    verify:
+      type: multi
+      parts:
+        - type: value
+          expr: 'Abs(240*(2 + I)/(Rational(205, 100) + Rational(12, 10)*I))'
+          value: '225.92'
+          tol: '0.005'
+        - type: value
+          expr: 'arg(240*(2 + I)/(Rational(205, 100) + Rational(12, 10)*I))*180/pi'
+          value: '-3.78'
+          tol: '0.005'
+
+  - id: phasors.thevenin-norton-ac.p07
+    difficulty: 2
+    statement: 'On the bench, an oscillator output reads $10\angle 0^\circ$ V rms open-circuit. With a $10\ \Omega$ resistor connected, the output reads $6\angle{-30^\circ}$ V rms (phase measured against the open-circuit reading). Find its Thevenin impedance.'
+    hints:
+      - >-
+        Divider: $\mathbf{V}_L = \mathbf{V}_{\text{th}}\,\mathbf{Z}_L/(\mathbf{Z}_{\text{th}} + \mathbf{Z}_L)$.
+      - >-
+        Solve: $\mathbf{Z}_{\text{th}} = \mathbf{Z}_L(\mathbf{V}_{\text{th}}/\mathbf{V}_L - 1)$.
+    steps:
+      - math: '\frac{\mathbf{V}_{\text{th}}}{\mathbf{V}_L} = \frac{10\angle 0^\circ}{6\angle{-30^\circ}} = 1.667\angle 30^\circ = 1.443 + j0.833'
+        why: Ratio of the two readings.
+      - math: '\mathbf{Z}_{\text{th}} = 10(0.443 + j0.833) = 4.43 + j8.33\ \Omega'
+        why: Subtract $1$ and multiply by the load resistance.
+        check:
+          type: value
+          expr: '10*(Rational(10, 6)*exp(I*pi/6) - 1)'
+          value: '4.434 + 8.333*I'
+          tol: '0.001'
+    answer: '$\mathbf{Z}_{\text{th}} \approx 4.43 + j8.33\ \Omega \approx 9.44\angle 62.0^\circ\ \Omega$ (inductive).'
+    commonMistakes:
+      - >-
+        Using only magnitudes, $10(10/6 - 1) = 6.67\ \Omega$, which ignores the measured phase shift.
+      - >-
+        Inverting the ratio, $\mathbf{V}_L/\mathbf{V}_{\text{th}}$, which makes the impedance come out negative.
+    verify:
+      type: value
+      expr: '10*(Rational(10, 6)*exp(I*pi/6) - 1)'
+      value: '4.434 + 8.333*I'
+      tol: '0.001'
+
+  - id: phasors.thevenin-norton-ac.p08
+    difficulty: 3
+    statement: 'Between terminal $a$ and ground are three parallel elements: a $10\ \Omega$ resistor carrying current $\mathbf{I}_R$ (downward), a capacitor of $-j10\ \Omega$, and a dependent current source that pushes $0.5\,\mathbf{I}_R$ into node $a$. There are no independent sources. Find $\mathbf{Z}_{\text{th}}$.'
+    hints:
+      - >-
+        Apply a test voltage $\mathbf{V}_t$ at $a$ and find the current $\mathbf{I}_t$ the test source must supply.
+      - >-
+        KCL at $a$: $\mathbf{I}_t + 0.5\,\mathbf{I}_R = \mathbf{V}_t/10 + \mathbf{V}_t/(-j10)$ with $\mathbf{I}_R = \mathbf{V}_t/10$.
+    steps:
+      - math: '\mathbf{I}_t = 0.1\mathbf{V}_t + j0.1\mathbf{V}_t - 0.05\mathbf{V}_t = (0.05 + j0.1)\mathbf{V}_t'
+        why: The dependent source supplies part of the current the resistor needs, so the test source supplies less.
+      - math: '\mathbf{Z}_{\text{th}} = \frac{1}{0.05 + j0.1} = \frac{0.05 - j0.1}{0.0125} = 4 - j8\ \Omega'
+        why: $\mathbf{Z}_{\text{th}} = \mathbf{V}_t/\mathbf{I}_t$.
+        check:
+          type: value
+          expr: '1/(Rational(1, 10) + 1/(-10*I) - Rational(1, 20))'
+          value: '4 - 8*I'
+    answer: '$\mathbf{Z}_{\text{th}} = 4 - j8\ \Omega$ (and $\mathbf{V}_{\text{th}} = 0$, since there is no independent source).'
+    commonMistakes:
+      - >-
+        Turning off the dependent source and reporting $10 \parallel (-j10) = 5 - j5\ \Omega$.
+      - >-
+        Getting the sign of the dependent term wrong: current pushed into the node reduces what the test source supplies.
+    verify:
+      type: value
+      expr: '1/(Rational(1, 10) + 1/(-10*I) - Rational(1, 20))'
+      value: '4 - 8*I'
+
+  - id: phasors.thevenin-norton-ac.p09
+    difficulty: 3
+    statement: 'An audio source has $\mathbf{V}_{\text{th}} = 100$ V rms and $\mathbf{Z}_{\text{th}} = 30 + j40\ \Omega$ at the frequency of interest. The load must be a pure resistance. Which $R_L$ draws the most power, how much is it, and how does it compare with a conjugate match?'
+    hints:
+      - >-
+        For a resistive load, $P = \dfrac{\lvert \mathbf{V}_{\text{th}} \rvert^2 R_L}{(30 + R_L)^2 + 40^2}$. Setting $dP/dR_L = 0$ gives $R_L^2 = 30^2 + 40^2$.
+      - >-
+        So $R_L = \lvert \mathbf{Z}_{\text{th}} \rvert$.
+    steps:
+      - math: 'R_L = \lvert 30 + j40 \rvert = 50\ \Omega'
+        why: The best resistive load equals the magnitude of the source impedance.
+      - math: '\lvert \mathbf{I} \rvert = \frac{100}{\lvert 80 + j40 \rvert} = 1.118\ \text{A},\quad P = (1.118)^2(50) = 62.5\ \text{W}'
+        why: Series circuit, then $P = \lvert \mathbf{I} \rvert^2 R_L$ with rms current.
+        check:
+          type: value
+          expr: '100**2*50/((30 + 50)**2 + 40**2)'
+          value: '62.5'
+      - math: 'P_{\text{conj}} = \frac{100^2}{4(30)} = 83.3\ \text{W}'
+        why: A conjugate match $30 - j40\ \Omega$ also cancels the source reactance.
+        check:
+          type: value
+          expr: '100**2/(4*30)'
+          value: '83.33'
+          tol: '0.005'
+    answer: '$R_L = 50\ \Omega$ draws $62.5$ W; a conjugate match ($30 - j40\ \Omega$) would draw about $83.3$ W.'
+    commonMistakes:
+      - >-
+        Choosing $R_L = R_{\text{th}} = 30\ \Omega$; that is optimal only when the reactances are cancelled. With $30\ \Omega$ the power is only $57.7$ W.
+      - >-
+        Using the peak formula with rms data, or the reverse.
+    verify:
+      type: multi
+      parts:
+        - type: value
+          expr: 'Abs(30 + 40*I)'
+          value: '50'
+        - type: value
+          expr: '100**2*50/((30 + 50)**2 + 40**2)'
+          value: '62.5'
+
+  - id: phasors.thevenin-norton-ac.p10
+    difficulty: 3
+    statement: 'A source $20\angle 0^\circ$ V drives a $2\ \Omega$ resistor (current $\mathbf{I}_1$) into terminal $a$. From $a$ to ground is an inductor $j2\ \Omega$ in series with a current-controlled voltage source $2\mathbf{I}_1$ (in volts, $+$ toward $a$). Find $\mathbf{V}_{\text{oc}}$, $\mathbf{I}_{\text{sc}}$ and $\mathbf{Z}_{\text{th}}$.'
+    hints:
+      - >-
+        Open circuit: one loop, $20 = 2\mathbf{I}_1 + j2\mathbf{I}_1 + 2\mathbf{I}_1$.
+      - >-
+        Short circuit: $a$ is at $0$ V, so $\mathbf{I}_1 = 10$ A, and the branch current satisfies $j2\mathbf{I}_b + 2(10) = 0$.
+    steps:
+      - math: '\mathbf{I}_1 = \frac{20}{4 + j2},\quad \mathbf{V}_{\text{oc}} = (2 + j2)\mathbf{I}_1 = 12 + j4\ \text{V}'
+        why: The terminal voltage is the drop across the inductor plus the dependent source.
+        check:
+          type: value
+          expr: '(2 + 2*I)*20/(4 + 2*I)'
+          value: '12 + 4*I'
+      - math: '\mathbf{I}_b = \frac{-20}{j2} = j10\ \text{A},\quad \mathbf{I}_{\text{sc}} = \mathbf{I}_1 - \mathbf{I}_b = 10 - j10\ \text{A}'
+        why: KCL at $a$; the short carries whatever does not go down the branch.
+        check:
+          type: value
+          expr: '10 - (-20/(2*I))'
+          value: '10 - 10*I'
+      - math: '\mathbf{Z}_{\text{th}} = \frac{12 + j4}{10 - j10} = 0.4 + j0.8\ \Omega'
+        why: The open/short ratio works even with a dependent source.
+        check:
+          type: value
+          expr: '((2 + 2*I)*20/(4 + 2*I))/(10 + 20/(2*I))'
+          value: '2/5 + 4*I/5'
+    answer: '$\mathbf{V}_{\text{oc}} = 12 + j4$ V $\approx 12.6\angle 18.4^\circ$ V, $\mathbf{I}_{\text{sc}} = 10 - j10$ A $\approx 14.1\angle{-45^\circ}$ A, $\mathbf{Z}_{\text{th}} = 0.4 + j0.8\ \Omega$.'
+    commonMistakes:
+      - >-
+        Turning off the dependent source to find $\mathbf{Z}_{\text{th}}$, which gives $2 \parallel j2 = 1 + j1\ \Omega$.
+      - >-
+        Forgetting that $\mathbf{I}_1$ changes between the open and short tests; the dependent source changes with it.
+    verify:
+      type: value
+      expr: '((2 + 2*I)*20/(4 + 2*I))/(10 + 20/(2*I))'
+      value: '2/5 + 4*I/5'

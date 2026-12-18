@@ -1,8 +1,127 @@
 ---
 id: phasors.thevenin-norton-ac
 title: Thevenin and Norton equivalents in AC
-status: planned
+status: ready
 prerequisites:
   - phasors.series-parallel-ac
 estMinutes: 30
+description: Replace any linear AC network seen from two terminals by a phasor source with one complex impedance, find it from open-circuit voltage and short-circuit current, and use it for loading and maximum power transfer.
+summary:
+  - label: Thevenin equivalent
+    tex: '\mathbf{V}_{\text{th}} = \mathbf{V}_{\text{oc}},\qquad \mathbf{Z}_{\text{th}} = \frac{\mathbf{V}_{\text{oc}}}{\mathbf{I}_{\text{sc}}}'
+  - label: Norton equivalent
+    tex: '\mathbf{I}_N = \mathbf{I}_{\text{sc}} = \frac{\mathbf{V}_{\text{th}}}{\mathbf{Z}_{\text{th}}},\qquad \mathbf{Z}_N = \mathbf{Z}_{\text{th}}'
+  - label: Test source (dependent sources)
+    tex: '\mathbf{Z}_{\text{th}} = \frac{\mathbf{V}_t}{\mathbf{I}_t}\ \text{with independent sources off}'
+  - label: Maximum power transfer
+    tex: '\mathbf{Z}_L = \mathbf{Z}_{\text{th}}^{*},\qquad P_{\max} = \frac{\lvert \mathbf{V}_{\text{th}} \rvert^2}{4R_{\text{th}}}\ (\text{rms})'
 ---
+
+## One source, one impedance
+
+Look into two terminals of any linear AC circuit at one frequency. Whatever is inside (sources, resistors, inductors, capacitors, dependent sources), the terminal voltage and current obey a straight-line relation $\mathbf{V} = \mathbf{V}_{\text{th}} - \mathbf{Z}_{\text{th}}\mathbf{I}$. That is all a load can ever see. So the whole network can be replaced by one phasor source in series with one complex impedance.
+
+The argument is the same as in DC. Phasor circuit equations are linear, just with complex coefficients. Linearity gives the straight line; the two numbers that define it are complex.
+
+<Theorem name="Thevenin and Norton theorems (AC)">
+At a single frequency, a linear network seen from terminals $a$-$b$ is equivalent to a voltage source $\mathbf{V}_{\text{th}}$ in series with an impedance $\mathbf{Z}_{\text{th}}$, or to a current source $\mathbf{I}_N$ in parallel with the same impedance, where
+
+$$
+\mathbf{V}_{\text{th}} = \mathbf{V}_{\text{oc}}, \qquad \mathbf{I}_N = \mathbf{I}_{\text{sc}}, \qquad \mathbf{Z}_{\text{th}} = \frac{\mathbf{V}_{\text{oc}}}{\mathbf{I}_{\text{sc}}}.
+$$
+
+</Theorem>
+
+## Three ways to find the impedance
+
+1. **Turn off the sources.** Replace independent voltage sources by shorts and current sources by opens, then reduce the remaining impedances seen from $a$-$b$. This is fastest when there are no dependent sources.
+2. **Open and short.** Compute the open-circuit voltage and the short-circuit current, then divide. This works for every linear circuit.
+3. **Test source.** Turn off the independent sources only, apply a test voltage $\mathbf{V}_t$ at the terminals, compute the current $\mathbf{I}_t$ it supplies, and take $\mathbf{Z}_{\text{th}} = \mathbf{V}_t/\mathbf{I}_t$. Use this when a dependent source is present: a dependent source must stay in the circuit, because it is controlled by a voltage or current that the test source still sets.
+
+Dependent sources model transistors and op-amps. With them, $\mathbf{Z}_{\text{th}}$ can come out with a negative real part, a sign that the network can deliver energy (an oscillator) rather than only absorb it.
+
+<KeyIdea>An AC Thevenin equivalent is the DC idea with complex numbers: open-circuit voltage phasor, short-circuit current phasor, and their ratio as a complex impedance. It is valid at one frequency only, because reactances change with $\omega$.</KeyIdea>
+
+## Maximum power transfer
+
+Connect a load $\mathbf{Z}_L = R_L + jX_L$ to the Thevenin source. With rms phasors, the average power into the load is
+
+$$
+P = \lvert \mathbf{I} \rvert^2 R_L = \frac{\lvert \mathbf{V}_{\text{th}} \rvert^2 R_L}{(R_{\text{th}} + R_L)^2 + (X_{\text{th}} + X_L)^2}.
+$$
+
+The reactances only appear in the denominator, so first make $X_L = -X_{\text{th}}$ to cancel them. What is left is the DC problem, maximized by $R_L = R_{\text{th}}$. Together: $\mathbf{Z}_L = \mathbf{Z}_{\text{th}}^{*}$, the **conjugate match**, with $P_{\max} = \lvert \mathbf{V}_{\text{th}} \rvert^2/(4R_{\text{th}})$. If the load must be purely resistive, the best choice is instead $R_L = \lvert \mathbf{Z}_{\text{th}} \rvert$.
+
+<Callout kind="tip" title="Habits for AC equivalents">
+- Find $\mathbf{V}_{\text{oc}}$ with the terminals truly open: no current in any series element right at the terminals, so no drop across it.
+- Never turn off a dependent source. Turn off only independent ones, then use a test source or the open/short ratio.
+- State rms or peak. $P_{\max} = \lvert \mathbf{V}_{\text{th}} \rvert^2/(4R_{\text{th}})$ uses rms; with a peak phasor it becomes $\lvert \mathbf{V}_{\text{th}} \rvert^2/(8R_{\text{th}})$.
+- The conjugate match holds only at the design frequency. Away from it, the reactances no longer cancel.
+</Callout>
+
+## Worked examples
+
+<WorkedExample title="Thevenin equivalent of a filter output">
+A source $100\angle 0^\circ$ V rms drives a $10\ \Omega$ resistor, then a shunt capacitor of $-j10\ \Omega$; the output terminals follow a series inductor of $j5\ \Omega$. Find the Thevenin equivalent at the output and the maximum power a load can draw.
+
+<Solution>
+Open circuit: no current in the $j5$ inductor, so $\mathbf{V}_{\text{oc}}$ is the capacitor voltage, a divider:
+
+$$
+\mathbf{V}_{\text{th}} = \frac{-j10}{10 - j10}(100) = \frac{-j(1 + j)}{2}(100) = 50 - j50 = 70.71\angle{-45^\circ}\ \text{V}.
+$$
+
+Source off (short): $\mathbf{Z}_{\text{th}} = j5 + (10 \parallel -j10) = j5 + (5 - j5) = 5\ \Omega$. The reactances cancel, so the conjugate match is simply $\mathbf{Z}_L = 5\ \Omega$, and
+
+$$
+P_{\max} = \frac{70.71^2}{4(5)} = \frac{5000}{20} = 250\ \text{W}.
+$$
+
+</Solution>
+</WorkedExample>
+
+<WorkedExample title="Norton current from a short circuit">
+For the same network, find the Norton current directly and check it against $\mathbf{V}_{\text{th}}/\mathbf{Z}_{\text{th}}$.
+
+<Solution>
+Short the output. Now the inductor $j5$ is in parallel with the capacitor $-j10$:
+
+$$
+(-j10) \parallel (j5) = \frac{50}{-j5} = j10\ \Omega, \qquad \mathbf{I}_{\text{source}} = \frac{100}{10 + j10} = 5 - j5\ \text{A}.
+$$
+
+Current divider into the inductor (other branch on top): $\mathbf{I}_{\text{sc}} = \frac{-j10}{-j10 + j5}(5 - j5) = 2(5 - j5) = 10 - j10$ A. Check: $\mathbf{V}_{\text{th}}/\mathbf{Z}_{\text{th}} = (50 - j50)/5 = 10 - j10$ A. So $\mathbf{I}_N = 14.14\angle{-45^\circ}$ A rms in parallel with $5\ \Omega$.
+</Solution>
+</WorkedExample>
+
+<WorkedExample title="A network with a dependent source">
+A source $10\angle 0^\circ$ V drives a $4\ \Omega$ resistor (current $\mathbf{I}_1$) into terminal $a$. From $a$ to ground is an inductor $j4\ \Omega$ in series with a current-controlled voltage source $3\mathbf{I}_1$ (in volts, $+$ toward $a$). Find the Thevenin equivalent at $a$.
+
+<Solution>
+Open circuit: $\mathbf{I}_1$ flows down the branch, so KVL gives $10 = 4\mathbf{I}_1 + j4\mathbf{I}_1 + 3\mathbf{I}_1$, and $\mathbf{I}_1 = 10/(7 + j4)$. Then
+
+$$
+\mathbf{V}_{\text{oc}} = (3 + j4)\mathbf{I}_1 = \frac{10(3 + j4)}{7 + j4} = 5.692 + j2.462 = 6.20\angle 23.39^\circ\ \text{V}.
+$$
+
+Short circuit: $a$ is at $0$ V, so $\mathbf{I}_1 = 10/4 = 2.5$ A. The branch obeys $j4\mathbf{I}_b + 3(2.5) = 0$, so $\mathbf{I}_b = -7.5/(j4) = j1.875$ A flows down it, and $\mathbf{I}_{\text{sc}} = 2.5 - j1.875 = 3.125\angle{-36.87^\circ}$ A. Therefore
+
+$$
+\mathbf{Z}_{\text{th}} = \frac{6.20\angle 23.39^\circ}{3.125\angle{-36.87^\circ}} = 1.985\angle 60.26^\circ = 0.985 + j1.723\ \Omega.
+$$
+
+Turning off the $10$ V source and also the dependent source would give $4 \parallel j4 = 2 + j2\ \Omega$, which is wrong. A test source confirms the right answer: with $\mathbf{V}_t$ applied, $\mathbf{I}_1 = -\mathbf{V}_t/4$ and $\mathbf{I}_t = \mathbf{V}_t/4 + 1.75\mathbf{V}_t/(j4)$, so $\mathbf{Z}_{\text{th}} = 1/(0.25 - j0.4375) = 0.985 + j1.723\ \Omega$.
+</Solution>
+</WorkedExample>
+
+<Callout kind="ee" title="Where AC equivalents are used">
+- **RF matching.** An antenna or amplifier output has a complex source impedance; matching networks present the conjugate so the full available power reaches the load.
+- **Power-system faults.** A utility publishes the Thevenin impedance at a service point (from its short-circuit current). Engineers use it to size breakers and predict voltage drop when a large motor starts.
+- **Instrument loading.** A sensor or probe is a Thevenin source; whether a meter or ADC input loads it down is a divider between $\mathbf{Z}_{\text{th}}$ and the input impedance.
+</Callout>
+
+## Further reading
+
+- [MIT OCW 6.002 Circuits and Electronics](https://ocw.mit.edu/courses/6-002-circuits-and-electronics-spring-2007/): Thevenin and Norton equivalents and dependent sources.
+- OpenStax, [*University Physics Vol. 2*, §15.4 Power in an AC Circuit](https://openstax.org/books/university-physics-volume-2/pages/15-4-power-in-an-ac-circuit): average power with rms values, the basis of maximum power transfer.
+- OpenStax, [*University Physics Vol. 2*, §15.3 RLC Series Circuits with AC](https://openstax.org/books/university-physics-volume-2/pages/15-3-rlc-series-circuits-with-ac): series impedance and phase.
