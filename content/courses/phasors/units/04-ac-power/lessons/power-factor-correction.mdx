@@ -1,8 +1,120 @@
 ---
 id: phasors.power-factor-correction
 title: Power-factor correction
-status: planned
+status: ready
 prerequisites:
   - phasors.complex-power
 estMinutes: 30
+description: Cancel the reactive power of an inductive load with a shunt capacitor, size the capacitor for a target power factor, and see how much line current, loss and equipment capacity the correction frees up.
+summary:
+  - label: Capacitor VARs needed
+    tex: 'Q_C = Q_{\text{old}} - Q_{\text{new}} = P(\tan\theta_{\text{old}} - \tan\theta_{\text{new}})'
+  - label: Capacitor size
+    tex: 'C = \frac{Q_C}{\omega V_{\text{rms}}^2}'
+  - label: Reactive power of a shunt capacitor
+    tex: 'Q_{\text{cap}} = -\omega C V_{\text{rms}}^2'
+  - label: Line current
+    tex: 'I = \frac{P}{V_{\text{rms}}\,\text{pf}}'
 ---
+
+## Why a low power factor costs money
+
+Most industrial loads are inductive: induction motors, transformers, fluorescent ballasts, welders. They need magnetizing current that lags the voltage. That current carries reactive power, which does no work, but it still flows through every wire, transformer and generator between the plant and the power station.
+
+For a fixed real power $P$ at voltage $V$, the line current is $I = P/(V\,\text{pf})$. At $\text{pf} = 0.7$ the current is $1/0.7 \approx 1.43$ times what a unity-pf load would draw. Line losses go as $I^2R$, so they are about twice as large. Equipment rated in kVA fills up with VARs instead of watts. This is why utilities charge large customers for a low power factor.
+
+## Supplying the VARs locally
+
+The fix is to produce the reactive power right next to the load. A capacitor absorbs negative $Q$, so it supplies VARs. Put it in parallel (shunt) with the load. Then:
+
+- the load voltage does not change, so the load still draws the same $P$ and $Q$;
+- the capacitor adds $-Q_C$ and no real power;
+- the source now sees $\mathbf{S} = P + j(Q - Q_C)$, a smaller angle and a smaller current.
+
+In the power triangle, the horizontal side $P$ stays fixed and the vertical side shrinks. The hypotenuse, which sets the line current, shrinks with it.
+
+<PowerTriangle R={6} X={8} />
+
+The widget uses a $120$ V rms, $60$ Hz supply. Move the target power factor and watch the capacitor value and the corrected triangle.
+
+<Theorem name="Sizing a correction capacitor">
+A load with real power $P$ at angle $\theta_{\text{old}}$ is corrected to angle $\theta_{\text{new}}$ by a shunt capacitor supplying
+
+$$
+Q_C = P(\tan\theta_{\text{old}} - \tan\theta_{\text{new}}).
+$$
+
+A capacitor $C$ across $V_{\text{rms}}$ at frequency $\omega$ supplies $Q_C = \omega C V_{\text{rms}}^2$, so
+
+$$
+C = \frac{Q_C}{\omega V_{\text{rms}}^2}.
+$$
+
+</Theorem>
+
+The derivation is one line: the capacitor's complex power is $\lvert \mathbf{V} \rvert^2/\mathbf{Z}_C^{*} = V^2/(j/(\omega C)) = -j\omega C V^2$.
+
+Engineers usually stop at about $0.95$ lagging, not $1.0$. The last few percent of power factor need a lot of extra capacitance for very little extra current reduction, and a bank that overshoots makes the plant leading, which can raise the voltage when the load is light.
+
+<KeyIdea>Power-factor correction leaves the load alone. A shunt capacitor supplies the load's VARs locally, so the line only carries the real power and a smaller current. Size it with $Q_C = P(\tan\theta_{\text{old}} - \tan\theta_{\text{new}})$ and $C = Q_C/(\omega V^2)$.</KeyIdea>
+
+<Callout kind="tip" title="Habits for correction problems">
+- $P$ does not change. Write it down first; every later quantity is built from it.
+- Use $\tan\theta$, not $\sin\theta$, when $P$ is known: $Q = P\tan\theta$.
+- Use the rms voltage across the capacitor in $C = Q_C/(\omega V^2)$, and $\omega = 2\pi f$, not $f$.
+- Check the sign of the result. If the target is "leading," $\tan\theta_{\text{new}}$ is negative and the capacitor must supply more than $Q_{\text{old}}$.
+</Callout>
+
+## Worked examples
+
+<WorkedExample title="Correcting an RL load to unity">
+A load $\mathbf{Z} = 6 + j8\ \Omega$ is on $120$ V rms, $60$ Hz. Find the power factor, the capacitor for unity power factor, and the line current before and after.
+
+<Solution>
+$\lvert \mathbf{Z} \rvert = 10\ \Omega$, so $I = 12$ A and $\mathbf{S} = \lvert \mathbf{I} \rvert^2\mathbf{Z} = 144(6 + j8) = 864 + j1152$ VA. The power factor is $6/10 = 0.6$ lagging.
+
+For unity pf the capacitor must supply all $1152$ VAR:
+
+$$
+C = \frac{1152}{(2\pi \cdot 60)(120^2)} = \frac{1152}{377(14{,}400)} = 212.2\ \mu\text{F}.
+$$
+
+After correction the source supplies only $864$ W, so the line current drops from $12$ A to $864/120 = 7.2$ A rms. The load current is still $12$ A; the difference circulates between the load and the capacitor.
+</Solution>
+</WorkedExample>
+
+<WorkedExample title="Industrial feeder to 0.95 lagging">
+A plant draws $500$ kW at $0.7$ pf lagging from a $2.4$ kV rms, $60$ Hz feeder whose resistance is $0.05\ \Omega$. Size a shunt capacitor bank for $0.95$ lagging and compare the line current and line loss.
+
+<Solution>
+$Q_{\text{old}} = 500\tan(\arccos 0.7) = 510.1$ kVAR and $Q_{\text{new}} = 500\tan(\arccos 0.95) = 164.3$ kVAR, so
+
+$$
+Q_C = 345.8\ \text{kVAR}, \qquad C = \frac{345{,}800}{377(2400^2)} = 159.2\ \mu\text{F}.
+$$
+
+Line current: before $500/(0.7 \cdot 2.4) = 297.6$ A, after $500/(0.95 \cdot 2.4) = 219.3$ A. Line loss $I^2R$: before $4429$ W, after $2405$ W. The bank cuts feeder loss by $46\%$ while the plant does exactly the same work.
+</Solution>
+</WorkedExample>
+
+<WorkedExample title="Freeing transformer capacity">
+A $100$ kVA transformer is fully loaded by a $0.7$ pf lagging load. How many kVAR of capacitors bring it to $0.95$ lagging, and how much real power could the transformer then deliver at full kVA?
+
+<Solution>
+At full load $P = 100(0.7) = 70$ kW and $Q = 70\tan(\arccos 0.7) = 71.41$ kVAR. At $0.95$ lagging the same $70$ kW needs $Q = 70\tan(\arccos 0.95) = 23.01$ kVAR, so the bank is $71.41 - 23.01 = 48.4$ kVAR.
+
+At $0.95$ pf the $100$ kVA rating corresponds to $95$ kW, so $25$ kW of new load (at the same power factor) fits without replacing the transformer.
+</Solution>
+</WorkedExample>
+
+<Callout kind="ee" title="Where correction is used">
+- **Motor control centers.** Capacitors are switched in with large induction motors, often sized to the motor's no-load magnetizing VARs to avoid overcorrection.
+- **Automatic capacitor banks.** A controller measures pf and switches capacitor steps in and out as the plant load changes, keeping near $0.95$ lagging.
+- **Power electronics.** Switch-mode supplies above a few hundred watts use active PFC, a boost converter that shapes the input current into a sinusoid in phase with the line voltage.
+</Callout>
+
+## Further reading
+
+- OpenStax, [*University Physics Vol. 2*, §15.4 Power in an AC Circuit](https://openstax.org/books/university-physics-volume-2/pages/15-4-power-in-an-ac-circuit): average power and the power factor.
+- OpenStax, [*University Physics Vol. 2*, §15.2 Simple AC Circuits](https://openstax.org/books/university-physics-volume-2/pages/15-2-simple-ac-circuits): the capacitor's leading current and reactance.
+- [MIT OCW 6.002 Circuits and Electronics](https://ocw.mit.edu/courses/6-002-circuits-and-electronics-spring-2007/): impedance and sinusoidal steady state.

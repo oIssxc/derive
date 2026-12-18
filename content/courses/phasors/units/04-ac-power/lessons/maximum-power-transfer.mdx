@@ -1,9 +1,147 @@
 ---
 id: phasors.maximum-power-transfer
 title: Maximum power transfer
-status: planned
+status: ready
 prerequisites:
   - phasors.complex-power
   - phasors.thevenin-norton-ac
 estMinutes: 30
+description: Derive the conjugate-match condition by optimizing load power over two variables, handle loads that cannot be fully matched, and weigh maximum power against efficiency.
+summary:
+  - label: Load power from a Thevenin source (rms)
+    tex: 'P_L = \frac{\lvert \mathbf{V}_{\text{th}} \rvert^2 R_L}{(R_{\text{th}} + R_L)^2 + (X_{\text{th}} + X_L)^2}'
+  - label: Conjugate match
+    tex: '\mathbf{Z}_L = \mathbf{Z}_{\text{th}}^{*},\qquad P_{\max} = \frac{\lvert \mathbf{V}_{\text{th}} \rvert^2}{4R_{\text{th}}}'
+  - label: Resistive load only
+    tex: 'R_L = \lvert \mathbf{Z}_{\text{th}} \rvert'
+  - label: Fixed load reactance, adjustable R
+    tex: 'R_L = \sqrt{R_{\text{th}}^2 + (X_{\text{th}} + X_L)^2}'
+  - label: Efficiency (Thevenin model)
+    tex: '\eta = \frac{R_L}{R_{\text{th}} + R_L},\quad \eta = 50\%\ \text{at a match}'
 ---
+
+## Power as a function of two variables
+
+Any linear source, seen from its terminals, is a Thevenin equivalent $\mathbf{V}_{\text{th}}$ in series with $\mathbf{Z}_{\text{th}} = R_{\text{th}} + jX_{\text{th}}$. Hang a load $\mathbf{Z}_L = R_L + jX_L$ on it. The current is $\mathbf{I} = \mathbf{V}_{\text{th}}/(\mathbf{Z}_{\text{th}} + \mathbf{Z}_L)$, and only $R_L$ absorbs power, so with rms phasors
+
+$$
+P_L(R_L, X_L) = \lvert \mathbf{I} \rvert^2 R_L = \frac{\lvert \mathbf{V}_{\text{th}} \rvert^2 R_L}{(R_{\text{th}} + R_L)^2 + (X_{\text{th}} + X_L)^2}.
+$$
+
+This is a function of two real variables, and finding its maximum is a Calc 3 problem. $X_L$ appears only in the denominator, inside a square. So for any $R_L$, the best $X_L$ makes that square zero: $X_L = -X_{\text{th}}$. With the reactances cancelled,
+
+$$
+P_L = \frac{\lvert \mathbf{V}_{\text{th}} \rvert^2 R_L}{(R_{\text{th}} + R_L)^2}, \qquad \frac{\partial P_L}{\partial R_L} = \lvert \mathbf{V}_{\text{th}} \rvert^2\frac{R_{\text{th}} - R_L}{(R_{\text{th}} + R_L)^3} = 0 \ \Rightarrow\ R_L = R_{\text{th}}.
+$$
+
+<Theorem name="Maximum power transfer (AC)">
+If both $R_L$ and $X_L$ are free, the load power is largest when $\mathbf{Z}_L = \mathbf{Z}_{\text{th}}^{*}$. Then
+
+$$
+P_{\max} = \frac{\lvert \mathbf{V}_{\text{th}} \rvert^2}{4R_{\text{th}}}\ \ (\text{rms}), \qquad P_{\max} = \frac{\lvert \mathbf{V}_{\text{th}} \rvert^2}{8R_{\text{th}}}\ \ (\text{peak phasor}).
+$$
+
+</Theorem>
+
+## When the load cannot be fully matched
+
+Real loads are often constrained. The same formula handles each case: fix what you cannot change and optimize the rest.
+
+- **Resistive load only** ($X_L = 0$). Setting $\partial P_L/\partial R_L = 0$ gives $R_L^2 = R_{\text{th}}^2 + X_{\text{th}}^2$, so $R_L = \lvert \mathbf{Z}_{\text{th}} \rvert$.
+- **Fixed load reactance, adjustable resistance.** Treat $X_{\text{th}} + X_L$ as one fixed reactance. The same algebra gives $R_L = \sqrt{R_{\text{th}}^2 + (X_{\text{th}} + X_L)^2}$, the magnitude of everything else in the loop.
+- **Fixed load resistance, adjustable reactance.** Still choose $X_L = -X_{\text{th}}$; only the resistance mismatch remains.
+
+The fraction of available power that a load gets is
+
+$$
+\frac{P_L}{P_{\max}} = \frac{4R_{\text{th}}R_L}{(R_{\text{th}} + R_L)^2 + (X_{\text{th}} + X_L)^2}.
+$$
+
+In RF work its complement is the "mismatch loss," usually quoted in dB.
+
+## The price: efficiency
+
+In the Thevenin model the same current flows through $R_{\text{th}}$ and $R_L$, so the efficiency is
+
+$$
+\eta = \frac{R_L}{R_{\text{th}} + R_L}.
+$$
+
+At a match $R_L = R_{\text{th}}$ and $\eta = 50\%$: as much power is burned in the source as delivered. That is fine when the signal is tiny and the goal is to capture all of it (an antenna, a sensor, a microphone). It is unacceptable in power systems, where the source resistance is a small fraction of an ohm and loads are designed for $R_L \gg R_{\text{th}}$ to get efficiencies near $99\%$.
+
+One caution: $\eta$ above is the efficiency of the Thevenin model. Power lost inside the real source network can differ, because the equivalent only matches what happens at the terminals.
+
+<KeyIdea>Maximum power transfer and maximum efficiency are different goals. Electronics and RF match ($\mathbf{Z}_L = \mathbf{Z}_{\text{th}}^{*}$, $50\%$ efficiency, all available power). Power systems mismatch on purpose ($R_L \gg R_{\text{th}}$, high efficiency).</KeyIdea>
+
+<Callout kind="tip" title="Habits for matching problems">
+- Find the Thevenin equivalent first; matching is always relative to $\mathbf{Z}_{\text{th}}$, not to any one element in the circuit.
+- Conjugate, do not copy: the load reactance has the opposite sign of the source reactance.
+- When the load is constrained, write $P_L$ with the fixed parts as numbers and optimize only what is free; do not force $R_L = R_{\text{th}}$.
+- Check rms or peak: $\lvert \mathbf{V} \rvert^2/(4R)$ for rms, $\lvert \mathbf{V} \rvert^2/(8R)$ for peak.
+</Callout>
+
+## Worked examples
+
+<WorkedExample title="Conjugate versus resistive load">
+A source has $\mathbf{V}_{\text{th}} = 20\angle 0^\circ$ V rms and $\mathbf{Z}_{\text{th}} = 4 + j3\ \Omega$. Compare the load power for a conjugate match and for the best resistive load.
+
+<Solution>
+Conjugate match: $\mathbf{Z}_L = 4 - j3\ \Omega$ and $P_{\max} = 20^2/(4 \cdot 4) = 25$ W. The source resistance also dissipates $25$ W, so $\eta = 50\%$.
+
+Resistive only: $R_L = \lvert 4 + j3 \rvert = 5\ \Omega$ and
+
+$$
+P_L = \frac{400(5)}{(4 + 5)^2 + 3^2} = \frac{2000}{90} = 22.2\ \text{W},
+$$
+
+which is $88.9\%$ of the available $25$ W. Losing the reactance costs only about $11\%$ here, because the source reactance is small compared with the total loop resistance.
+</Solution>
+</WorkedExample>
+
+<WorkedExample title="Why the utility does not match your heater">
+A residential service has $\mathbf{V}_{\text{th}} = 240$ V rms and $\mathbf{Z}_{\text{th}} = 0.1 + j0.2\ \Omega$. Find the power and efficiency for a $10\ \Omega$ water heater, and the power a conjugate match would draw.
+
+<Solution>
+$$
+P_L = \frac{240^2(10)}{(10.1)^2 + 0.2^2} = \frac{576{,}000}{102.05} = 5644\ \text{W}, \qquad \eta = \frac{10}{10.1} = 99.0\%.
+$$
+
+A conjugate match would draw $240^2/(4 \cdot 0.1) = 144$ kW, with another $144$ kW burned in the wiring and transformer. That is a short circuit in all but name. Power systems are designed for $R_L \gg R_{\text{th}}$.
+</Solution>
+</WorkedExample>
+
+<WorkedExample title="Matching a speaker with a transformer">
+A tube amplifier stage behaves as $\mathbf{V}_{\text{th}} = 40$ V rms with $R_{\text{th}} = 800\ \Omega$. Compare connecting an $8\ \Omega$ speaker directly and through an ideal output transformer chosen for a match.
+
+<Solution>
+Direct: $P_L = 40^2(8)/808^2 = 0.0196$ W, about $20$ mW.
+
+An ideal transformer with turns ratio $n{:}1$ makes the speaker look like $n^2(8)\ \Omega$ to the amplifier. For a match, $n^2(8) = 800$, so $n = 10$. Then the amplifier sees $800\ \Omega$ and delivers $P_{\max} = 40^2/(4 \cdot 800) = 0.5$ W, all of which reaches the speaker through the lossless transformer. That is $25$ times more power.
+</Solution>
+</WorkedExample>
+
+<WorkedExample title="A load with a fixed coil reactance">
+A sensor driver has $\mathbf{V}_{\text{th}} = 100$ V rms and $\mathbf{Z}_{\text{th}} = 12 + j6\ \Omega$. The load is a heating coil with fixed reactance $X_L = +10\ \Omega$ and a resistance we can choose. Which $R_L$ maximizes power, and how much is it?
+
+<Solution>
+The loop reactance is fixed at $6 + 10 = 16\ \Omega$, so $R_L = \sqrt{12^2 + 16^2} = 20\ \Omega$ and
+
+$$
+P_L = \frac{100^2(20)}{(12 + 20)^2 + 16^2} = \frac{200{,}000}{1280} = 156.25\ \text{W}.
+$$
+
+A full conjugate match would give $100^2/48 = 208.3$ W; the uncancelled reactance costs about a quarter of the available power.
+</Solution>
+</WorkedExample>
+
+<Callout kind="ee" title="Where matching matters">
+- **RF systems.** Transmitters, cables and antennas are built around $50\ \Omega$; matching networks (L-sections, stubs) cancel reactance so the receiver captures all available signal power.
+- **Audio.** Tube amplifiers use output transformers to match speakers; solid-state amplifiers instead have very low output impedance and drive speakers as voltage sources for efficiency and damping.
+- **Energy harvesting.** Vibration and RF harvesters tune their load to the source's conjugate impedance because every microwatt counts more than efficiency.
+</Callout>
+
+## Further reading
+
+- [MIT OCW 6.002 Circuits and Electronics](https://ocw.mit.edu/courses/6-002-circuits-and-electronics-spring-2007/): Thevenin equivalents and power transfer to a load.
+- OpenStax, [*University Physics Vol. 2*, §15.4 Power in an AC Circuit](https://openstax.org/books/university-physics-volume-2/pages/15-4-power-in-an-ac-circuit): average power in terms of rms current and resistance.
+- OpenStax, [*University Physics Vol. 2*, §15.6 Transformers](https://openstax.org/books/university-physics-volume-2/pages/15-6-transformers): turns ratios and how transformers change voltage and current.

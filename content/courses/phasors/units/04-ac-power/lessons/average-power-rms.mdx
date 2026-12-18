@@ -1,8 +1,139 @@
 ---
 id: phasors.average-power-rms
 title: Instantaneous and average power, RMS
-status: planned
+status: ready
 prerequisites:
   - phasors.impedance-admittance
 estMinutes: 30
+description: Multiply voltage and current to get instantaneous power, average it over a cycle to get the real power a load consumes, and see why rms values make AC power formulas look like DC ones.
+summary:
+  - label: Instantaneous power
+    tex: 'p(t) = \tfrac{1}{2}V_mI_m\cos\theta + \tfrac{1}{2}V_mI_m\cos(2\omega t + \theta_v + \theta_i)'
+  - label: Average power
+    tex: 'P = \tfrac{1}{2}V_mI_m\cos\theta = V_{\text{rms}}I_{\text{rms}}\cos\theta,\quad \theta = \theta_v - \theta_i'
+  - label: RMS value
+    tex: 'F_{\text{rms}} = \sqrt{\frac{1}{T}\int_0^T f(t)^2\,dt},\qquad \text{sinusoid: } F_{\text{rms}} = \frac{F_m}{\sqrt 2}'
+  - label: Phasor form (rms phasors)
+    tex: 'P = \operatorname{Re}\{\mathbf{V}\mathbf{I}^{*}\} = \lvert \mathbf{I} \rvert^2 R'
+  - label: Sum of different frequencies
+    tex: 'F_{\text{rms}} = \sqrt{F_0^2 + \tfrac{1}{2}F_1^2 + \tfrac{1}{2}F_2^2 + \cdots}'
 ---
+
+## Power that sloshes back and forth
+
+In a DC circuit the power into a load is just $VI$, constant in time. In an AC circuit both the voltage and the current swing, so the product $p(t) = v(t)\,i(t)$ swings too. Picture the two sinusoids on one time axis. Where they have the same sign, $p > 0$ and the load takes energy from the source. Where they have opposite signs, $p < 0$ and the load hands energy back. A resistor never hands energy back. An inductor or capacitor hands back everything it took.
+
+Let $v = V_m\cos(\omega t + \theta_v)$ and $i = I_m\cos(\omega t + \theta_i)$. The product-to-sum identity $\cos A\cos B = \tfrac{1}{2}[\cos(A - B) + \cos(A + B)]$ gives
+
+$$
+p(t) = \underbrace{\tfrac{1}{2}V_mI_m\cos(\theta_v - \theta_i)}_{\text{constant}} + \underbrace{\tfrac{1}{2}V_mI_m\cos(2\omega t + \theta_v + \theta_i)}_{\text{twice the line frequency}}.
+$$
+
+The second term averages to zero over a cycle. It is the energy that flows in and out each half cycle. The first term is what stays: the average power.
+
+<Definition term="Average (real) power">
+The average of $p(t)$ over one period,
+
+$$
+P = \frac{1}{T}\int_0^T p(t)\,dt = \tfrac{1}{2}V_mI_m\cos\theta, \qquad \theta = \theta_v - \theta_i.
+$$
+
+It is measured in watts. The angle $\theta$ is the angle of the load impedance, since $\mathbf{Z} = \mathbf{V}/\mathbf{I}$.
+</Definition>
+
+Three cases follow at once. A resistor has $\theta = 0$, so $P = \tfrac{1}{2}V_mI_m$. An ideal inductor has $\theta = +90^\circ$ and a capacitor $\theta = -90^\circ$, so $P = 0$ for both. They store energy for a quarter cycle and return it the next quarter.
+
+## RMS: the DC-equivalent value
+
+The factor $\tfrac{1}{2}$ is awkward. Engineers remove it by quoting AC voltages and currents as rms (root mean square) values: square the waveform, average it over a period, take the square root. The rms value is the DC value that heats a resistor at the same average rate.
+
+<Definition term="RMS value">
+For a periodic signal $f(t)$ with period $T$,
+
+$$
+F_{\text{rms}} = \sqrt{\frac{1}{T}\int_0^T f(t)^2\,dt}.
+$$
+
+For a sinusoid of amplitude $F_m$, the average of $\cos^2$ is $\tfrac{1}{2}$, so $F_{\text{rms}} = F_m/\sqrt 2 \approx 0.707F_m$.
+</Definition>
+
+With rms values, $\tfrac{1}{2}V_mI_m = V_{\text{rms}}I_{\text{rms}}$, and the average power becomes $P = V_{\text{rms}}I_{\text{rms}}\cos\theta$. For a resistor, $P = I_{\text{rms}}^2R = V_{\text{rms}}^2/R$, exactly the DC formulas. The wall outlet's "120 V" is an rms value; the peak is $120\sqrt 2 \approx 170$ V.
+
+In phasor language, take rms phasors $\mathbf{V}$ and $\mathbf{I}$. Then $\mathbf{V}\mathbf{I}^{*} = \lvert \mathbf{V} \rvert\lvert \mathbf{I} \rvert\angle(\theta_v - \theta_i)$, and
+
+$$
+P = \operatorname{Re}\{\mathbf{V}\mathbf{I}^{*}\} = \lvert \mathbf{I} \rvert^2 R,
+$$
+
+where $R = \operatorname{Re}\,\mathbf{Z}$. Only the resistive part of a load consumes power. With peak phasors, put back the $\tfrac{1}{2}$.
+
+<KeyIdea>Instantaneous power is a constant plus a ripple at $2\omega$. The constant, $V_{\text{rms}}I_{\text{rms}}\cos\theta$, is the real power that turns into heat or work. Reactive elements only make the ripple swing below zero.</KeyIdea>
+
+For a signal made of components at different frequencies, the cross terms average to zero, so the mean squares add: $F_{\text{rms}}^2 = F_0^2 + \tfrac{1}{2}F_1^2 + \tfrac{1}{2}F_2^2 + \cdots$, where $F_0$ is the DC part and $F_k$ are the amplitudes. This is why a true-rms meter is needed for distorted waveforms.
+
+<Callout kind="tip" title="Habits for AC power">
+- Ask "peak or rms?" before every formula. $P = \tfrac{1}{2}V_mI_m\cos\theta$ with peaks, $P = V_{\text{rms}}I_{\text{rms}}\cos\theta$ with rms. Mixing them is off by a factor of $2$.
+- $\theta$ is the voltage angle minus the current angle, which is the impedance angle. $\cos\theta$ does not care about its sign, but later (reactive power) the sign matters.
+- The rms of a sum is not the sum of the rms values unless the waveforms are identical in shape and phase. For different frequencies, add the squares.
+- Put your calculator in degree mode for $\cos\theta$ when angles are in degrees.
+</Callout>
+
+## Worked examples
+
+<WorkedExample title="Instantaneous and average power into an RL load">
+A voltage $v = 170\cos 377t$ V is applied to $\mathbf{Z} = 30 + j40\ \Omega$. Find the current, the average power and the range of $p(t)$.
+
+<Solution>
+$\mathbf{Z} = 50\angle 53.13^\circ\ \Omega$, so with peak phasors $\mathbf{I} = 170\angle 0^\circ/50\angle 53.13^\circ = 3.4\angle{-53.13^\circ}$ A, that is $i = 3.4\cos(377t - 53.13^\circ)$ A.
+
+$$
+P = \tfrac{1}{2}(170)(3.4)\cos 53.13^\circ = 289(0.6) = 173.4\ \text{W}.
+$$
+
+Check with the resistor alone: $I_{\text{rms}}^2R = (3.4^2/2)(30) = 5.78(30) = 173.4$ W. The ripple term has amplitude $\tfrac{1}{2}V_mI_m = 289$ W, so $p(t)$ swings between $173.4 - 289 = -115.6$ W and $173.4 + 289 = 462.4$ W. For part of each cycle the inductor pushes energy back into the source.
+</Solution>
+</WorkedExample>
+
+<WorkedExample title="A 1500 W space heater">
+A space heater is rated $1500$ W at $120$ V rms, $60$ Hz. Find its resistance, rms current, peak current and peak instantaneous power.
+
+<Solution>
+A heater is resistive, so $R = V_{\text{rms}}^2/P = 120^2/1500 = 9.6\ \Omega$ and $I_{\text{rms}} = P/V_{\text{rms}} = 12.5$ A. The peak current is $12.5\sqrt 2 = 17.68$ A and the peak voltage is $169.7$ V.
+
+With $\theta = 0$ the ripple amplitude equals the average, so $p(t) = 1500 + 1500\cos(2\omega t)$ W. It peaks at $3000$ W, falls to $0$ twice per cycle ($120$ times a second), and never goes negative. The $15$ A breaker is sized on the rms current, $12.5$ A.
+</Solution>
+</WorkedExample>
+
+<WorkedExample title="RMS of a signal with DC and harmonics">
+An amplifier output is $v(t) = 10 + 20\cos\omega t + 5\cos 3\omega t$ V across a $10\ \Omega$ resistor. Find $V_{\text{rms}}$ and the average power.
+
+<Solution>
+The three components are at different frequencies, so their mean squares add:
+
+$$
+V_{\text{rms}}^2 = 10^2 + \tfrac{1}{2}(20)^2 + \tfrac{1}{2}(5)^2 = 100 + 200 + 12.5 = 312.5\ \text{V}^2.
+$$
+
+So $V_{\text{rms}} = \sqrt{312.5} = 17.68$ V and $P = 312.5/10 = 31.25$ W. Adding the separate rms values, $10 + 14.14 + 3.54 = 27.7$ V, would overstate the heating badly.
+</Solution>
+</WorkedExample>
+
+<WorkedExample title="Motor power from meter readings">
+A single-phase motor on a $240$ V rms line draws $15$ A rms, and a scope shows the current lagging the voltage by $30^\circ$. What real power does it take?
+
+<Solution>
+$P = V_{\text{rms}}I_{\text{rms}}\cos\theta = (240)(15)\cos 30^\circ = 3600(0.866) = 3117.7$ W, about $3.12$ kW. The product $V_{\text{rms}}I_{\text{rms}} = 3600$ is larger; the difference is the subject of the next lesson.
+</Solution>
+</WorkedExample>
+
+<Callout kind="ee" title="Where this shows up">
+- **Ratings.** Mains voltage, breaker currents and cable ampacities are rms values, because heating depends on the mean square.
+- **Metering.** A utility energy meter integrates $p(t)$, so it bills real power $P$ in kWh; a true-rms multimeter computes the definition above instead of assuming a sinusoid.
+- **Audio.** Amplifier "rms power" is average power into a resistive test load; the $2\omega$ ripple in $p(t)$ is why supply rails see ripple at twice the signal frequency.
+</Callout>
+
+## Further reading
+
+- OpenStax, [*University Physics Vol. 2*, §15.4 Power in an AC Circuit](https://openstax.org/books/university-physics-volume-2/pages/15-4-power-in-an-ac-circuit): instantaneous and average power and rms values.
+- OpenStax, [*University Physics Vol. 2*, §15.1 AC Sources](https://openstax.org/books/university-physics-volume-2/pages/15-1-ac-sources): sinusoidal sources, amplitude and frequency.
+- [MIT OCW 6.002 Circuits and Electronics](https://ocw.mit.edu/courses/6-002-circuits-and-electronics-spring-2007/): sinusoidal steady state and energy in circuits.

@@ -1,0 +1,342 @@
+topic: phasors.power-factor-correction
+problems:
+  - id: phasors.power-factor-correction.p01
+    difficulty: 1
+    statement: 'A load absorbs $10$ kW and $7.5$ kVAR (lagging). A capacitor bank supplying $7.5$ kVAR is connected in parallel. Find the power factor before and the apparent power after.'
+    hints:
+      - >-
+        Before: $\text{pf} = P/\sqrt{P^2 + Q^2}$.
+      - >-
+        The capacitor cancels all the reactive power; $P$ is unchanged.
+    steps:
+      - math: '\lvert \mathbf{S}_{\text{old}} \rvert = \sqrt{10^2 + 7.5^2} = 12.5\ \text{kVA},\quad \text{pf} = \frac{10}{12.5} = 0.8\ \text{lagging}'
+        why: Read the original power triangle.
+        check:
+          type: value
+          expr: '10/sqrt(10**2 + Rational(15, 2)**2)'
+          value: '0.8'
+      - math: '\mathbf{S}_{\text{new}} = 10 + j(7.5 - 7.5) = 10\ \text{kVA}'
+        why: The capacitor adds $-7.5$ kVAR and no real power.
+        check:
+          type: value
+          expr: 'Abs(10 + I*(Rational(15, 2) - Rational(15, 2)))'
+          value: '10'
+    answer: 'pf $= 0.8$ lagging before; after correction $\lvert \mathbf{S} \rvert = 10$ kVA at unity pf.'
+    commonMistakes:
+      - >-
+        Thinking the real power drops when the capacitor is added; it stays $10$ kW.
+      - >-
+        Subtracting $7.5$ from $12.5$ kVA to get $5$ kVA; the capacitor removes the vertical side, not part of the hypotenuse.
+    verify:
+      type: multi
+      parts:
+        - type: value
+          expr: '10/sqrt(10**2 + Rational(15, 2)**2)'
+          value: '0.8'
+        - type: value
+          expr: 'Abs(10 + I*(Rational(15, 2) - Rational(15, 2)))'
+          value: '10'
+
+  - id: phasors.power-factor-correction.p02
+    difficulty: 1
+    statement: 'How many VAR does a $100\ \mu\text{F}$ capacitor supply on a $120$ V rms, $60$ Hz line?'
+    hints:
+      - >-
+        $Q_C = \omega C V_{\text{rms}}^2$ with $\omega = 2\pi f$.
+      - >-
+        $\omega = 377$ rad/s.
+    steps:
+      - math: '\omega = 2\pi(60) = 377\ \text{rad/s}'
+        why: Convert frequency to angular frequency.
+      - math: 'Q_C = 377(100\times 10^{-6})(120^2) = 542.9\ \text{VAR}'
+        why: The capacitor supplies $\omega C V^2$ of reactive power.
+        expr: '2*pi*60*Rational(100, 10**6)*120**2'
+    answer: 'About $542.9$ VAR (the capacitor absorbs $Q = -542.9$ VAR).'
+    commonMistakes:
+      - >-
+        Using $f = 60$ instead of $\omega = 377$, which gives $86.4$ VAR.
+      - >-
+        Using the peak voltage $170$ V, which doubles the answer.
+    verify:
+      type: value
+      expr: '2*pi*60*Rational(100, 10**6)*120**2'
+      value: '542.87'
+      tol: '0.005'
+
+  - id: phasors.power-factor-correction.p03
+    difficulty: 1
+    statement: 'A $4$ kW load runs at $0.8$ pf lagging. How many kVAR of shunt capacitance raise the power factor to $1$?'
+    hints:
+      - >-
+        $Q = P\tan\theta$ with $\cos\theta = 0.8$, so $\tan\theta = 0.75$.
+      - >-
+        Unity pf means the capacitor supplies all of $Q$.
+    steps:
+      - math: 'Q = 4(0.75) = 3\ \text{kVAR}'
+        why: The load's reactive power from $P\tan\theta$.
+        expr: '4*tan(acos(Rational(4, 5)))'
+      - math: 'Q_C = 3 - 0 = 3\ \text{kVAR}'
+        why: The target angle is $0$, so $\tan\theta_{\text{new}} = 0$.
+    answer: '$Q_C = 3$ kVAR'
+    commonMistakes:
+      - >-
+        Using $Q = P\sin\theta = 2.4$ kVAR; $\sin\theta$ multiplies $\lvert \mathbf{S} \rvert$, not $P$.
+      - >-
+        Using $\tan\theta = 0.8/0.6$; for pf $0.8$ the tangent is $0.6/0.8$.
+    verify:
+      type: value
+      expr: '4*tan(acos(Rational(4, 5)))'
+      value: '3'
+
+  - id: phasors.power-factor-correction.p04
+    difficulty: 2
+    statement: 'A $5$ kW load at $0.6$ pf lagging is on $240$ V rms, $60$ Hz. Find the shunt capacitance that raises the power factor to $0.9$ lagging.'
+    hints:
+      - >-
+        $Q_C = P(\tan\theta_{\text{old}} - \tan\theta_{\text{new}})$; $\tan(\arccos 0.6) = 4/3$ and $\tan(\arccos 0.9) = 0.4843$.
+      - >-
+        $C = Q_C/(\omega V^2)$.
+    steps:
+      - math: 'Q_C = 5000\left(\tfrac{4}{3} - 0.4843\right) = 4245\ \text{VAR}'
+        why: Reactive power to remove at constant $P$.
+        check:
+          type: value
+          expr: '5000*(Rational(4, 3) - tan(acos(Rational(9, 10))))'
+          value: '4245.06'
+          tol: '0.005'
+      - math: 'C = \frac{4245}{377(240^2)} = 195.5\ \mu\text{F}'
+        why: Capacitor VARs are $\omega C V^2$.
+        expr: '5000*(Rational(4, 3) - tan(acos(Rational(9, 10))))/(2*pi*60*240**2)*10**6'
+    answer: '$C \approx 195.5\ \mu$F ($Q_C \approx 4.25$ kVAR).'
+    commonMistakes:
+      - >-
+        Correcting all the way to unity (using $\tan\theta_{\text{new}} = 0$), which gives $307\ \mu$F.
+      - >-
+        Using $\cos$ differences, $0.9 - 0.6$, in place of tangents.
+    verify:
+      type: value
+      expr: '5000*(Rational(4, 3) - tan(acos(Rational(9, 10))))/(2*pi*60*240**2)*10**6'
+      value: '195.49'
+      tol: '0.005'
+
+  - id: phasors.power-factor-correction.p05
+    difficulty: 2
+    statement: 'A $12$ kW compressor motor runs at $0.7$ pf lagging on $240$ V rms, fed through a cable with total resistance $0.2\ \Omega$. Find the cable loss before and after correcting the power factor to $0.95$ lagging.'
+    hints:
+      - >-
+        $I = P/(V\,\text{pf})$; the real power is unchanged by correction.
+      - >-
+        Cable loss is $I^2R$.
+    steps:
+      - math: 'I_{\text{old}} = \frac{12{,}000}{0.7(240)} = 71.43\ \text{A},\quad P_{\text{loss}} = 71.43^2(0.2) = 1020\ \text{W}'
+        why: Line current at the original power factor.
+        check:
+          type: value
+          expr: '(12000/(Rational(7, 10)*240))**2*Rational(1, 5)'
+          value: '1020.4'
+          tol: '0.05'
+      - math: 'I_{\text{new}} = \frac{12{,}000}{0.95(240)} = 52.63\ \text{A},\quad P_{\text{loss}} = 52.63^2(0.2) = 554\ \text{W}'
+        why: Same real power, higher power factor, less current.
+        check:
+          type: value
+          expr: '(12000/(Rational(95, 100)*240))**2*Rational(1, 5)'
+          value: '554.0'
+          tol: '0.05'
+    answer: 'Cable loss falls from about $1020$ W ($71.4$ A) to about $554$ W ($52.6$ A).'
+    commonMistakes:
+      - >-
+        Scaling the loss by $0.95/0.7$ instead of its square; loss goes as $I^2$.
+      - >-
+        Using $I = P/V$ for both cases, ignoring the power factor.
+    verify:
+      type: multi
+      parts:
+        - type: value
+          expr: '(12000/(Rational(7, 10)*240))**2*Rational(1, 5)'
+          value: '1020.4'
+          tol: '0.05'
+        - type: value
+          expr: '(12000/(Rational(95, 100)*240))**2*Rational(1, 5)'
+          value: '554.0'
+          tol: '0.05'
+
+  - id: phasors.power-factor-correction.p06
+    difficulty: 2
+    statement: 'A load $\mathbf{Z} = 10 + j10\ \Omega$ is on $120$ V rms, $60$ Hz. Find the shunt capacitance for unity power factor, using the load admittance.'
+    hints:
+      - >-
+        $\mathbf{Y} = 1/(10 + j10) = 0.05 - j0.05$ S.
+      - >-
+        A capacitor adds $+j\omega C$; choose $\omega C$ to cancel the susceptance.
+    steps:
+      - math: '\mathbf{Y} = \frac{10 - j10}{200} = 0.05 - j0.05\ \text{S}'
+        why: Parallel elements add admittances, so work with $\mathbf{Y}$.
+        check:
+          type: value
+          expr: '1/(10 + 10*I)'
+          value: 'Rational(1, 20) - Rational(1, 20)*I'
+      - math: '\omega C = 0.05\ \Rightarrow\ C = \frac{0.05}{377} = 132.6\ \mu\text{F}'
+        why: The total admittance becomes the real number $0.05$ S.
+        expr: 'Rational(1, 20)/(2*pi*60)*10**6'
+    answer: '$C \approx 132.6\ \mu$F'
+    commonMistakes:
+      - >-
+        Cancelling the series reactance with $1/(\omega C) = 10\ \Omega$ ($265\ \mu$F); a shunt capacitor cancels susceptance, not reactance.
+      - >-
+        Getting the sign of the load susceptance wrong; an inductive load has negative susceptance.
+    verify:
+      type: value
+      expr: 'Rational(1, 20)/(2*pi*60)*10**6'
+      value: '132.63'
+      tol: '0.005'
+
+  - id: phasors.power-factor-correction.p07
+    difficulty: 2
+    statement: 'A load draws $8$ kW at $0.8$ pf lagging. An oversized $10$ kVAR capacitor bank is connected in parallel. Find the new complex power and power factor.'
+    hints:
+      - >-
+        $Q_{\text{load}} = 8(0.75) = 6$ kVAR.
+      - >-
+        The bank adds $-10$ kVAR.
+    steps:
+      - math: '\mathbf{S} = 8 + j(6 - 10) = 8 - j4\ \text{kVA}'
+        why: Reactive powers add with sign.
+        check:
+          type: value
+          expr: '8 + I*(8*tan(acos(Rational(4, 5))) - 10)'
+          value: '8 - 4*I'
+      - math: '\text{pf} = \frac{8}{\sqrt{80}} = 0.894\ \text{leading}'
+        why: Negative $Q$ means the source now sees a capacitive load.
+        check:
+          type: value
+          expr: '8/sqrt(8**2 + 4**2)'
+          value: '0.894'
+          tol: '0.0005'
+    answer: '$\mathbf{S} = 8 - j4$ kVA, pf $\approx 0.894$ leading (overcorrected).'
+    commonMistakes:
+      - >-
+        Reporting the pf as lagging; once the capacitor supplies more VARs than the load needs, the net load is capacitive.
+      - >-
+        Assuming more capacitance always improves pf; past unity it gets worse again.
+    verify:
+      type: multi
+      parts:
+        - type: value
+          expr: '8 + I*(8*tan(acos(Rational(4, 5))) - 10)'
+          value: '8 - 4*I'
+        - type: value
+          expr: '8/sqrt(8**2 + 4**2)'
+          value: '0.894'
+          tol: '0.0005'
+
+  - id: phasors.power-factor-correction.p08
+    difficulty: 3
+    statement: 'A $50$ kVA transformer supplies $40$ kVA at $0.7$ pf lagging. The owner wants to add a $20$ kW resistive oven. What is the minimum capacitor bank (in kVAR) that keeps the transformer at or below $50$ kVA?'
+    hints:
+      - >-
+        Existing load: $P = 28$ kW, $Q = 40\sin(\arccos 0.7) = 28.57$ kVAR. New $P = 48$ kW.
+      - >-
+        Allowed reactive power: $Q_{\max} = \sqrt{50^2 - 48^2}$.
+    steps:
+      - math: 'Q_{\max} = \sqrt{2500 - 2304} = 14\ \text{kVAR}'
+        why: The kVA rating limits the hypotenuse of the total power triangle.
+        check:
+          type: value
+          expr: 'sqrt(50**2 - 48**2)'
+          value: '14'
+      - math: 'Q_C = 28.57 - 14 = 14.57\ \text{kVAR}'
+        why: The oven adds no VARs, so the capacitor must remove the excess.
+        expr: '40*sqrt(1 - Rational(49, 100)) - 14'
+    answer: 'At least $Q_C \approx 14.57$ kVAR.'
+    commonMistakes:
+      - >-
+        Correcting only the old load to fit its own $28$ kW; the limit applies to the combined load.
+      - >-
+        Using $Q = 40\cos\theta$; with $\lvert \mathbf{S} \rvert$ given, $Q = \lvert \mathbf{S} \rvert\sin\theta$.
+    verify:
+      type: value
+      expr: '40*sqrt(1 - Rational(49, 100)) - 14'
+      value: '14.57'
+      tol: '0.005'
+
+  - id: phasors.power-factor-correction.p09
+    difficulty: 3
+    statement: 'A pumping station takes $300$ kW at $0.75$ pf lagging from a $2.4$ kV rms, $60$ Hz feeder. The utility penalizes power factors below $0.92$. Find the capacitor bank (kVAR and $\mu$F) for $0.92$ lagging and the feeder current before and after.'
+    hints:
+      - >-
+        $\tan(\arccos 0.75) = 0.8819$ and $\tan(\arccos 0.92) = 0.4260$.
+      - >-
+        $C = Q_C/(\omega V^2)$ with $V = 2400$ V; $I = P/(V\,\text{pf})$.
+    steps:
+      - math: 'Q_C = 300(0.8819 - 0.4260) = 136.8\ \text{kVAR}'
+        why: Reactive power removed at constant $P$.
+        check:
+          type: value
+          expr: '300*(tan(acos(Rational(3, 4))) - tan(acos(Rational(23, 25))))'
+          value: '136.78'
+          tol: '0.005'
+      - math: 'C = \frac{136{,}800}{377(2400^2)} = 63.0\ \mu\text{F}'
+        why: Size the capacitor at the feeder voltage.
+        expr: '300000*(tan(acos(Rational(3, 4))) - tan(acos(Rational(23, 25))))/(2*pi*60*2400**2)*10**6'
+      - math: 'I_{\text{old}} = \frac{300}{0.75(2.4)} = 166.7\ \text{A},\quad I_{\text{new}} = \frac{300}{0.92(2.4)} = 135.9\ \text{A}'
+        why: Real power is fixed; current scales as $1/\text{pf}$.
+        check:
+          type: value
+          expr: '300/(Rational(23, 25)*Rational(12, 5))'
+          value: '135.87'
+          tol: '0.005'
+    answer: '$Q_C \approx 136.8$ kVAR, $C \approx 63.0\ \mu$F; feeder current drops from $166.7$ A to $135.9$ A.'
+    commonMistakes:
+      - >-
+        Using $V = 2.4$ in volts-squared without the factor $10^6$ ($2400^2 = 5.76\times 10^6$).
+      - >-
+        Computing the new current from the old apparent power.
+    verify:
+      type: value
+      expr: '300000*(tan(acos(Rational(3, 4))) - tan(acos(Rational(23, 25))))/(2*pi*60*2400**2)*10**6'
+      value: '62.99'
+      tol: '0.01'
+
+  - id: phasors.power-factor-correction.p10
+    difficulty: 3
+    statement: 'A $100\ \mu\text{F}$ capacitor is placed across a load $\mathbf{Z} = 6 + j8\ \Omega$ on $120$ V rms, $60$ Hz. Find the corrected power factor and the new line current.'
+    hints:
+      - >-
+        Load: $\mathbf{S} = 144(6 + j8) = 864 + j1152$ VA. Capacitor: $Q_C = \omega C V^2 = 542.9$ VAR.
+      - >-
+        New $Q = 1152 - 542.9$; then $\text{pf} = P/\lvert \mathbf{S} \rvert$ and $I = \lvert \mathbf{S} \rvert/V$.
+    steps:
+      - math: 'Q = 1152 - 542.9 = 609.1\ \text{VAR}'
+        why: The capacitor offsets part of the load VARs.
+        check:
+          type: value
+          expr: '1152 - 2*pi*60*Rational(100, 10**6)*120**2'
+          value: '609.13'
+          tol: '0.005'
+      - math: '\lvert \mathbf{S} \rvert = \sqrt{864^2 + 609.1^2} = 1057\ \text{VA},\quad \text{pf} = \frac{864}{1057} = 0.817\ \text{lagging}'
+        why: Real power is still $864$ W.
+        expr: '864/sqrt(864**2 + (1152 - 2*pi*60*Rational(100, 10**6)*120**2)**2)'
+      - math: 'I = \frac{1057}{120} = 8.81\ \text{A}'
+        why: Line current from the apparent power.
+        check:
+          type: value
+          expr: 'sqrt(864**2 + (1152 - 2*pi*60*Rational(100, 10**6)*120**2)**2)/120'
+          value: '8.81'
+          tol: '0.005'
+    answer: 'pf $\approx 0.817$ lagging and $I \approx 8.81$ A rms (down from $12$ A).'
+    commonMistakes:
+      - >-
+        Adding the capacitor reactance in series with the load impedance; the capacitor is in parallel.
+      - >-
+        Assuming any capacitor gives unity pf; $100\ \mu$F is about half the $212\ \mu$F needed.
+    verify:
+      type: multi
+      parts:
+        - type: value
+          expr: '864/sqrt(864**2 + (1152 - 2*pi*60*Rational(100, 10**6)*120**2)**2)'
+          value: '0.817'
+          tol: '0.0005'
+        - type: value
+          expr: 'sqrt(864**2 + (1152 - 2*pi*60*Rational(100, 10**6)*120**2)**2)/120'
+          value: '8.81'
+          tol: '0.005'
