@@ -1,8 +1,129 @@
 ---
 id: phasors.op-amp-ac
 title: Op-amp circuits and active filters
-status: planned
+status: ready
 prerequisites:
   - phasors.first-order-filters
 estMinutes: 30
+description: Replace the resistors of inverting and non-inverting op-amp amplifiers with impedances to get active filters, integrators and differentiators, all analyzed with phasors.
+summary:
+  - label: Inverting amplifier
+    tex: 'H(j\omega) = -\frac{\mathbf{Z}_f}{\mathbf{Z}_{\text{in}}}'
+  - label: Non-inverting amplifier
+    tex: 'H(j\omega) = 1 + \frac{\mathbf{Z}_f}{\mathbf{Z}_g}'
+  - label: Active low-pass (R_f parallel C_f)
+    tex: 'H = -\frac{R_f}{R_{\text{in}}}\cdot\frac{1}{1 + j\omega R_f C_f},\qquad \omega_c = \frac{1}{R_f C_f}'
+  - label: Integrator and differentiator
+    tex: 'H_{\text{int}} = -\frac{1}{j\omega RC} = \frac{1}{\omega RC}\angle 90^\circ,\qquad H_{\text{diff}} = -j\omega RC = \omega RC\angle{-90^\circ}'
 ---
+
+## The ideal op-amp in the phasor domain
+
+The two golden rules of an ideal op-amp with negative feedback do not care about frequency:
+
+1. No current flows into either input.
+2. The output does whatever it takes to make the two input voltages equal (the virtual short).
+
+Both rules hold for phasors just as for DC values. So every resistor formula you know from op-amp circuits becomes a phasor formula when you replace $R$ by an impedance $\mathbf{Z}$. The op-amp adds what passive RC filters lack: gain, a low output impedance that does not care about the load, and a high input impedance that does not load the source.
+
+<Theorem name="Inverting and non-inverting gains with impedances">
+With an ideal op-amp, input impedance $\mathbf{Z}_{\text{in}}$ and feedback impedance $\mathbf{Z}_f$, the inverting configuration has
+
+$$
+H(j\omega) = \frac{\mathbf{V}_{\text{out}}}{\mathbf{V}_{\text{in}}} = -\frac{\mathbf{Z}_f}{\mathbf{Z}_{\text{in}}}.
+$$
+
+The non-inverting configuration, with $\mathbf{Z}_g$ from the inverting input to ground, has $H(j\omega) = 1 + \mathbf{Z}_f/\mathbf{Z}_g$.
+</Theorem>
+
+Why: in the inverting circuit the inverting input sits at virtual ground, so the input current is $\mathbf{V}_{\text{in}}/\mathbf{Z}_{\text{in}}$. None of it enters the op-amp, so all of it flows through $\mathbf{Z}_f$, making $\mathbf{V}_{\text{out}} = -\mathbf{Z}_f\mathbf{V}_{\text{in}}/\mathbf{Z}_{\text{in}}$. The minus sign is a $180^\circ$ phase shift on top of whatever the impedance ratio contributes.
+
+## Active filters
+
+Put a capacitor across the feedback resistor. At low frequency the capacitor is open and the gain is $-R_f/R_{\text{in}}$. At high frequency it shorts $R_f$ and the gain falls:
+
+$$
+\mathbf{Z}_f = R_f \parallel \frac{1}{j\omega C_f} = \frac{R_f}{1 + j\omega R_f C_f}
+\quad\Rightarrow\quad
+H = -\frac{R_f}{R_{\text{in}}}\cdot\frac{1}{1 + j\omega R_f C_f}.
+$$
+
+That is a first-order low-pass with gain. Put a capacitor in series with $R_{\text{in}}$ instead and you get a high-pass: $H = -(R_f/R_{\text{in}})\cdot j\omega R_{\text{in}}C/(1 + j\omega R_{\text{in}}C)$. Use both and you get a band-pass.
+
+<Definition term="Integrator and differentiator">
+With $\mathbf{Z}_{\text{in}} = R$ and $\mathbf{Z}_f = 1/(j\omega C)$, the circuit is an **integrator**: $H = -1/(j\omega RC)$. Its gain falls as $1/\omega$ ($-20$ dB/decade, crossing $0$ dB at $\omega = 1/(RC)$) and its phase is a constant $+90^\circ$.
+
+Swapping the two parts gives a **differentiator**: $H = -j\omega RC$, rising at $+20$ dB/decade with phase $-90^\circ$.
+</Definition>
+
+These match calculus: dividing a phasor by $j\omega$ integrates the sinusoid, multiplying by $j\omega$ differentiates it, and the minus sign comes from the inverting topology.
+
+<KeyIdea>An ideal op-amp turns impedance ratios into transfer functions: $-\mathbf{Z}_f/\mathbf{Z}_{\text{in}}$ or $1 + \mathbf{Z}_f/\mathbf{Z}_g$. Choose capacitors in $\mathbf{Z}_f$ or $\mathbf{Z}_{\text{in}}$ to place poles and zeros where you want them, with gain and buffering included.</KeyIdea>
+
+<Callout kind="tip" title="Habits for op-amp AC circuits">
+- Keep the minus sign of the inverting configuration: it adds $180^\circ$ to the phase. Write $-1 = 1\angle 180^\circ$ before combining angles.
+- Combine parallel feedback elements as $R/(1 + j\omega RC)$ before forming the ratio.
+- An ideal integrator has infinite DC gain, so any input offset ramps the output into saturation; practical integrators add a large resistor across $C$.
+- Real op-amps run out of gain at high frequency (gain-bandwidth product); the ideal model holds well below it.
+</Callout>
+
+## Worked examples
+
+<WorkedExample title="An inverting active low-pass">
+An inverting stage has $R_{\text{in}} = 10\ \text{k}\Omega$, and $R_f = 100\ \text{k}\Omega$ in parallel with $C_f = 1$ nF. Find the DC gain, the corner frequency and $H$ at the corner.
+
+<Solution>
+The DC gain is $-R_f/R_{\text{in}} = -10$, which is $20$ dB with a $180^\circ$ phase. The corner is $\omega_c = 1/(R_fC_f) = 1/(10^5\cdot 10^{-9}) = 10^4$ rad/s, or $1591.5$ Hz. At the corner,
+
+$$
+H = \frac{-10}{1 + j} = 7.071\angle 135^\circ.
+$$
+
+The magnitude is $3$ dB below $20$ dB ($16.99$ dB), and the phase is $180^\circ - 45^\circ$.
+</Solution>
+</WorkedExample>
+
+<WorkedExample title="Integrating a sinusoid">
+An integrator has $R = 10\ \text{k}\Omega$ and $C = 10$ nF. The input is $v_{\text{in}} = \cos 1000t$ V. Find $v_{\text{out}}(t)$ with phasors and check it with calculus.
+
+<Solution>
+$RC = 10^{-4}$ s, so $\omega RC = 0.1$ and
+
+$$
+H = -\frac{1}{j0.1} = j10 = 10\angle 90^\circ.
+$$
+
+So $v_{\text{out}} = 10\cos(1000t + 90^\circ) = -10\sin 1000t$ V. Check: the integrator output is $-\frac{1}{RC}\int v_{\text{in}}\,dt = -10^4\cdot\frac{\sin 1000t}{1000} = -10\sin 1000t$ V. At this frequency the integrator has a gain of $10$; at $\omega = 10^4$ rad/s it would be $1$.
+</Solution>
+</WorkedExample>
+
+<WorkedExample title="An AC-coupled sensor amplifier">
+A non-inverting amplifier for a piezo sensor has $R_f = 90\ \text{k}\Omega$ and $\mathbf{Z}_g = R_g + 1/(j\omega C_g)$ with $R_g = 10\ \text{k}\Omega$, $C_g = 1\ \mu\text{F}$. Find $H$, its gain at DC and at high frequency, and $H$ at $50$ Hz.
+
+<Solution>
+$H = 1 + R_f/\mathbf{Z}_g$. Multiply through by $j\omega C_g$:
+
+$$
+H = \frac{1 + j\omega(R_g + R_f)C_g}{1 + j\omega R_gC_g} = \frac{1 + j\omega/10}{1 + j\omega/100}.
+$$
+
+At DC the capacitor is open, so $H = 1$: the amplifier's own input offset is not amplified. At high frequency $H \to 10$ ($20$ dB). There is a zero at $10$ rad/s and a pole at $100$ rad/s. At $50$ Hz, $\omega = 314.2$ rad/s and
+
+$$
+H = \frac{1 + j31.42}{1 + j3.142} = 9.534\angle 15.83^\circ\ (19.59\ \text{dB}).
+$$
+
+</Solution>
+</WorkedExample>
+
+<Callout kind="ee" title="Where op-amp AC circuits are used">
+- **Active filters.** Anti-alias filters, audio tone controls and active crossovers use op-amps so that stages can be cascaded without loading each other.
+- **Transimpedance amplifiers.** Photodiode and current-sensor front ends use $\mathbf{V}_{\text{out}} = -\mathbf{Z}_f\mathbf{I}_{\text{in}}$; a small $C_f$ across $R_f$ sets the bandwidth and keeps the loop stable.
+- **Integrators.** Rogowski-coil current sensors produce $di/dt$, and an integrator recovers the current waveform; analog PI controllers use the same circuit.
+</Callout>
+
+## Further reading
+
+- [MIT OCW 6.002 Circuits and Electronics](https://ocw.mit.edu/courses/6-002-circuits-and-electronics-spring-2007/): the operational-amplifier lectures cover the ideal op-amp model, integrators and differentiators.
+- OpenStax, [*University Physics Vol. 2*, §15.2 Simple AC Circuits](https://openstax.org/books/university-physics-volume-2/pages/15-2-simple-ac-circuits): the capacitor's reactance and $90^\circ$ phase that make the integrator work.
+- OpenStax, [*College Algebra 2e*, §2.4 Complex Numbers](https://openstax.org/books/college-algebra-2e/pages/2-4-complex-numbers): dividing complex numbers, as in $\mathbf{Z}_f/\mathbf{Z}_{\text{in}}$.

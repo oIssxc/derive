@@ -1,8 +1,141 @@
 ---
 id: phasors.transfer-functions
 title: Transfer functions H(jω)
-status: planned
+status: ready
 prerequisites:
   - phasors.series-parallel-ac
 estMinutes: 30
+description: Describe how a circuit treats every frequency with one complex function H(jω), the ratio of output phasor to input phasor, and read its behavior from magnitude, phase, poles and zeros.
+summary:
+  - label: Transfer function
+    tex: 'H(j\omega) = \frac{\mathbf{V}_{\text{out}}}{\mathbf{V}_{\text{in}}} = \lvert H(j\omega) \rvert\angle\phi(\omega)'
+  - label: Sinusoid in, sinusoid out
+    tex: 'A\cos(\omega t + \theta) \;\to\; \lvert H(j\omega) \rvert A\cos(\omega t + \theta + \phi(\omega))'
+  - label: RC low-pass (output across C)
+    tex: 'H(j\omega) = \frac{1}{1 + j\omega RC}'
+  - label: Poles and zeros
+    tex: 'H(s) = K\frac{(s - z_1)(s - z_2)\cdots}{(s - p_1)(s - p_2)\cdots},\quad s = j\omega'
 ---
+
+## One function for every frequency
+
+In Unit 3 you solved a circuit at one frequency: pick $\omega$, turn each element into an impedance, solve. Do it again at a new $\omega$ and the answer changes, because $j\omega L$ and $1/(j\omega C)$ change. Rather than solve over and over, keep $\omega$ as a variable. The result is one complex-valued function that tells you what the circuit does to a sinusoid of any frequency.
+
+Picture a box with an input terminal pair and an output pair. Feed it $A\cos(\omega t + \theta)$. Because the circuit is linear, the output is a sinusoid at the same frequency. Only two things can differ: the amplitude and the phase. A single complex number per frequency stores both.
+
+<Definition term="Transfer function">
+For a linear circuit in sinusoidal steady state at angular frequency $\omega$, the transfer function is the ratio of the output phasor to the input phasor:
+
+$$
+H(j\omega) = \frac{\mathbf{V}_{\text{out}}}{\mathbf{V}_{\text{in}}}.
+$$
+
+Its magnitude $\lvert H(j\omega) \rvert$ is the gain and its angle $\phi(\omega) = \angle H(j\omega)$ is the phase shift. Ratios of currents, or a voltage over a current (a transimpedance), are transfer functions too.
+</Definition>
+
+Because the ratio is the same whether the phasors are peak or rms, $H$ does not care which convention you use. It also does not depend on the input amplitude or phase. It is a property of the circuit alone.
+
+## Using H(jω)
+
+Multiply phasors, add angles. If the input is $\mathbf{V}_{\text{in}} = A\angle\theta$, the output phasor is $H(j\omega)\,\mathbf{V}_{\text{in}}$, so
+
+$$
+v_{\text{out}}(t) = \lvert H(j\omega) \rvert A\cos\big(\omega t + \theta + \phi(\omega)\big).
+$$
+
+For a signal with several frequencies, use superposition: evaluate $H$ at each frequency separately and add the output sinusoids. This is how one function describes a filter's effect on music, sensor noise or a radio band.
+
+Most transfer functions come from voltage dividers with impedances. For a series $R$ and $C$ with the output across $C$,
+
+$$
+H(j\omega) = \frac{1/(j\omega C)}{R + 1/(j\omega C)} = \frac{1}{1 + j\omega RC}.
+$$
+
+At low $\omega$ the gain is near $1$; at high $\omega$ it falls like $1/(\omega RC)$ and the phase approaches $-90^\circ$.
+
+<KeyIdea>$H(j\omega)$ is the circuit's frequency fingerprint. Its magnitude says how much each frequency is scaled; its angle says how much each frequency is shifted in time. Any input is handled by splitting it into frequencies and applying $H$ to each.</KeyIdea>
+
+## Poles and zeros at a glance
+
+Write $s$ in place of $j\omega$. Every transfer function built from $R$, $L$ and $C$ becomes a ratio of polynomials in $s$:
+
+$$
+H(s) = K\frac{(s - z_1)(s - z_2)\cdots}{(s - p_1)(s - p_2)\cdots}.
+$$
+
+The roots $z_k$ of the numerator are **zeros**; the roots $p_k$ of the denominator are **poles**. To evaluate the frequency response you walk up the imaginary axis, $s = j\omega$. Then $\lvert H \rvert$ is $\lvert K \rvert$ times the product of distances from $j\omega$ to the zeros, divided by the product of distances to the poles.
+
+<Theorem name="Reading the response from poles and zeros">
+- A zero on the $j\omega$ axis at $\pm j\omega_z$ makes $\lvert H(j\omega_z) \rvert = 0$: a notch that blocks that frequency completely.
+- A pair of poles close to the $j\omega$ axis makes $\lvert H \rvert$ large near the frequency they sit beside: a resonant peak.
+- Poles of a passive circuit lie in the left half-plane, so the natural response decays.
+</Theorem>
+
+<PoleZeroExplorer mode="complex" />
+
+<Callout kind="tip" title="Habits for transfer functions">
+- Write $H$ as output over input. Flipping it gives the reciprocal gain and the negative phase.
+- Simplify to the form $1/(1 + j\omega\tau)$ or a ratio of polynomials before plugging in numbers; it shows the behavior at both ends.
+- Compute the angle with the quadrant in mind: the numerator angle minus the denominator angle.
+- Use $\omega$ in rad/s inside $H$. If a frequency is given in hertz, multiply by $2\pi$ first.
+</Callout>
+
+## Worked examples
+
+<WorkedExample title="An RC low-pass at its corner">
+A series $R = 1\ \text{k}\Omega$ and $C = 1\ \mu\text{F}$ is driven by $v_{\text{in}} = 10\cos 1000t$ V, with the output taken across $C$. Find $H(j1000)$ and $v_{\text{out}}(t)$.
+
+<Solution>
+Here $RC = 10^{-3}$ s, so $\omega RC = 1$ and
+
+$$
+H(j1000) = \frac{1}{1 + j} = 0.7071\angle{-45^\circ}.
+$$
+
+The output is $v_{\text{out}} = 7.071\cos(1000t - 45^\circ)$ V. At this frequency the capacitor's reactance equals $R$, the gain is $1/\sqrt 2$ and the phase lag is exactly $45^\circ$.
+</Solution>
+</WorkedExample>
+
+<WorkedExample title="Cleaning up a sensor signal">
+A temperature sensor's output is $2\cos 500t$ V plus interference $2\cos 5000t$ V. It passes through a low-pass filter $H(j\omega) = 1/(1 + j\omega\tau)$ with $\tau = 1$ ms. Find the output.
+
+<Solution>
+Apply $H$ to each frequency.
+
+At $\omega = 500$: $H = 1/(1 + j0.5) = 0.8944\angle{-26.57^\circ}$.
+
+At $\omega = 5000$: $H = 1/(1 + j5) = 0.1961\angle{-78.69^\circ}$.
+
+$$
+v_{\text{out}} = 1.789\cos(500t - 26.57^\circ) + 0.392\cos(5000t - 78.69^\circ)\ \text{V}.
+$$
+
+The interference-to-signal amplitude ratio drops from $1$ to $0.392/1.789 = 0.219$. A single RC stage helps but does not remove the interference; sharper filters come later in the unit.
+</Solution>
+</WorkedExample>
+
+<WorkedExample title="Poles of a band-pass RLC">
+A series RLC circuit with $R = 10\ \Omega$, $L = 0.1$ H and $C = 1$ mF has its output across $R$. Find $H(s)$, its poles and zero, and $\lvert H(j\omega) \rvert$ at $\omega = 100$ rad/s.
+
+<Solution>
+The divider gives $H = R/(R + sL + 1/(sC))$. Multiply top and bottom by $s/L$:
+
+$$
+H(s) = \frac{(R/L)s}{s^2 + (R/L)s + 1/(LC)} = \frac{100s}{s^2 + 100s + 10^4}.
+$$
+
+There is one zero at $s = 0$ (no DC passes through the capacitor). The poles solve $s^2 + 100s + 10^4 = 0$: $s = -50 \pm j86.6$. At $\omega = 100$ the denominator is $10^4 - 10^4 + j10^4$, so $H(j100) = j10^4/(j10^4) = 1$. The inductor and capacitor reactances cancel and all of the input appears across $R$. That is the peak of the band-pass response.
+</Solution>
+</WorkedExample>
+
+<Callout kind="ee" title="Where transfer functions are used">
+- **Filter specifications.** Audio, anti-alias and RF filters are specified by gain and phase limits over frequency bands, which is a statement about $H(j\omega)$.
+- **Network analyzers.** Bench instruments sweep a sine wave and plot the measured output-over-input ratio directly; the trace is $H(j\omega)$.
+- **Control loops.** Stability margins of power supplies and motor drives are read from the loop transfer function's magnitude and phase.
+</Callout>
+
+## Further reading
+
+- [MIT OCW 6.002 Circuits and Electronics](https://ocw.mit.edu/courses/6-002-circuits-and-electronics-spring-2007/): the lectures on sinusoidal steady state and frequency response build transfer functions from impedance dividers.
+- OpenStax, [*University Physics Vol. 2*, §15.3 RLC Series Circuits with AC](https://openstax.org/books/university-physics-volume-2/pages/15-3-rlc-series-circuits-with-ac): how the amplitude and phase of the current depend on frequency.
+- OpenStax, [*Precalculus 2e*, §8.5 Polar Form of Complex Numbers](https://openstax.org/books/precalculus-2e/pages/8-5-polar-form-of-complex-numbers): dividing complex numbers in polar form.

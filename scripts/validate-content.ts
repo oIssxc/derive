@@ -110,10 +110,15 @@ const KNOWN_COMPONENTS = new Set([...BLOCK_COMPONENTS, ...WIDGET_NAMES]);
 function collectJsxNames() {
   return (tree: unknown, file: { data: Record<string, unknown> }) => {
     const names = new Set<string>();
-    visit(tree as never, (node: { type: string; name?: string | null }) => {
+    const exprs: { value: string; line?: number }[] = [];
+    visit(tree as never, (node: { type: string; name?: string | null; value?: string; position?: { start: { line: number } } }) => {
       if ((node.type === 'mdxJsxFlowElement' || node.type === 'mdxJsxTextElement') && node.name) names.add(node.name);
+      // A bare {...} in prose is a JS expression in MDX: `## Why e^{st} works` compiles, then crashes the page
+      // with "st is not defined". Lessons never need prose expressions, so every one is an error.
+      if (node.type === 'mdxFlowExpression' || node.type === 'mdxTextExpression') exprs.push({ value: node.value ?? '', line: node.position?.start.line });
     });
     file.data.jsxNames = [...names];
+    file.data.proseExpressions = exprs;
   };
 }
 
@@ -131,6 +136,9 @@ for (const t of catalog.topics) {
       if (/katex/i.test(String(m.source ?? '')) || /KaTeX/.test(m.reason)) err(t.lessonPath, `math error${m.line ? ` at ${m.line}:${m.column}` : ''}: ${m.reason.split('\n')[0]}${m.cause instanceof Error ? ` (${m.cause.message.split('\n')[0]})` : ''}`);
     }
     if (out.messages.length === 0 && String(out.value).includes('katex-error')) err(t.lessonPath, 'math error: KaTeX could not render a formula');
+    for (const x of (out.data.proseExpressions as { value: string; line?: number }[] | undefined) ?? []) {
+      err(t.lessonPath, `braces outside math${x.line ? ` at line ${x.line}` : ''}: {${x.value.slice(0, 40)}} is run as JavaScript and crashes the page; wrap the formula in $...$`);
+    }
     for (const name of (out.data.jsxNames as string[] | undefined) ?? []) {
       if (/^[A-Z]/.test(name) && !KNOWN_COMPONENTS.has(name)) {
         err(t.lessonPath, `unknown component <${name}>: add it to src/widgets/registry.ts or LessonBody (known: ${[...KNOWN_COMPONENTS].join(', ')})`);

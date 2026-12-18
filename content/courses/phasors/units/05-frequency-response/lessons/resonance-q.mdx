@@ -1,8 +1,136 @@
 ---
 id: phasors.resonance-q
 title: Resonance and quality factor
-status: planned
+status: ready
 prerequisites:
   - phasors.transfer-functions
 estMinutes: 30
+description: Find the resonant frequency of series and parallel RLC circuits, measure the sharpness of resonance with the quality factor Q, and relate Q to bandwidth and selectivity.
+summary:
+  - label: Resonant frequency
+    tex: '\omega_0 = \frac{1}{\sqrt{LC}},\qquad f_0 = \frac{1}{2\pi\sqrt{LC}}'
+  - label: Series RLC
+    tex: 'Q = \frac{\omega_0 L}{R} = \frac{1}{\omega_0 RC} = \frac{1}{R}\sqrt{\frac{L}{C}},\qquad \text{BW} = \frac{R}{L}'
+  - label: Parallel RLC
+    tex: 'Q = \frac{R}{\omega_0 L} = \omega_0 RC = R\sqrt{\frac{C}{L}},\qquad \text{BW} = \frac{1}{RC}'
+  - label: Bandwidth and selectivity
+    tex: '\text{BW} = \omega_2 - \omega_1 = \frac{\omega_0}{Q},\qquad \omega_0 = \sqrt{\omega_1\omega_2}'
+  - label: Voltage magnification (series, at resonance)
+    tex: '\lvert \mathbf{V}_L \rvert = \lvert \mathbf{V}_C \rvert = Q\,\lvert \mathbf{V}_{\text{s}} \rvert'
 ---
+
+## When the reactances cancel
+
+In a series RLC circuit the impedance is
+
+$$
+\mathbf{Z}(j\omega) = R + j\Big(\omega L - \frac{1}{\omega C}\Big).
+$$
+
+The inductor's reactance grows with frequency; the capacitor's shrinks. At one frequency they are equal and opposite, the imaginary part is zero, and the circuit looks like a plain resistor. That frequency is resonance. Physically, energy sloshes back and forth between the inductor's magnetic field and the capacitor's electric field, and the source only has to make up what $R$ burns.
+
+<Definition term="Resonant frequency">
+A circuit is at resonance when its input impedance (or admittance) is purely real. For an ideal series or parallel RLC,
+
+$$
+\omega_0 = \frac{1}{\sqrt{LC}}, \qquad f_0 = \frac{\omega_0}{2\pi}.
+$$
+
+</Definition>
+
+At $\omega_0$ the series circuit has its minimum impedance $\lvert \mathbf{Z} \rvert = R$, so the current peaks at $V/R$. Below $\omega_0$ the circuit is capacitive (current leads); above, it is inductive (current lags).
+
+<PhasorRLC />
+
+Sweep the frequency in the widget. Watch $\mathbf{V}_L$ and $\mathbf{V}_C$ point in opposite directions and become equal at resonance, leaving $\mathbf{V}_R$ in line with the source.
+
+## Quality factor and bandwidth
+
+How sharp is the peak? Define the half-power frequencies $\omega_1 < \omega_0 < \omega_2$ where the current is $1/\sqrt 2$ of its peak (so the power in $R$ is half). The bandwidth is $\text{BW} = \omega_2 - \omega_1$. For the series circuit, setting $\lvert X \rvert = R$ gives
+
+$$
+\omega_{1,2} = \mp\frac{R}{2L} + \sqrt{\Big(\frac{R}{2L}\Big)^2 + \omega_0^2}, \qquad \text{BW} = \frac{R}{L}.
+$$
+
+The two half-power frequencies sit geometrically around the center: $\omega_1\omega_2 = \omega_0^2$.
+
+<Definition term="Quality factor">
+$$
+Q = 2\pi\,\frac{\text{peak energy stored}}{\text{energy lost per cycle}} = \frac{\omega_0}{\text{BW}}.
+$$
+
+For a series RLC, $Q = \omega_0 L/R = 1/(\omega_0 RC)$. For a parallel RLC, $Q = R/(\omega_0 L) = \omega_0 RC$. Higher $Q$ means a narrower, taller peak.
+</Definition>
+
+Notice the role of $R$ flips. In series, a small $R$ means little loss and high $Q$. In parallel, a large $R$ means little current wasted in the resistor and high $Q$.
+
+<Theorem name="Voltage and current magnification">
+At resonance, a series RLC driven by $\mathbf{V}_{\text{s}}$ has $\lvert \mathbf{V}_L \rvert = \lvert \mathbf{V}_C \rvert = Q\lvert \mathbf{V}_{\text{s}} \rvert$. Dually, a parallel RLC driven by a current $\mathbf{I}_{\text{s}}$ has $\lvert \mathbf{I}_L \rvert = \lvert \mathbf{I}_C \rvert = Q\lvert \mathbf{I}_{\text{s}} \rvert$.
+</Theorem>
+
+<KeyIdea>Resonance is where the reactances cancel, at $\omega_0 = 1/\sqrt{LC}$. The quality factor $Q = \omega_0/\text{BW}$ measures how selective the circuit is: a high-$Q$ circuit responds strongly to a narrow band and ignores its neighbors.</KeyIdea>
+
+<Callout kind="tip" title="Habits for resonance">
+- Compute $\omega_0$ in rad/s, then divide by $2\pi$ for hertz; mixing the two gives bandwidths off by $2\pi$.
+- Check which formula for $Q$ applies: series and parallel circuits use reciprocal expressions in $R$.
+- A high-$Q$ series circuit can put many times the source voltage across $L$ and $C$. Check component voltage ratings.
+- $\text{BW} = \omega_0/Q$ is exact for the series and parallel RLC; $\omega_0 \pm \text{BW}/2$ for the edges is a good approximation only when $Q$ is large (say $Q > 10$).
+</Callout>
+
+## Worked examples
+
+<WorkedExample title="A series RLC at a glance">
+A series circuit has $R = 10\ \Omega$, $L = 10$ mH and $C = 1\ \mu\text{F}$. Find $\omega_0$, $f_0$, $Q$, the bandwidth and the half-power frequencies.
+
+<Solution>
+$\omega_0 = 1/\sqrt{10^{-2}\cdot 10^{-6}} = 10^4$ rad/s, so $f_0 = 1591.5$ Hz. Then $\omega_0 L = 100\ \Omega$, so $Q = 100/10 = 10$ and $\text{BW} = R/L = 1000$ rad/s ($159.2$ Hz).
+
+With $R/(2L) = 500$,
+
+$$
+\omega_{1,2} = \mp 500 + \sqrt{500^2 + 10^8} = 9512.5,\ 10{,}512.5\ \text{rad/s}.
+$$
+
+Their difference is $1000$ rad/s and their product is $10^8 = \omega_0^2$, as expected. The edges are close to, but not exactly, $\omega_0 \pm 500$.
+</Solution>
+</WorkedExample>
+
+<WorkedExample title="Tuning an AM radio">
+An AM receiver's input tank uses $L = 240\ \mu\text{H}$ in parallel with a variable capacitor. What $C$ tunes it to a station at $1000$ kHz? If the loaded tank has $Q = 50$, what bandwidth does it pass?
+
+<Solution>
+From $f_0 = 1/(2\pi\sqrt{LC})$,
+
+$$
+C = \frac{1}{(2\pi f_0)^2 L} = \frac{1}{(2\pi\cdot 10^6)^2(240\times 10^{-6})} = 105.5\ \text{pF}.
+$$
+
+The bandwidth is $f_0/Q = 1000/50 = 20$ kHz. AM stations are spaced $10$ kHz apart, so this single tank still lets neighbors through; real receivers add more selective stages after it.
+</Solution>
+</WorkedExample>
+
+<WorkedExample title="Voltage magnification in a series circuit">
+The circuit of the first example is driven at resonance by $1$ V rms. Find the current and the capacitor voltage.
+
+<Solution>
+At resonance $\mathbf{Z} = R = 10\ \Omega$, so $I = 1/10 = 0.1$ A rms, in phase with the source. The capacitor's reactance is $1/(\omega_0 C) = 100\ \Omega$, so
+
+$$
+V_C = (0.1)(100) = 10\ \text{V rms} = Q\cdot V_{\text{s}}.
+$$
+
+The inductor has the same $10$ V, $180^\circ$ out of phase, so the two cancel at the source terminals. A $1$ V source has put $10$ V across each reactive part.
+</Solution>
+</WorkedExample>
+
+<Callout kind="ee" title="Where resonance is used">
+- **Radio tuning.** LC tanks select one station or channel; their $Q$ sets how well adjacent channels are rejected.
+- **Harmonic filters.** Utilities and plants place series LC traps tuned to the 5th or 7th harmonic to shunt distortion currents from drives.
+- **Oscillators and sensors.** Crystal and LC oscillators run at a resonance; wireless chargers and RFID tags couple power through resonant coils.
+</Callout>
+
+## Further reading
+
+- OpenStax, [*University Physics Vol. 2*, §15.5 Resonance in an AC Circuit](https://openstax.org/books/university-physics-volume-2/pages/15-5-resonance-in-an-ac-circuit): resonant frequency, the quality factor and the bandwidth of a series RLC circuit.
+- OpenStax, [*University Physics Vol. 2*, §15.3 RLC Series Circuits with AC](https://openstax.org/books/university-physics-volume-2/pages/15-3-rlc-series-circuits-with-ac): the phasor diagram of the series circuit.
+- [MIT OCW 6.002 Circuits and Electronics](https://ocw.mit.edu/courses/6-002-circuits-and-electronics-spring-2007/): the lectures on second-order circuits and resonance.

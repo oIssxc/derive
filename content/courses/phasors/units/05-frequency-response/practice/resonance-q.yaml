@@ -1,0 +1,360 @@
+topic: phasors.resonance-q
+problems:
+  - id: phasors.resonance-q.p01
+    difficulty: 1
+    statement: 'Find the resonant frequency of $L = 25$ mH with $C = 0.1\ \mu\text{F}$, in rad/s and in hertz.'
+    hints:
+      - >-
+        $\omega_0 = 1/\sqrt{LC}$.
+      - >-
+        $LC = 2.5\times 10^{-9}$ s$^2$.
+    steps:
+      - math: '\omega_0 = \frac{1}{\sqrt{2.5\times 10^{-9}}} = 20{,}000\ \text{rad/s}'
+        why: Reactances cancel where $\omega L = 1/(\omega C)$.
+        check:
+          type: value
+          expr: '1/sqrt(Rational(25, 1000)*Rational(1, 10**7))'
+          value: '20000'
+      - math: 'f_0 = \frac{20{,}000}{2\pi} = 3183\ \text{Hz}'
+        why: Convert to hertz.
+        check:
+          type: value
+          expr: '20000/(2*pi)'
+          value: '3183.1'
+          tol: '0.05'
+    answer: '$\omega_0 = 20{,}000$ rad/s, $f_0 \approx 3183$ Hz.'
+    commonMistakes:
+      - >-
+        Forgetting the square root and getting $4\times 10^8$.
+      - >-
+        Reporting $\omega_0$ as hertz.
+    verify:
+      type: value
+      expr: '1/sqrt(Rational(25, 1000)*Rational(1, 10**7))'
+      value: '20000'
+
+  - id: phasors.resonance-q.p02
+    difficulty: 1
+    statement: 'The circuit of the previous problem ($L = 25$ mH, $C = 0.1\ \mu\text{F}$) is in series with $R = 20\ \Omega$. Find $Q$ and the bandwidth in rad/s.'
+    hints:
+      - >-
+        Series: $Q = \omega_0 L/R$.
+      - >-
+        $\text{BW} = R/L = \omega_0/Q$.
+    steps:
+      - math: 'Q = \frac{(20{,}000)(0.025)}{20} = \frac{500}{20} = 25'
+        why: The reactance at resonance divided by the resistance.
+        expr: '20000*Rational(25, 1000)/20'
+      - math: '\text{BW} = \frac{20}{0.025} = 800\ \text{rad/s}'
+        why: Check $\omega_0/Q = 20{,}000/25 = 800$.
+        check:
+          type: value
+          expr: '20/Rational(25, 1000)'
+          value: '800'
+    answer: '$Q = 25$, $\text{BW} = 800$ rad/s ($127.3$ Hz).'
+    commonMistakes:
+      - >-
+        Using the parallel formula $R/(\omega_0 L)$, which gives $0.04$.
+      - >-
+        Computing $\text{BW} = L/R$.
+    verify:
+      type: value
+      expr: '20000*Rational(25, 1000)/20'
+      value: '25'
+
+  - id: phasors.resonance-q.p03
+    difficulty: 1
+    statement: 'The series circuit of the previous problem is driven by $12$ V rms at its resonant frequency. Find the current and the power factor seen by the source.'
+    hints:
+      - >-
+        At resonance the reactances cancel, so $\mathbf{Z} = R$.
+      - >-
+        A purely resistive load has pf $= 1$.
+    steps:
+      - math: '\mathbf{Z} = R = 20\ \Omega'
+        why: '$j\omega_0 L$ and $1/(j\omega_0 C)$ cancel.'
+        check:
+          type: value
+          expr: '20 + I*(20000*Rational(25, 1000) - 1/(20000*Rational(1, 10**7)))'
+          value: '20'
+      - math: 'I = \frac{12}{20} = 0.6\ \text{A rms}'
+        why: The peak current of the resonance curve.
+        check:
+          type: value
+          expr: '12/Rational(20)'
+          value: '0.6'
+    answer: '$I = 0.6$ A rms, in phase with the source (pf $= 1$).'
+    commonMistakes:
+      - >-
+        Adding $\omega L$ and $1/(\omega C)$ instead of subtracting them.
+      - >-
+        Thinking the current is zero at resonance; that happens in a parallel LC, not in series.
+    verify:
+      type: value
+      expr: '12/(20 + I*(20000*Rational(25, 1000) - 1/(20000*Rational(1, 10**7))))'
+      value: '0.6'
+
+  - id: phasors.resonance-q.p04
+    difficulty: 2
+    statement: 'For the series circuit with $R = 20\ \Omega$, $L = 25$ mH and $C = 0.1\ \mu\text{F}$, find the exact half-power frequencies $\omega_1$ and $\omega_2$.'
+    hints:
+      - >-
+        $\omega_{1,2} = \mp R/(2L) + \sqrt{(R/(2L))^2 + \omega_0^2}$.
+      - >-
+        $R/(2L) = 400$ rad/s and $\omega_0 = 20{,}000$ rad/s.
+    steps:
+      - math: '\sqrt{400^2 + 20{,}000^2} = 20{,}004.0'
+        why: The common square-root term.
+        check:
+          type: value
+          expr: 'sqrt(400**2 + 20000**2)'
+          value: '20004.0'
+          tol: '0.05'
+      - math: '\omega_1 = 19{,}604.0,\quad \omega_2 = 20{,}404.0\ \text{rad/s}'
+        why: Subtract and add $400$; their difference is the bandwidth $800$ rad/s.
+        check:
+          type: value
+          expr: '(sqrt(400**2 + 20000**2) - 400)*(sqrt(400**2 + 20000**2) + 400)'
+          value: '4*10**8'
+    answer: '$\omega_1 \approx 19{,}604$ rad/s and $\omega_2 \approx 20{,}404$ rad/s.'
+    commonMistakes:
+      - >-
+        Taking $\omega_0 \pm \text{BW}$ instead of $\pm\text{BW}/2$.
+      - >-
+        Assuming the edges are exactly symmetric about $\omega_0$; they are symmetric on a log scale.
+    verify:
+      type: multi
+      parts:
+        - type: value
+          expr: 'sqrt(400**2 + 20000**2) - 400'
+          value: '19604.0'
+          tol: '0.05'
+        - type: value
+          expr: 'sqrt(400**2 + 20000**2) + 400'
+          value: '20404.0'
+          tol: '0.05'
+
+  - id: phasors.resonance-q.p05
+    difficulty: 2
+    statement: 'A parallel RLC has $R = 10\ \text{k}\Omega$, $L = 1$ mH and $C = 10$ nF. Find $f_0$, $Q$ and the bandwidth in hertz.'
+    hints:
+      - >-
+        Parallel: $Q = \omega_0 RC = R/(\omega_0 L)$.
+      - >-
+        $\text{BW} = 1/(RC)$ in rad/s.
+    steps:
+      - math: '\omega_0 = \frac{1}{\sqrt{10^{-11}}} = 316{,}228\ \text{rad/s},\quad f_0 = 50.33\ \text{kHz}'
+        why: Same resonance formula as the series circuit.
+        check:
+          type: value
+          expr: '1/(2*pi*sqrt(10**(-3)*10**(-8)))'
+          value: '50329'
+          tol: '0.5'
+      - math: 'Q = (316{,}228)(10^4)(10^{-8}) = 31.62'
+        why: In parallel, a large $R$ means high $Q$.
+        check:
+          type: value
+          expr: '10**4*sqrt(10**(-8)/10**(-3))'
+          value: '31.623'
+          tol: '0.0005'
+      - math: '\text{BW} = \frac{1}{RC} = 10^4\ \text{rad/s} = 1592\ \text{Hz}'
+        why: Check $f_0/Q = 50{,}329/31.62 = 1592$ Hz.
+        check:
+          type: value
+          expr: '1/(2*pi*10**4*10**(-8))'
+          value: '1591.5'
+          tol: '0.05'
+    answer: '$f_0 \approx 50.33$ kHz, $Q \approx 31.6$, $\text{BW} \approx 1.59$ kHz.'
+    commonMistakes:
+      - >-
+        Using the series formula $\omega_0 L/R$, which gives $0.0316$.
+      - >-
+        Giving the bandwidth in rad/s when hertz was asked.
+    verify:
+      type: value
+      expr: '1/(2*pi*sqrt(10**(-3)*10**(-8)))'
+      value: '50329'
+      tol: '0.5'
+
+  - id: phasors.resonance-q.p06
+    difficulty: 2
+    statement: 'An FM receiver front end uses an LC tank with $L = 0.1\ \mu\text{H}$. What capacitance tunes it to $100$ MHz?'
+    hints:
+      - >-
+        $C = 1/((2\pi f_0)^2 L)$.
+      - >-
+        $2\pi f_0 = 6.283\times 10^8$ rad/s.
+    steps:
+      - math: '(2\pi\cdot 10^8)^2 = 3.948\times 10^{17}\ \text{s}^{-2}'
+        why: Square the angular frequency.
+        check:
+          type: value
+          expr: '(2*pi*10**8)**2'
+          value: '3.9478e17'
+          tol: '1e13'
+      - math: 'C = \frac{1}{(3.948\times 10^{17})(10^{-7})} = 25.3\ \text{pF}'
+        why: Solve $\omega_0^2 = 1/(LC)$ for $C$.
+        check:
+          type: value
+          expr: '1/((2*pi*10**8)**2*10**(-7))'
+          value: '2.533e-11'
+          tol: '1e-14'
+    answer: '$C \approx 25.3$ pF.'
+    commonMistakes:
+      - >-
+        Using $f_0$ instead of $2\pi f_0$, which gives a value $4\pi^2$ times too large.
+      - >-
+        Forgetting that stray capacitance of a few pF matters at this size.
+    verify:
+      type: value
+      expr: '1/((2*pi*10**8)**2*10**(-7))'
+      value: '2.533e-11'
+      tol: '1e-14'
+
+  - id: phasors.resonance-q.p07
+    difficulty: 2
+    statement: 'A series RLC with $R = 5\ \Omega$, $L = 2$ mH and $C = 50$ nF is driven at resonance by $2$ V rms. Find $Q$ and the rms voltage across the capacitor. Is a $50$ V rated capacitor safe?'
+    hints:
+      - >-
+        $\omega_0 = 1/\sqrt{LC} = 10^5$ rad/s.
+      - >-
+        $V_C = Q V_{\text{s}}$ at resonance.
+    steps:
+      - math: '\omega_0 L = (10^5)(0.002) = 200\ \Omega,\quad Q = \frac{200}{5} = 40'
+        why: Series quality factor.
+        check:
+          type: value
+          expr: '(1/sqrt(Rational(2, 1000)*Rational(5, 10**8)))*Rational(2, 1000)/5'
+          value: '40'
+      - math: 'V_C = 40(2) = 80\ \text{V rms}\ (113\ \text{V peak})'
+        why: The current $2/5 = 0.4$ A flows through $X_C = 200\ \Omega$.
+        check:
+          type: value
+          expr: 'Rational(2, 5)*200'
+          value: '80'
+    answer: '$Q = 40$ and $V_C = 80$ V rms (about $113$ V peak). A $50$ V capacitor is not safe.'
+    commonMistakes:
+      - >-
+        Assuming no component can see more than the source voltage.
+      - >-
+        Comparing the rms value to a DC rating without converting to peak.
+    verify:
+      type: value
+      expr: '2*(1/sqrt(Rational(2, 1000)*Rational(5, 10**8)))*Rational(2, 1000)/5'
+      value: '80'
+
+  - id: phasors.resonance-q.p08
+    difficulty: 3
+    statement: 'An AM receiver needs a parallel tank at $1$ MHz with a bandwidth of $10$ kHz. With $L = 200\ \mu\text{H}$, find the required $Q$, the tuning capacitance, and the equivalent parallel resistance $R$.'
+    hints:
+      - >-
+        $Q = f_0/\text{BW}$.
+      - >-
+        Parallel: $Q = R/(\omega_0 L)$, so $R = Q\omega_0 L$.
+    steps:
+      - math: 'Q = \frac{10^6}{10^4} = 100'
+        why: Quality factor from the bandwidth.
+        expr: '10**6/Rational(10**4)'
+      - math: 'C = \frac{1}{(2\pi\cdot 10^6)^2(2\times 10^{-4})} = 126.7\ \text{pF}'
+        why: Tuning condition.
+        check:
+          type: value
+          expr: '1/((2*pi*10**6)**2*2*10**(-4))'
+          value: '1.2665e-10'
+          tol: '1e-13'
+      - math: 'R = 100(2\pi\cdot 10^6)(2\times 10^{-4}) = 125.7\ \text{k}\Omega'
+        why: '$\omega_0 L = 1257\ \Omega$; the parallel $R$ must be $Q$ times that.'
+        check:
+          type: value
+          expr: '100*2*pi*10**6*2*10**(-4)'
+          value: '125664'
+          tol: '1'
+    answer: '$Q = 100$, $C \approx 126.7$ pF, $R \approx 125.7\ \text{k}\Omega$.'
+    commonMistakes:
+      - >-
+        Using the series relation $R = \omega_0 L/Q$, which gives $12.6\ \Omega$.
+      - >-
+        Ignoring the antenna and amplifier loading, which lower the effective $R$ and the $Q$.
+    verify:
+      type: value
+      expr: '10**6/Rational(10**4)'
+      value: '100'
+
+  - id: phasors.resonance-q.p09
+    difficulty: 3
+    statement: 'A series tuned circuit ($R = 20\ \Omega$, $L = 25$ mH, $C = 0.1\ \mu\text{F}$, $\omega_0 = 20{,}000$ rad/s) receives an interfering signal at $21{,}000$ rad/s with the same amplitude as the wanted one. Find the interferer''s current relative to the wanted current, in dB.'
+    hints:
+      - >-
+        At $21{,}000$ rad/s, $X = \omega L - 1/(\omega C)$.
+      - >-
+        The relative current is $R/\lvert \mathbf{Z} \rvert$.
+    steps:
+      - math: 'X = 525 - 476.19 = 48.81\ \Omega'
+        why: The circuit is inductive above resonance.
+        check:
+          type: value
+          expr: '21000*Rational(25, 1000) - 1/(21000*Rational(1, 10**7))'
+          value: '48.810'
+          tol: '0.0005'
+      - math: '\lvert \mathbf{Z} \rvert = \sqrt{20^2 + 48.81^2} = 52.75\ \Omega'
+        why: Magnitude of the detuned impedance.
+        check:
+          type: value
+          expr: 'sqrt(400 + (21000*Rational(25, 1000) - 1/(21000*Rational(1, 10**7)))**2)'
+          value: '52.748'
+          tol: '0.0005'
+      - math: '\frac{I}{I_0} = \frac{20}{52.75} = 0.379 = -8.42\ \text{dB}'
+        why: The wanted signal at $\omega_0$ sees only $R$.
+        check:
+          type: value
+          expr: '20*log(20/sqrt(400 + (21000*Rational(25, 1000) - 1/(21000*Rational(1, 10**7)))**2), 10)'
+          value: '-8.42'
+          tol: '0.005'
+    answer: 'The interferer''s current is $0.379$ times the wanted current, about $-8.4$ dB.'
+    commonMistakes:
+      - >-
+        Using $\lvert X \rvert$ alone for $\lvert \mathbf{Z} \rvert$ and forgetting $R$.
+      - >-
+        Expecting strong rejection; $21{,}000$ rad/s is only $1.25$ bandwidths from the center.
+    verify:
+      type: value
+      expr: '20/sqrt(400 + (21000*Rational(25, 1000) - 1/(21000*Rational(1, 10**7)))**2)'
+      value: '0.3792'
+      tol: '0.00005'
+
+  - id: phasors.resonance-q.p10
+    difficulty: 3
+    statement: 'A $60$ Hz plant with variable-speed drives installs a series LC harmonic trap tuned to the 3rd harmonic ($180$ Hz) using $C = 100\ \mu\text{F}$. Find $L$. If the inductor has $0.5\ \Omega$ of winding resistance, what is the trap''s $Q$, and what impedance does it present at $180$ Hz?'
+    hints:
+      - >-
+        $L = 1/(\omega_0^2 C)$ with $\omega_0 = 2\pi(180)$.
+      - >-
+        At resonance the series trap looks like its resistance alone; $Q = \omega_0 L/R$.
+    steps:
+      - math: '\omega_0 = 1131.0\ \text{rad/s},\quad L = \frac{1}{(1131.0)^2(10^{-4})} = 7.818\ \text{mH}'
+        why: Tune the trap to $180$ Hz.
+        check:
+          type: value
+          expr: '1/((2*pi*180)**2*10**(-4))'
+          value: '0.0078180'
+          tol: '0.0000005'
+      - math: 'Q = \frac{(1131.0)(0.007818)}{0.5} = 17.68'
+        why: '$\omega_0 L = 1/(\omega_0 C) = 8.842\ \Omega$.'
+        check:
+          type: value
+          expr: '1/(2*pi*180*10**(-4)*Rational(1, 2))'
+          value: '17.684'
+          tol: '0.0005'
+      - math: '\mathbf{Z}(j\omega_0) = 0.5\ \Omega'
+        why: The reactances cancel, so the trap shunts the 3rd-harmonic current through a low impedance.
+    answer: '$L \approx 7.82$ mH, $Q \approx 17.7$, and $\mathbf{Z} = 0.5\ \Omega$ (purely resistive) at $180$ Hz.'
+    commonMistakes:
+      - >-
+        Tuning to $60$ Hz, which would short the fundamental.
+      - >-
+        Using $\omega_0 = 180$ rad/s instead of $2\pi(180)$.
+    verify:
+      type: value
+      expr: '1/((2*pi*180)**2*10**(-4))'
+      value: '0.0078180'
+      tol: '0.0000005'

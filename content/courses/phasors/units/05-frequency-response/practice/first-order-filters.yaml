@@ -1,0 +1,352 @@
+topic: phasors.first-order-filters
+problems:
+  - id: phasors.first-order-filters.p01
+    difficulty: 1
+    statement: 'An RC low-pass uses $R = 1\ \text{k}\Omega$ and $C = 0.1\ \mu\text{F}$. Find its cutoff frequency in rad/s and in hertz.'
+    hints:
+      - >-
+        $\omega_c = 1/(RC)$.
+      - >-
+        $f_c = \omega_c/(2\pi)$.
+    steps:
+      - math: '\omega_c = \frac{1}{(10^3)(10^{-7})} = 10^4\ \text{rad/s}'
+        why: The corner is the reciprocal of the time constant.
+        check:
+          type: value
+          expr: '1/(10**3*10**(-7))'
+          value: '10000'
+      - math: 'f_c = \frac{10^4}{2\pi} = 1591.5\ \text{Hz}'
+        why: Convert rad/s to hertz.
+        check:
+          type: value
+          expr: '10**4/(2*pi)'
+          value: '1591.5'
+          tol: '0.05'
+    answer: '$\omega_c = 10^4$ rad/s, $f_c \approx 1591.5$ Hz.'
+    commonMistakes:
+      - >-
+        Reporting $1/(RC)$ as hertz; it is in rad/s.
+      - >-
+        Using $C = 0.1$ F instead of $10^{-7}$ F.
+    verify:
+      type: value
+      expr: '1/(2*pi*10**3*10**(-7))'
+      value: '1591.5'
+      tol: '0.05'
+
+  - id: phasors.first-order-filters.p02
+    difficulty: 1
+    statement: 'Convert the voltage gains $\lvert H \rvert = 0.1$ and $\lvert H \rvert = 1/\sqrt 2$ to decibels.'
+    hints:
+      - >-
+        $G_{\text{dB}} = 20\log_{10}\lvert H \rvert$.
+      - >-
+        $\log_{10}(1/\sqrt 2) = -\tfrac12\log_{10}2$.
+    steps:
+      - math: '20\log_{10}0.1 = -20\ \text{dB}'
+        why: One decade of voltage ratio is $20$ dB.
+        check:
+          type: value
+          expr: '20*log(Rational(1, 10), 10)'
+          value: '-20'
+      - math: '20\log_{10}\tfrac{1}{\sqrt 2} = -10\log_{10}2 = -3.01\ \text{dB}'
+        why: The half-power point.
+        check:
+          type: value
+          expr: '20*log(1/sqrt(2), 10)'
+          value: '-3.0103'
+          tol: '0.0001'
+    answer: '$-20$ dB and $-3.01$ dB.'
+    commonMistakes:
+      - >-
+        Using $10\log_{10}$ on a voltage ratio, which gives $-10$ dB and $-1.5$ dB.
+      - >-
+        Dropping the minus sign; gains below one are negative in dB.
+    verify:
+      type: multi
+      parts:
+        - type: value
+          expr: '20*log(Rational(1, 10), 10)'
+          value: '-20'
+        - type: value
+          expr: '20*log(1/sqrt(2), 10)'
+          value: '-3.0103'
+          tol: '0.0001'
+
+  - id: phasors.first-order-filters.p03
+    difficulty: 1
+    statement: 'A series $L = 10$ mH feeds a $50\ \Omega$ resistor, with the output across the resistor. Is this a low-pass or a high-pass? Find $\omega_c$ and $f_c$.'
+    hints:
+      - >-
+        At high frequency the inductor's impedance is large.
+      - >-
+        For an RL filter, $\omega_c = R/L$.
+    steps:
+      - math: 'H = \frac{R}{R + j\omega L} = \frac{1}{1 + j\omega L/R}'
+        why: The inductor blocks high frequencies, so this is a low-pass.
+        check:
+          type: value
+          expr: '50/(50 + I*5000*Rational(1, 100))'
+          value: '(1 - I)/2'
+      - math: '\omega_c = \frac{50}{0.01} = 5000\ \text{rad/s},\quad f_c = 795.8\ \text{Hz}'
+        why: The corner of an RL filter.
+        check:
+          type: value
+          expr: '5000/(2*pi)'
+          value: '795.77'
+          tol: '0.005'
+    answer: 'Low-pass; $\omega_c = 5000$ rad/s, $f_c \approx 795.8$ Hz.'
+    commonMistakes:
+      - >-
+        Using $L/R$ as the corner; that is the time constant, the reciprocal of $\omega_c$.
+      - >-
+        Calling it high-pass because the output is across $R$ (true only for RC).
+    verify:
+      type: value
+      expr: '50/(2*pi*Rational(1, 100))'
+      value: '795.77'
+      tol: '0.005'
+
+  - id: phasors.first-order-filters.p04
+    difficulty: 2
+    statement: 'A first-order low-pass has corner $f_c$. Find $\lvert H \rvert$, the gain in dB, and the phase at $f = 2f_c$.'
+    hints:
+      - >-
+        $H = 1/(1 + j2)$.
+      - >-
+        Phase $= -\arctan 2$.
+    steps:
+      - math: '\lvert H \rvert = \frac{1}{\sqrt{1 + 4}} = 0.4472'
+        why: Magnitude of the low-pass at twice the corner.
+        expr: '1/sqrt(5)'
+      - math: '20\log_{10}0.4472 = -6.99\ \text{dB},\quad \angle H = -63.43^\circ'
+        why: About $-7$ dB one octave above the corner.
+        check:
+          type: value
+          expr: '20*log(1/sqrt(5), 10)'
+          value: '-6.99'
+          tol: '0.005'
+    answer: '$\lvert H \rvert = 0.4472$ ($-6.99$ dB), phase $-63.43^\circ$.'
+    commonMistakes:
+      - >-
+        Expecting $-6$ dB exactly from the asymptote; the true curve is about $1$ dB lower near the corner.
+      - >-
+        Giving a phase of $-90^\circ$; that is only approached far above the corner.
+    verify:
+      type: multi
+      parts:
+        - type: value
+          expr: '1/sqrt(5)'
+          value: '0.4472'
+          tol: '0.00005'
+        - type: value
+          expr: 'arg(1/(1 + 2*I))*180/pi'
+          value: '-63.43'
+          tol: '0.005'
+
+  - id: phasors.first-order-filters.p05
+    difficulty: 2
+    statement: 'An audio power amplifier has a $10\ \text{k}\Omega$ input resistance. Choose the series coupling capacitor so that the high-pass corner is $20$ Hz.'
+    hints:
+      - >-
+        The capacitor and the input resistance form an RC high-pass.
+      - >-
+        $C = 1/(2\pi f_c R)$.
+    steps:
+      - math: 'C = \frac{1}{2\pi(20)(10^4)}'
+        why: Solve $f_c = 1/(2\pi RC)$ for $C$.
+        check:
+          type: value
+          expr: '1/(2*pi*20*10**4)'
+          value: '7.958e-7'
+          tol: '1e-10'
+      - math: 'C = 0.796\ \mu\text{F}\ (\text{use } 1\ \mu\text{F for margin})'
+        why: A larger standard value moves the corner lower, below the audio band.
+        check:
+          type: value
+          expr: '1/(2*pi*10**4*10**(-6))'
+          value: '15.92'
+          tol: '0.005'
+    answer: '$C \approx 0.796\ \mu$F; a $1\ \mu$F part gives $f_c \approx 15.9$ Hz.'
+    commonMistakes:
+      - >-
+        Rounding down to $0.68\ \mu$F, which raises the corner into the audible bass.
+      - >-
+        Forgetting the $2\pi$ and getting $5\ \mu$F.
+    verify:
+      type: value
+      expr: '1/(2*pi*20*10**4)'
+      value: '7.958e-7'
+      tol: '1e-10'
+
+  - id: phasors.first-order-filters.p06
+    difficulty: 2
+    statement: 'An RC low-pass has $RC = 1$ ms. At what angular frequency is the phase shift $-30^\circ$, and what is the gain there?'
+    hints:
+      - >-
+        $-\arctan(\omega RC) = -30^\circ$.
+      - >-
+        $\lvert H \rvert = \cos\phi$ for this filter, since $\tan\phi = \omega RC$.
+    steps:
+      - math: '\omega = \frac{\tan 30^\circ}{RC} = 577.4\ \text{rad/s}'
+        why: Solve the phase equation.
+        check:
+          type: value
+          expr: 'tan(pi/6)/Rational(1, 1000)'
+          value: '577.35'
+          tol: '0.005'
+      - math: '\lvert H \rvert = \frac{1}{\sqrt{1 + 1/3}} = 0.866'
+        why: Equal to $\cos 30^\circ$.
+        check:
+          type: value
+          expr: '1/sqrt(1 + Rational(1, 3))'
+          value: '0.86603'
+          tol: '0.00001'
+    answer: '$\omega \approx 577.4$ rad/s ($91.9$ Hz), $\lvert H \rvert = 0.866$ ($-1.25$ dB).'
+    commonMistakes:
+      - >-
+        Leaving the calculator in radians and taking $\tan 30$.
+      - >-
+        Assuming the phase is proportional to frequency; it follows an arctangent.
+    verify:
+      type: value
+      expr: 'tan(pi/6)*1000'
+      value: '577.35'
+      tol: '0.005'
+
+  - id: phasors.first-order-filters.p07
+    difficulty: 2
+    statement: 'A tweeter (treated as $8\ \Omega$) is fed through a series $4.7\ \mu\text{F}$ capacitor. Find the crossover frequency and the tweeter''s gain in dB at $1$ kHz.'
+    hints:
+      - >-
+        RC high-pass: $f_c = 1/(2\pi RC)$.
+      - >-
+        $\lvert H \rvert = x/\sqrt{1 + x^2}$ with $x = f/f_c$.
+    steps:
+      - math: 'f_c = \frac{1}{2\pi(8)(4.7\times 10^{-6})} = 4233\ \text{Hz}'
+        why: The corner of the high-pass.
+        check:
+          type: value
+          expr: '1/(2*pi*8*47*10**(-7))'
+          value: '4232.8'
+          tol: '0.05'
+      - math: 'x = 0.2362,\quad \lvert H \rvert = 0.2299 = -12.77\ \text{dB}'
+        why: One decade below the corner would be $-20$ dB; $1$ kHz is about a quarter of $f_c$.
+        check:
+          type: value
+          expr: '20*log(2*pi*1000*8*47*10**(-7)/sqrt(1 + (2*pi*1000*8*47*10**(-7))**2), 10)'
+          value: '-12.77'
+          tol: '0.005'
+    answer: '$f_c \approx 4.23$ kHz; the tweeter is down about $12.8$ dB at $1$ kHz.'
+    commonMistakes:
+      - >-
+        Using the low-pass formula for the gain.
+      - >-
+        Forgetting that a real tweeter impedance varies with frequency; the $8\ \Omega$ model is an approximation.
+    verify:
+      type: value
+      expr: '1/(2*pi*8*47*10**(-7))'
+      value: '4232.8'
+      tol: '0.05'
+
+  - id: phasors.first-order-filters.p08
+    difficulty: 3
+    statement: 'A vibration sensor is sampled at $1$ kHz, so content at the Nyquist frequency $500$ Hz must be attenuated by at least $20$ dB. Using an RC low-pass with $C = 1\ \mu\text{F}$, find the highest allowed corner $f_c$ and the matching $R$.'
+    hints:
+      - >-
+        $-20$ dB means $\lvert H \rvert = 0.1$, so $1 + (500/f_c)^2 = 100$.
+      - >-
+        Then $R = 1/(2\pi f_c C)$.
+    steps:
+      - math: '\frac{500}{f_c} = \sqrt{99} \Rightarrow f_c = 50.25\ \text{Hz}'
+        why: Set the gain at $500$ Hz to exactly $0.1$.
+        check:
+          type: value
+          expr: '500/sqrt(99)'
+          value: '50.252'
+          tol: '0.0005'
+      - math: 'R = \frac{1}{2\pi(50.25)(10^{-6})} = 3167\ \Omega'
+        why: Solve the corner formula for $R$; a larger standard $R$ only adds margin.
+        check:
+          type: value
+          expr: 'sqrt(99)/(2*pi*500*10**(-6))'
+          value: '3167.1'
+          tol: '0.05'
+    answer: '$f_c \le 50.25$ Hz, so $R \ge 3.17\ \text{k}\Omega$ (e.g. $3.3\ \text{k}\Omega$).'
+    commonMistakes:
+      - >-
+        Setting $f_c = 500$ Hz, which gives only $3$ dB of attenuation at Nyquist.
+      - >-
+        Using $500/f_c = 10$, which ignores the $1$ under the square root (a small error here, but wrong in general).
+    verify:
+      type: value
+      expr: '500/sqrt(99)'
+      value: '50.252'
+      tol: '0.0005'
+
+  - id: phasors.first-order-filters.p09
+    difficulty: 3
+    statement: 'An RC low-pass with $R = 1\ \text{k}\Omega$ and $C = 1\ \mu\text{F}$ drives a $1\ \text{k}\Omega$ load connected across $C$. Find the loaded transfer function, its DC gain and its corner frequency.'
+    hints:
+      - >-
+        Thevenin the source and $R$ as seen by $C$ and $R_L$, or combine $C \parallel R_L$ first.
+      - >-
+        The result is $H = \dfrac{R_L/(R + R_L)}{1 + j\omega (R \parallel R_L) C}$.
+    steps:
+      - math: 'H(0) = \frac{R_L}{R + R_L} = 0.5'
+        why: At DC the capacitor is open and the two resistors divide.
+        check:
+          type: value
+          expr: '1000/Rational(2000)'
+          value: '0.5'
+      - math: '\omega_c = \frac{1}{(R \parallel R_L)C} = \frac{1}{(500)(10^{-6})} = 2000\ \text{rad/s}'
+        why: The capacitor sees the Thevenin resistance $R \parallel R_L$.
+        check:
+          type: value
+          expr: '1/((1000*1000/Rational(2000))*10**(-6))'
+          value: '2000'
+    answer: '$H = \dfrac{0.5}{1 + j\omega/2000}$: DC gain $0.5$ ($-6.02$ dB), $\omega_c = 2000$ rad/s ($318.3$ Hz), double the unloaded $1000$ rad/s.'
+    commonMistakes:
+      - >-
+        Keeping $\omega_c = 1/(RC)$; the load lowers the resistance the capacitor sees.
+      - >-
+        Defining the corner as where the gain is $1/\sqrt 2$ in absolute terms; it is $3$ dB below the DC gain.
+    verify:
+      type: value
+      expr: '(1000/Rational(2000))/(1 + I*2000*(500)*10**(-6))'
+      value: '(1 - I)/4'
+
+  - id: phasors.first-order-filters.p10
+    difficulty: 3
+    statement: 'A data logger input has two identical RC low-pass stages, each with $f_c = 1$ kHz, separated by a unity-gain buffer so they do not load each other. Find the overall $-3$ dB frequency.'
+    hints:
+      - >-
+        The overall gain is the product: $\lvert H \rvert^2 = 1/(1 + x^2)^2$ with $x = f/f_c$.
+      - >-
+        Set $\lvert H \rvert^2 = 1/2$: $(1 + x^2)^2 = 2$.
+    steps:
+      - math: '1 + x^2 = \sqrt 2 \Rightarrow x = \sqrt{\sqrt 2 - 1} = 0.6436'
+        why: Take the positive root.
+        check:
+          type: value
+          expr: 'sqrt(sqrt(2) - 1)'
+          value: '0.64359'
+          tol: '0.00001'
+      - math: 'f_{-3\,\text{dB}} = 0.6436(1000) = 643.6\ \text{Hz}'
+        why: Each stage is already $1.5$ dB down there, so together they are $3$ dB down.
+        check:
+          type: value
+          expr: '20*log(1/(1 + (sqrt(sqrt(2) - 1))**2), 10)'
+          value: '-3.0103'
+          tol: '0.0001'
+    answer: 'About $643.6$ Hz, lower than either stage''s $1$ kHz corner.'
+    commonMistakes:
+      - >-
+        Assuming the cascade still has its $-3$ dB point at $1$ kHz; there the gain is $-6$ dB.
+      - >-
+        Leaving out the buffer in the model; without it the second stage loads the first.
+    verify:
+      type: value
+      expr: '1000*sqrt(sqrt(2) - 1)'
+      value: '643.59'
+      tol: '0.005'

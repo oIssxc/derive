@@ -1,8 +1,128 @@
 ---
 id: phasors.first-order-filters
 title: First-order filters
-status: planned
+status: ready
 prerequisites:
   - phasors.transfer-functions
 estMinutes: 30
+description: Build low-pass and high-pass filters from one resistor and one capacitor or inductor, find the cutoff frequency where the gain is down 3 dB, and track the phase shift across the band.
+summary:
+  - label: Low-pass and high-pass
+    tex: 'H_{\text{LP}} = \frac{1}{1 + j\omega/\omega_c},\qquad H_{\text{HP}} = \frac{j\omega/\omega_c}{1 + j\omega/\omega_c}'
+  - label: Cutoff (corner) frequency
+    tex: '\omega_c = \frac{1}{RC}\ \text{or}\ \frac{R}{L},\qquad f_c = \frac{\omega_c}{2\pi}'
+  - label: Gain in decibels
+    tex: 'G_{\text{dB}} = 20\log_{10}\lvert H \rvert,\qquad \lvert H(j\omega_c) \rvert = \tfrac{1}{\sqrt 2} \approx -3\ \text{dB}'
+  - label: Phase at the corner
+    tex: '\angle H_{\text{LP}}(j\omega_c) = -45^\circ,\qquad \angle H_{\text{HP}}(j\omega_c) = +45^\circ'
 ---
+
+## Two parts, two behaviors
+
+A capacitor's impedance $1/(j\omega C)$ is huge at low frequency and tiny at high frequency. An inductor's $j\omega L$ does the opposite. Put either one in a voltage divider with a resistor and the divider ratio changes with frequency. That is a filter.
+
+Look at which element the output is across:
+
+- **RC low-pass**: output across $C$. At low $\omega$ the capacitor is nearly open, so all of the input appears across it. At high $\omega$ it is nearly a short, so the output dies.
+- **RC high-pass**: output across $R$. Swap the roles: DC is blocked by the capacitor, high frequencies pass.
+- **RL low-pass**: series $L$, output across $R$. The inductor chokes high frequencies.
+- **RL high-pass**: output across $L$.
+
+All four reduce to one of two standard forms with a single parameter, the corner frequency $\omega_c$.
+
+<Definition term="First-order low-pass and high-pass">
+$$
+H_{\text{LP}}(j\omega) = \frac{1}{1 + j\omega/\omega_c}, \qquad H_{\text{HP}}(j\omega) = \frac{j\omega/\omega_c}{1 + j\omega/\omega_c},
+$$
+
+with $\omega_c = 1/(RC)$ for RC filters and $\omega_c = R/L$ for RL filters. The cutoff frequency in hertz is $f_c = \omega_c/(2\pi)$. Each has one pole, at $s = -\omega_c$; the high-pass also has a zero at $s = 0$.
+</Definition>
+
+Note that $1/\omega_c$ is just the time constant $\tau$ from transient analysis. A circuit that responds quickly (small $\tau$) passes a wide band.
+
+## Gain, decibels and the 3 dB point
+
+Engineers measure gain in decibels: $G_{\text{dB}} = 20\log_{10}\lvert H \rvert$. A gain of $1$ is $0$ dB, $0.1$ is $-20$ dB, and $1/\sqrt 2$ is $-3.01$ dB. Since power goes as voltage squared, $-3$ dB is where the output power is half of its passband value. So the cutoff is also called the **half-power** or **$-3$ dB frequency**.
+
+For the low-pass,
+
+$$
+\lvert H_{\text{LP}} \rvert = \frac{1}{\sqrt{1 + (\omega/\omega_c)^2}}, \qquad \angle H_{\text{LP}} = -\arctan\frac{\omega}{\omega_c}.
+$$
+
+<Theorem name="Landmarks of a first-order filter">
+- At $\omega = \omega_c$: $\lvert H \rvert = 1/\sqrt 2$ ($-3$ dB) and the phase is $-45^\circ$ (low-pass) or $+45^\circ$ (high-pass).
+- Far into the stopband the gain falls by a factor of $10$ for every factor of $10$ in frequency: $-20$ dB per decade.
+- The phase moves from $0^\circ$ to $-90^\circ$ (low-pass) or from $+90^\circ$ to $0^\circ$ (high-pass), with most of the change between $0.1\omega_c$ and $10\omega_c$.
+</Theorem>
+
+<BodeExplorer kind="lp1" wc={1000} />
+
+Move the corner and watch the whole curve slide along the log-frequency axis without changing shape. Every first-order low-pass is the same curve, relabeled.
+
+<KeyIdea>A first-order filter is a frequency-dependent voltage divider. One number, $\omega_c = 1/\tau$, sets where it turns: the gain is down $3$ dB and the phase is $\mp 45^\circ$ there, and it rolls off at $20$ dB per decade beyond.</KeyIdea>
+
+<Callout kind="tip" title="Habits for first-order filters">
+- Decide low-pass or high-pass by asking what the reactive element does at DC and at very high frequency.
+- Keep hertz and rad/s apart: $\omega_c = 1/(RC)$ is in rad/s, and $f_c = 1/(2\pi RC)$ is in hertz.
+- A load across the output changes the filter. Recompute with the load in parallel, or buffer the output.
+- Use $20\log_{10}$ for voltage ratios and $10\log_{10}$ for power ratios; both give $-3$ dB at the corner.
+</Callout>
+
+## Worked examples
+
+<WorkedExample title="Designing an RC low-pass">
+Design an RC low-pass with $f_c = 1$ kHz using $C = 10$ nF. What are the gain and phase at $f = 2$ kHz?
+
+<Solution>
+From $f_c = 1/(2\pi RC)$,
+
+$$
+R = \frac{1}{2\pi f_c C} = \frac{1}{2\pi(1000)(10^{-8})} = 15.92\ \text{k}\Omega.
+$$
+
+A standard $16\ \text{k}\Omega$ resistor gives $f_c = 995$ Hz. At $f = 2$ kHz, $f/f_c = 2$, so $\lvert H \rvert = 1/\sqrt 5 = 0.447$ ($-6.99$ dB) and the phase is $-\arctan 2 = -63.43^\circ$.
+</Solution>
+</WorkedExample>
+
+<WorkedExample title="A tweeter crossover capacitor">
+A first-order crossover protects an $8\ \Omega$ tweeter with a series capacitor (a high-pass, treating the tweeter as a resistor). Choose $C$ for $f_c = 3$ kHz, and find the tweeter's gain at $1$ kHz.
+
+<Solution>
+For the RC high-pass, $C = 1/(2\pi f_c R) = 1/(2\pi \cdot 3000 \cdot 8) = 6.63\ \mu\text{F}$.
+
+At $1$ kHz, $f/f_c = 1/3$:
+
+$$
+\lvert H \rvert = \frac{1/3}{\sqrt{1 + 1/9}} = 0.316 = -10.0\ \text{dB}, \qquad \angle H = 90^\circ - \arctan\tfrac13 = 71.57^\circ.
+$$
+
+The tweeter still gets a third of the $1$ kHz voltage, which is why first-order crossovers are gentle and designers often move to steeper ones.
+</Solution>
+</WorkedExample>
+
+<WorkedExample title="An RL high-pass">
+A series $R = 1\ \text{k}\Omega$ and $L = 10$ mH has its output across $L$. Find $\omega_c$, $f_c$, and $H$ at $\omega = 2\times 10^5$ rad/s.
+
+<Solution>
+$H = j\omega L/(R + j\omega L) = (j\omega/\omega_c)/(1 + j\omega/\omega_c)$ with $\omega_c = R/L = 10^5$ rad/s, so $f_c = 15.92$ kHz. At $\omega = 2\omega_c$,
+
+$$
+H = \frac{j2}{1 + j2} = 0.894\angle 26.57^\circ.
+$$
+
+That is $-0.97$ dB: twice the corner frequency is already well into the passband.
+</Solution>
+</WorkedExample>
+
+<Callout kind="ee" title="Where first-order filters are used">
+- **Coupling and decoupling.** A series capacitor into an amplifier input forms a high-pass that blocks DC bias; a bypass capacitor across a supply forms a low-pass that shunts noise.
+- **Anti-alias filters.** An RC low-pass before an ADC limits content above half the sample rate, often as the first stage of a steeper filter.
+- **Loudspeaker crossovers.** A single capacitor to the tweeter and a single inductor to the woofer make the simplest two-way crossover.
+</Callout>
+
+## Further reading
+
+- OpenStax, [*University Physics Vol. 2*, §15.2 Simple AC Circuits](https://openstax.org/books/university-physics-volume-2/pages/15-2-simple-ac-circuits): capacitive and inductive reactance versus frequency.
+- [MIT OCW 6.002 Circuits and Electronics](https://ocw.mit.edu/courses/6-002-circuits-and-electronics-spring-2007/): the frequency-response lectures treat RC filters and the $-3$ dB point.
+- OpenStax, [*University Physics Vol. 2*, §15.3 RLC Series Circuits with AC](https://openstax.org/books/university-physics-volume-2/pages/15-3-rlc-series-circuits-with-ac): impedance and phase angle of series circuits.

@@ -1,0 +1,379 @@
+topic: phasors.transfer-functions
+problems:
+  - id: phasors.transfer-functions.p01
+    difficulty: 1
+    statement: 'At some frequency a circuit has input phasor $\mathbf{V}_{\text{in}} = 5\angle 0^\circ$ V and output phasor $\mathbf{V}_{\text{out}} = 2\angle{-30^\circ}$ V. Find $H(j\omega)$ at that frequency.'
+    hints:
+      - >-
+        $H = \mathbf{V}_{\text{out}}/\mathbf{V}_{\text{in}}$.
+      - >-
+        Divide magnitudes and subtract angles.
+    steps:
+      - math: '\lvert H \rvert = \frac{2}{5} = 0.4'
+        why: The gain is the ratio of the magnitudes.
+        check:
+          type: value
+          expr: 'Rational(2, 5)'
+          value: '0.4'
+      - math: '\angle H = -30^\circ - 0^\circ = -30^\circ'
+        why: The phase shift is the output angle minus the input angle.
+        check:
+          type: value
+          expr: 'arg(2*exp(-I*pi/6)/5)*180/pi'
+          value: '-30'
+          tol: '0.001'
+    answer: '$H(j\omega) = 0.4\angle{-30^\circ}$.'
+    commonMistakes:
+      - >-
+        Dividing input by output and getting $2.5\angle 30^\circ$.
+      - >-
+        Adding the angles instead of subtracting them.
+    verify:
+      type: value
+      expr: '2*exp(-I*pi/6)/5'
+      value: '0.4*cos(pi/6) - 0.4*sin(pi/6)*I'
+
+  - id: phasors.transfer-functions.p02
+    difficulty: 1
+    statement: 'Evaluate $H(j\omega) = \dfrac{1}{1 + j\omega/100}$ at $\omega = 100$ rad/s and at $\omega = 0$.'
+    hints:
+      - >-
+        At $\omega = 100$ the denominator is $1 + j$.
+      - >-
+        $1 + j = \sqrt 2\angle 45^\circ$.
+    steps:
+      - math: 'H(j100) = \frac{1}{1 + j} = \frac{1}{\sqrt 2}\angle{-45^\circ} = 0.7071\angle{-45^\circ}'
+        why: Invert the magnitude and negate the angle of the denominator.
+        check:
+          type: value
+          expr: 'Abs(1/(1 + I))'
+          value: '0.70711'
+          tol: '0.00001'
+      - math: 'H(j0) = 1\angle 0^\circ'
+        why: At DC the imaginary term vanishes.
+        check:
+          type: value
+          expr: '1/(1 + I*0/100)'
+          value: '1'
+    answer: '$H(j100) = 0.7071\angle{-45^\circ}$ and $H(j0) = 1$.'
+    commonMistakes:
+      - >-
+        Writing $1/(1 + j) = 1 - j$; the correct value is $(1 - j)/2$.
+      - >-
+        Using a positive angle; a denominator angle becomes negative in the ratio.
+    verify:
+      type: multi
+      parts:
+        - type: value
+          expr: '1/(1 + I)'
+          value: '(1 - I)/2'
+        - type: value
+          expr: '1/(1 + I*0/100)'
+          value: '1'
+
+  - id: phasors.transfer-functions.p03
+    difficulty: 1
+    statement: 'A network has $H(j200) = 2\angle 60^\circ$. The input is $v_{\text{in}} = 3\cos(200t + 10^\circ)$ V. Find $v_{\text{out}}(t)$.'
+    hints:
+      - >-
+        Output phasor $= H \cdot$ input phasor.
+      - >-
+        Multiply magnitudes, add angles; the frequency stays $200$ rad/s.
+    steps:
+      - math: '\mathbf{V}_{\text{out}} = (2\angle 60^\circ)(3\angle 10^\circ) = 6\angle 70^\circ\ \text{V}'
+        why: Phasor multiplication.
+        check:
+          type: value
+          expr: '2*exp(I*pi/3)*3*exp(I*pi/18)'
+          value: '6*exp(I*7*pi/18)'
+      - math: 'v_{\text{out}}(t) = 6\cos(200t + 70^\circ)\ \text{V}'
+        why: Return to the time domain at the same frequency.
+        check:
+          type: equal
+          lhs: 're(6*exp(I*7*pi/18)*exp(I*200*t))'
+          rhs: '6*cos(200*t + 7*pi/18)'
+          vars: [t]
+          domain: [0, 1]
+    answer: '$v_{\text{out}}(t) = 6\cos(200t + 70^\circ)$ V.'
+    commonMistakes:
+      - >-
+        Changing the frequency; a linear circuit never creates new frequencies.
+      - >-
+        Multiplying the angles or adding the magnitudes.
+    verify:
+      type: value
+      expr: '2*exp(I*pi/3)*3*exp(I*pi/18)'
+      value: '6*exp(I*7*pi/18)'
+
+  - id: phasors.transfer-functions.p04
+    difficulty: 2
+    statement: 'A series $C = 0.5\ \mu\text{F}$ and $R = 2\ \text{k}\Omega$ is driven by $v_{\text{in}}$, with the output taken across $R$. Find $H(j\omega)$ in general and evaluate it at $\omega = 1000$ rad/s.'
+    hints:
+      - >-
+        Voltage divider: $H = R/(R + 1/(j\omega C))$.
+      - >-
+        Multiply top and bottom by $j\omega C$ to get $j\omega RC/(1 + j\omega RC)$.
+    steps:
+      - math: 'H(j\omega) = \frac{j\omega RC}{1 + j\omega RC},\quad RC = 10^{-3}\ \text{s}'
+        why: Divider with the output across the resistor.
+        check:
+          type: value
+          expr: '2000*Rational(5, 10**7)'
+          value: '0.001'
+      - math: 'H(j1000) = \frac{j}{1 + j} = 0.7071\angle 45^\circ'
+        why: The numerator contributes $+90^\circ$, the denominator $-45^\circ$.
+        check:
+          type: value
+          expr: 'arg(I/(1 + I))*180/pi'
+          value: '45'
+          tol: '0.001'
+    answer: '$H(j\omega) = j\omega RC/(1 + j\omega RC)$; $H(j1000) = 0.7071\angle 45^\circ$.'
+    commonMistakes:
+      - >-
+        Using the low-pass form $1/(1 + j\omega RC)$; with the output across $R$ the circuit is a high-pass.
+      - >-
+        Giving the angle as $-45^\circ$; the output across $R$ leads the input.
+    verify:
+      type: value
+      expr: 'I*1000*2000*Rational(5, 10**7)/(1 + I*1000*2000*Rational(5, 10**7))'
+      value: '(1 + I)/2'
+
+  - id: phasors.transfer-functions.p05
+    difficulty: 2
+    statement: 'Find the poles and zeros of $H(s) = \dfrac{s + 10}{s^2 + 4s + 13}$. Will the response have a resonant tendency?'
+    hints:
+      - >-
+        The zero is where the numerator vanishes.
+      - >-
+        Use the quadratic formula on $s^2 + 4s + 13$.
+    steps:
+      - math: 'z_1 = -10'
+        why: Root of the numerator.
+        check:
+          type: value
+          expr: '-10 + 10'
+          value: '0'
+      - math: 's = \frac{-4 \pm \sqrt{16 - 52}}{2} = -2 \pm j3'
+        why: The discriminant is negative, so the poles are a complex pair.
+        check:
+          type: value
+          expr: '(-2 + 3*I)**2 + 4*(-2 + 3*I) + 13'
+          value: '0'
+    answer: 'Zero at $s = -10$; poles at $s = -2 \pm j3$. The complex pair lies fairly close to the $j\omega$ axis (real part $-2$, imaginary part $\pm 3$), so $\lvert H \rvert$ shows a mild peak near $\omega \approx 3$ rad/s.'
+    commonMistakes:
+      - >-
+        Taking the roots of the denominator as zeros; zeros come from the numerator.
+      - >-
+        Getting $-2 \pm j6$ by forgetting to divide $\sqrt{-36}$ by $2$.
+    verify:
+      type: multi
+      parts:
+        - type: value
+          expr: '(-2 + 3*I)**2 + 4*(-2 + 3*I) + 13'
+          value: '0'
+        - type: value
+          expr: '(-2 - 3*I)**2 + 4*(-2 - 3*I) + 13'
+          value: '0'
+
+  - id: phasors.transfer-functions.p06
+    difficulty: 2
+    statement: 'A strain-gauge amplifier feeds an RC anti-alias filter with $R = 10\ \text{k}\Omega$ and $C = 10$ nF (output across $C$). A $2$ mV (peak) switching-noise component at $50$ kHz rides on the signal. Find the noise amplitude at the filter output.'
+    hints:
+      - >-
+        Convert to rad/s: $\omega = 2\pi(50{,}000)$.
+      - >-
+        $\lvert H \rvert = 1/\sqrt{1 + (\omega RC)^2}$ with $RC = 10^{-4}$ s.
+    steps:
+      - math: '\omega RC = 2\pi(5\times 10^4)(10^{-4}) = 31.42'
+        why: The normalized frequency sets the gain.
+        check:
+          type: value
+          expr: '2*pi*5*10**4*10**(-4)'
+          value: '31.416'
+          tol: '0.001'
+      - math: '\lvert H \rvert = \frac{1}{\sqrt{1 + 31.42^2}} = 0.0318'
+        why: Magnitude of the low-pass transfer function.
+        check:
+          type: value
+          expr: '1/sqrt(1 + (10*pi)**2)'
+          value: '0.0318'
+          tol: '0.00005'
+      - math: '2\ \text{mV} \times 0.0318 = 0.0636\ \text{mV}'
+        why: The output amplitude is the gain times the input amplitude.
+        check:
+          type: value
+          expr: '2/sqrt(1 + (10*pi)**2)'
+          value: '0.0636'
+          tol: '0.0001'
+    answer: 'About $0.064$ mV peak ($63.6\ \mu$V), a reduction by a factor of about $31$.'
+    commonMistakes:
+      - >-
+        Using $f = 50{,}000$ directly in $\omega RC$, which underestimates the attenuation by $2\pi$.
+      - >-
+        Forgetting the square root and squaring only one term.
+    verify:
+      type: value
+      expr: '2/sqrt(1 + (2*pi*5*10**4*10**(-4))**2)'
+      value: '0.0636'
+      tol: '0.0001'
+
+  - id: phasors.transfer-functions.p07
+    difficulty: 2
+    statement: 'A series $R = 100\ \Omega$ and $L = 50$ mH is driven by $\mathbf{V}_{\text{in}} = 10\angle 0^\circ$ V at $\omega = 4000$ rad/s. The output is taken across $R$. Find $H(j4000)$ and $\mathbf{V}_{\text{out}}$.'
+    hints:
+      - >-
+        $H = R/(R + j\omega L)$.
+      - >-
+        $\omega L = 4000(0.05) = 200\ \Omega$.
+    steps:
+      - math: 'H(j4000) = \frac{100}{100 + j200} = 0.4472\angle{-63.43^\circ}'
+        why: Divider with the output across $R$; this is an RL low-pass.
+        check:
+          type: value
+          expr: 'Abs(100/(100 + 200*I))'
+          value: '0.44721'
+          tol: '0.00001'
+      - math: '\mathbf{V}_{\text{out}} = 10 \times 0.4472\angle{-63.43^\circ} = 4.472\angle{-63.43^\circ}\ \text{V}'
+        why: Multiply the input phasor by $H$.
+        check:
+          type: value
+          expr: 'arg(1000/(100 + 200*I))*180/pi'
+          value: '-63.43'
+          tol: '0.005'
+    answer: '$H(j4000) = 0.4472\angle{-63.43^\circ}$; $\mathbf{V}_{\text{out}} = 4.472\angle{-63.43^\circ}$ V.'
+    commonMistakes:
+      - >-
+        Taking the output across $L$, which gives $j\omega L/(R + j\omega L)$ instead.
+      - >-
+        Using $L = 50$ instead of $0.05$ H.
+    verify:
+      type: value
+      expr: '10*100/(100 + 4000*Rational(5, 100)*I)'
+      value: '2 - 4*I'
+
+  - id: phasors.transfer-functions.p08
+    difficulty: 3
+    statement: 'A test signal $v_{\text{in}} = \cos(2\pi\cdot 100\,t) + \cos(2\pi\cdot 10{,}000\,t)$ V drives an audio low-pass $H(j\omega) = 1/(1 + j f/f_c)$ with $f_c = 1$ kHz ($f$ in hertz). Find the output amplitude and phase for each tone.'
+    hints:
+      - >-
+        Treat each tone separately (superposition).
+      - >-
+        At $100$ Hz the ratio $f/f_c = 0.1$; at $10$ kHz it is $10$.
+    steps:
+      - math: 'H(100\ \text{Hz}) = \frac{1}{1 + j0.1} = 0.995\angle{-5.71^\circ}'
+        why: Well below the corner the tone passes almost unchanged.
+        check:
+          type: value
+          expr: 'Abs(1/(1 + I/10))'
+          value: '0.995'
+          tol: '0.0005'
+      - math: 'H(10\ \text{kHz}) = \frac{1}{1 + j10} = 0.0995\angle{-84.29^\circ}'
+        why: A decade above the corner the gain is about one tenth.
+        check:
+          type: value
+          expr: 'arg(1/(1 + 10*I))*180/pi'
+          value: '-84.29'
+          tol: '0.005'
+      - math: 'v_{\text{out}} = 0.995\cos(2\pi\cdot 100\,t - 5.71^\circ) + 0.0995\cos(2\pi\cdot 10^4\,t - 84.29^\circ)\ \text{V}'
+        why: Add the two output sinusoids.
+    answer: '$100$ Hz tone: $0.995$ V at $-5.71^\circ$; $10$ kHz tone: $0.0995$ V at $-84.29^\circ$.'
+    commonMistakes:
+      - >-
+        Applying one value of $H$ to the whole signal; $H$ must be evaluated at each frequency.
+      - >-
+        Adding the two outputs as phasors; they have different frequencies.
+    verify:
+      type: multi
+      parts:
+        - type: value
+          expr: 'Abs(1/(1 + I/10))'
+          value: '0.995'
+          tol: '0.0005'
+        - type: value
+          expr: 'Abs(1/(1 + 10*I))'
+          value: '0.0995'
+          tol: '0.00005'
+
+  - id: phasors.transfer-functions.p09
+    difficulty: 3
+    statement: 'A series RLC circuit has $R = 50\ \Omega$, $L = 10$ mH and $C = 1\ \mu\text{F}$, with the output across $R$. Show that $H(j\omega) = \dfrac{j\omega RC}{1 - \omega^2 LC + j\omega RC}$ and evaluate it at $\omega = 10^4$ and $\omega = 5000$ rad/s.'
+    hints:
+      - >-
+        Start from $H = R/(R + j\omega L + 1/(j\omega C))$ and multiply by $j\omega C$.
+      - >-
+        $LC = 10^{-8}$, so the reactances cancel at $\omega = 10^4$ rad/s.
+    steps:
+      - math: 'H(j10^4) = \frac{j0.5}{1 - 1 + j0.5} = 1'
+        why: At $\omega_0 = 1/\sqrt{LC}$ the $L$ and $C$ cancel and the full input appears across $R$.
+        check:
+          type: value
+          expr: 'I*10**4*50*10**(-6)/(1 - 10**8*10**(-8) + I*10**4*50*10**(-6))'
+          value: '1'
+      - math: 'H(j5000) = \frac{j0.25}{0.75 + j0.25} = 0.3162\angle 71.57^\circ'
+        why: '$\omega RC = 0.25$ and $1 - \omega^2LC = 0.75$; the angle is $90^\circ - 18.43^\circ$.'
+        check:
+          type: value
+          expr: 'arg(Rational(1, 4)*I/(Rational(3, 4) + Rational(1, 4)*I))*180/pi'
+          value: '71.57'
+          tol: '0.005'
+    answer: '$H(j10^4) = 1\angle 0^\circ$; $H(j5000) = 0.3162\angle 71.57^\circ$.'
+    commonMistakes:
+      - >-
+        Writing $1 + \omega^2LC$ in the denominator; $j\omega L \cdot j\omega C = -\omega^2LC$.
+      - >-
+        Forgetting the $+90^\circ$ from the $j$ in the numerator.
+    verify:
+      type: multi
+      parts:
+        - type: value
+          expr: 'I*10**4*50*10**(-6)/(1 - 10**8*10**(-8) + I*10**4*50*10**(-6))'
+          value: '1'
+        - type: value
+          expr: 'Abs(I*5000*50*10**(-6)/(1 - 5000**2*10**(-8) + I*5000*50*10**(-6)))'
+          value: '0.3162'
+          tol: '0.00005'
+
+  - id: phasors.transfer-functions.p10
+    difficulty: 3
+    statement: 'An ECG front end uses a $60$ Hz notch with $H(s) = \dfrac{s^2 + \omega_0^2}{s^2 + 100s + \omega_0^2}$, $\omega_0 = 120\pi$ rad/s. Find the zeros and $\lvert H \rvert$ at $0$ Hz, $60$ Hz and $180$ Hz.'
+    hints:
+      - >-
+        The zeros solve $s^2 + \omega_0^2 = 0$; they sit on the $j\omega$ axis.
+      - >-
+        At $180$ Hz, $\omega = 3\omega_0$, so $\omega_0^2 - \omega^2 = -8\omega_0^2$.
+    steps:
+      - math: 'z = \pm j120\pi = \pm j377\ \text{rad/s},\quad \lvert H(j\omega_0) \rvert = 0'
+        why: A zero on the $j\omega$ axis blocks that frequency completely.
+        check:
+          type: value
+          expr: '(I*120*pi)**2 + (120*pi)**2'
+          value: '0'
+      - math: 'H(j0) = \frac{\omega_0^2}{\omega_0^2} = 1'
+        why: At DC the gain is one.
+        check:
+          type: value
+          expr: '(120*pi)**2/(120*pi)**2'
+          value: '1'
+      - math: '\lvert H(j3\omega_0) \rvert = \frac{8\omega_0^2}{\sqrt{(8\omega_0^2)^2 + (300\omega_0)^2}} = 0.9951'
+        why: The third harmonic, away from the notch, passes nearly unchanged.
+        check:
+          type: value
+          expr: 'Abs(-8*(120*pi)**2/(-8*(120*pi)**2 + I*100*3*120*pi))'
+          value: '0.9951'
+          tol: '0.00005'
+    answer: 'Zeros at $s = \pm j377$ rad/s. $\lvert H \rvert = 1$ at $0$ Hz, $0$ at $60$ Hz, and $0.9951$ at $180$ Hz.'
+    commonMistakes:
+      - >-
+        Using $\omega = 60$ instead of $2\pi(60) = 377$ rad/s.
+      - >-
+        Expecting the notch to also remove $180$ Hz; it only nulls the frequency where its zeros sit.
+    verify:
+      type: multi
+      parts:
+        - type: value
+          expr: '((I*120*pi)**2 + (120*pi)**2)/((I*120*pi)**2 + 100*I*120*pi + (120*pi)**2)'
+          value: '0'
+        - type: value
+          expr: 'Abs(-8*(120*pi)**2/(-8*(120*pi)**2 + I*100*3*120*pi))'
+          value: '0.9951'
+          tol: '0.00005'

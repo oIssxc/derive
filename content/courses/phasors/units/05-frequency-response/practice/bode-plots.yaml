@@ -1,0 +1,372 @@
+topic: phasors.bode-plots
+problems:
+  - id: phasors.bode-plots.p01
+    difficulty: 1
+    statement: 'Express a voltage gain of $50$ in dB, and convert a gain of $26$ dB back to a ratio.'
+    hints:
+      - >-
+        $G_{\text{dB}} = 20\log_{10}\lvert H \rvert$.
+      - >-
+        Invert: $\lvert H \rvert = 10^{G_{\text{dB}}/20}$.
+    steps:
+      - math: '20\log_{10}50 = 33.98\ \text{dB}'
+        why: '$50 = 100/2$, so $40 - 6.02$ dB.'
+        check:
+          type: value
+          expr: '20*log(50, 10)'
+          value: '33.98'
+          tol: '0.005'
+      - math: '10^{26/20} = 10^{1.3} = 19.95'
+        why: 'About $20$, since $26$ dB $= 20$ dB $+ 6$ dB.'
+        check:
+          type: value
+          expr: '10**(Rational(26, 20))'
+          value: '19.953'
+          tol: '0.0005'
+    answer: '$50 \to 33.98$ dB; $26$ dB $\to 19.95$.'
+    commonMistakes:
+      - >-
+        Using $10\log_{10}$ for a voltage ratio.
+      - >-
+        Computing $10^{26/10}$ when converting back.
+    verify:
+      type: multi
+      parts:
+        - type: value
+          expr: '20*log(50, 10)'
+          value: '33.98'
+          tol: '0.005'
+        - type: value
+          expr: '10**(Rational(26, 20))'
+          value: '19.953'
+          tol: '0.0005'
+
+  - id: phasors.bode-plots.p02
+    difficulty: 1
+    statement: 'A first-order low-pass has unity DC gain and a corner at $100$ rad/s. Using the straight-line asymptote, what is its gain in dB at $10^4$ rad/s?'
+    hints:
+      - >-
+        Above the corner the asymptote falls $20$ dB per decade.
+      - >-
+        From $100$ to $10^4$ rad/s is two decades.
+    steps:
+      - math: '\log_{10}\frac{10^4}{100} = 2\ \text{decades}'
+        why: Count decades past the corner.
+        check:
+          type: value
+          expr: 'log(10**4/Rational(100), 10)'
+          value: '2'
+      - math: 'G \approx 0 - 20(2) = -40\ \text{dB}'
+        why: The exact value, $-40.0004$ dB, is indistinguishable this far out.
+        check:
+          type: value
+          expr: '20*log(1/sqrt(1 + 100**2), 10)'
+          value: '-40.0004'
+          tol: '0.0001'
+    answer: '$-40$ dB.'
+    commonMistakes:
+      - >-
+        Using $-20$ dB per octave; a first-order slope is $-20$ dB per decade ($-6$ dB per octave).
+      - >-
+        Counting decades from $\omega = 1$ instead of from the corner.
+    verify:
+      type: value
+      expr: '-20*log(10**4/Rational(100), 10)'
+      value: '-40'
+
+  - id: phasors.bode-plots.p03
+    difficulty: 1
+    statement: 'For $H(j\omega) = \dfrac{20}{1 + j\omega/50}$, give the low-frequency gain in dB, the corner frequency and the high-frequency slope.'
+    hints:
+      - >-
+        The constant sets the flat part: $20\log_{10}20$.
+      - >-
+        The pole is at $\omega = 50$ rad/s.
+    steps:
+      - math: '20\log_{10}20 = 26.02\ \text{dB}'
+        why: Below the corner the pole factor is about $1$.
+        check:
+          type: value
+          expr: '20*log(20, 10)'
+          value: '26.02'
+          tol: '0.005'
+      - math: '\omega_c = 50\ \text{rad/s},\quad \text{slope } -20\ \text{dB/decade}'
+        why: One pole bends the asymptote down by $20$ dB per decade.
+        check:
+          type: value
+          expr: 'Abs(20/(1 + I*50/50))'
+          value: '10*sqrt(2)'
+    answer: '$26.02$ dB, corner at $50$ rad/s, then $-20$ dB/decade.'
+    commonMistakes:
+      - >-
+        Placing the corner where the gain reaches $0$ dB (that is $\approx 1000$ rad/s).
+      - >-
+        Reading the gain as $20$ dB because the constant is $20$.
+    verify:
+      type: value
+      expr: '20*log(20, 10)'
+      value: '26.02'
+      tol: '0.005'
+
+  - id: phasors.bode-plots.p04
+    difficulty: 2
+    statement: 'For $H(j\omega) = \dfrac{10}{1 + j\omega/100}$, compare the asymptotic gain and the exact gain at $\omega = 100$ rad/s and at $\omega = 200$ rad/s.'
+    hints:
+      - >-
+        Asymptote: $20$ dB up to the corner, then $-20$ dB/decade.
+      - >-
+        One octave is $\log_{10}2 = 0.301$ decade.
+    steps:
+      - math: '\omega = 100:\ 20\ \text{dB (asymptote)},\quad 20 - 3.01 = 16.99\ \text{dB (exact)}'
+        why: The exact curve is $3$ dB below the corner.
+        check:
+          type: value
+          expr: '20*log(Abs(10/(1 + I)), 10)'
+          value: '16.99'
+          tol: '0.005'
+      - math: '\omega = 200:\ 20 - 6.02 = 13.98\ \text{dB (asymptote)},\quad 20 - 6.99 = 13.01\ \text{dB (exact)}'
+        why: One octave past the corner the error has shrunk to about $1$ dB.
+        check:
+          type: value
+          expr: '20*log(Abs(10/(1 + 2*I)), 10)'
+          value: '13.01'
+          tol: '0.005'
+    answer: 'At $100$ rad/s: $20$ dB vs $16.99$ dB. At $200$ rad/s: $13.98$ dB vs $13.01$ dB.'
+    commonMistakes:
+      - >-
+        Thinking the asymptote is exact at the corner; that is where it is worst.
+      - >-
+        Using $-20$ dB for one octave.
+    verify:
+      type: multi
+      parts:
+        - type: value
+          expr: '20*log(Abs(10/(1 + I)), 10)'
+          value: '16.99'
+          tol: '0.005'
+        - type: value
+          expr: '20*log(Abs(10/(1 + 2*I)), 10)'
+          value: '13.01'
+          tol: '0.005'
+
+  - id: phasors.bode-plots.p05
+    difficulty: 2
+    statement: 'A second-order low-pass $H = \dfrac{1}{1 - (\omega/\omega_0)^2 + j\omega/(Q\omega_0)}$ has $\omega_0 = 1000$ rad/s and $Q = 5$. Find the gain in dB at $\omega_0$ and at $10\omega_0$, and compare with the asymptotes.'
+    hints:
+      - >-
+        At $\omega_0$ the real part vanishes and $H = 1/(j/Q) = -jQ$.
+      - >-
+        Above $\omega_0$ the asymptote falls $40$ dB per decade.
+    steps:
+      - math: '\lvert H(j\omega_0) \rvert = Q = 5 \Rightarrow 13.98\ \text{dB}'
+        why: The asymptotes meet at $0$ dB; the resonant peak sits $20\log_{10}Q$ above.
+        check:
+          type: value
+          expr: '20*log(Abs(1/(1 - 1 + I/5)), 10)'
+          value: '13.98'
+          tol: '0.005'
+      - math: '\lvert H(j10\omega_0) \rvert = \frac{1}{\lvert -99 + j2 \rvert} \Rightarrow -39.91\ \text{dB}'
+        why: The asymptote gives $-40$ dB one decade above.
+        check:
+          type: value
+          expr: '20*log(Abs(1/(-99 + 2*I)), 10)'
+          value: '-39.91'
+          tol: '0.005'
+    answer: '$+13.98$ dB at $\omega_0$ (asymptote $0$ dB); $-39.91$ dB at $10\omega_0$ (asymptote $-40$ dB).'
+    commonMistakes:
+      - >-
+        Applying the first-order $-3$ dB correction to a second-order corner; the correction depends on $Q$.
+      - >-
+        Using $-20$ dB/decade for a two-pole factor.
+    verify:
+      type: multi
+      parts:
+        - type: value
+          expr: '20*log(Abs(1/(1 - 1 + I/5)), 10)'
+          value: '13.98'
+          tol: '0.005'
+        - type: value
+          expr: '20*log(Abs(1/(1 - 100 + 10*I/5)), 10)'
+          value: '-39.91'
+          tol: '0.005'
+
+  - id: phasors.bode-plots.p06
+    difficulty: 2
+    statement: 'For a simple pole $1/(1 + j\omega/\omega_p)$, find the exact phase at $0.1\omega_p$, $\omega_p$ and $10\omega_p$, and compare with the straight-line phase approximation.'
+    hints:
+      - >-
+        Exact phase: $-\arctan(\omega/\omega_p)$.
+      - >-
+        The straight line runs from $0^\circ$ at $0.1\omega_p$ to $-90^\circ$ at $10\omega_p$.
+    steps:
+      - math: '-\arctan 0.1 = -5.71^\circ,\quad -\arctan 1 = -45^\circ,\quad -\arctan 10 = -84.29^\circ'
+        why: Exact values.
+        check:
+          type: value
+          expr: '-atan(Rational(1, 10))*180/pi'
+          value: '-5.71'
+          tol: '0.005'
+      - math: '\text{approximation: } 0^\circ,\ -45^\circ,\ -90^\circ;\ \text{error } 5.71^\circ \text{ at the ends}'
+        why: The largest error of the straight-line phase is at its break points.
+        check:
+          type: value
+          expr: '(pi/2 - atan(10))*180/pi'
+          value: '5.71'
+          tol: '0.005'
+    answer: 'Exact: $-5.71^\circ$, $-45^\circ$, $-84.29^\circ$. Approximation: $0^\circ$, $-45^\circ$, $-90^\circ$ (error at most about $5.7^\circ$).'
+    commonMistakes:
+      - >-
+        Drawing the phase step from $0^\circ$ to $-90^\circ$ right at $\omega_p$.
+      - >-
+        Using radians on the calculator and getting $-0.0997$.
+    verify:
+      type: multi
+      parts:
+        - type: value
+          expr: '-atan(Rational(1, 10))*180/pi'
+          value: '-5.71'
+          tol: '0.005'
+        - type: value
+          expr: '-atan(10)*180/pi'
+          value: '-84.29'
+          tol: '0.005'
+
+  - id: phasors.bode-plots.p07
+    difficulty: 2
+    statement: 'A microphone preamp has $H(f) = 100\,\dfrac{jf/20}{1 + jf/20}\cdot\dfrac{1}{1 + jf/20{,}000}$ ($f$ in Hz). Estimate the gain at $5$ Hz from the asymptotes, then compute it exactly, along with the phase.'
+    hints:
+      - >-
+        Below $20$ Hz the asymptote rises at $20$ dB/decade and reaches $40$ dB at $20$ Hz.
+      - >-
+        $\log_{10}(20/5) = 0.602$ decade.
+    steps:
+      - math: 'G_{\text{asym}} = 40 - 20(0.602) = 27.96\ \text{dB}'
+        why: Walk down the $+20$ dB/decade line from the corner.
+        check:
+          type: value
+          expr: '40 - 20*log(4, 10)'
+          value: '27.96'
+          tol: '0.005'
+      - math: 'G = 20\log_{10}\Big\lvert 100\frac{j0.25}{1 + j0.25}\cdot\frac{1}{1 + j0.00025} \Big\rvert = 27.70\ \text{dB},\quad \angle H = 75.95^\circ'
+        why: About $0.26$ dB below the asymptote, with a large phase lead from the high-pass.
+        check:
+          type: value
+          expr: 'arg(100*(I/4)/(1 + I/4)/(1 + I*5/20000))*180/pi'
+          value: '75.95'
+          tol: '0.005'
+    answer: 'Asymptote $\approx 27.96$ dB; exact $27.70$ dB with phase $+75.95^\circ$.'
+    commonMistakes:
+      - >-
+        Using the midband $40$ dB at $5$ Hz, below the low-frequency corner.
+      - >-
+        Including a $-3$ dB correction here; that applies only at the corner.
+    verify:
+      type: value
+      expr: '20*log(Abs(100*(I/4)/(1 + I/4)/(1 + I*5/20000)), 10)'
+      value: '27.70'
+      tol: '0.005'
+
+  - id: phasors.bode-plots.p08
+    difficulty: 3
+    statement: 'An asymptotic magnitude plot is flat at $0$ dB up to $100$ rad/s, falls at $20$ dB/decade from $100$ to $10^4$ rad/s, and is flat beyond. Write $H(j\omega)$ and find the exact gain and phase at $10^5$ rad/s.'
+    hints:
+      - >-
+        A slope change of $-20$ is a pole; a change of $+20$ is a zero.
+      - >-
+        The high-frequency level is $0 - 20(2) = -40$ dB.
+    steps:
+      - math: 'H(j\omega) = \frac{1 + j\omega/10^4}{1 + j\omega/100}'
+        why: Pole at $100$ rad/s, zero at $10^4$ rad/s, unity DC gain.
+        check:
+          type: value
+          expr: 'Abs((1 + I*10**8/10**4)/(1 + I*10**8/100))'
+          value: '0.01'
+          tol: '0.000001'
+      - math: 'H(j10^5) = \frac{1 + j10}{1 + j1000}:\ -39.96\ \text{dB},\ \angle H = 84.29^\circ - 89.94^\circ = -5.65^\circ'
+        why: One decade above the zero, the zero's phase lead nearly cancels the pole's lag.
+        check:
+          type: value
+          expr: 'arg((1 + 10*I)/(1 + 1000*I))*180/pi'
+          value: '-5.65'
+          tol: '0.005'
+    answer: '$H = \dfrac{1 + j\omega/10^4}{1 + j\omega/100}$; at $10^5$ rad/s the gain is $-39.96$ dB and the phase $-5.65^\circ$.'
+    commonMistakes:
+      - >-
+        Placing a second pole at $10^4$ rad/s; a flat line after a falling one means a zero.
+      - >-
+        Writing the zero as $(s + 10^4)$ without normalizing, which adds $80$ dB.
+    verify:
+      type: value
+      expr: '20*log(Abs((1 + 10*I)/(1 + 1000*I)), 10)'
+      value: '-39.96'
+      tol: '0.005'
+
+  - id: phasors.bode-plots.p09
+    difficulty: 3
+    statement: 'A motor-speed control loop uses a lead compensator $H(j\omega) = 10\,\dfrac{1 + j\omega}{1 + j\omega/10}$. Sketch its asymptotes. The maximum phase lead occurs at the geometric mean of the corners, $\omega_m = \sqrt{10}$ rad/s. Find the phase lead and the gain in dB there.'
+    hints:
+      - >-
+        Asymptote: $20$ dB to $1$ rad/s, rising $20$ dB/decade to $40$ dB at $10$ rad/s, flat after.
+      - >-
+        Phase $= \arctan\omega_m - \arctan(\omega_m/10)$.
+    steps:
+      - math: '\angle H(j\sqrt{10}) = 72.45^\circ - 17.55^\circ = 54.90^\circ'
+        why: The zero leads and the pole lags; their difference is largest midway on the log axis.
+        check:
+          type: value
+          expr: '(atan(sqrt(10)) - atan(sqrt(10)/10))*180/pi'
+          value: '54.90'
+          tol: '0.005'
+      - math: '\lvert H \rvert = 10\frac{\sqrt{11}}{\sqrt{1.1}} = 10\sqrt{10} \Rightarrow 30\ \text{dB}'
+        why: The gain at $\omega_m$ is the geometric mean of $10$ and $100$, halfway in dB.
+        check:
+          type: value
+          expr: '20*log(Abs(10*(1 + I*sqrt(10))/(1 + I*sqrt(10)/10)), 10)'
+          value: '30'
+          tol: '0.000001'
+    answer: 'Maximum phase lead $54.90^\circ$ at $\omega_m = 3.16$ rad/s, where the gain is exactly $30$ dB.'
+    commonMistakes:
+      - >-
+        Looking for the maximum at the arithmetic mean, $5.5$ rad/s.
+      - >-
+        Forgetting the constant $10$, which shifts the whole magnitude plot up $20$ dB.
+    verify:
+      type: value
+      expr: '(atan(sqrt(10)) - atan(sqrt(10)/10))*180/pi'
+      value: '54.90'
+      tol: '0.005'
+
+  - id: phasors.bode-plots.p10
+    difficulty: 3
+    statement: 'A seismic sensor uses two buffered RC low-pass stages, each with a $1$ kHz corner, ahead of an ADC. Switching noise from a nearby converter sits at $50$ kHz. Estimate its attenuation from the asymptotes and compute it exactly.'
+    hints:
+      - >-
+        Two poles at the same corner give $-40$ dB/decade above $1$ kHz.
+      - >-
+        $\log_{10}50 = 1.699$ decades.
+    steps:
+      - math: 'G_{\text{asym}} = -40(1.699) = -67.96\ \text{dB}'
+        why: Two decades of slope per factor of $10$.
+        check:
+          type: value
+          expr: '-40*log(50, 10)'
+          value: '-67.959'
+          tol: '0.0005'
+      - math: 'G = 20\log_{10}\frac{1}{1 + 50^2} = -67.96\ \text{dB}'
+        why: '$\lvert 1/(1 + j50) \rvert^2 = 1/2501$; the asymptote is within $0.004$ dB.'
+        check:
+          type: value
+          expr: '20*log(1/(1 + 50**2), 10)'
+          value: '-67.962'
+          tol: '0.0005'
+    answer: 'About $-68$ dB (exactly $-67.96$ dB): the noise is reduced by a factor of about $2500$.'
+    commonMistakes:
+      - >-
+        Using $-20$ dB/decade for two stages.
+      - >-
+        Adding the two stages' gains as ratios instead of in dB.
+    verify:
+      type: value
+      expr: '20*log(1/(1 + 50**2), 10)'
+      value: '-67.962'
+      tol: '0.0005'
